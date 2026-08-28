@@ -17,6 +17,12 @@ coverage/
 node_modules/
 .DS_Store
 
+# ESP-IDF 本地生成物（依赖版本由 dependencies.lock 固定）
+firmware/**/build*/
+firmware/**/managed_components/
+firmware/**/sdkconfig
+firmware/**/sdkconfig.old
+
 # 本地凭据与环境覆盖（示例文件除外）
 .env
 .env.*

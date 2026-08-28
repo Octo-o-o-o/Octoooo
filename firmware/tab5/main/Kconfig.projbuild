@@ -1,0 +1,52 @@
+menu "Octoooo Tab5 Configuration"
+
+    choice OCTO_UI_STAGE
+        prompt "Firmware acceptance stage"
+        default OCTO_UI_STAGE_FULL
+
+        config OCTO_UI_STAGE_MINIMAL
+            bool "Stage 1: display-only smoke screen"
+
+        config OCTO_UI_STAGE_FULL
+            bool "Stage 2: Wi-Fi, WebSocket, Activity and touch UI"
+    endchoice
+
+    config OCTO_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+        help
+            Kept in the local sdkconfig file. Never add credentials to
+            sdkconfig.defaults or any committed file.
+
+    config OCTO_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+        help
+            Kept in the local sdkconfig file. WPA2 or stronger is expected.
+
+    config OCTO_GATEWAY_WS_URL
+        string "Octoooo gateway WebSocket URL"
+        default ""
+        help
+            Must be configured explicitly. Use ws:// only on a trusted LAN
+            or protected private path. A wss:// endpoint is verified against
+            ESP-IDF's root certificate bundle.
+
+    config OCTO_DEVICE_ID
+        string "Stable device id"
+        default "tab5-desk"
+        help
+            Must match ^[a-z0-9][a-z0-9-]{1,62}$ and be unique per Tab5.
+
+    config OCTO_DEVICE_LABEL
+        string "Pairing label"
+        default "Octoooo Tab5"
+
+    config OCTO_REPLY_TEXT
+        string "Fixed low-risk reply text"
+        default "Tab5 已收到"
+        help
+            Touch reply is intentionally fixed and only reaches the gateway's
+            no-tool test inbox.
+
+endmenu
