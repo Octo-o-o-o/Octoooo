@@ -7,5 +7,17 @@ docs/private/
 # 运行产物
 logs/
 *.log
+data/
+backups/
+dist/
+coverage/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
 node_modules/
 .DS_Store
+
+# 本地凭据与环境覆盖（示例文件除外）
+.env
+.env.*
+!.env.example
