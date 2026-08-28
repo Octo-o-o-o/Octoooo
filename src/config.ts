@@ -8,6 +8,7 @@ export interface GatewayConfig {
   port: number;
   databasePath: string;
   eventLogPath: string;
+  providerInventoryPath: string;
   sourceToken: string;
   ownerToken: string;
   pairingTtlMs: number;
@@ -93,6 +94,10 @@ export function loadConfig(
     port,
     databasePath: resolve(cwd, env.OCTO_DB_PATH ?? "data/octoooo.sqlite"),
     eventLogPath: resolve(cwd, env.OCTO_EVENT_LOG ?? "logs/events.jsonl"),
+    providerInventoryPath: resolve(
+      cwd,
+      env.OCTO_DEVICES_PATH ?? "devices.yaml",
+    ),
     sourceToken: assertStrongSecret("OCTO_SOURCE_TOKEN", env.OCTO_SOURCE_TOKEN),
     ownerToken: assertStrongSecret("OCTO_OWNER_TOKEN", env.OCTO_OWNER_TOKEN),
     pairingTtlMs: 10 * 60 * 1000,

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import "dotenv/config";
+import { contextModes, type ContextMode } from "./types.js";
 
 interface CliIo {
   out(value: string): void;
@@ -113,7 +114,74 @@ export async function runCli(
       return 0;
     }
 
-    throw new Error("命令: octo send | octo pair approve | octo inbox");
+    if (command === "context") {
+      const requested = args[1];
+      if (requested === undefined) {
+        const value = await requestJson(fetchImpl, `${baseUrl}/v1/context`, {
+          headers: {
+            Authorization: `Bearer ${requireEnv(env, "OCTO_OWNER_TOKEN")}`,
+          },
+        });
+        io.out(JSON.stringify(value, null, 2));
+        return 0;
+      }
+      if (!contextModes.includes(requested as ContextMode)) {
+        throw new Error("用法: octo context [home|away|dnd]");
+      }
+      const value = await requestJson(fetchImpl, `${baseUrl}/v1/context`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${requireEnv(env, "OCTO_OWNER_TOKEN")}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ context: requested }),
+      });
+      io.out(JSON.stringify(value, null, 2));
+      return 0;
+    }
+
+    if (command === "why") {
+      const activityId = args[1];
+      if (
+        activityId === undefined ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+          activityId,
+        )
+      ) {
+        throw new Error("用法: octo why <activity-id>");
+      }
+      const value = await requestJson(
+        fetchImpl,
+        `${baseUrl}/v1/activities/${activityId}/why`,
+        {
+          headers: {
+            Authorization: `Bearer ${requireEnv(env, "OCTO_OWNER_TOKEN")}`,
+          },
+        },
+      );
+      if (
+        typeof value !== "object" ||
+        value === null ||
+        !("targets" in value) ||
+        !("reasons" in value) ||
+        !Array.isArray(value.targets) ||
+        !Array.isArray(value.reasons)
+      ) {
+        throw new Error("why 响应格式无效");
+      }
+      io.out(
+        [
+          `Activity ${activityId}`,
+          `目标：${value.targets.join("、") || "无"}`,
+          ...value.reasons.map((reason) => `- ${String(reason)}`),
+        ].join("\n"),
+      );
+      return 0;
+    }
+
+    throw new Error(
+      "命令: octo send | octo pair approve | octo inbox | octo context | octo why",
+    );
   } catch (error) {
     io.error(error instanceof Error ? error.message : "未知 CLI 错误");
     return 1;

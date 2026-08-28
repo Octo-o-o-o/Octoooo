@@ -1,0 +1,265 @@
+schema_version: 1.0.0
+providers:
+  # v1 运行时 Provider；只有这些已接入端点显式 allowlist。
+  - id: owner
+    owner: owner
+    kind: human
+    always_on: mostly
+    input: [strong-auth]
+    output: [screen-large]
+    compute: full
+    integration_mode: native
+    integration_reliability: high
+    allowlisted: true
+  - id: gateway
+    owner: owner
+    kind: cloud
+    always_on: yes
+    input: [event]
+    output: [event]
+    compute: full
+    integration_mode: native
+    integration_reliability: high
+    allowlisted: true
+  - id: webhook
+    owner: owner
+    kind: cloud
+    always_on: yes
+    input: [webhook, cli]
+    output: [event]
+    compute: limited
+    integration_mode: native
+    integration_reliability: high
+    allowlisted: true
+  - id: web-surface
+    owner: owner
+    kind: computer
+    always_on: no
+    input: [touch, keyboard]
+    output: [screen-large, screen-medium]
+    compute: limited
+    integration_mode: native
+    integration_reliability: high
+    allowlisted: true
+  - id: mac-notification
+    owner: owner
+    kind: computer
+    always_on: no
+    input: [click]
+    output: [notification]
+    compute: none
+    integration_mode: native
+    integration_reliability: high
+    allowlisted: true
+  - id: ntfy-mobile
+    owner: owner
+    kind: mobile
+    always_on: mostly
+    input: [touch]
+    output: [notification]
+    compute: none
+    integration_mode: receiver-only
+    integration_reliability: high
+    allowlisted: true
+  - id: activity-inbox
+    owner: owner
+    kind: cloud
+    always_on: yes
+    input: [none]
+    output: [storage]
+    compute: limited
+    integration_mode: native
+    integration_reliability: high
+    allowlisted: true
+
+  # docs/02 的机读投影；尚未接入者默认拒绝。
+  - id: macbook-pro
+    owner: owner
+    kind: computer
+    always_on: no
+    input: [keyboard, voice, camera]
+    output: [screen-large, audio]
+    compute: full
+    integration_mode: native
+    integration_reliability: unverified
+    allowlisted: false
+  - id: mac-mini
+    owner: owner
+    kind: computer
+    always_on: yes
+    input: [none]
+    output: [none]
+    compute: full
+    integration_mode: native
+    integration_reliability: unverified
+    allowlisted: false
+  - id: win-desktop
+    owner: owner
+    kind: computer
+    always_on: TBD
+    input: [keyboard]
+    output: [screen-large]
+    compute: full
+    integration_mode: TBD
+    integration_reliability: TBD
+    allowlisted: false
+  - id: cloud-tbd
+    owner: owner
+    kind: cloud
+    always_on: yes
+    input: [none]
+    output: [none]
+    compute: full
+    integration_mode: native
+    integration_reliability: TBD
+    allowlisted: false
+  - id: ipad-pro
+    owner: owner
+    kind: tablet
+    always_on: no
+    input: [touch, keyboard, voice]
+    output: [screen-large, audio]
+    compute: limited
+    integration_mode: automation
+    integration_reliability: unverified
+    allowlisted: false
+  - id: matepad-mini
+    owner: owner
+    kind: tablet
+    always_on: no
+    input: [touch, voice]
+    output: [screen-medium, audio]
+    compute: limited
+    integration_mode: TBD
+    integration_reliability: TBD
+    allowlisted: false
+  - id: android-tbd
+    owner: owner
+    kind: mobile
+    always_on: mostly
+    input: [touch, voice]
+    output: [screen-medium, audio]
+    compute: limited
+    integration_mode: TBD
+    integration_reliability: TBD
+    allowlisted: false
+  - id: apple-watch
+    owner: owner
+    kind: wearable
+    always_on: mostly
+    input: [voice, crown]
+    output: [screen-tiny, haptic]
+    compute: none
+    integration_mode: receiver-only
+    integration_reliability: unverified
+    allowlisted: false
+  - id: tab5-desk
+    owner: owner
+    kind: ambient
+    always_on: planned
+    input: [touch, voice, camera, keyboard]
+    output: [screen-medium, audio]
+    compute: none
+    integration_mode: native
+    integration_reliability: unverified
+    allowlisted: false
+  - id: esp32-tbd
+    owner: owner
+    kind: iot
+    always_on: yes
+    input: [button, sensor]
+    output: [led, small-screen]
+    compute: none
+    integration_mode: native
+    integration_reliability: TBD
+    allowlisted: false
+  - id: apple-tv
+    owner: owner
+    kind: ambient
+    always_on: yes
+    input: [remote, voice]
+    output: [screen-large, audio]
+    compute: none
+    integration_mode: automation
+    integration_reliability: unverified
+    allowlisted: false
+  - id: speaker-tbd
+    owner: owner
+    kind: ambient
+    always_on: yes
+    input: [voice]
+    output: [audio]
+    compute: none
+    integration_mode: TBD
+    integration_reliability: TBD
+    allowlisted: false
+  - id: ai-claude
+    owner: owner
+    kind: ai-service
+    always_on: TBD
+    input: [cli, api]
+    output: [text]
+    compute: full
+    integration_mode: official-api
+    integration_reliability: unverified
+    allowlisted: false
+  - id: ai-codex
+    owner: owner
+    kind: ai-service
+    always_on: TBD
+    input: [cli, api]
+    output: [text]
+    compute: full
+    integration_mode: official-api
+    integration_reliability: unverified
+    allowlisted: false
+  - id: ai-grok
+    owner: owner
+    kind: ai-service
+    always_on: TBD
+    input: [cli, api]
+    output: [text]
+    compute: full
+    integration_mode: official-api
+    integration_reliability: unverified
+    allowlisted: false
+  - id: ai-gpt
+    owner: owner
+    kind: ai-service
+    always_on: TBD
+    input: [app, api]
+    output: [text, audio]
+    compute: full
+    integration_mode: official-api
+    integration_reliability: unverified
+    allowlisted: false
+  - id: ai-kimi
+    owner: owner
+    kind: ai-service
+    always_on: TBD
+    input: [app]
+    output: [text]
+    compute: TBD
+    integration_mode: TBD
+    integration_reliability: TBD
+    allowlisted: false
+  - id: ai-glm
+    owner: owner
+    kind: ai-service
+    always_on: TBD
+    input: [app]
+    output: [text]
+    compute: TBD
+    integration_mode: TBD
+    integration_reliability: TBD
+    allowlisted: false
+  - id: ai-deepseek
+    owner: owner
+    kind: ai-service
+    always_on: TBD
+    input: [app, api]
+    output: [text]
+    compute: full
+    integration_mode: official-api
+    integration_reliability: unverified
+    allowlisted: false

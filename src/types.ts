@@ -17,6 +17,14 @@ export const deliveryStatuses = [
 
 export type DeliveryStatus = (typeof deliveryStatuses)[number];
 
+export const contextModes = ["home", "away", "dnd"] as const;
+export type ContextMode = (typeof contextModes)[number];
+
+export interface ContextState {
+  context: ContextMode;
+  updated_at: string;
+}
+
 export interface ActivityDelivery {
   surface_id: string;
   status: DeliveryStatus;

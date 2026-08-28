@@ -141,6 +141,7 @@ describe("surface adapters", () => {
       port: 0,
       databasePath: join(directory, "state.sqlite"),
       eventLogPath: join(directory, "events.jsonl"),
+      providerInventoryPath: join(process.cwd(), "devices.yaml"),
       sourceToken: "source-token-0123456789abcdef",
       ownerToken: "owner-token-0123456789abcdefg",
       pairingTtlMs: 60_000,
@@ -159,6 +160,7 @@ describe("surface adapters", () => {
     const gateway = new Gateway(config, { fetch: ntfyFetch });
     gateways.push(gateway);
     const address = await gateway.start();
+    gateway.routing.setContext("away");
     if (config.callback === null || config.ntfy === null) {
       throw new Error("测试 ntfy 配置缺失");
     }

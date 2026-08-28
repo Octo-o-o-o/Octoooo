@@ -13,6 +13,8 @@ import { NtfyAdapter } from "./adapters/ntfy.js";
 import { verifyCallback, type CallbackChannel } from "./callbacks.js";
 import type { GatewayConfig } from "./config.js";
 import { EventJournal } from "./events.js";
+import { ProviderRegistry } from "./providers.js";
+import { RoutingService } from "./routing.js";
 import {
   createPairingCode,
   hashToken,
@@ -25,10 +27,12 @@ import { Store } from "./store.js";
 import {
   deviceRoles,
   type Activity,
+  type ContextMode,
   type Device,
   type DeviceRole,
   type DeviceScope,
   type EventEnvelope,
+  contextModes,
 } from "./types.js";
 
 interface ClientSession {
@@ -60,8 +64,10 @@ export interface GatewayAddress {
 export class Gateway {
   readonly store: Store;
   readonly activities: ActivityService;
+  readonly routing: RoutingService;
 
   private readonly journal: EventJournal;
+  private readonly providers: ProviderRegistry;
   private readonly server: Server;
   private readonly sockets = new WebSocketServer({
     noServer: true,
@@ -78,6 +84,9 @@ export class Gateway {
     this.store = new Store(config.databasePath);
     this.journal = new EventJournal(this.store, config.eventLogPath);
     this.activities = new ActivityService(this.store, this.journal);
+    this.providers = ProviderRegistry.fromFile(config.providerInventoryPath);
+    this.providers.requireAllowlisted("webhook");
+    this.routing = new RoutingService(this.store, this.journal, this.providers);
     this.ntfy =
       config.ntfy === null
         ? null
@@ -188,9 +197,14 @@ export class Gateway {
           sourceId: "webhook",
           ...(correlationId === undefined ? {} : { correlationId }),
         });
-        let delivered = this.broadcastActivity(result.activity, result.event);
+        const routing = this.routing.decide(result.activity);
+        let delivered = this.broadcastActivity(
+          result.activity,
+          result.event,
+          routing.targets,
+        );
         const warnings: string[] = [];
-        if (this.ntfy !== null) {
+        if (this.ntfy !== null && routing.targets.includes("ntfy-mobile")) {
           try {
             await this.ntfy.publish(delivered);
             delivered = this.activities.recordDelivery(
@@ -211,6 +225,12 @@ export class Gateway {
         this.sendJson(response, 201, {
           activity: delivered,
           event: result.event,
+          routing: {
+            context: routing.context,
+            targets: routing.targets,
+            reasons: routing.reasons,
+            event_id: routing.event.event_id,
+          },
           warnings,
         });
         return;
@@ -250,7 +270,7 @@ export class Gateway {
           activityId,
           surfaceId,
         );
-        this.broadcast({
+        this.broadcastForActivity(result.activity, {
           type: "activity.delivery.updated",
           activity: result.activity,
           event: result.event,
@@ -261,6 +281,42 @@ export class Gateway {
           delivery_status: "acknowledged",
           activity_status: result.activity.status,
         });
+        return;
+      }
+
+      if (url.pathname === "/v1/context" && method === "GET") {
+        this.requireStaticToken(request, this.config.ownerToken);
+        this.sendJson(response, 200, this.routing.getContext());
+        return;
+      }
+
+      if (url.pathname === "/v1/context" && method === "POST") {
+        this.requireStaticToken(request, this.config.ownerToken);
+        const body = this.requireObject(await this.readJson(request));
+        this.assertOnlyKeys(body, ["context"]);
+        const result = this.routing.setContext(this.parseContext(body.context));
+        this.sendJson(response, 200, {
+          context: result.state,
+          event_id: result.event.event_id,
+        });
+        return;
+      }
+
+      const whyMatch = url.pathname.match(
+        /^\/v1\/activities\/([0-9a-f-]{36})\/why$/,
+      );
+      if (method === "GET" && whyMatch !== null) {
+        this.requireStaticToken(request, this.config.ownerToken);
+        const activityId = whyMatch[1];
+        if (activityId === undefined) {
+          throw new HttpError(400, "Activity id 缺失");
+        }
+        const activity = this.requireActivity(activityId);
+        const explanation = this.routing.why(activity);
+        if (explanation === null) {
+          throw new HttpError(404, "路由决策不存在");
+        }
+        this.sendJson(response, 200, explanation);
         return;
       }
 
@@ -337,7 +393,11 @@ export class Gateway {
           throw new HttpError(400, "Activity id 缺失");
         }
         const result = this.activities.markRead(activityId, device.id);
-        this.broadcast({ type: "activity.updated", activity: result.activity, event: result.event });
+        this.broadcastForActivity(result.activity, {
+          type: "activity.updated",
+          activity: result.activity,
+          event: result.event,
+        });
         this.sendJson(response, 200, { activity: result.activity, event: result.event });
         return;
       }
@@ -440,7 +500,11 @@ export class Gateway {
         this.requireScope(device, "activity:read");
         const activityId = this.requireUuid(message.activity_id, "activity_id");
         const result = this.activities.markRead(activityId, device.id);
-        this.broadcast({ type: "activity.updated", activity: result.activity, event: result.event });
+        this.broadcastForActivity(result.activity, {
+          type: "activity.updated",
+          activity: result.activity,
+          event: result.event,
+        });
         return;
       }
       if (type === "reply.submit") {
@@ -595,20 +659,31 @@ export class Gateway {
   }
 
   private syncDevice(deviceId: string): Activity[] {
-    return this.activities.list().map((activity) => {
-      const delivery = activity.deliveries.find(
-        (item) => item.surface_id === deviceId,
-      );
-      if (delivery?.status === "delivered" || delivery?.status === "acknowledged") {
-        return activity;
-      }
-      return this.activities.recordDelivery(activity.id, deviceId).activity;
-    });
+    const routeTarget = this.routeTargetForDevice(deviceId);
+    return this.activities
+      .list()
+      .filter((activity) => {
+        const explanation = this.routing.why(activity);
+        return explanation !== null && explanation.targets.includes(routeTarget);
+      })
+      .map((activity) => {
+        const delivery = activity.deliveries.find(
+          (item) => item.surface_id === deviceId,
+        );
+        if (
+          delivery?.status === "delivered" ||
+          delivery?.status === "acknowledged"
+        ) {
+          return activity;
+        }
+        return this.activities.recordDelivery(activity.id, deviceId).activity;
+      });
   }
 
   private broadcastActivity(
     activity: Activity,
     event: EventEnvelope,
+    targets: string[],
   ): Activity {
     let current = activity;
     const deliveredDevices = new Set<string>();
@@ -616,7 +691,8 @@ export class Gateway {
       if (
         socket.readyState !== WebSocket.OPEN ||
         !session.authenticated ||
-        session.deviceId === undefined
+        session.deviceId === undefined ||
+        !targets.includes(this.routeTargetForDevice(session.deviceId))
       ) {
         continue;
       }
@@ -633,9 +709,19 @@ export class Gateway {
     return current;
   }
 
-  private broadcast(message: unknown): void {
+  private routeTargetForDevice(deviceId: string): string {
+    return deviceId === "mac-notification" ? "mac-notification" : "web-surface";
+  }
+
+  private broadcastForActivity(activity: Activity, message: unknown): void {
+    const targets = this.routing.why(activity)?.targets ?? [];
     for (const [socket, session] of this.sessions) {
-      if (socket.readyState === WebSocket.OPEN && session.authenticated) {
+      if (
+        socket.readyState === WebSocket.OPEN &&
+        session.authenticated &&
+        session.deviceId !== undefined &&
+        targets.includes(this.routeTargetForDevice(session.deviceId))
+      ) {
         this.sendSocket(socket, message);
       }
     }
@@ -688,6 +774,16 @@ export class Gateway {
       throw new HttpError(400, "role 无效");
     }
     return value as DeviceRole;
+  }
+
+  private parseContext(value: unknown): ContextMode {
+    if (
+      typeof value !== "string" ||
+      !contextModes.includes(value as ContextMode)
+    ) {
+      throw new HttpError(400, "context 必须是 home、away 或 dnd");
+    }
+    return value as ContextMode;
   }
 
   private requireActivity(id: string): Activity {

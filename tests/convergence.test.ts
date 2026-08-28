@@ -123,6 +123,7 @@ describe("Activity 权威状态收敛", () => {
       port: 0,
       databasePath: join(directory, "state.sqlite"),
       eventLogPath: join(directory, "events.jsonl"),
+      providerInventoryPath: join(process.cwd(), "devices.yaml"),
       sourceToken: "source-token-0123456789abcdef",
       ownerToken: "owner-token-0123456789abcdefg",
       pairingTtlMs: 60_000,
@@ -195,5 +196,11 @@ describe("Activity 权威状态收敛", () => {
     const sync = await reconnectedInbox.next("sync");
     expect(sync.activities).toEqual([]);
     expect(gateway.activities.get(offline.id)?.status).toBe("read");
+
+    gateway.routing.setContext("away");
+    await postActivity(address.url, config.sourceToken, "away 不广播到 Web");
+    await expect(first.inbox.next("activity.created", 100)).rejects.toThrow(
+      "等待 activity.created 超时",
+    );
   });
 });

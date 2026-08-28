@@ -123,6 +123,7 @@ async function main(): Promise<void> {
     port: 0,
     databasePath: join(directory, "state.sqlite"),
     eventLogPath: join(directory, "events.jsonl"),
+    providerInventoryPath: join(process.cwd(), "devices.yaml"),
     sourceToken: "e2e-source-token-0123456789abcdef",
     ownerToken: "e2e-owner-token-0123456789abcdefg",
     pairingTtlMs: 60_000,

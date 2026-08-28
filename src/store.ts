@@ -5,6 +5,8 @@ import type {
   Activity,
   ActivityDelivery,
   ActivityStatus,
+  ContextMode,
+  ContextState,
   Device,
   DeviceRole,
   DeviceScope,
@@ -135,6 +137,14 @@ export class Store {
         envelope_json TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS events_correlation ON events(correlation_id, occurred_at);
+
+      CREATE TABLE IF NOT EXISTS context_state (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        context TEXT NOT NULL CHECK (context IN ('home', 'away', 'dnd')),
+        updated_at TEXT NOT NULL
+      );
+      INSERT OR IGNORE INTO context_state (singleton, context, updated_at)
+      VALUES (1, 'home', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
     `);
   }
 
@@ -382,6 +392,25 @@ export class Store {
             .all(correlationId)
     ) as Array<{ envelope_json: string }>;
     return rows.map((row) => JSON.parse(row.envelope_json) as EventEnvelope);
+  }
+
+  getContext(): ContextState {
+    const row = this.database
+      .prepare("SELECT context, updated_at FROM context_state WHERE singleton = 1")
+      .get() as ContextState | undefined;
+    if (row === undefined) {
+      throw new Error("context 状态不存在");
+    }
+    return row;
+  }
+
+  setContext(context: ContextMode, updatedAt: string): ContextState {
+    this.database
+      .prepare(
+        "UPDATE context_state SET context = ?, updated_at = ? WHERE singleton = 1",
+      )
+      .run(context, updatedAt);
+    return this.getContext();
   }
 
   private hydrateActivity(row: ActivityRow): Activity {

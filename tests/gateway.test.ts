@@ -81,6 +81,7 @@ describe("HTTP + WebSocket 网关", () => {
       port: 0,
       databasePath: join(directory, "state.sqlite"),
       eventLogPath: join(directory, "events.jsonl"),
+      providerInventoryPath: join(process.cwd(), "devices.yaml"),
       sourceToken: "source-token-0123456789abcdef",
       ownerToken: "owner-token-0123456789abcdefg",
       pairingTtlMs: 60_000,
