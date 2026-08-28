@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:event-envelope:1.0.0",
+  "title": "Octoooo Event Envelope",
+  "description": "网关内部事件信封；correlation_id 必须贯穿全链。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "correlation_id",
+    "type",
+    "occurred_at",
+    "source",
+    "security",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "event_id": { "type": "string", "format": "uuid" },
+    "correlation_id": { "type": "string", "format": "uuid" },
+    "type": {
+      "enum": [
+        "activity.created",
+        "activity.updated",
+        "activity.delivered",
+        "activity.read",
+        "activity.dismissed",
+        "pairing.requested",
+        "pairing.approved",
+        "pairing.rejected",
+        "reply.received",
+        "routing.decided",
+        "system.context_changed"
+      ]
+    },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "kind": { "enum": ["source", "surface", "gateway", "owner"] }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_trust", "action_risk", "side_effect_allowed"],
+      "properties": {
+        "source_trust": { "enum": ["untrusted", "paired", "owner"] },
+        "action_risk": { "enum": ["L0", "L1", "L2", "L3", "L4", "L5"] },
+        "side_effect_allowed": { "type": "boolean" }
+      }
+    },
+    "payload": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "content_type", "data"],
+          "properties": {
+            "kind": { "const": "inline" },
+            "content_type": { "type": "string", "minLength": 1, "maxLength": 100 },
+            "data": {}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "content_type", "uri"],
+          "properties": {
+            "kind": { "const": "reference" },
+            "content_type": { "type": "string", "minLength": 1, "maxLength": 100 },
+            "uri": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^(https://|urn:)"
+            },
+            "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "object",
+            "properties": { "kind": { "const": "surface" } },
+            "required": ["kind"]
+          }
+        },
+        "required": ["source"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "security": {
+            "type": "object",
+            "properties": {
+              "action_risk": { "enum": ["L0", "L1"] },
+              "side_effect_allowed": { "const": false }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "security": {
+            "type": "object",
+            "properties": { "source_trust": { "const": "untrusted" } },
+            "required": ["source_trust"]
+          }
+        },
+        "required": ["security"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "security": {
+            "type": "object",
+            "properties": { "side_effect_allowed": { "const": false } }
+          }
+        }
+      }
+    }
+  ]
+}

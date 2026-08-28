@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:activity:1.0.0",
+  "title": "Octoooo Activity",
+  "description": "Activity 拥有唯一权威生命周期；Surface 的送达与 acknowledged 独立记录。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "owner",
+    "correlation_id",
+    "title",
+    "body",
+    "status",
+    "created_at",
+    "updated_at",
+    "deliveries"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "id": { "type": "string", "format": "uuid" },
+    "owner": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "correlation_id": { "type": "string", "format": "uuid" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "body": { "type": "string", "minLength": 1, "maxLength": 10000 },
+    "status": {
+      "enum": ["unread", "read", "acknowledged", "dismissed"],
+      "description": "权威生命周期状态；receiver-only 回调只更新 delivery，不得改写本字段。"
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "read_at": { "type": ["string", "null"], "format": "date-time" },
+    "dismissed_at": { "type": ["string", "null"], "format": "date-time" },
+    "deliveries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/delivery" }
+    }
+  },
+  "$defs": {
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["surface_id", "status", "updated_at"],
+      "properties": {
+        "surface_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "status": { "enum": ["pending", "delivered", "acknowledged", "failed"] },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "acknowledged_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  }
+}

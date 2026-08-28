@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:provider-inventory:1.0.0",
+  "title": "Octoooo Provider Inventory",
+  "description": "单人织网中的 Provider 机读清单。未明确 allowlisted 的 Provider 必须拒绝接入。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "providers"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "providers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/provider" }
+    }
+  },
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "owner",
+        "kind",
+        "always_on",
+        "input",
+        "output",
+        "compute",
+        "integration",
+        "allowlisted"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "kind": {
+          "enum": [
+            "computer",
+            "mobile",
+            "tablet",
+            "wearable",
+            "ambient",
+            "iot",
+            "cloud",
+            "ai-service"
+          ]
+        },
+        "always_on": { "enum": ["yes", "no", "mostly", "planned", "TBD"] },
+        "input": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "output": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "compute": { "enum": ["full", "limited", "none", "TBD"] },
+        "integration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "reliability"],
+          "properties": {
+            "mode": {
+              "enum": [
+                "native",
+                "official-api",
+                "bridge",
+                "automation",
+                "receiver-only",
+                "hack",
+                "TBD"
+              ]
+            },
+            "reliability": {
+              "enum": ["high", "medium", "low", "unverified", "TBD"]
+            }
+          }
+        },
+        "allowlisted": {
+          "type": "boolean",
+          "description": "必须显式为 true 才允许 adapter 接入。"
+        }
+      }
+    }
+  }
+}
