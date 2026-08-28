@@ -12,13 +12,15 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "backup": "node scripts/backup.mjs",
     "dev": "tsx src/index.ts",
     "e2e": "tsx scripts/e2e.ts",
     "lint": "eslint .",
+    "launchd": "node scripts/launchd.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:contracts": "vitest run tests/contracts.test.ts",
-    "gate": "pnpm lint && pnpm typecheck && pnpm test",
+    "gate": "pnpm lint && pnpm typecheck && pnpm test && pnpm e2e && pnpm build",
     "start": "node dist/index.js",
     "surface:mac": "tsx src/adapters/mac-surface.ts"
   },
