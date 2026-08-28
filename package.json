@@ -4,12 +4,16 @@
   "private": true,
   "description": "单人尺度的设备 × AI 织网",
   "type": "module",
+  "bin": {
+    "octo": "dist/cli.js"
+  },
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsx src/index.ts",
+    "e2e": "tsx scripts/e2e.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

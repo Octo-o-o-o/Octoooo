@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import {
   createServer,
   type IncomingMessage,
@@ -149,6 +150,18 @@ export class Gateway {
 
       if (method === "GET" && url.pathname === "/health") {
         this.sendJson(response, 200, { status: "ok", version: "1.0.0" });
+        return;
+      }
+
+      const staticFile = this.staticFile(url.pathname);
+      if (method === "GET" && staticFile !== null) {
+        response.statusCode = 200;
+        response.setHeader("Content-Type", staticFile.contentType);
+        response.setHeader(
+          "Content-Security-Policy",
+          "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' ws: wss:; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+        );
+        response.end(staticFile.content);
         return;
       }
 
@@ -421,6 +434,10 @@ export class Gateway {
       expires_at: expiresAt,
       approved_at: null,
     });
+    clearTimeout(session.authTimer);
+    session.authTimer = setTimeout(() => {
+      socket.close(4001, "pairing approval timeout");
+    }, this.config.pairingTtlMs);
     session.pendingCode = code;
     const event = this.journal.append({
       correlationId: randomUUID(),
@@ -692,6 +709,30 @@ export class Gateway {
     if (socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify(message));
     }
+  }
+
+  private staticFile(
+    pathname: string,
+  ): { contentType: string; content: Buffer } | null {
+    const files: Record<string, { name: string; contentType: string }> = {
+      "/": { name: "index.html", contentType: "text/html; charset=utf-8" },
+      "/app.js": {
+        name: "app.js",
+        contentType: "text/javascript; charset=utf-8",
+      },
+      "/styles.css": {
+        name: "styles.css",
+        contentType: "text/css; charset=utf-8",
+      },
+    };
+    const file = files[pathname];
+    if (file === undefined) {
+      return null;
+    }
+    return {
+      contentType: file.contentType,
+      content: readFileSync(new URL(`../web/${file.name}`, import.meta.url)),
+    };
   }
 
   private sendJson<T>(response: ServerResponse, status: number, body: T): void {

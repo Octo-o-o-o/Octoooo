@@ -89,6 +89,12 @@ describe("HTTP + WebSocket 网关", () => {
     const gateway = new Gateway(config);
     gateways.push(gateway);
     const address = await gateway.start();
+    const pageResponse = await fetch(address.url);
+    expect(pageResponse.status).toBe(200);
+    expect(pageResponse.headers.get("content-security-policy")).toContain(
+      "object-src 'none'",
+    );
+    expect(await pageResponse.text()).toContain("Octoooo Surface");
     const socket = new WebSocket(address.url.replace("http", "ws") + "/ws");
     sockets.push(socket);
     const inbox = new SocketInbox(socket);

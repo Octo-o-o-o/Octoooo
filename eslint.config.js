@@ -14,4 +14,18 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "error",
     },
   },
+  {
+    files: ["web/**/*.js"],
+    languageOptions: {
+      globals: {
+        crypto: "readonly",
+        document: "readonly",
+        localStorage: "readonly",
+        location: "readonly",
+        navigator: "readonly",
+        setTimeout: "readonly",
+        WebSocket: "readonly",
+      },
+    },
+  },
 );
