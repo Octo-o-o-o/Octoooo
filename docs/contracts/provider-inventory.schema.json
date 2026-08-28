@@ -10,6 +10,7 @@
     "schema_version": { "const": "1.0.0" },
     "providers": {
       "type": "array",
+      "$comment": "Provider.id 的唯一性由 docs/contracts/README.md 定义的 validator profile 强制。",
       "items": { "$ref": "#/$defs/provider" }
     }
   },
@@ -25,14 +26,12 @@
         "input",
         "output",
         "compute",
-        "integration",
+        "integration_mode",
+        "integration_reliability",
         "allowlisted"
       ],
       "properties": {
-        "id": {
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
-        },
+        "id": { "$ref": "#/$defs/provider_id" },
         "owner": {
           "type": "string",
           "minLength": 1,
@@ -47,7 +46,8 @@
             "ambient",
             "iot",
             "cloud",
-            "ai-service"
+            "ai-service",
+            "human"
           ]
         },
         "always_on": { "enum": ["yes", "no", "mostly", "planned", "TBD"] },
@@ -62,32 +62,29 @@
           "uniqueItems": true
         },
         "compute": { "enum": ["full", "limited", "none", "TBD"] },
-        "integration": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["mode", "reliability"],
-          "properties": {
-            "mode": {
-              "enum": [
-                "native",
-                "official-api",
-                "bridge",
-                "automation",
-                "receiver-only",
-                "hack",
-                "TBD"
-              ]
-            },
-            "reliability": {
-              "enum": ["high", "medium", "low", "unverified", "TBD"]
-            }
-          }
+        "integration_mode": {
+          "enum": [
+            "native",
+            "official-api",
+            "bridge",
+            "automation",
+            "receiver-only",
+            "hack",
+            "TBD"
+          ]
+        },
+        "integration_reliability": {
+          "enum": ["high", "medium", "low", "unverified", "TBD"]
         },
         "allowlisted": {
           "type": "boolean",
           "description": "必须显式为 true 才允许 adapter 接入。"
         }
       }
+    },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
     }
   }
 }

@@ -200,6 +200,7 @@ export class Gateway {
           correlationId: randomUUID(),
           type: "pairing.approved",
           source: { id: "owner", kind: "owner" },
+          subject: { kind: "device", id: device.id },
           security: {
             sourceTrust: "owner",
             actionRisk: "L2",
@@ -212,6 +213,7 @@ export class Gateway {
               device_id: device.id,
               role: device.role,
               scopes: device.scopes,
+              approved_by: "owner",
             },
           },
           occurredAt: approvedAt,
@@ -424,6 +426,7 @@ export class Gateway {
       correlationId: randomUUID(),
       type: "pairing.requested",
       source: { id: deviceId, kind: "surface" },
+      subject: { kind: "device", id: deviceId },
       security: {
         sourceTrust: "untrusted",
         actionRisk: "L0",

@@ -181,6 +181,9 @@ SayDo 三不做——不做设备注册、不做呈现路由、不做跨设备�
   重写交接 prompt 为 [07-IMPL-PROMPT-full-v1.md](07-IMPL-PROMPT-full-v1.md)
   （交付物 D1-D9、阶段 P1-P7、总验收 9 项、协作点仅物理必需；SayDo 仍不动，
   以通用 webhook adapter 承接）。
+- 2026-08-28：P1 三份核心契约完成零上下文只读对抗评审；3 项 P1、4 项 P2 经核实后全部修复，
+  回执与 validator profile 见 [review/2026-08-28-contract-review.md](review/2026-08-28-contract-review.md)
+  与 [contracts/README.md](contracts/README.md)。
 
 ## 5. Backlog（范围泄压阀）
 

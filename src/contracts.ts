@@ -41,15 +41,108 @@ export interface ContractValidationResult {
   errors: ErrorObject[];
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function semanticError(
+  instancePath: string,
+  keyword: string,
+  message: string,
+  params: Record<string, unknown>,
+): ErrorObject {
+  return {
+    instancePath,
+    schemaPath: `#/semantic/${keyword}`,
+    keyword,
+    params,
+    message,
+  };
+}
+
+function duplicateKeyErrors(
+  values: unknown[],
+  key: string,
+  path: string,
+): ErrorObject[] {
+  const seen = new Set<string>();
+  const errors: ErrorObject[] = [];
+  values.forEach((value, index) => {
+    if (!isRecord(value) || typeof value[key] !== "string") return;
+    const id = value[key];
+    if (seen.has(id)) {
+      errors.push(
+        semanticError(
+          `${path}/${index}/${key}`,
+          "uniqueBy",
+          `${key} 必须唯一`,
+          { key, duplicate: id },
+        ),
+      );
+    }
+    seen.add(id);
+  });
+  return errors;
+}
+
+function semanticErrors(name: ContractName, value: unknown): ErrorObject[] {
+  if (!isRecord(value)) return [];
+  if (name === "provider-inventory" && Array.isArray(value.providers)) {
+    return duplicateKeyErrors(value.providers, "id", "/providers");
+  }
+  if (name === "activity" && Array.isArray(value.deliveries)) {
+    return duplicateKeyErrors(value.deliveries, "surface_id", "/deliveries");
+  }
+  if (name !== "event-envelope") return [];
+
+  const subject = isRecord(value.subject) ? value.subject : null;
+  const payload = isRecord(value.payload) ? value.payload : null;
+  const data = payload !== null && isRecord(payload.data) ? payload.data : null;
+  if (subject === null || data === null || typeof value.type !== "string") return [];
+
+  let payloadSubject: unknown;
+  if (value.type === "activity.created" || value.type === "activity.updated") {
+    payloadSubject = data.id;
+  } else if (value.type.startsWith("activity.") || value.type === "routing.decided") {
+    payloadSubject = data.activity_id;
+  } else if (value.type.startsWith("pairing.")) {
+    payloadSubject = data.device_id;
+  } else if (value.type === "reply.received") {
+    payloadSubject = data.reply_id;
+  } else if (value.type === "system.context_changed") {
+    payloadSubject = data.context;
+  }
+
+  if (
+    typeof payloadSubject === "string" &&
+    typeof subject.id === "string" &&
+    payloadSubject !== subject.id
+  ) {
+    return [
+      semanticError(
+        "/subject/id",
+        "subjectMatchesPayload",
+        "subject.id 必须与 payload 资源 id 一致",
+        { subject: subject.id, payloadSubject },
+      ),
+    ];
+  }
+  return [];
+}
+
 export function validateContract(
   name: ContractName,
   value: unknown,
 ): ContractValidationResult {
   const validator = validators[name];
-  const valid = validator(value);
+  const schemaValid = validator(value);
+  const errors = [
+    ...(schemaValid ? [] : (validator.errors ?? [])),
+    ...semanticErrors(name, value),
+  ];
 
   return {
-    valid,
-    errors: valid ? [] : (validator.errors ?? []),
+    valid: errors.length === 0,
+    errors,
   };
 }

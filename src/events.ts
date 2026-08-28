@@ -6,22 +6,34 @@ import type { Store } from "./store.js";
 import type {
   ActionRisk,
   EventEnvelope,
-  EventPayload,
   EventType,
   SourceKind,
   SourceTrust,
 } from "./types.js";
 
+type NewEventPayload =
+  | { kind: "inline"; content_type: string; data: unknown }
+  | {
+      kind: "reference";
+      content_type: string;
+      uri: string;
+      sha256: string;
+    };
+
 export interface NewEvent {
   correlationId: string;
   type: EventType;
   source: { id: string; kind: SourceKind };
+  subject: {
+    kind: "activity" | "device" | "reply" | "context" | "system";
+    id: string;
+  };
   security: {
     sourceTrust: SourceTrust;
     actionRisk: ActionRisk;
     sideEffectAllowed: boolean;
   };
-  payload: EventPayload;
+  payload: NewEventPayload;
   occurredAt?: string;
 }
 
@@ -39,12 +51,13 @@ export class EventJournal {
       type: input.type,
       occurred_at: input.occurredAt ?? new Date().toISOString(),
       source: input.source,
+      subject: input.subject,
       security: {
         source_trust: input.security.sourceTrust,
         action_risk: input.security.actionRisk,
         side_effect_allowed: input.security.sideEffectAllowed,
       },
-      payload: input.payload,
+      payload: { payload_version: "1.0.0", ...input.payload },
     };
 
     const validation = validateContract("event-envelope", envelope);

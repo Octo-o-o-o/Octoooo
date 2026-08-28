@@ -16,7 +16,8 @@ const validContracts = {
         input: ["touch", "keyboard"],
         output: ["screen-large"],
         compute: "limited",
-        integration: { mode: "native", reliability: "high" },
+        integration_mode: "native",
+        integration_reliability: "high",
         allowlisted: true,
       },
     ],
@@ -31,11 +32,14 @@ const validContracts = {
     status: "unread",
     created_at: now,
     updated_at: now,
+    read_at: null,
+    dismissed_at: null,
     deliveries: [
       {
         surface_id: "web-surface",
         status: "delivered",
         updated_at: now,
+        acknowledged_at: null,
       },
     ],
   },
@@ -46,6 +50,7 @@ const validContracts = {
     type: "activity.created",
     occurred_at: now,
     source: { id: "test-source", kind: "source" },
+    subject: { kind: "activity", id: "00000000-0000-4000-8000-000000000001" },
     security: {
       source_trust: "owner",
       action_risk: "L1",
@@ -53,8 +58,22 @@ const validContracts = {
     },
     payload: {
       kind: "inline",
+      payload_version: "1.0.0",
       content_type: "application/json",
-      data: { title: "测试事项" },
+      data: {
+        schema_version: "1.0.0",
+        id: "00000000-0000-4000-8000-000000000001",
+        owner: "owner",
+        correlation_id: "00000000-0000-4000-8000-000000000002",
+        title: "测试事项",
+        body: "契约载荷",
+        status: "unread",
+        created_at: now,
+        updated_at: now,
+        read_at: null,
+        dismissed_at: null,
+        deliveries: [],
+      },
     },
   },
 } satisfies Record<(typeof contractNames)[number], unknown>;
@@ -127,6 +146,32 @@ describe("核心契约", () => {
     expect(validateContract("event-envelope", invalid).valid).toBe(false);
   });
 
+  it("Surface 不能伪报 owner trust 或批准配对", () => {
+    const invalid = {
+      ...validContracts["event-envelope"],
+      type: "pairing.approved",
+      source: { id: "tab5-desk", kind: "surface" },
+      subject: { kind: "device", id: "tab5-desk" },
+      security: {
+        source_trust: "owner",
+        action_risk: "L1",
+        side_effect_allowed: false,
+      },
+      payload: {
+        kind: "inline",
+        payload_version: "1.0.0",
+        content_type: "application/json",
+        data: {
+          device_id: "tab5-desk",
+          role: "surface",
+          scopes: ["activity:view"],
+          approved_by: "owner",
+        },
+      },
+    };
+    expect(validateContract("event-envelope", invalid).valid).toBe(false);
+  });
+
   it("不可信来源不能声明副作用", () => {
     const invalid = {
       ...validContracts["event-envelope"],
@@ -144,10 +189,69 @@ describe("核心契约", () => {
       ...validContracts["event-envelope"],
       payload: {
         kind: "reference",
+        payload_version: "1.0.0",
         content_type: "text/plain",
         uri: "file:///tmp/secret",
+        sha256: "a".repeat(64),
       },
     };
     expect(validateContract("event-envelope", invalid).valid).toBe(false);
+  });
+
+  it("Provider id 与 delivery surface_id 必须分别唯一", () => {
+    const provider = validContracts["provider-inventory"].providers[0];
+    expect(
+      validateContract("provider-inventory", {
+        ...validContracts["provider-inventory"],
+        providers: [provider, { ...provider, allowlisted: false }],
+      }).valid,
+    ).toBe(false);
+
+    const delivery = validContracts.activity.deliveries[0];
+    expect(
+      validateContract("activity", {
+        ...validContracts.activity,
+        deliveries: [delivery, { ...delivery, status: "unknown" }],
+      }).valid,
+    ).toBe(false);
+  });
+
+  it("Activity 状态与时间戳必须一致", () => {
+    expect(
+      validateContract("activity", {
+        ...validContracts.activity,
+        status: "read",
+        read_at: null,
+      }).valid,
+    ).toBe(false);
+    expect(
+      validateContract("activity", {
+        ...validContracts.activity,
+        status: "unread",
+        read_at: now,
+      }).valid,
+    ).toBe(false);
+  });
+
+  it("事件 type 必须携带对应目标与 payload，且二者 id 一致", () => {
+    const base = validContracts["event-envelope"];
+    expect(
+      validateContract("event-envelope", {
+        ...base,
+        type: "activity.read",
+        payload: {
+          kind: "inline",
+          payload_version: "1.0.0",
+          content_type: "application/json",
+          data: null,
+        },
+      }).valid,
+    ).toBe(false);
+    expect(
+      validateContract("event-envelope", {
+        ...base,
+        subject: { kind: "activity", id: "00000000-0000-4000-8000-000000000009" },
+      }).valid,
+    ).toBe(false);
   });
 });

@@ -8,6 +8,7 @@ export const activityStatuses = [
 export type ActivityStatus = (typeof activityStatuses)[number];
 
 export const deliveryStatuses = [
+  "unknown",
   "pending",
   "delivered",
   "acknowledged",
@@ -43,6 +44,7 @@ export const eventTypes = [
   "activity.updated",
   "activity.delivered",
   "activity.read",
+  "activity.acknowledged",
   "activity.dismissed",
   "pairing.requested",
   "pairing.approved",
@@ -60,14 +62,16 @@ export type ActionRisk = "L0" | "L1" | "L2" | "L3" | "L4" | "L5";
 export type EventPayload =
   | {
       kind: "inline";
+      payload_version: "1.0.0";
       content_type: string;
       data: unknown;
     }
   | {
       kind: "reference";
+      payload_version: "1.0.0";
       content_type: string;
       uri: string;
-      sha256?: string;
+      sha256: string;
     };
 
 export interface EventEnvelope {
@@ -79,6 +83,10 @@ export interface EventEnvelope {
   source: {
     id: string;
     kind: SourceKind;
+  };
+  subject: {
+    kind: "activity" | "device" | "reply" | "context" | "system";
+    id: string;
   };
   security: {
     source_trust: SourceTrust;

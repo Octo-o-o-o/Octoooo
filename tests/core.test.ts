@@ -125,7 +125,7 @@ describe("网关核心持久化", () => {
     expect(result.event).toMatchObject({
       type: "reply.received",
       security: {
-        source_trust: "paired",
+        source_trust: "untrusted",
         action_risk: "L0",
         side_effect_allowed: false,
       },

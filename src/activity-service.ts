@@ -50,6 +50,7 @@ export class ActivityService {
       correlationId: activity.correlation_id,
       type: "activity.created",
       source: { id: input.sourceId, kind: "source" },
+      subject: { kind: "activity", id: activity.id },
       security: {
         sourceTrust: "owner",
         actionRisk: "L1",
@@ -80,8 +81,9 @@ export class ActivityService {
       correlationId: activity.correlation_id,
       type: "activity.read",
       source: { id: surfaceId, kind: "surface" },
+      subject: { kind: "activity", id },
       security: {
-        sourceTrust: "paired",
+        sourceTrust: "untrusted",
         actionRisk: "L0",
         sideEffectAllowed: false,
       },
@@ -103,6 +105,7 @@ export class ActivityService {
       correlationId: activity.correlation_id,
       type: "activity.delivered",
       source: { id: "gateway", kind: "gateway" },
+      subject: { kind: "activity", id: activityId },
       security: {
         sourceTrust: "owner",
         actionRisk: "L1",
@@ -126,8 +129,9 @@ export class ActivityService {
       correlationId: activity.correlation_id,
       type: "activity.delivered",
       source: { id: surfaceId, kind: "surface" },
+      subject: { kind: "activity", id: activityId },
       security: {
-        sourceTrust: "paired",
+        sourceTrust: "untrusted",
         actionRisk: "L0",
         sideEffectAllowed: false,
       },
@@ -164,8 +168,9 @@ export class ActivityService {
       correlationId: reply.correlation_id,
       type: "reply.received",
       source: { id: input.deviceId, kind: "surface" },
+      subject: { kind: "reply", id: reply.id },
       security: {
-        sourceTrust: "paired",
+        sourceTrust: "untrusted",
         actionRisk: "L0",
         sideEffectAllowed: false,
       },

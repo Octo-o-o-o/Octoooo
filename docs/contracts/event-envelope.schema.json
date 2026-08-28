@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:octoooo:schema:event-envelope:1.0.0",
   "title": "Octoooo Event Envelope",
-  "description": "网关内部事件信封；correlation_id 必须贯穿全链。",
+  "description": "网关内部事件信封；correlation_id 必须贯穿全链，subject 明确目标资源。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,19 +12,21 @@
     "type",
     "occurred_at",
     "source",
+    "subject",
     "security",
     "payload"
   ],
   "properties": {
     "schema_version": { "const": "1.0.0" },
-    "event_id": { "type": "string", "format": "uuid" },
-    "correlation_id": { "type": "string", "format": "uuid" },
+    "event_id": { "$ref": "#/$defs/uuid" },
+    "correlation_id": { "$ref": "#/$defs/uuid" },
     "type": {
       "enum": [
         "activity.created",
         "activity.updated",
         "activity.delivered",
         "activity.read",
+        "activity.acknowledged",
         "activity.dismissed",
         "pairing.requested",
         "pairing.approved",
@@ -34,14 +36,23 @@
         "system.context_changed"
       ]
     },
-    "occurred_at": { "type": "string", "format": "date-time" },
+    "occurred_at": { "$ref": "#/$defs/date_time" },
     "source": {
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "kind"],
       "properties": {
-        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "id": { "$ref": "#/$defs/provider_id" },
         "kind": { "enum": ["source", "surface", "gateway", "owner"] }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["activity", "device", "reply", "context", "system"] },
+        "id": { "$ref": "#/$defs/subject_id" }
       }
     },
     "security": {
@@ -59,9 +70,10 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kind", "content_type", "data"],
+          "required": ["kind", "payload_version", "content_type", "data"],
           "properties": {
             "kind": { "const": "inline" },
+            "payload_version": { "const": "1.0.0" },
             "content_type": { "type": "string", "minLength": 1, "maxLength": 100 },
             "data": {}
           }
@@ -69,14 +81,15 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kind", "content_type", "uri"],
+          "required": ["kind", "payload_version", "content_type", "uri", "sha256"],
           "properties": {
             "kind": { "const": "reference" },
+            "payload_version": { "const": "1.0.0" },
             "content_type": { "type": "string", "minLength": 1, "maxLength": 100 },
             "uri": {
               "type": "string",
               "format": "uri",
-              "pattern": "^(https://|urn:)"
+              "pattern": "^urn:[A-Za-z0-9][A-Za-z0-9:._-]{1,500}$"
             },
             "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
           }
@@ -100,9 +113,19 @@
       "then": {
         "type": "object",
         "properties": {
+          "type": {
+            "enum": [
+              "activity.delivered",
+              "activity.read",
+              "activity.dismissed",
+              "pairing.requested",
+              "reply.received"
+            ]
+          },
           "security": {
             "type": "object",
             "properties": {
+              "source_trust": { "const": "untrusted" },
               "action_risk": { "enum": ["L0", "L1"] },
               "side_effect_allowed": { "const": false }
             }
@@ -116,8 +139,8 @@
         "properties": {
           "security": {
             "type": "object",
-            "properties": { "source_trust": { "const": "untrusted" } },
-            "required": ["source_trust"]
+            "properties": { "side_effect_allowed": { "const": true } },
+            "required": ["side_effect_allowed"]
           }
         },
         "required": ["security"]
@@ -125,12 +148,481 @@
       "then": {
         "type": "object",
         "properties": {
+          "source": {
+            "type": "object",
+            "properties": { "kind": { "const": "owner" } }
+          },
           "security": {
             "type": "object",
-            "properties": { "side_effect_allowed": { "const": false } }
+            "properties": { "source_trust": { "const": "owner" } }
           }
         }
       }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_activity_created" },
+      "then": { "$ref": "#/$defs/event_activity_created" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_activity_updated" },
+      "then": { "$ref": "#/$defs/event_activity_updated" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_activity_delivered" },
+      "then": { "$ref": "#/$defs/event_activity_delivered" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_activity_read" },
+      "then": { "$ref": "#/$defs/event_activity_read" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_activity_acknowledged" },
+      "then": { "$ref": "#/$defs/event_activity_acknowledged" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_activity_dismissed" },
+      "then": { "$ref": "#/$defs/event_activity_dismissed" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_pairing_requested" },
+      "then": { "$ref": "#/$defs/event_pairing_requested" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_pairing_approved" },
+      "then": { "$ref": "#/$defs/event_pairing_approved" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_pairing_rejected" },
+      "then": { "$ref": "#/$defs/event_pairing_rejected" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_reply_received" },
+      "then": { "$ref": "#/$defs/event_reply_received" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_routing_decided" },
+      "then": { "$ref": "#/$defs/event_routing_decided" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_context_changed" },
+      "then": { "$ref": "#/$defs/event_context_changed" }
     }
-  ]
+  ],
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "date_time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "subject_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{1,127}$"
+    },
+    "device_scope": {
+      "enum": ["activity:view", "activity:read", "reply:create", "event:create"]
+    },
+    "device_role": { "enum": ["surface", "source", "observer"] },
+    "inline_payload_with": {
+      "type": "object",
+      "properties": { "kind": { "const": "inline" }, "data": {} },
+      "required": ["kind", "data"]
+    },
+    "type_activity_created": {
+      "type": "object",
+      "properties": { "type": { "const": "activity.created" } },
+      "required": ["type"]
+    },
+    "type_activity_updated": {
+      "type": "object",
+      "properties": { "type": { "const": "activity.updated" } },
+      "required": ["type"]
+    },
+    "type_activity_delivered": {
+      "type": "object",
+      "properties": { "type": { "const": "activity.delivered" } },
+      "required": ["type"]
+    },
+    "type_activity_read": {
+      "type": "object",
+      "properties": { "type": { "const": "activity.read" } },
+      "required": ["type"]
+    },
+    "type_activity_acknowledged": {
+      "type": "object",
+      "properties": { "type": { "const": "activity.acknowledged" } },
+      "required": ["type"]
+    },
+    "type_activity_dismissed": {
+      "type": "object",
+      "properties": { "type": { "const": "activity.dismissed" } },
+      "required": ["type"]
+    },
+    "type_pairing_requested": {
+      "type": "object",
+      "properties": { "type": { "const": "pairing.requested" } },
+      "required": ["type"]
+    },
+    "type_pairing_approved": {
+      "type": "object",
+      "properties": { "type": { "const": "pairing.approved" } },
+      "required": ["type"]
+    },
+    "type_pairing_rejected": {
+      "type": "object",
+      "properties": { "type": { "const": "pairing.rejected" } },
+      "required": ["type"]
+    },
+    "type_reply_received": {
+      "type": "object",
+      "properties": { "type": { "const": "reply.received" } },
+      "required": ["type"]
+    },
+    "type_routing_decided": {
+      "type": "object",
+      "properties": { "type": { "const": "routing.decided" } },
+      "required": ["type"]
+    },
+    "type_context_changed": {
+      "type": "object",
+      "properties": { "type": { "const": "system.context_changed" } },
+      "required": ["type"]
+    },
+    "activity_subject": {
+      "type": "object",
+      "properties": { "kind": { "const": "activity" } }
+    },
+    "device_subject": {
+      "type": "object",
+      "properties": { "kind": { "const": "device" } }
+    },
+    "reply_subject": {
+      "type": "object",
+      "properties": { "kind": { "const": "reply" } }
+    },
+    "context_subject": {
+      "type": "object",
+      "properties": { "kind": { "const": "context" } }
+    },
+    "event_activity_created": {
+      "type": "object",
+      "properties": {
+        "subject": { "$ref": "#/$defs/activity_subject" },
+        "payload": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": { "const": "inline" },
+                "data": { "$ref": "urn:octoooo:schema:activity:1.0.0" }
+              },
+              "required": ["kind", "data"]
+            },
+            {
+              "type": "object",
+              "properties": { "kind": { "const": "reference" } },
+              "required": ["kind"]
+            }
+          ]
+        }
+      }
+    },
+    "event_activity_updated": {
+      "type": "object",
+      "properties": {
+        "subject": { "$ref": "#/$defs/activity_subject" },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "urn:octoooo:schema:activity:1.0.0" } } }
+          ]
+        }
+      }
+    },
+    "event_activity_delivered": {
+      "type": "object",
+      "properties": {
+        "subject": { "$ref": "#/$defs/activity_subject" },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/activity_delivery_data" } } }
+          ]
+        }
+      }
+    },
+    "event_activity_read": {
+      "type": "object",
+      "properties": {
+        "subject": { "$ref": "#/$defs/activity_subject" },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/activity_read_data" } } }
+          ]
+        }
+      }
+    },
+    "event_activity_acknowledged": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": { "kind": { "const": "owner" } }
+        },
+        "subject": { "$ref": "#/$defs/activity_subject" },
+        "security": {
+          "type": "object",
+          "properties": { "source_trust": { "const": "owner" } }
+        },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/activity_acknowledged_data" } } }
+          ]
+        }
+      }
+    },
+    "event_activity_dismissed": {
+      "type": "object",
+      "properties": {
+        "subject": { "$ref": "#/$defs/activity_subject" },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/activity_dismissed_data" } } }
+          ]
+        }
+      }
+    },
+    "event_pairing_requested": {
+      "type": "object",
+      "properties": {
+        "subject": { "$ref": "#/$defs/device_subject" },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/pairing_requested_data" } } }
+          ]
+        }
+      }
+    },
+    "event_pairing_approved": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": { "kind": { "const": "owner" } }
+        },
+        "subject": { "$ref": "#/$defs/device_subject" },
+        "security": {
+          "type": "object",
+          "properties": { "source_trust": { "const": "owner" } }
+        },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/pairing_approved_data" } } }
+          ]
+        }
+      }
+    },
+    "event_pairing_rejected": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": { "kind": { "const": "owner" } }
+        },
+        "subject": { "$ref": "#/$defs/device_subject" },
+        "security": {
+          "type": "object",
+          "properties": { "source_trust": { "const": "owner" } }
+        },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/pairing_rejected_data" } } }
+          ]
+        }
+      }
+    },
+    "event_reply_received": {
+      "type": "object",
+      "properties": {
+        "subject": { "$ref": "#/$defs/reply_subject" },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/reply_data" } } }
+          ]
+        }
+      }
+    },
+    "event_routing_decided": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": { "kind": { "enum": ["gateway", "owner"] } }
+        },
+        "subject": { "$ref": "#/$defs/activity_subject" },
+        "security": {
+          "type": "object",
+          "properties": {
+            "source_trust": { "const": "owner" },
+            "side_effect_allowed": { "const": false }
+          }
+        },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/routing_data" } } }
+          ]
+        }
+      }
+    },
+    "event_context_changed": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": { "kind": { "const": "owner" } }
+        },
+        "subject": { "$ref": "#/$defs/context_subject" },
+        "security": {
+          "type": "object",
+          "properties": { "source_trust": { "const": "owner" } }
+        },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/context_data" } } }
+          ]
+        }
+      }
+    },
+    "activity_delivery_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["activity_id", "surface_id", "status"],
+      "properties": {
+        "activity_id": { "$ref": "#/$defs/uuid" },
+        "surface_id": { "$ref": "#/$defs/provider_id" },
+        "status": {
+          "enum": ["unknown", "pending", "delivered", "acknowledged", "failed"]
+        }
+      }
+    },
+    "activity_read_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["activity_id", "status"],
+      "properties": {
+        "activity_id": { "$ref": "#/$defs/uuid" },
+        "status": { "const": "read" }
+      }
+    },
+    "activity_acknowledged_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["activity_id", "status"],
+      "properties": {
+        "activity_id": { "$ref": "#/$defs/uuid" },
+        "status": { "const": "acknowledged" }
+      }
+    },
+    "activity_dismissed_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["activity_id", "status"],
+      "properties": {
+        "activity_id": { "$ref": "#/$defs/uuid" },
+        "status": { "const": "dismissed" }
+      }
+    },
+    "pairing_requested_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["device_id", "label", "expires_at"],
+      "properties": {
+        "device_id": { "$ref": "#/$defs/provider_id" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "expires_at": { "$ref": "#/$defs/date_time" }
+      }
+    },
+    "pairing_approved_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["device_id", "role", "scopes", "approved_by"],
+      "properties": {
+        "device_id": { "$ref": "#/$defs/provider_id" },
+        "role": { "$ref": "#/$defs/device_role" },
+        "scopes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/device_scope" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "approved_by": { "$ref": "#/$defs/provider_id" }
+      }
+    },
+    "pairing_rejected_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["device_id", "rejected_by", "reason"],
+      "properties": {
+        "device_id": { "$ref": "#/$defs/provider_id" },
+        "rejected_by": { "$ref": "#/$defs/provider_id" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      }
+    },
+    "reply_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reply_id", "activity_id", "text", "destination"],
+      "properties": {
+        "reply_id": { "$ref": "#/$defs/uuid" },
+        "activity_id": {
+          "oneOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }]
+        },
+        "text": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "destination": { "const": "test-inbox" }
+      }
+    },
+    "routing_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["activity_id", "targets", "reasons"],
+      "properties": {
+        "activity_id": { "$ref": "#/$defs/uuid" },
+        "targets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/provider_id" },
+          "uniqueItems": true
+        },
+        "reasons": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    },
+    "context_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "changed_by"],
+      "properties": {
+        "context": { "enum": ["home", "away", "dnd"] },
+        "changed_by": { "$ref": "#/$defs/provider_id" }
+      }
+    }
+  }
 }

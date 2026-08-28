@@ -112,7 +112,7 @@ export class Store {
       CREATE TABLE IF NOT EXISTS deliveries (
         activity_id TEXT NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
         surface_id TEXT NOT NULL,
-        status TEXT NOT NULL CHECK (status IN ('pending', 'delivered', 'acknowledged', 'failed')),
+        status TEXT NOT NULL CHECK (status IN ('unknown', 'pending', 'delivered', 'acknowledged', 'failed')),
         updated_at TEXT NOT NULL,
         acknowledged_at TEXT,
         PRIMARY KEY (activity_id, surface_id)

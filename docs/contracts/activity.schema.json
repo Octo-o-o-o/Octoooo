@@ -15,42 +15,127 @@
     "status",
     "created_at",
     "updated_at",
+    "read_at",
+    "dismissed_at",
     "deliveries"
   ],
   "properties": {
     "schema_version": { "const": "1.0.0" },
-    "id": { "type": "string", "format": "uuid" },
+    "id": { "$ref": "#/$defs/uuid" },
     "owner": { "type": "string", "minLength": 1, "maxLength": 64 },
-    "correlation_id": { "type": "string", "format": "uuid" },
+    "correlation_id": { "$ref": "#/$defs/uuid" },
     "title": { "type": "string", "minLength": 1, "maxLength": 200 },
     "body": { "type": "string", "minLength": 1, "maxLength": 10000 },
     "status": {
       "enum": ["unread", "read", "acknowledged", "dismissed"],
       "description": "权威生命周期状态；receiver-only 回调只更新 delivery，不得改写本字段。"
     },
-    "created_at": { "type": "string", "format": "date-time" },
-    "updated_at": { "type": "string", "format": "date-time" },
-    "read_at": { "type": ["string", "null"], "format": "date-time" },
-    "dismissed_at": { "type": ["string", "null"], "format": "date-time" },
+    "created_at": { "$ref": "#/$defs/date_time" },
+    "updated_at": { "$ref": "#/$defs/date_time" },
+    "read_at": {
+      "oneOf": [{ "$ref": "#/$defs/date_time" }, { "type": "null" }]
+    },
+    "dismissed_at": {
+      "oneOf": [{ "$ref": "#/$defs/date_time" }, { "type": "null" }]
+    },
     "deliveries": {
       "type": "array",
+      "$comment": "surface_id 的唯一性由 docs/contracts/README.md 定义的 validator profile 强制。",
       "items": { "$ref": "#/$defs/delivery" }
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": { "status": { "const": "read" } },
+        "required": ["status"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "read_at": { "$ref": "#/$defs/date_time" },
+          "dismissed_at": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": { "status": { "const": "dismissed" } },
+        "required": ["status"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "dismissed_at": { "$ref": "#/$defs/date_time" }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "status": { "enum": ["unread", "acknowledged"] }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "read_at": { "type": "null" },
+          "dismissed_at": { "type": "null" }
+        }
+      }
+    }
+  ],
   "$defs": {
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "date_time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
     "delivery": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["surface_id", "status", "updated_at"],
+      "required": ["surface_id", "status", "updated_at", "acknowledged_at"],
       "properties": {
         "surface_id": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
         },
-        "status": { "enum": ["pending", "delivered", "acknowledged", "failed"] },
-        "updated_at": { "type": "string", "format": "date-time" },
-        "acknowledged_at": { "type": ["string", "null"], "format": "date-time" }
-      }
+        "status": {
+          "enum": ["unknown", "pending", "delivered", "acknowledged", "failed"]
+        },
+        "updated_at": { "$ref": "#/$defs/date_time" },
+        "acknowledged_at": {
+          "oneOf": [{ "$ref": "#/$defs/date_time" }, { "type": "null" }]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": { "status": { "const": "acknowledged" } },
+            "required": ["status"]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "acknowledged_at": { "$ref": "#/$defs/date_time" }
+            }
+          },
+          "else": {
+            "type": "object",
+            "properties": { "acknowledged_at": { "type": "null" } }
+          }
+        }
+      ]
     }
   }
 }
