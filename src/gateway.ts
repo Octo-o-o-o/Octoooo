@@ -9,6 +9,8 @@ import {
 import type { AddressInfo } from "node:net";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { ActivityService } from "./activity-service.js";
+import { NtfyAdapter } from "./adapters/ntfy.js";
+import { verifyCallback, type CallbackChannel } from "./callbacks.js";
 import type { GatewayConfig } from "./config.js";
 import { EventJournal } from "./events.js";
 import {
@@ -66,12 +68,20 @@ export class Gateway {
     maxPayload: 32 * 1024,
   });
   private readonly sessions = new Map<WebSocket, ClientSession>();
+  private readonly ntfy: NtfyAdapter | null;
   private started = false;
 
-  constructor(private readonly config: GatewayConfig) {
+  constructor(
+    private readonly config: GatewayConfig,
+    dependencies: { fetch?: typeof fetch } = {},
+  ) {
     this.store = new Store(config.databasePath);
     this.journal = new EventJournal(this.store, config.eventLogPath);
     this.activities = new ActivityService(this.store, this.journal);
+    this.ntfy =
+      config.ntfy === null
+        ? null
+        : new NtfyAdapter(config.ntfy, dependencies.fetch ?? fetch);
     this.server = createServer((request, response) => {
       void this.handleHttp(request, response);
     });
@@ -178,10 +188,78 @@ export class Gateway {
           sourceId: "webhook",
           ...(correlationId === undefined ? {} : { correlationId }),
         });
-        const delivered = this.broadcastActivity(result.activity, result.event);
+        let delivered = this.broadcastActivity(result.activity, result.event);
+        const warnings: string[] = [];
+        if (this.ntfy !== null) {
+          try {
+            await this.ntfy.publish(delivered);
+            delivered = this.activities.recordDelivery(
+              delivered.id,
+              "ntfy-mobile",
+            ).activity;
+          } catch (error) {
+            delivered = this.activities.recordDelivery(
+              delivered.id,
+              "ntfy-mobile",
+              "failed",
+            ).activity;
+            warnings.push(
+              error instanceof Error ? error.message : "ntfy publish failed",
+            );
+          }
+        }
         this.sendJson(response, 201, {
           activity: delivered,
           event: result.event,
+          warnings,
+        });
+        return;
+      }
+
+      const callbackMatch = url.pathname.match(
+        /^\/v1\/callbacks\/(ntfy|mac)\/([0-9a-f-]{36})\/([a-f0-9]{64})$/,
+      );
+      if (method === "OPTIONS" && callbackMatch !== null) {
+        this.setCallbackCors(response, callbackMatch[1]);
+        response.statusCode = 204;
+        response.end();
+        return;
+      }
+      if (
+        callbackMatch !== null &&
+        (method === "POST" || (method === "GET" && callbackMatch[1] === "mac"))
+      ) {
+        const channel = callbackMatch[1] as CallbackChannel;
+        const activityId = callbackMatch[2];
+        const signature = callbackMatch[3];
+        if (
+          activityId === undefined ||
+          signature === undefined ||
+          this.config.callback === null ||
+          !verifyCallback(
+            this.config.callback.secret,
+            channel,
+            activityId,
+            signature,
+          )
+        ) {
+          throw new HttpError(401, "回调签名无效");
+        }
+        const surfaceId = channel === "ntfy" ? "ntfy-mobile" : "mac-notification";
+        const result = this.activities.acknowledgeDelivery(
+          activityId,
+          surfaceId,
+        );
+        this.broadcast({
+          type: "activity.delivery.updated",
+          activity: result.activity,
+          event: result.event,
+        });
+        this.setCallbackCors(response, channel);
+        this.sendJson(response, 200, {
+          activity_id: activityId,
+          delivery_status: "acknowledged",
+          activity_status: result.activity.status,
         });
         return;
       }
@@ -739,6 +817,20 @@ export class Gateway {
     response.statusCode = status;
     response.setHeader("Content-Type", "application/json; charset=utf-8");
     response.end(JSON.stringify(body));
+  }
+
+  private setCallbackCors(
+    response: ServerResponse,
+    channel: string | undefined,
+  ): void {
+    if (channel !== "ntfy" || this.config.ntfy === null) return;
+    response.setHeader(
+      "Access-Control-Allow-Origin",
+      new URL(this.config.ntfy.serverUrl).origin,
+    );
+    response.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    response.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    response.setHeader("Vary", "Origin");
   }
 
   private isClientError(message: string): boolean {

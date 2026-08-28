@@ -15,7 +15,7 @@ class Inbox {
   private readonly messages: Message[] = [];
   private notify: (() => void) | null = null;
 
-  constructor(socket: WebSocket) {
+  constructor(readonly socket: WebSocket) {
     socket.on("message", (data) => {
       this.messages.push(JSON.parse(data.toString()) as Message);
       this.notify?.();
@@ -46,6 +46,76 @@ class Inbox {
   }
 }
 
+async function pairSurface(
+  baseUrl: string,
+  ownerToken: string,
+  deviceId: string,
+  sockets: WebSocket[],
+): Promise<{ inbox: Inbox; token: string }> {
+  const socket = new WebSocket(`${baseUrl.replace("http", "ws")}/ws`);
+  sockets.push(socket);
+  const inbox = new Inbox(socket);
+  await inbox.next("hello");
+  socket.send(
+    JSON.stringify({ type: "pair.request", device_id: deviceId, label: deviceId }),
+  );
+  const challenge = await inbox.next("pairing.required");
+  const approvalResponse = await fetch(
+    `${baseUrl}/v1/pairings/${String(challenge.code)}/approve`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${ownerToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        role: "surface",
+        scopes: ["activity:view", "activity:read", "reply:create"],
+      }),
+    },
+  );
+  if (!approvalResponse.ok) throw new Error("配对批准失败");
+  const approval = (await approvalResponse.json()) as { token: string };
+  await inbox.next("pairing.approved");
+  socket.send(
+    JSON.stringify({ type: "auth", device_id: deviceId, token: approval.token }),
+  );
+  await inbox.next("auth.ok");
+  await inbox.next("sync");
+  return { inbox, token: approval.token };
+}
+
+async function reconnectSurface(
+  baseUrl: string,
+  deviceId: string,
+  token: string,
+  sockets: WebSocket[],
+): Promise<Inbox> {
+  const socket = new WebSocket(`${baseUrl.replace("http", "ws")}/ws`);
+  sockets.push(socket);
+  const inbox = new Inbox(socket);
+  await inbox.next("hello");
+  socket.send(JSON.stringify({ type: "auth", device_id: deviceId, token }));
+  await inbox.next("auth.ok");
+  return inbox;
+}
+
+async function sendActivity(
+  baseUrl: string,
+  sourceToken: string,
+  title: string,
+): Promise<void> {
+  const response = await fetch(`${baseUrl}/v1/events`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${sourceToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ title, body: title }),
+  });
+  if (response.status !== 201) throw new Error("投递失败");
+}
+
 async function main(): Promise<void> {
   const directory = mkdtempSync(join(tmpdir(), "octoooo-e2e-"));
   const config: GatewayConfig = {
@@ -57,74 +127,44 @@ async function main(): Promise<void> {
     ownerToken: "e2e-owner-token-0123456789abcdefg",
     pairingTtlMs: 60_000,
     maxBodyBytes: 32 * 1024,
+    callback: null,
+    ntfy: null,
   };
   const gateway = new Gateway(config);
-  let socket: WebSocket | null = null;
+  const sockets: WebSocket[] = [];
 
   try {
     const address = await gateway.start();
-    socket = new WebSocket(address.url.replace("http", "ws") + "/ws");
-    const inbox = new Inbox(socket);
-    await inbox.next("hello");
-    socket.send(
-      JSON.stringify({
-        type: "pair.request",
-        device_id: "e2e-web",
-        label: "E2E Web",
-      }),
+    const first = await pairSurface(
+      address.url,
+      config.ownerToken,
+      "e2e-web-first",
+      sockets,
     );
-    const challenge = await inbox.next("pairing.required");
-    const approvalResponse = await fetch(
-      `${address.url}/v1/pairings/${String(challenge.code)}/approve`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${config.ownerToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          role: "surface",
-          scopes: ["activity:view", "activity:read", "reply:create"],
-        }),
-      },
+    const second = await pairSurface(
+      address.url,
+      config.ownerToken,
+      "e2e-web-second",
+      sockets,
     );
-    if (!approvalResponse.ok) throw new Error("配对批准失败");
-    const approval = (await approvalResponse.json()) as { token: string };
-    await inbox.next("pairing.approved");
-    socket.send(
-      JSON.stringify({
-        type: "auth",
-        device_id: "e2e-web",
-        token: approval.token,
-      }),
-    );
-    await inbox.next("auth.ok");
-    await inbox.next("sync");
 
-    const startedAt = performance.now();
-    const visible = inbox.next("activity.created");
-    const sendResponse = await fetch(`${address.url}/v1/events`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${config.sourceToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ title: "hello", body: "P3 golden path" }),
-    });
-    if (sendResponse.status !== 201) throw new Error("投递失败");
-    const created = await visible;
-    const elapsedMs = Math.round(performance.now() - startedAt);
-    if (elapsedMs > 2_000) throw new Error(`实时显示超过 2s: ${elapsedMs}ms`);
+    const firstVisible = first.inbox.next("activity.created");
+    const secondVisible = second.inbox.next("activity.created");
+    const visibleStartedAt = performance.now();
+    await sendActivity(address.url, config.sourceToken, "P4 golden path");
+    const [created] = await Promise.all([firstVisible, secondVisible]);
+    const visibleMs = Math.round(performance.now() - visibleStartedAt);
+    if (visibleMs > 2_000) throw new Error(`实时显示超过 2s: ${visibleMs}ms`);
     const activity = created.activity as { id: string };
 
-    socket.send(
+    first.inbox.socket.send(
       JSON.stringify({
         type: "reply.submit",
         activity_id: activity.id,
         text: "只进测试收件箱",
       }),
     );
-    const accepted = await inbox.next("reply.accepted");
+    const accepted = await first.inbox.next("reply.accepted");
     const replyEvent = accepted.event as {
       security: { side_effect_allowed: boolean };
     };
@@ -140,17 +180,63 @@ async function main(): Promise<void> {
       throw new Error("回程未到测试收件箱");
     }
 
+    const firstRead = first.inbox.next("activity.updated");
+    const secondRead = second.inbox.next("activity.updated");
+    const readStartedAt = performance.now();
+    first.inbox.socket.send(
+      JSON.stringify({ type: "activity.read", activity_id: activity.id }),
+    );
+    await Promise.all([firstRead, secondRead]);
+    const readConvergenceMs = Math.round(performance.now() - readStartedAt);
+    if (readConvergenceMs > 2_000) {
+      throw new Error(`在线已读收敛超过 2s: ${readConvergenceMs}ms`);
+    }
+
+    const firstOfflineVisible = first.inbox.next("activity.created");
+    const secondOfflineVisible = second.inbox.next("activity.created");
+    await sendActivity(address.url, config.sourceToken, "offline convergence");
+    const [offlineCreated] = await Promise.all([
+      firstOfflineVisible,
+      secondOfflineVisible,
+    ]);
+    const offlineActivity = offlineCreated.activity as { id: string };
+    await new Promise<void>((resolve) => {
+      second.inbox.socket.once("close", () => resolve());
+      second.inbox.socket.terminate();
+    });
+    const firstOfflineRead = first.inbox.next("activity.updated");
+    first.inbox.socket.send(
+      JSON.stringify({
+        type: "activity.read",
+        activity_id: offlineActivity.id,
+      }),
+    );
+    await firstOfflineRead;
+    const reconnected = await reconnectSurface(
+      address.url,
+      "e2e-web-second",
+      second.token,
+      sockets,
+    );
+    const sync = await reconnected.next("sync");
+    const syncedActivities = sync.activities as Array<{ id: string }>;
+    if (syncedActivities.some((item) => item.id === offlineActivity.id)) {
+      throw new Error("离线 Surface 重连后仍收到已 read Activity");
+    }
+
     process.stdout.write(
       `${JSON.stringify({
         status: "passed",
-        chain: "source -> gateway -> websocket surface -> test-inbox",
-        visible_within_ms: elapsedMs,
+        chain: "source -> gateway -> two websocket surfaces -> test-inbox",
+        visible_within_ms: visibleMs,
+        read_convergence_within_ms: readConvergenceMs,
+        offline_reconnect_converged: true,
         activity_id: activity.id,
         reply_side_effect_allowed: false,
       })}\n`,
     );
   } finally {
-    socket?.terminate();
+    for (const socket of sockets) socket.terminate();
     await gateway.stop();
     rmSync(directory, { recursive: true, force: true });
   }

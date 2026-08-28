@@ -2,7 +2,12 @@ import { randomUUID } from "node:crypto";
 import { validateContract } from "./contracts.js";
 import type { EventJournal } from "./events.js";
 import type { Store } from "./store.js";
-import type { Activity, EventEnvelope, ReplyRecord } from "./types.js";
+import type {
+  Activity,
+  DeliveryStatus,
+  EventEnvelope,
+  ReplyRecord,
+} from "./types.js";
 
 export interface CreateActivityInput {
   owner?: string;
@@ -97,10 +102,14 @@ export class ActivityService {
     return { activity, event };
   }
 
-  recordDelivery(activityId: string, surfaceId: string): ActivityEventResult {
+  recordDelivery(
+    activityId: string,
+    surfaceId: string,
+    status: DeliveryStatus = "delivered",
+  ): ActivityEventResult {
     const activity = this.requireActivity(activityId);
     const now = new Date().toISOString();
-    this.store.upsertDelivery(activityId, surfaceId, "delivered", now);
+    this.store.upsertDelivery(activityId, surfaceId, status, now);
     const event = this.journal.append({
       correlationId: activity.correlation_id,
       type: "activity.delivered",
@@ -114,7 +123,7 @@ export class ActivityService {
       payload: {
         kind: "inline",
         content_type: "application/json",
-        data: { activity_id: activityId, surface_id: surfaceId, status: "delivered" },
+        data: { activity_id: activityId, surface_id: surfaceId, status },
       },
       occurredAt: now,
     });

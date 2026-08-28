@@ -85,6 +85,8 @@ describe("HTTP + WebSocket 网关", () => {
       ownerToken: "owner-token-0123456789abcdefg",
       pairingTtlMs: 60_000,
       maxBodyBytes: 32 * 1024,
+      callback: null,
+      ntfy: null,
     };
     const gateway = new Gateway(config);
     gateways.push(gateway);
