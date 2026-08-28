@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import "dotenv/config";
+
 interface CliIo {
   out(value: string): void;
   error(value: string): void;

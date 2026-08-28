@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import "dotenv/config";
 import { WebSocket } from "ws";
 import { assertStrongSecret } from "../security.js";
 import type { Activity } from "../types.js";
