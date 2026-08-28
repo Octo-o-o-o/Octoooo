@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { contractNames, validateContract } from "../src/contracts.js";
 
 const now = new Date().toISOString();
+const eventCorrelationId = randomUUID();
 
 const validContracts = {
   "provider-inventory": {
@@ -46,7 +47,7 @@ const validContracts = {
   "event-envelope": {
     schema_version: "1.0.0",
     event_id: randomUUID(),
-    correlation_id: randomUUID(),
+    correlation_id: eventCorrelationId,
     type: "activity.created",
     occurred_at: now,
     source: { id: "test-source", kind: "source" },
@@ -64,7 +65,7 @@ const validContracts = {
         schema_version: "1.0.0",
         id: "00000000-0000-4000-8000-000000000001",
         owner: "owner",
-        correlation_id: "00000000-0000-4000-8000-000000000002",
+        correlation_id: eventCorrelationId,
         title: "测试事项",
         body: "契约载荷",
         status: "unread",
@@ -114,6 +115,27 @@ describe("核心契约", () => {
       ),
     );
     expect(validateContract("event-envelope", invalid).valid).toBe(false);
+  });
+
+  it("事件信封拒绝 payload correlation_id 与信封不一致", () => {
+    const envelope = validContracts["event-envelope"];
+    const invalid = {
+      ...envelope,
+      payload: {
+        ...envelope.payload,
+        data: {
+          ...envelope.payload.data,
+          correlation_id: randomUUID(),
+        },
+      },
+    };
+    const result = validateContract("event-envelope", invalid);
+    expect(result.valid).toBe(false);
+    expect(result.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ keyword: "correlationMatchesEnvelope" }),
+      ]),
+    );
   });
 
   it("receiver-only acknowledged 可独立于 Activity read", () => {

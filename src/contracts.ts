@@ -113,21 +113,39 @@ function semanticErrors(name: ContractName, value: unknown): ErrorObject[] {
     payloadSubject = data.context;
   }
 
+  const errors: ErrorObject[] = [];
   if (
     typeof payloadSubject === "string" &&
     typeof subject.id === "string" &&
     payloadSubject !== subject.id
   ) {
-    return [
+    errors.push(
       semanticError(
         "/subject/id",
         "subjectMatchesPayload",
         "subject.id 必须与 payload 资源 id 一致",
         { subject: subject.id, payloadSubject },
       ),
-    ];
+    );
   }
-  return [];
+  if (
+    typeof value.correlation_id === "string" &&
+    typeof data.correlation_id === "string" &&
+    value.correlation_id !== data.correlation_id
+  ) {
+    errors.push(
+      semanticError(
+        "/payload/data/correlation_id",
+        "correlationMatchesEnvelope",
+        "payload correlation_id 必须与事件信封一致",
+        {
+          envelopeCorrelation: value.correlation_id,
+          payloadCorrelation: data.correlation_id,
+        },
+      ),
+    );
+  }
+  return errors;
 }
 
 export function validateContract(
