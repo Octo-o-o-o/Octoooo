@@ -18,8 +18,22 @@
   固件与三套真实构建已完成，但 Tab5 未到货，实机项 ⚠️；P7 运维包与全门禁已完成，Mac mini
   的真实 launchd 注册仍等待 owner 选择部署窗口。现行证据以 `docs/review/` 的阶段报告和 full-v1
   readback 为准。
+- **当前阶段续（2026-08-31）= Tab5 到货前软件收口与现有设备预演**：执行入口为
+  [10-no-tab5-readiness-IMPL-PROMPT.md](10-no-tab5-readiness-IMPL-PROMPT.md)；
+  [09-cross-device-hardening-IMPL-PROMPT.md](09-cross-device-hardening-IMPL-PROMPT.md)
+  仅历史记录，已被 docs/10 supersede。编译、历史 `pnpm gate` 或既有 ntfy 真机链不等于
+  Mac mini / iPad / Windows / Harmony / Tab5 实机端到端交付。WebKit 兼容预演不是 Safari/iPad 真机。
 - **剩余协作点**：Tab5 到货后的 P4/C6 刷写、上屏与触摸；目标 Mac mini 的 launchd
-  install/kill/reboot 验收。它们不阻塞代码收口，但在完成前不得标成端到端通过。
+  install/kill/reboot 验收；iPad/Windows/Harmony 真机点击证据。它们不阻塞代码收口，但在完成前
+  不得标成端到端通过。正式系统激活、真实 ntfy 推送与网络变更不在本轮自动实施。
+- **产品规划（2026-08-31）≠ 当前施工入口**：既有 Agent 的 iOS/Android 同期终端以
+  [11-existing-agent-terminals-plan.md](11-existing-agent-terminals-plan.md) 为 canonical。
+  它不自动承接代码实施，也不能把 docs/10 未完成项报绿。此前下一可执行步是边界受控的 T0 验证立项，
+  须单独有效的 workflow-v2 合同；本轮只按该独立合同推进只读准备，仍未授权读真实会话、改 hook、买账号或上架。
+- **T0 只读准备进度（owner 2026-08-31）**：在独立的 [docs/12](12-agent-connection-t0-IMPL-PROMPT.md)
+  合同下已实体化退出即结束的 inspect/check 工具、七模式矩阵和 findings；只核查固定版本/帮助/schema
+  命令与离线 fixture。没有创建、读取或写入真实 Agent 会话，故 `t0_connection_status=NOT_VERIFIED`；
+  这项准备不替代 docs/10 的最终软件/物理验收，也不授权 T1–T3。
 - **历史流程分级（标准的分层，不是折扣）**：
   1. spike：轻流程，可由会话直接实施——spike 的使命是廉价回答技术问题，代码允许丢弃重写，
      但**结论必须落档**（回填本文档 §2 对应条目，附证据），供后续决策引用；
@@ -42,8 +56,11 @@
 | Q2 首屏场景 | **已执行：Web surface 先行、Tab5 为并列 adapter**（同上依据） | Web/Mac/ntfy 已端到端；Tab5 构建通过、实机待到货 |
 | Q3 宿主与技术栈 | **已执行：TS/Node + SQLite + ESP-IDF/C，交付 Mac mini 部署包**（同上依据） | 部署包已实现；目标 Mac mini 注册待 owner 选择窗口 |
 | Q4 开源与许可 | **待决** | 仅阻塞公开发布，不阻塞开发（可开源卫生标准已即时生效） |
-| Q5 SayDo 边界 ADR | **缓议**（owner 2026-08-28） | M1 后重开；期间 Octoooo 单方自律（03 R2） |
+| Q5 SayDo 边界 ADR | **缓议**（owner 2026-08-28） | M1 后重开；期间 Octoooo 单方自律（03 R2）。2026-08-31：SayDo 为可选来源/执行端，仍不完成本 ADR |
 | Q6 家庭/团队 | **已裁定**（owner 2026-08-28：单人优先、仅留 `owner` 字段，见 01 §4） | 无 |
+| Q7 既有 Agent × 双移动端 | **已裁定**（owner 2026-08-31：先有满意的原 Agent；iOS 与 Android 均为第一期；不自建 reasoning loop） | 不阻塞 docs/10 收口；T0 前不授权新产品代码。canonical：[11](11-existing-agent-terminals-plan.md) |
+| Q8 手表优先 | **已裁定**（owner 2026-09-01：手表为最优先注意力面提前实施；Apple Watch S9 先行实测，安卓系手表逐家验证；v1 = 通知镜像面 + v1.5 轻输入面【腕上语音速记走现有 `/v1/replies`、裁决按钮一律 draft】，均零手表端代码） | 不阻塞 docs/10/11 既有阶段；canonical：[16](16-watch-surface-plan.md) |
+| Q9 接入 E1 前置三问 | **待决**（2026-09-02 从 docs/15 §9 升格：①伪造网关防护形态【fp 校验 / PAKE / 强制 wss】；②自动批默认 role/target/scope 档位及与呈现档位联动；③`octoooo://join` URI 规范实体化） | **阻塞 docs/15 E1 施工合同**；不阻塞 E0/手表 spike |
 
 ### Q1 · 连接层策略：怎么"参考"OpenClaw？
 
@@ -101,6 +118,22 @@ SayDo 三不做——不做设备注册、不做呈现路由、不做跨设备�
 
 **推荐**：维持 owner 裁定（01 §4）：数据结构留 `owner` 字段，功能一概不做。不再讨论，直到单人版跑满一个季度。
 
+### Q7 · 既有 Agent 的 iOS / Android 终端
+
+**owner 已定（2026-08-31）**：用户先有长期满意的 Codex、Claude Code 或其他 Agent，再在多设备上使用它们；
+不能以更换 Agent 或重建工作流为前提。Android 与 iOS 都是第一期；SayDo 可选。不自建 Agent loop /
+调度器 / Task 引擎。详细合同见 [11-existing-agent-terminals-plan.md](11-existing-agent-terminals-plan.md)。
+本条只授权方案修订。
+
+**T0 准备进度（owner 2026-08-31）**：只读探测命令、脱敏矩阵与验证清单见
+[docs/13-agent-connection-findings.md](13-agent-connection-findings.md)；尚无具名原会话证据，
+不把 `observe`、`resume-idle` 或 `live-control` 写成已确认能力。
+
+**作者建议（待 T0 技术验证，不是 owner 指定）**：SwiftUI + Kotlin/Compose；共用协议与 fixture，
+不强求通用 UI 引擎；Host Bridge 只做具名协议接入；默认前台 PTT；Codex app-server 与 Claude
+官方 Remote Control 按档位验证，官方接口存在不代表本项目接通。这些建议失败时停在 T0，不降级成
+「换一个 Agent 也能用」。
+
 ## 2. 先行 Spike（当前阶段的全部 spike 范围；结论与证据回填本节对应条目，见 §0 流程分级①）
 
 | # | 问题 | 做法 | 产出 |
@@ -156,6 +189,80 @@ SayDo 三不做——不做设备注册、不做呈现路由、不做跨设备�
 
 （M1 及以后为**非授权路线图示意**：动工前逐个立项走流程分级③，本表不构成排产。）
 
+### 3.1 注意力面与接入的优先序修订（owner 2026-09-01 裁定，短期/长期分层；
+2026-09-01 Codex 交叉评审后补可执行总序）
+
+**可执行总序（评审 P1 补；二轮补 owner choice gate）**：当前已授权施工入口
+**仍是 docs/10**，本节不改变它。手表 S9 实测（下第 1 项）是**零代码、owner 亲测的
+spike**，不阻塞也不占用 docs/10。docs/10 出口后的**下一份施工合同在三个候选中由
+owner 届时裁决，本文不预设唯一顺序**：docs/11 T0（Host Bridge 主链）、路由与呈现
+维度扩展（下第 2 项）、接入 E1（下第 3 项）——三者无硬技术依赖可并行择一，
+但有已裁定的**联动约束**：E1 另有 Q9 三问为前置，且其自动批开放程度与呈现档位
+立项（第 2 项）联动（docs/15 §7-4）；涉契约的各自走 §0 流程分级②。
+
+**短期（提前实施 / 优先立项）**：
+
+1. **手表 receiver + 轻输入面（Q8，owner 可立即实测）**：canonical
+   [docs/16](16-watch-surface-plan.md)。v1 = 通知镜像；v1.5 = 腕上语音速记
+   （快捷指令 → 现有 `POST /v1/replies` → test-inbox）与裁决按钮预研；
+   均零手表端代码，S9 实测清单就绪；「腕上可交互闭环」仍归 T2+/v2；
+2. **路由与呈现的维度扩展**（短期候选，立项走 §0 现行范围规则；涉 Activity schema
+   变更过契约评审）：现状 [src/routing.ts](../src/routing.ts) 的决策仅由
+   context + providers 决定，`candidatesByContext` 硬编码，Activity 属性不参与。
+   扩展为三维模型——**事**（Activity 属性：紧急度 / 敏感度 / 呈现档位
+   silent-summary-full / 结构化裁决选项 actions / **来源 `source`**——2026-09-02
+   外部会话发现 #4：demo 有「来源」kv 而 Activity 无字段；R4 补充 source 已存在于
+   `activity.created` 事件，故**存储形态待裁决：Activity 冗余字段 vs 事件投影**，
+   不预设补字段）×**端**（设备 profile：类型、工作·生活场合、移动·固定，**接入时声明、
+   使用时消费**——owner 2026-09-01 指出接入与使用是两个不同触发时机，接入口见
+   docs/15 §6）×**时**（运行时 context / presence）。**同批契约裁决还须收窄状态机**
+   （外部发现 #1/#6，本会话代码复核属实）：`activity.status="acknowledged"` 与事件
+   `activity.acknowledged` 是无 producer 的死状态/死事件（acknowledged 实际只存在于
+   delivery 层），delivery 状态机也没有与 read 对应的终态——收窄还是补 producer，
+   在同一次契约评审中裁决，不允许 schema 两次演进。铺平的场景：音箱/手表/车机呈现分级、docs/11「通知默认最小信息」
+   落地、腕上裁决按钮、家庭成员过滤的将来维度；「隐私输入强制路由到强认证设备」
+   为**可能场景之一，非必须**（owner 2026-09-01 校准，规则能力预留、不作硬承诺）；
+3. **接入体验 E1**（[docs/15](15-device-enrollment-design.md) §8，2026-09-01 两轮评审后
+   定形）：Web owner 批准**已实现**（E0）；E1 = 一次性 enrollment ticket 自动批
+   （含 hello capability、拒绝已撤销身份、event-envelope schema 升版走契约评审，
+   伪造网关 OQ 与 URI 规范为前置）；**共享 join password 自动批已移除**
+   （无法保持 revoke 语义，docs/15 §2/§7-9）。
+
+**缺陷修复包 W-fix（2026-09-02 外部会话 14 项发现 triage 后立项，IMPL-PROMPT：
+[docs/17](17-w-fix-IMPL-PROMPT.md)）**——与手表 spike 一样不阻塞也不占用 docs/10，
+可作为独立小合同派发：
+
+- F1 · Web 离线操作反馈（#3）：`web/app.js` `send()` 仅在 WS OPEN 时发送、无 else，
+  离线期间标已读/关闭/回发**静默丢弃**，且 reply 输入框被无条件清空、详情浮层被
+  关闭（R4 修正后的真实丢失路径）——直接伤害「Activity 权威状态收敛」承诺（Tab5
+  固件同协议下反而有失败提示）。修复 = 不静默（可见失败反馈 + 按钮态 + 失败时保留
+  输入与详情层，覆盖列表/详情/独立 composer 三入口），**不做离线队列**（那是
+  durable delivery 范围）；
+- F2 · Tab5 行内时间本地化（#2）：`octo_ui.c` 直接渲染 UTC ISO 第 11 字符起的
+  HH:MM（代码注释自认 UTC），中国用户所见时间恒偏 8 小时。修复 = menuconfig 静态
+  时区偏移 + 渲染换算；构建门禁通过即收，**实机项照旧 ⚠️ 待 Tab5 到货**；
+- F3 · 契约文档诚实化注记（#1/#6 的最小动作）：只在 `docs/contracts/README.md`
+  加「实现现状注记」（死状态/死事件当前不产生），**不动任何 schema JSON**——
+  正式收窄归上面第 2 项的契约立项。
+
+**长期（主链与留口，不因短期项挤占）**：
+
+- **Host Bridge T0 → T3**（docs/11）仍是「中枢编排既有 Agent」的最大未验证主链，
+  优先级不被以上短期项降低；
+- 语音输入面（M4+/SayDo 线）：工牌、音箱、车机、手表深度语音的共同依赖
+  （手表 v1.5a 的快捷指令听写是它的轻量前哨，不替代该立项）；
+- 家庭/团队（Q6 维持：单人优先、仅留缝隙）：当前模型差异为 Activity/Provider 级
+  已有 `owner` 字段、Device 级无归属人字段；补齐与按人路由记 backlog，
+  单人版跑满一个季度前不动；
+- 音箱 surface 转正（owner 仓外 HomePod 私试待按 M4+ 立项）、车机（PWA 可覆盖
+  显示+确认，长期）、低功耗工牌类设备（docs/15 C8/C9 留口，设备到货触发评估）。
+
+**既有 Agent 终端路线（2026-08-31，非本轮施工授权；不取代上表历史 M\*）**：先完成 docs/10 收口，
+再按 docs/11 的 T0 接入可行性 / 原会话连续性 → T1 协议与只读投影 → T2 iOS+Android 双端交互 →
+T3 受控输入 / 审批 / 通知与日常验收。Pass/Fail、现有命令与拟新增命令的区分以 docs/11 §10 为准。
+正式 `live-control` 可行性及许可未确认前，不得凭 mock 宣称可全量实施。关联 backlog：本节之下
+「Session / Continuity」改为走外部会话投影（T1 立项），不自建 Session 引擎。
+
 **核心能力 → 归宿追踪表（2026-08-28 评审 A11 建立；已裁决能力必须有唯一归宿）**
 
 | 能力（03 的裁决） | 归宿 |
@@ -198,14 +305,90 @@ SayDo 三不做——不做设备注册、不做呈现路由、不做跨设备�
 - 2026-08-28：完整织网 v1 的 P2-P7 实现与阶段门禁完成；ntfy 手机收推/回调已有真机证据，
   Tab5 的 P4 Stage 1、P4 Stage 2 与配套 C6 均真实构建通过。Tab5 实机和 Mac mini launchd
   注册仍是明确的 ⚠️ 协作项，统一状态与证据见 full-v1 readback。
+- 2026-08-31：owner 裁定既有 Agent 优先、iOS 与 Android 同期首期；SayDo 仍可选且 Q5 缓议。
+  产品规划落 [11-existing-agent-terminals-plan.md](11-existing-agent-terminals-plan.md)；
+  参考输入存档 [00-inputs/personal-ai-terminal-v0.1.md](00-inputs/personal-ai-terminal-v0.1.md)
+  （§50/§51 不是运行指令）。作者建议的原生框架、Host Bridge 形态与各 Agent 档位均待 T0，
+  本回执不把它们写成已指定或已接通。下一步若开工，只应是单独合同下的 T0，而不是本文件授权施工。
+
+- 2026-09-01：owner 与外部讨论触发的对照评估落档——聊天愿景与项目骨架同构；
+  核验出的真实 gap：路由决策缺 Activity 属性维度、无呈现档位字段（`src/types.ts`
+  Activity 无 priority）、当前模型差异为 Activity/Provider 级已有 `owner` 字段而
+  Device 级无归属人字段（Q6 裁决=单人优先仅留缝隙，不构成 Device 字段承诺）；
+  「中枢编排 CC/Codex」仍以 docs/11 T0 `NOT_VERIFIED` 为真实状态。接入方式全景定稿
+  [docs/15](15-device-enrollment-design.md)；owner 裁定 Q8 手表提前（[docs/16](16-watch-surface-plan.md)）
+  与 §3.1 优先序修订；同日 owner 补充：手表输入面（腕上语音速记 + 裁决回复）纳入
+  docs/16；「隐私输入必须去手机」校准为可能场景而非必须场景。
+- 2026-09-01：docs/15 + docs/16 + 本文修订完成零上下文 Codex 交叉评审
+  （gpt-5.6-sol / effort max / read-only），总体 RED：3 项 P0（join password 自动批可
+  绕过 revoke、`approved_via` 与冻结事件契约不兼容、S9 清单引用不存在的
+  `activity.acknowledged` 事件与错误命令）、7 项 P1、3 项 P2，经逐条独立核实后全部
+  采纳。**共三轮零上下文复审（R1/R2 2026-09-01、R3 2026-09-02，均 RED），每轮
+  findings 经独立核实后全部采纳修复**：R2 裁定共享口令自动批彻底移除、裁决回调一律
+  draft 对齐 R5、CLI 命令形态勘误；R3 指出 jp 协议面残留清理不彻底、event-envelope
+  升版范围一处回退、ticket「绑定待批请求」与 C6 时序矛盾（改为 bearer + 消费即绑定）、
+  approve 流水 store 与 journal 无共同事务（「审计天然完整」勘误）、draft 裁决缺持久化
+  契约、证据脱敏纪律等，已于同日修复。**R3 后的修复未再经外部复审（owner 设定的两轮
+  复审预算已用完），经会话内逐条自查核验**；三轮 triage 见
+  [review/2026-09-01-enrollment-watch-codex-review.md](review/2026-09-01-enrollment-watch-codex-review.md)。
+  勘误要点：Web owner 批准早已实现（web/app.js `approvePairingCode`）、回调落账是
+  `activity.delivered`+`status:"acknowledged"`、docs/16 输入面章节自 R2 起已获外部
+  评审覆盖（R2 B1 节正向核验其技术断言全部与实现相符）。
+
+- 2026-09-02：外部会话（另一 AI）报来的 14 项发现完成 triage，并经一轮 Codex 零上
+  下文交叉评审（R4，RED：无 P0/5 P1/4 P2）修正后定稿——**终版 verdict：7 项成立、
+  5 项部分成立（#2/#3/#7/#9/#14，断言或依赖判断有过度处）、2 项不成立（#5 Web 已
+  渲染 delivery 徽标；#11 配对页已有倒计时与过期提示）**；#8 确认为设计内行为。
+  落点：#4（Activity 无 `source`，存储形态待裁决）与 #1/#6（acknowledged 死状态/
+  死事件、delivery 无 read 终态）并入 §3.1-2 维度契约立项；#3/#2 + #1 最小注记立为
+  **W-fix 修复包**（[docs/17](17-w-fix-IMPL-PROMPT.md)，经 R4 修订）；#7/#9/#10/#13
+  与 ntfy tags/click 入 backlog，#12 并入 durable delivery，#11 收窄后并入 #13 条目。
+  R4 后修复未再经外部复审（本轮授权一次已用），经会话内自查核验。triage 与 R4 全文见
+  [review/2026-09-02-external-findings-triage.md](review/2026-09-02-external-findings-triage.md)。
 
 ## 5. Backlog（范围泄压阀）
 
 超出完整织网 v1 范围的想法一律记到这里，不立即执行；由 owner 在后续立项时统一取舍（§0）。
 
-- Session / Continuity 最简实现（03 裁决"简化采纳"，2026-08-28 依评审 A11 显式 deferred）
-- Durable delivery：网关侧确认/重放/排序/去重方案（S3 只证明 live delivery；M0 方案中记录取舍）
+- Session / Continuity 最简实现（03 裁决"简化采纳"，2026-08-28 依评审 A11 显式 deferred；
+  2026-08-31：docs/11 用外部 AgentSession 投影覆盖产品需求，仍须 T1 单独立项，不把本条标成已交付）
+- Web Push（VAPID + Service Worker 订阅）：本轮明确不做，前台 Web 不承诺后台 push（docs/14 §6）
+- 真 Kindle 实验浏览器兼容（无 ES modules 需 ES5 降级）：列为 spike，不承诺（docs/14 §2）
+- 仪表盘外部数据源 Widget（天气/日历/服务状态/电量）：无 adapter 来源，待具名立项；
+  Agent 状态与用量 Widget 待 docs/11 T1 投影落地后接入（未知不填 0）
+- Widget 拖拽排序与自定义布局：当前仅开关 + 自动网格（docs/14 §4）
+- iOS Pocket / Android Desk 原生终端、Host Bridge、语音 I/O（docs/11 T0–T3；本轮仅规划）
+- TV / 专用硬件 / 后台唤醒语音（docs/11 明确后续，不进首期）
+- Durable delivery：网关侧确认/重放/排序/去重方案（S3 只证明 live delivery；M0 方案中
+  记录取舍）；含 2026-09-02 外部发现 #12：Tab5 端 16 条容量丢弃旧行时服务端已记
+  delivered，超容量场景 delivery 状态与真实呈现不一致、设备端无「还有更多」提示
+- 来源（origin）在 UI 的展示与按源过滤/静音（外部发现 #4 的 UI 下游；R4 勘误：
+  delivery 徽标已实现，缺的只是来源显示——依赖维度立项裁决 source 存储形态后落地）
+- context 切换对已投递呈现无追溯力（外部发现 #8；设计内行为——投递目标冻结于
+  routing.decided 快照，是否需要「切 dnd 撤回已弹横幅」由维度立项一并考虑）
+- mac 回调通道接受 GET（外部发现 #9，R4 收窄：现行 mac-notifier 用 curl POST，GET 是
+  未被使用的多余面；确认无其他 GET 消费者后收窄为 POST-only）
+- mac-surface 默认 `device_id="mac-notification"` 常量（外部发现 #10；多 Mac 并跑会撞
+  同一设备 id，`OCTO_MAC_DEVICE_ID` 可配但默认值易踩）
+- WS error 以中文文案精确匹配触发清 token 重配对（外部发现 #13，`web/app.js`；应改
+  稳定错误码/关闭码，并连带展示 WS close reason——#11 经 R4 勘误收窄后并入本条；
+  协议兼容式新增，单独小立项，不并入 W-fix）
+- `send` 默认 title 取正文前 80 字的 CLI UX 小修复（外部发现 #7，R4 勘误：`--title`
+  已存在，改默认值不依赖维度立项，独立小项）
+- ntfy `tags`/`click` 字段评估（外部发现 #14 补裁决：priority 归 docs/16 T7；
+  tags/click 随 T5/T7 实测结果一并评估是否启用）
 - Tab5 语音输入面（从 M0 移出，归 M4+；须先过 03 R5 安全设计）
 - 可解释路由报告 UI（Decision Ledger 的完整呈现层；M2 只做数据与最小可解释）
-- 设备凭据生命周期：显式 revoke/rotate、陈旧 device 清理及对应审计事件
+- 设备凭据生命周期：陈旧 device 清理与保留策略（revoke/rotate 及 `device.revoked` /
+  `device.token_rotated` 审计事件已实现，2026-09-02 勘误缩窄本条）
+- 路由与呈现的三维扩展（事：紧急度/敏感度/呈现档位/裁决选项 actions；端：设备
+  profile 接入时声明；时：context/presence。「隐私输入强制路由到强认证设备」为
+  可能场景之一非必须）——§3.1 短期候选，涉及 schema 须过契约评审
+- Device 级归属人字段与按人路由（家庭口另一半；Activity/Provider 级 `owner` 已留，Q6 约束不变）
+- 音箱 surface 转正：owner 仓外 HomePod 播报私试转正式 speaker adapter（M4+ 已有位，须证据）
+- 车机 surface：Android 车机跑 PWA 覆盖「显示+确认」；「车为家庭 AI 中心」长期畅想不立项
+- 低功耗语音设备（工牌类）：BLE 配网（docs/15 C8）/声波（C9）留口激活，owner 设备到货后触发评估
+- 接入体验 E1/E2/E3（docs/15 §8 两轮评审定形：一次性 enrollment ticket 自动批、mDNS
+  发现、双向扫码、固件 enrollment；共享 join password 已移除；Web owner 批准 E0 已实现）
+- 安卓系手表（华为/vivo/OPPO/小米/三星）逐家镜像验证（docs/16 §2 矩阵升档）
 - 网关功能扩展类想法（未单独立项前一律先记这里）

@@ -4,13 +4,22 @@
 让一条事项在所有设备间共享唯一的权威状态（读没读，只记一次）。
 用薄核心契约 + adapter 组合既有生态实现，不重新造轮子。第一块要点亮的屏：M5Stack Tab5。
 
-> 当前状态：**完整织网 v1 收口**（2026-08-28）：薄网关、统一 Activity、Web/Mac/ntfy Surface、
-> 可解释路由、Tab5 固件和部署运维包均已实现。自动门禁与 ntfy 手机真机链已通过；Tab5 尚未到货，
-> 实机上屏/触摸仍为 ⚠️；Mac mini 的真实 launchd 注册仍等待 owner 选择部署窗口。
-> 交接 prompt 见 docs/07（早先的 Spike→M0 分段计划已被此裁定取代，见 docs/05 §0 范围修订）。
+> 当前状态：**Tab5 到货前软件收口与现有设备预演**（2026-08-31）。执行入口是
+> [docs/10](docs/10-no-tab5-readiness-IMPL-PROMPT.md)；[docs/09](docs/09-cross-device-hardening-IMPL-PROMPT.md)
+> 只作历史记录，已被 docs/10 supersede。薄网关、Activity、Web/Mac/ntfy、路由、Tab5 通用固件构建
+> 与运维包已实现，但编译或历史门禁不等于 Mac mini / iPad / Windows / Harmony / Tab5 实机端到端交付。
+> `pnpm test:browser` 默认 Playwright Chromium；`pnpm test:browser:all` 另跑 Firefox 与 WebKit。
+> WebKit 是兼容预演，不是 Safari/iPad 真机。Tab5 未到货，上屏/触摸仍为 ⚠️；launchd 真实注册、
+> 正式系统激活与真实 ntfy 推送本轮不做。
 > 不设上线预期，"慢而正"优先于"快而糙"，按完整工程标准建设、不设日历排期（docs/01 §6）。
 > 是否开源未定，但仓库按可开源卫生标准维护：不入库凭据与本机路径，
 > 真实环境信息集中于标注了私有层的文件与 gitignored 的 docs/private/。
+> 2026-08-31 起另有新产品规划 [docs/11](docs/11-existing-agent-terminals-plan.md)：在用户已有的
+> Codex / Claude Code 等 Agent 上做 iOS 与 Android 同期终端。它**不**自动承接代码实施，
+> 也不能把 docs/10 未完成的物理验收报绿。
+> 当前 T0 只完成只读探测准备；[docs/13](docs/13-agent-connection-findings.md) 与
+> [Agent 接入矩阵](docs/agent-connection-matrix.json) 的 `t0_connection_status` 保持
+> `NOT_VERIFIED`，不代表真实会话已接入。
 
 ## v1 已具备的链路
 
@@ -28,10 +37,11 @@
 
 ```sh
 pnpm install --frozen-lockfile
-cp .env.example .env
-chmod 600 .env
+pnpm env:init -- --env-file .env
 pnpm dev
 ```
+
+`.env.example` 只作键名参考。已有 `.env` 时用 `env:init` 补缺键，不要 `cp .env.example .env` 覆盖。
 
 另一个终端执行：
 
@@ -41,8 +51,12 @@ pnpm exec tsx src/cli.ts send "hello"
 ```
 
 浏览器打开 `http://127.0.0.1:8787/`，核对六位码后运行
-`pnpm exec tsx src/cli.ts pair approve <code>`。完整配置、Surface、备份、恢复和 launchd 步骤见
-[运行手册](docs/08-runbook.md)。一条本地 CI 等价门禁为：
+`pnpm exec tsx src/cli.ts pair approve <code> --target web-surface`。完整配置、Surface、备份、
+恢复、设备 list/revoke/rotate 和 launchd 步骤见 [运行手册](docs/08-runbook.md)。跨设备验收记录用
+`pnpm evidence:devices -- --input docs/device-evidence-template.json --output docs/private/device-evidence`，
+模板见 [docs/device-evidence-template.json](docs/device-evidence-template.json)。模板示例默认是
+skipped/warning，不表示本轮已跑过；物理项保持 ⚠️，helper 不会自动标成 ✅。
+`pnpm gate` 含 Chromium smoke；三引擎用 `pnpm test:browser:all`。一条本地 CI 等价门禁为：
 
 ```sh
 pnpm gate
@@ -59,10 +73,20 @@ pnpm gate
 | [docs/05-open-questions-and-next.md](docs/05-open-questions-and-next.md) | **决策状态表（全仓唯一裁定状态源）**、当前阶段与流程分级、Spike 验收规格、路线草案、Backlog | canonical · 调度与决策记录 |
 | [docs/06-glossary.md](docs/06-glossary.md) | 术语表（全仓用词唯一口径） | canonical |
 | [docs/07-IMPL-PROMPT-full-v1.md](docs/07-IMPL-PROMPT-full-v1.md) | 完整织网 v1 一次性实施 prompt（Codex 执行版；交付物 D1-D9 + 阶段 P1-P7 + 总验收 9 项） | 交接文档（实施完成后归档） |
-| [docs/08-runbook.md](docs/08-runbook.md) | 启动、配对、投递、Surface、备份、launchd、日志与恢复 | canonical · 运维手册 |
+| [docs/08-runbook.md](docs/08-runbook.md) | 启动、配对、投递、Surface、备份、现有设备矩阵、隔离 rehearsal profile、launchd、日志与恢复 | canonical · 运维手册 |
+| [docs/09-cross-device-hardening-IMPL-PROMPT.md](docs/09-cross-device-hardening-IMPL-PROMPT.md) | 跨设备加固历史实施 prompt | 历史记录（已被 docs/10 supersede，不再派发） |
+| [docs/10-no-tab5-readiness-IMPL-PROMPT.md](docs/10-no-tab5-readiness-IMPL-PROMPT.md) | Tab5 到货前软件收口与现有设备预演 | **当前执行入口** |
+| [docs/11-existing-agent-terminals-plan.md](docs/11-existing-agent-terminals-plan.md) | 既有 Agent 的 iOS/Android 同期终端：主轴、接入合同、协议演进、分阶段验收 | canonical · 产品规划（不替代 docs/10，不授权本轮施工） |
+| [docs/agent-connection-matrix.json](docs/agent-connection-matrix.json) | Codex / Claude 七种运行模式的能力与证据矩阵 | T0 只读准备 · 未验证原会话 |
+| [docs/13-agent-connection-findings.md](docs/13-agent-connection-findings.md) | T0 探测结果、真实会话验证清单与一次性授权边界 | T0 准备记录 · 不等于接入通过 |
+| [docs/14-frontend-surface-redesign.md](docs/14-frontend-surface-redesign.md) | Web Surface 重设计：三皮肤、仪表盘 Widget、多端形态、PWA、后端扩展 | canonical · 本轮前端方案记录 |
+| [docs/15-device-enrollment-design.md](docs/15-device-enrollment-design.md) | 设备接入方式全景：发现×传递×批准三维抽象、信道裁定矩阵、enrollment payload 与协议扩展口 | canonical · 设计记录（非施工授权） |
+| [docs/16-watch-surface-plan.md](docs/16-watch-surface-plan.md) | 手表优先方案：v1 通知镜像面 + v1.5 轻输入面（腕上语音速记 / draft 裁决按钮）、S9 实测清单、跨平台矩阵 | canonical · Q8 裁定方案 |
+| [docs/17-w-fix-IMPL-PROMPT.md](docs/17-w-fix-IMPL-PROMPT.md) | W-fix 缺陷修复包实施交接：Web 离线操作反馈、Tab5 时间本地化、契约诚实化注记 | 交接文档 · 待派发 |
 | [docs/contracts/](docs/contracts/README.md) | Provider inventory、Activity、事件信封三份 JSON Schema 与 validator profile | canonical · 机器契约 |
 | [firmware/tab5/](firmware/tab5/README.md) | ESP32-P4 两阶段固件、ESP32-C6 配套固件与实机步骤 | 实现与硬件验收手册 |
 | [docs/00-inputs/gpt-pcf-v1.1.md](docs/00-inputs/gpt-pcf-v1.1.md) | GPT "Personal Computing Fabric v1.1" 方案原文（参考输入，非定案） | 输入存档 |
+| [docs/00-inputs/personal-ai-terminal-v0.1.md](docs/00-inputs/personal-ai-terminal-v0.1.md) | Personal AI Terminal v0.1 原文（参考输入，非施工授权；§50/§51 不是本仓指令） | 输入存档 |
 | [docs/review/](docs/review/2026-08-28-codex-cross-review.md) | 外部对抗评审记录与 triage 裁决 | 评审档案 |
 | docs/private/ | 具名边界 runbook 等真实环境映射 | 私有层（gitignored，永不入公开快照） |
 
