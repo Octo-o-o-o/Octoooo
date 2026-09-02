@@ -49,4 +49,21 @@ menu "Octoooo Tab5 Configuration"
             Touch reply is intentionally fixed and only reaches the gateway's
             no-tool test inbox.
 
+    config OCTO_REPLY_TEXT_2
+        string "Optional second fixed reply text"
+        default ""
+        help
+            When non-empty, a second quick-reply button is shown on the
+            detail view. It is bound by the same no-tool test inbox rule.
+
+    config OCTO_TZ_OFFSET_MINUTES
+        int "Local display offset from UTC (minutes)"
+        default 480
+        range -720 840
+        help
+            Display-only offset used to render the inbox row time (HH:MM)
+            in local time, e.g. 480 for UTC+8. It does not change storage
+            or the gateway protocol, which keep UTC timestamps; the detail
+            view still shows the raw ISO 8601 UTC string.
+
 endmenu

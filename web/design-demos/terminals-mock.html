@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Octoooo · 各终端展示 mock 总览</title>
+<style>
+/* ================================================================
+   Octoooo 各终端展示 mock（纯预览用，非产品代码，数据全为 mock）
+   图例：✅ 已实现（代码在仓） ⚠️ 未实机验证 📋 规划/设计中
+   ================================================================ */
+:root { --demo-bg:#050607; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--demo-bg); color:#9aa3ad;
+  font:14px/1.6 ui-sans-serif,system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif; }
+.page { max-width:1180px; margin:0 auto; padding:0 16px 120px; }
+
+/* ---------- 页面头 ---------- */
+.masthead { padding:34px 4px 10px; }
+.masthead h1 { margin:0 0 6px; font-size:20px; color:#e8eaed; letter-spacing:.02em; }
+.masthead p { margin:0; font-size:13px; color:#7d8590; max-width:76ch; }
+.legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:10px; font-size:12px; color:#7d8590; }
+.legend b { font-weight:600; }
+
+/* ---------- 章节 ---------- */
+section.term { margin-top:46px; }
+.term > h2 { margin:0 0 4px; font-size:15px; color:#e8eaed; letter-spacing:.03em; }
+.term > h2 .en { color:#69707a; font-weight:400; font-size:12px; margin-left:8px;
+  font-family:ui-monospace,Menlo,monospace; }
+.term > .desc { margin:0 0 18px; font-size:12.5px; color:#7d8590; max-width:90ch; }
+.term > .desc b { color:#9aa3ad; }
+.ctl { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 14px; }
+.ctl span { font-size:11px; color:#69707a; margin-right:2px; }
+.ctl button { font:12px ui-monospace,Menlo,monospace; color:#c9d1d9; background:#161a1f;
+  border:1px solid #2b3138; border-radius:7px; padding:5px 10px; cursor:pointer; }
+.ctl button.on { background:#1f6feb33; border-color:#1f6feb; color:#79b8ff; }
+.stage { display:flex; flex-wrap:wrap; gap:22px; align-items:flex-start; }
+.callout { border:1px solid #21262d; border-left:3px solid #1f6feb; border-radius:10px;
+  background:#0d1117; padding:12px 16px; font-size:12.5px; color:#8b949e; max-width:520px; }
+.callout b { color:#c9d1d9; }
+.callout .mono, .mono { font-family:ui-monospace,Menlo,monospace; }
+figure { margin:0; }
+figcaption { margin-top:10px; font-size:12px; color:#69707a; max-width:52ch; line-height:1.6; }
+figcaption b { color:#9aa3ad; }
+
+/* ---------- 设备外框 ---------- */
+.dev-phone { width:390px; max-width:100%; flex:none; border-radius:44px; padding:11px;
+  background:#1a1d22; border:1px solid #2b3138; box-shadow:0 12px 40px #000a; }
+.dev-phone .screen { border-radius:34px; overflow:hidden; background:#000; position:relative; }
+.dev-watch { width:212px; flex:none; border-radius:46px; padding:12px 10px;
+  background:#15171b; border:1px solid #2b3138; box-shadow:0 12px 40px #000a; }
+.dev-watch .screen { border-radius:36px; overflow:hidden; background:#000; position:relative; }
+.dev-tab5 { flex:1 1 640px; min-width:0; }
+.dev-tab5 .screen { width:100%; aspect-ratio:1280/720; border-radius:14px; overflow:hidden;
+  background:#12110f; border:1px solid #2b3138; box-shadow:0 12px 40px #000a; position:relative; }
+
+/* ---------- macOS 通知横幅 ---------- */
+.macnote { width:390px; max-width:100%; border-radius:16px; background:#1e2126f2;
+  border:1px solid #363b42; box-shadow:0 16px 48px #000c; padding:12px 14px;
+  display:flex; gap:11px; backdrop-filter:blur(12px); }
+.macnote .app { flex:none; width:34px; height:34px; border-radius:8px;
+  background:#0b0c0e; display:grid; place-items:center; color:#6ea8fe;
+  border:1px solid #2c3138; }
+.macnote .tt { flex:1; min-width:0; }
+.macnote .tt .hd { display:flex; justify-content:space-between; gap:8px;
+  font-size:11.5px; color:#9aa3ad; margin-bottom:2px; }
+.macnote .tt b { display:block; color:#e8eaed; font-size:13.5px; }
+.macnote .tt p { margin:1px 0 0; color:#9aa3ad; font-size:13px; }
+
+/* ---------- 终端窗口 ---------- */
+.termwin { width:560px; max-width:100%; border-radius:12px; overflow:hidden; flex:none;
+  border:1px solid #2b3138; background:#0d1117; box-shadow:0 12px 40px #000a; }
+.termwin .bar { display:flex; align-items:center; gap:7px; padding:9px 12px;
+  background:#161a1f; border-bottom:1px solid #2b3138; }
+.termwin .bar i { width:11px; height:11px; border-radius:50%; background:#2b3138; }
+.termwin .bar i:nth-child(1){background:#e05d5d88} .termwin .bar i:nth-child(2){background:#d9a13f88}
+.termwin .bar i:nth-child(3){background:#3fb68b88}
+.termwin .bar span { margin-left:8px; font:11.5px ui-monospace,Menlo,monospace; color:#69707a; }
+.termwin pre { margin:0; padding:14px 16px; font:12px/1.7 ui-monospace,Menlo,monospace;
+  color:#c9d1d9; white-space:pre-wrap; word-break:break-all; }
+.termwin .p { color:#79b8ff; } .termwin .c { color:#8b949e; } .termwin .g { color:#3fb68b; }
+.termwin .y { color:#d9a13f; } .termwin .r { color:#e05d5d; }
+
+/* ================================================================
+   Web Surface 复刻（皮肤变量照搬 web/styles.css）
+   ================================================================ */
+.ws-frame { width:100%; border-radius:16px; overflow:hidden; border:1px solid #23262b;
+  background:var(--ws-bg); color:var(--ws-text); container-type:inline-size;
+  font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif; }
+.ws-frame, .ws-frame[data-skin="console"] {
+  --ws-bg:#0b0c0e; --ws-panel:#121418; --ws-panel2:#171a1f; --ws-border:#22262c;
+  --ws-border2:#2c3138; --ws-text:#e8eaed; --ws-muted:#9aa3ad; --ws-faint:#69707a;
+  --ws-accent:#6ea8fe; --ws-accent-ct:#0b1220; --ws-accent-soft:#6ea8fe1f;
+  --ws-ok:#3fb68b; --ws-warn:#d9a13f; --ws-bad:#e05d5d;
+  --ws-ok-soft:#3fb68b1f; --ws-warn-soft:#d9a13f1f; --ws-bad-soft:#e05d5d1f;
+  --ws-shadow:0 1px 2px #0008; --ws-disp:ui-sans-serif,system-ui,sans-serif; }
+.ws-frame[data-skin="paper"] {
+  --ws-bg:#f4f1ea; --ws-panel:#fffdf7; --ws-panel2:#faf6ec; --ws-border:#e4ddcd;
+  --ws-border2:#d5ccb7; --ws-text:#201d17; --ws-muted:#6d675a; --ws-faint:#9a917e;
+  --ws-accent:#a6402d; --ws-accent-ct:#fffdf7; --ws-accent-soft:#a6402d12;
+  --ws-ok:#3e6b4f; --ws-warn:#a67c2e; --ws-bad:#a6402d;
+  --ws-ok-soft:#3e6b4f14; --ws-warn-soft:#a67c2e14; --ws-bad-soft:#a6402d12;
+  --ws-shadow:0 1px 2px #4a3b2122,0 8px 28px #4a3b2112;
+  --ws-disp:Georgia,"Songti SC",serif; }
+.ws-frame[data-skin="phosphor"] {
+  --ws-bg:#020805; --ws-panel:#04100a; --ws-panel2:#06170e; --ws-border:#0f2e1d;
+  --ws-border2:#1d5c3a; --ws-text:#57ff9a; --ws-muted:#2f8f57; --ws-faint:#1d5c3a;
+  --ws-accent:#57ff9a; --ws-accent-ct:#020805; --ws-accent-soft:#57ff9a14;
+  --ws-ok:#57ff9a; --ws-warn:#ffc26e; --ws-bad:#ff7a6e;
+  --ws-ok-soft:#57ff9a14; --ws-warn-soft:#ffc26e14; --ws-bad-soft:#ff7a6e14;
+  --ws-shadow:none; --ws-disp:ui-monospace,Menlo,monospace; }
+.ws-frame[data-eink="true"] {
+  --ws-bg:#fff; --ws-panel:#fff; --ws-panel2:#fff; --ws-border:#000; --ws-border2:#000;
+  --ws-text:#000; --ws-muted:#000; --ws-faint:#333; --ws-accent:#000; --ws-accent-ct:#fff;
+  --ws-accent-soft:transparent; --ws-ok:#000; --ws-warn:#000; --ws-bad:#000;
+  --ws-ok-soft:transparent; --ws-warn-soft:transparent; --ws-bad-soft:transparent;
+  --ws-shadow:none; }
+.ws-frame[data-skin="phosphor"] .app::after { content:""; position:absolute; inset:0;
+  pointer-events:none; background:repeating-linear-gradient(0deg,transparent 0 2px,#00000033 2px 4px); }
+
+.ws-frame .app { display:flex; min-height:560px; position:relative; background:var(--ws-bg); }
+.ws-frame .side { width:210px; flex:none; border-right:1px solid var(--ws-border);
+  padding:16px 10px; display:flex; flex-direction:column; gap:2px; }
+.ws-frame .brand { display:flex; align-items:center; gap:9px; padding:4px 8px 16px; }
+.ws-frame .brand .logo { width:26px; height:26px; border-radius:8px;
+  background:var(--ws-accent-soft); display:grid; place-items:center; color:var(--ws-accent); }
+.ws-frame .brand b { font-size:13px; letter-spacing:.04em; }
+.ws-frame .brand small { display:block; color:var(--ws-faint); font-size:9.5px; letter-spacing:.14em; }
+.ws-frame .navi { display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:8px;
+  color:var(--ws-muted); font-size:12.5px; cursor:pointer; border:0; background:none;
+  width:100%; text-align:left; }
+.ws-frame .navi:hover { background:var(--ws-panel); color:var(--ws-text); }
+.ws-frame .navi.on { background:var(--ws-accent-soft); color:var(--ws-accent); font-weight:600; }
+.ws-frame .navi .bdg { margin-left:auto; font:600 10.5px ui-monospace,Menlo,monospace;
+  color:var(--ws-accent); background:var(--ws-accent-soft); border-radius:99px; padding:1px 7px; }
+.ws-frame .side .foot { margin-top:auto; padding:9px 8px 0; border-top:1px solid var(--ws-border);
+  font:10.5px ui-monospace,Menlo,monospace; color:var(--ws-faint); line-height:1.7; }
+.ws-frame .conn { display:flex; align-items:center; gap:7px; color:var(--ws-ok); }
+.ws-frame .conn i { width:7px; height:7px; border-radius:50%; background:var(--ws-ok); }
+.ws-frame .conn.warn { color:var(--ws-warn); } .ws-frame .conn.warn i { background:var(--ws-warn); }
+.ws-frame .conn.bad { color:var(--ws-bad); } .ws-frame .conn.bad i { background:var(--ws-bad); }
+.ws-frame .conn.bad i, .ws-frame .conn.warn i { box-shadow:none; }
+.ws-frame .conn:not(.warn):not(.bad) i { box-shadow:0 0 6px var(--ws-ok); }
+
+.ws-frame .bottom { display:none; position:sticky; bottom:0; border-top:1px solid var(--ws-border);
+  background:var(--ws-panel); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.ws-frame .bottom .navi { flex-direction:column; gap:3px; font-size:10px; padding:6px 2px;
+  border-radius:10px; position:relative; }
+.ws-frame .bottom .navi .bdg { position:absolute; margin:0; top:2px; right:12px; }
+
+.ws-frame main { flex:1; min-width:0; padding:20px 22px 60px; }
+.ws-frame .view[hidden] { display:none; }
+.ws-frame .vhead { display:flex; align-items:baseline; gap:11px; margin-bottom:14px; flex-wrap:wrap; }
+.ws-frame .vhead h2 { margin:0; font-size:16.5px; font-weight:650; font-family:var(--ws-disp); }
+.ws-frame .vhead .sub { color:var(--ws-faint); font:11.5px ui-monospace,Menlo,monospace; }
+.ws-frame .vhead .grow { flex:1; }
+.ws-frame .chip { display:inline-flex; align-items:center; gap:6px;
+  font:11.5px ui-monospace,Menlo,monospace; color:var(--ws-muted);
+  border:1px solid var(--ws-border2); background:var(--ws-panel); border-radius:99px; padding:4px 10px; }
+.ws-frame .chip b { color:var(--ws-text); font-weight:600; }
+.ws-frame .seg { display:inline-flex; border:1px solid var(--ws-border2); border-radius:9px; overflow:hidden; }
+.ws-frame .seg button { border:0; background:var(--ws-panel); color:var(--ws-muted);
+  font:600 12px inherit; padding:6px 13px; cursor:pointer; }
+.ws-frame .seg button.on { background:var(--ws-accent-soft); color:var(--ws-accent); }
+
+.ws-frame .rows { border:1px solid var(--ws-border); border-radius:12px; overflow:hidden;
+  background:var(--ws-panel); }
+.ws-frame .row { display:flex; gap:12px; padding:12px 15px; border-top:1px solid var(--ws-border);
+  cursor:pointer; align-items:flex-start; }
+.ws-frame .row:first-child { border-top:0; }
+.ws-frame .row:hover { background:var(--ws-panel2); }
+.ws-frame .row.unread { background:linear-gradient(90deg,var(--ws-accent-soft),transparent 32%); }
+.ws-frame .icn { flex:none; width:32px; height:32px; border-radius:9px; display:grid;
+  place-items:center; background:var(--ws-panel2); border:1px solid var(--ws-border2);
+  color:var(--ws-muted); }
+.ws-frame .row .t { flex:1; min-width:0; }
+.ws-frame .row .t b { display:block; font-size:13px; font-weight:600; color:var(--ws-text);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ws-frame .row .t p { margin:2px 0 0; color:var(--ws-muted); font-size:12px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ws-frame .row .meta { flex:none; text-align:right; display:flex; flex-direction:column;
+  gap:5px; align-items:flex-end; }
+.ws-frame time { font:10.5px ui-monospace,Menlo,monospace; color:var(--ws-faint); }
+.ws-frame .badge { display:inline-flex; align-items:center; gap:5px;
+  font:10.5px ui-monospace,Menlo,monospace; border-radius:99px; padding:2px 8px;
+  border:1px solid var(--ws-border2); color:var(--ws-muted); }
+.ws-frame .badge i { width:6px; height:6px; border-radius:50%; background:currentColor; }
+.ws-frame .badge.ok { color:var(--ws-ok); background:var(--ws-ok-soft); border-color:transparent; }
+.ws-frame .badge.warn { color:var(--ws-warn); background:var(--ws-warn-soft); border-color:transparent; }
+.ws-frame .badge.bad { color:var(--ws-bad); background:var(--ws-bad-soft); border-color:transparent; }
+.ws-frame .badge.acc { color:var(--ws-accent); background:var(--ws-accent-soft); border-color:transparent; }
+
+.ws-frame .card { border:1px solid var(--ws-border); border-radius:12px;
+  background:var(--ws-panel); padding:18px 20px; }
+.ws-frame .card h3 { margin:0 0 4px; font-size:15.5px; font-family:var(--ws-disp); }
+.ws-frame .body { color:var(--ws-muted); white-space:pre-wrap; margin:12px 0; font-size:13px; }
+.ws-frame .kv { display:grid; grid-template-columns:auto 1fr; gap:5px 14px; margin:12px 0;
+  font:11.5px ui-monospace,Menlo,monospace; color:var(--ws-muted); }
+.ws-frame .kv dt { color:var(--ws-faint); } .ws-frame .kv dd { margin:0; color:var(--ws-text); word-break:break-all; }
+.ws-frame .why { border:1px solid var(--ws-border2); border-left:3px solid var(--ws-accent);
+  border-radius:10px; padding:11px 15px; margin-top:12px; background:var(--ws-panel2); }
+.ws-frame .why h4 { margin:0 0 7px; font:600 10.5px ui-monospace,Menlo,monospace;
+  color:var(--ws-accent); letter-spacing:.12em; }
+.ws-frame .why li { font-size:12px; color:var(--ws-muted); margin:4px 0; }
+.ws-frame .why li b { color:var(--ws-text); font-weight:600; }
+.ws-frame .acts { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+.ws-frame .btn { border:1px solid var(--ws-border2); background:var(--ws-panel2);
+  color:var(--ws-text); font:600 12.5px inherit; border-radius:9px; padding:8px 14px; cursor:pointer; }
+.ws-frame .btn.pri { background:var(--ws-accent); border-color:transparent; color:var(--ws-accent-ct); }
+.ws-frame .btn.dng { color:var(--ws-bad); }
+.ws-frame .btn.ghost { background:none; }
+.ws-frame .composer { display:flex; gap:8px; margin-top:16px; }
+.ws-frame .composer input { flex:1; min-width:0; background:var(--ws-bg);
+  border:1px solid var(--ws-border2); color:var(--ws-text); border-radius:9px;
+  padding:9px 12px; font:inherit; }
+.ws-frame .composer input::placeholder { color:var(--ws-faint); }
+.ws-frame .composer-note { font-size:11px; color:var(--ws-faint); margin:12px 0 4px;
+  font-family:ui-monospace,Menlo,monospace; }
+
+.ws-frame .day { margin:18px 0 7px; font:600 10.5px ui-monospace,Menlo,monospace;
+  color:var(--ws-faint); letter-spacing:.12em; text-transform:uppercase; }
+.ws-frame .row.read .t b { color:var(--ws-muted); font-weight:500; }
+.ws-frame .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+.ws-frame .dev { border:1px solid var(--ws-border); border-radius:12px;
+  background:var(--ws-panel); padding:14px 16px; }
+.ws-frame .dev h4 { margin:0 0 3px; font-size:13px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.ws-frame .dev .tg { font:10.5px ui-monospace,Menlo,monospace; color:var(--ws-accent);
+  background:var(--ws-accent-soft); border-radius:5px; padding:2px 7px; }
+.ws-frame .dev p { margin:5px 0 10px; font:11px ui-monospace,Menlo,monospace; color:var(--ws-faint); line-height:1.7; }
+.ws-frame .dev .acts { margin-top:0; }
+.ws-frame .setrow { display:flex; align-items:center; gap:13px; padding:12px 15px;
+  border-top:1px solid var(--ws-border); font-size:13px; }
+.ws-frame .setrow:first-child { border-top:0; }
+.ws-frame .setrow .grow { flex:1; }
+.ws-frame .setrow small { display:block; color:var(--ws-faint); font-size:11.5px; }
+.ws-frame .setrow code { font:11.5px ui-monospace,Menlo,monospace; color:var(--ws-text); }
+.ws-frame .switch { width:38px; height:22px; border-radius:99px; background:var(--ws-border2);
+  position:relative; flex:none; cursor:pointer; }
+.ws-frame .switch::after { content:""; position:absolute; top:2.5px; left:3px; width:17px; height:17px;
+  border-radius:50%; background:var(--ws-muted); }
+.ws-frame .switch.on { background:var(--ws-accent); } .ws-frame .switch.on::after { left:18px; background:var(--ws-bg); }
+
+.ws-frame .pair { max-width:480px; margin:34px auto; text-align:center; }
+.ws-frame .pair .lead { color:var(--ws-muted); font-size:13px; }
+.ws-frame .code { display:flex; justify-content:center; gap:7px; margin:20px 0 9px; }
+.ws-frame .code b { width:48px; height:60px; display:grid; place-items:center;
+  font:700 30px ui-monospace,Menlo,monospace; color:var(--ws-accent);
+  background:var(--ws-panel); border:1px solid var(--ws-border2); border-radius:11px; }
+.ws-frame .pair .exp { font:11.5px ui-monospace,Menlo,monospace; color:var(--ws-warn); }
+.ws-frame .steps { text-align:left; margin:22px auto 0; max-width:400px; border:1px solid var(--ws-border);
+  border-radius:12px; background:var(--ws-panel); padding:14px 16px; }
+.ws-frame .steps li { font-size:12.5px; color:var(--ws-muted); margin:7px 0; }
+.ws-frame .steps code { display:block; margin-top:5px; padding:8px 10px; background:var(--ws-bg);
+  border:1px solid var(--ws-border2); border-radius:8px; color:var(--ws-text);
+  font:11.5px ui-monospace,Menlo,monospace; position:relative; }
+.ws-frame .steps .cp { position:absolute; right:6px; top:6px; font-size:10.5px; color:var(--ws-faint);
+  border:1px solid var(--ws-border2); border-radius:6px; padding:2px 7px; }
+.ws-frame .pair input { width:100%; margin-top:15px; background:var(--ws-bg);
+  border:1px solid var(--ws-border2); color:var(--ws-text); border-radius:9px;
+  padding:9px 12px; font:inherit; }
+.ws-frame .empty { text-align:center; padding:80px 20px; color:var(--ws-faint); }
+.ws-frame .empty b { display:block; color:var(--ws-muted); font-size:13.5px; margin-bottom:5px; }
+.ws-frame .toast { position:absolute; left:50%; bottom:24px; transform:translateX(-50%);
+  background:var(--ws-panel2); border:1px solid var(--ws-border2); border-radius:10px;
+  padding:9px 15px; font-size:12.5px; color:var(--ws-text); box-shadow:var(--ws-shadow); }
+
+/* Desk widgets */
+.ws-frame .desk-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:12px; }
+.ws-frame .w { border:1px solid var(--ws-border); border-radius:12px; background:var(--ws-panel);
+  padding:16px 18px; min-height:96px; }
+.ws-frame .w .wl { font:10.5px ui-monospace,Menlo,monospace; color:var(--ws-faint);
+  letter-spacing:.12em; text-transform:uppercase; margin-bottom:8px; }
+.ws-frame .w-clock { grid-column:span 5; } .ws-frame .w-date { grid-column:span 3; }
+.ws-frame .w-unread { grid-column:span 4; grid-row:span 2; }
+.ws-frame .w-gw { grid-column:span 5; } .ws-frame .w-today { grid-column:span 3; }
+.ws-frame .w-clock .big { font:600 44px/1.1 ui-monospace,Menlo,monospace; color:var(--ws-text); }
+.ws-frame .w-date .big { font:600 17px/1.4 var(--ws-disp); color:var(--ws-text); }
+.ws-frame .w-unread .big { font:600 30px/1.1 ui-monospace,Menlo,monospace; color:var(--ws-accent); }
+.ws-frame .w li { list-style:none; font-size:12px; color:var(--ws-muted); margin:6px 0;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ws-frame .w ul { margin:6px 0 0; padding:0; }
+
+@container (max-width:820px) {
+  .ws-frame .side { display:none; }
+  .ws-frame .bottom { display:flex; }
+  .ws-frame main { padding:15px 13px 26px; }
+  .ws-frame .grid2 { grid-template-columns:1fr; }
+  .ws-frame .desk-grid { grid-template-columns:1fr 1fr; }
+  .ws-frame .w { grid-column:auto !important; grid-row:auto !important; }
+  .ws-frame .row .t p { white-space:normal; display:-webkit-box;
+    -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <h1>Octoooo · 各终端展示方式 mock 总览</h1>
+    <p>数据全为 mock，用于在各终端（桌面浏览器 / iPhone / iPad / Android / Kindle 墨水屏）上预览展示效果。
+    一条 Activity 从来源进入网关后：按 context 路由 → 推送到各 Surface 展示 → owner 在任一终端操作 →
+    权威状态跨端收敛（已读只记一次）。点击各章节的小按钮可切换视图 / 皮肤 / 状态。</p>
+    <div class="legend">
+      <span><b>✅ 已实现</b> 代码在仓</span>
+      <span><b>⚠️ 未实机验证</b> 有实现/构建证据，未在真机端到端跑通</span>
+      <span><b>📋 规划中</b> 见 docs/11、docs/14、docs/16</span>
+    </div>
+  </header>
+
+  <!-- ================= 1. Web Surface ================= -->
+  <section class="term" id="s-web">
+    <h2>1 · Web Surface <span class="en">浏览器 / PWA · target=web-surface ✅</span></h2>
+    <p class="desc">第一公民终端：收件箱、仪表盘（Desk 常亮形态）、历史、回发记录、设备管理、配对向导共 7 个视图。
+    三皮肤可切换，<b>e-ink</b> 是叠加层（Kindle / 墨水屏摆件）。窗口窄于 820px 自动变为 Pocket 形态（吸底拇指导航）。
+    通知权限/Web Push 不做——Web 只承诺前台展示，离屏通知走 Mac / ntfy。</p>
+    <div class="ctl">
+      <span>视图</span>
+      <button data-ws="inbox" class="on">收件箱</button>
+      <button data-ws="detail">详情 + why</button>
+      <button data-ws="desk">仪表盘</button>
+      <button data-ws="history">历史</button>
+      <button data-ws="replies">回发记录</button>
+      <button data-ws="devices">设备</button>
+      <button data-ws="settings">设置</button>
+      <button data-ws="pairing">配对</button>
+      <span style="margin-left:14px">皮肤</span>
+      <button data-skin="console" class="on">控制台</button>
+      <button data-skin="paper">纸墨</button>
+      <button data-skin="phosphor">磷光</button>
+      <button id="ws-eink">e-ink</button>
+      <span style="margin-left:14px">连接</span>
+      <button data-conn="on" class="on">已连接</button>
+      <button data-conn="ing">连接中</button>
+      <button data-conn="retry">断开重连</button>
+      <button data-conn="wait">等待批准</button>
+    </div>
+
+    <div class="ws-frame" id="wsframe">
+      <div class="app">
+        <aside class="side">
+          <div class="brand">
+            <span class="logo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg></span>
+            <div><b>OCTOOOO</b><small>WEB SURFACE</small></div>
+          </div>
+          <button class="navi on" data-wsv="inbox">◉ 收件箱<span class="bdg">4</span></button>
+          <button class="navi" data-wsv="desk">▦ 仪表盘</button>
+          <button class="navi" data-wsv="history">◷ 历史</button>
+          <button class="navi" data-wsv="replies">✉ 回发记录</button>
+          <button class="navi" data-wsv="devices">▣ 设备</button>
+          <button class="navi" data-wsv="settings">⚙ 设置</button>
+          <div class="foot">
+            <div class="conn" id="ws-conn"><i></i><span>已连接 · ws 1.0.0</span></div>
+            <div style="margin-top:6px">device web-8f3a…c2<br>context <b style="color:var(--ws-ok)">home</b> · 2 台 Surface 在线</div>
+          </div>
+        </aside>
+
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+        <main>
+          <!-- 收件箱 -->
+          <section class="view" id="ws-inbox">
+            <div class="vhead">
+              <h2>未读事项</h2><span class="sub">4 条</span><span class="grow"></span>
+              <span class="chip">context <b>home</b> → web + mac</span>
+            </div>
+            <div class="rows">
+              <div class="row unread" data-wsgoto="detail">
+                <span class="icn">⌘</span>
+                <div class="t"><b>Codex · 会话等待批准</b><p>购物车结算流程重构已完成实现，请求批准运行端到端测试。</p></div>
+                <div class="meta"><time>2 分钟前</time><span class="badge acc"><i></i>web 已送达</span></div>
+              </div>
+              <div class="row unread" data-wsgoto="detail">
+                <span class="icn">❯</span>
+                <div class="t"><b>Claude Code · 会话已结束</b><p>「文档归档」会话结束，退出原因 prompt_input_exit，可在 Mac 查看完整会话。</p></div>
+                <div class="meta"><time>26 分钟前</time><span class="badge ok"><i></i>mac 已通知</span></div>
+              </div>
+              <div class="row unread" data-wsgoto="detail">
+                <span class="icn">✓</span>
+                <div class="t"><b>SayDo · 回叫等待验收</b><p>三份会议纪要归档任务已完成，等你验收。</p></div>
+                <div class="meta"><time>1 小时前</time><span class="badge ok"><i></i>ntfy 已确认</span></div>
+              </div>
+              <div class="row unread" data-wsgoto="detail">
+                <span class="icn">▤</span>
+                <div class="t"><b>网关 · 每日备份完成</b><p>备份已创建并通过 verify，保留 14 组。</p></div>
+                <div class="meta"><time>昨天 23:04</time><span class="badge bad"><i></i>ntfy 推送失败</span></div>
+              </div>
+            </div>
+            <p class="composer-note">独立回发 · 只进入无工具测试端（test-inbox）· side_effect_allowed=false</p>
+            <div class="composer">
+              <input placeholder="不挂任何事项，直接回发一句话…" />
+              <button class="btn pri">回发</button>
+            </div>
+          </section>
+
+          <!-- 详情 -->
+          <section class="view" id="ws-detail" hidden>
+            <div class="vhead"><button class="btn ghost" data-wsgoto="inbox">← 收件箱</button><span class="grow"></span><span class="badge acc"><i></i>web 已送达</span></div>
+            <div class="card">
+              <h3>Codex · 会话等待批准</h3>
+              <time>2026-09-01 15:42 · Activity 8f3a2c11…</time>
+              <p class="body">购物车结算流程重构已完成实现，请求批准运行端到端测试。
+涉及文件：checkout/apply.ts、pricing/rules.ts。
+若 30 分钟内未处理，将保持等待状态。</p>
+              <dl class="kv">
+                <dt>correlation_id</dt><dd>8f3a2c11-04bd-4e6a-9c2f-d41e88b0e7c2</dd>
+                <dt>状态</dt><dd>unread</dd>
+                <dt>送达</dt><dd>web-surface: delivered · mac-notification: acknowledged · ntfy-mobile: failed</dd>
+              </dl>
+              <div class="why">
+                <h4>为什么推给我 · DECISION LEDGER</h4>
+                <ul style="margin:0;padding-left:18px">
+                  <li><b>约束：</b>context=home 仅允许 Web 与 Mac 本地呈现，排除移动推送</li>
+                  <li><b>约束：</b>web-surface、mac-notification 通过 devices.yaml allowlist、可靠度与输出能力检查</li>
+                  <li><b>偏好：</b>屏前优先 Web 大屏，并以 Mac 通知作为同场补充</li>
+                  <li><b>事件：</b>routing.decided · 2026-09-01T07:42:10Z</li>
+                </ul>
+              </div>
+              <div class="acts">
+                <button class="btn pri">标为已读</button>
+                <button class="btn">关闭（不再显示）</button>
+                <button class="btn ghost">复制 correlation_id</button>
+              </div>
+              <div class="composer">
+                <input placeholder="回发到无工具测试端…" value="先跑 pricing/rules 的单元测试" />
+                <button class="btn">回发</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 仪表盘 -->
+          <section class="view" id="ws-desk" hidden>
+            <div class="vhead"><h2>仪表盘</h2><span class="sub">常亮扫视 · 在设置中自定义组件</span></div>
+            <div class="desk-grid">
+              <div class="w w-clock"><div class="wl">时钟</div><div class="big">15:42</div></div>
+              <div class="w w-date"><div class="wl">日期</div><div class="big">9月1日 周一</div></div>
+              <div class="w w-unread"><div class="wl">未读摘要</div><div class="big">4 条未读</div>
+                <ul><li>Codex · 会话等待批准</li><li>Claude Code · 会话已结束</li><li>SayDo · 回叫等待验收</li></ul></div>
+              <div class="w w-gw"><div class="wl">网关状态</div>
+                <div class="conn" style="color:var(--ws-ok)"><i></i>已连接 · ws 1.0.0</div>
+                <ul><li>GET /health · ok</li><li>device web-8f3a…c2 · context home</li></ul></div>
+              <div class="w w-today"><div class="wl">今日动态</div>
+                <ul><li>收到 7</li><li>已读 2</li><li>关闭 1</li></ul></div>
+            </div>
+          </section>
+
+          <!-- 历史 -->
+          <section class="view" id="ws-history" hidden>
+            <div class="vhead"><h2>历史</h2><span class="sub">已读与已关闭</span></div>
+            <div class="day">今天</div>
+            <div class="rows">
+              <div class="row read"><div class="t"><b>GLM · 长文摘要完成</b><p>《织网笔记》摘要已生成，1200 字。</p></div><div class="meta"><time>09:12</time><span class="badge"><i></i>已读</span></div></div>
+            </div>
+            <div class="day">昨天</div>
+            <div class="rows">
+              <div class="row read"><div class="t"><b>DeepSeek · 周报草稿就绪</b><p>基于 14 条 Activity 生成，待你确认。</p></div><div class="meta"><time>周一 18:40</time><span class="badge"><i></i>已读</span></div></div>
+              <div class="row read"><div class="t"><b>推广短信 · 已关闭</b><p>不再显示此来源的低优先级通知。</p></div><div class="meta"><time>周一 09:03</time><span class="badge"><i></i>已关闭</span></div></div>
+            </div>
+          </section>
+
+          <!-- 回发记录 -->
+          <section class="view" id="ws-replies" hidden>
+            <div class="vhead"><h2>回发记录</h2><span class="sub">test-inbox · owner 视图</span></div>
+            <div class="rows">
+              <div class="row"><div class="t"><b>先跑 pricing/rules 的单元测试</b><p>来自 MacBook Pro · 关联 Activity 8f3a2c11…</p></div><div class="meta"><time>2 分钟前</time><span class="badge ok"><i></i>已入 test-inbox</span></div></div>
+              <div class="row"><div class="t"><b>收到，稍后验收</b><p>来自 iPad Pro · 独立回发</p></div><div class="meta"><time>1 小时前</time><span class="badge ok"><i></i>已入 test-inbox</span></div></div>
+              <div class="row"><div class="t"><b>Tab5 已收到</b><p>来自 客厅 Tab5 · 快捷回复</p></div><div class="meta"><time>昨天 22:31</time><span class="badge ok"><i></i>已入 test-inbox</span></div></div>
+            </div>
+          </section>
+
+          <!-- 设备 -->
+          <section class="view" id="ws-devices" hidden>
+            <div class="vhead"><h2>设备</h2><span class="sub">owner 视图</span><span class="grow"></span><span class="chip">待批准配对 <b>1</b></span></div>
+            <div class="grid2">
+              <div class="dev"><h4>MacBook Pro · 本机 <span class="tg">web-surface</span></h4><p>surface · activity:view / activity:read / reply:create<br>批准于 2026-08-28</p>
+                <div class="acts"><button class="btn">轮换 token</button><button class="btn dng">撤销</button></div></div>
+              <div class="dev"><h4>Mac mini 通知 <span class="tg">mac-notification</span></h4><p>surface · activity:view<br>批准于 2026-08-29</p>
+                <div class="acts"><button class="btn">轮换 token</button><button class="btn dng">撤销</button></div></div>
+              <div class="dev"><h4>客厅 Tab5 <span class="tg">web-surface</span></h4><p>surface · activity:view / activity:read / reply:create<br>批准于 2026-08-31</p>
+                <div class="acts"><button class="btn">轮换 token</button><button class="btn dng">撤销</button></div></div>
+              <div class="dev" style="opacity:.55"><h4>旧 iPad <span class="tg">web-surface</span></h4><p>已撤销 · 2026-08-30</p></div>
+            </div>
+            <div class="day">待批准配对</div>
+            <div class="rows">
+              <div class="row"><div class="t"><b>书房 Kindle 墨水屏</b><p>device kindle-ink · 请求于 3 分钟前 · 码 483920</p></div>
+                <div class="meta"><button class="btn pri">批准</button></div></div>
+            </div>
+          </section>
+
+          <!-- 设置 -->
+          <section class="view" id="ws-settings" hidden>
+            <div class="vhead"><h2>设置</h2></div>
+            <div class="card" style="padding:0;overflow:hidden">
+              <div class="setrow"><div class="grow">本机设备 ID<small>浏览器 localStorage 生成，重置需重新配对</small></div><code>web-8f3a2c11-04bd</code></div>
+              <div class="setrow"><div class="grow">网关健康<small>GET /health · 每 30s</small></div><code style="color:var(--ws-ok)">ok</code></div>
+              <div class="setrow"><div class="grow">外观 · 皮肤<small>控制台 / 纸墨 / 磷光终端</small></div>
+                <span class="seg"><button class="on" data-skinpick="console">控制台</button><button data-skinpick="paper">纸墨</button><button data-skinpick="phosphor">磷光</button></span></div>
+              <div class="setrow"><div class="grow">墨水屏 / 低功耗模式<small>纯黑白、撤光效动画、分钟级时钟</small></div><span class="switch" id="ws-eink-sw"></span></div>
+              <div class="setrow"><div class="grow">context<small>只影响之后新建的 Activity · dnd 时禁止一切外部呈现</small></div>
+                <span class="seg"><button class="on">home</button><button>away</button><button>dnd</button></span></div>
+              <div class="setrow"><div class="grow">owner 管理面<small>粘贴 owner token 解锁设备管理 / 回发记录 / context 切换</small></div><button class="btn">解锁</button></div>
+              <div class="setrow"><div class="grow">重置本机身份<small>删除设备 ID 与 token，回到配对向导</small></div><button class="btn dng">重置</button></div>
+            </div>
+          </section>
+
+          <!-- 配对 -->
+          <section class="view" id="ws-pairing" hidden>
+            <div class="pair">
+              <p class="lead">新设备配对 · 给这台设备起个名字</p>
+              <input value="客厅 iPad Pro" />
+              <div class="code"><b>4</b><b>8</b><b>3</b><b>9</b><b>2</b><b>0</b></div>
+              <div class="exp">码 09:41 后过期 · 等待 owner 批准</div>
+              <ol class="steps">
+                <li>在 Mac 上核对这台设备的名称后执行：<code>octo pair approve 483920 --target web-surface<span class="cp">复制</span></code></li>
+                <li>或让 owner 在已解锁的 Web 管理面「设备」页点「批准」。</li>
+                <li>批准后本页自动进入收件箱。</li>
+              </ol>
+            </div>
+          </section>
+        </main>
+
+        <nav class="bottom">
+          <button class="navi on" data-wsv="inbox">◉<span class="bdg">4</span>收件箱</button>
+          <button class="navi" data-wsv="desk">▦ 仪表盘</button>
+          <button class="navi" data-wsv="history">◷ 历史</button>
+          <button class="navi" data-wsv="settings">⚙ 设置</button>
+        </nav>
+        </div>
+      </div>
+    </div>
+    <figure><figcaption><b>Pocket 形态提示：</b>把窗口拖窄（或用手机打开本页），上方 Web Surface 侧栏自动收起、变为吸底拇指导航。
+    来源徽标（web 已送达 / mac 已通知 / ntfy 已确认 / ntfy 推送失败）为 docs/14 方向样板，产品代码中逐步落地。</figcaption></figure>
+  </section>
+
+  <!-- ================= 2. context 路由 ================= -->
+  <section class="term" id="s-context">
+    <h2>2 · 主动触达 × context <span class="en">同一事件，三种处境 ✅</span></h2>
+    <p class="desc">来源（webhook / CLI / Agent hook）投递一条 Activity 后，网关按 owner 手动 context 路由：
+    <b>home</b> → Web 大屏 + Mac 通知同场；<b>away</b> → 只推 ntfy 手机（receiver-only），本地屏幕全排除；
+    <b>dnd</b> → 禁止一切外部呈现，只落 Activity 收件箱。每次投递记一条 <span class="mono">routing.decided</span> 事件，
+    Web 详情里可随时回看「为什么推给我」。</p>
+    <div class="ctl">
+      <span>context</span>
+      <button data-ctx="home" class="on">home · 在家</button>
+      <button data-ctx="away">away · 离开</button>
+      <button data-ctx="dnd">dnd · 勿扰</button>
+    </div>
+
+    <div class="stage">
+      <div class="callout" style="max-width:440px">
+        <b>routing.decided · 决策账本</b><br /><br />
+        <span class="mono">Activity 8f3a2c11…<br />
+        目标：<b class="ctx-targets">web-surface、mac-notification</b><br /></span>
+        <span class="mono ctx-reasons">
+        - 约束：context=home 仅允许 Web 与 Mac 本地呈现，排除移动推送<br />
+        - 约束：web-surface、mac-notification 通过 devices.yaml allowlist、可靠度与输出能力检查<br />
+        - 偏好：屏前优先 Web 大屏，并以 Mac 通知作为同场补充</span><br /><br />
+        <span class="mono ctx-note">Journal 链：activity.created → routing.decided → activity.delivered（按 surface 各一条）</span>
+      </div>
+      <div id="ctx-home">
+        <div class="macnote">
+          <span class="app">◎</span>
+          <div class="tt">
+            <div class="hd"><span>Octoooo · Mac mini 通知</span><span>现在</span></div>
+            <b>Codex · 会话等待批准</b>
+            <p>购物车结算流程重构已完成实现，请求批准运行端到端测试。</p>
+          </div>
+        </div>
+        <figure><figcaption>home：Mac 横幅先弹（同场补充），Web 收件箱同一秒插入卡片；
+        在 Mac 上点「标为已读」或 Web 上操作，两端同时收敛。</figcaption></figure>
+      </div>
+      <div id="ctx-away" hidden>
+        <div class="dev-phone"><div class="screen" style="background:linear-gradient(180deg,#1b2432,#0a0d14)">
+          <div style="padding:54px 18px 10px;text-align:center;color:#e8eaed">
+            <div style="font:700 64px/1.1 ui-monospace,monospace">15:42</div>
+            <div style="font-size:14px;color:#9aa3ad">9月1日 星期一</div>
+          </div>
+          <div style="margin:16px 12px;border-radius:16px;background:#232a35cc;padding:12px 13px;backdrop-filter:blur(10px)">
+            <div style="display:flex;gap:8px;align-items:center;font-size:11px;color:#8b949e;margin-bottom:3px">
+              <span style="width:18px;height:18px;border-radius:5px;background:#0b0c0e;display:grid;place-items:center;color:#6ea8fe;font-size:11px">◎</span>
+              ntfy · 现在</div>
+            <div style="color:#e8eaed;font-size:13.5px;font-weight:600">Codex · 会话等待批准</div>
+            <div style="color:#9aa3ad;font-size:13px;margin-top:1px">购物车结算流程重构已完成实现，请求批准运行端到端测试。</div>
+            <div style="margin-top:9px;display:flex;gap:8px">
+              <span style="flex:1;text-align:center;border-radius:8px;background:#3a4556cc;color:#79b8ff;font-size:12.5px;padding:6px 0">确认收到</span>
+            </div>
+          </div>
+        </div></div>
+        <figure><figcaption>away：排除本地屏幕，只推 ntfy（receiver-only）。
+        点「确认收到」→ 网关把该 surface delivery 记 <b>acknowledged</b>（≠已读，不参与已读收敛）；
+        手表通过 iOS / Android 通知镜像自然延伸上腕 📋。</figcaption></figure>
+      </div>
+      <div id="ctx-dnd" hidden>
+        <div class="callout" style="border-left-color:#d9a13f;max-width:340px">
+          <b>无任何外部呈现</b><br /><br />
+          不弹 Web、不弹 Mac、不推 ntfy。Activity 只落库，等 owner 主动打开收件箱。<br /><br />
+          <span class="mono">偏好：勿扰时仅持久化，等待 owner 主动查看</span><br /><br />
+          注：手机系统勿扰 / 睡眠专注是另一层拦截（docs/16 T6），与网关 dnd 互不替代。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. Mac ================= -->
+  <section class="term" id="s-mac">
+    <h2>3 · Mac 通知 <span class="en">mac-notification surface · terminal-notifier ✅ / launchd 预演 ⚠️</span></h2>
+    <p class="desc"><span class="mono">mac-surface</span> 是 WS 长连客户端（launchd 常驻），收到新 Activity 调
+    <span class="mono">terminal-notifier</span> 弹系统通知；标题 = Activity.title、正文 = body。
+    通知按 Activity id 分组，同 id 互相替换；任一端标已读/关闭后调 <span class="mono">-remove</span> 收回横幅。
+    兜底路径 <span class="mono">osascript</span> 纯展示、点击无效。</p>
+    <div class="stage">
+      <div>
+        <div class="macnote">
+          <span class="app">◎</span>
+          <div class="tt">
+            <div class="hd"><span>Octoooo</span><span>现在</span></div>
+            <b>Claude Code · 会话已结束</b>
+            <p>「文档归档」会话结束，退出原因 prompt_input_exit，可在 Mac 查看完整会话。</p>
+          </div>
+        </div>
+        <figure><figcaption><b>点击行为：</b>点击横幅 → 执行 <span class="mono">curl -X POST /v1/callbacks/mac/&lt;id&gt;/&lt;hmac&gt;</span>
+        → 该 surface 记 acknowledged（≠已读）。<b>收回：</b>Web 端标已读后此横幅立即消失。</figcaption></figure>
+      </div>
+      <div class="termwin">
+        <div class="bar"><i></i><i></i><i></i><span>mac-surface · stdout JSONL（pnpm surface:mac）</span></div>
+        <pre>{
+  <span class="p">"level"</span>: <span class="g">"info"</span>,
+  <span class="p">"event"</span>: <span class="g">"mac.pairing.required"</span>,
+  <span class="p">"code"</span>: <span class="g">"483920"</span>,
+  <span class="p">"next"</span>: <span class="g">"octo pair approve 483920 --target mac-notification"</span>
+}
+{<span class="p">"level"</span>:<span class="g">"info"</span>,<span class="p">"event"</span>:<span class="g">"mac.notification.sent"</span>,<span class="p">"activity_id"</span>:<span class="g">"8f3a2c11…"</span>,<span class="p">"backend"</span>:<span class="g">"terminal-notifier"</span>,<span class="p">"interactive"</span>:<span class="y">true</span>}
+<span class="c"># activity.updated(read) → 通知收回</span>
+{<span class="p">"level"</span>:<span class="g">"info"</span>,<span class="p">"event"</span>:<span class="g">"mac.notification.removed"</span>,<span class="p">"activity_id"</span>:<span class="g">"8f3a2c11…"</span>}</pre>
+      </div>
+      <div class="termwin">
+        <div class="bar"><i></i><i></i><i></i><span>octo why 8f3a2c11-04bd-…（唯一非 JSON 输出）</span></div>
+        <pre>Activity 8f3a2c11-04bd-4e6a-9c2f-d41e88b0e7c2
+目标：web-surface、mac-notification
+- 约束：context=home 仅允许 Web 与 Mac 本地呈现，排除移动推送
+- 约束：web-surface、mac-notification 通过 devices.yaml allowlist、可靠度与输出能力检查
+- 偏好：屏前优先 Web 大屏，并以 Mac 通知作为同场补充</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. 手机 / 手表 ================= -->
+  <section class="term" id="s-phone">
+    <h2>4 · 手机与手表 <span class="en">ntfy receiver-only ✅ 推送 / 镜像上腕 📋</span></h2>
+    <p class="desc">ntfy-mobile 是 receiver-only：只接收、不反控（唯一回发动作是预签名的「确认收到」HTTP action，
+    POST 到 <span class="mono">/v1/callbacks/ntfy/:id/:sig</span>）。iPhone 装 ntfy app 订阅 topic，
+    Apple Watch / Wear OS / 华为手表经系统通知镜像上腕，零手表端代码。v1 无 priority / tags，文案规范：标题短、首行即结论。</p>
+    <div class="stage">
+      <div>
+        <div class="dev-phone"><div class="screen" style="background:linear-gradient(180deg,#232c3d,#0b0e16)">
+          <div style="padding:50px 18px 8px;text-align:center;color:#e8eaed">
+            <div style="font:700 58px/1.1 ui-monospace,monospace">15:42</div>
+            <div style="font-size:13px;color:#9aa3ad">9月1日 星期一 · 15:42</div>
+          </div>
+          <div style="margin:14px 12px 0;border-radius:16px;background:#242b37cc;padding:11px 13px">
+            <div style="display:flex;gap:7px;align-items:center;font-size:11px;color:#8b949e;margin-bottom:3px">
+              <span style="width:17px;height:17px;border-radius:5px;background:#0b0c0e;display:grid;place-items:center;color:#6ea8fe;font-size:10px">◎</span>
+              ntfy · 2 分钟前</div>
+            <div style="color:#e8eaed;font-size:13.5px;font-weight:600">Codex · 会话等待批准</div>
+            <div style="color:#9aa3ad;font-size:12.5px">购物车结算流程重构已完成实现，请求批准…</div>
+          </div>
+          <div style="margin:10px 12px;border-radius:16px;background:#242b37cc;padding:11px 13px;opacity:.75">
+            <div style="display:flex;gap:7px;align-items:center;font-size:11px;color:#8b949e;margin-bottom:3px">
+              <span style="width:17px;height:17px;border-radius:5px;background:#0b0c0e;display:grid;place-items:center;color:#6ea8fe;font-size:10px">◎</span>
+              ntfy · 昨天 23:04</div>
+            <div style="color:#e8eaed;font-size:13.5px;font-weight:600">网关 · 每日备份完成</div>
+            <div style="color:#9aa3ad;font-size:12.5px">备份已创建并通过 verify，保留 14 组。</div>
+          </div>
+        </div></div>
+        <figure><figcaption><b>iPhone（iOS 锁屏）：</b>ntfy app 订阅 <span class="mono">OCTO_NTFY_TOPIC</span>。
+        小屏截断在标题与首行；展开后露出「确认收到」action（下下图）。iPhone 亮屏使用时 Watch 不重复打扰（系统行为）。</figcaption></figure>
+      </div>
+
+      <div>
+        <div class="dev-phone"><div class="screen" style="background:#0e1117">
+          <div style="display:flex;justify-content:space-between;padding:8px 14px;color:#e8eaed;font-size:12px">
+            <span>15:42</span><span>📶 📡 🔋</span></div>
+          <div style="margin:6px 10px;border-radius:14px;background:#1c2330;padding:11px 13px;box-shadow:0 4px 18px #0008">
+            <div style="display:flex;gap:7px;align-items:center;font-size:11px;color:#8b949e;margin-bottom:3px">
+              <span style="width:17px;height:17px;border-radius:5px;background:#0b0c0e;display:grid;place-items:center;color:#6ea8fe;font-size:10px">◎</span>
+              ntfy · 现在</div>
+            <div style="color:#e8eaed;font-size:13.5px;font-weight:600">Codex · 会话等待批准</div>
+            <div style="color:#9aa3ad;font-size:12.5px;margin-top:1px">购物车结算流程重构已完成实现，请求批准运行端到端测试。</div>
+            <div style="margin-top:9px;display:flex;gap:8px">
+              <span style="border-radius:7px;background:#2b3648;color:#79b8ff;font-size:12px;padding:5px 12px">确认收到</span>
+              <span style="border-radius:7px;border:1px solid #3a4556;color:#9aa3ad;font-size:12px;padding:5px 12px">标为已读</span>
+            </div>
+          </div>
+          <div style="margin:12px 10px;border-radius:14px;background:#171d28;padding:10px 13px;opacity:.8">
+            <div style="color:#e8eaed;font-size:13px;font-weight:600">网关 · 每日备份完成</div>
+            <div style="color:#9aa3ad;font-size:12px">备份已创建并通过 verify，保留 14 组。</div>
+          </div>
+          <div style="margin:12px 10px;border-radius:14px;background:#171d28;padding:10px 13px;opacity:.5">
+            <div style="color:#e8eaed;font-size:13px;font-weight:600">Claude Code · 会话已结束</div>
+            <div style="color:#9aa3ad;font-size:12px">「文档归档」会话结束，退出原因 prompt_input_exit…</div>
+          </div>
+        </div></div>
+        <figure><figcaption><b>Android 通知栏：</b>heads-up 弹出 + 常驻通知含 action 按钮。
+        「确认收到」回调后该通知被 ntfy 清除（<span class="mono">clear:true</span>）。</figcaption></figure>
+      </div>
+
+      <div>
+        <div class="dev-watch"><div class="screen" style="background:#000">
+          <div style="padding:26px 12px 12px;text-align:center;color:#e8eaed;font:600 34px/1.1 ui-monospace,monospace">15:42</div>
+          <div style="margin:8px;border-radius:14px;background:#16181dcc;padding:9px 10px">
+            <div style="display:flex;gap:5px;align-items:center;font-size:9.5px;color:#8b949e;margin-bottom:2px">
+              <span style="width:13px;height:13px;border-radius:4px;background:#0b0c0e;display:grid;place-items:center;color:#6ea8fe;font-size:8px">◎</span>
+              ntfy</div>
+            <div style="color:#e8eaed;font-size:11.5px;font-weight:600;line-height:1.35">Codex · 会话等待批准</div>
+            <div style="color:#9aa3ad;font-size:10.5px;line-height:1.4;margin-top:2px">重构已完成实现，请求批准运行端到端测试。</div>
+            <div style="margin-top:7px;border-radius:6px;background:#2b3648cc;color:#79b8ff;font-size:10px;text-align:center;padding:4px 0">确认收到</div>
+          </div>
+        </div></div>
+        <figure><figcaption><b>Apple Watch S9（镜像）：</b>零手表端代码，iOS 通知镜像。
+        ⚠️ 腕上是否出现「确认收到」action 按钮为 <b>S9 实测 T5 待验证项</b>，结果决定 v1 取舍；
+        iOS 勿扰/睡眠专注会拦截（与网关 dnd 是两层）。Wear OS / 华为手表走各自桥接 📋。</figcaption></figure>
+      </div>
+    </div>
+  <!-- ================= 5. Tab5 ================= -->
+  <section class="term" id="s-tab5">
+    <h2>5 · M5Stack Tab5（ESP32-P4）<span class="en">web-surface 配对 · LVGL 深色 · ⚠️ 未实机</span></h2>
+    <p class="desc">第一块要点的屏：720×1280 竖屏硬件，固件旋转后按 <b>1280×720 横屏</b>布局。
+    只有深色一套配色；列表容量 16 条、按时间倒序；行点击进详情，四键操作（返回 / 标为已读 / 关闭 / 快捷回发）；
+    read/dismissed 行自动消失并退回列表。设备侧缓存 16 条，配对码视图复用卡片。
+    状态行文案与配色取自固件常量，可点击下方按钮逐一查看。</p>
+    <style>
+      /* Tab5 固件配色（octo_ui.c:42-48）：bg/card/text/muted/accent/online/offline */
+      .t5 { position:relative; }
+      .t5-inner { position:absolute; top:0; left:0; width:1280px; height:720px;
+        transform-origin:top left; background:#12110f; color:#f2ede4;
+        font:16px/1.5 "PingFang SC","Microsoft YaHei",sans-serif; }
+      .t5-head { position:absolute; top:20px; left:40px; width:1200px; height:72px;
+        display:flex; align-items:center; gap:24px; }
+      .t5-head .brand { font-size:24px; letter-spacing:.05em; }
+      .t5-head .cnt { font-size:16px; color:#ffb84d; }
+      .t5-head .st { margin-left:auto; font-size:16px; }
+      .t5-list { position:absolute; top:108px; left:40px; width:1200px; height:556px;
+        overflow:hidden; display:flex; flex-direction:column; gap:12px; padding:20px;
+        background:#12110f; }
+      .t5-row { display:flex; align-items:center; gap:18px; height:96px; padding:0 18px;
+        background:#25231f; border-radius:18px; cursor:pointer; }
+      .t5-row .ti { flex:1; min-width:0; font-size:19px; white-space:nowrap;
+        overflow:hidden; text-overflow:ellipsis; }
+      .t5-row .tm { flex:none; width:150px; text-align:right; color:#a9a195; font-size:17px;
+        font-family:ui-monospace,Menlo,monospace; }
+      .t5-card { position:absolute; top:96px; left:40px; width:1200px; height:430px;
+        background:#25231f; border-radius:28px; padding:36px; display:flex; flex-direction:column;
+        gap:20px; overflow:hidden; }
+      .t5-card h3 { margin:0; font-size:27px; color:#ffb84d; line-height:1.4; }
+      .t5-card .bd { margin:0; font-size:21px; line-height:1.7; color:#f2ede4; }
+      .t5-card .meta { margin-top:auto; font-size:16px; color:#a9a195; line-height:1.8;
+        font-family:ui-monospace,Menlo,monospace; }
+      .t5-foot { position:absolute; bottom:16px; left:40px; width:1200px; height:84px;
+        display:flex; gap:10px; }
+      .t5-btn { height:68px; border:0; border-radius:18px; font-size:20px; cursor:pointer;
+        padding:0 20px; }
+      .t5-btn.back, .t5-btn.sec { background:#25231f; color:#f2ede4; border:1px solid #a9a195; }
+      .t5-btn.pri { background:#ffb84d; color:#12110f; font-weight:600; }
+      .t5-empty { position:absolute; top:108px; left:40px; width:1200px; height:556px;
+        background:#25231f; border-radius:24px; padding:20px; display:flex; flex-direction:column;
+        justify-content:center; gap:14px; }
+      .t5-empty b { font-size:26px; } .t5-empty p { margin:0; font-size:21px; }
+      .t5-empty .m { color:#a9a195; font-size:17px; }
+      .t5-min { position:absolute; inset:0; display:grid; place-content:center; gap:18px;
+        text-align:center; color:#ffb84d; font-size:20px; }
+      .t5-view[hidden] { display:none; }
+    </style>
+    <div class="ctl">
+      <span>视图</span>
+      <button data-t5v="list" class="on">列表</button>
+      <button data-t5v="detail">详情</button>
+      <button data-t5v="pairing">配对</button>
+      <button data-t5v="empty">空态</button>
+      <button data-t5v="minimal">Stage 1 最小屏</button>
+      <span style="margin-left:14px">状态行</span>
+      <button data-t5st="boot">正在启动</button>
+      <button data-t5st="wifi">正在连接 Wi-Fi</button>
+      <button data-t5st="wifidone">Wi-Fi 已连接</button>
+      <button data-t5st="auth">正在认证</button>
+      <button data-t5st="wait" class="on">等待 owner 批准</button>
+      <button data-t5st="ok">已安全连接</button>
+      <button data-t5st="retry">网关断开重连</button>
+      <button data-t5st="wserr">WS 连接错误</button>
+      <button data-t5st="revoked">认证失效</button>
+      <button data-t5st="reply">回发成功反馈</button>
+    </div>
+
+    <div class="dev-tab5"><div class="screen t5" id="t5screen">
+      <div class="t5-inner" id="t5inner">
+        <div class="t5-head">
+          <span class="brand">Octoooo · Tab5</span>
+          <span class="cnt" id="t5cnt">未读 4</span>
+          <span class="st" id="t5st" style="color:#ee7b68">等待 owner 批准</span>
+        </div>
+
+        <div class="t5-view" id="t5-list">
+          <div class="t5-list">
+            <div class="t5-row"><span class="ti">Codex · 会话等待批准</span><span class="tm">07:42</span></div>
+            <div class="t5-row"><span class="ti">Claude Code · 会话已结束</span><span class="tm">07:18</span></div>
+            <div class="t5-row"><span class="ti">SayDo · 回叫等待验收</span><span class="tm">06:44</span></div>
+            <div class="t5-row"><span class="ti">网关 · 每日备份完成</span><span class="tm">23:04</span></div>
+          </div>
+        </div>
+
+        <div class="t5-view" id="t5-detail" hidden>
+          <div class="t5-card">
+            <h3>Codex · 会话等待批准</h3>
+            <p class="bd">购物车结算流程重构已完成实现，请求批准运行端到端测试。
+涉及文件：checkout/apply.ts、pricing/rules.ts。</p>
+            <div class="meta">2026-09-01T07:42:10Z<br />Activity 8f3a2c11-04bd-4e6a-…</div>
+          </div>
+          <div class="t5-foot">
+            <button class="t5-btn back" style="width:160px">← 返回</button>
+            <button class="t5-btn pri" style="width:240px">标为已读</button>
+            <button class="t5-btn sec" style="width:160px">关闭</button>
+            <button class="t5-btn sec" style="width:250px">回发：Tab5 已收到</button>
+          </div>
+        </div>
+
+        <div class="t5-view" id="t5-pairing" hidden>
+          <div class="t5-card">
+            <h3>需要 owner 批准配对</h3>
+            <p class="bd">配对码：483920</p>
+            <div class="meta">过期时间：2026-09-01T08:00:00Z<br />在 Mac 执行：octo pair approve 483920 --target web-surface</div>
+          </div>
+        </div>
+
+        <div class="t5-view" id="t5-empty" hidden>
+          <div class="t5-empty">
+            <b>Activity 收件箱</b>
+            <p>暂无未读事项</p>
+            <span class="m">新事项会通过安全配对后的 WebSocket 实时显示</span>
+          </div>
+        </div>
+
+        <div class="t5-view" id="t5-minimal" hidden>
+          <div class="t5-min">
+            <div>Octoooo Tab5</div>
+            <div>最小上屏阶段</div>
+            <div>ESP-IDF 5.5 · 官方 Tab5 BSP</div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <figure><figcaption><b>交互与边界：</b>点「标为已读/关闭」后按钮置灰、状态行显示「正在同步已读状态…」，
+    网关确认后该行消失；回发成功状态行短暂显示「回发已进入无工具测试端」。动作队列满提示「动作队列已满，请稍后重试」；
+    离线动作缓存提示「尚未认证，动作未发送」。时间列为 UTC <span class="mono">HH:MM</span>，完整时间进详情。</figcaption></figure>
+  <!-- ================= 6. 边界情况 ================= -->
+  <section class="term" id="s-edge">
+    <h2>6 · 各种情况 <span class="en">空态 / 离线 / 配对过期 / e-ink ✅</span></h2>
+    <p class="desc">断线重连指数退避（1s→10s 上限）、25s 心跳 ping；离线期间页面壳由 Service Worker 缓存（
+    <span class="mono">/v1/*</span> 与 <span class="mono">/health</span> 永不缓存），恢复后自动重连并同步权威状态。</p>
+    <div class="stage">
+      <div style="flex:1 1 340px;min-width:280px">
+        <div class="ws-frame" data-skin="console"><div class="app" style="min-height:340px"><main>
+          <div class="vhead"><h2>未读事项</h2><span class="sub">0 条</span><span class="grow"></span>
+            <span class="chip">context <b>home</b></span></div>
+          <div class="empty" style="padding:60px 16px">
+            <b>没有未读事项</b>
+            来自任何设备的消息会实时出现在这里。
+          </div>
+        </main></div></div>
+        <figure><figcaption><b>空态：</b>收件箱清零（INBOX ZERO）。磷光皮肤下文案为 <span class="mono">INBOX ZERO</span>。</figcaption></figure>
+      </div>
+
+      <div style="flex:1 1 340px;min-width:280px">
+        <div class="ws-frame" data-skin="console"><div class="app" style="min-height:340px;flex-direction:column">
+          <main style="flex:1;display:grid;place-content:center;text-align:center">
+            <div class="empty" style="padding:20px">
+              <span class="chip" style="margin-bottom:14px"><i style="width:7px;height:7px;border-radius:50%;background:var(--ws-bad);display:inline-block"></i>&nbsp;离线</span>
+              <b>当前离线，无法连接网关</b>
+              应用外壳已从本地缓存加载。<br />恢复网络后，页面会自动重连并同步权威状态。
+            </div>
+          </main>
+        </div></div>
+        <figure><figcaption><b>离线（offline.html 壳）：</b>连接胶囊变「已断开，正在重连」，
+        重连期间最后错误写入设置页；在线后 sync 全量替换本地状态。</figcaption></figure>
+      </div>
+
+      <div style="flex:1 1 340px;min-width:280px">
+        <div class="ws-frame" data-skin="console"><div class="app" style="min-height:340px"><main>
+          <div class="pair" style="margin-top:26px">
+            <p class="lead">新设备配对 · 给这台设备起个名字</p>
+            <input value="客厅 iPad Pro" />
+            <div class="code"><b style="opacity:.35">–</b><b style="opacity:.35">–</b><b style="opacity:.35">–</b><b style="opacity:.35">–</b><b style="opacity:.35">–</b><b style="opacity:.35">–</b></div>
+            <div class="exp">配对码已过期，正在等待新码…</div>
+            <ol class="steps">
+              <li>在 Mac 上核对设备名称后执行：<code>octo pair approve &lt;code&gt; --target web-surface<span class="cp">复制</span></code></li>
+            <li>或让 owner 在已解锁的 Web 管理面「设备」页点「批准」。</li>
+            <li>批准后本页自动进入收件箱。</li>
+            </ol>
+          </div>
+        </main></div></div>
+        <figure><figcaption><b>配对码过期：</b>倒计时每 500ms 刷新，过期后占位 <span class="mono">------</span>
+        并等待网关下发新码；10 秒内未认证服务端会断开 socket（4001）。</figcaption></figure>
+      </div>
+
+      <div style="flex:1 1 340px;min-width:280px">
+        <div class="ws-frame" data-skin="console" data-eink="true"><div class="app" style="min-height:340px"><main>
+          <div class="vhead"><h2>未读事项</h2><span class="sub">4 条</span></div>
+          <div class="rows">
+            <div class="row unread"><div class="t"><b>Codex · 会话等待批准</b><p>购物车结算流程重构已完成实现，请求批准运行端到端测试。</p></div><div class="meta"><time>2 分钟前</time></div></div>
+            <div class="row unread"><div class="t"><b>网关 · 每日备份完成</b><p>备份已创建并通过 verify，保留 14 组。</p></div><div class="meta"><time>昨天 23:04</time></div></div>
+          </div>
+        </main></div></div>
+        <figure><figcaption><b>e-ink（Kindle / 墨水屏摆件）：</b>任何皮肤强制纯黑白、撤光效动画阴影、分钟级时钟。
+        叠加层优先级最高；真 Kindle 实验浏览器（无 ES modules）在 backlog，不作承诺。</figcaption></figure>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:18px;max-width:none">
+      <b>其余已实现的边界：</b>设备被 revoke / token rotate 后网关主动推 <span class="mono">error</span> 并断连（4003）→
+      Web 清 token 回配对向导，Tab5 状态行显示「认证失效：清除 NVS 后重新配对」；
+      ntfy 发布失败 → delivery 记 <span class="mono">failed</span>、send 响应带 <span class="mono">warnings:["ntfy 发布失败"]</span>；
+      弱认证 Surface 的回发只写 test-inbox（<span class="mono">side_effect_allowed=false</span>），无 shell/文件/网络/agent 回程。
+      <b>📋 规划中：</b>共享 Desk 访客模式（默认低敏、不可授权/发送/看高敏正文）、通知最小信息原则（「有更新」而非正文）。</div>
+  </section>
+
+  <!-- ================= 7. CLI ================= -->
+  <section class="term" id="s-cli">
+    <h2>7 · CLI / 终端文本 <span class="en">octo · stdout JSON ✅</span></h2>
+    <p class="desc">除 <span class="mono">octo why</span> 外全部直接打印格式化 JSON；错误经脱敏打 stderr、退出码 1。
+    鉴权：来源用 <span class="mono">OCTO_SOURCE_TOKEN</span>，owner 操作用 <span class="mono">OCTO_OWNER_TOKEN</span>。</p>
+    <div class="stage">
+      <div class="termwin">
+        <div class="bar"><i></i><i></i><i></i><span>octo send "重构完成，请求批准" --title "Codex · 会话等待批准"</span></div>
+        <pre><span class="c"># 201 Created</span>
+{
+  <span class="p">"activity"</span>: { <span class="p">"id"</span>: <span class="g">"8f3a2c11-…"</span>, <span class="p">"status"</span>: <span class="g">"unread"</span>, … },
+  <span class="p">"event"</span>: { <span class="p">"type"</span>: <span class="g">"activity.created"</span>, … },
+  <span class="p">"routing"</span>: {
+    <span class="p">"context"</span>: <span class="g">"home"</span>,
+    <span class="p">"targets"</span>: [<span class="g">"web-surface"</span>, <span class="g">"mac-notification"</span>],
+    <span class="p">"reasons"</span>: [<span class="g">"约束：context=home 仅允许 Web 与 Mac 本地呈现…"</span>, …]
+  },
+  <span class="p">"warnings"</span>: []
+}</pre>
+      </div>
+      <div class="termwin">
+        <div class="bar"><i></i><i></i><i></i><span>octo pair approve 483920 --target web-surface</span></div>
+        <pre>{
+  <span class="p">"device_id"</span>: <span class="g">"tab5-desk"</span>,
+  <span class="p">"role"</span>: <span class="g">"surface"</span>,
+  <span class="p">"target"</span>: <span class="g">"web-surface"</span>,
+  <span class="p">"scopes"</span>: [<span class="g">"activity:view"</span>, <span class="g">"activity:read"</span>, <span class="g">"reply:create"</span>],
+  <span class="p">"token"</span>: <span class="g">"oct_9f2c……"</span>,
+  <span class="p">"event_id"</span>: <span class="g">"2d61…"</span>
+}
+<span class="y"># ⚠ token 明文只出现在这一次，之后只存 hash</span></pre>
+      </div>
+      <div class="termwin">
+        <div class="bar"><i></i><i></i><i></i><span>octo inbox / octo devices list / octo context away</span></div>
+        <pre><span class="c"># octo context away → 此后新 Activity 只走 ntfy</span>
+{ <span class="p">"context"</span>: { <span class="p">"context"</span>: <span class="g">"away"</span>, <span class="p">"updated_at"</span>: <span class="g">"2026-09-01T07:55:00Z"</span> }, <span class="p">"event_id"</span>: <span class="g">"a1…"</span> }
+
+<span class="c"># octo inbox → 回发记录（弱认证设备也只写这里）</span>
+{ <span class="p">"replies"</span>: [
+  { <span class="p">"device_id"</span>: <span class="g">"tab5-desk"</span>, <span class="p">"text"</span>: <span class="g">"Tab5 已收到"</span>, <span class="p">"destination"</span>: <span class="g">"test-inbox"</span>, … } ] }</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer style="margin-top:56px;font-size:12px;color:#565d66;border-top:1px solid #1d2126;padding-top:16px">
+    mock 数据 · Octoooo 各终端展示总览 · 依据 docs/08、docs/11、docs/14、docs/16 与 src/web/firmware 实现整理 · 2026-09-01
+  </footer>
+</div>
+
+<script>
+/* ---------- Web Surface：视图切换 ---------- */
+function wsGo(name) {
+  document.querySelectorAll('#wsframe .view').forEach(v => v.hidden = v.id !== 'ws-' + name);
+  document.querySelectorAll('#wsframe .navi[data-wsv]').forEach(n =>
+    n.classList.toggle('on', n.dataset.wsv === name));
+}
+document.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => {
+  wsGo(b.dataset.ws);
+  document.querySelectorAll('[data-ws]').forEach(x => x.classList.toggle('on', x === b));
+});
+document.querySelectorAll('#wsframe [data-wsv]').forEach(n => n.onclick = () => wsGo(n.dataset.wsv));
+document.querySelectorAll('#wsframe [data-wsgoto]').forEach(el => el.onclick = () => wsGo(el.dataset.wsgoto));
+
+/* ---------- Web Surface：皮肤 / e-ink ---------- */
+const wsframe = document.getElementById('wsframe');
+function wsSkin(skin) {
+  wsframe.dataset.skin = skin;
+  document.querySelectorAll('[data-skin]').forEach(b =>
+    b.classList.toggle('on', b.dataset.skin === skin));
+  document.querySelectorAll('#wsframe [data-skinpick]').forEach(b =>
+    b.classList.toggle('on', b.dataset.skinpick === skin));
+}
+document.querySelectorAll('[data-skin]').forEach(b => b.onclick = () => wsSkin(b.dataset.skin));
+document.querySelectorAll('#wsframe [data-skinpick]').forEach(b => b.onclick = () => wsSkin(b.dataset.skinpick));
+function wsEink(on) {
+  wsframe.dataset.eink = on ? 'true' : 'false';
+  document.getElementById('ws-eink').classList.toggle('on', on);
+  document.getElementById('ws-eink-sw').classList.toggle('on', on);
+}
+document.getElementById('ws-eink').onclick = () => wsEink(wsframe.dataset.eink !== 'true');
+document.getElementById('ws-eink-sw').onclick = () => wsEink(wsframe.dataset.eink !== 'true');
+
+/* ---------- Web Surface：连接状态 ---------- */
+const connMap = {
+  on:   ['已连接 · ws 1.0.0', ''],
+  ing:  ['连接中…', 'warn'],
+  retry:['已断开，正在重连', 'bad'],
+  wait: ['等待 owner 批准', 'bad'],
+};
+document.querySelectorAll('[data-conn]').forEach(b => b.onclick = () => {
+  const el = document.getElementById('ws-conn');
+  el.className = 'conn ' + connMap[b.dataset.conn][1];
+  el.querySelector('span').textContent = connMap[b.dataset.conn][0];
+  document.querySelectorAll('[data-conn]').forEach(x => x.classList.toggle('on', x === b));
+});
+
+/* ---------- context 路由 ---------- */
+const ctxData = {
+  home: {
+    targets: 'web-surface、mac-notification',
+    reasons: '- 约束：context=home 仅允许 Web 与 Mac 本地呈现，排除移动推送<br />\n        - 约束：web-surface、mac-notification 通过 devices.yaml allowlist、可靠度与输出能力检查<br />\n        - 偏好：屏前优先 Web 大屏，并以 Mac 通知作为同场补充',
+  },
+  away: {
+    targets: 'ntfy-mobile',
+    reasons: '- 约束：context=away 排除本地屏幕，只允许 receiver-only 移动推送<br />\n        - 约束：ntfy-mobile 通过 devices.yaml allowlist、可靠度与输出能力检查<br />\n        - 偏好：离开时优先随身的 ntfy 通知',
+  },
+  dnd: {
+    targets: 'activity-inbox（无）',
+    reasons: '- 约束：context=dnd 禁止所有外部呈现，只保留 Activity 收件箱<br />\n        - 偏好：勿扰时仅持久化，等待 owner 主动查看',
+  },
+};
+document.querySelectorAll('[data-ctx]').forEach(b => b.onclick = () => {
+  ['home', 'away', 'dnd'].forEach(k =>
+    document.getElementById('ctx-' + k).hidden = k !== b.dataset.ctx);
+  document.querySelector('.ctx-targets').textContent = ctxData[b.dataset.ctx].targets;
+  document.querySelector('.ctx-reasons').innerHTML = ctxData[b.dataset.ctx].reasons;
+  document.querySelectorAll('[data-ctx]').forEach(x => x.classList.toggle('on', x === b));
+});
+
+/* ---------- Tab5：视图 / 状态行 ---------- */
+document.querySelectorAll('[data-t5v]').forEach(b => b.onclick = () => {
+  ['list', 'detail', 'pairing', 'empty', 'minimal'].forEach(k =>
+    document.getElementById('t5-' + k).hidden = k !== b.dataset.t5v);
+  document.getElementById('t5cnt').textContent =
+    (b.dataset.t5v === 'list' || b.dataset.t5v === 'detail') ? '未读 4' : '';
+  document.querySelectorAll('[data-t5v]').forEach(x => x.classList.toggle('on', x === b));
+});
+const t5st = {
+  boot:    ['正在启动', '#ee7b68'],
+  wifi:    ['正在连接 Wi-Fi', '#ee7b68'],
+  wifidone:['Wi-Fi 已连接', '#70d69b'],
+  auth:    ['网关已连接，正在认证', '#a9a195'],
+  wait:    ['等待 owner 批准', '#ee7b68'],
+  ok:      ['已安全连接', '#70d69b'],
+  retry:   ['网关断开，正在重连', '#ee7b68'],
+  wserr:   ['WebSocket 连接错误', '#ee7b68'],
+  revoked: ['认证失效：清除 NVS 后重新配对', '#ee7b68'],
+  reply:   ['回发已进入无工具测试端', '#70d69b'],
+};
+document.querySelectorAll('[data-t5st]').forEach(b => b.onclick = () => {
+  const el = document.getElementById('t5st');
+  el.textContent = t5st[b.dataset.t5st][0];
+  el.style.color = t5st[b.dataset.t5st][1];
+  document.querySelectorAll('[data-t5st]').forEach(x => x.classList.toggle('on', x === b));
+});
+
+/* ---------- Tab5：1280×720 等比缩放 ---------- */
+function t5scale() {
+  const screen = document.getElementById('t5screen');
+  const inner = document.getElementById('t5inner');
+  const s = screen.clientWidth / 1280;
+  inner.style.transform = 'scale(' + s + ')';
+}
+window.addEventListener('resize', t5scale);
+t5scale();
+</script>
+</body>
+</html>

@@ -8,8 +8,8 @@
   的备用配套固件。
 
 数据路径为：P4 UI → SDIO → C6 Wi-Fi → Octoooo gateway WebSocket。Tab5 只能显示
-Activity、标为已读，或发送编译时固定的低风险回复；回复仍由网关强制写入 `test-inbox`，不会进入
-任何带工具的 agent 会话。
+Activity、标为已读、关闭（dismiss），或发送编译时固定的低风险回复；回复仍由网关强制写入
+`test-inbox`，不会进入任何带工具的 agent 会话。
 
 ## 工具链与固定依赖
 
@@ -26,6 +26,34 @@ Activity、标为已读，或发送编译时固定的低风险回复；回复仍
 source /path/to/esp-idf/export.sh
 idf.py --version
 ```
+
+## 构建追溯 manifest
+
+每次成功构建后，从仓库根目录为**刚才 `idf.py -B` 实际使用的同一个** build directory 生成
+manifest：`--build-dir` 必须与构建目录完全一致，否则会给旧产物生成新 manifest。默认文件写入该
+gitignored 目录下的 `octoooo-build-manifest.json`，记录 UTC、当前 git commit/dirty、ESP-IDF、
+target/stage、binary 大小与 SHA-256、`dependencies.lock` SHA-256 和严格 allowlist 的非敏感配置摘要
+（下面的目录名与后文构建命令一一对应）：
+
+```sh
+pnpm firmware:manifest --stage p4-stage1 --build-dir firmware/tab5/build-stage1
+pnpm firmware:manifest --stage p4-stage2 --build-dir firmware/tab5/build-device
+pnpm firmware:manifest --stage c6 --build-dir firmware/tab5/coprocessor/build
+```
+
+证据文档里出现的 `build-stage*-verified`、`build-stage*-wfix` 等目录名是各轮验证构建实际使用的
+目录，同样遵守「构建目录 = manifest 目录」。要粘贴到可提交的验收记录时追加 `--evidence`；此模式
+只向 stdout 输出 sanitized JSON，不写文件：
+
+```sh
+pnpm firmware:manifest --stage p4-stage2 \
+  --build-dir firmware/tab5/build-device \
+  --evidence
+```
+
+工具会拒绝把 Wi-Fi、凭据、topic、callback、真实 URL/IP、tailnet 域名、绝对本机路径或完整
+`sdkconfig` 写入 evidence。证据文档里的 SHA 只代表其标注时间点的产物；重新构建后必须重新生成
+manifest 并用 `stat`、`shasum -a 256` 独立复核，不能沿用历史 SHA。
 
 ## Stage 1：最小上屏
 
@@ -88,7 +116,9 @@ idf.py -B build-device \
   `ws://<Mac-LAN-IP>:8787/ws`；
 - 唯一且稳定的 `Device id`；
 - 可辨识的 pairing label；
-- 固定回复文字。它只能到达无工具测试端。
+- 固定回复文字。它只能到达无工具测试端；
+- `Local display offset from UTC (minutes)`（`OCTO_TZ_OFFSET_MINUTES`）：行内时刻的本地
+  显示偏移，默认 480（UTC+8），范围 −720..840；只改显示，不改变存储与协议中的 UTC。
 
 保存后构建和刷入 P4：
 
@@ -103,12 +133,13 @@ idf.py -B build-device -p <P4-port> flash monitor
 
 ```sh
 pnpm exec tsx src/cli.ts pair approve <code> \
+  --target web-surface \
   --role surface \
   --scopes activity:view,activity:read,reply:create
 ```
 
 设备 token 只保存在 P4 的 `octoooo` NVS namespace，串口日志不会输出 token。批准后 UI 应显示
-“已安全连接”，随后展示网关同步的最新未读 Activity。
+“已安全连接”，随后进入未读列表。
 
 若网关明确拒绝已保存凭据，固件不会静默删除它。确认确实需要重新配对后，只擦除 P4 的 `nvs`
 分区，再重启并重新批准：
@@ -119,17 +150,38 @@ parttool.py --port <P4-port> erase_partition --partition-name nvs
 
 此命令会清除 P4 NVS 中包括设备 token 在内的本地持久化数据，执行前应确认端口确实指向 P4。
 
+### 3.5 Stage 2 屏上 UI
+
+BSP 原生面板坐标是 720×1280 竖屏；固件在 `octo_ui_start` 里显式旋转 90° 后按 1280×720
+横屏布局（实机若上下颠倒，把 `LV_DISPLAY_ROTATION_90` 改为 `LV_DISPLAY_ROTATION_270`）。
+横屏信息架构：
+
+- 顶栏：品牌、未读计数、连接/反馈状态；
+- 列表：未读 Activity 按时间倒序逐行显示标题与时刻（按 `OCTO_TZ_OFFSET_MINUTES` 换算的
+  本地 HH:MM，默认 +480；仅对尾随 `Z` 的 UTC 时间换算，其他格式原样显示完整原串、宽度不够时
+  省略号截断），可上下滑动；
+- 点一行进入详情：正文（可滚动）、完整时间（ISO 原文，标注 UTC）与 Activity id、底部操作区；
+- 详情操作：← 返回、标为已读、关闭（dismiss）、回发到无工具测试端（固定文案；
+  `OCTO_REPLY_TEXT_2` 非空时显示第二个预置回发按钮）；
+- 配对等待期全屏显示配对码与过期时间；收件箱为空时显示空态文案。
+
+列表最多缓存 16 条；服务端 `activity.updated` 把某条标成 read/dismissed 后该行立即消失，
+正在查看的详情若被移除会自动退回列表。回发仍只进 `test-inbox`，
+`side_effect_allowed=false`，固件不提供任何其他回程目标。
+
 ### 4. 实机验收
 
 依次验证，不跳步：
 
 1. 串口与 UI 显示 Wi-Fi 已连接、网关已连接；
 2. 首连必须出现配对码，未批准前不得收到 Activity；
-3. 批准后发送一条 Activity，Tab5 肉眼可见标题和正文；
-4. 点“标为已读”，另一个在线 Surface 在 2 秒内消失；
-5. 再发一条，点固定回复按钮，`pnpm exec tsx src/cli.ts inbox` 只能在
-   `test-inbox` 查到该回复；
-6. 断网再恢复，WebSocket 自动重连并以网关 `sync` 的权威状态收敛。
+3. 批准后发送一条 Activity，Tab5 肉眼可见列表新增一行；
+4. 点一行进详情，看到完整正文与时间；
+5. 点“标为已读”，该行消失且另一个在线 Surface 在 2 秒内消失；
+6. 再发一条，点“关闭”，该行消失且服务端状态为 dismissed；
+7. 点固定回复按钮，`pnpm exec tsx src/cli.ts inbox` 只能在 `test-inbox` 查到该回复；
+8. 断网再恢复，WebSocket 自动重连并以网关 `sync` 的权威状态收敛；
+9. 核对横屏方向：若画面或触摸上下/左右颠倒，按 §3.5 改旋转值后重刷。
 
 照片与串口原始日志应补入 `docs/review/tab5-evidence.md`。在真实硬件完成以上步骤前，它们都只能
 标为 ⚠️，不能用编译成功代替实机结果。

@@ -231,24 +231,32 @@ static bool valid_activity_text(const char *value, size_t maximum_bytes)
     return length > 0 && length <= maximum_bytes;
 }
 
-static void render_latest_activity(void)
+static void render_list(void)
 {
-    int latest = -1;
-    for (size_t index = 0; index < OCTO_ACTIVITY_CAPACITY; ++index) {
-        if (!s_activities[index].used) {
-            continue;
-        }
-        if (latest < 0 || strcmp(s_activities[index].created_at, s_activities[latest].created_at) > 0) {
-            latest = (int)index;
-        }
-    }
+    static octo_ui_activity_summary_t summaries[OCTO_ACTIVITY_CAPACITY];
+    const octo_activity_t *sorted[OCTO_ACTIVITY_CAPACITY];
+    size_t count = 0;
 
-    if (latest < 0) {
-        octo_ui_show_empty();
-        return;
+    for (size_t index = 0; index < OCTO_ACTIVITY_CAPACITY; ++index) {
+        if (s_activities[index].used) {
+            sorted[count++] = &s_activities[index];
+        }
     }
-    const octo_activity_t *activity = &s_activities[latest];
-    octo_ui_show_activity(activity->id, activity->title, activity->body, activity->created_at);
+    for (size_t outer = 1; outer < count; ++outer) {
+        const octo_activity_t *item = sorted[outer];
+        size_t inner = outer;
+        while (inner > 0 && strcmp(sorted[inner - 1]->created_at, item->created_at) < 0) {
+            sorted[inner] = sorted[inner - 1];
+            --inner;
+        }
+        sorted[inner] = item;
+    }
+    for (size_t index = 0; index < count; ++index) {
+        summaries[index].id = sorted[index]->id;
+        summaries[index].title = sorted[index]->title;
+        summaries[index].created_at = sorted[index]->created_at;
+    }
+    octo_ui_show_list(summaries, count);
 }
 
 static void remove_activity(const char *id)
@@ -256,7 +264,7 @@ static void remove_activity(const char *id)
     const int index = find_activity(id);
     if (index >= 0) {
         free_activity(&s_activities[index]);
-        render_latest_activity();
+        render_list();
     }
 }
 
@@ -295,7 +303,7 @@ static void upsert_activity(const cJSON *activity)
     strlcpy(slot->created_at, created_at, sizeof(slot->created_at));
     slot->title = new_title;
     slot->body = new_body;
-    render_latest_activity();
+    render_list();
 }
 
 static esp_err_t send_json(cJSON *message)
@@ -412,7 +420,7 @@ static void handle_message(const char *payload)
                     upsert_activity(activity);
                 }
             }
-            render_latest_activity();
+            render_list();
         }
     } else if (strcmp(type, "activity.created") == 0 ||
                strcmp(type, "activity.updated") == 0 ||
@@ -593,17 +601,56 @@ static void action_task(void *argument)
         if (xQueueReceive(s_action_queue, &action, portMAX_DELAY) != pdTRUE) {
             continue;
         }
+
+        if (action.action == OCTO_UI_ACTION_BACK) {
+            render_list();
+            continue;
+        }
+        if (action.action == OCTO_UI_ACTION_OPEN) {
+            const int index = find_activity(action.activity_id);
+            if (index >= 0) {
+                const octo_activity_t *activity = &s_activities[index];
+                octo_ui_show_detail(activity->id, activity->title, activity->body,
+                                    activity->created_at);
+            }
+            continue;
+        }
         if (!s_authenticated) {
             octo_ui_set_status("尚未认证，动作未发送", false);
             continue;
         }
 
-        cJSON *message = new_message(
-            action.action == OCTO_UI_ACTION_READ ? "activity.read" : "reply.submit");
+        const char *message_type = NULL;
+        const char *reply_text = NULL;
+        switch (action.action) {
+        case OCTO_UI_ACTION_READ:
+            message_type = "activity.read";
+            break;
+        case OCTO_UI_ACTION_DISMISS:
+            message_type = "activity.dismiss";
+            break;
+        case OCTO_UI_ACTION_REPLY:
+            message_type = "reply.submit";
+            reply_text = CONFIG_OCTO_REPLY_TEXT;
+            break;
+        case OCTO_UI_ACTION_REPLY_2:
+            if (!valid_activity_text(CONFIG_OCTO_REPLY_TEXT_2, 4000)) {
+                octo_ui_set_status("该预置回复未配置", false);
+                continue;
+            }
+            message_type = "reply.submit";
+            reply_text = CONFIG_OCTO_REPLY_TEXT_2;
+            break;
+        default:
+            octo_ui_set_status("未知操作，未发送", false);
+            continue;
+        }
+
+        cJSON *message = new_message(message_type);
         if (message != NULL) {
             cJSON_AddStringToObject(message, "activity_id", action.activity_id);
-            if (action.action == OCTO_UI_ACTION_REPLY) {
-                cJSON_AddStringToObject(message, "text", CONFIG_OCTO_REPLY_TEXT);
+            if (reply_text != NULL) {
+                cJSON_AddStringToObject(message, "text", reply_text);
             }
         }
         if (send_json(message) != ESP_OK) {
@@ -614,7 +661,18 @@ static void action_task(void *argument)
 
 void octo_network_submit_action(octo_ui_action_t action, const char *activity_id)
 {
-    if (s_action_queue == NULL || activity_id == NULL || strnlen(activity_id, 37) != 36) {
+    if (s_action_queue == NULL) {
+        return;
+    }
+    if (action == OCTO_UI_ACTION_BACK) {
+        octo_action_message_t message = { .action = action };
+        message.activity_id[0] = '\0';
+        if (xQueueSend(s_action_queue, &message, 0) != pdTRUE) {
+            octo_ui_set_status("动作队列已满，请稍后重试", false);
+        }
+        return;
+    }
+    if (activity_id == NULL || strnlen(activity_id, 37) != 36) {
         return;
     }
     octo_action_message_t message = { .action = action };
@@ -628,7 +686,9 @@ esp_err_t octo_network_start(void)
 {
     if (!valid_device_id(CONFIG_OCTO_DEVICE_ID) ||
         !valid_activity_text(CONFIG_OCTO_DEVICE_LABEL, 80) ||
-        !valid_activity_text(CONFIG_OCTO_REPLY_TEXT, 4000)) {
+        !valid_activity_text(CONFIG_OCTO_REPLY_TEXT, 4000) ||
+        (strlen(CONFIG_OCTO_REPLY_TEXT_2) > 0 &&
+         !valid_activity_text(CONFIG_OCTO_REPLY_TEXT_2, 4000))) {
         ESP_LOGE(TAG, "Device id, label or fixed reply violates the gateway contract");
         return ESP_ERR_INVALID_ARG;
     }

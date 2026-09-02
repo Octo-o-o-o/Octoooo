@@ -38,6 +38,46 @@ riscv32-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0
 两份 `dependencies.lock` 固定了本轮实际解析的组件版本；核心版本为 Tab5 BSP `1.2.0~1`、
 ESP-Hosted `3.0.6`、ESP Wi-Fi Remote `1.6.4`、WebSocket client `1.8.0`。
 
+## 2026-08-30 当前构建 manifest
+
+下文 2026-08-28 各节中的 SHA-256 是当时产物的点时证据，不是永久固定值。2026-08-30 使用
+ESP-IDF v5.5.5 依次全量重建 P4 Stage 1、P4 Stage 2、C6，三条 build 命令均退出 0；随后用
+`pnpm firmware:manifest` 在各 gitignored build directory 生成 mode `0600` 的
+`octoooo-build-manifest.json`。当前工作树按要求未提交，所以 manifest 如实记录 `dirty: true`，
+commit 为 `7ab4349e538870bae1c116e9d782e125fff55b2d`。
+
+当前 sanitized evidence 与独立 `stat -f '%z'`、`shasum -a 256` 对账结果：
+
+| stage | target | binary bytes | binary SHA-256 | dependencies.lock SHA-256 |
+| --- | --- | ---: | --- | --- |
+| P4 Stage 1 | `esp32p4` | 933680 | `206e0e2424bb7253540a8ce91a3b4377c682e873de64f91e94a21a069fe6123a` | `bd6973be36ac97b0b42666126357565828b5231d6f6acb30f59562cd49618b9c` |
+| P4 Stage 2 | `esp32p4` | 1412496 | `eb49d2a156185822034bccf77920e409e375417dd43ef793d82068172503093d` | `bd6973be36ac97b0b42666126357565828b5231d6f6acb30f59562cd49618b9c` |
+| C6 | `esp32c6` | 1116688 | `583f0ccabe4121b0dc19738372b7b9b264569a4c62cb09441c79770e4b0859be` | `f62d51e220dd158e84d7ed0211af71fcc69f97e139453708a0a2b5d11c5b8e61` |
+
+三个 manifest 的独立字段、大小、hash、target/stage、ESP-IDF `5.5.5`、commit/dirty 与 mode
+均已程序化逐项核对；敏感 key、真实 URL/IP、tailnet 域名和绝对本机路径扫描无命中。重新构建
+会改变 binary SHA；任何后续刷写证据都必须引用当次 manifest，不能复制本节或下文的历史值。
+
+## 2026-09-01 列表式 UI 重建（横屏 + dismiss + 第二条预置回复）
+
+Stage 2 固件在本轮改为列表式 UI 后重建（`idf.py -B build-stage2 build`，命令退出 0），
+manifest 为 `firmware/tab5/build-stage2/octoooo-build-manifest.json`（stage `p4-stage2`，
+ESP-IDF `5.5.5`，commit/dirty 如实记录）。独立 `shasum -a 256` 与 `stat -f '%z'` 对账：
+
+```text
+1415008 bytes
+SHA-256 6d18644aad3512ed07a09cd65e66d374c66923c07d231b41332807ed98169034
+```
+
+本次变更（相对 2026-08-30 的 Stage 2 产物）：屏上信息架构从"单卡片 + 两按钮"改为
+"未读列表 + 详情视图"；BSP 原生 720×1280 竖屏坐标在 `octo_ui_start` 显式
+`bsp_display_rotate(display, LV_DISPLAY_ROTATION_90)` 后按 1280×720 横屏布局；新增
+"关闭"（WS `activity.dismiss`）、第二条可选预置回复（`OCTO_REPLY_TEXT_2`）。回发仍只进
+`test-inbox`。Stage 1 未改动代码路径，仅做回归构建确认。
+
+⚠️ 横屏方向与触摸映射（若颠倒需改 `LV_DISPLAY_ROTATION_270`）、列表渲染、触摸浏览、
+dismiss 与第二条回发的实机行为，全部仍待硬件到货验证；本节只是构建级证据。
+
 ## P4 Stage 1 构建
 
 执行：

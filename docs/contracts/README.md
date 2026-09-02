@@ -30,3 +30,18 @@ pnpm test:contracts
 - `source` 与 `security` 必须由网关根据认证上下文构造，客户端自报字段没有授权效力。
 - 运行时还必须把 source id 对应到唯一、显式 allowlisted 的 Provider。当前 webhook source 是网关代码
   中唯一固定的 `webhook` id；P5 的 `devices.yaml` 将成为完整机读 allowlist。
+
+## 实现现状注记（2026-09-02）
+
+以下为当前实现与契约之间的已知差距，只作诚实记录，不改变任何 `.json` schema；正式收窄或补
+producer 的裁决归 [docs/05](../05-open-questions-and-next.md) §3.1-2 维度契约立项，届时在同一次
+契约评审中裁决，不允许 schema 两次演进。
+
+1. `activity.status="acknowledged"` 与事件 `activity.acknowledged` 在 schema 与类型枚举中存在，
+   但当前实现**不产生**它们：`src/activity-service.ts` 的状态转换只有 unread → read / dismissed；
+   acknowledged 语义只存在于 delivery 层（`upsertDelivery` 写入 `deliveries[].status`），来源是
+   receiver-only 通道的显式点击/回调（docs/03 R7）。
+2. delivery 状态机（unknown / pending / delivered / acknowledged / failed）没有与 Activity `read`
+   对应的终态：Activity 被标为 read 后，其 `deliveries[]` 仍停留在 delivered / acknowledged。
+3. 消费方（Surface、固件、测试）在契约裁决前应继续按 schema 接受上述值，不得因“当前不产生”而
+   提前收窄解析逻辑。
