@@ -204,6 +204,12 @@ $ tsc -p tsconfig.build.json
 远端：`Octo-o-o-o/Octoooo`（private）当前 `main`（`b76afb6`，2025-10）是另一个无共同祖先的项目；本轮只
 推送 `feat/tab5-firmware`，不 force-push、不改动远端 `main`，处置留 owner 裁决。
 
+**owner 裁决（2026-09-02，本会话内）**：旧仓库不再需要，完全替换、历史清掉。执行：以旧 main 的 sha 为
+lease 强制更新远端 `main`（`b76afb6 → ca544e4`），远端 `main` 与 `feat/tab5-firmware` 同指 `ca544e4`，默认
+分支 `main`；旧历史另存本地 bundle（会话 scratchpad，`octoooo-legacy-2025-10-main.bundle`）。**未能删除并
+新建仓库**：当前 gh token 无 `delete_repo` scope（HTTP 403），彻底清除旧对象需 owner 先
+`gh auth refresh -h github.com -s delete_repo` 后再删除重建。
+
 ## 8. 仍未验证 / 没做的事
 
 - 没有任何实机验证：Tab5 上屏 / 触摸 / 行内时间显示、Mac mini launchd 注册与 kill / 重启、iPad /
