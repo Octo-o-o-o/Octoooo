@@ -1,12 +1,25 @@
 # 路由与呈现维度扩展方案 · 评审 triage（2026-09-02）
 
 > 候选：[docs/19](../19-routing-presentation-dimensions-plan.md)；task=`routing-presentation-plan`，
-> stage=`s2`，cycle=`c1`。本文件区分可机械核验的流程事实与**未被 manifest validator 消费**的
-> reviewer 建议；不得把后者引用为有效 GREEN/RED。
+> stage=`s2`。c1 的两份 reviewer 建议未被 validator 消费；c2/c3 的结论与 ledger delta 另按
+> 有效 manifest 记录。不得用 c1 建议替代 c2/c3 的有效 RED/GREEN。
 
 ## 0. 结论
 
-**流程结论：`STOP_FOR_OWNER / INVALID_REVIEW`。**
+**截至 c3 的流程结论：`S2 COMPLETE / VALID GREEN / FULL GATE PASS`。**
+
+- c1 仍是 `STOP_FOR_OWNER / INVALID_REVIEW`，以下 §1–§3 保留其原始证据，不追认 verdict。
+- c2 在 HEAD=`acdf4af2d88a85f9caccdaf6869a1c0d960c810d`、git-diff-v1=
+  `0947e882bf680efc18fcab6cb604297c47fa3cd2a1a11cbe5106b5046a9a1b80` 得到有效 RED；
+  validator 返回 `next_action=stop_for_owner`，因此等待 owner 新周期授权。
+- owner 于 2026-09-02 明确授权恢复；c3 经 2 次产品修复、2 次有效复审后，在同一 HEAD、
+  git-diff-v1=`fc1cc8f75d832dbf45948763e8a21f507cd0dd9dacfda6639eea296d2d69c843`
+  得到 ordinal 3 有效 GREEN，并通过冻结合同的三项完整门禁。
+- S2 最终 tracked diff 仅 docs/19；没有 schema、`devices.yaml`、src、tests 或依赖改动；§9 仍未填。
+
+### c1 历史结论（原样保留）
+
+**c1 流程结论：`STOP_FOR_OWNER / INVALID_REVIEW`。**
 
 - 方案候选已落盘，HEAD=`b003c4572597e7d5ab2072af191ee4de38106df4`，
   git-diff-v1=`f74522c583313cabbfe6f1313871084fbb9f81394d29b320a6d2f9562bbb7cf0`。
@@ -133,3 +146,69 @@ replacement 还提出 3 个 P2 候选（未合并 ledger）：events 表无 `sub
 - 不把本文件当成有效语义 RED/GREEN；若 owner 以后要求继续，应开启新 cycle，先对 docs/19 做
   docs-only 修订，再取得结构有效、可由 validator 消费的零上下文 review。
 - 在有效方案评审与 D1/D2 明确裁决之前，不生成 schema 施工合同。
+
+## 6. c2 有效 RED 与 c3 恢复闭环
+
+### 6.1 c2 · 有效 RED
+
+- Grok docs-only runner：exit 0，`stopReason=end_turn`，实际 modelUsage=`grok-4.6-build`；
+  日志 SHA-256=`e5d1fe3ec08835e419a41e51cb49c06417bb60b1d92602952d9832a266f0503a`。
+- Codex `gpt-5.6-sol/max` review ordinal 1：runner exit 0，`turn.completed`；日志 SHA-256=
+  `6c686deaf07c9d81d818e0578c1905d921a57140d33229c710ef72b7e4ba235c`。
+- 有效 P1：`B2-WS-NEGOTIATION`、`B2-OLD-GATEWAY-406`、`B3-CREATED-UNIQUENESS`。
+- validator 原样输出：
+
+```json
+{"next_action":"stop_for_owner","policy_mode":"policy","policy_revision":"2.4.2","policy_source":"policy:policy.frozen.json","rule_ids":[],"status":"valid"}
+```
+
+### 6.2 c3 · 两轮修复与最终 GREEN
+
+owner 新周期授权后，c3 机械结转 c2 三个 blocker：
+
+1. repair 1：Grok exit 0，`stopReason=end_turn`，actual model=`grok-4.6-build`，日志 SHA-256=
+   `ade054e49dcd49e7e2c7054f69e88e8842149ad7ed419494aacc4d4f70346757`。
+2. review ordinal 2：有效 RED，只剩 `B2-WS-NEGOTIATION`——合法 `pair.request.profile`
+   缺 durable staging 与批准复制；日志 SHA-256=
+   `aab0f62efca8055d18f162d013c52aec1d61ccd00780f5844779c19e0be71f96`。validator：
+
+```json
+{"next_action":"auto_repair_within_budget","policy_mode":"policy","policy_revision":"2.4.2","policy_source":"sibling:v2-policy.json","rule_ids":[],"status":"valid"}
+```
+
+3. repair 2：补 `pairings.requested_profile`、规范化/幂等、同事务 staging、批准复制、
+   `owner override > requested_profile > default`、审计来源与回显；Grok exit 0，
+   `stopReason=end_turn`，actual model=`grok-4.6-build`，日志 SHA-256=
+   `1c9b1f68ae5699bdc7731bb5b649a3c38789ca157ff7fd188ba25c203d393093`。
+4. review ordinal 3：有效 GREEN，P0/P1 blocker 为空；日志 SHA-256=
+   `92be997b3a0853ad26529598a55b76c66c1a60ae078a7cfb02c868a176ecaf83`。validator：
+
+```json
+{"next_action":"full_gate","policy_mode":"policy","policy_revision":"2.4.2","policy_source":"sibling:v2-policy.json","rule_ids":[],"status":"valid"}
+```
+
+完整门禁均 exit 0：
+
+- `handoff-validation`：log SHA-256=`84a29d9f5d0519ae59b89acb4ec651d796f381a01ffcaf0e36cfbf95fcd44fb9`
+- `plan-structure`：log SHA-256=`61ec6504416b0f16b1fe27147077e88ba6253af6e0d0d10d99e2803ef9f43aec`
+- `review-manifest`：log SHA-256=`c487b9aa379054e5ca8c5c7b28eb73e16635160e4bb1ca940ec9437ce78a1c85`
+
+`cycle_control --finalize` 返回 `status=finalized`，final candidate=
+`fc1cc8f75d832dbf45948763e8a21f507cd0dd9dacfda6639eea296d2d69c843`。
+
+## 7. Deferred P2 ledger（task 唯一台账）
+
+### `C2-P2-1` · open
+
+- first seen：`0947e882bf680efc18fcab6cb604297c47fa3cd2a1a11cbe5106b5046a9a1b80`
+- 内容：补 `acknowledged → dismissed` 后仍保留 `acknowledged_at` 的正例及破坏性反例，
+  让失败原因直接落在时间戳保持条件，而不是先被 1.0 不支持 `status=read` 拦截。
+- 处置：Deferred；S2 未修，不触发返工。ordinal 2 曾用同一 ID 描述 created migration fixture，
+  与 c2 已存在 ID 冲突；未覆盖本条，最终 reviewer 使用新 ID 记录该问题。
+
+### `C3-P2-1` · open
+
+- first/last validated：`fc1cc8f75d832dbf45948763e8a21f507cd0dd9dacfda6639eea296d2d69c843`
+- 内容：§4.1/§4.1.1 已钉 `activity.created count == 1`，但 §6.6 的完整 Golden fixture
+  清单尚缺 count==1 正例，以及 count==0、count>1 同源/异源反例。
+- 处置：Deferred；不影响 S2 GREEN。后续 schema 施工合同应把失败发生在任何 DDL 前写成门禁。
