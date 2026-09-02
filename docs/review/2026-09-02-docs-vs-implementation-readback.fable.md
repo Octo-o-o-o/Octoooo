@@ -191,6 +191,16 @@ $ tsc -p tsconfig.build.json
 | 4 | chore: iPad 2 旧设备显示终端独立实验 | experiments/ipad2-monitor/、`monitor:ipad2` 脚本 |
 | 5 | docs: 2026-09-02 文档与实施对账收口 | README、docs/05、docs/17、.env.example、2026-09-01/09-02 评审记录（路径脱敏）、本文 |
 
+实际提交（`git log --format='%h %s' -5`，从早到晚；本节由提交后的 docs 小提交追加，是本文第二处事后记录）：
+
+| hash | subject |
+|---|---|
+| `dfdbb1a` | feat: Agent 接入 T0 只读探测准备与既有 Agent 终端产品规划 |
+| `d5b6f7e` | feat: 跨设备加固与到货前软件收口（P0–P2 加固、三引擎浏览器门禁、runbook 矩阵与证据工具） |
+| `04a786a` | feat: Web Surface 重设计与 PWA、Tab5 列表式 UI、W-fix 缺陷修复包 |
+| `09e491f` | chore: 加入 iPad 2 旧设备显示终端独立实验（不进门禁） |
+| `5abfd2f` | docs: 2026-09-02 文档与实施对账收口 |
+
 远端：`Octo-o-o-o/Octoooo`（private）当前 `main`（`b76afb6`，2025-10）是另一个无共同祖先的项目；本轮只
 推送 `feat/tab5-firmware`，不 force-push、不改动远端 `main`，处置留 owner 裁决。
 
