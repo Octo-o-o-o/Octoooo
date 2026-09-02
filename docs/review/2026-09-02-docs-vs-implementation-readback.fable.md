@@ -210,6 +210,13 @@ lease 强制更新远端 `main`（`b76afb6 → ca544e4`），远端 `main` 与 `
 新建仓库**：当前 gh token 无 `delete_repo` scope（HTTP 403），彻底清除旧对象需 owner 先
 `gh auth refresh -h github.com -s delete_repo` 后再删除重建。
 
+**补记（同日，owner 补 `delete_repo` scope 并指令「删除并重建 Octoooo 仓库」）**：`gh repo delete` 成功
+（随后 `gh repo view` 无法解析该仓库），`gh repo create Octo-o-o-o/Octoooo --private` 重建（`created_at`
+2026-09-02T02:15:12Z），先推 `main` 再推 `feat/tab5-firmware`，两者同指 `f740353`，默认分支 `main`，无 tag。
+独立核验旧历史已不存在：在无本地对象的空仓库中 `git fetch <url> b76afb69…` 返回 `upload-pack: not our ref`，
+API `commits/b76afb69…` 返回 422「No commit found」。本地 stale ref `refs/remotes/github-old/main` 已删除；
+旧历史仅剩会话 scratchpad 里的临时 bundle。
+
 ## 8. 仍未验证 / 没做的事
 
 - 没有任何实机验证：Tab5 上屏 / 触摸 / 行内时间显示、Mac mini launchd 注册与 kill / 重启、iPad /
