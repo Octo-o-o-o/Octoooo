@@ -34,6 +34,12 @@
   合同下已实体化退出即结束的 inspect/check 工具、七模式矩阵和 findings；只核查固定版本/帮助/schema
   命令与离线 fixture。没有创建、读取或写入真实 Agent 会话，故 `t0_connection_status=NOT_VERIFIED`；
   这项准备不替代 docs/10 的最终软件/物理验收，也不授权 T1–T3。
+- **2026-09-02 对账收口**：docs/10 软件出口已达（2026-08-31 A0 三引擎 15/15 补绿，`LOCAL_GREEN`）；
+  docs/14 前端重设计与 docs/17 W-fix 已实施；本会话对全部工作包做了文档 ↔ 实施双向对账、完整门禁与
+  零上下文 Codex 交叉评审，逐轮结果与收口提交记录见
+  [2026-09-02-docs-vs-implementation-readback.fable.md](review/2026-09-02-docs-vs-implementation-readback.fable.md)。当前**没有在途施工合同**：下一份合同按 §3.1
+  总序由 owner 在三个候选中裁决；物理协作项（Tab5 实机、Mac mini launchd、iPad/Windows/Harmony
+  真机、S9 手表实测）照旧 ⚠️。
 - **历史流程分级（标准的分层，不是折扣）**：
   1. spike：轻流程，可由会话直接实施——spike 的使命是廉价回答技术问题，代码允许丢弃重写，
      但**结论必须落档**（回填本文档 §2 对应条目，附证据），供后续决策引用；
@@ -229,8 +235,10 @@ owner 届时裁决，本文不预设唯一顺序**：docs/11 T0（Host Bridge �
    （无法保持 revoke 语义，docs/15 §2/§7-9）。
 
 **缺陷修复包 W-fix（2026-09-02 外部会话 14 项发现 triage 后立项，IMPL-PROMPT：
-[docs/17](17-w-fix-IMPL-PROMPT.md)）**——与手表 spike 一样不阻塞也不占用 docs/10，
-可作为独立小合同派发：
+[docs/17](17-w-fix-IMPL-PROMPT.md)）**——与手表 spike 一样不阻塞也不占用 docs/10。
+**状态：已实施（2026-09-02，focused 证据 [review/w-fix-evidence.md](review/w-fix-evidence.md)）**；
+同日零上下文 Codex 语义评审首轮 RED（F2 回退分支未显示完整原串等），范围内修复后的复审与唯一
+一次完整门禁见 [2026-09-02-docs-vs-implementation-readback.fable.md](review/2026-09-02-docs-vs-implementation-readback.fable.md)。下列为立项时的缺陷描述与修复口径（现状已按此修复）：
 
 - F1 · Web 离线操作反馈（#3）：`web/app.js` `send()` 仅在 WS OPEN 时发送、无 else，
   离线期间标已读/关闭/回发**静默丢弃**，且 reply 输入框被无条件清空、详情浮层被
@@ -346,6 +354,14 @@ T3 受控输入 / 审批 / 通知与日常验收。Pass/Fail、现有命令与�
   R4 后修复未再经外部复审（本轮授权一次已用），经会话内自查核验。triage 与 R4 全文见
   [review/2026-09-02-external-findings-triage.md](review/2026-09-02-external-findings-triage.md)。
 
+- 2026-09-02：文档 ↔ 实施双向对账收口。W-fix 已实施；连同跨设备加固、docs/10 收口、T0 准备、
+  docs/14 前端重设计 + Tab5 列表式 UI 共五个未提交工作包，经本会话完整门禁（`pnpm gate`、三引擎）
+  与零上下文 Codex 交叉评审（首轮 RED：无 P0、9 P1——F2 原串回退、Web 深链接 / 历史过滤 /
+  Widget 空集 / 批准 target 固定、runbook 环境变量与 launchd 退出码口径、docs/05 与 docs/14
+  状态失真；全部独立核实后修复。第二轮全新零上下文复审确认 8/9 关闭，余 1 项为状态文档提前写成
+  完成时态，已改写）。评审记录中的本机绝对路径改为仓库相对链接。逐轮 verdict、门禁原文与收口提交
+  记录见 [2026-09-02-docs-vs-implementation-readback.fable.md](review/2026-09-02-docs-vs-implementation-readback.fable.md)。
+
 ## 5. Backlog（范围泄压阀）
 
 超出完整织网 v1 范围的想法一律记到这里，不立即执行；由 owner 在后续立项时统一取舍（§0）。
@@ -391,4 +407,12 @@ T3 受控输入 / 审批 / 通知与日常验收。Pass/Fail、现有命令与�
 - 接入体验 E1/E2/E3（docs/15 §8 两轮评审定形：一次性 enrollment ticket 自动批、mDNS
   发现、双向扫码、固件 enrollment；共享 join password 已移除；Web owner 批准 E0 已实现）
 - 安卓系手表（华为/vivo/OPPO/小米/三星）逐家镜像验证（docs/16 §2 矩阵升档）
+- iPad 2 / iOS 9 旧设备作弱显示终端（`experiments/ipad2-monitor/`，2026-09-01 起的独立实验：ES5 页面 +
+  15 s 全量快照轮询 + 前台常亮，假数据、不接网关、不进 `pnpm gate`，默认监听 `0.0.0.0:8788` 仅限可信
+  LAN）：24h / 72h / 7d soak 结论待回填，再决定是否转为 e-ink/低功耗形态（docs/14 §3）的正式 Surface
+- Web 列表卡片的行内回发输入在 `renderInbox()` 重绘（sync / `activity.*` 事件）时丢失正在输入的文本
+  （W-fix F1 实施观察，与 `send()` 无关的既有渲染行为；详情浮层与独立 composer 为静态节点不受影响）：
+  独立小 UX 修复
+- Tab5 详情页 read/dismiss 按钮在入队前禁用，认证或发送失败后不恢复，需返回再进详情才能重试
+  （2026-09-02 Codex 评审 P2-FW-ACTION-RETRY；实机 ⚠️ 待到货后一并看）：固件小 UX 修复
 - 网关功能扩展类想法（未单独立项前一律先记这里）

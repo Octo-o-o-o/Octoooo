@@ -57,20 +57,20 @@ review 已用），经会话内逐条自查核验**；R4 原始报告全文见�
 
 | # | Verdict | 独立核验与去向 |
 |---|---|---|
-| 1 | 成立 | Activity/event 枚举含 acknowledged，但 producer 只有 read/dismiss；回调只更新 delivery：[src/types.ts:1](/Users/wangyixiao/WorkSpace/Octoooo/src/types.ts:1)、[src/activity-service.ts:83](/Users/wangyixiao/WorkSpace/Octoooo/src/activity-service.ts:83)、[src/activity-service.ts:157](/Users/wangyixiao/WorkSpace/Octoooo/src/activity-service.ts:157)。固件仍接受并显示 acknowledged：[octo_network.c:214](/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/main/octo_network.c:214)。F3 先诚实注记、正式裁决留到契约立项、固件不抢跑，去向正确。 |
-| 2 | 部分成立 | UTC、不换算成立；但 `created_at + 11` 传给 LVGL 的是完整时间后缀，并非代码级“定长 HH:MM 截断”：[octo_ui.c:175](/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/main/octo_ui.c:175)。F2 方向正确，应修正文案。 |
-| 3 | 部分成立 | `send()` 静默丢弃成立：[web/app.js:163](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:163)。但列表卡片没有乐观删除，不存在原表所称“重连后卡片复活”；真实附带问题是 reply 文本仍被清空、详情层仍被关闭：[web/app.js:351](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:351)、[web/app.js:373](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:373)、[web/app.js:1049](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:1049)。W-fix 去向对，但范围漏项。 |
-| 4 | 成立 | Activity 无 `source`：[src/types.ts:35](/Users/wangyixiao/WorkSpace/Octoooo/src/types.ts:35)。不过 source 已存在于 `activity.created` 事件：[src/activity-service.ts:55](/Users/wangyixiao/WorkSpace/Octoooo/src/activity-service.ts:55)。维度立项应裁决“Activity 冗余字段还是事件投影”，不宜预设只有补字段一种答案。 |
-| 5 | 不成立 | 当前 Web 已渲染 delivery surface/status 徽标：[web/app.js:409](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:409)。demo 的“web 已送达”也是 delivery 徽标，而“来源”是单独 kv：[direction-a-console.html:287](/Users/wangyixiao/WorkSpace/Octoooo/web/design-demos/direction-a-console.html:287)。若指来源 origin，则只是 #4 的 UI 下游，不是独立“徽标未落地”证据。 |
-| 6 | 成立 | delivery 枚举无 read 终态：[src/types.ts:10](/Users/wangyixiao/WorkSpace/Octoooo/src/types.ts:10)；Activity read 不修改 delivery：[src/store.ts:715](/Users/wangyixiao/WorkSpace/Octoooo/src/store.ts:715)。留给契约评审决定“新增还是保持正交”正确。 |
-| 7 | 部分成立 | 默认 title 的代码事实成立：[src/cli.ts:63](/Users/wangyixiao/WorkSpace/Octoooo/src/cli.ts:63)。但 docs/16 称“根治依赖 source/呈现档位”不成立：CLI 已有独立 `--title`，HTTP 也要求 title；调整默认值可作为独立 CLI UX 修复。[docs/16:173](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:173) |
-| 8 | 成立 | context 切换只写新状态；创建时的 `routing.decided` 固化 targets，后续更新仍按该快照广播：[src/routing.ts:147](/Users/wangyixiao/WorkSpace/Octoooo/src/routing.ts:147)、[src/routing.ts:171](/Users/wangyixiao/WorkSpace/Octoooo/src/routing.ts:171)、[src/gateway.ts:1147](/Users/wangyixiao/WorkSpace/Octoooo/src/gateway.ts:1147)。设计内行为、留观察项合理。 |
-| 9 | 部分成立 | 网关确实允许 mac GET 产生副作用：[src/gateway.ts:409](/Users/wangyixiao/WorkSpace/Octoooo/src/gateway.ts:409)。但当前 Mac notifier 明确执行 `curl --request POST`，没有浏览器跳转：[mac-notifier.ts:51](/Users/wangyixiao/WorkSpace/Octoooo/src/adapters/mac-notifier.ts:51)；“必进浏览器历史/访问日志”未被当前路径支持。先调查再收窄 GET，去向合理。 |
-| 10 | 成立 | 默认 ID 为常量：[mac-surface.ts:22](/Users/wangyixiao/WorkSpace/Octoooo/src/adapters/mac-surface.ts:22)。多 Mac 冲突属实，backlog 合理。 |
-| 11 | 不成立 | 网关确实按同一 TTL 关闭等待会话：[src/gateway.ts:929](/Users/wangyixiao/WorkSpace/Octoooo/src/gateway.ts:929)；但页面已经显示倒计时，并明确提示“配对码已过期，正在等待新码”：[web/app.js:193](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:193)、[web/app.js:973](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:973)。应删除 backlog，或仅收窄为“未展示 WS close reason/code”。 |
-| 12 | 成立 | `syncDevice()` 在返回整个数组前逐项记 delivered：[src/gateway.ts:1026](/Users/wangyixiao/WorkSpace/Octoooo/src/gateway.ts:1026)；Tab5 满 16 条后直接覆盖最旧槽位：[octo_network.c:195](/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/main/octo_network.c:195)。并入 durable delivery 正确。 |
-| 13 | 成立 | 客户端精确比较中文错误文案：[web/app.js:237](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:237)。可靠修复涉及稳定错误码/关闭码及网关测试，不并入禁止协议变更的 W-fix 是正确的。 |
-| 14 | 部分成立 | ntfy payload 确实没有 priority/tags/click：[ntfy.ts:37](/Users/wangyixiao/WorkSpace/Octoooo/src/adapters/ntfy.ts:37)。但 docs/16 只覆盖 priority/T7：[docs/16:149](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:149)、[docs/16:163](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:163)。tags/click 尚未 triage，不能写“已覆盖、无需动作”。 |
+| 1 | 成立 | Activity/event 枚举含 acknowledged，但 producer 只有 read/dismiss；回调只更新 delivery：[src/types.ts:1](../../src/types.ts#L1)、[src/activity-service.ts:83](../../src/activity-service.ts#L83)、[src/activity-service.ts:157](../../src/activity-service.ts#L157)。固件仍接受并显示 acknowledged：[octo_network.c:214](../../firmware/tab5/main/octo_network.c#L214)。F3 先诚实注记、正式裁决留到契约立项、固件不抢跑，去向正确。 |
+| 2 | 部分成立 | UTC、不换算成立；但 `created_at + 11` 传给 LVGL 的是完整时间后缀，并非代码级“定长 HH:MM 截断”：[octo_ui.c:175](../../firmware/tab5/main/octo_ui.c#L175)。F2 方向正确，应修正文案。 |
+| 3 | 部分成立 | `send()` 静默丢弃成立：[web/app.js:163](../../web/app.js#L163)。但列表卡片没有乐观删除，不存在原表所称“重连后卡片复活”；真实附带问题是 reply 文本仍被清空、详情层仍被关闭：[web/app.js:351](../../web/app.js#L351)、[web/app.js:373](../../web/app.js#L373)、[web/app.js:1049](../../web/app.js#L1049)。W-fix 去向对，但范围漏项。 |
+| 4 | 成立 | Activity 无 `source`：[src/types.ts:35](../../src/types.ts#L35)。不过 source 已存在于 `activity.created` 事件：[src/activity-service.ts:55](../../src/activity-service.ts#L55)。维度立项应裁决“Activity 冗余字段还是事件投影”，不宜预设只有补字段一种答案。 |
+| 5 | 不成立 | 当前 Web 已渲染 delivery surface/status 徽标：[web/app.js:409](../../web/app.js#L409)。demo 的“web 已送达”也是 delivery 徽标，而“来源”是单独 kv：[direction-a-console.html:287](../../web/design-demos/direction-a-console.html#L287)。若指来源 origin，则只是 #4 的 UI 下游，不是独立“徽标未落地”证据。 |
+| 6 | 成立 | delivery 枚举无 read 终态：[src/types.ts:10](../../src/types.ts#L10)；Activity read 不修改 delivery：[src/store.ts:715](../../src/store.ts#L715)。留给契约评审决定“新增还是保持正交”正确。 |
+| 7 | 部分成立 | 默认 title 的代码事实成立：[src/cli.ts:63](../../src/cli.ts#L63)。但 docs/16 称“根治依赖 source/呈现档位”不成立：CLI 已有独立 `--title`，HTTP 也要求 title；调整默认值可作为独立 CLI UX 修复。[docs/16:173](../../docs/16-watch-surface-plan.md#L173) |
+| 8 | 成立 | context 切换只写新状态；创建时的 `routing.decided` 固化 targets，后续更新仍按该快照广播：[src/routing.ts:147](../../src/routing.ts#L147)、[src/routing.ts:171](../../src/routing.ts#L171)、[src/gateway.ts:1147](../../src/gateway.ts#L1147)。设计内行为、留观察项合理。 |
+| 9 | 部分成立 | 网关确实允许 mac GET 产生副作用：[src/gateway.ts:409](../../src/gateway.ts#L409)。但当前 Mac notifier 明确执行 `curl --request POST`，没有浏览器跳转：[mac-notifier.ts:51](../../src/adapters/mac-notifier.ts#L51)；“必进浏览器历史/访问日志”未被当前路径支持。先调查再收窄 GET，去向合理。 |
+| 10 | 成立 | 默认 ID 为常量：[mac-surface.ts:22](../../src/adapters/mac-surface.ts#L22)。多 Mac 冲突属实，backlog 合理。 |
+| 11 | 不成立 | 网关确实按同一 TTL 关闭等待会话：[src/gateway.ts:929](../../src/gateway.ts#L929)；但页面已经显示倒计时，并明确提示“配对码已过期，正在等待新码”：[web/app.js:193](../../web/app.js#L193)、[web/app.js:973](../../web/app.js#L973)。应删除 backlog，或仅收窄为“未展示 WS close reason/code”。 |
+| 12 | 成立 | `syncDevice()` 在返回整个数组前逐项记 delivered：[src/gateway.ts:1026](../../src/gateway.ts#L1026)；Tab5 满 16 条后直接覆盖最旧槽位：[octo_network.c:195](../../firmware/tab5/main/octo_network.c#L195)。并入 durable delivery 正确。 |
+| 13 | 成立 | 客户端精确比较中文错误文案：[web/app.js:237](../../web/app.js#L237)。可靠修复涉及稳定错误码/关闭码及网关测试，不并入禁止协议变更的 W-fix 是正确的。 |
+| 14 | 部分成立 | ntfy payload 确实没有 priority/tags/click：[ntfy.ts:37](../../src/adapters/ntfy.ts#L37)。但 docs/16 只覆盖 priority/T7：[docs/16:149](../../docs/16-watch-surface-plan.md#L149)、[docs/16:163](../../docs/16-watch-surface-plan.md#L163)。tags/click 尚未 triage，不能写“已覆盖、无需动作”。 |
 
 ## B. docs/17 可实施性
 
@@ -78,26 +78,26 @@ review 已用），经会话内逐条自查核验**；R4 原始报告全文见�
 
 F2/F3 主坐标正确，F1 的核心静默失败也正确；范围红线总体明确。但 F1 没有枚举列表、详情、独立 composer 的全部入口，也没要求失败时保留 reply 文本和详情层。
 
-此外，`send()` 同时承担 pairing/auth/ping：[web/app.js:175](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:175)、[web/app.js:271](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:271)。红线应明确不得给底层 `send()` 增加 `state.authed` 前置或破坏握手、心跳、重连。
+此外，`send()` 同时承担 pairing/auth/ping：[web/app.js:175](../../web/app.js#L175)、[web/app.js:271](../../web/app.js#L271)。红线应明确不得给底层 `send()` 增加 `state.authed` 前置或破坏握手、心跳、重连。
 
 ### B2：命令存在成立，验收可判定不成立
 
-- `pnpm gate` 真实存在，内容为 lint → typecheck → unit test → Chromium browser → e2e → build：[package.json:30](/Users/wangyixiao/WorkSpace/Octoooo/package.json:30)。
-- `firmware:manifest` 存在，且必须带 `--stage`、`--build-dir`：[package.json:20](/Users/wangyixiao/WorkSpace/Octoooo/package.json:20)、[firmware-manifest.mjs:23](/Users/wangyixiao/WorkSpace/Octoooo/scripts/firmware-manifest.mjs:23)。
-- 但 README 的 manifest 路径是 `build-stage*-verified`，真实构建命令却写入 `build-stage1`、`build-device`：[firmware README:36](/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/README.md:36)、[firmware README:58](/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/README.md:58)、[firmware README:101](/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/README.md:101)。这允许“新代码构建 A、manifest 却读取旧目录 B”。
-- F1 手测只覆盖一次列表“标为已读”，没有覆盖 dismiss/reply、详情入口和 composer：[docs/17:43](/Users/wangyixiao/WorkSpace/Octoooo/docs/17-w-fix-IMPL-PROMPT.md:43)。现有 browser offline 测试验证的是服务端离线变更后的 sync，不验证离线点击：[tests/browser.test.ts:283](/Users/wangyixiao/WorkSpace/Octoooo/tests/browser.test.ts:283)。
+- `pnpm gate` 真实存在，内容为 lint → typecheck → unit test → Chromium browser → e2e → build：[package.json:30](../../package.json#L30)。
+- `firmware:manifest` 存在，且必须带 `--stage`、`--build-dir`：[package.json:20](../../package.json#L20)、[firmware-manifest.mjs:23](../../scripts/firmware-manifest.mjs#L23)。
+- 但 README 的 manifest 路径是 `build-stage*-verified`，真实构建命令却写入 `build-stage1`、`build-device`：[firmware README:36](../../firmware/tab5/README.md#L36)、[firmware README:58](../../firmware/tab5/README.md#L58)、[firmware README:101](../../firmware/tab5/README.md#L101)。这允许“新代码构建 A、manifest 却读取旧目录 B”。
+- F1 手测只覆盖一次列表“标为已读”，没有覆盖 dismiss/reply、详情入口和 composer：[docs/17:43](../../docs/17-w-fix-IMPL-PROMPT.md#L43)。现有 browser offline 测试验证的是服务端离线变更后的 sync，不验证离线点击：[tests/browser.test.ts:283](../../tests/browser.test.ts#L283)。
 - F3 的 `git diff --stat` 不是可靠门禁：默认不含 staged/untracked，而且当前已有 `docs/contracts/event-envelope.schema.json` 修改。当前直接派发时，该断言天然失败。
 
 ### B3：部分成立
 
 静态分钟偏移、范围 `-720..840`、仅显示层、跨日回绕的总体方案可行。需要补两点：
 
-- Activity schema 接受 `Z` 和 `±HH:MM`：[activity.schema.json:98](/Users/wangyixiao/WorkSpace/Octoooo/docs/contracts/activity.schema.json:98)。当前网关确实总产出 `toISOString()`，但 F2 要么只接受尾随 `Z`，否则应先解析源时区，不能把任何合法 ISO 时间都当 UTC。
-- 固件 README 仍承诺“UTC HH:MM”：[firmware README:154](/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/README.md:154)。F2 未明确要求同步修改，会在实现完成后留下 canonical 文档矛盾。
+- Activity schema 接受 `Z` 和 `±HH:MM`：[activity.schema.json:98](../../docs/contracts/activity.schema.json#L98)。当前网关确实总产出 `toISOString()`，但 F2 要么只接受尾随 `Z`，否则应先解析源时区，不能把任何合法 ISO 时间都当 UTC。
+- 固件 README 仍承诺“UTC HH:MM”：[firmware README:154](../../firmware/tab5/README.md#L154)。F2 未明确要求同步修改，会在实现完成后留下 canonical 文档矛盾。
 
 ### B4：成立
 
-[docs/17:8](/Users/wangyixiao/WorkSpace/Octoooo/docs/17-w-fix-IMPL-PROMPT.md:8) 中存在且仅存在一个 `workflow-v2` block。
+[docs/17:8](../../docs/17-w-fix-IMPL-PROMPT.md#L8) 中存在且仅存在一个 `workflow-v2` block。
 
 实际执行：
 
@@ -105,13 +105,13 @@ F2/F3 主坐标正确，F1 的核心静默失败也正确；范围红线总体�
 
 退出码为 `0`，结果 `status: valid`。
 
-但 prose 与合同存在语义冲突：JSON 要求 full gate 在 semantic review GREEN 后执行，[docs/17:44](/Users/wangyixiao/WorkSpace/Octoooo/docs/17-w-fix-IMPL-PROMPT.md:44) 却要求 F1 前后各跑一次 `pnpm gate`，[docs/17:77](/Users/wangyixiao/WorkSpace/Octoooo/docs/17-w-fix-IMPL-PROMPT.md:77) 又要求最终一次。
+但 prose 与合同存在语义冲突：JSON 要求 full gate 在 semantic review GREEN 后执行，[docs/17:44](../../docs/17-w-fix-IMPL-PROMPT.md#L44) 却要求 F1 前后各跑一次 `pnpm gate`，[docs/17:77](../../docs/17-w-fix-IMPL-PROMPT.md#L77) 又要求最终一次。
 
 ## C. docs/05、docs/16、README 一致性
 
-- W-fix 与 docs/10、手表 spike 的非替代/非阻塞关系成立：[docs/05:195](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md:195)、[docs/05:230](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md:230)。README 仍将 docs/10 标为当前入口、docs/17 标为待派发，也一致：[README:78](/Users/wangyixiao/WorkSpace/Octoooo/README.md:78)、[README:85](/Users/wangyixiao/WorkSpace/Octoooo/README.md:85)。
-- 维度立项有 owner choice gate、契约评审和“不重复演进”约束，范围膨胀基本可控：[docs/05:197](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md:197)、[docs/05:209](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md:209)。但 `source` 的存储形态应保留为待裁决问题。
-- §4 回执不成立：它声称 12 项均经代码复核属实，[docs/05:335](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md:335)；triage 自己却承认 #5/#8 只是“采信”，且本次独立复核证明 #5/#11 不成立。
+- W-fix 与 docs/10、手表 spike 的非替代/非阻塞关系成立：[docs/05:195](../../docs/05-open-questions-and-next.md#L195)、[docs/05:230](../../docs/05-open-questions-and-next.md#L230)。README 仍将 docs/10 标为当前入口、docs/17 标为待派发，也一致：[README:78](../../README.md#L78)、[README:85](../../README.md#L85)。
+- 维度立项有 owner choice gate、契约评审和“不重复演进”约束，范围膨胀基本可控：[docs/05:197](../../docs/05-open-questions-and-next.md#L197)、[docs/05:209](../../docs/05-open-questions-and-next.md#L209)。但 `source` 的存储形态应保留为待裁决问题。
+- §4 回执不成立：它声称 12 项均经代码复核属实，[docs/05:335](../../docs/05-open-questions-and-next.md#L335)；triage 自己却承认 #5/#8 只是“采信”，且本次独立复核证明 #5/#11 不成立。
 - Backlog 与原 triage 机械一致，但不与代码事实一致：#11 应删/收窄，#5 应并回 #4，#14 应拆分，#7 不应被虚假绑定到维度立项。
 - README 新增 docs/17 行本身成立，文件目标和状态描述均正确。
 
@@ -130,8 +130,8 @@ P1：
 P2 ledger delta：
 
 - 修正 #2 的“定长 HH:MM 截断”和 #9 的“必进日志/历史”过度断言。
-- triage 顶部引用不存在的 docs/05 `§3.2`：[triage:5](/Users/wangyixiao/WorkSpace/Octoooo/docs/review/2026-09-02-external-findings-triage.md:5)；docs/05 实际从 §3.1 直接进入 §4。
-- [docs/17:72](/Users/wangyixiao/WorkSpace/Octoooo/docs/17-w-fix-IMPL-PROMPT.md:72) 把 `pnpm test` 称作“契约测试”，但真正契约专用命令是 `pnpm test:contracts`：[package.json:26](/Users/wangyixiao/WorkSpace/Octoooo/package.json:26)。
+- triage 顶部引用不存在的 docs/05 `§3.2`：[triage:5](../../docs/review/2026-09-02-external-findings-triage.md#L5)；docs/05 实际从 §3.1 直接进入 §4。
+- [docs/17:72](../../docs/17-w-fix-IMPL-PROMPT.md#L72) 把 `pnpm test` 称作“契约测试”，但真正契约专用命令是 `pnpm test:contracts`：[package.json:26](../../package.json#L26)。
 - F2 应明确仅接受 `Z` 或正确解析合法 ISO offset，并把负偏移 modulo 正规化写进验收向量。
 
 ## 总体 verdict

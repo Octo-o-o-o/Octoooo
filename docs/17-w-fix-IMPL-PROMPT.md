@@ -4,6 +4,10 @@
 > 文档。来源与裁决依据：[review/2026-09-02-external-findings-triage.md](review/2026-09-02-external-findings-triage.md)
 > （含 R4 交叉评审修正）。本包与 docs/10 收口、手表 spike（docs/16）互不阻塞；范围
 > 只含下方 F1/F2/F3 三个阶段，任何超出项一律记 docs/05 §5 backlog，不得自我扩权。
+>
+> **状态（2026-09-02）**：F1/F2/F3 已实施，focused 门禁与证据见 [review/w-fix-evidence.md](review/w-fix-evidence.md)；
+> 独立零上下文语义评审首轮 RED（F2 回退分支未显示完整原串，已修并重建）、复审与唯一一次完整
+> `pnpm gate` 见 [2026-09-02-docs-vs-implementation-readback.fable.md](review/2026-09-02-docs-vs-implementation-readback.fable.md)。实机项照旧 ⚠️ 待 Tab5 到货。本文不再是待派发合同。
 
 ```workflow-v2
 {"policy_version":2,"policy_revision":"2.4.1","reviewers_per_candidate":1,"max_repair_rounds":3,"max_rereview_rounds":3,"max_semantic_children_per_parent":1,"second_red_action":"progress_gated_continue","full_gate_policy":"once_on_final_candidate_then_only_after_relevant_change","recursive_review_allowed":false,"p2_default_action":"record_and_defer_to_final_sweep","p2_immediate_fix_requires_owner":true,"max_final_p2_sweeps":1,"max_same_root_cause_repairs":2,"max_strategy_resets":1,"task_mode":"supervised_delivery","first_red_action":"auto_repair_once","rereview_context":"fresh_zero_context","full_gate_timing":"after_semantic_review_green","post_green_continue":"preaccepted_next_stage_only","reviewer_write_scope":"review_artifacts_only","review_manifest_validator_required":true}

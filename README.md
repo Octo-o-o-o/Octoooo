@@ -4,13 +4,16 @@
 让一条事项在所有设备间共享唯一的权威状态（读没读，只记一次）。
 用薄核心契约 + adapter 组合既有生态实现，不重新造轮子。第一块要点亮的屏：M5Stack Tab5。
 
-> 当前状态：**Tab5 到货前软件收口与现有设备预演**（2026-08-31）。执行入口是
-> [docs/10](docs/10-no-tab5-readiness-IMPL-PROMPT.md)；[docs/09](docs/09-cross-device-hardening-IMPL-PROMPT.md)
-> 只作历史记录，已被 docs/10 supersede。薄网关、Activity、Web/Mac/ntfy、路由、Tab5 通用固件构建
-> 与运维包已实现，但编译或历史门禁不等于 Mac mini / iPad / Windows / Harmony / Tab5 实机端到端交付。
+> 当前状态：**docs/10 软件出口已达，2026-09-02 文档 ↔ 实施对账收口完成**。
+> [docs/10](docs/10-no-tab5-readiness-IMPL-PROMPT.md) 的软件门禁为 `LOCAL_GREEN`（2026-08-31 三引擎补绿）；
+> 跨设备加固、Web Surface 重设计与 PWA、Tab5 列表式 UI、W-fix 缺陷修复包均已实施；本轮文档 ↔ 实施
+> 双向对账、零上下文 Codex 交叉评审与门禁记录见 [对账 readback](docs/review/2026-09-02-docs-vs-implementation-readback.fable.md)。当前没有在途施工合同，下一份合同按
+> [docs/05 §3.1](docs/05-open-questions-and-next.md) 总序由 owner 裁决；
+> [docs/09](docs/09-cross-device-hardening-IMPL-PROMPT.md) 只作历史记录，已被 docs/10 supersede。
+> 编译或门禁不等于 Mac mini / iPad / Windows / Harmony / Tab5 实机端到端交付。
 > `pnpm test:browser` 默认 Playwright Chromium；`pnpm test:browser:all` 另跑 Firefox 与 WebKit。
 > WebKit 是兼容预演，不是 Safari/iPad 真机。Tab5 未到货，上屏/触摸仍为 ⚠️；launchd 真实注册、
-> 正式系统激活与真实 ntfy 推送本轮不做。
+> 正式系统激活与真实 ntfy 推送尚未执行。
 > 不设上线预期，"慢而正"优先于"快而糙"，按完整工程标准建设、不设日历排期（docs/01 §6）。
 > 是否开源未定，但仓库按可开源卫生标准维护：不入库凭据与本机路径，
 > 真实环境信息集中于标注了私有层的文件与 gitignored 的 docs/private/。
@@ -77,14 +80,16 @@ pnpm gate
 | [docs/09-cross-device-hardening-IMPL-PROMPT.md](docs/09-cross-device-hardening-IMPL-PROMPT.md) | 跨设备加固历史实施 prompt | 历史记录（已被 docs/10 supersede，不再派发） |
 | [docs/10-no-tab5-readiness-IMPL-PROMPT.md](docs/10-no-tab5-readiness-IMPL-PROMPT.md) | Tab5 到货前软件收口与现有设备预演 | **当前执行入口** |
 | [docs/11-existing-agent-terminals-plan.md](docs/11-existing-agent-terminals-plan.md) | 既有 Agent 的 iOS/Android 同期终端：主轴、接入合同、协议演进、分阶段验收 | canonical · 产品规划（不替代 docs/10，不授权本轮施工） |
+| [docs/12-agent-connection-t0-IMPL-PROMPT.md](docs/12-agent-connection-t0-IMPL-PROMPT.md) | Agent 接入 T0 只读探测准备的实施交接（A0 WebKit 补绿、探测脚本、矩阵、findings） | 交接文档（2026-08-31 已交付并关闭，不再派发） |
 | [docs/agent-connection-matrix.json](docs/agent-connection-matrix.json) | Codex / Claude 七种运行模式的能力与证据矩阵 | T0 只读准备 · 未验证原会话 |
 | [docs/13-agent-connection-findings.md](docs/13-agent-connection-findings.md) | T0 探测结果、真实会话验证清单与一次性授权边界 | T0 准备记录 · 不等于接入通过 |
 | [docs/14-frontend-surface-redesign.md](docs/14-frontend-surface-redesign.md) | Web Surface 重设计：三皮肤、仪表盘 Widget、多端形态、PWA、后端扩展 | canonical · 本轮前端方案记录 |
 | [docs/15-device-enrollment-design.md](docs/15-device-enrollment-design.md) | 设备接入方式全景：发现×传递×批准三维抽象、信道裁定矩阵、enrollment payload 与协议扩展口 | canonical · 设计记录（非施工授权） |
 | [docs/16-watch-surface-plan.md](docs/16-watch-surface-plan.md) | 手表优先方案：v1 通知镜像面 + v1.5 轻输入面（腕上语音速记 / draft 裁决按钮）、S9 实测清单、跨平台矩阵 | canonical · Q8 裁定方案 |
-| [docs/17-w-fix-IMPL-PROMPT.md](docs/17-w-fix-IMPL-PROMPT.md) | W-fix 缺陷修复包实施交接：Web 离线操作反馈、Tab5 时间本地化、契约诚实化注记 | 交接文档 · 待派发 |
+| [docs/17-w-fix-IMPL-PROMPT.md](docs/17-w-fix-IMPL-PROMPT.md) | W-fix 缺陷修复包实施交接：Web 离线操作反馈、Tab5 时间本地化、契约诚实化注记 | 交接文档（2026-09-02 已实施，证据 [review/w-fix-evidence.md](docs/review/w-fix-evidence.md)；Tab5 实机 ⚠️） |
 | [docs/contracts/](docs/contracts/README.md) | Provider inventory、Activity、事件信封三份 JSON Schema 与 validator profile | canonical · 机器契约 |
 | [firmware/tab5/](firmware/tab5/README.md) | ESP32-P4 两阶段固件、ESP32-C6 配套固件与实机步骤 | 实现与硬件验收手册 |
+| [experiments/ipad2-monitor/](experiments/ipad2-monitor/README.md) | iPad 2 / iOS 9 旧设备作弱显示终端的独立实验：ES5 页面 + 15 s 快照轮询、假数据；不接网关、不进 `pnpm gate` | 实验（spike，soak 结论待回填 docs/05） |
 | [docs/00-inputs/gpt-pcf-v1.1.md](docs/00-inputs/gpt-pcf-v1.1.md) | GPT "Personal Computing Fabric v1.1" 方案原文（参考输入，非定案） | 输入存档 |
 | [docs/00-inputs/personal-ai-terminal-v0.1.md](docs/00-inputs/personal-ai-terminal-v0.1.md) | Personal AI Terminal v0.1 原文（参考输入，非施工授权；§50/§51 不是本仓指令） | 输入存档 |
 | [docs/review/](docs/review/2026-08-28-codex-cross-review.md) | 外部对抗评审记录与 triage 裁决 | 评审档案 |

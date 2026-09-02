@@ -183,47 +183,47 @@ Q9 裁决 + 各自契约立项；手表 v1/v1.5a spike 与 E0 不受阻塞、可
 
 | 项目 | Verdict | 证据 |
 |---|---|---|
-| A1 彻底移除共享 join password 自动批 | **未闭合** | 正文称唯一凭证为 `tk`（[15:45](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:45)），但扩展表仍允许 `kind:"jp"`（[15:127](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:127)）、保留 join-password REST（[15:131](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:131)）、固件 join-password 输入（[15:134](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:134)）和 `jp` 泄露语义（[15:150](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:150)）。这些是现行设计，不是历史注记。 |
-| A2 裁决回调一律 draft，签名收紧完整 | **已闭合** | 明确 `side_effect_allowed=false`、强设备确认后才生效、无 L0/L1 例外（[16:108](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:108)）；签名绑定 `activity_id/action_id/request_id/expires_at/nonce` 并原子作废同组选项（[16:113](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:113)）。全文未发现现行“直接生效”残留。 |
-| A3 event-envelope 整体升版 | **部分闭合** | §6 已正确写明升级整个 event-envelope `$id`/`schema_version` 及 source 约束（[15:128](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:128)，现契约见 [schema:3](/Users/wangyixiao/WorkSpace/Octoooo/docs/contracts/event-envelope.schema.json:3)）；但 E1 阶段表又退回“`pairing.approved` payload schema 升版”（[15:171](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:171)）。 |
+| A1 彻底移除共享 join password 自动批 | **未闭合** | 正文称唯一凭证为 `tk`（[15:45](../../docs/15-device-enrollment-design.md#L45)），但扩展表仍允许 `kind:"jp"`（[15:127](../../docs/15-device-enrollment-design.md#L127)）、保留 join-password REST（[15:131](../../docs/15-device-enrollment-design.md#L131)）、固件 join-password 输入（[15:134](../../docs/15-device-enrollment-design.md#L134)）和 `jp` 泄露语义（[15:150](../../docs/15-device-enrollment-design.md#L150)）。这些是现行设计，不是历史注记。 |
+| A2 裁决回调一律 draft，签名收紧完整 | **已闭合** | 明确 `side_effect_allowed=false`、强设备确认后才生效、无 L0/L1 例外（[16:108](../../docs/16-watch-surface-plan.md#L108)）；签名绑定 `activity_id/action_id/request_id/expires_at/nonce` 并原子作废同组选项（[16:113](../../docs/16-watch-surface-plan.md#L113)）。全文未发现现行“直接生效”残留。 |
+| A3 event-envelope 整体升版 | **部分闭合** | §6 已正确写明升级整个 event-envelope `$id`/`schema_version` 及 source 约束（[15:128](../../docs/15-device-enrollment-design.md#L128)，现契约见 [schema:3](../../docs/contracts/event-envelope.schema.json#L3)）；但 E1 阶段表又退回“`pairing.approved` payload schema 升版”（[15:171](../../docs/15-device-enrollment-design.md#L171)）。 |
 
 ## B · P1/P2 修复复核
 
 | 项目 | Verdict | 结论 |
 |---|---|---|
-| 矩阵逐格标档 | **部分** | Apple/Wear OS 的基础镜像能力有官方依据（[Apple](https://support.apple.com/en-us/108274)、[Wear OS](https://support.google.com/wearos/answer/6056802?co=GENIE.Platform%3DAndroid&hl=en)），Apple Watch 运行 Shortcut 也成立（[Apple Shortcuts](https://support.apple.com/guide/shortcuts/run-shortcuts-from-apple-watch-apd5888b0858/ios)）。但华为/小米/vivo/OPPO 单元格同时写 `[存在]` 与“待核/NOT_VERIFIED”（[16:54](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:54)），不符合 `[待核]` 与四档的区分；triage 还错误声称华为行已“标待核”（[review:28](/Users/wangyixiao/WorkSpace/Octoooo/docs/review/2026-09-01-enrollment-watch-codex-review.md:28)）。 |
-| CLI canonical 形态与 journal 事件 | **已闭合** | T1、T9 均改成 `pnpm exec tsx src/cli.ts`（[16:140](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:140)、[16:148](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:148)）；T5 正确核对 `activity.delivered/status:"acknowledged"`（[16:144](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:144)）。 |
-| Shortcut 凭证、scope 与 target | **已闭合** | 已说明 token 可复制、iCloud 同步、轮换/revoke、`reply:create` 最小 scope 和暂用 `web-surface`（[16:76](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:76)）；与当前 target 枚举和 role/scope 白名单相符（[types:112](/Users/wangyixiao/WorkSpace/Octoooo/src/types.ts:112)、[gateway:1196](/Users/wangyixiao/WorkSpace/Octoooo/src/gateway.ts:1196)）。 |
-| T9/T10 前置与判定 | **部分** | T9 已有前置和 ≥4/5 判定；T10 也有结果分支，但生产目标是 `http` callback，预研却发送 `view` action（[16:149](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:149)），不能证明未来 HTTP action 可呈现/执行；ntfy 官方也将两者定义为不同 action 类型（[ntfy action buttons](https://docs.ntfy.sh/publish/#action-buttons)）。 |
-| 验收三态 | **部分** | 3/5 已归 Inconclusive，二次仍 3/5 归 Stop（[16:169](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:169)）；但没有单次到达时限，T10 的“部分显示/需展开”也未归入三态。 |
-| 总序 owner gate | **部分** | owner 三选一 gate 已补（[05:194](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md:194)），但同段称三候选“互不依赖”（[05:198](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md:198)），与 E1 必须联动呈现档位、默认授权档位的要求冲突（[15:145](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:145)）。 |
-| watch-native 与 docs/11 边界 | **已闭合** | 已改成复用 T2/T3 产物的独立后续阶段（[16:185](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:185)），没有把手表原生端塞入 T0–T3。 |
-| delegated scope 契约标注 | **已闭合** | 已明确 `pairing:approve` 不在现有枚举/Schema，须版本化契约变更和兼容测试（[15:174](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:174)）。 |
-| Q8 与 README | **已闭合** | Q8 已含 v1.5 语音速记和 draft 裁决（[05:62](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md:62)）；README 摘要一致（[README:84](/Users/wangyixiao/WorkSpace/Octoooo/README.md:84)）。 |
-| C7 非 credential 载体 | **已闭合** | 已明确只是批准页导航、不含凭证（[15:57](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:57)）。 |
-| “零改动”边界 | **已闭合** | 已区分 v1.5a 零网关代码、v1.5b 需要 adapter/回调改动（[16:22](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:22)）。 |
-| triage 准确性 | **未闭合** | R2 仍宣称“同日修订闭合”（[review:69](/Users/wangyixiao/WorkSpace/Octoooo/docs/review/2026-09-01-enrollment-watch-codex-review.md:69)），与上述 A1/A3 残留矛盾；docs/05 也重复了该闭合结论（[05:297](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md:297)）。 |
+| 矩阵逐格标档 | **部分** | Apple/Wear OS 的基础镜像能力有官方依据（[Apple](https://support.apple.com/en-us/108274)、[Wear OS](https://support.google.com/wearos/answer/6056802?co=GENIE.Platform%3DAndroid&hl=en)），Apple Watch 运行 Shortcut 也成立（[Apple Shortcuts](https://support.apple.com/guide/shortcuts/run-shortcuts-from-apple-watch-apd5888b0858/ios)）。但华为/小米/vivo/OPPO 单元格同时写 `[存在]` 与“待核/NOT_VERIFIED”（[16:54](../../docs/16-watch-surface-plan.md#L54)），不符合 `[待核]` 与四档的区分；triage 还错误声称华为行已“标待核”（[review:28](../../docs/review/2026-09-01-enrollment-watch-codex-review.md#L28)）。 |
+| CLI canonical 形态与 journal 事件 | **已闭合** | T1、T9 均改成 `pnpm exec tsx src/cli.ts`（[16:140](../../docs/16-watch-surface-plan.md#L140)、[16:148](../../docs/16-watch-surface-plan.md#L148)）；T5 正确核对 `activity.delivered/status:"acknowledged"`（[16:144](../../docs/16-watch-surface-plan.md#L144)）。 |
+| Shortcut 凭证、scope 与 target | **已闭合** | 已说明 token 可复制、iCloud 同步、轮换/revoke、`reply:create` 最小 scope 和暂用 `web-surface`（[16:76](../../docs/16-watch-surface-plan.md#L76)）；与当前 target 枚举和 role/scope 白名单相符（[types:112](../../src/types.ts#L112)、[gateway:1196](../../src/gateway.ts#L1196)）。 |
+| T9/T10 前置与判定 | **部分** | T9 已有前置和 ≥4/5 判定；T10 也有结果分支，但生产目标是 `http` callback，预研却发送 `view` action（[16:149](../../docs/16-watch-surface-plan.md#L149)），不能证明未来 HTTP action 可呈现/执行；ntfy 官方也将两者定义为不同 action 类型（[ntfy action buttons](https://docs.ntfy.sh/publish/#action-buttons)）。 |
+| 验收三态 | **部分** | 3/5 已归 Inconclusive，二次仍 3/5 归 Stop（[16:169](../../docs/16-watch-surface-plan.md#L169)）；但没有单次到达时限，T10 的“部分显示/需展开”也未归入三态。 |
+| 总序 owner gate | **部分** | owner 三选一 gate 已补（[05:194](../../docs/05-open-questions-and-next.md#L194)），但同段称三候选“互不依赖”（[05:198](../../docs/05-open-questions-and-next.md#L198)），与 E1 必须联动呈现档位、默认授权档位的要求冲突（[15:145](../../docs/15-device-enrollment-design.md#L145)）。 |
+| watch-native 与 docs/11 边界 | **已闭合** | 已改成复用 T2/T3 产物的独立后续阶段（[16:185](../../docs/16-watch-surface-plan.md#L185)），没有把手表原生端塞入 T0–T3。 |
+| delegated scope 契约标注 | **已闭合** | 已明确 `pairing:approve` 不在现有枚举/Schema，须版本化契约变更和兼容测试（[15:174](../../docs/15-device-enrollment-design.md#L174)）。 |
+| Q8 与 README | **已闭合** | Q8 已含 v1.5 语音速记和 draft 裁决（[05:62](../../docs/05-open-questions-and-next.md#L62)）；README 摘要一致（[README:84](../../README.md#L84)）。 |
+| C7 非 credential 载体 | **已闭合** | 已明确只是批准页导航、不含凭证（[15:57](../../docs/15-device-enrollment-design.md#L57)）。 |
+| “零改动”边界 | **已闭合** | 已区分 v1.5a 零网关代码、v1.5b 需要 adapter/回调改动（[16:22](../../docs/16-watch-surface-plan.md#L22)）。 |
+| triage 准确性 | **未闭合** | R2 仍宣称“同日修订闭合”（[review:69](../../docs/review/2026-09-01-enrollment-watch-codex-review.md#L69)），与上述 A1/A3 残留矛盾；docs/05 也重复了该闭合结论（[05:297](../../docs/05-open-questions-and-next.md#L297)）。 |
 
 ## Findings
 
 ### P0
 
 1. **旧项未闭合：共享口令仍是可实施协议面。**  
-   删除 `jp` kind、join-password REST、固件输入及风险描述；将 [15:115](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:115) 统一为“接入码”，将“ticket 优先于共享密码”改为“共享密码已移除”。明确历史段可保留。
+   删除 `jp` kind、join-password REST、固件输入及风险描述；将 [15:115](../../docs/15-device-enrollment-design.md#L115) 统一为“接入码”，将“ticket 优先于共享密码”改为“共享密码已移除”。明确历史段可保留。
 
 2. **旧项未闭合：阶段合同仍可能只升 payload。**  
-   将 [15:171](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:171) 改为“event-envelope schema/version 整体升版”，并包含 `$id`、顶层 version、source/security、生产者/消费者兼容和 hello capability。
+   将 [15:171](../../docs/15-device-enrollment-design.md#L171) 改为“event-envelope schema/version 整体升版”，并包含 `$id`、顶层 version、source/security、生产者/消费者兼容和 hello capability。
 
 3. **新发现：ticket 的安全绑定与 C6 时序不可同时成立。**  
-   ticket 被描述为“绑定待批请求”（[15:45](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:45)），但 C6 是 owner 先生成 ticket、新设备后扫码发起请求（[15:79](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:79)），现拟议 `pair.request` 又没有 request ID、设备公钥或稳定身份（[15:127](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:127)）。按现文唯一可实现的是“首次使用时才绑定”的 bearer ticket，无法支撑“不可转用”断言。应明确两阶段 challenge/设备公钥绑定，或承认 bearer 语义并重新评估风险；ticket 消费、请求绑定和批准必须定义同一事务/幂等边界。
+   ticket 被描述为“绑定待批请求”（[15:45](../../docs/15-device-enrollment-design.md#L45)），但 C6 是 owner 先生成 ticket、新设备后扫码发起请求（[15:79](../../docs/15-device-enrollment-design.md#L79)），现拟议 `pair.request` 又没有 request ID、设备公钥或稳定身份（[15:127](../../docs/15-device-enrollment-design.md#L127)）。按现文唯一可实现的是“首次使用时才绑定”的 bearer ticket，无法支撑“不可转用”断言。应明确两阶段 challenge/设备公钥绑定，或承认 bearer 语义并重新评估风险；ticket 消费、请求绑定和批准必须定义同一事务/幂等边界。
 
 ### P1
 
-1. **E1 前置没有进入 canonical 决策 SoT。** docs/05 声称 §1 是唯一状态源（[05:3](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md:3)），但伪造网关、默认授权档位、URI 规范仍只在 docs/15 的“建议增补”中（[15:176](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:176)）。应建立具名 Q/ADR 及阻塞状态。
+1. **E1 前置没有进入 canonical 决策 SoT。** docs/05 声称 §1 是唯一状态源（[05:3](../../docs/05-open-questions-and-next.md#L3)），但伪造网关、默认授权档位、URI 规范仍只在 docs/15 的“建议增补”中（[15:176](../../docs/15-device-enrollment-design.md#L176)）。应建立具名 Q/ADR 及阻塞状态。
 
-2. **“复用现有 approve 流水即可保证审计完整”不成立。** 文档作此断言（[15:28](/Users/wangyixiao/WorkSpace/Octoooo/docs/15-device-enrollment-design.md:28)），但当前代码先提交设备批准，再 append journal（[gateway:510](/Users/wangyixiao/WorkSpace/Octoooo/src/gateway.ts:510)、[gateway:518](/Users/wangyixiao/WorkSpace/Octoooo/src/gateway.ts:518)），两者没有共同事务。E1 合同应要求预校验事件并采用 transactional outbox、补偿或可恢复幂等流程。
+2. **“复用现有 approve 流水即可保证审计完整”不成立。** 文档作此断言（[15:28](../../docs/15-device-enrollment-design.md#L28)），但当前代码先提交设备批准，再 append journal（[gateway:510](../../src/gateway.ts#L510)、[gateway:518](../../src/gateway.ts#L518)），两者没有共同事务。E1 合同应要求预校验事件并采用 transactional outbox、补偿或可恢复幂等流程。
 
-3. **v1.5b 没有 draft 裁决的持久化契约。** 文档要求记录结构化选择、nonce 和同组选项消费（[16:104](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:104)），但现 `reply.received` 只能存 text/activity_id（[schema:672](/Users/wangyixiao/WorkSpace/Octoooo/docs/contracts/event-envelope.schema.json:672)），`test_inbox` 也只有文本列（[store:369](/Users/wangyixiao/WorkSpace/Octoooo/src/store.ts:369)）。需定义版本化 `decision.drafted` 或 reply v2、消费状态与强确认引用。
+3. **v1.5b 没有 draft 裁决的持久化契约。** 文档要求记录结构化选择、nonce 和同组选项消费（[16:104](../../docs/16-watch-surface-plan.md#L104)），但现 `reply.received` 只能存 text/activity_id（[schema:672](../../docs/contracts/event-envelope.schema.json#L672)），`test_inbox` 也只有文本列（[store:369](../../src/store.ts#L369)）。需定义版本化 `decision.drafted` 或 reply v2、消费状态与强确认引用。
 
 4. **T10 验证了错误的 action 类型。** 应测试 2–3 个指向无副作用探针的 `http` action，或同时测试 `view`/`http` 并分别判定，不能用 `view` Pass 直接支持 v1.5b。
 
@@ -231,14 +231,14 @@ Q9 裁决 + 各自契约立项；手表 v1/v1.5a spike 与 E0 不受阻塞、可
 
 6. **验收无时间窗口。** ≥4/5 没规定每条在多久内到达，理论上无限等待也能 Pass。应给 v1、v1.5a 各自固定超时，并把 T10 部分呈现归入 Inconclusive/约束性 Pass 中的一个明确状态。
 
-7. **证据落点可能泄露凭证。** Shortcut 含 bearer token（[16:71](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:71)），T10 涉及 ntfy token/topic，而原始照片、录屏和 journal 被要求落到可跟踪的 `docs/review/watch-evidence.md`（[16:151](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:151)）。应把原始材料放入 gitignored `docs/private/`，公开文档只留脱敏摘要，明确不得出现 token、topic、回调 URL、私网地址或真实设备 ID。
+7. **证据落点可能泄露凭证。** Shortcut 含 bearer token（[16:71](../../docs/16-watch-surface-plan.md#L71)），T10 涉及 ntfy token/topic，而原始照片、录屏和 journal 被要求落到可跟踪的 `docs/review/watch-evidence.md`（[16:151](../../docs/16-watch-surface-plan.md#L151)）。应把原始材料放入 gitignored `docs/private/`，公开文档只留脱敏摘要，明确不得出现 token、topic、回调 URL、私网地址或真实设备 ID。
 
-8. **triage 不能继续标“已闭合”。** 修完上述 blocker 后再更新 [review:75](/Users/wangyixiao/WorkSpace/Octoooo/docs/review/2026-09-01-enrollment-watch-codex-review.md:75) 与 docs/05 回执；当前结论应改为第三轮 RED/待修。
+8. **triage 不能继续标“已闭合”。** 修完上述 blocker 后再更新 [review:75](../../docs/review/2026-09-01-enrollment-watch-codex-review.md#L75) 与 docs/05 回执；当前结论应改为第三轮 RED/待修。
 
 ### P2
 
-- docs/05 backlog 仍列“显式 revoke/rotate 及对应审计事件”（[05:325](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md:325)），但这些已实现；应只保留陈旧设备清理/保留策略。
-- docs/05 仍称输入面章节“未经独立外部复审”（[05:307](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md:307)），与 R2 明称覆盖完整 §3（[review:71](/Users/wangyixiao/WorkSpace/Octoooo/docs/review/2026-09-01-enrollment-watch-codex-review.md:71)）矛盾。
+- docs/05 backlog 仍列“显式 revoke/rotate 及对应审计事件”（[05:325](../../docs/05-open-questions-and-next.md#L325)），但这些已实现；应只保留陈旧设备清理/保留策略。
+- docs/05 仍称输入面章节“未经独立外部复审”（[05:307](../../docs/05-open-questions-and-next.md#L307)），与 R2 明称覆盖完整 §3（[review:71](../../docs/review/2026-09-01-enrollment-watch-codex-review.md#L71)）矛盾。
 - T1 的 `send ...` 应换成可复制的完整命令；T5 应写 `$OCTO_EVENT_LOG`（默认 `logs/events.jsonl`）；Shortcut 的 REST 路径跨不可信网络应明确要求 HTTPS，`wss` 与该 POST 无关。
 
 相对 Markdown 文件链接程序化扫描未发现断链；主要问题是上述语义、阶段和事实断裂。本轮只读，未修改文件，也未运行产品门禁。
