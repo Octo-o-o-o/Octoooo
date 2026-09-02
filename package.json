@@ -20,6 +20,7 @@
     "firmware:manifest": "node scripts/firmware-manifest.mjs",
     "lint": "eslint .",
     "launchd": "node scripts/launchd.mjs",
+    "monitor:ipad2": "node experiments/ipad2-monitor/server.mjs",
     "preflight": "tsx src/preflight.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
