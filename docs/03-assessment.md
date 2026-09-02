@@ -4,6 +4,14 @@
 > 作者：Claude（Fable 5），2026-08-28。地位：评审意见，最终取舍由 owner 裁决；
 > 其中已被 owner 采纳的裁决，以 [05](05-open-questions-and-next.md) §1 决策状态表与 §4 回执为规范记录。
 > 2026-08-28 经 Codex 零上下文交叉评审修订（记录见 [review/2026-08-28-codex-cross-review.md](review/2026-08-28-codex-cross-review.md)）。
+>
+> **范围更新（2026-08-31，不改写下文原评估正文）**：下列旧产品假设由
+> [11-existing-agent-terminals-plan.md](11-existing-agent-terminals-plan.md) supersede——
+> Android-first / iOS 后置；以 SayDo 为安装前提或唯一大脑；把「Octoooo 不做对话」读成禁止把原 Agent
+> 会话作为 View。R4「现阶段主动选择不做 iPad/Watch/TV native」对 **iPhone Pocket 与 Android Desk
+> 首期原生 App** 不再作为现行产品假设（Watch / TV / 唤醒词仍后续）。
+> 本文其余历史判断、R5 与硬红线、历史证据不被覆盖；[10-no-tab5-readiness-IMPL-PROMPT.md](10-no-tab5-readiness-IMPL-PROMPT.md)
+> 工程合同仍独立有效，不能因产品规划报绿。
 
 ## 1. 结论
 

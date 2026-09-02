@@ -1,4 +1,4 @@
-import { signCallback } from "../callbacks.js";
+import { signedCallbackUrl } from "../callbacks.js";
 import type { Activity } from "../types.js";
 
 export interface NtfyConfig {
@@ -16,12 +16,12 @@ export class NtfyAdapter {
   ) {}
 
   callbackUrl(activityId: string): string {
-    const signature = signCallback(
+    return signedCallbackUrl(
+      this.config.callbackBaseUrl,
       this.config.callbackSecret,
       "ntfy",
       activityId,
     );
-    return `${this.config.callbackBaseUrl.replace(/\/$/, "")}/v1/callbacks/ntfy/${activityId}/${signature}`;
   }
 
   async publish(activity: Activity): Promise<void> {

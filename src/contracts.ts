@@ -105,7 +105,7 @@ function semanticErrors(name: ContractName, value: unknown): ErrorObject[] {
     payloadSubject = data.id;
   } else if (value.type.startsWith("activity.") || value.type === "routing.decided") {
     payloadSubject = data.activity_id;
-  } else if (value.type.startsWith("pairing.")) {
+  } else if (value.type.startsWith("pairing.") || value.type.startsWith("device.")) {
     payloadSubject = data.device_id;
   } else if (value.type === "reply.received") {
     payloadSubject = data.reply_id;

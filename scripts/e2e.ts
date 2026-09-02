@@ -5,6 +5,7 @@ import { performance } from "node:perf_hooks";
 import { WebSocket } from "ws";
 import type { GatewayConfig } from "../src/config.js";
 import { Gateway } from "../src/gateway.js";
+import { redactErrorMessage } from "../src/redact.js";
 
 interface Message {
   type: string;
@@ -13,36 +14,43 @@ interface Message {
 
 class Inbox {
   private readonly messages: Message[] = [];
-  private notify: (() => void) | null = null;
+  private readonly waiters = new Map<
+    string,
+    Array<{ resolve: (message: Message) => void; reject: (error: Error) => void }>
+  >();
 
   constructor(readonly socket: WebSocket) {
     socket.on("message", (data) => {
-      this.messages.push(JSON.parse(data.toString()) as Message);
-      this.notify?.();
-      this.notify = null;
+      const message = JSON.parse(data.toString()) as Message;
+      const waiter = this.waiters.get(message.type)?.shift();
+      if (waiter === undefined) {
+        this.messages.push(message);
+      } else {
+        waiter.resolve(message);
+      }
     });
   }
 
   async next(type: string, timeoutMs = 2_000): Promise<Message> {
-    const deadline = Date.now() + timeoutMs;
-    while (Date.now() < deadline) {
-      const index = this.messages.findIndex((message) => message.type === type);
-      if (index >= 0) {
-        const message = this.messages.splice(index, 1)[0];
-        if (message !== undefined) return message;
-      }
-      await new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(
-          () => reject(new Error(`等待 ${type} 超时`)),
-          Math.max(1, deadline - Date.now()),
-        );
-        this.notify = () => {
-          clearTimeout(timeout);
-          resolve();
-        };
-      });
+    const queuedIndex = this.messages.findIndex((message) => message.type === type);
+    if (queuedIndex >= 0) {
+      const message = this.messages.splice(queuedIndex, 1)[0];
+      if (message !== undefined) return message;
     }
-    throw new Error(`等待 ${type} 超时`);
+    return new Promise<Message>((resolve, reject) => {
+      const entry = { resolve, reject };
+      const entries = this.waiters.get(type) ?? [];
+      entries.push(entry);
+      this.waiters.set(type, entries);
+      setTimeout(() => {
+        const waiting = this.waiters.get(type);
+        const index = waiting?.indexOf(entry) ?? -1;
+        if (waiting !== undefined && index >= 0) {
+          waiting.splice(index, 1);
+          reject(new Error(`等待 ${type} 超时`));
+        }
+      }, timeoutMs);
+    });
   }
 }
 
@@ -71,6 +79,7 @@ async function pairSurface(
       body: JSON.stringify({
         role: "surface",
         scopes: ["activity:view", "activity:read", "reply:create"],
+        target: "web-surface",
       }),
     },
   );
@@ -225,13 +234,121 @@ async function main(): Promise<void> {
       throw new Error("离线 Surface 重连后仍收到已 read Activity");
     }
 
+    const firstDismiss = first.inbox.next("activity.updated");
+    const secondDismiss = reconnected.next("activity.updated");
+    const dismissVisibleFirst = first.inbox.next("activity.created");
+    const dismissVisibleSecond = reconnected.next("activity.created");
+    await sendActivity(address.url, config.sourceToken, "dismiss convergence");
+    const [dismissCreated] = await Promise.all([
+      dismissVisibleFirst,
+      dismissVisibleSecond,
+    ]);
+    const dismissActivity = dismissCreated.activity as { id: string };
+    const dismissStartedAt = performance.now();
+    first.inbox.socket.send(
+      JSON.stringify({
+        type: "activity.dismiss",
+        activity_id: dismissActivity.id,
+      }),
+    );
+    const [dismissUpdateA, dismissUpdateB] = await Promise.all([
+      firstDismiss,
+      secondDismiss,
+    ]);
+    const dismissConvergenceMs = Math.round(performance.now() - dismissStartedAt);
+    if (dismissConvergenceMs > 2_000) {
+      throw new Error(`在线关闭收敛超过 2s: ${dismissConvergenceMs}ms`);
+    }
+    for (const update of [dismissUpdateA, dismissUpdateB]) {
+      if ((update.activity as { status: string }).status !== "dismissed") {
+        throw new Error("关闭后广播的 Activity 状态不是 dismissed");
+      }
+    }
+
+    const history = (await (
+      await fetch(`${address.url}/v1/activities?scope=history`, {
+        headers: {
+          Authorization: `Bearer ${first.token}`,
+          "x-octo-device-id": "e2e-web-first",
+        },
+      })
+    ).json()) as { activities: Array<{ id: string; status: string }> };
+    const historyStatuses = new Map(
+      history.activities.map((item) => [item.id, item.status]),
+    );
+    if (
+      historyStatuses.get(dismissActivity.id) !== "dismissed" ||
+      historyStatuses.get(offlineActivity.id) !== "read"
+    ) {
+      throw new Error("历史接口未包含已读与已关闭事项");
+    }
+
+    const pendingSocket = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(pendingSocket);
+    const pendingInbox = new Inbox(pendingSocket);
+    await pendingInbox.next("hello");
+    pendingSocket.send(
+      JSON.stringify({
+        type: "pair.request",
+        device_id: "e2e-web-pending",
+        label: "e2e-web-pending",
+      }),
+    );
+    await pendingInbox.next("pairing.required");
+    const pairingsBefore = (await (
+      await fetch(`${address.url}/v1/pairings`, {
+        headers: { Authorization: `Bearer ${config.ownerToken}` },
+      })
+    ).json()) as { pairings: Array<{ device_id: string; code: string }> };
+    if (
+      !pairingsBefore.pairings.some(
+        (item) => item.device_id === "e2e-web-pending",
+      )
+    ) {
+      throw new Error("待批准配对列表未包含新配对");
+    }
+    const pendingEntry = pairingsBefore.pairings.find(
+      (item) => item.device_id === "e2e-web-pending",
+    );
+    if (pendingEntry === undefined) throw new Error("待批准配对缺失");
+    const pendingApprove = await fetch(
+      `${address.url}/v1/pairings/${pendingEntry.code}/approve`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${config.ownerToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          role: "surface",
+          scopes: ["activity:view", "activity:read", "reply:create"],
+          target: "web-surface",
+        }),
+      },
+    );
+    if (pendingApprove.status !== 200) throw new Error("待批准配对批准失败");
+    await pendingInbox.next("pairing.approved");
+    const pairingsAfter = (await (
+      await fetch(`${address.url}/v1/pairings`, {
+        headers: { Authorization: `Bearer ${config.ownerToken}` },
+      })
+    ).json()) as { pairings: Array<{ device_id: string }> };
+    if (
+      pairingsAfter.pairings.some((item) => item.device_id === "e2e-web-pending")
+    ) {
+      throw new Error("批准后待批准配对列表仍包含该设备");
+    }
+
     process.stdout.write(
       `${JSON.stringify({
         status: "passed",
         chain: "source -> gateway -> two websocket surfaces -> test-inbox",
         visible_within_ms: visibleMs,
         read_convergence_within_ms: readConvergenceMs,
+        dismiss_convergence_within_ms: dismissConvergenceMs,
         offline_reconnect_converged: true,
+        history_statuses: Object.fromEntries(historyStatuses),
+        pending_pairings_listed: true,
         activity_id: activity.id,
         reply_side_effect_allowed: false,
       })}\n`,
@@ -247,7 +364,7 @@ main().catch((error: unknown) => {
   process.stderr.write(
     `${JSON.stringify({
       status: "failed",
-      error: error instanceof Error ? error.message : "未知错误",
+      error: redactErrorMessage(error, "未知错误"),
     })}\n`,
   );
   process.exitCode = 1;

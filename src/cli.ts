@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 
-import "dotenv/config";
-import { contextModes, type ContextMode } from "./types.js";
+import { gatewayOrigin } from "./local-env.js";
+import { redactErrorMessage } from "./redact.js";
+import { applyRuntimeEnv } from "./runtime-env.js";
+import { contextModes, deviceTargets, type ContextMode, type DeviceTarget } from "./types.js";
 
 interface CliIo {
   out(value: string): void;
@@ -56,7 +58,7 @@ export async function runCli(
 ): Promise<number> {
   try {
     const command = args[0];
-    const baseUrl = (env.OCTO_URL ?? "http://127.0.0.1:8787").replace(/\/$/, "");
+    const baseUrl = gatewayOrigin(env);
 
     if (command === "send") {
       const text = args[1];
@@ -78,9 +80,15 @@ export async function runCli(
 
     if (command === "pair" && args[1] === "approve") {
       const code = args[2];
-      if (code === undefined || !/^[0-9]{6}$/.test(code)) {
+      const target = option(args, "--target");
+      if (
+        code === undefined ||
+        !/^[0-9]{6}$/.test(code) ||
+        target === undefined ||
+        !deviceTargets.includes(target as DeviceTarget)
+      ) {
         throw new Error(
-          "用法: octo pair approve <code> [--role surface] [--scopes activity:view,activity:read,reply:create]",
+          "用法: octo pair approve <code> --target web-surface|mac-notification [--role surface] [--scopes activity:view,activity:read,reply:create]",
         );
       }
       const role = option(args, "--role") ?? "surface";
@@ -97,7 +105,59 @@ export async function runCli(
             Authorization: `Bearer ${requireEnv(env, "OCTO_OWNER_TOKEN")}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ role, scopes }),
+          body: JSON.stringify({ role, scopes, target }),
+        },
+      );
+      io.out(JSON.stringify(value, null, 2));
+      return 0;
+    }
+
+    if (command === "devices" && args[1] === "list") {
+      const value = await requestJson(fetchImpl, `${baseUrl}/v1/devices`, {
+        headers: {
+          Authorization: `Bearer ${requireEnv(env, "OCTO_OWNER_TOKEN")}`,
+        },
+      });
+      io.out(JSON.stringify(value, null, 2));
+      return 0;
+    }
+
+    if (command === "devices" && args[1] === "revoke") {
+      const deviceId = args[2];
+      if (deviceId === undefined || !/^[a-z0-9][a-z0-9-]{1,62}$/.test(deviceId)) {
+        throw new Error("用法: octo devices revoke <device-id>");
+      }
+      const value = await requestJson(
+        fetchImpl,
+        `${baseUrl}/v1/devices/${deviceId}/revoke`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${requireEnv(env, "OCTO_OWNER_TOKEN")}`,
+            "Content-Type": "application/json",
+          },
+          body: "{}",
+        },
+      );
+      io.out(JSON.stringify(value, null, 2));
+      return 0;
+    }
+
+    if (command === "devices" && args[1] === "rotate") {
+      const deviceId = args[2];
+      if (deviceId === undefined || !/^[a-z0-9][a-z0-9-]{1,62}$/.test(deviceId)) {
+        throw new Error("用法: octo devices rotate <device-id>");
+      }
+      const value = await requestJson(
+        fetchImpl,
+        `${baseUrl}/v1/devices/${deviceId}/rotate`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${requireEnv(env, "OCTO_OWNER_TOKEN")}`,
+            "Content-Type": "application/json",
+          },
+          body: "{}",
         },
       );
       io.out(JSON.stringify(value, null, 2));
@@ -180,18 +240,25 @@ export async function runCli(
     }
 
     throw new Error(
-      "命令: octo send | octo pair approve | octo inbox | octo context | octo why",
+      "命令: octo send | octo pair approve | octo devices list | octo devices revoke | octo devices rotate | octo inbox | octo context | octo why",
     );
   } catch (error) {
-    io.error(error instanceof Error ? error.message : "未知 CLI 错误");
+    io.error(redactErrorMessage(error, "未知 CLI 错误"));
     return 1;
   }
+}
+
+async function main(): Promise<void> {
+  applyRuntimeEnv();
+  process.exitCode = await runCli(process.argv.slice(2));
 }
 
 if (
   process.argv[1] !== undefined &&
   import.meta.url === new URL(process.argv[1], "file:").href
 ) {
-  const exitCode = await runCli(process.argv.slice(2));
-  process.exitCode = exitCode;
+  void main().catch((error: unknown) => {
+    defaultIo.error(redactErrorMessage(error, "未知 CLI 错误"));
+    process.exitCode = 1;
+  });
 }

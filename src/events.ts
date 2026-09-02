@@ -1,6 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { appendFileSync, chmodSync, mkdirSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, resolve } from "node:path";
+import {
+  appendPrivateFile,
+  assertPersistentPathCollisions,
+  createPrivateFileIfAbsent,
+  ensurePrivateDirectory,
+  readRegularFileSync,
+  type PrivateCreationTracker,
+} from "./private-fs.js";
 import { validateContract } from "./contracts.js";
 import type { Store } from "./store.js";
 import type {
@@ -20,6 +27,11 @@ type NewEventPayload =
       sha256: string;
     };
 
+export type EventJournalHooks = {
+  beforeJsonl?(envelope: EventEnvelope): void;
+  afterSqlite?(envelope: EventEnvelope): void;
+};
+
 export interface NewEvent {
   correlationId: string;
   type: EventType;
@@ -38,12 +50,28 @@ export interface NewEvent {
 }
 
 export class EventJournal {
+  private readonly logPath: string;
+  private readonly hooks: EventJournalHooks;
+
   constructor(
     private readonly store: Store,
-    private readonly logPath: string,
-  ) {}
+    logPath: string,
+    tracker?: PrivateCreationTracker,
+    hooks: EventJournalHooks = {},
+  ) {
+    this.logPath = resolve(logPath);
+    this.hooks = hooks;
+    if (this.store.persistence.kind === "sqlite") {
+      assertPersistentPathCollisions({
+        databasePath: this.store.persistence.databasePath,
+        eventLogPath: this.logPath,
+      });
+    }
+    ensurePrivateDirectory(dirname(this.logPath), tracker);
+    createPrivateFileIfAbsent(this.logPath, tracker);
+  }
 
-  append(input: NewEvent): EventEnvelope {
+  prepare(input: NewEvent): EventEnvelope {
     const envelope: EventEnvelope = {
       schema_version: "1.0.0",
       event_id: randomUUID(),
@@ -59,7 +87,6 @@ export class EventJournal {
       },
       payload: { payload_version: "1.0.0", ...input.payload },
     };
-
     const validation = validateContract("event-envelope", envelope);
     if (!validation.valid) {
       throw new Error(
@@ -68,15 +95,46 @@ export class EventJournal {
           .join("; ")}`,
       );
     }
-
-    mkdirSync(dirname(this.logPath), { recursive: true });
-    appendFileSync(this.logPath, `${JSON.stringify(envelope)}\n`, {
-      encoding: "utf8",
-      flag: "a",
-      mode: 0o600,
-    });
-    chmodSync(this.logPath, 0o600);
-    this.store.appendEvent(envelope);
     return envelope;
+  }
+
+  append(input: NewEvent): EventEnvelope {
+    const envelope = this.prepare(input);
+    this.store.appendEvent(envelope);
+    this.hooks.afterSqlite?.(envelope);
+    this.writeJsonl(envelope);
+    return envelope;
+  }
+
+  writeJsonl(envelope: EventEnvelope): void {
+    this.hooks.beforeJsonl?.(envelope);
+    if (this.jsonlEventIds().has(envelope.event_id)) {
+      return;
+    }
+    appendPrivateFile(this.logPath, `${JSON.stringify(envelope)}\n`);
+  }
+
+  reconcileJsonl(): void {
+    for (const event of this.store.listEvents()) {
+      this.writeJsonl(event);
+    }
+  }
+
+  private jsonlEventIds(): Set<string> {
+    const ids = new Set<string>();
+    const content = readRegularFileSync(this.logPath);
+    if (content.length === 0) return ids;
+    for (const line of content.split("\n")) {
+      if (line.length === 0) continue;
+      try {
+        const parsed = JSON.parse(line) as { event_id?: unknown };
+        if (typeof parsed.event_id === "string") {
+          ids.add(parsed.event_id);
+        }
+      } catch {
+        continue;
+      }
+    }
+    return ids;
   }
 }

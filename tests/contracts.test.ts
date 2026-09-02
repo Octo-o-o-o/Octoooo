@@ -186,12 +186,76 @@ describe("核心契约", () => {
         data: {
           device_id: "tab5-desk",
           role: "surface",
+          target: "web-surface",
           scopes: ["activity:view"],
           approved_by: "owner",
         },
       },
     };
     expect(validateContract("event-envelope", invalid).valid).toBe(false);
+  });
+
+  it("device.revoked 与 device.token_rotated 要求 owner 审计且 subject 对齐 device_id", () => {
+    const deviceId = "web-surface";
+    const revoked = {
+      ...validContracts["event-envelope"],
+      type: "device.revoked",
+      source: { id: "owner", kind: "owner" },
+      subject: { kind: "device", id: deviceId },
+      security: {
+        source_trust: "owner",
+        action_risk: "L2",
+        side_effect_allowed: true,
+      },
+      payload: {
+        kind: "inline",
+        payload_version: "1.0.0",
+        content_type: "application/json",
+        data: {
+          device_id: deviceId,
+          action: "revoke",
+          owner: "owner",
+          revoked_at: now,
+        },
+      },
+    };
+    expect(validateContract("event-envelope", revoked).valid).toBe(true);
+
+    const rotated = {
+      ...revoked,
+      type: "device.token_rotated",
+      payload: {
+        ...revoked.payload,
+        data: {
+          device_id: deviceId,
+          action: "rotate",
+          owner: "owner",
+          rotated_at: now,
+        },
+      },
+    };
+    expect(validateContract("event-envelope", rotated).valid).toBe(true);
+
+    const mismatched = {
+      ...revoked,
+      subject: { kind: "device", id: "other-device" },
+    };
+    expect(validateContract("event-envelope", mismatched).valid).toBe(false);
+
+    const leaked = {
+      ...rotated,
+      payload: {
+        ...rotated.payload,
+        data: {
+          device_id: deviceId,
+          action: "rotate",
+          owner: "owner",
+          rotated_at: now,
+          token: "plaintext-token",
+        },
+      },
+    };
+    expect(validateContract("event-envelope", leaked).valid).toBe(false);
   });
 
   it("不可信来源不能声明副作用", () => {

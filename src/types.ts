@@ -57,6 +57,8 @@ export const eventTypes = [
   "pairing.requested",
   "pairing.approved",
   "pairing.rejected",
+  "device.revoked",
+  "device.token_rotated",
   "reply.received",
   "routing.decided",
   "system.context_changed",
@@ -107,6 +109,9 @@ export interface EventEnvelope {
 export const deviceRoles = ["surface", "source", "observer"] as const;
 export type DeviceRole = (typeof deviceRoles)[number];
 
+export const deviceTargets = ["web-surface", "mac-notification"] as const;
+export type DeviceTarget = (typeof deviceTargets)[number];
+
 export const deviceScopes = [
   "activity:view",
   "activity:read",
@@ -119,11 +124,14 @@ export interface Device {
   id: string;
   label: string;
   role: DeviceRole;
+  target: DeviceTarget;
   scopes: DeviceScope[];
   token_hash: string;
   approved_at: string;
   revoked_at: string | null;
 }
+
+export type PublicDevice = Omit<Device, "token_hash">;
 
 export interface PairingChallenge {
   code: string;

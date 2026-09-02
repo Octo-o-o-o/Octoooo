@@ -12,7 +12,13 @@ import { ActivityService } from "./activity-service.js";
 import { NtfyAdapter } from "./adapters/ntfy.js";
 import { verifyCallback, type CallbackChannel } from "./callbacks.js";
 import type { GatewayConfig } from "./config.js";
-import { EventJournal } from "./events.js";
+import { EventJournal, type EventJournalHooks } from "./events.js";
+import {
+  PrivateCreationTracker,
+  assertPersistentRuntimePaths,
+} from "./private-fs.js";
+import { ClientError } from "./client-error.js";
+import { redactErrorMessage } from "./redact.js";
 import { ProviderRegistry } from "./providers.js";
 import { RoutingService } from "./routing.js";
 import {
@@ -26,11 +32,13 @@ import {
 import { Store } from "./store.js";
 import {
   deviceRoles,
+  deviceTargets,
   type Activity,
   type ContextMode,
   type Device,
   type DeviceRole,
   type DeviceScope,
+  type DeviceTarget,
   type EventEnvelope,
   contextModes,
 } from "./types.js";
@@ -38,6 +46,7 @@ import {
 interface ClientSession {
   authenticated: boolean;
   deviceId?: string;
+  tokenHash?: string;
   pendingCode?: string;
   authTimer: NodeJS.Timeout;
 }
@@ -61,12 +70,29 @@ export interface GatewayAddress {
   url: string;
 }
 
-export class Gateway {
-  readonly store: Store;
-  readonly activities: ActivityService;
-  readonly routing: RoutingService;
+function gatewayStartFailure(
+  error: unknown,
+  cleanupErrors: readonly unknown[],
+): AggregateError {
+  const startupErrors =
+    error instanceof AggregateError &&
+    error.message === "SQLite 初始化回滚失败"
+      ? [...error.errors]
+      : [error];
+  return new AggregateError(
+    [...startupErrors, ...cleanupErrors],
+    "网关启动回滚失败",
+    { cause: startupErrors[0] },
+  );
+}
 
-  private readonly journal: EventJournal;
+
+export class Gateway {
+  private storeInternal: Store | null = null;
+  private activitiesInternal: ActivityService | null = null;
+  private routingInternal: RoutingService | null = null;
+  private journal: EventJournal | null = null;
+
   private readonly providers: ProviderRegistry;
   private readonly server: Server;
   private readonly sockets = new WebSocketServer({
@@ -75,18 +101,35 @@ export class Gateway {
   });
   private readonly sessions = new Map<WebSocket, ClientSession>();
   private readonly ntfy: NtfyAdapter | null;
+  private readonly afterListen?: () => Promise<void> | void;
+  private readonly afterStore?: () => Promise<void> | void;
+  private readonly journalHooks: EventJournalHooks;
   private started = false;
+  private ready = false;
 
   constructor(
     private readonly config: GatewayConfig,
-    dependencies: { fetch?: typeof fetch } = {},
+    dependencies: {
+      fetch?: typeof fetch;
+      afterListen?: () => Promise<void> | void;
+      afterStore?: () => Promise<void> | void;
+      journalHooks?: EventJournalHooks;
+    } = {},
   ) {
-    this.store = new Store(config.databasePath);
-    this.journal = new EventJournal(this.store, config.eventLogPath);
-    this.activities = new ActivityService(this.store, this.journal);
+    assertPersistentRuntimePaths({
+      databasePath: config.databasePath,
+      eventLogPath: config.eventLogPath,
+      providerInventoryPath: config.providerInventoryPath,
+    });
     this.providers = ProviderRegistry.fromFile(config.providerInventoryPath);
     this.providers.requireAllowlisted("webhook");
-    this.routing = new RoutingService(this.store, this.journal, this.providers);
+    if (dependencies.afterListen !== undefined) {
+      this.afterListen = dependencies.afterListen;
+    }
+    if (dependencies.afterStore !== undefined) {
+      this.afterStore = dependencies.afterStore;
+    }
+    this.journalHooks = dependencies.journalHooks ?? {};
     this.ntfy =
       config.ntfy === null
         ? null
@@ -95,6 +138,10 @@ export class Gateway {
       void this.handleHttp(request, response);
     });
     this.server.on("upgrade", (request, socket, head) => {
+      if (!this.ready) {
+        socket.destroy();
+        return;
+      }
       const url = new URL(request.url ?? "/", "http://localhost");
       if (url.pathname !== "/ws") {
         socket.destroy();
@@ -109,40 +156,162 @@ export class Gateway {
     });
   }
 
-  async start(): Promise<GatewayAddress> {
-    if (this.started) {
-      return this.address();
+  get store(): Store {
+    return this.requireServices().store;
+  }
+
+  get activities(): ActivityService {
+    return this.requireServices().activities;
+  }
+
+  get routing(): RoutingService {
+    return this.requireServices().routing;
+  }
+
+  private requireServices(): {
+    store: Store;
+    activities: ActivityService;
+    routing: RoutingService;
+    journal: EventJournal;
+  } {
+    if (
+      this.storeInternal === null ||
+      this.activitiesInternal === null ||
+      this.routingInternal === null ||
+      this.journal === null
+    ) {
+      throw new Error("网关尚未就绪");
     }
-    await new Promise<void>((resolve, reject) => {
+    return {
+      store: this.storeInternal,
+      activities: this.activitiesInternal,
+      routing: this.routingInternal,
+      journal: this.journal,
+    };
+  }
+
+  private async initializePersistence(tracker: PrivateCreationTracker): Promise<void> {
+    assertPersistentRuntimePaths({
+      databasePath: this.config.databasePath,
+      eventLogPath: this.config.eventLogPath,
+      providerInventoryPath: this.config.providerInventoryPath,
+    });
+    const store = new Store(this.config.databasePath, tracker, {
+      deferInitializationCommit: true,
+    });
+    this.storeInternal = store;
+    try {
+      if (this.afterStore !== undefined) {
+        await this.afterStore();
+      }
+      const journal = new EventJournal(
+        store,
+        this.config.eventLogPath,
+        tracker,
+        this.journalHooks,
+      );
+      this.journal = journal;
+      journal.reconcileJsonl();
+      this.activitiesInternal = new ActivityService(store, journal);
+      this.routingInternal = new RoutingService(store, journal, this.providers);
+      store.commitInitialization();
+    } catch (error) {
+      this.storeInternal = null;
+      this.activitiesInternal = null;
+      this.routingInternal = null;
+      this.journal = null;
+      store.rollbackInitialization(error);
+    }
+  }
+
+  private async bindListener(): Promise<void> {
+    await new Promise<void>((resolveListen, reject) => {
       const onError = (error: Error): void => reject(error);
       this.server.once("error", onError);
       this.server.listen(this.config.port, this.config.host, () => {
         this.server.off("error", onError);
-        this.started = true;
-        resolve();
+        resolveListen();
       });
     });
+  }
+
+  private async unbindListener(): Promise<void> {
+    if (!this.server.listening) return;
+    await new Promise<void>((resolveClose, reject) => {
+      this.server.close((error) => {
+        if (error === undefined) {
+          resolveClose();
+        } else {
+          reject(error);
+        }
+      });
+    });
+  }
+
+  async start(): Promise<GatewayAddress> {
+    if (this.started) {
+      return this.address();
+    }
+    await this.bindListener();
+    let tracker: PrivateCreationTracker | null = null;
+    try {
+      if (this.afterListen !== undefined) {
+        await this.afterListen();
+      }
+      tracker = new PrivateCreationTracker();
+      await this.initializePersistence(tracker);
+      this.ready = true;
+      this.started = true;
+    } catch (error) {
+      this.ready = false;
+      this.started = false;
+      const cleanupErrors: unknown[] = [];
+      try {
+        this.storeInternal?.close();
+      } catch {
+        cleanupErrors.push(new Error("持久化关闭失败"));
+      }
+      this.storeInternal = null;
+      this.activitiesInternal = null;
+      this.routingInternal = null;
+      this.journal = null;
+      try {
+        await this.unbindListener();
+      } catch {
+        cleanupErrors.push(new Error("监听器回滚失败"));
+      }
+      if (tracker !== null) {
+        try {
+          tracker.rollback();
+        } catch (rollbackError) {
+          cleanupErrors.push(
+            rollbackError instanceof Error
+              ? rollbackError
+              : new Error("持久化回滚失败"),
+          );
+        }
+      }
+      if (cleanupErrors.length > 0) {
+        throw gatewayStartFailure(error, cleanupErrors);
+      }
+      throw error;
+    }
     return this.address();
   }
 
   async stop(): Promise<void> {
+    this.ready = false;
     for (const socket of this.sessions.keys()) {
       socket.close(1001, "gateway stopping");
     }
     this.sockets.close();
-    if (this.started) {
-      await new Promise<void>((resolve, reject) => {
-        this.server.close((error) => {
-          if (error === undefined) {
-            resolve();
-          } else {
-            reject(error);
-          }
-        });
-      });
-      this.started = false;
-    }
-    this.store.close();
+    await this.unbindListener();
+    this.started = false;
+    this.storeInternal?.close();
+    this.storeInternal = null;
+    this.activitiesInternal = null;
+    this.routingInternal = null;
+    this.journal = null;
   }
 
   address(): GatewayAddress {
@@ -164,6 +333,9 @@ export class Gateway {
     response.setHeader("Cache-Control", "no-store");
 
     try {
+      if (!this.ready) {
+        throw new HttpError(503, "网关尚未就绪");
+      }
       const method = request.method ?? "GET";
       const url = new URL(request.url ?? "/", "http://localhost");
 
@@ -217,9 +389,7 @@ export class Gateway {
               "ntfy-mobile",
               "failed",
             ).activity;
-            warnings.push(
-              error instanceof Error ? error.message : "ntfy publish failed",
-            );
+            warnings.push(this.sanitizeGatewayText(error, "ntfy 发布失败"));
           }
         }
         this.sendJson(response, 201, {
@@ -326,10 +496,11 @@ export class Gateway {
       if (method === "POST" && approvalMatch !== null) {
         this.requireStaticToken(request, this.config.ownerToken);
         const body = this.requireObject(await this.readJson(request));
-        this.assertOnlyKeys(body, ["role", "scopes"]);
+        this.assertOnlyKeys(body, ["role", "scopes", "target"]);
         const role = this.parseRole(body.role);
         const scopes = parseScopes(body.scopes);
         this.assertRoleScopes(role, scopes);
+        const target = this.parseTarget(body.target);
         const code = approvalMatch[1];
         if (code === undefined) {
           throw new HttpError(400, "配对码缺失");
@@ -339,11 +510,12 @@ export class Gateway {
         const device = this.store.approvePairing(
           code,
           role,
+          target,
           scopes,
           hashToken(token),
           approvedAt,
         );
-        const event = this.journal.append({
+        const event = this.requireServices().journal.append({
           correlationId: randomUUID(),
           type: "pairing.approved",
           source: { id: "owner", kind: "owner" },
@@ -359,6 +531,7 @@ export class Gateway {
             data: {
               device_id: device.id,
               role: device.role,
+              target: device.target,
               scopes: device.scopes,
               approved_by: "owner",
             },
@@ -369,6 +542,7 @@ export class Gateway {
         this.sendJson(response, 200, {
           device_id: device.id,
           role: device.role,
+          target: device.target,
           scopes: device.scopes,
           token,
           event_id: event.event_id,
@@ -376,10 +550,111 @@ export class Gateway {
         return;
       }
 
+      if (method === "GET" && url.pathname === "/v1/pairings") {
+        this.requireStaticToken(request, this.config.ownerToken);
+        this.sendJson(response, 200, {
+          pairings: this.store.listPendingPairings(new Date().toISOString()),
+        });
+        return;
+      }
+
+      if (method === "GET" && url.pathname === "/v1/devices") {
+        this.requireStaticToken(request, this.config.ownerToken);
+        this.sendJson(response, 200, { devices: this.store.listDevices() });
+        return;
+      }
+
+      const deviceActionMatch = url.pathname.match(
+        /^\/v1\/devices\/([a-z0-9][a-z0-9-]{1,62})\/(revoke|rotate)$/,
+      );
+      if (method === "POST" && deviceActionMatch !== null) {
+        this.requireStaticToken(request, this.config.ownerToken);
+        const deviceId = deviceActionMatch[1];
+        const action = deviceActionMatch[2];
+        if (deviceId === undefined || action === undefined) {
+          throw new HttpError(400, "设备 id 缺失");
+        }
+        const body = this.requireObject(await this.readJsonAllowEmpty(request));
+        this.assertOnlyKeys(body, []);
+        const occurredAt = new Date().toISOString();
+        if (action === "revoke") {
+          const envelope = this.requireServices().journal.prepare({
+            correlationId: randomUUID(),
+            type: "device.revoked",
+            source: { id: "owner", kind: "owner" },
+            subject: { kind: "device", id: deviceId },
+            security: {
+              sourceTrust: "owner",
+              actionRisk: "L2",
+              sideEffectAllowed: true,
+            },
+            payload: {
+              kind: "inline",
+              content_type: "application/json",
+              data: {
+                device_id: deviceId,
+                action: "revoke",
+                owner: "owner",
+                revoked_at: occurredAt,
+              },
+            },
+            occurredAt,
+          });
+          const device = this.store.revokeDevice(deviceId, occurredAt, envelope);
+          this.invalidateDeviceSessions(device.id, "设备认证已失效");
+          this.persistJournal(envelope);
+          this.sendJson(response, 200, { device, event_id: envelope.event_id });
+          return;
+        }
+        const token = issueToken();
+        const envelope = this.requireServices().journal.prepare({
+          correlationId: randomUUID(),
+          type: "device.token_rotated",
+          source: { id: "owner", kind: "owner" },
+          subject: { kind: "device", id: deviceId },
+          security: {
+            sourceTrust: "owner",
+            actionRisk: "L2",
+            sideEffectAllowed: true,
+          },
+          payload: {
+            kind: "inline",
+            content_type: "application/json",
+            data: {
+              device_id: deviceId,
+              action: "rotate",
+              owner: "owner",
+              rotated_at: occurredAt,
+            },
+          },
+          occurredAt,
+        });
+        const device = this.store.rotateDevice(
+          deviceId,
+          hashToken(token),
+          occurredAt,
+          envelope,
+        );
+        this.invalidateDeviceSessions(device.id, "设备认证已失效");
+        this.persistJournal(envelope);
+        this.sendJson(response, 200, { device, token, event_id: envelope.event_id });
+        return;
+      }
+
       if (method === "GET" && url.pathname === "/v1/activities") {
         const device = this.requireDevice(request, "activity:view");
-        const activities = this.syncDevice(device.id);
-        this.sendJson(response, 200, { activities });
+        const scope = url.searchParams.get("scope");
+        if (scope === null) {
+          const activities = this.syncDevice(device.id);
+          this.sendJson(response, 200, { activities });
+          return;
+        }
+        if (scope !== "history") {
+          throw new HttpError(400, "不支持的 scope，仅支持 history");
+        }
+        this.sendJson(response, 200, {
+          activities: this.historyForDevice(device.id),
+        });
         return;
       }
 
@@ -393,6 +668,25 @@ export class Gateway {
           throw new HttpError(400, "Activity id 缺失");
         }
         const result = this.activities.markRead(activityId, device.id);
+        this.broadcastForActivity(result.activity, {
+          type: "activity.updated",
+          activity: result.activity,
+          event: result.event,
+        });
+        this.sendJson(response, 200, { activity: result.activity, event: result.event });
+        return;
+      }
+
+      const dismissMatch = url.pathname.match(
+        /^\/v1\/activities\/([0-9a-f-]{36})\/dismiss$/,
+      );
+      if (method === "POST" && dismissMatch !== null) {
+        const device = this.requireDevice(request, "activity:read");
+        const activityId = dismissMatch[1];
+        if (activityId === undefined) {
+          throw new HttpError(400, "Activity id 缺失");
+        }
+        const result = this.activities.dismiss(activityId, device.id);
         this.broadcastForActivity(result.activity, {
           type: "activity.updated",
           activity: result.activity,
@@ -434,19 +728,21 @@ export class Gateway {
 
       throw new HttpError(404, "未找到接口");
     } catch (error) {
-      if (error instanceof HttpError) {
-        this.sendJson<ErrorBody>(response, error.status, { error: error.message });
+      const client = this.typedClientError(error);
+      if (client !== null) {
+        this.sendJson<ErrorBody>(response, client.status, { error: client.message });
         return;
       }
-      const message = error instanceof Error ? error.message : "未知错误";
-      const status = this.isClientError(message) ? 400 : 500;
-      this.sendJson<ErrorBody>(response, status, {
-        error: status === 500 ? "网关内部错误" : message,
-      });
+      this.logInternalError(error);
+      this.sendJson<ErrorBody>(response, 500, { error: "网关内部错误" });
     }
   }
 
   private acceptSocket(socket: WebSocket): void {
+    if (!this.ready) {
+      socket.close(1013, "gateway not ready");
+      return;
+    }
     const authTimer = setTimeout(() => {
       socket.close(4001, "authentication timeout");
     }, 10_000);
@@ -471,7 +767,16 @@ export class Gateway {
 
   private handleSocketMessage(socket: WebSocket, data: RawData): void {
     try {
-      const message = this.requireObject(JSON.parse(data.toString()) as unknown);
+      if (!this.ready) {
+        throw new HttpError(503, "网关尚未就绪");
+      }
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(data.toString()) as unknown;
+      } catch {
+        throw new HttpError(400, "消息格式错误");
+      }
+      const message = this.requireObject(parsed);
       const type = this.requireText(message.type, "type", 64);
       const session = this.sessions.get(socket);
       if (session === undefined) {
@@ -492,7 +797,12 @@ export class Gateway {
       }
 
       const device = this.store.getDevice(session.deviceId);
-      if (device === null || device.revoked_at !== null) {
+      if (
+        device === null ||
+        device.revoked_at !== null ||
+        session.tokenHash === undefined ||
+        device.token_hash !== session.tokenHash
+      ) {
         throw new HttpError(401, "设备认证已失效");
       }
 
@@ -500,6 +810,17 @@ export class Gateway {
         this.requireScope(device, "activity:read");
         const activityId = this.requireUuid(message.activity_id, "activity_id");
         const result = this.activities.markRead(activityId, device.id);
+        this.broadcastForActivity(result.activity, {
+          type: "activity.updated",
+          activity: result.activity,
+          event: result.event,
+        });
+        return;
+      }
+      if (type === "activity.dismiss") {
+        this.requireScope(device, "activity:read");
+        const activityId = this.requireUuid(message.activity_id, "activity_id");
+        const result = this.activities.dismiss(activityId, device.id);
         this.broadcastForActivity(result.activity, {
           type: "activity.updated",
           activity: result.activity,
@@ -535,9 +856,49 @@ export class Gateway {
       }
       throw new HttpError(400, "未知 WS 消息类型");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "消息格式错误";
-      this.sendSocket(socket, { type: "error", error: message });
+      this.sendSocket(socket, { type: "error", error: this.socketErrorMessage(error) });
     }
+  }
+
+  private socketErrorMessage(error: unknown): string {
+    const client = this.typedClientError(error);
+    if (client !== null) {
+      return client.message;
+    }
+    this.logInternalError(error);
+    return "网关内部错误";
+  }
+
+  private typedClientError(error: unknown): { status: number; message: string } | null {
+    if (error instanceof HttpError || error instanceof ClientError) {
+      return { status: error.status, message: error.message };
+    }
+    return null;
+  }
+
+  private configuredSecrets(): string[] {
+    const secrets = [this.config.sourceToken, this.config.ownerToken];
+    if (this.config.callback !== null) {
+      secrets.push(this.config.callback.secret);
+    }
+    if (this.config.ntfy !== null) {
+      secrets.push(this.config.ntfy.callbackSecret);
+      if (this.config.ntfy.accessToken !== undefined) {
+        secrets.push(this.config.ntfy.accessToken);
+      }
+    }
+    return secrets;
+  }
+
+  private sanitizeGatewayText(error: unknown, fallback: string): string {
+    return redactErrorMessage(error, fallback, this.configuredSecrets());
+  }
+
+  private logInternalError(error: unknown): void {
+    const message = this.sanitizeGatewayText(error, "网关内部错误");
+    process.stderr.write(
+      `${JSON.stringify({ level: "error", event: "gateway.internal", message })}\n`,
+    );
   }
 
   private handlePairRequest(
@@ -548,7 +909,8 @@ export class Gateway {
     this.assertOnlyKeys(message, ["type", "device_id", "label"]);
     const deviceId = this.requireDeviceId(message.device_id);
     const label = this.requireText(message.label, "label", 80);
-    if (this.store.getDevice(deviceId) !== null) {
+    const existing = this.store.getDevice(deviceId);
+    if (existing !== null && existing.revoked_at === null) {
       throw new HttpError(409, "设备已配对，请使用已有 token 认证");
     }
 
@@ -581,7 +943,7 @@ export class Gateway {
       socket.close(4001, "pairing approval timeout");
     }, this.config.pairingTtlMs);
     session.pendingCode = code;
-    const event = this.journal.append({
+    const event = this.requireServices().journal.append({
       correlationId: randomUUID(),
       type: "pairing.requested",
       source: { id: deviceId, kind: "surface" },
@@ -625,6 +987,7 @@ export class Gateway {
     this.requireScope(device, "activity:view");
     session.authenticated = true;
     session.deviceId = deviceId;
+    session.tokenHash = device.token_hash;
     delete session.pendingCode;
     clearTimeout(session.authTimer);
     this.sendSocket(socket, {
@@ -633,6 +996,7 @@ export class Gateway {
         id: device.id,
         label: device.label,
         role: device.role,
+        target: device.target,
         scopes: device.scopes,
       },
     });
@@ -652,6 +1016,7 @@ export class Gateway {
         type: "pairing.approved",
         device_id: device.id,
         role: device.role,
+        target: device.target,
         scopes: device.scopes,
         token,
       });
@@ -660,6 +1025,9 @@ export class Gateway {
 
   private syncDevice(deviceId: string): Activity[] {
     const routeTarget = this.routeTargetForDevice(deviceId);
+    if (routeTarget === null) {
+      return [];
+    }
     return this.activities
       .list()
       .filter((activity) => {
@@ -680,6 +1048,17 @@ export class Gateway {
       });
   }
 
+  private historyForDevice(deviceId: string): Activity[] {
+    const routeTarget = this.routeTargetForDevice(deviceId);
+    if (routeTarget === null) {
+      return [];
+    }
+    return this.activities.list(true).filter((activity) => {
+      const explanation = this.routing.why(activity);
+      return explanation !== null && explanation.targets.includes(routeTarget);
+    });
+  }
+
   private broadcastActivity(
     activity: Activity,
     event: EventEnvelope,
@@ -691,13 +1070,20 @@ export class Gateway {
       if (
         socket.readyState !== WebSocket.OPEN ||
         !session.authenticated ||
-        session.deviceId === undefined ||
-        !targets.includes(this.routeTargetForDevice(session.deviceId))
+        session.deviceId === undefined
       ) {
         continue;
       }
+      const routeTarget = this.routeTargetForDevice(session.deviceId);
+      if (routeTarget === null || !targets.includes(routeTarget)) {
+        continue;
+      }
       const device = this.store.getDevice(session.deviceId);
-      if (device === null || !device.scopes.includes("activity:view")) {
+      if (
+        device === null ||
+        device.revoked_at !== null ||
+        !device.scopes.includes("activity:view")
+      ) {
         continue;
       }
       if (!deliveredDevices.has(device.id)) {
@@ -709,21 +1095,70 @@ export class Gateway {
     return current;
   }
 
-  private routeTargetForDevice(deviceId: string): string {
-    return deviceId === "mac-notification" ? "mac-notification" : "web-surface";
+  private routeTargetForDevice(deviceId: string): DeviceTarget | null {
+    const device = this.store.getDevice(deviceId);
+    if (
+      device === null ||
+      device.revoked_at !== null ||
+      !device.scopes.includes("activity:view")
+    ) {
+      return null;
+    }
+    return device.target;
+  }
+
+  private persistJournal(envelope: EventEnvelope): void {
+    const journal = this.requireServices().journal;
+    try {
+      journal.writeJsonl(envelope);
+    } catch (error) {
+      this.logInternalError(error);
+      try {
+        journal.reconcileJsonl();
+      } catch (reconcileError) {
+        this.logInternalError(reconcileError);
+      }
+    }
+  }
+
+  private invalidateDeviceSessions(deviceId: string, reason: string): void {
+    for (const [socket, session] of this.sessions) {
+      if (session.deviceId !== deviceId) {
+        continue;
+      }
+      session.authenticated = false;
+      delete session.deviceId;
+      delete session.tokenHash;
+      if (socket.readyState === WebSocket.OPEN) {
+        try {
+          this.sendSocket(socket, { type: "error", error: reason });
+        } catch {
+          // 会话已标记失效；关闭失败不能恢复旧认证。
+        }
+        try {
+          socket.close(4003, reason);
+        } catch {
+          // ignore
+        }
+      }
+    }
   }
 
   private broadcastForActivity(activity: Activity, message: unknown): void {
     const targets = this.routing.why(activity)?.targets ?? [];
     for (const [socket, session] of this.sessions) {
       if (
-        socket.readyState === WebSocket.OPEN &&
-        session.authenticated &&
-        session.deviceId !== undefined &&
-        targets.includes(this.routeTargetForDevice(session.deviceId))
+        socket.readyState !== WebSocket.OPEN ||
+        !session.authenticated ||
+        session.deviceId === undefined
       ) {
-        this.sendSocket(socket, message);
+        continue;
       }
+      const routeTarget = this.routeTargetForDevice(session.deviceId);
+      if (routeTarget === null || !targets.includes(routeTarget)) {
+        continue;
+      }
+      this.sendSocket(socket, message);
     }
   }
 
@@ -776,6 +1211,13 @@ export class Gateway {
     return value as DeviceRole;
   }
 
+  private parseTarget(value: unknown): DeviceTarget {
+    if (typeof value !== "string" || !deviceTargets.includes(value as DeviceTarget)) {
+      throw new HttpError(400, "target 无效");
+    }
+    return value as DeviceTarget;
+  }
+
   private parseContext(value: unknown): ContextMode {
     if (
       typeof value !== "string" ||
@@ -804,6 +1246,22 @@ export class Gateway {
   }
 
   private async readJson(request: IncomingMessage): Promise<unknown> {
+    const raw = await this.readJsonBytes(request);
+    if (raw === null) {
+      throw new HttpError(400, "请求体不能为空");
+    }
+    return this.parseJsonBytes(raw);
+  }
+
+  private async readJsonAllowEmpty(request: IncomingMessage): Promise<unknown> {
+    const raw = await this.readJsonBytes(request);
+    if (raw === null) {
+      return {};
+    }
+    return this.parseJsonBytes(raw);
+  }
+
+  private async readJsonBytes(request: IncomingMessage): Promise<Buffer | null> {
     const chunks: Buffer[] = [];
     let size = 0;
     for await (const chunk of request) {
@@ -815,10 +1273,14 @@ export class Gateway {
       chunks.push(buffer);
     }
     if (chunks.length === 0) {
-      throw new HttpError(400, "请求体不能为空");
+      return null;
     }
+    return Buffer.concat(chunks);
+  }
+
+  private parseJsonBytes(raw: Buffer): unknown {
     try {
-      return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown;
+      return JSON.parse(raw.toString("utf8")) as unknown;
     } catch {
       throw new HttpError(400, "请求体不是合法 JSON");
     }
@@ -890,13 +1352,37 @@ export class Gateway {
   ): { contentType: string; content: Buffer } | null {
     const files: Record<string, { name: string; contentType: string }> = {
       "/": { name: "index.html", contentType: "text/html; charset=utf-8" },
+      "/offline.html": {
+        name: "offline.html",
+        contentType: "text/html; charset=utf-8",
+      },
       "/app.js": {
         name: "app.js",
+        contentType: "text/javascript; charset=utf-8",
+      },
+      "/sw.js": {
+        name: "sw.js",
+        contentType: "text/javascript; charset=utf-8",
+      },
+      "/device-id.js": {
+        name: "device-id.js",
         contentType: "text/javascript; charset=utf-8",
       },
       "/styles.css": {
         name: "styles.css",
         contentType: "text/css; charset=utf-8",
+      },
+      "/manifest.webmanifest": {
+        name: "manifest.webmanifest",
+        contentType: "application/manifest+json; charset=utf-8",
+      },
+      "/favicon.svg": { name: "favicon.svg", contentType: "image/svg+xml" },
+      "/icons/icon.svg": { name: "icons/icon.svg", contentType: "image/svg+xml" },
+      "/icons/icon-192.png": { name: "icons/icon-192.png", contentType: "image/png" },
+      "/icons/icon-512.png": { name: "icons/icon-512.png", contentType: "image/png" },
+      "/icons/icon-maskable-512.png": {
+        name: "icons/icon-maskable-512.png",
+        contentType: "image/png",
       },
     };
     const file = files[pathname];
@@ -929,7 +1415,4 @@ export class Gateway {
     response.setHeader("Vary", "Origin");
   }
 
-  private isClientError(message: string): boolean {
-    return /不存在|已使用|已过期|不能恢复|违反契约/.test(message);
-  }
 }

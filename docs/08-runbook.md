@@ -2,7 +2,11 @@
 
 > 本手册使用公开占位符，不记录 owner 的真实 topic、token、IP、tailnet 域名或本机绝对路径。
 > 截止 2026-08-28，launchd 部署包已生成并通过静态验证，但尚未在本机或 Mac mini 注册；真实
-> 部署时机仍由 owner 决定。
+> 部署时机仍由 owner 决定。当前执行入口是 [docs/10](10-no-tab5-readiness-IMPL-PROMPT.md)；
+> 本轮不自动做 launchd 安装/kill/重启、Tailscale 变更、真实 ntfy 或硬件刷写。
+> 既有 Agent × iOS/Android 产品规划见 [11-existing-agent-terminals-plan.md](11-existing-agent-terminals-plan.md)。
+> 该规划里的探测、Host Bridge、原生构建与上架命令均为拟新增，**尚未存在**，不得当作本手册已可运行步骤；
+> 本手册也不授权读真实 Agent 会话或安装 hook。
 
 ## 1. 安全边界
 
@@ -20,10 +24,12 @@
 
 ```sh
 pnpm install --frozen-lockfile
-cp .env.example .env
-chmod 600 .env
+pnpm env:init -- --env-file .env
 pnpm build
 ```
+
+`.env.example` 只作键名参考。已有 `.env` 时用 `env:init` 补缺键，默认不覆盖已有值；不要
+`cp .env.example .env` 覆盖已有配置。
 
 若已有运行数据，再收紧默认运行目录；自定义路径按同样原则处理：
 
@@ -36,7 +42,46 @@ test ! -f logs/events.jsonl || chmod 600 logs/events.jsonl
 ```
 
 分别用 `openssl rand -hex 32` 生成 `OCTO_SOURCE_TOKEN`、`OCTO_OWNER_TOKEN` 和可选的
-`OCTO_CALLBACK_SECRET`，三者不得复用。不要把命令输出粘到日志、issue 或 Git。
+`OCTO_CALLBACK_SECRET`，三者不得复用。不要把命令输出粘到日志、issue 或 Git。也可以用本地
+配置生成器补齐 gitignored 文件；它只打印键名和写入状态，不打印值，默认不覆盖已有键：
+
+```sh
+pnpm env:init -- --env-file .env
+# 确认轮换 secret 或覆盖已有非 secret 参数时才加 --replace
+```
+
+生成器可接受 `--host`、`--port`、`--url`、`--db-path`、`--event-log`、`--devices-path`、
+`--callback-base`。`--host`/`--port` 变更时会同步 `OCTO_URL`；已有 ntfy 但缺 callback 时会在
+落盘前失败，必须显式传 `--callback-base`。已有 ntfy 在补齐 callback 后保留。文件权限为 `600`。
+成功输出只含状态、键名、mode 和 `recovery` 状态，不含路径或值。pnpm 自身也有 `--env-file`，所以
+工具参数前必须留 `--`，否则会变成 pnpm 去读那个文件。
+
+### Fail-closed recovery 文件
+
+更新既有 `.env` 成功时，旧内容会保留为同目录 `<env-file>.octoooo-recovery-<pid>-<random>`。JSON
+输出只报告 `recovery: "retained" | "none"`，不会打印 recovery 路径或任何值。`.env.octoooo-recovery-*`
+只属于 local-env 原子覆盖。
+
+通用持久化启动、写入、备份校验、preflight 的 SQLite copy-check，以及备份 `.partial-*`
+无论成功或失败，本次 owned 原路径都原地 retained：代码不按 pathname 做 rename、unlink、rmdir
+或 rm，也不生成通用 `.octoooo-recovery-*`。身份匹配时保留原路径；changed/absent/indeterminate
+会明确失败，且仍不删除或改写路径上的现有内容。成功或失败后都可能留下 tmp 目录（如
+`octoooo-verify-sqlite-*`、`octoooo-preflight-sqlite-*`）和备份 `.partial-*`。目录应为 `0700`，
+其中复制的 SQLite 应为 `0600`。它们不是可自动删除的垃圾。
+
+owner 处理时先停 gateway，再逐个核对类型、权限、来源与内容：SQLite 用 `PRAGMA integrity_check`，
+文本用只读比较。然后明确选择保留、按 §10 恢复，或手工删除。retained tmp/partial 必须逐个核验后
+手工处理，禁止 glob 批删。禁止把 env recovery `source` 到 shell，禁止在服务运行时混用 main
+DB/WAL/SHM/recovery。若不确定，保留文件并记录，不要猜。
+
+启动或安装前应先做只读检查。它复用 `loadConfig()`，不会为了检查而迁移数据库或创建生产数据：
+
+```sh
+pnpm preflight
+```
+
+缺 secret、ntfy 缺 callback、目标端口被占、权限过宽或 SQLite 损坏时会失败。launchd install
+会先跑带 `--require-build` 的同一检查；失败时不写 plist、不 bootstrap。
 
 本机开发保持：
 
@@ -64,10 +109,11 @@ pnpm build
 pnpm start
 ```
 
-另一个终端检查：
+另一个终端检查（`pnpm env:init` 只写 `.env`、不导出变量，所以直接写出与 `.env` 中 `OCTO_URL`
+一致的地址，默认为 `http://127.0.0.1:8787`）：
 
 ```sh
-curl --fail --silent "$OCTO_URL/health"
+curl --fail --silent http://127.0.0.1:8787/health
 ```
 
 期望响应：
@@ -86,11 +132,25 @@ curl --fail --silent "$OCTO_URL/health"
 
 ```sh
 pnpm exec tsx src/cli.ts pair approve <code> \
+  --target web-surface \
   --role surface \
   --scopes activity:view,activity:read,reply:create
 ```
 
 未批准连接会在配对窗口过期后关闭。浏览器 token 只存于该浏览器的 localStorage。
+`devices revoke` 后，已打开的 Web 页会丢掉旧 token 并回到等待新配对码；不要把旧 token 写回浏览器。
+
+### Web Surface 界面（2026-09-01 重设计）
+
+浏览器打开 `$OCTO_URL/` 后是单页应用，视图：收件箱（未读/已读/关闭/回发）、仪表盘
+（常亮扫视，Widget 可在设置中开关）、历史（已读与已关闭）、设置（皮肤/e-ink/诊断/
+重置身份）。owner 在设置页粘贴 owner token 解锁管理面（仅当前会话）后，追加：回发
+记录（test-inbox）、设备管理（list/revoke/rotate、待批准配对一键批准）与 context
+切换（home/away/dnd）。皮肤三选一（控制台/纸墨/磷光）+ 墨水屏低功耗模式，均即时
+生效并本地持久化；详情页可看「为什么推给我」路由解释（owner）。
+
+界面可安装为主屏应用（PWA）：应用外壳离线可用，但 `/v1/*` 与健康检查永远走网络，
+前台 Web 仍不承诺后台 push，离屏通知继续由 ntfy/Mac 通知通道承担。
 
 ### 发一条 Activity
 
@@ -98,7 +158,9 @@ pnpm exec tsx src/cli.ts pair approve <code> \
 pnpm exec tsx src/cli.ts send "hello" --title "Octoooo 测试"
 ```
 
-也可直接调用 webhook：
+也可直接调用 webhook。下面的 `$OCTO_URL` 与 `$OCTO_SOURCE_TOKEN` 必须已在**当前 shell** 里设置
+——`pnpm env:init` 只写 `.env`、不导出变量，干净终端里它们会展开为空 URL 与空 Bearer；不想让
+token 进入 shell 历史时用上面的 CLI `send`（它自行读取 `.env`）：
 
 ```sh
 curl --fail --silent --request POST "$OCTO_URL/v1/events" \
@@ -121,18 +183,63 @@ pnpm exec tsx src/cli.ts why <activity-id>
 `inbox` 只查询 Surface 回发；source 创建的 Activity 不会出现在这里。`why` 应同时给出“约束：”
 与“偏好：”理由。
 
+`home` / `away` / `dnd` 只影响**之后新建**的 Activity，不会重放历史消息：
+
+- `home`：新 Activity 只到 Web 与 Mac 本地呈现，不推 ntfy；
+- `away`：新 Activity 只到 ntfy。未配置 ntfy 时不会凭空出现推送；
+- `dnd`：不向任何外部 Surface 推送，只留 Activity 收件箱。
+
+切回 `home` **不会**自动重投已经在 `away`/`dnd` 下创建的旧 Activity。前台 Web 不承诺后台 push。
+
+### 设备列表、撤销与轮换
+
+owner 使用 `OCTO_OWNER_TOKEN`：
+
+```sh
+pnpm exec tsx src/cli.ts devices list
+pnpm exec tsx src/cli.ts devices rotate <device-id>
+pnpm exec tsx src/cli.ts devices revoke <device-id>
+```
+
+`rotate` 的明文 token 只在这一次 JSON 输出中出现，随后只保存哈希。`revoke` 会使该设备的在线
+session 立即失效；Web Surface 收到认证失败后会删除本地旧 token 并自动回到等待配对。list/revoke
+输出不含 token 或 hash。
+
+### 跨设备验收记录
+
+用仓库内模板记录每台设备的 pairing / visible / read / reply / offline_sync / ntfy_ack，不要把
+token、topic、IP 或绝对路径写进输入：
+
+```sh
+pnpm evidence:devices -- --input docs/device-evidence-template.json --output docs/private/device-evidence
+```
+
+输出是 `summary.json` 与 `summary.md`。仓库模板默认是 skipped/warning，不表示本轮已经跑过。
+`class=physical` 的条目即使输入写成 pass，也会被降为 warning / ⚠️；自动 helper 不会把物理设备
+标成 ✅。人工在真机上点过之后仍保持 ⚠️，直到 owner 亲自改记录。Playwright WebKit 条目不得写成
+Safari/iPad 真机通过。
+
 ## 5. Surface 操作
 
 ### Mac 通知
 
-前台启动：
+每台 Mac 使用自己的 `OCTO_MAC_DEVICE_ID` 和只存在该机 `.env` 的 `OCTO_MAC_DEVICE_TOKEN`；不要在
+多台机器之间复制同一 ID 或 token，也不要把真实值写入文档或 Git。前台启动：
 
 ```sh
 pnpm surface:mac
 ```
 
-首次运行会输出 `mac.pairing.required` 和配对码。批准命令的 JSON 响应包含设备 token；仅把它写入
-本地 `.env` 的 `OCTO_MAC_DEVICE_TOKEN`，不要写进本文档。之后重启 adapter 应直接认证。
+隔离 rehearsal 时改用 §12 的 `octo_rehearsal pnpm surface:mac`，不要在已有正式 `OCTO_*` 的 shell 里直接启动。
+
+首次运行会输出 `mac.pairing.required` 和配对码。批准时必须指定 Mac 逻辑目标：
+
+```sh
+pnpm exec tsx src/cli.ts pair approve <code> --target mac-notification
+```
+
+JSON 响应里的 device token 只出现这一次；把它写入该 Mac 本地 `.env` 的 `OCTO_MAC_DEVICE_TOKEN`，
+不要写进本文档。之后重启 adapter 应直接认证。
 
 若安装了 `terminal-notifier`，可把其明确绝对路径写入本地 `OCTO_TERMINAL_NOTIFIER`；否则回落到
 `osascript`，但回落通知不具备点击 acknowledgement。
@@ -159,7 +266,8 @@ Wi-Fi、触摸或端到端结论。
 
 ## 7. 备份与校验
 
-SQLite 使用在线 backup API，因此网关运行时也能获得包含 WAL 数据的一致快照。JSONL 复制只保留
+SQLite 使用只读连接上的 `serialize()` 得到一致 snapshot，再由同一 exclusive fd 写入备份文件，
+因此网关运行时也能获得包含已提交 WAL 数据的快照。JSONL 复制只保留
 截至读取时的完整换行记录；若恰遇半条追加，manifest 会记录
 `omitted_partial_event_record=true`。默认保留最近 14 组，仅删除备份根目录内符合严格时间戳格式的
 旧备份目录。
@@ -201,15 +309,27 @@ pnpm launchd render "$render_dir/com.octoooo.gateway.plist"
 生成器优先使用当前 `PATH` 中的绝对 Node 路径；需要固定其他安装时先设置 `OCTO_NODE_PATH`。Node
 大版本或安装位置变化后，应重新 `render` 并在维护窗口 `install --replace`。
 
-owner 确认部署窗口后安装：
+owner 确认部署窗口后安装。install 会先执行 `preflight --require-build`；配置、端口、权限或
+数据库检查失败时不会改 launchd 状态。
 
 ```sh
+pnpm preflight -- --require-build
 pnpm launchd install
 pnpm launchd status
 ```
 
-已有 plist 时默认拒绝覆盖；确认更新时使用 `pnpm launchd install --replace`，工具会先保留一份带
-时间戳的旧 plist。常用操作：
+已有 plist 时默认拒绝覆盖。更新正在运行的服务时，**先显式停服**，再 preflight，最后
+`install --replace`：
+
+```sh
+pnpm launchd stop
+pnpm preflight -- --require-build
+pnpm launchd install --replace
+```
+
+`install --replace` 要求目标端口已经空闲。未知占用者一律失败，且发生在任何 plist 写入、
+bootout 或 bootstrap 之前。不要对未知占用端口的进程执行 stop；若占用者是本服务，必须先
+`pnpm launchd stop` 再安装。工具会先保留一份带时间戳的旧 plist。常用操作：
 
 ```sh
 pnpm launchd stop
@@ -253,7 +373,8 @@ sqlite3 data/octoooo.sqlite 'SELECT status, COUNT(*) FROM activities GROUP BY st
 
 若 `.env` 使用了自定义路径，相应替换上面的默认路径。常见定位顺序：
 
-1. `pnpm launchd status` 是否存在 PID、最近退出码是否为 0；
+1. `pnpm launchd status` 输出的 `running` / `pid` / `state`（该摘要不含退出码；最近退出码用
+   `launchctl print gui/$(id -u)/com.octoooo.gateway | grep -i 'last exit'` 查看）；
 2. stderr 是否为缺少环境变量、权限过宽、端口占用或 provider inventory 错误；
 3. `/health` 是否可达；
 4. Surface 是否先收到 `hello`，再完成 `pair.request`/`auth`；
@@ -288,7 +409,7 @@ install -m 600 <backup-directory>/events.jsonl logs/events.jsonl.restore
 mv data/octoooo.sqlite.restore data/octoooo.sqlite
 mv logs/events.jsonl.restore logs/events.jsonl
 pnpm launchd start
-curl --fail --silent "$OCTO_URL/health"
+curl --fail --silent http://127.0.0.1:8787/health   # 按 .env 的 OCTO_URL 替换
 sqlite3 data/octoooo.sqlite 'PRAGMA integrity_check;'
 ```
 
@@ -297,11 +418,150 @@ sqlite3 data/octoooo.sqlite 'PRAGMA integrity_check;'
 
 ## 11. 本地 CI 等价门禁
 
-一条命令运行 lint、typecheck、全部单测、端到端全链与生产构建：
+一条命令运行 lint、typecheck、全部单测、真实 Chromium smoke、端到端全链与生产构建：
 
 ```sh
 pnpm gate
 ```
+
+`pnpm test:browser` 会启动临时隔离 Gateway，并用 Playwright Chromium 实际打开 `web/index.html`。
+`pnpm test:browser:all` 按 named project 依次跑 Chromium、Firefox、WebKit；缺引擎或启动失败必须
+失败，不可 skip。WebKit 结果只证明 Playwright WebKit 构建，不是 Safari/iPad 真机。
+
+安装与运行使用同一 `PLAYWRIGHT_BROWSERS_PATH`。未显式设置时，Vitest 与下面的安装命令都默认仓库
+内 `.playwright-browsers`；已 export 自定义路径时，安装和 `pnpm test:browser*` 都必须带**同一个**
+变量，不要混用 Playwright 全局 cache。
+
+```sh
+PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-.playwright-browsers}"
+export PLAYWRIGHT_BROWSERS_PATH
+pnpm exec playwright install chromium
+pnpm exec playwright install firefox
+pnpm exec playwright install webkit
+pnpm test:browser
+# 三引擎：pnpm test:browser:all
+```
+
+该命令必须能真正启动对应引擎。Grok/Seatbelt 等会拦截 Mach bootstrap 的沙箱里，浏览器可能
+以 `SEGV_ACCERR` 退出；这不是测试降级，换到未沙箱化的本机终端再跑同一条命令。
+
+浏览器测试失败时只保留可诊断文本；不会写出 device token、source/owner token 或真实私有地址。
+
+## 12. 隔离 rehearsal profile 与独立 HTTPS 入口
+
+跨设备预演必须使用隔离数据，不要复用默认 `.env` / DB / JSONL / backups。`pnpm preflight` 会清空
+继承的全部 `OCTO_*` 再读 env 文件；Gateway / CLI / Mac Surface / backup 则只填充**尚未存在**的键。
+因此不能只 `export DOTENV_CONFIG_PATH`：当前 shell 里已有的正式 `OCTO_*`（含 ntfy）会继续生效。
+
+做法：用 `env -i` 开清洁子进程，只保留 `PATH`/`HOME`/`TMPDIR`，再交给 rehearsal 文件填全部
+`OCTO_*`。不要只删几个已知变量，也不要在父 shell 里 `export`/`source` rehearsal 的 token。
+不要从 `.env.example` 复制覆盖已有文件。默认不启用 ntfy。
+
+先选一个经 `preflight` 确认可绑定的 loopback 空闲端口，再生成 gitignored `.env.rehearsal`。
+`env:init` 不管理备份目录；把 `OCTO_BACKUP_DIR` 写进**同一文件**，这样 preflight 与运行时看到
+同一 rehearsal 备份路径，不会写进默认 `backups/`。
+
+每个相关终端都定义同一个包装函数，所有服务 / CLI / Mac / 备份 / 健康检查都走它：
+
+```sh
+pnpm env:init -- --env-file .env.rehearsal \
+  --port <空闲端口> \
+  --url http://127.0.0.1:<空闲端口> \
+  --db-path data/rehearsal.sqlite \
+  --event-log logs/rehearsal-events.jsonl
+grep -q '^OCTO_BACKUP_DIR=' .env.rehearsal \
+  || printf 'OCTO_BACKUP_DIR=backups/rehearsal\n' >> .env.rehearsal
+chmod 600 .env.rehearsal
+
+octo_rehearsal() {
+  env -i \
+    PATH="$PATH" \
+    HOME="$HOME" \
+    TMPDIR="${TMPDIR:-/tmp}" \
+    DOTENV_CONFIG_PATH=.env.rehearsal \
+    "$@"
+}
+
+octo_rehearsal pnpm preflight
+octo_rehearsal pnpm dev
+```
+
+另一个终端重复定义 `octo_rehearsal`（不要 export 父 shell 的 `OCTO_*`）：
+
+```sh
+octo_rehearsal() {
+  env -i \
+    PATH="$PATH" \
+    HOME="$HOME" \
+    TMPDIR="${TMPDIR:-/tmp}" \
+    DOTENV_CONFIG_PATH=.env.rehearsal \
+    "$@"
+}
+
+curl --fail --silent "http://127.0.0.1:<空闲端口>/health"
+octo_rehearsal pnpm exec tsx src/cli.ts send "rehearsal hello" --title "rehearsal"
+octo_rehearsal pnpm exec tsx src/cli.ts inbox
+octo_rehearsal pnpm exec tsx src/cli.ts pair approve <code> --target web-surface
+octo_rehearsal pnpm surface:mac
+octo_rehearsal pnpm backup
+octo_rehearsal pnpm backup verify <backup-directory>
+```
+
+`.env.rehearsal` 与 rehearsal DB/JSONL/`backups/rehearsal` 均不得入库。`grep -q` 只判断键名是否
+存在，不要 `cat`/`source` 该文件。`env:init` / `preflight` 的输出只含键名和状态。
+
+### 端口冲突
+
+不要假定 `8787` 或 `18787` 空闲。`pnpm preflight` 会尝试绑定 `OCTO_HOST:OCTO_PORT` 并立即释放。
+若报告目标端口被占用，换一个空闲 loopback 端口，并同步修改 `OCTO_PORT` 与 `OCTO_URL`。不要去
+停止占用该端口的既有进程。
+
+### HTTPS 入口：独立根路径，本轮不改网络
+
+产品页面、静态资源和 `/ws` 都挂在 **HTTP(S) 根路径**。不要把网关挂到任意子路径后再指望
+`/ws` 或 `/styles.css` 自动可用。
+
+现有 Tailscale Serve / Funnel 属于已有环境，**本轮禁止执行网络变更**：不要运行
+`tailscale serve` / Funnel 安装或重置命令。若使用既有 HTTPS 入口：
+
+1. 只读核对该入口是独立 root listener，而不是某个子路径；
+2. 确认其对 tailnet-only 之后才分享给自己的设备；
+3. 不要把私有域名或完整 status 贴进 Git。
+
+同一可信 LAN 的临时 `http://<局域网IP>:<port>/` 仅限 owner 本人设备、明文、不开放公网，也不能
+替代 HTTPS 入口。Tab5 没有 Tailscale，不能把普通 tailnet 地址当作它的 Wi-Fi 网关地址。
+
+本手册不会替你执行 `tailscale serve`、Funnel、launchd 注册或真实 ntfy 推送。
+
+## 13. 现有设备测试矩阵
+
+下列步骤一律用 §12 的 `octo_rehearsal` 包装函数，不要只设 `DOTENV_CONFIG_PATH`。
+手机 / Pad / Windows 只需浏览器，不要求安装 Node。
+前台 Web 不承诺后台 push。WebKit 只是兼容预演；Safari / iPad / Harmony 真机仍由 owner 补证据。
+
+| 设备 | 怎么测 | 本轮默认状态 |
+|---|---|---|
+| MacBook Pro | 本机 Chromium/Firefox/WebKit 或系统浏览器打开 rehearsal 根路径；可选 Mac 通知 adapter | 软件可测；物理证据 skipped |
+| Mac mini | 浏览器打开同一 rehearsal 根路径。launchd 注册不在本轮执行 | 软件可测；真实注册 skipped |
+| Windows | 只需浏览器打开 HTTPS 根路径或可信 LAN 的临时 HTTP | 未做现场证据，skipped |
+| iPad Pro | 只需 Safari 打开入口。Playwright WebKit ≠ 本机 Safari | 未做现场证据，skipped |
+| MatePad / Harmony / Android | 只需浏览器打开入口 | 未做现场证据，skipped |
+| Tab5 | 固件只构建与核验 manifest，不刷写 | 通用构建有；实机 skipped |
+| Apple Watch / Apple TV / 音箱 / 其他 ESP32 | 未接入 | 明确未接入，skipped |
+
+### 双 Web 预演（期望）
+
+1. **双 Web 配对**：两个浏览器 context/窗口打开 rehearsal 根路径，分别批准 `--target web-surface`。未批准的窗口不应出现 Activity。
+2. **投递**：`octo send` 一条明确标为测试的 Activity；两个窗口都看到同一标题。
+3. **≤2s 已读**：一处点「标为已读」，另一处在 2 秒内旧卡片消失。
+4. **reply → inbox**：在 Web 回发测试文本，然后 `octo inbox` 只能看到这条回复，看不到 source Activity。
+5. **离线恢复**：关掉其中一个窗口，另一处标已读；重新打开后旧卡片必须消失。
+6. **刷新**：刷新后仍显示同一 device id、无需重新配对，未读仍在。
+7. **撤销后重配**：`devices revoke <id>` 后该窗口回到等待配对；批准新码后能再收显。
+8. **网关重启持久化**：停掉 rehearsal 网关再按同一 profile 启动，已配对窗口重连后看到权威状态，而不是离线前的旧 DOM。
+9. **backup verify**：`octo_rehearsal pnpm backup` 再 `octo_rehearsal pnpm backup verify <dir>`，输出 `status=verified`。备份目录必须是 rehearsal 文件里的 `OCTO_BACKUP_DIR`，不要写入默认 `backups/`。
+
+context 切到 `away`/`dnd` 后再 `send`，home 的 Web **不应**出现这条新 Activity；切回 `home` 也不会把刚才那些消息补投过来。
 
 Tab5 属于独立 ESP-IDF 工程，P4 Stage 1、P4 Stage 2 与配套 C6 的构建命令及证据见
 [`docs/review/tab5-evidence.md`](review/tab5-evidence.md)。硬件到货后还必须补照片、串口与触摸证据。

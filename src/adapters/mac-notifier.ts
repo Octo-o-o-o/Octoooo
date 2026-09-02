@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { signCallback } from "../callbacks.js";
+import { signedCallbackUrl } from "../callbacks.js";
 import type { Activity } from "../types.js";
 
 export interface CommandRunner {
@@ -40,12 +40,12 @@ export class MacNotifier {
   ) {}
 
   callbackUrl(activityId: string): string {
-    const signature = signCallback(
+    return signedCallbackUrl(
+      this.config.callbackBaseUrl,
       this.config.callbackSecret,
       "mac",
       activityId,
     );
-    return `${this.config.callbackBaseUrl.replace(/\/$/, "")}/v1/callbacks/mac/${activityId}/${signature}`;
   }
 
   async notify(activity: Activity): Promise<MacNotificationResult> {

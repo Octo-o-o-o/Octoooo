@@ -16,6 +16,12 @@ coverage/
 *.sqlite-wal
 node_modules/
 .DS_Store
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.playwright-browsers/
+.pnpm-store/
 
 # ESP-IDF 本地生成物（依赖版本由 dependencies.lock 固定）
 firmware/**/build*/

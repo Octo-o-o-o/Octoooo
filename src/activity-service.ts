@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { ClientError } from "./client-error.js";
 import { validateContract } from "./contracts.js";
 import type { EventJournal } from "./events.js";
 import type { Store } from "./store.js";
@@ -96,6 +97,29 @@ export class ActivityService {
         kind: "inline",
         content_type: "application/json",
         data: { activity_id: id, status: "read" },
+      },
+      occurredAt: now,
+    });
+    return { activity, event };
+  }
+
+  dismiss(id: string, surfaceId: string): ActivityEventResult {
+    const now = new Date().toISOString();
+    const activity = this.store.updateActivityStatus(id, "dismissed", now);
+    const event = this.journal.append({
+      correlationId: activity.correlation_id,
+      type: "activity.dismissed",
+      source: { id: surfaceId, kind: "surface" },
+      subject: { kind: "activity", id },
+      security: {
+        sourceTrust: "untrusted",
+        actionRisk: "L0",
+        sideEffectAllowed: false,
+      },
+      payload: {
+        kind: "inline",
+        content_type: "application/json",
+        data: { activity_id: id, status: "dismissed" },
       },
       occurredAt: now,
     });
@@ -205,7 +229,7 @@ export class ActivityService {
   private requireActivity(id: string): Activity {
     const activity = this.store.getActivity(id);
     if (activity === null) {
-      throw new Error("Activity 不存在");
+      throw new ClientError("Activity 不存在");
     }
     return activity;
   }

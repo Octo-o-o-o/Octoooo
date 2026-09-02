@@ -129,6 +129,38 @@ describe("surface adapters", () => {
     expect(calls[0]?.args.slice(0, -2).join(" ")).not.toContain(activity.body);
   });
 
+  it("callback URL 用 URL API 保留 base path，不把路径拼进 query/fragment", () => {
+    const secret = "callback-secret-0123456789abcdef";
+    const ntfy = new NtfyAdapter({
+      serverUrl: "https://ntfy.sh",
+      topic: "private-test-topic",
+      callbackBaseUrl: "https://cb.example/base",
+      callbackSecret: secret,
+    });
+    const ntfyUrl = new URL(ntfy.callbackUrl(activity.id));
+    expect(ntfyUrl.origin).toBe("https://cb.example");
+    expect(ntfyUrl.pathname.startsWith("/base/v1/callbacks/ntfy/")).toBe(true);
+    expect(ntfyUrl.search).toBe("");
+    expect(ntfyUrl.hash).toBe("");
+
+    const ntfySlash = new NtfyAdapter({
+      serverUrl: "https://ntfy.sh",
+      topic: "private-test-topic",
+      callbackBaseUrl: "https://cb.example/base/",
+      callbackSecret: secret,
+    });
+    expect(new URL(ntfySlash.callbackUrl(activity.id)).pathname).toBe(ntfyUrl.pathname);
+
+    const mac = new MacNotifier({
+      callbackBaseUrl: "https://cb.example/base",
+      callbackSecret: secret,
+    });
+    const macUrl = new URL(mac.callbackUrl(activity.id));
+    expect(macUrl.pathname.startsWith("/base/v1/callbacks/mac/")).toBe(true);
+    expect(macUrl.search).toBe("");
+    expect(macUrl.hash).toBe("");
+  });
+
   it("ntfy callback 只记 delivery acknowledged，Activity read 不变", async () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-ntfy-"));
     directories.push(directory);

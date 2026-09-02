@@ -74,6 +74,7 @@ async function pairSurface(
       body: JSON.stringify({
         role: "surface",
         scopes: ["activity:view", "activity:read", "reply:create"],
+        target: "web-surface",
       }),
     },
   );

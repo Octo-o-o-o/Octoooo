@@ -31,6 +31,8 @@
         "pairing.requested",
         "pairing.approved",
         "pairing.rejected",
+        "device.revoked",
+        "device.token_rotated",
         "reply.received",
         "routing.decided",
         "system.context_changed"
@@ -196,6 +198,14 @@
       "then": { "$ref": "#/$defs/event_pairing_rejected" }
     },
     {
+      "if": { "$ref": "#/$defs/type_device_revoked" },
+      "then": { "$ref": "#/$defs/event_device_revoked" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_device_token_rotated" },
+      "then": { "$ref": "#/$defs/event_device_token_rotated" }
+    },
+    {
       "if": { "$ref": "#/$defs/type_reply_received" },
       "then": { "$ref": "#/$defs/event_reply_received" }
     },
@@ -231,6 +241,7 @@
       "enum": ["activity:view", "activity:read", "reply:create", "event:create"]
     },
     "device_role": { "enum": ["surface", "source", "observer"] },
+    "device_target": { "enum": ["web-surface", "mac-notification"] },
     "inline_payload_with": {
       "type": "object",
       "properties": { "kind": { "const": "inline" }, "data": {} },
@@ -279,6 +290,16 @@
     "type_pairing_rejected": {
       "type": "object",
       "properties": { "type": { "const": "pairing.rejected" } },
+      "required": ["type"]
+    },
+    "type_device_revoked": {
+      "type": "object",
+      "properties": { "type": { "const": "device.revoked" } },
+      "required": ["type"]
+    },
+    "type_device_token_rotated": {
+      "type": "object",
+      "properties": { "type": { "const": "device.token_rotated" } },
       "required": ["type"]
     },
     "type_reply_received": {
@@ -455,6 +476,46 @@
         }
       }
     },
+    "event_device_revoked": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": { "kind": { "const": "owner" } }
+        },
+        "subject": { "$ref": "#/$defs/device_subject" },
+        "security": {
+          "type": "object",
+          "properties": { "source_trust": { "const": "owner" } }
+        },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/device_revoked_data" } } }
+          ]
+        }
+      }
+    },
+    "event_device_token_rotated": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": { "kind": { "const": "owner" } }
+        },
+        "subject": { "$ref": "#/$defs/device_subject" },
+        "security": {
+          "type": "object",
+          "properties": { "source_trust": { "const": "owner" } }
+        },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/device_token_rotated_data" } } }
+          ]
+        }
+      }
+    },
     "event_reply_received": {
       "type": "object",
       "properties": {
@@ -562,10 +623,11 @@
     "pairing_approved_data": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["device_id", "role", "scopes", "approved_by"],
+      "required": ["device_id", "role", "target", "scopes", "approved_by"],
       "properties": {
         "device_id": { "$ref": "#/$defs/provider_id" },
         "role": { "$ref": "#/$defs/device_role" },
+        "target": { "$ref": "#/$defs/device_target" },
         "scopes": {
           "type": "array",
           "items": { "$ref": "#/$defs/device_scope" },
@@ -583,6 +645,28 @@
         "device_id": { "$ref": "#/$defs/provider_id" },
         "rejected_by": { "$ref": "#/$defs/provider_id" },
         "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+      }
+    },
+    "device_revoked_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["device_id", "action", "owner", "revoked_at"],
+      "properties": {
+        "device_id": { "$ref": "#/$defs/provider_id" },
+        "action": { "const": "revoke" },
+        "owner": { "$ref": "#/$defs/provider_id" },
+        "revoked_at": { "$ref": "#/$defs/date_time" }
+      }
+    },
+    "device_token_rotated_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["device_id", "action", "owner", "rotated_at"],
+      "properties": {
+        "device_id": { "$ref": "#/$defs/provider_id" },
+        "action": { "const": "rotate" },
+        "owner": { "$ref": "#/$defs/provider_id" },
+        "rotated_at": { "$ref": "#/$defs/date_time" }
       }
     },
     "reply_data": {

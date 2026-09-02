@@ -12,6 +12,20 @@ export function signCallback(
     .digest("hex");
 }
 
+export function signedCallbackUrl(
+  baseUrl: string,
+  secret: string,
+  channel: CallbackChannel,
+  activityId: string,
+): string {
+  const signature = signCallback(secret, channel, activityId);
+  const base = new URL(baseUrl);
+  if (!base.pathname.endsWith("/")) {
+    base.pathname += "/";
+  }
+  return new URL(`v1/callbacks/${channel}/${activityId}/${signature}`, base).href;
+}
+
 export function verifyCallback(
   secret: string,
   channel: CallbackChannel,

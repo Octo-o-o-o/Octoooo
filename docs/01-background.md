@@ -67,6 +67,11 @@ SayDo 的核心理念："你只管把事聊清楚，AI 先吃透项目上下文�
   两个项目互补，**不要让两边都想当大脑**。
 - owner 期望：若本项目开源，SayDo 能作为其上的核心应用接入，则更好。
 
+2026-08-31 校准（owner；细则见 [11-existing-agent-terminals-plan.md](11-existing-agent-terminals-plan.md)）：
+用户先有长期满意的 Codex、Claude Code 或其他 Agent，Octoooo 再为这些**既有会话**做多设备交互与注意力分发。
+SayDo 是可选来源 / 执行端，不是安装前提，也不是唯一大脑。Q5 跨仓 ADR 仍未完成，本段不代替它。
+Octoooo 仍不做自建 reasoning/tool loop；对话可以作为原会话的 View，澄清由原 Agent 做。
+
 ### 本机历史部署（不作为建设基础）
 
 本机曾部署过 OpenClaw 等多套 agent/bot 系统，owner 已全部清理
@@ -86,6 +91,8 @@ PARA 式结构（Inbox / Projects / Runs / Archive），其中已有多个既有
 - **完整工程标准建设**：契约先行、评审把关、验收凭真实设备上肉眼可见的行为，不因单人项目而降标。
 - **节奏**：不设日历排期，推进窗口由 owner 掌握；文档与会话不设 deadline、不催办。
 - 当前阶段（Spike 阶段）与流程分级见 [05-open-questions-and-next.md](05-open-questions-and-next.md) §0。
+  现行软件收口入口是 [10-no-tab5-readiness-IMPL-PROMPT.md](10-no-tab5-readiness-IMPL-PROMPT.md)；
+  既有 Agent × 双移动端的产品规划是 [11-existing-agent-terminals-plan.md](11-existing-agent-terminals-plan.md)，不自动承接代码实施。
 
 ## 7. 项目名
 

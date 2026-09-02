@@ -10,17 +10,23 @@
 | source adapter | 把某个来源（AI 会话、任务系统等）的事件接入网关的适配器。 |
 | surface adapter | 把网关事件渲染到某个 Surface 的适配器。 |
 | 事件信封（envelope） | 网关内统一的事件外层结构（id、correlation_id、类型、时间、source、subject、安全元数据、独立版本载荷）。三份核心契约之一。 |
-| Activity | 一条面向人的事项，有**唯一权威生命周期状态**（如 unread / read / acknowledged / dismissed / resolved）。三份核心契约之一。 |
+| Activity | 一条面向人的事项，有**唯一权威生命周期状态**（unread / read / acknowledged / dismissed）。三份核心契约之一。权威状态不含 `resolved`。 |
 | read | Activity 的权威状态之一：人已阅读。`read` 是否导致某 Surface 上隐藏属 presentation policy，不属于 read 的定义。 |
 | acknowledged | 收到显式交互信号（点击、action 回调）。**不得等同 read**；无回调时该 Surface 侧状态为 unknown。 |
 | delivery / presentation 状态 | 每个 Surface 各自维护的送达/展示状态，区别于 Activity 的权威生命周期状态。 |
-| Session | 可跨设备继续的交互上下文（v0 仅最简实现）。 |
+| Session | 可跨设备继续的交互上下文。当前 **deferred**（docs/05 backlog），不是 v0 已交付的最简实现。docs/11 规划的是外部 AgentSession 投影，不是自建 Session 引擎。 |
+| AgentSession 投影 | 用户选中的原 Agent 会话在本仓的只读/受控镜像（产品、宿主、源端会话 ID、liveness、来源时间、stale）。执行权威在原 Agent。 |
+| Terminal profile | Pocket / Desk 等呈现与输入布局。**不是** DeviceRole（surface/source/observer），也不是 Agent 产品名。 |
+| Host Bridge | 跑在原 Agent 宿主上的薄适配：具名协议接入、事件归一化、受控输入转交。不规划任务、不执行工具、不另造网关。 |
+| observe / official-handoff / resume-idle / live-control / unavailable | 接入能力五档。resume/fork 不得冒充接管活跃原会话；官方接口存在不代表本项目接通。见 docs/11。 |
+| T0–T3 | docs/11 的产品阶段（接入验证 → 只读投影 → 双端交互 → 受控输入）。**不是**当前授权施工闸；现行软件入口仍是 docs/10。 |
 | correlation_id | 贯穿 Intent→事件→呈现全链路的关联 id，Decision Ledger 的最小载体。 |
-| Decision Ledger | 决策留痕：v0 = correlation_id + append-only 日志；可解释报告后置。 |
-| Spike S0-S3 | 本项目当前阶段的四个技术实验（S1.5 为 S1 的子验收，不单独计数）。**与 SayDo 文档中的 S0-S3 风险分级无关**；引用后者一律写"SayDo 风险分级"，不裸写 S*。 |
-| M0 / M1+ | M0 = 当前阶段唯一授权的里程碑；M1 及以后为非授权路线图示意，动工前逐个立项。 |
-| v0 / v1 | 泛指"当前最小实现 / 第一个成型版本"，非排期编号；正式排产只认 S* 与 M*。 |
-| integration_mode | Provider 的集成方式预判（native / official-api / bridge / automation / receiver-only / hack）。可靠度（reliability）维度待核心契约定稿再引入。 |
-| integration_reliability | Provider 集成路径的证据化可靠度（high / medium / low / unverified / TBD）；与 integration_mode 正交。核心契约 v1 起启用。 |
+| Decision Ledger | 决策留痕：correlation_id + append-only 日志；CLI `octo why` 可解释单条路由。完整报告 UI 仍后置（docs/05 backlog），不要把 CLI why 写成尚未交付，也不要把报告 UI 写成已实现。 |
+| Spike S0-S3 | 历史阶段的四个技术实验（S1.5 为 S1 的子验收，不单独计数）。**与 SayDo 文档中的 S0-S3 风险分级无关**；引用后者一律写"SayDo 风险分级"，不裸写 S*。当前执行入口见 docs/10，不把这些 spike 当成进行中的授权施工。 |
+| M0 / M1+ | 历史排期用语。当前授权阶段以 docs/05 §0 与 docs/10 为准（Tab5 到货前软件收口与现有设备预演）；M1 及以后仍为非授权路线图示意，动工前逐个立项。 |
+| v0 / v1 | 泛指"当前最小实现 / 第一个成型版本"，非排期编号；现行施工以 docs/10 的阶段名为准，不把 S*/M* 当成当前授权闸。 |
+| Playwright WebKit | Playwright 自带的 WebKit 构建，用于浏览器兼容预演；**不是** Safari 或 iPad 真机。 |
+| integration_mode | Provider 的集成方式预判（native / official-api / bridge / automation / receiver-only / hack）。与 `integration_reliability` 正交；可靠度已在核心契约与 `devices.yaml` 启用，不是待定稿项。 |
+| integration_reliability | Provider 集成路径的证据化可靠度（high / medium / low / unverified / TBD）；与 integration_mode 正交。核心契约 v1 已启用。 |
 | 证据四档 | `[存在]`（该项目/组件存在）→ `[上游声明支持]` → `[本项目实机构建通过]` → `[端到端通过]`。断言只能标注实际达到的档位。 |
 | owner | 本项目唯一决策人（单人尺度）；数据结构预留字段名。 |

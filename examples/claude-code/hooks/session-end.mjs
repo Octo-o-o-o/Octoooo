@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 
+import { gatewayEventsUrl } from "../../../scripts/endpoint.mjs";
+import { redactErrorMessage } from "../../../scripts/redact-paths.mjs";
+
 const maximumInputBytes = 32 * 1024;
 const allowedReasons = new Set(["clear", "resume", "logout", "prompt_input_exit", "other"]);
 
@@ -38,8 +41,7 @@ try {
   }
   const reason = allowedReasons.has(input.reason) ? input.reason : "other";
   const label = sanitizeLabel(process.env.OCTO_HOOK_LABEL ?? "Claude Code");
-  const baseUrl = new URL(requiredEnvironment("OCTO_URL"));
-  const endpoint = new URL("/v1/events", baseUrl);
+  const endpoint = gatewayEventsUrl(process.env);
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
@@ -54,6 +56,6 @@ try {
   });
   if (!response.ok) throw new Error(`Octoooo gateway 返回 HTTP ${String(response.status)}`);
 } catch (error) {
-  process.stderr.write(`${error instanceof Error ? error.message : "未知 hook 错误"}\n`);
+  process.stderr.write(`${redactErrorMessage(error, "未知 hook 错误")}\n`);
   process.exitCode = 1;
 }

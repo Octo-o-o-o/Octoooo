@@ -38,6 +38,20 @@ export function assertStrongSecret(name: string, value: string | undefined): str
   return value;
 }
 
+export function assertDistinctSecrets(
+  sourceToken: string,
+  ownerToken: string,
+  callbackSecret?: string,
+): void {
+  const secrets =
+    callbackSecret === undefined
+      ? [sourceToken, ownerToken]
+      : [sourceToken, ownerToken, callbackSecret];
+  if (new Set(secrets).size !== secrets.length) {
+    throw new Error("OCTO_SOURCE_TOKEN / OCTO_OWNER_TOKEN / OCTO_CALLBACK_SECRET 不得复用");
+  }
+}
+
 export function createPairingCode(): string {
   return randomInt(100_000, 1_000_000).toString();
 }

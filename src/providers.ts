@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { validateContract } from "./contracts.js";
+import { readRegularFileSync } from "./private-fs.js";
 
 export interface Provider {
   id: string;
@@ -54,7 +54,7 @@ export class ProviderRegistry {
   }
 
   static fromFile(filename: string): ProviderRegistry {
-    const value = parse(readFileSync(filename, "utf8")) as unknown;
+    const value = parse(readRegularFileSync(filename)) as unknown;
     return new ProviderRegistry(value as ProviderInventory);
   }
 
