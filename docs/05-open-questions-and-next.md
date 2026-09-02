@@ -42,8 +42,10 @@
   真机、S9 手表实测）照旧 ⚠️。
 - **2026-09-02 W-fix-2 已交付**：docs/18 七项 backlog 软件修复已完成，证据
   [review/w-fix-2-evidence.md](review/w-fix-2-evidence.md)；不把 Tab5 实机或真实 ntfy 写成已验证。
-  同日 [docs/19](19-routing-presentation-dimensions-plan.md) 契约方案已落盘，但 c1 两份
-  review manifest 均无效、未消费任何语义 verdict；现由 owner 当前消息授权新 cycle 继续。
+  同日 [docs/19](19-routing-presentation-dimensions-plan.md) 契约方案经 c2 有效 RED、c3 两轮修复后
+  ordinal 3 有效 GREEN 定稿；owner 裁 D1=S1 / D2=A（docs/19 §9）；据此生成的施工合同
+  [docs/20](20-contract-upgrade-IMPL-PROMPT.md) 经 S3 c2 有效 GREEN、`validate_handoff.py` valid。
+  **契约升版施工本身尚未派发**：三份 schema、`devices.yaml` 与代码仍为 1.0.0。
 - **历史流程分级（标准的分层，不是折扣）**：
   1. spike：轻流程，可由会话直接实施——spike 的使命是廉价回答技术问题，代码允许丢弃重写，
      但**结论必须落档**（回填本文档 §2 对应条目，附证据），供后续决策引用；
@@ -231,7 +233,10 @@ owner 届时裁决，本文不预设唯一顺序**：docs/11 T0（Host Bridge �
    delivery 层），delivery 状态机也没有与 read 对应的终态——收窄还是补 producer，
    在同一次契约评审中裁决，不允许 schema 两次演进。铺平的场景：音箱/手表/车机呈现分级、docs/11「通知默认最小信息」
    落地、腕上裁决按钮、家庭成员过滤的将来维度；「隐私输入强制路由到强认证设备」
-   为**可能场景之一，非必须**（owner 2026-09-01 校准，规则能力预留、不作硬承诺）；
+   为**可能场景之一，非必须**（owner 2026-09-01 校准，规则能力预留、不作硬承诺）。
+   **状态（2026-09-02）**：方案 [docs/19](19-routing-presentation-dimensions-plan.md) 已有效 GREEN
+   定稿，D1=S1 / D2=A 已裁；施工合同 [docs/20](20-contract-upgrade-IMPL-PROMPT.md) 已评审 GREEN、
+   待 owner 派发；
 3. **接入体验 E1**（[docs/15](15-device-enrollment-design.md) §8，2026-09-01 两轮评审后
    定形）：Web owner 批准**已实现**（E0）；E1 = 一次性 enrollment ticket 自动批
    （含 hello capability、拒绝已撤销身份、event-envelope schema 升版走契约评审，
@@ -373,6 +378,13 @@ T3 受控输入 / 审批 / 通知与日常验收。Pass/Fail、现有命令与�
   Tab5 实机与真实 ntfy 未验证。同日 [docs/19](19-routing-presentation-dimensions-plan.md)
   契约方案已落盘，c1 两份 review manifest 均无效，未消费任何语义 verdict；现由 owner
   当前消息授权新 cycle 继续。
+- 2026-09-02：docs/19 c2 有效 RED（`stop_for_owner`）→ owner 授权恢复 → c3 两轮产品修复、
+  ordinal 3 有效 GREEN 定稿；owner 裁 D1=S1（Activity 冗余 `source`，迁移 fail-closed）/ D2=A
+  （收窄删除 `acknowledged`，ack 只留 delivery，补 delivery `read`/`dismissed` 终态）。S3 据此生成
+  [docs/20](20-contract-upgrade-IMPL-PROMPT.md) 契约升版施工合同：c1 有效 RED 后 c2 有效 GREEN，
+  `handoff-validation` / `contract-structure` / `review-manifest` 三项 required gates 均 exit 0，
+  唯一 final P2 sweep 已用（`C2-P2-1` / `C3-P2-1` 以 `absorbed` 收口到 docs/20 验收）。施工待 owner
+  派发。记录：[review/2026-09-02-routing-presentation-dimensions-review-triage.fable.md](review/2026-09-02-routing-presentation-dimensions-review-triage.fable.md) §6–§8。
 
 ## 5. Backlog（范围泄压阀）
 
