@@ -899,6 +899,26 @@ describe("共享端口与 endpoint 语义", () => {
       callbackBaseUrl: "https://cb.example/base",
       accessToken: "ntfy-access-token",
     });
+    expect(ntfy.ntfy).not.toHaveProperty("priority");
+
+    const withPriority = loadConfig({
+      ...httpsCallback,
+      OCTO_NTFY_TOPIC: "private-topic",
+      OCTO_NTFY_PRIORITY: "4",
+    });
+    expect(withPriority.ntfy?.priority).toBe(4);
+
+    for (const value of ["", " ", "0", "6", "4.0", "4.5", "high", "01", "3 ", " 3"]) {
+      expect(
+        () =>
+          loadConfig({
+            ...httpsCallback,
+            OCTO_NTFY_TOPIC: "private-topic",
+            OCTO_NTFY_PRIORITY: value,
+          }),
+        value,
+      ).toThrow("OCTO_NTFY_PRIORITY");
+    }
 
     expect(() =>
       loadConfig({

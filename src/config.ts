@@ -66,6 +66,14 @@ function assertNtfyAccessToken(value: string): string {
   return value;
 }
 
+function parseNtfyPriority(value: string | undefined): number | undefined {
+  if (value === undefined) return undefined;
+  if (!/^[1-5]$/.test(value)) {
+    throw new Error("OCTO_NTFY_PRIORITY 无效");
+  }
+  return Number.parseInt(value, 10);
+}
+
 function optionalNtfyConfig(
   env: NodeJS.ProcessEnv,
   callback: CallbackConfig | null,
@@ -82,6 +90,7 @@ function optionalNtfyConfig(
     env.OCTO_NTFY_SERVER === undefined ? "https://ntfy.sh" : env.OCTO_NTFY_SERVER,
     "OCTO_NTFY_SERVER",
   );
+  const priority = parseNtfyPriority(env.OCTO_NTFY_PRIORITY);
   return {
     serverUrl: serverUrl.toString(),
     topic,
@@ -90,6 +99,7 @@ function optionalNtfyConfig(
     ...(env.OCTO_NTFY_TOKEN === undefined
       ? {}
       : { accessToken: assertNtfyAccessToken(env.OCTO_NTFY_TOKEN) }),
+    ...(priority === undefined ? {} : { priority }),
   };
 }
 
@@ -127,6 +137,7 @@ function parseHttpsOrLoopbackUrl(value: string, label: string): URL {
 }
 
 export function assertNtfyEnv(env: NodeJS.ProcessEnv): void {
+  parseNtfyPriority(env.OCTO_NTFY_PRIORITY);
   if (!ntfyConfigRequested(env)) return;
   const callbackBase = env.OCTO_CALLBACK_BASE_URL;
   if (callbackBase === undefined || callbackBase.length === 0) {

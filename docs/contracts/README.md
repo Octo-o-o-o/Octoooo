@@ -45,3 +45,14 @@ producer 的裁决归 [docs/05](../05-open-questions-and-next.md) §3.1-2 维度
    对应的终态：Activity 被标为 read 后，其 `deliveries[]` 仍停留在 delivered / acknowledged。
 3. 消费方（Surface、固件、测试）在契约裁决前应继续按 schema 接受上述值，不得因“当前不产生”而
    提前收窄解析逻辑。
+
+## WebSocket 认证错误（兼容式可选字段，协议仍为 1.0.0）
+
+网关在设备认证失败时于既有 `{type:"error", error}` 上增加可选 `code`，三份 schema JSON 未改：
+
+| 场景 | `error.code` | WebSocket close code | close reason / 既有 `error` 文案 |
+|---|---|---:|---|
+| device 不存在、token 不匹配、轮换后旧 token | `auth_failed` | `4401` | `设备认证失败` |
+| device 已撤销、在线 session 被撤销 | `device_revoked` | `4403` | `设备认证已失效` |
+
+其它 WS 业务错误不带 `code`、不因此关闭连接。固件继续读取既有 `error` 字段并忽略额外 `code`。

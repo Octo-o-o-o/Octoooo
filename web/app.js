@@ -252,10 +252,9 @@ function handleSocketMessage(message) {
   if (message.type === "error") {
     setConnection(message.error, "offline");
     setLastError(message.error);
-    if (message.error === "设备认证失败" || message.error === "设备认证已失效") {
+    if (message.code === "auth_failed" || message.code === "device_revoked") {
       state.authed = false;
       localStorage.removeItem(storageKeys.token);
-      requestPairing();
     }
   }
 }
@@ -287,12 +286,14 @@ function connect() {
     clearInterval(state.pingTimer);
     state.pingTimer = setInterval(() => send({ type: "ping" }), 25_000);
   });
-  socket.addEventListener("close", () => {
+  socket.addEventListener("close", (event) => {
     state.authed = false;
     clearInterval(state.pingTimer);
     if (state.stopped) return;
-    setConnection("已断开，正在重连", "offline");
-    setLastError("连接已断开");
+    const reason =
+      typeof event.reason === "string" && event.reason.length > 0 ? event.reason : "";
+    setConnection(reason || "已断开，正在重连", "offline");
+    setLastError(reason || "连接已断开");
     const delay = Math.min(1000 * 2 ** state.reconnectAttempt, 10_000);
     state.reconnectAttempt += 1;
     setTimeout(connect, delay);
@@ -341,12 +342,27 @@ function routeFromHash() {
 
 /* ---------- 收件箱 ---------- */
 
+function inboxReplyDrafts() {
+  const drafts = new Map();
+  for (const article of document.querySelectorAll("#activities article.activity")) {
+    const id = article.dataset.activityId;
+    const input = article.querySelector("form.reply input");
+    if (typeof id === "string" && id.length > 0 && input && typeof input.value === "string") {
+      drafts.set(id, input.value);
+    }
+  }
+  return drafts;
+}
+
 function renderInbox() {
+  const drafts = inboxReplyDrafts();
   const list = [...state.activities.values()].sort((a, b) =>
     b.created_at.localeCompare(a.created_at),
   );
   const container = $("#activities");
-  container.replaceChildren(...list.map(activityCard));
+  container.replaceChildren(
+    ...list.map((activity) => activityCard(activity, drafts.get(activity.id) ?? "")),
+  );
   $("#count").textContent = String(list.length);
   $("#empty").hidden = list.length > 0;
   const badge = $("#nav-inbox-count");
@@ -355,7 +371,7 @@ function renderInbox() {
   document.title = list.length > 0 ? `Octoooo (${String(list.length)})` : "Octoooo";
 }
 
-function activityCard(activity) {
+function activityCard(activity, replyDraft = "") {
   const article = el("article", "activity");
   article.dataset.activityId = activity.id;
 
@@ -386,6 +402,7 @@ function activityCard(activity) {
   input.maxLength = 4000;
   input.placeholder = "回发到无工具测试端";
   input.setAttribute("aria-label", "测试回发文本");
+  input.value = replyDraft;
   const submit = el("button", "btn small", "回发");
   submit.type = "submit";
   reply.append(input, submit);

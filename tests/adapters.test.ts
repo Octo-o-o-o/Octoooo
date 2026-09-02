@@ -1,8 +1,12 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  derivedMacDeviceId,
+  resolveMacDeviceId,
+} from "../src/adapters/mac-surface.js";
 import { NtfyAdapter } from "../src/adapters/ntfy.js";
 import {
   MacNotifier,
@@ -64,6 +68,7 @@ describe("surface adapters", () => {
       topic: "private-test-topic",
       actions: [{ method: "POST" }],
     });
+    expect(body).not.toHaveProperty("priority");
     const callback = new URL(body.actions[0]?.url ?? "");
     const parts = callback.pathname.split("/");
     expect(
@@ -74,6 +79,44 @@ describe("surface adapters", () => {
         parts.at(-1) ?? "",
       ),
     ).toBe(true);
+  });
+
+  it("配置 OCTO_NTFY_PRIORITY=4 时 publish JSON 发出整数 priority: 4", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ id: "ntfy-message" }), { status: 200 }),
+    );
+    const adapter = new NtfyAdapter(
+      {
+        serverUrl: "https://ntfy.sh",
+        topic: "private-test-topic",
+        callbackBaseUrl: "https://gateway.example.invalid",
+        callbackSecret: "callback-secret-0123456789abcdef",
+        priority: 4,
+      },
+      fetchMock,
+    );
+    await adapter.publish(activity);
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
+      priority: unknown;
+    };
+    expect(body.priority).toBe(4);
+    expect(JSON.stringify(body)).toContain('"priority":4');
+  });
+
+  it("Mac 默认 device id 由 hostname 哈希派生且可被非空环境变量覆盖", () => {
+    const hashed = (hostname: string): string =>
+      `mac-${createHash("sha256").update(hostname, "utf8").digest("hex").slice(0, 12)}`;
+    expect(derivedMacDeviceId("  HOST.Example  ")).toBe(hashed("host.example"));
+    expect(derivedMacDeviceId("HOST.Example")).toBe(derivedMacDeviceId("host.example"));
+    expect(derivedMacDeviceId("alpha")).not.toBe(derivedMacDeviceId("beta"));
+    expect(derivedMacDeviceId("HOST.Example")).toMatch(/^mac-[a-f0-9]{12}$/);
+    expect(resolveMacDeviceId({ OCTO_MAC_DEVICE_ID: "mac-custom-id" }, "ignored")).toBe(
+      "mac-custom-id",
+    );
+    expect(resolveMacDeviceId({ OCTO_MAC_DEVICE_ID: "" }, "HOST.Example")).toBe(
+      hashed("host.example"),
+    );
+    expect(resolveMacDeviceId({}, "HOST.Example")).toBe(hashed("host.example"));
   });
 
   it("Mac terminal-notifier 命令不插入消息文本，fallback 以 argv 调 osascript", async () => {

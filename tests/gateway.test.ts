@@ -17,6 +17,7 @@ import { dirname, join } from "node:path";
 import Database from "better-sqlite3";
 import { WebSocket } from "ws";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { signedCallbackUrl } from "../src/callbacks.js";
 import type { GatewayConfig } from "../src/config.js";
 import { EventJournal } from "../src/events.js";
 import { Gateway } from "../src/gateway.js";
@@ -75,6 +76,16 @@ class SocketInbox {
     if (index < 0) return undefined;
     return this.queued.splice(index, 1)[0];
   }
+}
+
+function waitForClose(socket: WebSocket): Promise<{ code: number; reason: string }> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("等待 close 超时")), 2_000);
+    socket.once("close", (code, reason) => {
+      clearTimeout(timer);
+      resolve({ code, reason: reason.toString() });
+    });
+  });
 }
 
 function isolatedConfig(
@@ -1932,6 +1943,7 @@ describe("HTTP + WebSocket 网关", () => {
     expect(missing.status).toBe(400);
     expect(await missing.json()).toEqual({ error: "设备不存在" });
 
+    const rotatedClose = waitForClose(socket);
     const rotate = await fetch(`${address.url}/v1/devices/web-lifecycle/rotate`, {
       method: "POST",
       headers: { Authorization: `Bearer ${config.ownerToken}` },
@@ -1948,18 +1960,11 @@ describe("HTTP + WebSocket 网关", () => {
     expect(rotateBody.device).not.toHaveProperty("token_hash");
     expect(JSON.stringify(rotateBody.device)).not.toContain(rotateBody.token);
     expect(JSON.stringify(rotateBody)).not.toContain(hashToken(rotateBody.token));
-    expect(await inbox.next("error")).toMatchObject({ error: "设备认证已失效" });
-    await new Promise<void>((resolve) => {
-      if (socket.readyState === socket.CLOSED) {
-        resolve();
-        return;
-      }
-      socket.once("close", (code, reason) => {
-        expect(code).toBe(4003);
-        expect(reason.toString()).toBe("设备认证已失效");
-        resolve();
-      });
+    expect(await inbox.next("error")).toMatchObject({
+      error: "设备认证已失效",
+      code: "device_revoked",
     });
+    expect(await rotatedClose).toEqual({ code: 4403, reason: "设备认证已失效" });
 
     const oldHttp = await fetch(`${address.url}/v1/activities`, {
       headers: {
@@ -1981,27 +1986,39 @@ describe("HTTP + WebSocket 网关", () => {
     sockets.push(stale);
     const staleInbox = new SocketInbox(stale);
     await staleInbox.next("hello");
+    const staleClose = waitForClose(stale);
     stale.send(
       JSON.stringify({ type: "auth", device_id: "web-lifecycle", token: oldToken }),
     );
-    expect(await staleInbox.next("error")).toMatchObject({ error: "设备认证失败" });
-    stale.send(
+    expect(await staleInbox.next("error")).toMatchObject({
+      error: "设备认证失败",
+      code: "auth_failed",
+    });
+    expect(await staleClose).toEqual({ code: 4401, reason: "设备认证失败" });
+
+    const reuse = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(reuse);
+    const reuseInbox = new SocketInbox(reuse);
+    await reuseInbox.next("hello");
+    reuse.send(
       JSON.stringify({
         type: "pair.request",
         device_id: "web-lifecycle",
         label: "still-active",
       }),
     );
-    expect(await staleInbox.next("error")).toMatchObject({
+    expect(await reuseInbox.next("error")).toMatchObject({
       error: "设备已配对，请使用已有 token 认证",
     });
-    stale.send(
+    expect(reuse.readyState).toBe(reuse.OPEN);
+    reuse.send(
       JSON.stringify({ type: "auth", device_id: "web-lifecycle", token: rotateBody.token }),
     );
-    expect(await staleInbox.next("auth.ok")).toMatchObject({
+    expect(await reuseInbox.next("auth.ok")).toMatchObject({
       device: { id: "web-lifecycle", target: "web-surface" },
     });
 
+    const revokedClose = waitForClose(reuse);
     const revoke = await fetch(`${address.url}/v1/devices/web-lifecycle/revoke`, {
       method: "POST",
       headers: {
@@ -2015,7 +2032,11 @@ describe("HTTP + WebSocket 网关", () => {
     expect(revokeBody.device).toMatchObject({ id: "web-lifecycle" });
     expect(revokeBody.device.revoked_at).toEqual(expect.any(String));
     expect(revokeBody.device).not.toHaveProperty("token_hash");
-    expect(await staleInbox.next("error")).toMatchObject({ error: "设备认证已失效" });
+    expect(await reuseInbox.next("error")).toMatchObject({
+      error: "设备认证已失效",
+      code: "device_revoked",
+    });
+    expect(await revokedClose).toEqual({ code: 4403, reason: "设备认证已失效" });
 
     const already = await fetch(`${address.url}/v1/devices/web-lifecycle/revoke`, {
       method: "POST",
@@ -2028,6 +2049,7 @@ describe("HTTP + WebSocket 网关", () => {
     sockets.push(repair);
     const repairInbox = new SocketInbox(repair);
     await repairInbox.next("hello");
+    const repairClose = waitForClose(repair);
     repair.send(
       JSON.stringify({
         type: "auth",
@@ -2035,17 +2057,27 @@ describe("HTTP + WebSocket 网关", () => {
         token: rotateBody.token,
       }),
     );
-    expect(await repairInbox.next("error")).toMatchObject({ error: "设备认证失败" });
-    repair.send(
+    expect(await repairInbox.next("error")).toMatchObject({
+      error: "设备认证已失效",
+      code: "device_revoked",
+    });
+    expect(await repairClose).toEqual({ code: 4403, reason: "设备认证已失效" });
+
+    const repairPair = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(repairPair);
+    const repairPairInbox = new SocketInbox(repairPair);
+    await repairPairInbox.next("hello");
+    repairPair.send(
       JSON.stringify({
         type: "pair.request",
         device_id: "web-lifecycle",
         label: "re-pair-after-revoke",
       }),
     );
-    expect(await repairInbox.next("pairing.required")).toMatchObject({
+    expect(await repairPairInbox.next("pairing.required")).toMatchObject({
       code: expect.stringMatching(/^[0-9]{6}$/),
     });
+    expect(repairPair.readyState).toBe(repairPair.OPEN);
 
     const events = gateway.store.listEvents();
     const serialized = JSON.stringify(events);
@@ -2060,6 +2092,97 @@ describe("HTTP + WebSocket 网关", () => {
     expect(approved?.payload).toMatchObject({
       data: { device_id: "web-lifecycle", target: "web-surface" },
     });
+  });
+
+  it("Mac callback 只接受 POST：同一签名 URL 的 GET 返回 404 且 delivery 不变", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-mac-cb-"));
+    directories.push(directory);
+    const secret = "callback-secret-0123456789abcdef";
+    const config = isolatedConfig(directory, {
+      callback: { baseUrl: "http://127.0.0.1:0", secret },
+    });
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    if (config.callback === null) {
+      throw new Error("测试 callback 配置缺失");
+    }
+    config.callback.baseUrl = address.url;
+
+    const created = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: "mac-cb", body: "ack" }),
+    });
+    expect(created.status).toBe(201);
+    const body = (await created.json()) as { activity: { id: string } };
+    gateway.activities.recordDelivery(body.activity.id, "mac-notification");
+    expect(gateway.activities.get(body.activity.id)?.deliveries).toEqual([
+      expect.objectContaining({ surface_id: "mac-notification", status: "delivered" }),
+    ]);
+
+    const url = signedCallbackUrl(address.url, secret, "mac", body.activity.id);
+    const get = await fetch(url, { method: "GET" });
+    expect(get.status).toBe(404);
+    expect(await get.json()).toEqual({ error: "未找到接口" });
+    expect(gateway.activities.get(body.activity.id)?.deliveries).toEqual([
+      expect.objectContaining({ surface_id: "mac-notification", status: "delivered" }),
+    ]);
+
+    const post = await fetch(url, { method: "POST" });
+    expect(post.status).toBe(200);
+    expect(await post.json()).toEqual({
+      activity_id: body.activity.id,
+      delivery_status: "acknowledged",
+      activity_status: "unread",
+    });
+    expect(gateway.activities.get(body.activity.id)?.deliveries).toEqual([
+      expect.objectContaining({ surface_id: "mac-notification", status: "acknowledged" }),
+    ]);
+  });
+
+  it("WS 认证失败发送稳定 code 并关闭，其它业务错误不带 code 也不关连接", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-ws-auth-code-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const wsUrl = `${address.url.replace("http", "ws")}/ws`;
+
+    const missing = new WebSocket(wsUrl);
+    sockets.push(missing);
+    const missingInbox = new SocketInbox(missing);
+    await missingInbox.next("hello");
+    const missingClose = waitForClose(missing);
+    missing.send(
+      JSON.stringify({
+        type: "auth",
+        device_id: "no-such-device",
+        token: "old-token-value",
+      }),
+    );
+    expect(await missingInbox.next("error")).toMatchObject({
+      error: "设备认证失败",
+      code: "auth_failed",
+    });
+    expect(await missingClose).toEqual({ code: 4401, reason: "设备认证失败" });
+
+    const { socket, inbox } = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-other-error",
+      "web-surface",
+    );
+    socket.send(JSON.stringify({ type: "not-a-real-type" }));
+    expect(await inbox.next("error")).toEqual({
+      type: "error",
+      error: "未知 WS 消息类型",
+    });
+    expect(socket.readyState).toBe(socket.OPEN);
   });
 
   it("rotate JSONL 失败仍交付新 token、旧 session 失效，随后可 reconcile", async () => {

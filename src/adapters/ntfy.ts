@@ -7,6 +7,7 @@ export interface NtfyConfig {
   callbackBaseUrl: string;
   callbackSecret: string;
   accessToken?: string;
+  priority?: number;
 }
 
 export class NtfyAdapter {
@@ -38,6 +39,7 @@ export class NtfyAdapter {
         topic: this.config.topic,
         title: activity.title,
         message: activity.body,
+        ...(this.config.priority === undefined ? {} : { priority: this.config.priority }),
         actions: [
           {
             action: "http",

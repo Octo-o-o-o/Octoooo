@@ -223,8 +223,11 @@ Safari/iPad 真机通过。
 
 ### Mac 通知
 
-每台 Mac 使用自己的 `OCTO_MAC_DEVICE_ID` 和只存在该机 `.env` 的 `OCTO_MAC_DEVICE_TOKEN`；不要在
-多台机器之间复制同一 ID 或 token，也不要把真实值写入文档或 Git。前台启动：
+`OCTO_MAC_DEVICE_ID` 是可选覆盖。未设置时，Mac Surface 用本机 hostname 规范化（trim +
+lowercase）后的 SHA-256 前 12 个十六进制字符派生 `mac-<hash>`，避免多台 Mac 撞上同一默认
+id。不要把原 hostname 写进日志或文档。每台 Mac 使用自己的 device id 和只存在该机 `.env`
+的 `OCTO_MAC_DEVICE_TOKEN`；不要在多台机器之间复制同一 ID 或 token，也不要把真实值写入
+文档或 Git。前台启动：
 
 ```sh
 pnpm surface:mac

@@ -29,3 +29,4 @@ void octo_ui_show_list(const octo_ui_activity_summary_t *items, size_t count);
 void octo_ui_show_detail(const char *id, const char *title, const char *body, const char *created_at);
 void octo_ui_show_empty(void);
 void octo_ui_show_feedback(const char *message);
+void octo_ui_restore_action(octo_ui_action_t action, const char *status);

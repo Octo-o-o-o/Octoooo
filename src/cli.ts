@@ -30,6 +30,32 @@ function option(args: string[], name: string): string | undefined {
   return index < 0 ? undefined : args[index + 1];
 }
 
+const DEFAULT_TITLE_LIMIT = 40;
+const DEFAULT_TITLE_END = /[.?!。？！\r\n]/u;
+const DEFAULT_EMPTY_TITLE = "Octoooo 消息";
+
+export function defaultSendTitle(text: string): string {
+  const trimmed = text.trim();
+  if (trimmed.length === 0) {
+    return DEFAULT_EMPTY_TITLE;
+  }
+  const end = trimmed.search(DEFAULT_TITLE_END);
+  const boundary = end < 0 ? undefined : trimmed[end];
+  const excerpt =
+    end < 0
+      ? trimmed
+      : boundary === "\n" || boundary === "\r"
+        ? trimmed.slice(0, end)
+        : trimmed.slice(0, end + 1);
+  const points = Array.from(excerpt);
+  if (points.length === 0) {
+    return DEFAULT_EMPTY_TITLE;
+  }
+  return points.length <= DEFAULT_TITLE_LIMIT
+    ? points.join("")
+    : `${points.slice(0, DEFAULT_TITLE_LIMIT).join("")}…`;
+}
+
 async function requestJson(
   fetchImpl: Fetch,
   url: string,
@@ -65,7 +91,7 @@ export async function runCli(
       if (text === undefined || text.length === 0) {
         throw new Error('用法: octo send "text" [--title "title"]');
       }
-      const title = option(args, "--title") ?? text.slice(0, 80);
+      const title = option(args, "--title") ?? defaultSendTitle(text);
       const value = await requestJson(fetchImpl, `${baseUrl}/v1/events`, {
         method: "POST",
         headers: {

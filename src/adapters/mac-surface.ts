@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { createHash } from "node:crypto";
+import { hostname as osHostname } from "node:os";
 import { WebSocket } from "ws";
 import { gatewayWebSocketUrl } from "../local-env.js";
 import { redactErrorMessage } from "../redact.js";
@@ -7,6 +9,24 @@ import { applyRuntimeEnv } from "../runtime-env.js";
 import { assertStrongSecret } from "../security.js";
 import type { Activity } from "../types.js";
 import { MacNotifier } from "./mac-notifier.js";
+
+export function derivedMacDeviceId(hostname: string): string {
+  const digest = createHash("sha256")
+    .update(hostname.trim().toLowerCase(), "utf8")
+    .digest("hex");
+  return `mac-${digest.slice(0, 12)}`;
+}
+
+export function resolveMacDeviceId(
+  env: NodeJS.ProcessEnv,
+  hostname: string,
+): string {
+  const configured = env.OCTO_MAC_DEVICE_ID;
+  if (configured !== undefined && configured.length > 0) {
+    return configured;
+  }
+  return derivedMacDeviceId(hostname);
+}
 
 function required(name: string): string {
   const value = process.env[name];
@@ -19,7 +39,7 @@ function required(name: string): string {
 async function main(): Promise<void> {
   applyRuntimeEnv();
   const gatewayUrl = gatewayWebSocketUrl(process.env);
-  const deviceId = process.env.OCTO_MAC_DEVICE_ID ?? "mac-notification";
+  const deviceId = resolveMacDeviceId(process.env, osHostname());
   let deviceToken = process.env.OCTO_MAC_DEVICE_TOKEN;
   const notifier = new MacNotifier({
     callbackBaseUrl: required("OCTO_CALLBACK_BASE_URL"),

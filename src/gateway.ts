@@ -64,6 +64,33 @@ class HttpError extends Error {
   }
 }
 
+type SocketAuthCode = "auth_failed" | "device_revoked";
+
+const SOCKET_AUTH = {
+  auth_failed: {
+    code: "auth_failed",
+    error: "设备认证失败",
+    closeCode: 4401,
+  },
+  device_revoked: {
+    code: "device_revoked",
+    error: "设备认证已失效",
+    closeCode: 4403,
+  },
+} as const;
+
+class SocketAuthError extends Error {
+  readonly code: SocketAuthCode;
+  readonly closeCode: number;
+
+  constructor(kind: SocketAuthCode) {
+    const spec = SOCKET_AUTH[kind];
+    super(spec.error);
+    this.code = spec.code;
+    this.closeCode = spec.closeCode;
+  }
+}
+
 export interface GatewayAddress {
   host: string;
   port: number;
@@ -415,10 +442,7 @@ export class Gateway {
         response.end();
         return;
       }
-      if (
-        callbackMatch !== null &&
-        (method === "POST" || (method === "GET" && callbackMatch[1] === "mac"))
-      ) {
+      if (callbackMatch !== null && method === "POST") {
         const channel = callbackMatch[1] as CallbackChannel;
         const activityId = callbackMatch[2];
         const signature = callbackMatch[3];
@@ -797,13 +821,15 @@ export class Gateway {
       }
 
       const device = this.store.getDevice(session.deviceId);
+      if (device !== null && device.revoked_at !== null) {
+        throw new SocketAuthError("device_revoked");
+      }
       if (
         device === null ||
-        device.revoked_at !== null ||
         session.tokenHash === undefined ||
         device.token_hash !== session.tokenHash
       ) {
-        throw new HttpError(401, "设备认证已失效");
+        throw new SocketAuthError("auth_failed");
       }
 
       if (type === "activity.read") {
@@ -856,6 +882,10 @@ export class Gateway {
       }
       throw new HttpError(400, "未知 WS 消息类型");
     } catch (error) {
+      if (error instanceof SocketAuthError) {
+        this.rejectSocketAuth(socket, error);
+        return;
+      }
       this.sendSocket(socket, { type: "error", error: this.socketErrorMessage(error) });
     }
   }
@@ -977,12 +1007,11 @@ export class Gateway {
     const deviceId = this.requireDeviceId(message.device_id);
     const token = this.requireText(message.token, "token", 256);
     const device = this.store.getDevice(deviceId);
-    if (
-      device === null ||
-      device.revoked_at !== null ||
-      !tokenMatchesHash(token, device.token_hash)
-    ) {
-      throw new HttpError(401, "设备认证失败");
+    if (device !== null && device.revoked_at !== null) {
+      throw new SocketAuthError("device_revoked");
+    }
+    if (device === null || !tokenMatchesHash(token, device.token_hash)) {
+      throw new SocketAuthError("auth_failed");
     }
     this.requireScope(device, "activity:view");
     session.authenticated = true;
@@ -1122,6 +1151,9 @@ export class Gateway {
   }
 
   private invalidateDeviceSessions(deviceId: string, reason: string): void {
+    const failure = new SocketAuthError(
+      reason === SOCKET_AUTH.auth_failed.error ? "auth_failed" : "device_revoked",
+    );
     for (const [socket, session] of this.sessions) {
       if (session.deviceId !== deviceId) {
         continue;
@@ -1129,18 +1161,27 @@ export class Gateway {
       session.authenticated = false;
       delete session.deviceId;
       delete session.tokenHash;
-      if (socket.readyState === WebSocket.OPEN) {
-        try {
-          this.sendSocket(socket, { type: "error", error: reason });
-        } catch {
-          // 会话已标记失效；关闭失败不能恢复旧认证。
-        }
-        try {
-          socket.close(4003, reason);
-        } catch {
-          // ignore
-        }
-      }
+      this.rejectSocketAuth(socket, failure);
+    }
+  }
+
+  private rejectSocketAuth(socket: WebSocket, failure: SocketAuthError): void {
+    if (socket.readyState !== WebSocket.OPEN) {
+      return;
+    }
+    try {
+      this.sendSocket(socket, {
+        type: "error",
+        error: failure.message,
+        code: failure.code,
+      });
+    } catch {
+      // 会话已标记失效；关闭失败不能恢复旧认证。
+    }
+    try {
+      socket.close(failure.closeCode, failure.message);
+    } catch {
+      // ignore
     }
   }
 

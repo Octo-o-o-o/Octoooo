@@ -475,3 +475,25 @@ void octo_ui_show_feedback(const char *message)
 {
     octo_ui_set_status(message, true);
 }
+
+void octo_ui_restore_action(octo_ui_action_t action, const char *status)
+{
+#if CONFIG_OCTO_UI_STAGE_FULL
+    if (!s_ready || !bsp_display_lock(1000)) {
+        return;
+    }
+    if (action == OCTO_UI_ACTION_READ && s_read_button != NULL) {
+        lv_obj_clear_state(s_read_button, LV_STATE_DISABLED);
+    } else if (action == OCTO_UI_ACTION_DISMISS && s_dismiss_button != NULL) {
+        lv_obj_clear_state(s_dismiss_button, LV_STATE_DISABLED);
+    }
+    if (s_status != NULL && status != NULL) {
+        lv_label_set_text(s_status, status);
+        lv_obj_set_style_text_color(s_status, COLOR_OFFLINE, LV_PART_MAIN);
+    }
+    bsp_display_unlock();
+#else
+    (void)action;
+    (void)status;
+#endif
+}

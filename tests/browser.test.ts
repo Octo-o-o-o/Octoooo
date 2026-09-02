@@ -460,6 +460,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
       expect(nextCode).toMatch(/^[0-9]{6}$/);
       expect(await page.locator("#device-id").textContent()).toBe(deviceId);
       expect(await page.evaluate(() => localStorage.getItem("octoooo.deviceToken"))).toBeNull();
+      expect(await page.locator("#last-error").textContent()).toContain("设备认证已失效");
       const rawBody = await page.locator("body").innerText();
       if (rawBody.includes(issuedToken)) {
         throw new Error("页面文本含有设备 token");
@@ -671,6 +672,154 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
     } catch (error) {
       const diagnostic = await pageText(page, [issuedToken]).catch(() => "无法读取页面");
       throw browserSmokeFailure(error, diagnostic, allSecrets([issuedToken]), "断线反馈失败");
+    }
+  });
+
+  it(`${engineLabel} 稳定 error.code 清 token 并展示 close reason，即使文案已变`, async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-browser-auth-code-"));
+    directories.push(directory);
+    const gateway = new Gateway(isolatedConfig(directory));
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const context = await browser.newContext();
+    contexts.push(context);
+    await context.addInitScript(`(() => {
+      const Original = window.WebSocket;
+      window.WebSocket = new Proxy(Original, {
+        construct(target, args) {
+          const socket = Reflect.construct(target, args);
+          const current = window.__octoTestSockets;
+          window.__octoTestSockets = Array.isArray(current) ? current.concat(socket) : [socket];
+          return socket;
+        },
+      });
+    })()`);
+    const page = await context.newPage();
+    let issuedToken = "";
+    try {
+      await page.goto(address.url, { waitUntil: "load" });
+      const code = await waitForPairingCode(page);
+      issuedToken = await approvePairing(address.url, code);
+      extraSecrets.push(issuedToken);
+      await waitForConnected(page);
+      expect(await page.evaluate(() => localStorage.getItem("octoooo.deviceToken"))).toBe(
+        issuedToken,
+      );
+
+      await page.evaluate(`(() => {
+        const sockets = window.__octoTestSockets;
+        const socket = sockets[sockets.length - 1];
+        socket.dispatchEvent(new MessageEvent("message", {
+          data: JSON.stringify({
+            type: "error",
+            error: "未来文案不应再被精确匹配",
+            code: "auth_failed",
+          }),
+        }));
+      })()`);
+      expect(await page.evaluate(() => localStorage.getItem("octoooo.deviceToken"))).toBeNull();
+
+      await page.evaluate(`(() => {
+        const sockets = window.__octoTestSockets;
+        const socket = sockets[sockets.length - 1];
+        socket.dispatchEvent(new CloseEvent("close", {
+          code: 4401,
+          reason: "可见关闭原因-auth",
+          wasClean: true,
+        }));
+      })()`);
+      expect(await page.locator("#last-error").textContent()).toContain("可见关闭原因-auth");
+      expect(await page.locator("#connection").textContent()).toContain("可见关闭原因-auth");
+
+      await page.evaluate(() => {
+        localStorage.setItem("octoooo.deviceToken", "stale-for-revoked-code");
+      });
+      extraSecrets.push("stale-for-revoked-code");
+      await page.evaluate(`(() => {
+        const sockets = window.__octoTestSockets;
+        const socket = sockets[sockets.length - 1];
+        socket.dispatchEvent(new MessageEvent("message", {
+          data: JSON.stringify({
+            type: "error",
+            error: "另一套未来文案",
+            code: "device_revoked",
+          }),
+        }));
+      })()`);
+      expect(await page.evaluate(() => localStorage.getItem("octoooo.deviceToken"))).toBeNull();
+    } catch (error) {
+      const diagnostic = await pageText(page, [issuedToken]).catch(() => "无法读取页面");
+      throw browserSmokeFailure(error, diagnostic, allSecrets([issuedToken]), "稳定 code 清 token 失败");
+    }
+  });
+
+  it(`${engineLabel} renderInbox 重绘保留行内回发草稿，移除卡片后不复活，成功回发进 test-inbox`, async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-browser-draft-"));
+    directories.push(directory);
+    const gateway = new Gateway(isolatedConfig(directory));
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const context = await browser.newContext();
+    contexts.push(context);
+    const page = await context.newPage();
+    let issuedToken = "";
+    try {
+      await page.goto(address.url, { waitUntil: "load" });
+      const code = await waitForPairingCode(page);
+      issuedToken = await approvePairing(address.url, code);
+      extraSecrets.push(issuedToken);
+      await waitForConnected(page);
+
+      await postActivity(address.url, "draft-keep");
+      await waitForTitle(page, "draft-keep");
+      const keepCard = page.locator("article.activity").filter({ hasText: "draft-keep" });
+      const keepInput = keepCard.locator('input[aria-label="测试回发文本"]');
+      await keepInput.fill("inline-draft-keep");
+
+      await postActivity(address.url, "draft-other");
+      await waitForTitle(page, "draft-other", "另一 Activity 触发 activity.created 重绘");
+      expect(await keepInput.inputValue()).toBe("inline-draft-keep");
+
+      await postActivity(address.url, "draft-updated");
+      await waitForTitle(page, "draft-updated", "第三 Activity 可见");
+      const updatedCard = page.locator("article.activity").filter({ hasText: "draft-updated" });
+      await updatedCard.getByRole("button", { name: "关闭", exact: true }).click();
+      await waitFor("另一 Activity 的 activity.updated 重绘", async () =>
+        (await page.locator(".activity h3").allTextContents()).includes("draft-updated")
+          ? null
+          : true,
+      );
+      expect(await keepInput.inputValue()).toBe("inline-draft-keep");
+
+      await keepCard.getByRole("button", { name: "标为已读" }).click();
+      await waitFor("draft-keep 已移除", async () =>
+        (await page.locator(".activity h3").allTextContents()).includes("draft-keep")
+          ? null
+          : true,
+      );
+      const remainingValues = await page
+        .locator('input[aria-label="测试回发文本"]')
+        .evaluateAll((nodes) => nodes.map((node) => ("value" in node ? String(node.value) : "")));
+      expect(remainingValues).not.toContain("inline-draft-keep");
+
+      const otherCard = page.locator("article.activity").filter({ hasText: "draft-other" });
+      const otherInput = otherCard.locator('input[aria-label="测试回发文本"]');
+      await otherInput.fill("draft-reply-ok");
+      await otherCard.locator("form.reply button[type=submit]").click();
+      await waitFor("草稿回发入 test-inbox", async () => {
+        const response = await fetch(`${address.url}/v1/test-inbox`, {
+          headers: { Authorization: `Bearer ${ownerToken}` },
+        });
+        if (!response.ok) return null;
+        const body = (await response.json()) as { replies?: Array<{ text?: string }> };
+        return body.replies?.some((reply) => reply.text === "draft-reply-ok") ? true : null;
+      });
+      expect(await otherInput.inputValue()).toBe("");
+      const replyEvent = gateway.store.listEvents().find((event) => event.type === "reply.received");
+      expect(replyEvent?.security.side_effect_allowed).toBe(false);
+    } catch (error) {
+      const diagnostic = await pageText(page, [issuedToken]).catch(() => "无法读取页面");
+      throw browserSmokeFailure(error, diagnostic, allSecrets([issuedToken]), "行内草稿保留失败");
     }
   });
 });

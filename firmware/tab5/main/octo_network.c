@@ -593,6 +593,15 @@ static esp_err_t start_websocket(void)
     return esp_websocket_client_start(s_websocket);
 }
 
+static void fail_action(octo_ui_action_t action, const char *status)
+{
+    if (action == OCTO_UI_ACTION_READ || action == OCTO_UI_ACTION_DISMISS) {
+        octo_ui_restore_action(action, status);
+        return;
+    }
+    octo_ui_set_status(status, false);
+}
+
 static void action_task(void *argument)
 {
     (void)argument;
@@ -616,7 +625,7 @@ static void action_task(void *argument)
             continue;
         }
         if (!s_authenticated) {
-            octo_ui_set_status("尚未认证，动作未发送", false);
+            fail_action(action.action, "尚未认证，动作未发送");
             continue;
         }
 
@@ -654,7 +663,7 @@ static void action_task(void *argument)
             }
         }
         if (send_json(message) != ESP_OK) {
-            octo_ui_set_status("动作发送失败，请重试", false);
+            fail_action(action.action, "动作发送失败，请重试");
         }
     }
 }
@@ -668,7 +677,7 @@ void octo_network_submit_action(octo_ui_action_t action, const char *activity_id
         octo_action_message_t message = { .action = action };
         message.activity_id[0] = '\0';
         if (xQueueSend(s_action_queue, &message, 0) != pdTRUE) {
-            octo_ui_set_status("动作队列已满，请稍后重试", false);
+            fail_action(action, "动作队列已满，请稍后重试");
         }
         return;
     }
@@ -678,7 +687,7 @@ void octo_network_submit_action(octo_ui_action_t action, const char *activity_id
     octo_action_message_t message = { .action = action };
     strlcpy(message.activity_id, activity_id, sizeof(message.activity_id));
     if (xQueueSend(s_action_queue, &message, 0) != pdTRUE) {
-        octo_ui_set_status("动作队列已满，请稍后重试", false);
+        fail_action(action, "动作队列已满，请稍后重试");
     }
 }
 

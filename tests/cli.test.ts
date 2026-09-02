@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { runCli } from "../src/cli.js";
+import { defaultSendTitle, runCli } from "../src/cli.js";
 
 function io() {
   return {
@@ -42,6 +42,76 @@ describe("octo CLI", () => {
       }),
     );
     expect(output.error).not.toHaveBeenCalled();
+  });
+
+  it("send 未给 --title 时按首句与 40 个 code point 生成标题，正文原样", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () =>
+      new Response(JSON.stringify({ activity: { id: "activity-id" } }), {
+        status: 201,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    const env = {
+      OCTO_URL: "http://127.0.0.1:8787",
+      OCTO_SOURCE_TOKEN: "test-source-token",
+    };
+    const sentBody = (): { title: string; body: string } =>
+      JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
+        title: string;
+        body: string;
+      };
+
+    expect(await runCli(["send", "hello", "--title", "显式标题"], env, io(), fetchMock)).toBe(0);
+    expect(sentBody()).toEqual({ title: "显式标题", body: "hello" });
+
+    fetchMock.mockClear();
+    const multi = "第一句。第二句还很长。";
+    expect(await runCli(["send", multi], env, io(), fetchMock)).toBe(0);
+    expect(sentBody()).toEqual({ title: "第一句。", body: multi });
+
+    fetchMock.mockClear();
+    const lined = "首行\n第二行";
+    expect(await runCli(["send", lined], env, io(), fetchMock)).toBe(0);
+    expect(sentBody()).toEqual({ title: "首行", body: lined });
+
+    fetchMock.mockClear();
+    const crlf = "首行\r\n第二行";
+    expect(await runCli(["send", crlf], env, io(), fetchMock)).toBe(0);
+    expect(sentBody()).toEqual({ title: "首行", body: crlf });
+    expect(sentBody().title).not.toContain("\r");
+
+    fetchMock.mockClear();
+    const loneCr = "首行\r第二行";
+    expect(await runCli(["send", loneCr], env, io(), fetchMock)).toBe(0);
+    expect(sentBody()).toEqual({ title: "首行", body: loneCr });
+    expect(sentBody().title).not.toContain("\r");
+
+    fetchMock.mockClear();
+    const long = `${"字".repeat(41)}结尾`;
+    expect(await runCli(["send", long], env, io(), fetchMock)).toBe(0);
+    expect(sentBody()).toEqual({ title: `${"字".repeat(40)}…`, body: long });
+
+    fetchMock.mockClear();
+    const emoji = `${"👍".repeat(41)}tail`;
+    expect(await runCli(["send", emoji], env, io(), fetchMock)).toBe(0);
+    const emojiSent = sentBody();
+    expect(emojiSent.title).toBe(`${"👍".repeat(40)}…`);
+    expect(Array.from(emojiSent.title)).toHaveLength(41);
+    expect(emojiSent.body).toBe(emoji);
+
+    fetchMock.mockClear();
+    const mixed = `${"a".repeat(39)}👍more`;
+    expect(await runCli(["send", mixed], env, io(), fetchMock)).toBe(0);
+    expect(sentBody()).toEqual({ title: `${"a".repeat(39)}👍…`, body: mixed });
+
+    expect(defaultSendTitle("  padded. rest  ")).toBe("padded.");
+    expect(defaultSendTitle("hello? world")).toBe("hello?");
+    expect(defaultSendTitle("你好！后面")).toBe("你好！");
+    expect(defaultSendTitle("hello\r\nworld")).toBe("hello");
+    expect(defaultSendTitle("hello\rworld")).toBe("hello");
+    expect(defaultSendTitle("hello\r\nworld")).not.toContain("\r");
+    expect(defaultSendTitle("hello\rworld")).not.toContain("\r");
+    expect(defaultSendTitle("   ")).toBe("Octoooo 消息");
   });
 
   it("send 只使用 OCTO_URL 的 origin 根路径", async () => {
@@ -147,7 +217,9 @@ describe("octo CLI", () => {
     const spawnEnv: NodeJS.ProcessEnv = {
       ...process.env,
       DOTENV_CONFIG_PATH: envDirectory,
+      NODE_NO_WARNINGS: "1",
     };
+    delete spawnEnv.FORCE_COLOR;
     for (const key of Object.keys(spawnEnv)) {
       if (key.startsWith("OCTO_")) delete spawnEnv[key];
     }
