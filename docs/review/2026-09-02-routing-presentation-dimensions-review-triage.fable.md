@@ -6,7 +6,7 @@
 
 ## 0. 结论
 
-**截至 c3 的流程结论：`S2 COMPLETE / VALID GREEN / FULL GATE PASS`。**
+**截至 S3 c2 的流程结论：`S3 COMPLETE / VALID GREEN / FULL GATE PASS / FINAL P2 SWEEP CLOSED`。**
 
 - c1 仍是 `STOP_FOR_OWNER / INVALID_REVIEW`，以下 §1–§3 保留其原始证据，不追认 verdict。
 - c2 在 HEAD=`acdf4af2d88a85f9caccdaf6869a1c0d960c810d`、git-diff-v1=
@@ -16,6 +16,12 @@
   git-diff-v1=`fc1cc8f75d832dbf45948763e8a21f507cd0dd9dacfda6639eea296d2d69c843`
   得到 ordinal 3 有效 GREEN，并通过冻结合同的三项完整门禁。
 - S2 最终 tracked diff 仅 docs/19；没有 schema、`devices.yaml`、src、tests 或依赖改动；§9 仍未填。
+- S3 已按 owner 裁决填写 docs/19 §9，并生成、评审
+  `docs/20-contract-upgrade-IMPL-PROMPT.md`；c2 最终 candidate=
+  `e6d3dfe01e9f43234046e32dd751517fbc7cc3243c5a09831adfa920ebb7dbcb`，有效 GREEN，
+  三项 required gates 全绿。schema、`devices.yaml`、src、tests 仍未施工。
+- 2026-09-02 已执行本任务唯一一次 final P2 sweep；`C2-P2-1`、`C3-P2-1`
+  均以 `absorbed` 收口到 docs/20 的未来施工验收，不把合同落盘误报为产品已修复。
 
 ### c1 历史结论（原样保留）
 
@@ -120,7 +126,10 @@ replacement 还提出 3 个 P2 候选（未合并 ledger）：events 表无 `sub
 `acknowledged_at` 保留语义缺 fixture/schema 对账；`actions[].id` 唯一性缺 semantic validator 或重复 ID
 反例。由于整个 manifest 无效，这三项只能保留为未消费建议。
 
-## 4. Owner decision record（仍未裁）
+## 4. Owner decision record（S2 时未裁；S3 已 supersede）
+
+本节保留 S2 当时状态作历史证据。S3 owner 裁决已写入 docs/19 §9：D1=`S1`、D2=`A`；
+实际 schema / 产品施工仍等待 owner 下一条消息。
 
 ### D1 · `source` 存储形态
 
@@ -139,7 +148,7 @@ replacement 还提出 3 个 P2 候选（未合并 ledger）：events 表无 `sub
 
 裁决：□ A　□ B　□ 暂缓
 
-## 5. 停止点
+## 5. S2 阶段停止点（历史；已由 S3 owner 授权解除）
 
 - 不修改 `docs/contracts/*.schema.json`、产品代码或测试。
 - 不启动 E1、v1.5b、真实 presence、按人路由或任何真实通道。
@@ -198,17 +207,59 @@ owner 新周期授权后，c3 机械结转 c2 三个 blocker：
 
 ## 7. Deferred P2 ledger（task 唯一台账）
 
-### `C2-P2-1` · open
+### `C2-P2-1` · absorbed
 
 - first seen：`0947e882bf680efc18fcab6cb604297c47fa3cd2a1a11cbe5106b5046a9a1b80`
+- last validated：`e6d3dfe01e9f43234046e32dd751517fbc7cc3243c5a09831adfa920ebb7dbcb`
 - 内容：补 `acknowledged → dismissed` 后仍保留 `acknowledged_at` 的正例及破坏性反例，
   让失败原因直接落在时间戳保持条件，而不是先被 1.0 不支持 `status=read` 拦截。
-- 处置：Deferred；S2 未修，不触发返工。ordinal 2 曾用同一 ID 描述 created migration fixture，
-  与 c2 已存在 ID 冲突；未覆盖本条，最终 reviewer 使用新 ID 记录该问题。
+- resolution：absorbed into `docs/20-contract-upgrade-IMPL-PROMPT.md` 的
+  `delivery-1.1.0-dismissed-keeps-acknowledged_at` 正例、S2
+  `assertDeliveryAckTimestampInvariant` 破坏性反例与 focused gate。此状态只表示未来施工合同已吸收，
+  不表示产品代码已修复。
 
-### `C3-P2-1` · open
+### `C3-P2-1` · absorbed
 
-- first/last validated：`fc1cc8f75d832dbf45948763e8a21f507cd0dd9dacfda6639eea296d2d69c843`
+- first seen：`fc1cc8f75d832dbf45948763e8a21f507cd0dd9dacfda6639eea296d2d69c843`
+- last validated：`e6d3dfe01e9f43234046e32dd751517fbc7cc3243c5a09831adfa920ebb7dbcb`
 - 内容：§4.1/§4.1.1 已钉 `activity.created count == 1`，但 §6.6 的完整 Golden fixture
   清单尚缺 count==1 正例，以及 count==0、count>1 同源/异源反例。
-- 处置：Deferred；不影响 S2 GREEN。后续 schema 施工合同应把失败发生在任何 DDL 前写成门禁。
+- resolution：absorbed into `docs/20-contract-upgrade-IMPL-PROMPT.md` 的 S2
+  `s1-count-eq-1`、`s1-count-eq-0`、`s1-count-gt-1-same-source`、
+  `s1-count-gt-1-diff-source` fixtures 与 DDL 前 `PRAGMA` 反例门禁。此状态只表示未来施工合同已吸收，
+  不表示迁移代码已实现。
+
+## 8. S3 合同 c1/c2 监督交付闭环
+
+### 8.1 c1 停止点
+
+c1 最终 candidate=`c769be8402ea89888b31aefe6ff2fcea03f654826cf6d567022698c2c7327064`；
+ordinal 4 有效 RED 确认 B1/B2 已关闭，但发现 B5（历史 delivery 终态 backfill）、
+B6（terminal late-ack Gateway/result 闭环）、B7（1.1 POST 非默认事属性贯通）。c1 产品修复、
+复审与 strategy reset 预算耗尽后停止，未 commit/push，等待 owner 新 cycle 授权。
+
+### 8.2 c2 修复、复审与门禁
+
+- owner 于 2026-09-02 明确授权修复 B5/B6/B7 并重新评审；c2 零成本结转三项 blocker。
+- Grok repair 1：exit 0，`stopReason=end_turn`，actual model=`grok-4.6-build`；日志
+  SHA-256=`b5eaf78e7d1f8386b1aeac8ea9b6ddc3e25654b9b6a261633186bec9d34f46a4`。
+- 新 candidate=`e6d3dfe01e9f43234046e32dd751517fbc7cc3243c5a09831adfa920ebb7dbcb`；
+  handoff validator exit 0，实施日志的 edit target 仅 docs/20。
+- Codex `gpt-5.6-sol/max` ordinal 2：runner exit 0，`turn.completed`，日志
+  SHA-256=`49ce2e1d8f939ef303ff7f0960d8ba307831c9bf73e7bf2ef08af49ad7b975d7`；
+  有效 GREEN，P0/P1 blocker 为空，P2 delta 为空。validator 原样输出：
+
+```json
+{"next_action":"full_gate","policy_mode":"policy","policy_revision":"2.4.2","policy_source":"sibling:v2-policy.json","rule_ids":[],"status":"valid"}
+```
+
+required full gates 均 exit 0：
+
+- `handoff-validation`：log SHA-256=`af38819ae8f8622a8052a5e6a7afeb5cf86d21274ce037a802858b16267e0b91`
+- `contract-structure`：初始 matcher 把 `**focused gate（…）**` 错写成精确
+  `**focused gate**` 而程序性失败；一次定向修正后 exit 0，log SHA-256=
+  `809769155e31c2234e5ec95389b8ccc2691282a219d7968051f8610f75a6fc43`
+- `review-manifest`：log SHA-256=`c487b9aa379054e5ca8c5c7b28eb73e16635160e4bb1ca940ec9437ce78a1c85`
+
+`cycle_control --finalize` 返回 `status=finalized`。随后只执行一次 final P2 sweep，
+机械收口本节上方两条 ledger；未开启第二次 semantic review，未修改 schema、实例、src 或 tests。

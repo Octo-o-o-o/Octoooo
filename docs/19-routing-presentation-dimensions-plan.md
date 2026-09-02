@@ -2,8 +2,8 @@
 
 > 地位：承接 [docs/05](05-open-questions-and-next.md) §3.1 第 2 项的**契约方案**，供
 > owner 裁决后进入流程分级②（三份核心契约对抗评审）。本文**不是施工授权**，不改
-> schema、代码、测试或其它 canonical 文档。两组 owner choice（`source` 存储形态、
-> `acknowledged` 死状态/死事件）保持并列，正文不替 owner 选择。
+> schema、代码、测试或其它 canonical 文档。S2 评审时两组 owner choice（`source`
+> 存储形态、`acknowledged` 死状态/死事件）保持并列；S3 已在 §9 按 owner 当前消息记录。
 >
 > 红线沿用：弱输入不得授权工具调用（docs/03 R5）；`acknowledged ≠ read`（R7）；
 > 配对 ≠ owner 认证、弱终端默认 draft、点击不是已读、read 不是 approve
@@ -25,11 +25,16 @@
 > 2026-09-02 c3 repair 2：补 `pair.request.profile` 的 `pairings.requested_profile`
 > durable 暂存、批准复制、owner override 优先级与回显。不改已关闭的旧网关 406 /
 > created 唯一性段落，不改 `C2-P2-1`，不填 §9。
+>
+> 2026-09-02 S3 owner record：D1 选择 S1，D2 选择 A；升版施工合同必须把
+> Activity、event-envelope、provider-inventory 三份 schema 与 `devices.yaml`
+> 实例放进同一升级/回滚窗口。该绑定边界 supersede c2 中“inventory 保持 1.0.0”
+> 的方案选择；本阶段仍只生成施工合同，不修改 schema、实例或产品代码。
 
 ## 0. 本文地位、事实分层与范围边界
 
-本阶段唯一交付物是本文件。验收合同 A1–A8 / R1 的覆盖见 §8；两组待填的 owner
-decision record 见 §9。
+S2 的唯一交付物是本文件，验收合同 A1–A8 / R1 的覆盖见 §8。S3 已在 §9 记录两组
+owner decision；S3 唯一新增交付物是单独的 schema 施工合同，仍不直接施工。
 
 ### 0.1 三层区分（已实现 / 拟议 / 本阶段禁止施工）
 
@@ -873,16 +878,20 @@ UPDATE activities
    `activity.acknowledged`；新增 `decision.drafted`（§3.5）；`routing.decided`
    payload 增加 §2.4 字段；`activity.created` inline data 改为引用新 Activity
    schema。
-3. **WS `hello` 与 REST 版本选择**（同一版本闭集与下投影，见 §6.2）：
+3. **provider-inventory schema 与正式 `devices.yaml` 实例**同步升新 const：即使本次
+   不增 Provider 字段，也要把 `$id`、schema `schema_version` const、根目录
+   `devices.yaml` 的每个实例版本、fixtures、加载验证与回滚作为同一原子升级边界，
+   防止 schema/实例半升版。详见 §6.5.1。
+4. **WS `hello` 与 REST 版本选择**（同一版本闭集与下投影，见 §6.2）：
    `protocol_version` 升到与契约一致的新 const；hello 增加 `capabilities` 闭集与
    `activity_schema` / `event_schema` 声明。REST **不**依赖 hello；WS 客户端输入
    见 §6.2.2，**不是**未定义的「capability 交集」。
-4. **入站 allowlist**：`POST /v1/events`、`pair.request` / `auth` 的
+5. **入站 allowlist**：`POST /v1/events`、`pair.request` / `auth` 的
    `assertOnlyKeys` 扩到新可选键——仅当**所选协议版本**为新版本（REST 看
    §6.2.1，WS 看 §6.2.2 的 `session.protocol_version`）。旧网关或 1.0.0 选择下
    继续拒新键。
-5. **types.ts / 校验器 / golden fixtures**（施工阶段，不在本文落地）。
-6. **Device 列**：profile 五列（`form_factor` / `occasion` / `mobility` /
+6. **types.ts / 校验器 / golden fixtures**（施工阶段，不在本文落地）。
+7. **Device 列**：profile 五列（`form_factor` / `occasion` / `mobility` /
    `presentation_cap` / `auth_class`，DEFAULT 对齐 §2.2 旧设备缺省）与
    `profile_source TEXT NOT NULL`（每字段来源 JSON）；另加
    `protocol_version TEXT NOT NULL DEFAULT '1.0.0'` 与
@@ -890,17 +899,14 @@ UPDATE activities
    `requested_protocol_version` / `requested_capabilities` /
    `requested_profile`（规范化 JSON 或 NULL），供批准前暂存。权威在 SQLite
    行，不在 `ClientSession`。
-7. **events 提取列** `subject_kind` / `subject_id`（§4.2.1；S1 回填预扫描也可
+8. **events 提取列** `subject_kind` / `subject_id`（§4.2.1；S1 回填预扫描也可
    用 JSON 提取，但 S2 查询路径必须有正规化列或明示的表达式索引）。
 
 明确**不**纳入本次升版（避免顺手第二次演进）：
 
-- provider-inventory **字段**（端 profile 在 Device 不在 inventory）。
-  `$id` / `schema_version` **保持** `urn:octoooo:schema:provider-inventory:1.0.0`
-  与 const `"1.0.0"`——无字段变化却升 const 会让严格校验的
-  [devices.yaml](../devices.yaml) 在新 validator 下启动失败，见 §6.5.1。
-  「三份契约同步升版」仅指 **Activity + event-envelope** 必须同批；inventory
-  不因这次升版改 `$id`。
+- provider-inventory **业务字段**（端 profile 在 Device，不在 inventory）。但其
+  `$id` / `schema_version` 与正式 `devices.yaml` 实例仍按 S3 owner record 同批升版，
+  这属于版本原子性，不代表新增 inventory 业务字段。
 - Device.owner / 按人路由（Q9 无关，Q6 backlog）。
 - E1 `approved_via`、enrollment ticket、pairing.approved 的 source 约束
   （docs/15：那是 E1 自己的信封升版；若 E1 与本升版时间重叠，**合并成一次**
@@ -1367,7 +1373,7 @@ type 但其合法形状是 owner/owner；新形状走 §5.3.1 抑制，而不是
 | 双跑 | 不允许两个网关版本写同一库。升版窗口单写 |
 | 回滚 | （1）停网关；（2）恢复备份库与 1.0.0 schema 文件及 `devices.yaml`；（3）禁止「只回代码不回库」。加列回滚用备份，不用 DROP COLUMN 赌数据 |
 | 失败 | 迁移脚本非零即停，不启动网关 |
-| Provider inventory 实例 | 见 §6.5.1：本次默认不升 inventory `$id`；仍要把加载路径与假绿/启动失败写进施工边界 |
+| Provider inventory 实例 | 见 §6.5.1：schema `$id` / const 与根目录 `devices.yaml` 实例同批升版；加载、fixture、备份、回滚和防半升版门禁都在施工边界 |
 
 #### 6.5.1 `devices.yaml` / provider-inventory 实例
 
@@ -1375,26 +1381,25 @@ type 但其合法形状是 owner/owner；新形状走 §5.3.1 抑制，而不是
 （[src/providers.ts](../src/providers.ts) L42–49；gateway.ts L151）。正式实例是
 仓库根目录 [devices.yaml](../devices.yaml)，`schema_version: 1.0.0`。
 
-**本次选择：不升 provider-inventory 的 `$id` / `schema_version`。** 理由：§6.1
-不改 inventory 字段；若只改 const，现有实例会在新 validator 下因
-`schema_version` 不匹配而启动失败，或有人改 yaml 的版本字符串造成「无字段变化
-的假迁移」。Activity 与 event-envelope 仍必须同批升 `$id`。
+**S3 owner 绑定选择：升 provider-inventory 的 `$id` / `schema_version`，并与
+`devices.yaml` 实例同批切换。** 理由不是业务字段变化，而是 owner 要求三份 schema
+一次性升版；必须用同一提交、同一验证窗口避免严格 validator 下的 schema/实例半升版。
 
-施工边界（即使不升 inventory 也必须做）：
+施工边界：
 
 1. 加载路径保持 `ProviderRegistry.fromFile(config.providerInventoryPath)`。
-2. 升版后 focused gate：用**当前** devices.yaml 跑 inventory 校验必须绿；网关
-   启动不得因 inventory 失败。
-3. 反例门禁：若施工误把 inventory schema 的 `schema_version` const / `$id`
-   改成新版本却不改 devices.yaml → 启动失败，视为施工缺陷，不得当兼容成功。
-4. 版本/fixture：contracts 测试继续锁 1.0.0 inventory 实例；不把 yaml 改成新
-   const。
+2. 升版后 focused gate：用**已同步改为新 const** 的 devices.yaml 跑 inventory
+   校验必须绿；网关启动不得因 inventory 失败。
+3. 反例门禁：inventory schema 已升而 devices.yaml 未升、或实例已升而旧 schema
+   校验，二者都必须失败；不得把任一半升版当兼容成功。
+4. 版本/fixture：保留 1.0.0 inventory 历史 fixture，并增加新 const 的正式实例
+   正例；根目录 devices.yaml 每个 `schema_version` 必须与新 schema const 一致。
 5. 备份与回滚：备份集包含 sqlite + schema 文件 + `devices.yaml`。回滚恢复这
    三样。即使 yaml 本轮无 diff，也禁止「回代码不回 yaml」。
 
-若将来（另一份合同）真的给 inventory 加字段：必须同时升 `$id`/`schema_version`、
-改 devices.yaml 每一处 `schema_version`、更新 fixtures、先备份再切换；失败则
-恢复旧 schema + 旧 yaml，不得让正式实例在新 validator 下假绿。
+本次不增加 inventory 业务字段。将来若另加字段，仍需另立合同；不得借本次仅版本
+原子性升级偷带字段。失败时恢复旧 schema + 旧 yaml，不得让正式实例在新 validator
+下假绿。
 
 ### 6.6 Golden fixtures（升版施工的验收物，本阶段只定义）
 
@@ -1509,9 +1514,10 @@ E1 ticket、v1.5b ntfy 映射、真实 presence、家庭按人路由、音箱/�
 
 ### 8.1 Schema / fixture
 
-- Activity 与 event-envelope 的 `$id` / `schema_version` 同步为新 const；1.0.0
-  文件作为历史 fixtures 保留或以测试内联快照锁住。provider-inventory **保持**
-  1.0.0（§6.5.1）；`pnpm test:contracts` 必须仍能校验当前 devices.yaml。
+- Activity、event-envelope、provider-inventory 三份 schema 的 `$id` /
+  `schema_version` 同步为新 const；1.0.0 文件作为历史 fixtures 保留或以测试内联
+  快照锁住。根目录 `devices.yaml` 实例同步改为新 const；`pnpm test:contracts`
+  必须同时证明新实例通过、schema/实例任一半升版失败。
 - §6.6 正反例全部进 `pnpm test:contracts`（或后继命令）；反例必须红。重复
   `actions[].id` 反例以 semantic validator 为准，不得只靠 JSON Schema。
 - `additionalProperties: false` 在新 schema 上仍在；用 1.0.0 校验器校验带新字段
@@ -1632,14 +1638,15 @@ ntfy-mobile=`summary`，activity-inbox=`silent`。无 actions。每条只有**�
 6. §5.3.1 承认 1.0 已有 `activity.acknowledged` type 及其 owner/owner 约束；
    新形状、1.0 抑制、旧 journal 按自身版本只读、禁止伪装成 1.0。
 7. §5.3.2 案 B 多写有共同 SQLite 事务、CAS、幂等键与崩溃/重复/已 read 场景。
-8. §6.5.1 写明 inventory `$id` 不升的原因，以及 devices.yaml 加载路径、假绿、
-   备份回滚。
+8. §6.5.1 / §9：三份 schema（Activity、event-envelope、provider-inventory）与根
+   `devices.yaml` 在未来施工中原子升到 `1.1.0`；本 S3 仍只出施工合同，不施工。
+   加载路径、半升版假绿门禁、备份回滚仍按 §6.5.1。
 9. §7.2 与 docs/05「三候选无硬技术依赖」一致，无「E1 不得开工」硬前置。
 10. §4.2.1 不引用不存在的 `events.subject_id` 列；给出 ADD 列 + 索引验收。
 11. §6.6 / §8.5 含 `acknowledged_at` 保留的正反例；§3.4 / §6.6 含 actions id
     由 semantic validator 执行及重复 id 反例命令。
-12. §9 两组 decision record 待填，无裁决/日期/记录人/理由；正文无「已决定/
-    最终采用」。实机项仍 ⚠️。不声称 c1 有有效 verdict。
+12. S2 review 时 §9 两组 decision record 尚未填写；S3 已按 owner 当前消息记录
+    D1=S1、D2=A 与日期/记录人/理由。实机项仍 ⚠️，不声称 c1 有有效 verdict。
 13. §6.2.2.1：`pair.request.profile` 校验成功后与 protocol/capabilities 同一
     事务写入 `pairings.requested_profile`；批准从该 durable 列恢复并与 Device
     写入同一事务；优先级 owner override > requested_profile > §2.2 缺省；
@@ -1648,10 +1655,10 @@ ntfy-mobile=`summary`，activity-inbox=`silent`。无 actions。每条只有**�
 
 ---
 
-## 9. Owner decision record（各二选一；未裁）
+## 9. Owner decision record（已裁；S3 仅据此生成施工合同）
 
-填写前两组均视为未裁，升版施工合同不得开工。不得在其它文档抢先写「采用 S1」
-或「采用案 A」。
+以下裁决来自 owner 当前消息；S3 可据此生成施工合同，但仍不得在本阶段直接修改
+schema、`devices.yaml`、产品代码或测试。
 
 ### D1 · `source` 存储形态
 
@@ -1660,9 +1667,11 @@ ntfy-mobile=`summary`，activity-inbox=`silent`。无 actions。每条只有**�
 | **S1** | Activity 冗余字段，与 `activity.created` 信封双写，读路径走对象 |
 | **S2** | Activity 不增字段，读路径投影 `activity.created` 信封（可另建非契约投影表） |
 
-- 裁决：□ S1　　□ S2　　□ 暂缓（暂缓则本升版整包不得开工）
-- 日期 / 记录人：
-- 理由（必填）：
+- 裁决：☑ S1　　□ S2　　□ 暂缓
+- 日期 / 记录人：2026-09-02 / owner（由 supervisor 记录）
+- 理由（必填）：Activity 冗余 `source`，与 `activity.created` 信封在同一事务双写；
+  迁移找不到恰好一条 created 事件、source 冲突或 source 未进入 allowlist 时
+  fail-closed，停止且不写 `unknown`、不默认 `webhook`。
 
 ### D2 · `activity.status="acknowledged"` / 事件 `activity.acknowledged`
 
@@ -1673,9 +1682,18 @@ ntfy-mobile=`summary`，activity-inbox=`silent`。无 actions。每条只有**�
 
 两案都包含 §5.1 的 delivery `read`/`dismissed` 终态。
 
-- 裁决：□ A　　□ B　　□ 暂缓（暂缓则本升版整包不得开工）
-- 日期 / 记录人：
-- 理由（必填）：
+- 裁决：☑ A　　□ B　　□ 暂缓
+- 日期 / 记录人：2026-09-02 / owner（由 supervisor 记录）
+- 理由（必填）：从 Activity 权威状态删除 `acknowledged`，从事件枚举删除
+  `activity.acknowledged`；ack 只保留在 delivery 层。delivery 的 `read` /
+  `dismissed` 吸收终态同批补齐，保持 acknowledged ≠ read ≠ approve。
+
+### S3 绑定交付边界
+
+- 三份 schema（Activity、event-envelope、provider-inventory）与根目录
+  `devices.yaml` 实例一次性升到同一新版本窗口；不得拆提交或半升版。
+- 本记录只授权生成/评审 `docs/20-contract-upgrade-IMPL-PROMPT.md`；实际 schema、
+  实例、产品代码和测试施工等待 owner 下一条消息。
 
 ---
 
@@ -1683,8 +1701,8 @@ ntfy-mobile=`summary`，activity-inbox=`silent`。无 actions。每条只有**�
 
 立即停止、不得「先写一半 schema」：
 
-1. 试图在未填 §9 的情况下改 `docs/contracts/*.schema.json` 或生产代码。
-2. 把 S1/S2 或 A/B 写成既成事实。
+1. 在没有独立施工授权时修改 `docs/contracts/*.schema.json`、`devices.yaml` 或生产代码。
+2. 偏离 §9 已记录的 S1/A，或把未选择的 S2/B 混入施工合同。
 3. 将 `additionalProperties: false` 解释为旧客户端透明接受新字段，或改 `true` 换兼容。
 4. 为弱通道 actions 增加 `side_effect_allowed=true` 或「低风险直接生效」。
 5. 启用 `privacy_input_to_strong_auth` 却无 owner 当前消息明示。
