@@ -4,10 +4,14 @@
 让一条事项在所有设备间共享唯一的权威状态（读没读，只记一次）。
 用薄核心契约 + adapter 组合既有生态实现，不重新造轮子。第一块要点亮的屏：M5Stack Tab5。
 
-> 当前状态：**docs/10 软件出口已达，2026-09-02 文档 ↔ 实施对账收口完成**。
+> 当前状态：**docs/10 软件出口已达，2026-09-02 文档 ↔ 实施对账收口完成；W-fix-2 已交付；docs/19 已落盘但 c1 评审未有效消费**。
 > [docs/10](docs/10-no-tab5-readiness-IMPL-PROMPT.md) 的软件门禁为 `LOCAL_GREEN`（2026-08-31 三引擎补绿）；
-> 跨设备加固、Web Surface 重设计与 PWA、Tab5 列表式 UI、W-fix 缺陷修复包均已实施；本轮文档 ↔ 实施
-> 双向对账、零上下文 Codex 交叉评审与门禁记录见 [对账 readback](docs/review/2026-09-02-docs-vs-implementation-readback.fable.md)。当前没有在途施工合同，下一份合同按
+> 跨设备加固、Web Surface 重设计与 PWA、Tab5 列表式 UI、W-fix 与 W-fix-2 均已实施
+> （W-fix-2 证据 [w-fix-2-evidence](docs/review/w-fix-2-evidence.md)）；本轮文档 ↔ 实施
+> 双向对账、零上下文 Codex 交叉评审与门禁记录见 [对账 readback](docs/review/2026-09-02-docs-vs-implementation-readback.fable.md)。
+> [docs/19](docs/19-routing-presentation-dimensions-plan.md) 契约方案已落盘，c1 两份
+> manifest 均无效、未消费任何语义 verdict，现由 owner 授权新 cycle 继续。
+> 当前没有在途施工合同，下一份施工合同按
 > [docs/05 §3.1](docs/05-open-questions-and-next.md) 总序由 owner 裁决；
 > [docs/09](docs/09-cross-device-hardening-IMPL-PROMPT.md) 只作历史记录，已被 docs/10 supersede。
 > 编译或门禁不等于 Mac mini / iPad / Windows / Harmony / Tab5 实机端到端交付。
@@ -87,6 +91,8 @@ pnpm gate
 | [docs/15-device-enrollment-design.md](docs/15-device-enrollment-design.md) | 设备接入方式全景：发现×传递×批准三维抽象、信道裁定矩阵、enrollment payload 与协议扩展口 | canonical · 设计记录（非施工授权） |
 | [docs/16-watch-surface-plan.md](docs/16-watch-surface-plan.md) | 手表优先方案：v1 通知镜像面 + v1.5 轻输入面（腕上语音速记 / draft 裁决按钮）、S9 实测清单、跨平台矩阵 | canonical · Q8 裁定方案 |
 | [docs/17-w-fix-IMPL-PROMPT.md](docs/17-w-fix-IMPL-PROMPT.md) | W-fix 缺陷修复包实施交接：Web 离线操作反馈、Tab5 时间本地化、契约诚实化注记 | 交接文档（2026-09-02 已实施，证据 [review/w-fix-evidence.md](docs/review/w-fix-evidence.md)；Tab5 实机 ⚠️） |
+| [docs/18-w-fix-2-IMPL-PROMPT.md](docs/18-w-fix-2-IMPL-PROMPT.md) | W-fix-2 backlog 小合同：send 默认 title、Mac callback POST-only、mac-surface 默认 device id、WS 稳定错误码、ntfy priority 配置开关、列表行内草稿保留、Tab5 read/dismiss 失败恢复 | 交接文档（已实施），证据 [review/w-fix-2-evidence.md](docs/review/w-fix-2-evidence.md) |
+| [docs/19-routing-presentation-dimensions-plan.md](docs/19-routing-presentation-dimensions-plan.md) | 路由与呈现维度扩展契约方案（事×端×时；source / acknowledged 两组 owner choice 并列） | 契约方案，当前等待有效评审与 owner 裁决 |
 | [docs/contracts/](docs/contracts/README.md) | Provider inventory、Activity、事件信封三份 JSON Schema 与 validator profile | canonical · 机器契约 |
 | [firmware/tab5/](firmware/tab5/README.md) | ESP32-P4 两阶段固件、ESP32-C6 配套固件与实机步骤 | 实现与硬件验收手册 |
 | [experiments/ipad2-monitor/](experiments/ipad2-monitor/README.md) | iPad 2 / iOS 9 旧设备作弱显示终端的独立实验：ES5 页面 + 15 s 快照轮询、假数据；不接网关、不进 `pnpm gate` | 实验（spike，soak 结论待回填 docs/05） |

@@ -191,7 +191,11 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       const clock = await page.locator(".widget-clock-time").textContent();
       expect(clock).toMatch(/^[0-9]{2}:[0-9]{2}$/);
       expect(await page.locator(".desk-widget-inbox").innerText()).toContain("2");
-      expect(await page.locator(".desk-widget-today").innerText()).toContain("收到");
+      await waitFor("今日组件收到", async () =>
+        (await page.locator(".desk-widget-today").innerText()).includes("收到")
+          ? true
+          : null,
+      );
       expect(await page.locator(".desk-widget-status").innerText()).toContain("ok");
 
       await page.locator('.nav-btn[data-nav="history"]').click();

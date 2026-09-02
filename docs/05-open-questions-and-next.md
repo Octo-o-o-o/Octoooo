@@ -40,6 +40,10 @@
   [2026-09-02-docs-vs-implementation-readback.fable.md](review/2026-09-02-docs-vs-implementation-readback.fable.md)。当前**没有在途施工合同**：下一份合同按 §3.1
   总序由 owner 在三个候选中裁决；物理协作项（Tab5 实机、Mac mini launchd、iPad/Windows/Harmony
   真机、S9 手表实测）照旧 ⚠️。
+- **2026-09-02 W-fix-2 已交付**：docs/18 七项 backlog 软件修复已完成，证据
+  [review/w-fix-2-evidence.md](review/w-fix-2-evidence.md)；不把 Tab5 实机或真实 ntfy 写成已验证。
+  同日 [docs/19](19-routing-presentation-dimensions-plan.md) 契约方案已落盘，但 c1 两份
+  review manifest 均无效、未消费任何语义 verdict；现由 owner 当前消息授权新 cycle 继续。
 - **历史流程分级（标准的分层，不是折扣）**：
   1. spike：轻流程，可由会话直接实施——spike 的使命是廉价回答技术问题，代码允许丢弃重写，
      但**结论必须落档**（回填本文档 §2 对应条目，附证据），供后续决策引用；
@@ -362,6 +366,14 @@ T3 受控输入 / 审批 / 通知与日常验收。Pass/Fail、现有命令与�
   完成时态，已改写）。评审记录中的本机绝对路径改为仓库相对链接。逐轮 verdict、门禁原文与收口提交
   记录见 [2026-09-02-docs-vs-implementation-readback.fable.md](review/2026-09-02-docs-vs-implementation-readback.fable.md)。
 
+- 2026-09-02：W-fix-2（[docs/18](18-w-fix-2-IMPL-PROMPT.md)）已交付，证据
+  [review/w-fix-2-evidence.md](review/w-fix-2-evidence.md)。七项软件修复：`send` 默认 title、
+  Mac callback GET 收窄为 POST-only、mac-surface 默认 device id、WS 稳定错误码与文案解耦、
+  ntfy priority 配置开关、列表行内回发草稿保留、Tab5 read/dismiss 失败后恢复按钮。
+  Tab5 实机与真实 ntfy 未验证。同日 [docs/19](19-routing-presentation-dimensions-plan.md)
+  契约方案已落盘，c1 两份 review manifest 均无效，未消费任何语义 verdict；现由 owner
+  当前消息授权新 cycle 继续。
+
 ## 5. Backlog（范围泄压阀）
 
 超出完整织网 v1 范围的想法一律记到这里，不立即执行；由 owner 在后续立项时统一取舍（§0）。
@@ -382,17 +394,12 @@ T3 受控输入 / 审批 / 通知与日常验收。Pass/Fail、现有命令与�
   delivery 徽标已实现，缺的只是来源显示——依赖维度立项裁决 source 存储形态后落地）
 - context 切换对已投递呈现无追溯力（外部发现 #8；设计内行为——投递目标冻结于
   routing.decided 快照，是否需要「切 dnd 撤回已弹横幅」由维度立项一并考虑）
-- mac 回调通道接受 GET（外部发现 #9，R4 收窄：现行 mac-notifier 用 curl POST，GET 是
-  未被使用的多余面；确认无其他 GET 消费者后收窄为 POST-only）
-- mac-surface 默认 `device_id="mac-notification"` 常量（外部发现 #10；多 Mac 并跑会撞
-  同一设备 id，`OCTO_MAC_DEVICE_ID` 可配但默认值易踩）
-- WS error 以中文文案精确匹配触发清 token 重配对（外部发现 #13，`web/app.js`；应改
-  稳定错误码/关闭码，并连带展示 WS close reason——#11 经 R4 勘误收窄后并入本条；
-  协议兼容式新增，单独小立项，不并入 W-fix）
-- `send` 默认 title 取正文前 80 字的 CLI UX 小修复（外部发现 #7，R4 勘误：`--title`
-  已存在，改默认值不依赖维度立项，独立小项）
-- ntfy `tags`/`click` 字段评估（外部发现 #14 补裁决：priority 归 docs/16 T7；
-  tags/click 随 T5/T7 实测结果一并评估是否启用）
+- Mac callback GET 收窄：已完成（W-fix-2，`b003c45`，证据 [review/w-fix-2-evidence.md](review/w-fix-2-evidence.md)）
+- mac-surface 默认 device id：已完成（W-fix-2，`b003c45`，证据 [review/w-fix-2-evidence.md](review/w-fix-2-evidence.md)）
+- WS 稳定错误码与文案解耦：已完成（W-fix-2，`b003c45`，证据 [review/w-fix-2-evidence.md](review/w-fix-2-evidence.md)）
+- `send` 默认 title：已完成（W-fix-2，`b003c45`，证据 [review/w-fix-2-evidence.md](review/w-fix-2-evidence.md)）
+- ntfy priority 配置开关：已完成（W-fix-2，`b003c45`，证据 [review/w-fix-2-evidence.md](review/w-fix-2-evidence.md)）；真实 ntfy 未验证
+- ntfy `tags`/`click` 字段评估（外部发现 #14；随 T5/T7 实测结果一并评估是否启用）
 - Tab5 语音输入面（从 M0 移出，归 M4+；须先过 03 R5 安全设计）
 - 可解释路由报告 UI（Decision Ledger 的完整呈现层；M2 只做数据与最小可解释）
 - 设备凭据生命周期：陈旧 device 清理与保留策略（revoke/rotate 及 `device.revoked` /
@@ -410,9 +417,6 @@ T3 受控输入 / 审批 / 通知与日常验收。Pass/Fail、现有命令与�
 - iPad 2 / iOS 9 旧设备作弱显示终端（`experiments/ipad2-monitor/`，2026-09-01 起的独立实验：ES5 页面 +
   15 s 全量快照轮询 + 前台常亮，假数据、不接网关、不进 `pnpm gate`，默认监听 `0.0.0.0:8788` 仅限可信
   LAN）：24h / 72h / 7d soak 结论待回填，再决定是否转为 e-ink/低功耗形态（docs/14 §3）的正式 Surface
-- Web 列表卡片的行内回发输入在 `renderInbox()` 重绘（sync / `activity.*` 事件）时丢失正在输入的文本
-  （W-fix F1 实施观察，与 `send()` 无关的既有渲染行为；详情浮层与独立 composer 为静态节点不受影响）：
-  独立小 UX 修复
-- Tab5 详情页 read/dismiss 按钮在入队前禁用，认证或发送失败后不恢复，需返回再进详情才能重试
-  （2026-09-02 Codex 评审 P2-FW-ACTION-RETRY；实机 ⚠️ 待到货后一并看）：固件小 UX 修复
+- 列表行内回发草稿保留：已完成（W-fix-2，`b003c45`，证据 [review/w-fix-2-evidence.md](review/w-fix-2-evidence.md)）
+- Tab5 read/dismiss 失败后恢复按钮：已完成（W-fix-2，`b003c45`，证据 [review/w-fix-2-evidence.md](review/w-fix-2-evidence.md)）；实机 ⚠️ 未验证
 - 网关功能扩展类想法（未单独立项前一律先记这里）
