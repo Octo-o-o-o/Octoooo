@@ -207,71 +207,102 @@ owner 新周期授权后，c3 机械结转 c2 三个 blocker：
 
 ## 7. Deferred P2 ledger（task 唯一台账）
 
-### `C2-P2-1` · absorbed
+> 本任务**唯一一次** final P2 sweep 已在最终 candidate
+> `d492d04b7e8206811ddbe08705dca6dba2f90098` 上执行并收口。前置条件均已成立：
+> 语义 GREEN（S6 review-2，manifest validator `status=valid`）、P0/P1 candidate 冻结、
+> clean post-commit HEAD 的 required full gates（`pnpm gate` 六阶段）与全引擎浏览器门禁全绿。
+> 不再有第二次 sweep。
+
+### `C2-P2-1` · fixed
 
 - first seen：`0947e882bf680efc18fcab6cb604297c47fa3cd2a1a11cbe5106b5046a9a1b80`
-- last validated：`e6d3dfe01e9f43234046e32dd751517fbc7cc3243c5a09831adfa920ebb7dbcb`
+- last validated：`d492d04b7e8206811ddbe08705dca6dba2f90098`
 - 内容：补 `acknowledged → dismissed` 后仍保留 `acknowledged_at` 的正例及破坏性反例，
   让失败原因直接落在时间戳保持条件，而不是先被 1.0 不支持 `status=read` 拦截。
-- resolution：absorbed into `docs/20-contract-upgrade-IMPL-PROMPT.md` 的
-  `delivery-1.1.0-dismissed-keeps-acknowledged_at` 正例、S2
-  `assertDeliveryAckTimestampInvariant` 破坏性反例与 focused gate。此状态只表示未来施工合同已吸收，
-  不表示产品代码已修复。
+- resolution：已在最终 candidate 落地并按 sweep 重验：正例 fixture
+  `tests/fixtures/contracts/1.1.0/delivery-dismissed-keeps-acknowledged_at.json`
+  （`status=dismissed`、`deliveries[0].acknowledged_at=2026-09-04T12:01:00Z`）由
+  `tests/contracts.test.ts:485` 断言 1.1 绿；破坏性反例
+  `tests/core.test.ts:1179-1184` 先断言 dismissed 后时间戳保留，再清空
+  `acknowledged_at` 并要求 `src/store.ts:1107` `assertDeliveryAckTimestampInvariant`
+  抛出「delivery acknowledged_at 不变量失败」。该 invariant 的判据是
+  `acknowledged_at_retained !== null && acknowledged_at === null`（`src/store.ts:1119-1121`），
+  失败原因精确落在时间戳保持条件，不是 1.0 枚举失败。迁移侧同源反例见
+  `tests/core.test.ts:1202-1211`。
 
-### `C3-P2-1` · absorbed
+### `C3-P2-1` · fixed
 
 - first seen：`fc1cc8f75d832dbf45948763e8a21f507cd0dd9dacfda6639eea296d2d69c843`
-- last validated：`e6d3dfe01e9f43234046e32dd751517fbc7cc3243c5a09831adfa920ebb7dbcb`
+- last validated：`d492d04b7e8206811ddbe08705dca6dba2f90098`
 - 内容：§4.1/§4.1.1 已钉 `activity.created count == 1`，但 §6.6 的完整 Golden fixture
   清单尚缺 count==1 正例，以及 count==0、count>1 同源/异源反例。
-- resolution：absorbed into `docs/20-contract-upgrade-IMPL-PROMPT.md` 的 S2
-  `s1-count-eq-1`、`s1-count-eq-0`、`s1-count-gt-1-same-source`、
-  `s1-count-gt-1-diff-source` fixtures 与 DDL 前 `PRAGMA` 反例门禁。此状态只表示未来施工合同已吸收，
-  不表示迁移代码已实现。
+- resolution：已在最终 candidate 落地并按 sweep 重验：四份 fixtures
+  `tests/fixtures/migrations/s1-count-eq-1.sql`、`s1-count-eq-0.sql`、
+  `s1-count-gt-1-same-source.sql`、`s1-count-gt-1-diff-source.sql` 全部存在；
+  count==1 正例 `tests/core.test.ts:933-940` 断言迁移后 `source_id` 等于唯一 created 的
+  `source.id`；三组反例 `tests/core.test.ts:942-950` 断言抛 `missing_created_event` /
+  `duplicate_created_event` 且 `activities` 无 `source_id`；DDL 前证明由
+  `tests/core.test.ts:952-969` 给出——剥掉 `devices.target` 后统计 `ALTER TABLE` 调用数
+  必须为 0，且 `devices` 不得新增 `target`、`activities` 不得新增 `source_id`。
 
-### `S0-P2-1` · open
+### `S0-P2-1` · deferred
 
 - first seen：`8cc4b33cfaf8d2bdd51f76fbd3785f84d87830619a84a321c9d776ca37253b23`
-- last validated：`8cc4b33cfaf8d2bdd51f76fbd3785f84d87830619a84a321c9d776ca37253b23`
-- location：`tests/ops.test.ts:270,314-329,1085-1113`
-- evidence：`verifyOneOhRollbackBundle` 只以有效 bundle 调用；`source_id` 变异库未交给该 verifier，
-  且 verify 缺陷矩阵只覆盖 sqlite/jsonl/manifest，未直接执行 A1-neg/A2-neg。
-- impact：当前实现会拒绝缺失 canonical 文件和含 `source_id` 的 bundle，但 focused suite
-  没有直接拦截这些 guard 被未来改坏。
-- resolution：
+- last validated：`d492d04b7e8206811ddbe08705dca6dba2f90098`
+- location：`tests/ops.test.ts:304`；`src/backup.ts:250-269`
+- evidence：sweep 重验仍成立。`verifyOneOhRollbackBundle` 在 focused suite 中只以有效
+  bundle 调用一次（`tests/ops.test.ts:304`，断言 `status=verified`）；A1-neg（缺 canonical
+  1.0 schema 文件）与 A2-neg（库含 `source_id`）没有直接交给该 verifier 断言拒绝，
+  同文件的回滚用例走的是手工恢复 + 结果断言（`tests/ops.test.ts:365-406`）。
+- impact：产品实现本身已 fail-closed——`src/backup.ts:258-266` 逐个
+  `assertOneOhSchema` / `assertOneOhDevicesYaml` / `assertOneOhActivitiesTable`；
+  缺口只在 focused suite 未直接拦截这些 guard 被未来改坏，属 defense-in-depth 覆盖，
+  canonical path 不受影响。
+- resolution：按 IMPL-PROMPT §「final P2 sweep」规则 4（其它新发现的仍属 P2 条目只登记），
+  本任务不返工，保持推迟；后续以「给 verifyOneOhRollbackBundle 直接补 A1-neg/A2-neg 用例」
+  进 backlog。
 
-### `S1-P2-1` · open
+### `S1-P2-1` · deferred
 
 - first seen：`ffccc685fff850bbced8ce5d1f4a7638b1f7913138624d56cbce5efc6b2cdead`
-- last validated：`ffccc685fff850bbced8ce5d1f4a7638b1f7913138624d56cbce5efc6b2cdead`
-- location：`tests/contracts.test.ts:399,505,519`；
-  `tests/fixtures/contracts/1.1.0/event-routing-decided-keyset-mismatch.json:22`；
-  `tests/fixtures/contracts/1.1.0/event-decision-drafted-side-effect-true.json:9`
-- evidence：跨版本 Activity、routing keyset、drafted side-effect 三组负例使用复合非法输入，
-  focused test 只断言整体失败；当前逐项正式路径探针仍分别拒绝了每个单点变异。
+- last validated：`d492d04b7e8206811ddbe08705dca6dba2f90098`
+- location：`tests/contracts.test.ts:400-405,505-512,519-522`；
+  `tests/fixtures/contracts/1.1.0/event-routing-decided-keyset-mismatch.json`；
+  `tests/fixtures/contracts/1.1.0/event-decision-drafted-side-effect-true.json`
+- evidence：sweep 重验仍成立。三组负例用复合非法输入，focused test 主要断言整体
+  `valid=false`（keyset 一组已细化到 `expect.objectContaining({ keyword: "keysetEqualsTargets" })`，
+  另两组仍只断言整体失败）。
 - impact：未来若删掉其中一个单独约束，另一处非法字段仍可能让 focused suite 保持红而掩盖回归。
-- resolution：Deferred to the single workflow-final P2 sweep; no step-scope repair requested.
+  当前逐项正式路径探针仍分别拒绝了每个单点变异，canonical path 不受影响。
+- resolution：按 sweep 规则 4 只登记，本任务不返工，保持推迟；后续以「把复合负例拆成单点变异
+  并断言具体 keyword」进 backlog。
 
-### `S2-P2-1` · open
+### `S2-P2-1` · deferred
 
 - first seen：`96b69ec293be3fff4843c28a68a145afe9a5f0ca46bd074d4c587980eb0ea5b0`
-- last validated：`96b69ec293be3fff4843c28a68a145afe9a5f0ca46bd074d4c587980eb0ea5b0`
-- location：`src/contracts.ts:364-380`
-- evidence：`projectEventTo10` 把 `decision.drafted` 的 `schema_version` 改为 `1.0.0`，
-  但保留 1.1-only event type；直接校验结果 `valid=false`。当前 `src` 中没有该事件 producer。
-- impact：未来 producer 接入 legacy 投影后会形成非法 1.0 信封；当前 S2 canonical path 不可达，
-  因此只作为 defense-in-depth P2。
-- resolution：Deferred to the single workflow-final P2 sweep; no step-scope repair requested.
+- last validated：`d492d04b7e8206811ddbe08705dca6dba2f90098`
+- location：`src/contracts.ts:364-381`
+- evidence：sweep 重验仍成立。`projectEventTo10` 把信封 `schema_version` 改写为 `1.0.0`，
+  但只对 `activity.created` / `activity.updated` 与 delivery 形态的 payload 做投影，
+  `decision.drafted` 这一 1.1-only event type 会原样保留，直接校验结果 `valid=false`。
+- impact：`src` 中当前没有 `decision.drafted` 的 producer，该分支 canonical path 不可达；
+  只有未来 producer 接入 legacy 投影后才会形成非法 1.0 信封，属 defense-in-depth。
+- resolution：按 sweep 规则 4 只登记，本任务不返工，保持推迟；后续接入
+  `decision.drafted` producer 时必须同批处理该投影分支（丢弃或映射），届时升为阻塞项。
 
-### `S5-P2-1` · deferred
+### `S5-P2-1` · fixed
 
 - first seen：`91abbe099988f81ae06805687503e47ff1b9cbc3`
-- last validated：`91abbe099988f81ae06805687503e47ff1b9cbc3`
-- location：`tests/gateway.test.ts:2858`
-- evidence：测试标题声称 `routing.decided` 信封仍为 1.0，但同测试 2937–2939 已断言
-  1.1 绿、1.0 红。
+- last validated：`d492d04b7e8206811ddbe08705dca6dba2f90098`
+- location：`tests/gateway.test.ts:3270`
+- evidence：测试标题声称 `routing.decided` 仍为信封 1.0，但同测试
+  `tests/gateway.test.ts:3349-3351` 已断言存储事件 `schema_version === "1.1.0"`、
+  1.1 校验绿、1.0 校验红；真实语义是「存储侧已是 1.1，只有强制 1.0 会话的出站投影才剥离
+  1.1 属性」。
 - impact：仅误导测试输出与后续诊断，不改变产品行为或断言结果。
-- resolution：留待任务最终 P2 sweep 将测试标题更新为 S5 的 1.1 producer 语义；本轮只读不修改。
+- resolution：final P2 sweep 已机械修正标题为「强制 1.0 出站剥离 1.1 事属性，存储
+  routing.decided 为信封 1.1」，仅改标题字符串、未动任何断言；受影响 focused 门禁
+  （`typecheck`、`tests/gateway.test.ts`）已重跑并全绿。
 
 ## 8. S3 合同 c1/c2 监督交付闭环
 

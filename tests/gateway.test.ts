@@ -3267,7 +3267,7 @@ describe("HTTP + WebSocket 网关", () => {
     expect(await rotate.json()).toEqual({ error: "设备不是 surface" });
   });
 
-  it("强制 1.0 出站剥离 1.1 事属性，routing.decided 仍为信封 1.0", async () => {
+  it("强制 1.0 出站剥离 1.1 事属性，存储 routing.decided 为信封 1.1", async () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-gateway-1oh-out-"));
     directories.push(directory);
     const config = isolatedConfig(directory);
