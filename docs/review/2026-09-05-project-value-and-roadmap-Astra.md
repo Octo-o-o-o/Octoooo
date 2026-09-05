@@ -333,11 +333,23 @@ E1 自动 enrollment 在 Q9 三问有裁定之后才进入实施：网关身份�
 
 初稿由未继承作者分析上下文的独立 reviewer（`gpt-5.6-sol`，`max`）只读复核，初稿 SHA-256 为 `cc3e05bde291c7adca990918a760bebe22f94dd858aea2c97891b91c76e96187`。六项验收中事实、范围、既有决策、最小设计和诚实边界通过；覆盖项发现一项必须修正的问题：A06 未充分覆盖服务端部分提交与重复回复。没有新增 Deferred P2。
 
-首轮结果为文档 RED；正式 `validate_review_manifest.py` 在绑定 HEAD、fingerprint、ordinal、冻结合同及对账后的 cycle-state 后返回 `status: valid`、`next_action: auto_repair_once`。据此仅修订 A06、关联验收表和附录证据，未修改产品代码。修订版将由另一名全新零上下文 reviewer 复核，结果在最终交付时补记。这里的判定只针对建议文档，不是产品发布验收。
+首轮结果为文档 RED；正式 `validate_review_manifest.py` 在绑定 HEAD、fingerprint、ordinal、冻结合同及对账后的 cycle-state 后返回 `status: valid`、`next_action: auto_repair_once`。据此仅修订 A06、关联验收表和附录证据，未修改产品代码。
+
+**修订后的独立增量复核为 GREEN，未发现文档阻塞项，无新增 Deferred P2。** 有效复审由另一名全新零上下文 reviewer（同为 `gpt-5.6-sol`，`max`）执行，只读取受限资料包中的修订差异和相关源码。复审稿 SHA-256 为 `90c41e9c0632bf3ea975815006fc431c37e4deaeaf6aa961a677653fefeecdc1`，`git-diff-v1` fingerprint 为 `40308097eeae20169b2f19f397fe90c07d4a817cc0570411f1aa06aa0dc153e1`，review ordinal 为 2。正式 validator 的实际输出为：
+
+```json
+{"next_action":"full_gate","policy_mode":"policy","policy_revision":"2.4.2","policy_source":"policy:policy.frozen.json","rule_ids":[],"status":"valid"}
+```
+
+复审重新完成了服务层故障探测，exit code 为 0，结果仍为两份 reply、两条 SQLite event、零条 JSONL reply event。完整 Gateway 动态探测因受限资料包缺少 `scripts/redact-paths.mjs` 而以 exit code 1 结束，未冒充通过；HTTP／WS 错误传播以源码调用链核验，首轮正式 HTTP 入口的动态证据仍见 A.8。另一次复审曾因检索误读旧评审片段被停止，其结论未消费，也未当成有效复审。
+
+独立复核后，冻结的 `document-links` 门禁实跑返回 `status: recorded`、`exit_code: 0`。本任务最终一次 P2 归并检查没有新增条目；DP2-01–DP2-05 保持有触发条件的 deferred 状态。最终交付版只在已复核正文之外补记本节结果、探测来源及并发提交说明，再做文件格式检查。这里的 GREEN 只针对建议文档，不是产品发布验收，也不保证不存在尚未观察到的问题。
+
+并发协作说明：取证后，另一会话的 `e07d6bc54dfb127089e7b0e3fa77047d77736048` 提交收录了两份评估初稿；本会话 `git diff --name-only 7e02e1e HEAD` 确认当时仅新增这两份文档。本文的产品事实仍绑定页首代码基线，最终建议以当前文件修订内容为准。
 
 ## 附录 A：本次合成探测的可复核结果
 
-所有样例使用临时数据库、随机测试 token 与合成正文。命令在当前 HEAD 的 archive 快照中执行：
+所有样例使用临时数据库、随机测试 token 与合成正文。A.1–A.7 的作者探测命令在取证 HEAD 的 archive 快照中执行；A.8 单独记录独立 reviewer 的探测：
 
 ```sh
 node --import tsx astra-evidence/probes.ts
