@@ -1,6 +1,10 @@
-# Octoooo 日用闭环收敛方案 · Astra
+# Octoooo 日用闭环与轻量手表入口方案 · Astra
 
 日期：2026-09-05。本文比较两份评估，并给出下一轮建议范围；不是已实施回执，不改变既有 owner 裁定。
+
+修订：r3（同日，加入用户提出的轻量手表入口，并核对 Aindle）。**建议增加独立的 Watch Lite 入口：先看限额与任务状态，再按原 Agent 能力开放处理。新任务默认只做 W0 只读原型验证，不再要求先做完整消息闭环或双移动端。** 核心修复仍保留为 CORE：S0→S1→S2→S4，S3 后置；两条入口不默认串行全部执行。具体产品、连接、推广和成本判断见 §13。
+
+r3 核查时 Octoooo HEAD 为 `3befa9ec11966d3a16da8deac74df772e2d89ae7`，已有 dirty 项是本方案和 prompt 的 r2 修改。Aindle HEAD 为 `d86597620fba63e13459e76923cc11bbd76796a5`，另有其他任务的未提交变化；本文引用实际工作树源码，不把 HEAD 当成全部文件的身份。本次只修订 docs/21、22，不修改 Aindle。已按 r1/r2 启动的 cycle 保持原 frozen acceptance 与预算，不能用新入口删除旧 RED 或补充重试次数。
 
 配套执行入口：[22-daily-use-convergence-IMPL-PROMPT-Astra.md](/Users/wangyixiao/WorkSpace/Octoooo/docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md)。当前产品决策源仍是 [docs/05](/Users/wangyixiao/WorkSpace/Octoooo/docs/05-open-questions-and-next.md)。只有用户在新会话明确要求实施，才进入配套 prompt 的施工流程。
 
@@ -22,7 +26,7 @@ Fable 的完整原文见 [Fable 评估](/Users/wangyixiao/WorkSpace/Octoooo/docs
 
 ### 2.1 基线
 
-两份原评估的代码基线均为 `7e02e1ec643f302c1c4b6b256accb2dbbd3cbe4d`。本次 `git log` 返回当前 HEAD `8611aee6196f4593a7c583bdbe49321a4dc249ce`；其间两次提交收录、修订评估文档，产品代码没有变化。工作树原有 Astra 文档修改保留，本次只新增本方案和配套 prompt。
+两份原评估的代码基线均为 `7e02e1ec643f302c1c4b6b256accb2dbbd3cbe4d`。r1 写作时 `git log` 返回 HEAD `8611aee6196f4593a7c583bdbe49321a4dc249ce`；其间两次提交收录、修订评估文档，产品代码没有变化。r1 保留原有 Astra 文档修改，只新增本方案和配套 prompt。下面 §2.2 是 r1 的观察记录；r2 没有重查运行库或部署状态，不能把旧聚合当成执行时的当前值。
 
 因此，旧报告中的代码复现仍有参考意义，但其运行库数量、并发任务状态和部署状态必须在实施时重新读取。旧评估不是新 candidate 的验收凭证。
 
@@ -50,24 +54,26 @@ Fable 的完整原文见 [Fable 评估](/Users/wangyixiao/WorkSpace/Octoooo/docs
 
 ## 3. 本轮目标与明确边界
 
-本轮交付一个可以进入真实试用的闭环：**消息接收后有授权入口找回；默认高敏内容有受控详情；至少一个实际可安装的输入示例提供有意义的信号；Web 正确消费 1.1；回复有可核对的接收结果。**
+**入口选择：** 新会话明确执行 r3 prompt 时，默认 W0（§13.8）的隔离只读手表原型；用户明确选择 CORE 时，才执行下列 S0/S1/S2/S4。已授权在途 CORE 继续原范围，不因文档更新自动切换。本文 §4–11 的“本轮”均指 CORE，不能拿其中全部功能作为 W0 的前置。
+
+CORE 交付一个可以进入真实试用的闭环：**消息接收后有授权入口找回；默认高敏内容有受控详情；一个 permission_prompt 输入示例；Web 正确消费 1.1 并同步读态。** 回复只修复既有持久化的原子性，不交付“可安全重试的回发”或原 Agent 控制能力。
 
 软件完成与真实使用分别验收。软件 GREEN 不能替代部署、手表或原 Agent 实测；物理窗口暂未安排，也不应阻止已授权的软件修复交付。
 
-不增加新 Agent 引擎、消息队列服务、ORM、路由插件系统、全套 token 管理平台、自动 presence、自动消息重投、移动原生应用或新的手表代码。保留 Q7 的 iOS/Android 同期方向、Q8 的手表优先与 Q9 对 E1 的前置约束。
+CORE 不增加新 Agent 引擎、消息队列服务、ORM、路由插件系统、全套 token 管理平台、自动 presence、自动消息重投、移动原生应用或新的手表代码。W0 单独允许隔离的原生只读演示代码，既不执行 Agent，也不连接真实账号。Q7 完整 iOS/Android 终端方向、Q9 对 E1 的前置约束保持；Q8 的“零手表代码”是已有镜像阶段边界，§13 提出新增实验阶段，不篡改旧阶段的验收或宣布新阶段已经授权实施。
 
 ### 阶段顺序
 
 | 阶段 | 内容 | 出口 |
 | --- | --- | --- |
 | S0 | 并发基线确认、隔离施工、门禁发现范围、当前文档状态 | 正式门禁只覆盖本 candidate，既有决策未被改写 |
-| S1 | 旧消息兼容可见性、实际 inventory 迁移、owner 主动收件箱与详情、隐私投影 | 旧消息、dnd、仅存储和失败投递可查，弱端不扩权 |
-| S2 | Claude Code 有界通知示例、Web 1.1 正确协商 | 一个真实信号接入包、一个完整的 1.1 Web 消费端；部署前仍只在隔离环境验证 |
-| S3 | 回复原子接收与幂等回执、三处 Web 草稿确认、有限 JSONL 对账优化 | 回发到 test-inbox 的结果可核对，响应丢失不迫使用户盲目重发 |
-| S4 | 集成门禁、恢复证据、具体部署与清理清单、最终交付 | `SOFTWARE_READY`，明确列出尚待 owner 窗口的事项 |
-| O1 | 用户另行确认的运行环境操作与物理验证 | 真实来源、两个读态 Surface、手表镜像证据分别记账 |
+| S1 | 旧消息兼容可见性、实际 inventory 迁移、主动查阅与隐私投影；既有 Reply/Event 原子写入 | 消息可查、弱端不扩权；回复不留孤立存储记录 |
+| S2 | 只新增 permission_prompt 示例、Web 1.1 正确协商 | 一条信号、两个 Web 读态端的试用准备；不改版前端 |
+| S3（后置） | 完整回复回执、三处草稿确认；日志性能专项另按测量触发 | 不在本轮授权；真实回发需求及长期数据约定明确后再立项 |
+| S4 | 集成门禁、恢复证据、部署清单、运行责任和停用办法 | `SOFTWARE_READY`；物理及用户价值仍待验证 |
+| O1 | 用户另行确认的运行操作、小规模试用和收益判断 | 真实来源、两个读态 Surface、手表镜像分开记账；决定是否继续投入 |
 
-S0–S4 是配套 prompt 的拟授权软件范围。O1 的清理、安装、真实 hook 绑定和外部通知不是本轮文档生成时已获授权的动作。若后续只先试通知与已读，S2 后可准备接收试用包；S3 是开启可靠回发／Q8 轻输入前的门槛，不把它说成手表单纯镜像的前置。监督线仍按既定阶段串行推进，不同时启动另一条实施线。
+配套 prompt 的 CORE 入口只预接受 S0、S1、S2、S4，保留原编号便于对账；默认 W0 入口与 CORE 二选一，不自动启动 S3。O1 的清理、安装、真实 hook 绑定和外部通知仍需具体窗口授权。Q8 镜像仍优先，既有轻输入实验不改成“已可靠交付”；若 owner 选择立即日用轻输入，应在软件实施前明确纳入后置回发合同及实际调用端，不只补 Web 就宣布 Watch 同样可靠。
 
 ## 4. S0：先得到可信基线和门禁
 
@@ -92,7 +98,7 @@ S0–S4 是配套 prompt 的拟授权软件范围。O1 的清理、安装、真�
 
 ### 5.2 一个 owner 主动收件箱，承接多个缺口
 
-在现有 Web 内新增 owner 收件箱入口，复用现有 owner 解锁；不要再造应用。建议明确采用以下 HTTP 接口，实施时先检查路径冲突：
+在现有收件箱中增加“本设备／全部（需 owner 解锁）”范围切换，复用同一列表与详情；不增加第三套导航、工作台或需单独清理的收件箱。底层 owner 数据与普通 device 数据仍隔离。只在用户主动选择“全部”或特权详情时解锁，不要求普通已读操作输入 owner token。采用以下两个 HTTP 接口，实施时先检查路径冲突：
 
 | 接口 | 合同 |
 | --- | --- |
@@ -114,6 +120,14 @@ high 消息在 weak Surface 和通知通道使用固定公开标题及正文摘�
 
 这是呈现策略调整，不是“当前 adapter 违反旧合同”的修复。更新当前合同说明和兼容 fixture，保留历史版本 schema。测试应检查最终出站对象、通知参数、DOM 和嵌套 event payload，避免只替换卡片文字而在另一层泄露内容。不要增加 LLM 脱敏、默认降成 low 或批量 strong。
 
+### 5.4 既有回复仅修持久化正确性
+
+[当前 recordReply](/Users/wangyixiao/WorkSpace/Octoooo/src/activity-service.ts:249) 先存 Reply 再写 Event。将 Reply 与 `reply.received` Event 在同一 SQLite transaction 中提交，保持现有 POST／WS 入口、返回形状及 test-inbox 目的地，不新增回执表、API 或客户端提交 ID。
+
+预提交失败不残留半条；提交后 JSONL 导出失败不得把已提交事实当成未接收，保留脱敏诊断并通过既有恢复路径补写同一 event_id。只在确认 SQLite 已提交的分支处理导出异常，不吞掉数据库错误。现有成功响应只表示本地 test-inbox 已接收，不表示工具执行。
+
+这不能解决响应丢失后重发去重或 Web 发送后过早清空草稿；两项仍明确未解决，原评估 A06 只能记“部分处理”。首轮价值验收不依赖回复，不启用自动重试。CLI／Web／手表的可靠回发统一留到 §7，避免只修服务端就宣称端到端可靠。
+
 ## 6. S2：真实信号和 Web 1.1 消费
 
 ### 6.1 保留 source 的可信含义
@@ -124,20 +138,22 @@ high 消息在 weak Surface 和通知通道使用固定公开标题及正文摘�
 
 以后 T0/T1 证明真实 producer 后，再用受控网关配置将凭证绑定 Provider。若只需一个专用 producer，可以增加一个专用凭证映射；不先建注册平台。是否迁移已有共享凭证届时写入明确接入合同。
 
-### 6.2 有限 hook 示例
+### 6.2 只新增一种需要人处理的信号
 
 在现有 `examples/claude-code/` 模式内扩展；本轮生成脚本、配置示例与安装／卸载说明，不写用户实际 settings。
 
 | 信号 | 本轮处理 | 不能推导的状态 |
 | --- | --- | --- |
 | Notification `permission_prompt` | 固定标题“Claude Code 需要确认”，固定枚举原因 | Octoooo 不因此获得批准权限 |
-| Notification `idle_prompt` | 可选启用，固定“Claude Code 等待输入”提示 | 不等于任务完成或故障 |
-| Stop | 可选启用，固定“Claude Code 本轮响应结束”；主会话正常响应结束的观察 | 不等于所有后台任务完成、验收通过或源任务成功 |
-| SessionEnd | 保留既有退出原因示例 | 不替代 Stop，不等于任务成功 |
+| Notification `idle_prompt` | 本轮不新增或绑定，按真实漏提醒需求后置 | 不等于任务完成或故障 |
+| Stop | 本轮不新增或绑定，按实际需求后置 | 不等于所有后台任务完成、验收通过或源任务成功 |
+| SessionEnd | 保留既有退出原因示例，不自动绑定进首轮试用 | 不替代 Stop，不等于任务成功 |
 
-默认建议先只绑定 permission_prompt；idle／Stop 按实际噪声选择，避免每轮结束都打断人。对未知 Notification 类型忽略并给脱敏本地诊断，不扩成无限事件 taxonomy。上游语义与字段以安装版本及 [Claude Code 官方 hooks 文档](https://code.claude.com/docs/en/hooks) 为准；官方能力存在仍需真实事件验证。
+首轮只绑定 permission_prompt，不先实现一批默认关闭的事件。其余 Notification 类型忽略，不把正常忽略刷成用户告警。上游语义与字段以安装版本及 [Claude Code 官方 hooks 文档](https://code.claude.com/docs/en/hooks) 为准；官方能力存在仍需真实事件验证。
 
-只读取本轮所需的事件名、通知枚举和必要的 Stop 控制布尔值；不转发 message、title、last_assistant_message、transcript、cwd、session id 或后台任务描述。复用 32 KiB 输入上限、URL 构造与脱敏工具；输入读取及网络请求都要有有界时间，网络请求上限 5 秒。通知失败写脱敏本地诊断，不输出 `decision:block`、不使用会阻止 Stop 的 exit 2，不让通知故障控制原 Agent。
+只读取事件名和通知枚举，不转发 message、title、last_assistant_message、transcript、cwd、session id 或后台任务描述。复用 32 KiB 输入上限、URL 构造与脱敏工具；输入读取及网络请求都要有有界时间，网络请求上限 5 秒。通知失败只写脱敏诊断，不输出 Agent 决策控制或会唤醒 Agent 的结果。
+
+安装说明明确同步／异步执行形态和等待上限。已验证安装版本支持时优先用官方 command hook 的 `async:true`；它不等待传输完成，但不提供可靠投递，进程退出或会话结束仍可能丢掉未完成发送。未证实支持时给出有界同步形态及等待成本，不静默假设支持，不增加后台队列或脱离生命周期的常驻进程。[官方 async hooks 说明](https://code.claude.com/docs/en/hooks#run-hooks-in-the-background)
 
 不自动重试，不用 `correlation_id` 当幂等键，不宣称可靠恰好一次输入。HTTP 响应丢失时记录结果未知，owner 收件箱提供找回路径。这一限制是本轮明确接受的 observe 边界；可靠 source 重试须在来源稳定事件键与接收回执一起设计后再启用。
 
@@ -145,42 +161,29 @@ high 消息在 weak Surface 和通知通道使用固定公开标题及正文摘�
 
 读取服务器 hello 的版本集合和既有 capability 闭集，选择实际共同支持的协议；1.1 pair/auth、已配对设备重新认证、服务端持久化结果、REST 历史查询保持一致。仅支持 1.0 的服务器继续合法只读／既有兼容交互，不因为协商失败而丢弃凭证或静默重配对。认证错误不以降版本绕过。
 
-不新增 capability 名称；现有闭集为 `device_profile`、`presentation_tiers`。不接受客户端自报 strong。1.1 字段可用时显示来源和必要的高紧急度提示；1.0 时隐藏缺失字段，不显示假值。固件和 Mac 消费端继续保留当前兼容路径，不要求同步全部升版。
+不新增 capability 名称；现有闭集为 `device_profile`、`presentation_tiers`。不接受客户端自报 strong。让既有来源展示能消费实际 1.1 数据；1.0 时隐藏缺失字段，不显示假值。本轮不另做徽标体系、来源筛选、统计 widget 或布局改版。固件和 Mac 消费端继续保留当前兼容路径，不要求同步全部升版。
 
 至少覆盖新配对、原 1.0 设备升级认证、断线重连、旧服务器、未知版本／capability、REST 与 WS 一致性。三个浏览器引擎实际跑过后才报告 Web 完整门禁通过。
 
-## 7. S3：回复可靠接收与日志恢复
+## 7. S3 后置：只有实际使用需要时再承担成本
 
-### 7.1 用有限的新入口保证提交身份
+### 7.1 可靠回发的进入条件
 
-现有 `POST /v1/replies` 和 WS `reply.submit` 不承诺幂等；直接给旧服务器可能忽略的可选字段加上“可靠重试”文案不够。新增两个专用入口，既有入口保留兼容：
+只有 owner 明确选择日常速记／回发，或已授权的原 Agent 输入链确实需要接收回执时，才立项 S3。先确定真正的调用端是 Web、CLI 还是手表 Shortcut，再定接口；不因已有 test-inbox 就默认投入全部可靠回发。
 
-| 拟新增接口 | 行为 |
-| --- | --- |
-| `PUT /v1/reply-submissions/:submission_id` | device 认证且有 `reply:create`；submission_id 为客户端 UUID；body 仍为 text 与可选 activity_id；首次／相同请求重放均返回已持久化的同一 reply、event、destination，HTTP 202 |
-| `GET /v1/reply-submissions/:submission_id` | 同一认证 device 查询该次接收回执；不存在 404，不能读取其他 device 的回执 |
+届时必须一起定义：稳定的逻辑提交 ID、认证主体内去重、同键不同内容冲突、Reply/Event/回执原子提交、结果未知查询、草稿匹配确认、旧服务器不支持时的行为及实际调用端迁移。只改新 Web，旧手表 Shortcut 仍走非幂等 POST，不能称为 Q8 轻输入已可靠。目的地仍为 test-inbox；注入原 Agent 或执行工具需要原有 T3 强确认合同。
 
-唯一键是 `(device_id, submission_id)`；同键同规范化内容重放同一结果，同键不同 text／activity_id 返回 409。不同提交即使文本相同也不合并。认证及撤销检查先于回执查询，token 轮换不能绕过身份和 scope。
+r1 的两个 reply-submissions 接口保留为历史候选，本轮不新增它们、回执表或提交 ID。不能仅给旧入口加可能被忽略的可选字段就承诺安全重试；也不在新的后置合同形成前锁死 API 形态。
 
-在一个 SQLite transaction 内提交 Reply、`reply.received` Event 和回执关联，复用现有 Store/EventJournal；预提交失败不留半条。JSONL 是可恢复导出，导出失败不能把已经持久化的回复说成未接收；保留可见诊断，重启补写同一 event_id。权威库提交成功与文件已导出是两个事实，回执不得混淆。
+### 7.2 立项时补全长期数据约定
 
-保持事件类型、payload 形状和 `side_effect_allowed=false`；回复只到 test-inbox，不调用工具、不注入原 Agent、不把 202 写成任务已执行。新 API 增加 HTTP 资源，不扩大当前 capability 闭集或篡改历史 schema。
+明确回执保留多久、去重保证覆盖多久、过期 ID 如何响应、清理后重试是否可能再次创建，以及 token 轮换／设备撤销的行为。窗口与过期行为必须互相一致，不能一面清回执，一面仍承诺永久去重。数据量上限、备份／恢复与清理责任一并验收，不以默认永久存储回避设计。
 
-旧 POST／WS 路径也复用原子持久化，避免留下孤立 Reply；没有稳定 submission_id 的旧请求仍不保证重试去重，文档明确其限制。新 Web 遇到旧服务器对此资源返回不支持时保留草稿并提示能力限制，不自动回退到会重复创建的入口。
+### 7.3 JSONL 性能优化单独按证据触发
 
-### 7.2 三处输入统一确认行为
+[当前 EventJournal](/Users/wangyixiao/WorkSpace/Octoooo/src/events.ts:128) 的重复扫描仍是已知增长问题。本轮保留恢复正确性验证，不新增跨写入缓存、缓存失效规则或轮转机制。若实际恢复验证失败，修复范围内的正确性问题；单纯性能优化等实际试用出现可归因卡顿，或下一阶段预期数据量验证超出该阶段预先约定的恢复预算时再立项，不按任意“30 天”计时。
 
-详情回复、独立回发、desk 快速输入统一调用上述入口。每次逻辑提交只生成一次 UUID，在结果未知时保留原 UUID 和文本；成功回执对应本次提交才清除相应草稿，不能被旧响应清空用户后来输入的新内容。
-
-待提交／正在发送／结果未知／已接收／明确失败是 UI 状态，不新增产品状态机。断线后允许查询原回执；确认未接收后仍使用原 ID 重试。冲突、撤销、权限不足、旧服务器不支持时不得显示成功。不增加后台离线队列，草稿默认只留本页内存；关闭页面前的提示及限制写清，不把私密文本写入永久本地存储。
-
-### 7.3 JSONL 的有限优化
-
-[当前 EventJournal](/Users/wangyixiao/WorkSpace/Octoooo/src/events.ts:128) 每次写入都重新扫描文件，reconcile 又逐条调用，存在随历史增长的重复扫描。原 Astra 的小样本测量只能证明增长趋势，不能作为生产 SLA。
-
-本轮限定为：一次对账读取已有 event_id 集合一次，单网关 writer 下复用去重结果；成功追加后才更新已写集合；失败、重启、截断尾行和文件替换的处理不得比原恢复保证更弱。不要只加一个永不失效的全局 Set，也不要引入 outbox 平台。若实现需要明确禁止运行中手工替换日志，在 runbook 写出停机恢复流程。
-
-验收既看固定负载下扫描次数／增长趋势，也看回复故障后同一 event_id 可补写且不重复。计时样本不设随机器漂移的毫秒硬门槛。高频 source 接入前再依据实际数据决定 retention、分批扫描和调度；“journal 永不删”不是本轮保留策略。
+届时优先一次对账只读一遍已有 ID，证明收益后再考虑缓存。不要用整套缓存替代一次遍历优化；不能以小样本计时承诺 SLA，也不能因为后置就承诺日志永远不用清理。
 
 ## 8. S4 与 O1：软件交付和真实运行分开
 
@@ -190,18 +193,24 @@ S4 应把 owner 需要批准的动作准备成具体清单，而不是抛出“�
 2. **部署参数：** 目标主机、运行用户、代码版本、inventory、data/log 路径、host／port／URL／callback 的一致配置。端口冲突时不杀另一服务，不因一台机器占用而修改项目默认端口。复用 [runbook](/Users/wangyixiao/WorkSpace/Octoooo/docs/08-runbook.md)、`env:init`、`preflight` 和 `scripts/launchd.mjs`；保留原密钥，不直接覆盖 `.env`。
 3. **备份与回退：** 先用隔离数据完成备份恢复和业务可见性验证；真实操作前准备救援副本、停机及回滚步骤。没有 commit 授权时交付 candidate，不自行制造 release commit。若后续授权 commit／install，需在干净的 post-commit release HEAD 重跑合同要求的完整门禁，再部署。
 4. **实际输入绑定：** 给出合并后的 hook 配置差异与卸载差异，保留已有 hooks。将要发送到哪个网关、什么固定内容写清；审批只覆盖具体窗口和具体操作。
+5. **运行责任与退出：** 在同一清单内记录唯一试用主机、一个来源、两个 Web 端、一个选定通知通道及其成本归属；写明现有备份命令、备份位置、检查节奏和维护负责人。安装变更前及试用结束各备份一次是短试用的起始安排；开始保存不可替代数据前还需按可接受损失明确周期，不把新增定时服务当作试用前置。记录 DB／JSONL／备份大小的起止值，不自动删除历史。
+6. **停用步骤：** 先移除本次新增 hook 绑定，再按现有 launchd stop/uninstall 路径停用本服务；核对不影响其他 hooks／服务。清单写明哪些数据和备份保留、怎样恢复原通知流程；数据删除需单独确认。用既有状态／健康检查和 Web 断线提示诊断，不新增监控平台。软件能停、数据能留、原工作方式能继续，才是低成本试用。
 
 得到当前窗口授权后才进入 O1。若用户还没安排，交付状态写 `SOFTWARE_READY / OWNER_WINDOW_PENDING`；不得写“项目全部完成”“已日用”或把物理项涂绿。不能因等待物理窗口继续增加不必要的软件范围。
 
 ### 8.1 真实使用验收
 
-首次验证采用一个真实 Claude Code permission_prompt／合适的 Stop 信号，至少两个实际配对且能提交权威 read 的 Surface（例如桌面 Web 与手机 Web）。两个浏览器测试 context 是软件证据，不能冒充两台真实设备。
+首次验证采用一个真实 Claude Code permission_prompt 信号，至少两个实际配对且能提交权威 read 的 Surface（桌面 Web 与手机 Web）。两个浏览器测试 context 是软件证据，不能冒充两台真实设备。只选一条实际来源路径；通知尚未证明可靠时保留原 Agent 的兜底提示，同时记录新增的重复提醒成本，不把 Octoooo 直接替换为唯一提醒渠道。
 
 至少一次真实 Activity 在一端标 read，另一端收到相同 Activity 的权威状态更新；dnd 期间保存后可主动找回；网关重启后仍可查；实际重复提醒与失败投递如实记录。故障、旧数据和极端 payload 场景继续在隔离环境用合成数据验证，不强迫真实日用制造故障。
 
-Apple Watch 按 Q8 和 [docs/16](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md) 的既有清单先验证镜像，单列设备／OS／手机锁定状态及腕上结果。**receiver-only 镜像不能充当第二个权威读态端**；OS 清除通知也不是 Octoooo 的 read。轻输入先受 S3 约束，裁决按钮仍属后续 draft 合同。
+Apple Watch 按 Q8 和 [docs/16](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md) 的既有清单优先验证镜像，单列设备／OS／手机锁定状态及腕上结果。**receiver-only 镜像不能充当第二个权威读态端**；OS 清除通知也不是 Octoooo 的 read。日用可靠轻输入需要 §7 的实际调用端闭环，不能拿本轮 Reply/Event 原子写入替代；裁决按钮仍属后续 draft 合同。
 
-建议观察一周，记录非测试 Activity 数、实际需要人工注意的次数、误打断／漏查、读态不一致、回到正确原会话的步骤及维护时间。没有真实工作的一天不补造事件。七天是采样窗口建议，不是唯一合格指标，不是自动启动原生开发的日期门槛，也不代替 docs/11 的 T0/T1 出口。
+建议观察一周，使用同一份简短记录：非测试 Activity 数、减少了什么反复检查／漏处理、新增提醒次数、解锁及找到原会话的步骤、维护时间，以及数据增长。没有真实工作的一天不补造事件；这不是七天硬门禁，不做新遥测系统。
+
+**新增的使用价值出口：** 至少有一项真实收益实例，并由 owner 判断解锁、跳转、重复收件与维护负担可接受，且愿意继续使用，才建议扩大范围。若仅复制通知、反而增加操作，保留已完成的正确性修复，暂停功能扩围；先诊断原会话定位或通知选择问题。没有足够使用样本就写“价值未验证”，不自动认定产品无价值，也不靠追加功能替代验证。
+
+原 hook 不携带会话 ID，首次体验不保证直接回到正确原会话。实际试用要记录这一步；若它是主要成本，在满足 docs/11 原进入条件并得到授权后，优先用已有探测工具验证一条具名原会话的 observe／official-handoff 路径，再投入回发或原生客户端。不能通过擅自读取 transcript 或新建会话来伪造连续性。
 
 ### 8.2 之后再投入什么
 
@@ -222,8 +231,8 @@ T0 通过再进入 T1 只读投影；投影有实际价值且原进入条件满�
 | A5 docs/05 减法 | 可做的小维护 | 状态同步时仅清楚过期项；不拆 canonical，不整轮归档重排 |
 | A6 review 索引 | 后置 P3 | 查找成本成为实际障碍再做，不阻塞日用 |
 | B1 source 头 | 不按原方案实施 | S2 保留真实 webhook 身份；共享凭证不能认证客户端选择的来源，T0/T1 再绑定 producer 凭证 |
-| B2 Notification／Stop | 采纳并限定语义 | S2；不把 Stop 当成功，不读原始文本，不阻止 Agent；Codex 通知能力仍按版本实测后另接 |
-| B3 Web 1.1 | 采纳并补全 | S2；不能只加 pair/auth 字段，必须覆盖 hello、持久化、REST、重连与兼容 |
+| B2 Notification／Stop | 部分采纳 | S2 只新增 permission_prompt；idle／Stop 按需求后置，不新增默认关闭的适配代码；Codex 通知另按版本实测 |
+| B3 Web 1.1 | 采纳协议，减少界面范围 | S2 覆盖 hello、持久化、REST、重连与兼容；复用既有展示，不新增徽标／筛选／widget |
 | B4 路由暂不抽象 | 采纳 | 不建插件架构；Watch 镜像、Tab5 复用 Web target 不必新建 target；真正新增时核查所有合同引用，不能把“三处”当完备清单 |
 | B5 分页／retention 后置 | 部分采纳 | owner 新查询本轮有界；旧 Surface 全量同步专项按容量触发，不机械等 30 天；不承诺 journal 永久保留 |
 | B6 失败投递可见 | 采纳并合并 | S1 owner 收件箱显示具体失败，解决原目标过滤导致看不到的问题；本轮不保证 durable 重投 |
@@ -253,12 +262,12 @@ CSP 依据：[MDN connect-src 文档](https://developer.mozilla.org/en-US/docs/W
 | A03 全文与标题 | S1 必做 | 只读 owner 上下文与普通 Device 分开 |
 | A04 实际 inventory | S1 必做 | 恢复回归，未证实的备份问题先核查 |
 | A05 source 幂等 | 本轮限制为不重试、结果未知如实表达 | source 有稳定事件键、要启用重试或进入 T1 时补接收回执及中间态恢复；不把 correlation_id 唯一化 |
-| A06 回复可靠性 | S3 必做 | 同一提交去重，不扩到 Agent 执行 |
+| A06 回复可靠性 | S1 只修 Reply/Event 原子性，其余后置 S3 | 不报 A06 完成；可靠重试、草稿确认及真实调用端一起立项 |
 | A07 全量同步容量 | 新 owner 查询有界；旧协议专项后置 | Tab5 参与正式试用前必须验证第 17 条、最大合法正文与 32 KiB 帧边界，不能等“感觉慢” |
-| A08 JSONL／保留 | S3 仅做有限去重与恢复优化 | retention、轮转、定时备份按数据价值与增长触发 |
+| A08 JSONL／保留 | 本轮验证恢复正确性；性能优化后置 | 对账扫描／缓存按实测触发，保留及备份责任在运行清单写清，不新增常驻组件 |
 | A09 重连打断／状态 | O1 记录，后续按结果修 | Mac 或其他通知端一旦进入日用，先验证重连不把存量全当新通知；未验证端不计入可靠提醒承诺。自动 presence 后置 |
-| A10 原 Agent 接入 | 后续 T0 独立立项 | 具体原会话与实际能力证明，hook 不代替矩阵 |
-| A11 Watch／双端 | O1 按 Q8；T2 按 Q7 | 镜像、轻输入、权威读态分别验收 |
+| A10 原 Agent 接入 | CORE 后续 T0；Watch Lite 按 §13 的单来源验证 | 具体原会话与实际能力证明，Aindle 日志观察不代替原请求控制 |
+| A11 Watch／双端 | CORE 的 O1 按原 Q8；新增 W0–W3 见 §13 | 轻量只读入口可提前；镜像、原生展示、权威读态和真实审批分别验收，完整双端仍按 Q7 |
 | A12 当前文档 | S0 与各阶段回执 | 保留唯一决策源，不覆盖其他任务状态 |
 
 本任务实施期只创建一份 `Deferred P2 ledger`。上表是范围和触发条件，不能另外复制成多个处置账本。可访问性细节、运行概况、日志轮转、retention、索引和纯封装等若未构成当前验收失败，进入该唯一 ledger；最终只做一次 P2 sweep。触发项需要新的正式范围时，再获对应授权，不因首次日用完成而全部自动开工。
@@ -269,20 +278,157 @@ CSP 依据：[MDN connect-src 文档](https://developer.mozilla.org/en-US/docs/W
 
 当前配置为实施 `grok-4.6 / xhigh`、评审 `gpt-5.6-sol / max`；活动 cycle 读 frozen policy，新 cycle 才读 live policy。每个 candidate 一名 reviewer，同时最多一个语义 child；保留 3 次修复、3 次复审及同根因／策略重置限制。首次范围内 RED 自动修复，后续由合法 manifest、进展和预算决定，不把第二次 RED 固定变成询问用户。
 
-各阶段先有可判定合同、focused 验证、独立语义评审，再运行合同内完整门禁。最终门禁来自现有 package scripts；Web 改动覆盖三引擎，不能把只跑 Chromium 的 `pnpm gate` 当成三引擎通过。没有固件改动，不为了这份软件方案强制构建或刷写固件；Tab5 物理项明确保持未验证。
+各阶段先有可判定合同、focused 验证、独立语义评审；所选入口最终 candidate 再运行一次合同内完整门禁，相关改动后才重跑。CORE 最终门禁来自现有 package scripts；W0 使用配套 prompt 定义的原生构建、投影和 UI 门禁，不能用 Node 测试替代 watchOS 验证。Web 改动覆盖三引擎，不能把只跑 Chromium 的 `pnpm gate` 当成三引擎通过。没有固件改动，不为了这份软件方案强制构建或刷写固件；Tab5 物理项明确保持未验证。
 
 产品证据必须绑定本次 HEAD、完整 dirty fingerprint、stage、cycle、ordinal。历史报告、Grok 的完成叙述和未来 prompt 中的验收目标都不是证据。语义 GREEN 后才消费完整门禁结果；失败按现有有界恢复规则处理，不通过删测、降档或修改验收目标获得绿色。
 
 ## 12. 文档核对与外部依据
 
-本次逐项覆盖 Fable 26 项及 Astra 12 项，并针对范围、来源认证、默认高敏、旧版本兼容、回复故障窗口、物理证据和既有 Q7–Q9 做了交叉核对。对无法由现有证据证明的“从未使用”“唯一市场实现”“零风险半小时”“全库没有 producer”均改为有边界的判断。
+本次逐项覆盖 Fable 26 项及 Astra 12 项，并针对范围、来源认证、默认高敏、旧版本兼容、回复故障窗口、物理证据和既有 Q7–Q9 做了交叉核对。对无法由现有证据证明的“从未使用”“唯一市场实现”“零风险半小时”“全库没有 producer”均改为有边界的判断。r2 进一步减少可靠回发、通知类型、UI 和日志优化的首轮范围，并补充运行责任、停用路径、原会话定位成本与继续投入条件。
 
 这属于作者的方案复核，不是新一轮独立产品实施评审，不给未来代码预授 GREEN，也不声称已经排除所有潜在缺陷。新会话在派发前仍须按当时有效 policy 再校验。
 
-本次交付前实际执行 `python3 /Users/wangyixiao/.octoworkflow/validate_handoff.py docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md`，返回 `status: valid`，`contract_errors`、`risk_violations`、`unapproved_violations` 均为空。额外文件核查确认 26 个 Fable 编号、12 个 Astra 编号均有处置，29 个阶段验收 ID 无重复，两份新文档的本地链接存在、代码围栏闭合，新增文件 whitespace 检查通过。原 Astra 评估文件 SHA-256 仍为 `70732e321f8b2818ffbc21e82fc772e7dff3c8d01ecc56457bafb5393bc850a4`，没有在本轮覆盖旧文档。
+r1 交付前实际执行 `python3 /Users/wangyixiao/.octoworkflow/validate_handoff.py docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md`，返回 `status: valid`，`contract_errors`、`risk_violations`、`unapproved_violations` 均为空。当时 29 个阶段验收 ID、链接、围栏及 whitespace 检查通过。该记录只对应 r1；r2 需要重新校验，不能沿用旧结果。原 Astra 评估文件没有纳入 r2 修改范围。
+
+r2 本次重新运行同一 validator，返回 `status: valid`，三类错误数组仍为空；`git diff --check` exit 0。文件检查确认当前有 25 个唯一验收 ID，活动阶段仅 S0、S1、S2、S4，Fable 26 项与 Astra 12 项映射仍完整；本地链接／围栏检查通过，workflow-v2 与 roles 块和修订前逐字相同。没有启动产品实施或运行产品测试，以上不是代码验收结果。
 
 外部资料均于本次通过浏览工具打开核对：
 
 - [Claude Code hooks reference](https://code.claude.com/docs/en/hooks)：用于 Notification／Stop 含义、输入和控制输出边界；实际可用性仍取决于安装版本及实测。
 - [Vitest exclude](https://vitest.dev/config/exclude)：用于配置默认排除和 CLI 追加行为。
 - [MDN Content-Security-Policy connect-src](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src)：明确提示 `'self'` 的 WebSocket 跨浏览器兼容差异。
+
+
+## 13. 新增入口：Watch Lite，而不是先安装整套 Octoooo
+
+### 13.1 缺口存在，价值值得小规模验证
+
+**现状是“零散能力存在，可上手的轻量产品不存在”。** Octoooo 已有 Activity／读态、通知镜像路径和进入 test-inbox 的有限回发；没有限额数据合同、原 Agent 任务状态投影或原生手表产品。[docs/16](/Users/wangyixiao/WorkSpace/Octoooo/docs/16-watch-surface-plan.md:16) 的镜像／轻输入规划不能等同本次提出的产品；本次对 `src`、`examples`、`docs/contracts` 搜索 quota／rateLimit／subscription／RunState 未找到对应实现。不是从“未找到关键词”单独推出缺口，而是结合已读类型、路由、回程和接入矩阵判断。
+
+用户分层应按使用需求，而非按设备数量收费或强迫升级：
+
+| 用户 | 第一次得到什么 | 不应成为上手前置 |
+| --- | --- | --- |
+| 只想少打开电脑／手机的 AI 工具用户 | 选一个订阅，看限额、当前状态、是否需要自己处理 | Tab5、所有来源配置、完整收件箱、读态同步、自己的 Agent 引擎 |
+| 希望离开电脑也能处理的人 | 有支持的原请求时安全地确认／拒绝，复杂请求回原端 | 任意自然语言远程控制、全套聊天终端、所有工具同时接通 |
+| 多主机、多 Agent、多设备的资深用户 | 再启用 Octoooo 的统一通知、读态、路由与受控处理 | 另注册一套重复身份、重复采集同一订阅、重复维护两份任务状态 |
+
+这使产品更容易解释和演示，也降低初次配置成本；但首批仍是**已经使用 AI 编程工具、愿意连接数据来源的用户**，并非只戴手表的所有大众用户。限额卡片可能只是偶尔查看，“等我处理”更可能形成持续价值，需实测频率，不能把下载量当留存或收益。原有官方手机端／通知可能已满足需求，试用要比较用户原流程；不以“市场唯一”作为立项理由。
+
+### 13.2 Aindle 是可复用底座，但不是现成手表后端
+
+本次只读检查 Aindle 的 README、数据源说明、schema、Hub、合并与会话／限额采集关键路径；不是对它全部实现的独立审计，也没有运行 collector、`--dry-run`、凭证刷新、真实请求或产品测试。
+
+| 实读证据 | 能复用什么 | 需保留的边界 |
+| --- | --- | --- |
+| [README.zh-CN](/Users/wangyixiao/WorkSpace/Aindle/README.zh-CN.md:59)、[schema](/Users/wangyixiao/WorkSpace/Aindle/packages/core/src/schema.ts:24) | agent→Hub→只读显示的划分，订阅窗口、任务状态、confidence、mock 数据 | 目前是私网看板和 Kindle 消费路径，未找到原生 watchOS／华为工程；演示默认 mock 不是真实账号 |
+| [Run](/Users/wangyixiao/WorkSpace/Aindle/packages/core/src/schema.ts:117)、[wait-scan](/Users/wangyixiao/WorkSpace/Aindle/packages/agent/src/collectors/wait-scan.ts:96) | active/wait/idle/done/fail 及直接／推断来源 | `wait` 主要识别 AskUserQuestion、request_user_input 的待输入，不是权限批准请求，也没有审批 ID／回执接口 |
+| [Hub 鉴权](/Users/wangyixiao/WorkSpace/Aindle/packages/hub/src/server.ts:64)、[ingest](/Users/wangyixiao/WorkSpace/Aindle/packages/hub/src/server.ts:192) | 可在受控主机侧消费已有 snapshot | token 可不设，读写共用；不能把 Hub token 发给手表并称为只读授权，也不能直接把当前 Hub 暴露公网 |
+| [Codex 窗口适配](/Users/wangyixiao/WorkSpace/Aindle/packages/agent/src/collectors/codex.ts:235)、[app-server 解析](/Users/wangyixiao/WorkSpace/Aindle/packages/agent/src/collectors/codex.ts:279) | 来源接入经验和测试素材 | Pro 分支会筛选／改名窗口，分钟数也被映射成固定 5h/7d；旧解析读 fiveHour/sevenDay，不能直接承诺匹配当前官方 primary/secondary 数据 |
+| [Claude collector](/Users/wangyixiao/WorkSpace/Aindle/packages/agent/src/collectors/claude.ts:98) | 现有用户在本机运行的来源采集 | 包含 OAuth 刷新及写回凭证；“展示只读”不代表执行采集无副作用。首个手表适配器只消费输出，不复制或自动启动这条凭证链 |
+| [HubStore](/Users/wangyixiao/WorkSpace/Aindle/packages/hub/src/store.ts:29)、[敏感键检查](/Users/wangyixiao/WorkSpace/Aindle/packages/core/src/schema.ts:177) | 聚合与结构校验经验 | generatedAt 是快照生成时间，不证明限额刚采集；排除敏感键名不保证 title/project/detail 的值没有隐私 |
+
+**复用方向：Aindle 继续负责来源采集；Watch Lite 消费一个最小只读投影；Octoooo 在用户需要统一通知、读态、处理时再接入。** 首个适配器只选 Aindle，不同时建设两个后端，不把高频限额快照写成 Activity/Event 日志。限额状态与 Activity 已读状态不是同一种数据。
+
+W0 在 Octoooo 的隔离实验目录验证此边界，不修改正在并行开发的 Aindle。W1 真正接入时，优先由 Aindle 的既有 Hub 增加受限投影出口，避免新用户同时运行 Aindle Hub、Octoooo Gateway 和第三个 relay；该跨仓实现需纳入 W1 的明确文件范围后再做。已有 Octoooo 用户的兼容适配可后续增加。尽量复用版本化接口而非整仓 fork；如复制 Aindle 的 MIT 代码，保留 [LICENSE](/Users/wangyixiao/WorkSpace/Aindle/LICENSE) 及版权说明，不能由此推定 Octoooo 的 Q4 已决。
+
+### 13.3 最小产品包含什么
+
+| 功能 | 首个只读版本 | 后续处理版本 |
+| --- | --- | --- |
+| 限额 | 一个已验证来源／选定账号；明确“已用”或“剩余”、真实窗口、重置时间、最后有效采样和过期状态 | 按真实需求增加账号或来源；不先做计费对账、套餐推荐、付费购买／重置 |
+| 当前任务 | 进行中数量、需要输入数量、最近一次可信状态；列表只用用户选定公开别名 | 一个实际原会话的安全定位／处理入口，不另建对话历史 |
+| 进展 | 有来源证据才显示阶段或状态；推断状态标“推测”，离线与未知可辨认 | 只有上游确实提供分母和完成语义时才显示进度百分比；不编造 ETA |
+| 待处理 | 显示“需要输入／需到原端处理”；没有已验证 handoff 就说明在哪里处理，不放无效按钮 | 有正式权限请求且认证允许时显示“仅本次允许／拒绝”；普通问答走其实际选项语义，不硬套二选一 |
+| 表盘入口 | 一个 WidgetKit complication，显示选定限额或待处理数量；点击打开 App | 真实用户需要时再加样式，始终保留隐私与过期表达 |
+| 确认回执 | 首个版本不写回、不显示审批已完成 | 区分待发送、已提交、原端已处理、过期／已在别端处理、结果未知；不以 HTTP 2xx 代替原任务生效 |
+
+只读版已经有独立效用，可以先试用；**它尚未满足用户提出的完整“确认／拒绝”目标**。不能把“确认收到”“标已读”“记录 draft”包装成批准执行；拒绝也会影响原任务，不因看似保守就绕过认证。
+
+投影只保留必要字段：版本、订阅／任务不透明 ID、公开别名、窗口数值与单位／方向、来源证据、采样时间及有效性、任务状态／原因。W0 定义一个小的演示投影，避免把 Aindle 完整 Snapshot 原样下发；W1 再冻结网络 API 与只读权限。未知 quota 不显示 0；窗口和 used/remaining 不明时不展示有误导性的百分比；额度不能跨账号简单相加。不能用抓取成功时间覆盖源数据年龄，当前 v2 缺少必要字段时显示未知或补充来源证据，不能凭 collector 名字保证实时。W0 的 fresh 演示使用明确标记的合成来源证据；它不证明当前 Aindle Hub 已提供源采样时间。Codex 官方文档明确有多 bucket 和实际窗口长度，需按安装版本核对。[Codex app-server](https://learn.chatgpt.com/docs/app-server)
+
+首次支持一台来源主机、一个账号和一个选定来源模式。源主机休眠／断网后显示最后已知值与时间；缓存过期时待处理数也可能失效，不自动清零。前台打开可刷新，表盘按系统机会更新；不做每秒轮询、永久 WebSocket 或借音频／运动后台模式保活。刷新预算由系统决定，不能承诺抬腕即刻出现最新任务。[Apple 后台与联网说明](https://developer.apple.com/documentation/watchos-apps/keeping-your-watchos-app-s-content-up-to-date)、[WidgetKit 更新机制](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date)
+
+### 13.4 真正确认／拒绝：有官方路径，但须验证原会话
+
+上游能力比旧镜像方案丰富，值得把**一个来源的真实审批可行性**提前研究，避免无限后置；研究通过不等于执行已获授权。
+
+- Claude Code 的 channels 已提供 permission relay，关联 open request ID，原端与远端先到的裁决生效；不是所有对话框都可转发，还受版本、会话 opt-in 和组织控制约束。优先核对它能否服务目标原会话，再考虑 PermissionRequest hook 的有界等待方式；`Notification permission_prompt` 只有通知能力，不是审批 RPC。[Claude channels reference](https://code.claude.com/docs/en/channels-reference)、[Hooks reference](https://code.claude.com/docs/en/hooks)
+- Codex app-server 有结构化 requestApproval 和请求消解／item 结果；但这不证明启动另一个 app-server 就能接管任意正在运行的 Codex Desktop／CLI 请求。必须证明产品、宿主、原 thread/turn/item/request 及承载连接连续一致，不能新建任务或续跑副本充当原任务。[Codex app-server approvals](https://learn.chatgpt.com/docs/app-server#approvals)
+- Aindle 日志里的问答等待只支持“观察到需输入”的展示；缺少请求权威生命周期时，不合成审批请求、不模拟键盘敲 yes、不修改日志或打开 bypass-permissions。
+
+W2 只选择一个通过具名 T0 验证的来源及一种正式请求类型。绑定原请求、会话、动作和有效期，处理重复点击、过期、撤销、断线、电脑先处理和互斥选项；源端缺少权威结果时如实保留“未知”，不得把桥接层已收到视为执行成功。复用上游已有请求状态和 Octoooo 必要回执，不先造通用工作流引擎、任意命令通道或无限期重试队列。S3 的文本回发接口不能直接冒充审批协议。
+
+当前 weak Watch／通知回调仍遵守 R5：只能形成 draft，实际生效须强确认。原生 App 和一次本地解锁也不自动得到 strong 身份。默认提供回强认证端处理的路线；若要实现真正腕上直接批准，W2 合同必须补齐可验证的设备认证、用户在场、权限边界、丢失撤销，以及足以知情决定的请求展示并经 owner 确认。不在此宣布已解决。复杂命令／敏感正文小屏看不清时回原端，不能用一句模型摘要让用户盲批；只授予本次请求，不顺带扩大整会话或将来权限。
+
+### 13.5 手表直连还是手机中转
+
+建议是**Apple 以手表 App 的只读 HTTPS 请求为主，手机辅助配置和机会性同步；华为按型号选择首条已验证通路。** 首个原型不同时实现直连、手机 relay、云 relay 三套系统。
+
+| 方式 | 收益 | 后续代价与限制 | 推荐用途 |
+| --- | --- | --- | --- |
+| 手表 App→已认证 HTTPS 数据端 | 手机 App 不必常驻；有网络和源数据时可独立查看 | 需要源端确实可达、TLS、只读凭证、安全配对；Wi‑Fi／蜂窝、电量、后台刷新都有限 | Apple 首选应用层路径；具备能力的华为具体型号再验证 |
+| 手机 App→数据端，再经 WatchConnectivity／Wear Engine 同步 | 手机方便扫码／设置，手表请求更小，可复用手机缓存 | 新增手机 App、配对、后台和权限支持成本；手机断连或被系统挂起时会旧，不能承诺随叫随醒 | 配置和缓存优化；部分华为设备的候选主通路 |
+| 来源主机→托管中转→手机／手表 | 可降低公网地址、NAT、跨网配置门槛；有机会真正服务商店新用户 | 长期托管、隔离、数据保留／删除、可用性、滥用防护、推送与客服责任 | 本地试用证明需求后才立项；不混进首个原型 |
+
+Apple 的 URLSession 请求由系统选择经配对 iPhone 代理、已知 Wi‑Fi 或具备条件的蜂窝传输；**系统借用手机网络，不等于我们必须开发一个手机常驻转发服务**。WatchConnectivity 可优化同步，独立 watchOS App 不应把它当唯一数据来源。[Apple 联网文档](https://developer.apple.com/documentation/watchos-apps/keeping-your-watchos-app-s-content-up-to-date)
+
+手机中转也不自动解决“手机在外、电脑在家”的可达性。桌面 localhost、私网地址和 NAT 不因 eSIM 或 WatchConnectivity 就变成公网服务；也不能假设手表继承手机 VPN 路由。首轮明确只承诺验证过的私网场景，离开网络展示旧值。公开版如果定位离桌／外出使用，必须验证一种用户能完成的跨网方案并明确由谁付费维护；否则只发布真实的局域网定位，不以“随时随地”推广。
+
+设备矩阵至少区分：watch 型号／OS、手机型号／OS、地区／账号、安装渠道、网络和后台行为。当前以已有 S9 为第一验证候选，配对 iPhone／系统和是否蜂窝仍需执行时记录。华为具体设备尚未收到用户补充，保持待定，不因此阻断 Apple 的隔离原型。官方对独立 WATCH 与 GT/FIT 的安装渠道分别说明；GT 系列的 iOS 安装及第三方功能也要逐项核验，不能照旧印象写“华为+iPhone 一律不能装”。[华为智能手表应用分类](https://consumer.huawei.com/cn/support/content/zh-cn15876333/)、[GT 系列应用支持](https://consumer.huawei.com/cn/support/content/zh-cn15878302/)
+
+Wear Engine 提供手机与表端通信，但其 iOS ping 文档明确不能由表端 ping 拉起手机 App；页面所述消息大小也有限制，需按所用接口设计小投影或受支持传输方式，不能照搬整份 Snapshot。具体设备后台是否可用仍需真机，不能由 SDK 存在推导成功。[Wear Engine iOS 通信](https://developer.huawei.com/consumer/en/doc/connectivity-guides/phone-send-message-ios-0000001875158886)
+
+### 13.6 推广：App 是产品，表盘是入口
+
+Apple 推荐交付有独立效用的 watchOS App 与一个 WidgetKit complication；可分享配置了该 complication 的系统表盘，引导用户安装 App。这支持用户提出的推广思路，但不等同于发布能任意执行代码的自定义系统表盘。共享表盘中的配置、图片、预览和 userInfo 不放账号、token、任务或主机私密信息。实际导入、商店／TestFlight 构建身份和 OS 兼容仍须验证。[Apple 表盘设计与分享](https://developer.apple.com/design/human-interface-guidelines/watch-faces)、[Watch face sharing](https://developer.apple.com/documentation/clockkit/sharing-an-apple-watch-face)、[WidgetKit 迁移说明](https://developer.apple.com/documentation/clockkit)
+
+华为应将“手表应用的发行”和“主题／表盘发行”分开核对。没有证据证明目标型号的第三方表盘可读取任意业务数据或执行审批；先以支持的手表应用为产品载体，表盘只做已证实可用的展示／入口。不为未知能力提前做两套表盘框架，不承诺所有华为应用市场／运动健康／主题入口互通。
+
+**安装 App 不等于接入数据。** 免费演示可以立即看明白用途，但真实数据仍需一个已有 Aindle 来源或桌面 helper。新用户只选一个来源、一个账号，经引导连接只读设备；不能让他先理解 inventory、scope、ntfy 或在表上输入上游 token。演示与真实数据明显区分，广告和商店描述提前说明主机常开、支持的工具／设备和网络条件。简化 UI 但保留十步命令行安装，不能算降低门槛。
+
+公开发布前再处理：Q4 许可及商标使用、开发者身份与签名、隐私政策和数据删除／解绑、来源 API 合法可用性、支持渠道、适配矩阵、可复现审核环境及必要演示。内置 demo 对试用有价值，但不能假设能自动替代 App Review 要求的账号／环境。商店审核要求实际效用、完整功能和可供评审的配置；不以一个外链壳或待接入空屏承诺上架。[Apple App Review](https://developer.apple.com/app-store/review/)、[Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
+
+无需在原型阶段建设计费、订阅墙、营销自动化、渠道归因 SDK、多租户云平台或两套完整手机 App；也不预先承诺免费云服务。可先准备不发布的应用演示和说明，再邀请有目标设备的用户试用；邀请、上传和发布都在获得相应授权后做。
+
+### 13.7 回报、持续成本与继续条件
+
+| 方案层次 | 项目和用户可能获得的回报 | 开发测试之外的持续成本 |
+| --- | --- | --- |
+| 私网只读 Lite | 更易演示；抬腕少打开原工具；收集真实上手障碍 | 用户来源主机运行、一次配对、源账号重认证、网络和电量；维护者适配上游变化与误报反馈 |
+| 加手机 companion | 降低配置难度、可辅助同步与回原端 | 另一平台的安装／更新、蓝牙和权限指导、后台差异客服；用户仍不能免除桌面来源 |
+| 加真实批准／拒绝 | 离开电脑也可能推进正在等人的工作，通常比只看图更有行动价值 | 身份与权限管理、过期／冲突／结果未知处理、丢表撤销、事故定位和原 Agent 版本兼容；不能用弱认证省掉这些责任 |
+| 商店公开且跨网 | 更容易被发现、用户不必自配公网 | 开发者账号和签名维护、审核／隐私／支持；若提供云端，再加服务器、推送、数据和持续运营成本 |
+
+限额查询／状态投影本身不需要新增模型推理或 LLM 费用；来源服务可能有访问、节流或授权限制，不保证所有来源免费稳定。首轮不以月费估算掩盖未知基础设施、设备数和查询量；先记实际请求量、故障／重认证次数与维护时间，再定托管／收费。
+
+建议先用 S9 验证交互，再以约 3–5 位此前未配置 Octoooo 的目标用户做小样本引导试用（建议样本，不是统计证明或硬门禁）。记录首次看到真实数据的耗时／卡点、是否真的减少查看手机、是否理解已用与剩余／过期／待输入、漏提醒／重复提醒、每日维护投入、是否自愿继续用。若多数人只需要现有官方通知，应减少范围；若主要诉求是立即批准，提前验证 W2 单来源而不是增加十种 quota；若最大的障碍是连接配置，先改接入，不堆界面。
+
+没有真机／新用户样本就标价值未验证；软件原型成功不自动授权云服务、上架或强认证改造。试用退出只需解绑／撤销 Lite 只读设备、移除本次连接并停用本次 helper；不注销原 AI 账号、不改原会话、不删除原历史，不把安装变成工作流锁定。
+
+### 13.8 调整后的实施顺序与有限出口
+
+| 阶段 | 实际交付与验收 | 是否由 r3 默认 prompt 预接受 |
+| --- | --- | --- |
+| W0 只读原型 | 隔离目录内一个 Aindle v2→最小投影适配器（合成输入），一个 SwiftUI watchOS App + 一个 complication；可切换新鲜／过期／离线／未知场景，无真实凭证和写回；附来源差异、连接矩阵和 W1 准备清单 | 是；新会话明确执行 r3 后只做这一阶段 |
+| W1 私人可用 Lite | 一个真实来源、一个明确网络场景、受限只读端点与配对／撤销、必要的最小配置辅助；真机查看、断网、主机休眠及过期反馈；新用户上手记录 | 否；W0 完成后以准备好的具体范围进入下一次授权；不要求先做全 CORE 或 T2 |
+| W2 一种原请求的处理 | 按 §13.4 单来源证明原请求连续性、强确认与结果回读；不将普通问答伪装审批 | 否；不必等完整聊天／语音终端，但不能跳过具名 T0 和 R5/T3 必要边界 |
+| W3 公开发行 | 选一个平台和地区完成上架材料、真实接入／审核体验、隐私与支持；华为有目标设备和需求后单独增加 | 否；只读 Lite 达到 W1 出口也可先进入 W3，不强制等待 W2；发布是独立操作 |
+| CORE 核心修复 | 保留 §4–8 的 S0/S1/S2/S4 和 O1，不把全部工程投入隐藏在 Lite 里 | 仅用户明确选择 CORE；在途 CORE 不被 r3 中断 |
+
+W0 不是只再写一份计划：未来实施应交付可构建、可运行的原生演示与可测试的投影；但只能报告 `PROTOTYPE_READY`，不能称为真人日用、watch 联网通过或可上架成品。没有 Xcode／watchOS SDK 时先完成独立的投影与源码、给出具体缺口，不用浏览器手表尺寸页面冒充原生构建成功，也不擅自下载整套 SDK。模拟器不能证明蓝牙、蜂窝、腕上通知或耗电。
+
+W0 不带生产网络入口、账号登录、上游采集、真实审批或手机 relay；因此可以在 Q9 未决和原 Agent T0 未完成时做隔离实验。执行 r3 时仅同步 docs/05、16 的新增实验状态和回指，保留原 Q7/Q8 历史与物理未验证项；本次写方案没有先替用户把这些 canonical 决策改为“已裁定／已实现”。若未来要改变强认证或公开发布边界，必须给出对应新合同。
+
+### 13.9 r3 复核范围
+
+本修订保留 Fable 26 项、Astra 12 项映射和 CORE 的 25 个验收 ID；新增 W0 的有限合同在配套 prompt。重点反查：轻量版是否仍被完整系统绑住、只读是否夹带上游凭证／写权限、quota 是否乱换单位、推断状态是否冒充审批、phone relay 是否被误称常驻可靠、华为是否按品牌一概而论、demo 是否冒充真实用户价值、是否为商店推广先造 SaaS。
+
+平台资料于 2026-09-05 查询；官方文档只证明上游声明，Aindle 和 Octoooo 均未在本轮做真实接入或手表测试。对于市场价值、默认连接和首发顺序，本文明确给的是建议和待验证假设。本次是作者的方案复核与文档检查，没有启动产品实施或新一轮独立产品评审，不给代码预授 GREEN。
+
+
+r3 交付检查（本会话实际执行）：
+
+- `python3 /Users/wangyixiao/.octoworkflow/validate_handoff.py docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md` exit 0，原始输出为 `{"contract_errors": [], "owner_override_reason": null, "owner_override_rules": [], "policy_version": 2, "risk_violations": [], "status": "valid", "unapproved_violations": []}`。
+- `git diff --check` exit 0，无输出；文件检查返回 `total_ids: 33`、`core_ids_preserved: true`、`fable_mappings: 26`、`astra_mappings: 12`、`errors: []`。其中 W0 为 8 项、CORE 为原 25 项；实际执行只采用所选入口。
+- 两个策略围栏均唯一，workflow-v2／roles 与 r2 逐字一致；本地链接及行号存在、Markdown 围栏成对。只修改 docs/21、22，没有修改 Aindle、canonical 决策文档、产品代码或真实配置，没有运行产品／原生／真机测试，也没有 commit、push 或对外发布。
