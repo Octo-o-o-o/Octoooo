@@ -37,7 +37,7 @@ Octoooo 的独特组合是：来自不同 Agent 的活动，在合适的设备�
 | 当前基线 | `git log` 返回上述完整 HEAD | 文中事实绑定这个版本 |
 | 升级前基线 | `91abbe099988f81ae06805687503e47ff1b9cbc3` | 可用真实旧网关生成旧数据，再由新网关迁移 |
 | 类型与定向测试 | `tsc --noEmit` 成功；5 个测试文件、179 项测试通过 | 所选路径的既有测试通过；不等于完整门禁通过 |
-| 七组合成探测 | 正式 HTTP/WS 路径、真实 Store/EventJournal；输出见附录 A | 支持本文具体缺口，不代表生产故障统计 |
+| 八组合成探测 | 作者七组，加独立 reviewer 的回复故障探测；正式 HTTP/WS 路径、真实 Store/EventJournal；输出见附录 A | 支持本文具体缺口，不代表生产故障统计 |
 | 官方能力复核 | Codex app-server、Claude Remote Control、ntfy、Apple Watch、SQLite 官方资料 | 校正方案边界；不等于本项目端到端接通 |
 
 未做完整 `pnpm gate`、浏览器三引擎全量回归、固件构建与刷写、真机通知、真实 Agent 会话接入、Mac mini 常驻安装或长期 soak。没有向真实 ntfy 服务发消息；标题案例使用合成内容和 mock transport。本文不能证明产品已达到发布、长稳或安全认证标准。
@@ -163,17 +163,23 @@ Octoooo 的独特组合是：来自不同 Agent 的活动，在合适的设备�
 
 **验收：** 接收成功但响应丢失后，同一 source 重试只得到一个 Activity；不同来源或不同事件不被误合并；接收后重启可完成待处理状态；保留现有 SQLite 原子性与审计事件。先用 SQLite 中的接收记录／现有事件补偿即可，不需要外置队列或工作流引擎。
 
-### A06 · 回复草稿要等服务端确认后再清除
+### A06 · 回复要有一次可靠接收的结果，草稿等确认后再清除
 
-**性质：代码可达的输入可靠性缺口；现有“离线时禁止发送”已经实现。**
+**性质：客户端确认缺口，以及正式回复入口已复现的服务端部分提交与重复接收；现有“离线时禁止发送”已经实现。**
 
 Web 当前只有 `send()` 检查 socket 是否 OPEN；发送后立即清空输入。收到 `reply.accepted` 时只是全局 toast，没有与某次提交绑定。它能防止已知离线时清空草稿，但不能覆盖 send 后断线、服务端拒绝或确认丢失。
 
-证据：[列表回复表单](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:427)、[接受处理](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:262)；独立 composer 和详情页有相同模式。
+服务端也存在歧义失败：`recordReply()` 先写 reply，再写 SQLite event，随后追加 JSONL，接收记录与事件未被同一个 SQLite transaction 包住。JSONL 失败时，正式 `/v1/replies` 返回 500，但 reply 和 event 可能已经落库。独立 reviewer 经正式配对、授权与 HTTP 提交，在该位置注入故障并重试一次，得到 `statuses=[500,500]`、`replies=2`、`reply_events=2`、`jsonl_reply_events=0`。因此“收到错误”不能直接解释为“尚未接收”；单补客户端 ACK 也不能解决重复接收。
 
-**最小建议：** 给提交加关联 ID，区分 pending、accepted、rejected、unknown；对应的 accepted 到来后再清除那次草稿。unknown 时保留文字并提供明确重试，不自动重发。若允许重试，服务端同样需要提交级幂等，避免两份 test-inbox 回复。
+证据：[列表回复表单](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:427)、[接受处理](/Users/wangyixiao/WorkSpace/Octoooo/web/app.js:262)、[服务端回复落库顺序](/Users/wangyixiao/WorkSpace/Octoooo/src/activity-service.ts:249)、[HTTP 回复响应](/Users/wangyixiao/WorkSpace/Octoooo/src/gateway.ts:1029)，附录 A.8。独立 composer 和详情页有相同的客户端模式。
 
-**验收：** 三个输入入口分别覆盖离线前、发出后断线、明确拒绝、延迟／重复确认、重复点击。用户能判断自己的文字是否已保存，旧确认不能清掉后来新写的草稿。当前回发继续只到无工具 test-inbox；不能因改了 ACK 就获得 Agent 执行权限。
+**最小建议：** 客户端为一次逻辑提交生成稳定的 submission ID；以认证设备身份与该 ID 绑定接收结果，不能复用 `correlation_id` 充当幂等键。在一个 SQLite transaction 中建立或复用该提交的接收记录、reply 与 `reply.received` event；同键同内容返回同一接受结果，同键不同 `activity_id`／正文返回明确冲突。接收记录可以复用或小幅扩展现有 reply 表，不必另建 receipt 服务。
+
+只有 durable SQLite commit 后才能发送 accepted。JSONL 保持可恢复的日志投影：提交后导出失败，重试仍复用同一 reply/event，并由现有或等价 reconcile 补齐日志；不能把错误响应变成新提交。协议字段需按现有协商和兼容约定增加，同时覆盖 HTTP／WS 入口；旧客户端没有稳定 ID 时，不宣称已经获得同等幂等保证。
+
+界面区分 pending、accepted、rejected、unknown；只有对应的 accepted 才清除那次草稿。unknown 保留文字，显式重试沿用原提交 ID，不自动重发；编辑为新内容后才视作新提交。
+
+**验收：** 覆盖 event 写入前失败、SQLite 提交后 JSONL 失败、响应丢失、断线重连和同次提交重试。事务提交前失败应不留下孤立 reply；已提交请求重放后应恰好一份 reply、一条对应 SQLite event，JSONL 可恢复为同一 event。三个输入入口还需验证延迟／重复确认、重复点击和旧 ACK 不清掉新草稿；不同设备不能借提交 ID 取回别人的接收内容。当前回发继续只到无工具 test-inbox；不能因改了 ACK 就获得 Agent 执行权限。
 
 ## 6. 持续运行：有限容量、状态可信与减少打断
 
@@ -274,7 +280,7 @@ README 开头和文档地图仍写代码／`devices.yaml` 是 1.0、契约升版
 | 顺序 | 阶段结果 | 推荐内容 | 完成依据 |
 | --- | --- | --- | --- |
 | 1 | 当前版本不会把已接收内容变成找不到的内容 | A01、A02、A04；同步 A12 当前状态 | 旧→新、dnd、兜底、自定义路径的正式入口回归；恢复后可见 |
-| 2 | 人能安全消费内容，文字输入不会失去确认 | A03、A06；接可靠 source 前补 A05 | 摘要／全文授权、标题边界、三处输入确认与重试语义 |
+| 2 | 人能安全消费内容，文字输入不会失去确认 | A03、A06；接可靠 source 前补 A05 | 摘要／全文授权、标题边界、三处输入确认；原子接收、幂等重放与日志恢复 |
 | 3 | 在既有设备上证明注意力闭环 | A07、A08 的必要边界；A09 的重连与状态；按 Q8 做 A11 手表 spike | 有限容量与重启恢复；真实提醒次数、腕上结果、读态证据 |
 | 4 | 证明一条原 Agent 接入路径 | 按 docs/11 T0；满足原进入条件，完成 A10 | 具名原会话，只读或 official-handoff 能力确证 |
 | 5 | 交付可持续使用的双端视图 | docs/11 T1→T2，iOS／Android 同期 | 真实 source 投影、新鲜度、双端真机与正确 handoff |
@@ -312,7 +318,7 @@ E1 自动 enrollment 在 Q9 三问有裁定之后才进入实施：网关身份�
 | 升级与运行配置正确 | A01、A04 | 修复后正式入口及恢复回归 |
 | 勿扰不丢可查性 | A02 | 授权查询与界面闭环 |
 | 高敏内容能安全消费 | A03 | 全文授权、标题投影及终端缓存验证 |
-| 来源与回复可靠接收 | A05、A06 | ACK、重试、重启窗口验证 |
+| 来源与回复可靠接收 | A05、A06 | ACK、原子接收、同次提交重放、歧义错误与日志恢复 |
 | 小设备与长期运行有界 | A07、A08 | 固件实测、固定负载及恢复结果 |
 | 少打断、状态不误导 | A09 | 多端实际呈现次数与 stale 行为 |
 | 原 Agent 连续性与权限边界 | A10 | 具名会话、能力分档与正确转交 |
@@ -325,7 +331,9 @@ E1 自动 enrollment 在 Q9 三问有裁定之后才进入实施：网关身份�
 
 ## 11. 独立文档复核记录
 
-初稿将交由未继承本次分析上下文的独立 reviewer，只读检查事实、优先级、既有决策一致性、遗漏及过度设计。最终交付前在此记录真实结果；产品源码保持不改。
+初稿由未继承作者分析上下文的独立 reviewer（`gpt-5.6-sol`，`max`）只读复核，初稿 SHA-256 为 `cc3e05bde291c7adca990918a760bebe22f94dd858aea2c97891b91c76e96187`。六项验收中事实、范围、既有决策、最小设计和诚实边界通过；覆盖项发现一项必须修正的问题：A06 未充分覆盖服务端部分提交与重复回复。没有新增 Deferred P2。
+
+首轮结果为文档 RED；正式 `validate_review_manifest.py` 在绑定 HEAD、fingerprint、ordinal、冻结合同及对账后的 cycle-state 后返回 `status: valid`、`next_action: auto_repair_once`。据此仅修订 A06、关联验收表和附录证据，未修改产品代码。修订版将由另一名全新零上下文 reviewer 复核，结果在最终交付时补记。这里的判定只针对建议文档，不是产品发布验收。
 
 ## 附录 A：本次合成探测的可复核结果
 
@@ -401,6 +409,20 @@ node --import tsx astra-evidence/probes.ts
 
 为单次合成样本，未做生产并发、固件性能或长稳基准。
 
+### A.8 回复已落 SQLite、JSONL 失败后的显式重试
+
+本组由首轮独立 reviewer 在临时目录运行。通过正式 WS 配对与 owner 批准，取得有 `reply:create` scope 的设备 token；向正式 `/v1/replies` 提交合成文字。在 `reply.received` 的 SQLite event 已写入、JSONL 写入前注入异常，收到 500 后再次提交同一文字。未改产品文件、真实数据或实际外部服务。
+
+该探测进程 exit code 为 `0`；独立报告保留的原始输出为：
+
+```text
+{"level":"error","event":"gateway.internal","message":"review-injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"review-injected-jsonl"}
+{"approval_status":200,"statuses":[500,500],"replies":2,"reply_events":2,"jsonl_reply_events":0}
+```
+
+这是正式输入路径的故障注入证据，不是生产事故记录。现有启动 reconcile 能补出已落 SQLite 的 event，但不会把已产生的两份 reply 合成一次；修订建议因此同时覆盖事务、稳定提交身份、响应和日志恢复。
+
 ## 附录 B：版本、测试与失败记录
 
 本会话运行 `git log` 得到：
@@ -435,4 +457,3 @@ Test Files  5 passed (5)
 ```
 
 受控 runner 最终 `exit_code: 0`、`status: "completed"`。日志中的 `injected-jsonl`／SQLite audit 错误来自既有测试的故障注入，不是本次检测到的实际运行故障。以上证据只支持类型检查和这五个测试文件，不表示全部门禁、真机或产品评审 GREEN。
-
