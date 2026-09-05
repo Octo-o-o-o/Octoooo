@@ -46,6 +46,18 @@
   ordinal 3 有效 GREEN 定稿；owner 裁 D1=S1 / D2=A（docs/19 §9）；据此生成的施工合同
   [docs/20](20-contract-upgrade-IMPL-PROMPT.md) 经 S3 c2 有效 GREEN、`validate_handoff.py` valid。
   **契约升版施工本身尚未派发**：三份 schema、`devices.yaml` 与代码仍为 1.0.0。
+- **当前阶段续（2026-09-05）= 契约 1.1.0 已落盘，开发代码可整合，下一入口未派发**：
+  升版实施提交 `d492d04b7e8206811ddbe08705dca6dba2f90098`，唯一 final P2 sweep 提交
+  `7e02e1ec643f302c1c4b6b256accb2dbbd3cbe4d`；历史 sweep 与仍 deferred 的三项见
+  [triage §7](review/2026-09-02-routing-presentation-dimensions-review-triage.fable.md)，
+  不得开第二次 sweep。docs/10 软件出口与 docs/20 施工合同均为历史阶段，其测试与门禁只称历史，
+  不宣称是此次整合的新门禁通过。
+  [docs/21](21-daily-use-convergence-plan-Astra.md) /
+  [docs/22](22-daily-use-convergence-IMPL-PROMPT-Astra.md) 为 r3 方案与施工合同，**尚未实施**；
+  默认 W0 只读原型，CORE 须明确选择。r3 prompt 原文与策略合同仍有效，本整合轮不实施 W0 或 CORE。
+  整合边界见 [2026-09-05 整合说明](review/2026-09-05-main-consolidation-Astra.md)。
+  真实库测试数据、Mac mini install、实际 ntfy / 设备 / 原 Agent 连接继续未验；
+  CORE 正确性修复与 Watch Lite 均未实施。开发代码可以整合，不等于生产就绪或项目全部完成。
 - **历史流程分级（标准的分层，不是折扣）**：
   1. spike：轻流程，可由会话直接实施——spike 的使命是廉价回答技术问题，代码允许丢弃重写，
      但**结论必须落档**（回填本文档 §2 对应条目，附证据），供后续决策引用；
@@ -73,6 +85,12 @@
 | Q7 既有 Agent × 双移动端 | **已裁定**（owner 2026-08-31：先有满意的原 Agent；iOS 与 Android 均为第一期；不自建 reasoning loop） | 不阻塞 docs/10 收口；T0 前不授权新产品代码。canonical：[11](11-existing-agent-terminals-plan.md) |
 | Q8 手表优先 | **已裁定**（owner 2026-09-01：手表为最优先注意力面提前实施；Apple Watch S9 先行实测，安卓系手表逐家验证；v1 = 通知镜像面 + v1.5 轻输入面【腕上语音速记走现有 `/v1/replies`、裁决按钮一律 draft】，均零手表端代码） | 不阻塞 docs/10/11 既有阶段；canonical：[16](16-watch-surface-plan.md) |
 | Q9 接入 E1 前置三问 | **待决**（2026-09-02 从 docs/15 §9 升格：①伪造网关防护形态【fp 校验 / PAKE / 强制 wss】；②自动批默认 role/target/scope 档位及与呈现档位联动；③`octoooo://join` URI 规范实体化） | **阻塞 docs/15 E1 施工合同**；不阻塞 E0/手表 spike |
+
+**方案引用（2026-09-05，不改上表裁定）**：[docs/21](21-daily-use-convergence-plan-Astra.md) /
+[docs/22](22-daily-use-convergence-IMPL-PROMPT-Astra.md) 为 r3 日用闭环与 Watch Lite 方案及施工合同，
+**尚未实施、未授权本整合轮施工**。Q4 仍待决；Q7 双端同期与不自建 loop 不变；Q8 既有 v1 / v1.5
+零手表端代码裁定不变，Watch Lite 是另立实验入口、默认仅 W0 只读原型；Q9 仍待决并继续阻塞 E1。
+W0 不部署整套核心，也不把真实腕上 / 审批 / 上架写成范围内。
 
 ### Q1 · 连接层策略：怎么"参考"OpenClaw？
 
@@ -212,6 +230,12 @@ owner 届时裁决，本文不预设唯一顺序**：docs/11 T0（Host Bridge �
 但有已裁定的**联动约束**：E1 另有 Q9 三问为前置，且其自动批开放程度与呈现档位
 立项（第 2 项）联动（docs/15 §7-4）；涉契约的各自走 §0 流程分级②。
 
+**状态更新（2026-09-05）**：docs/10 软件收口与 docs/20 契约升版均为已完成的历史阶段
+（提交 `d492d04b7e8206811ddbe08705dca6dba2f90098` /
+`7e02e1ec643f302c1c4b6b256accb2dbbd3cbe4d`）。本节 2026-09-01 写下的「当前已授权施工入口
+仍是 docs/10」不再是当前施工入口描述。docs/22 r3 prompt 原文与策略合同仍有效，但本整合轮
+**没有**派发 W0 或 CORE；真实腕上 / 审批 / 上架不在 W0。Q4 / Q7 / Q8 / Q9 原裁定不变。
+
 **短期（提前实施 / 优先立项）**：
 
 1. **手表 receiver + 轻输入面（Q8，owner 可立即实测）**：canonical
@@ -237,6 +261,10 @@ owner 届时裁决，本文不预设唯一顺序**：docs/11 T0（Host Bridge �
    **状态（2026-09-02）**：方案 [docs/19](19-routing-presentation-dimensions-plan.md) 已有效 GREEN
    定稿，D1=S1 / D2=A 已裁；施工合同 [docs/20](20-contract-upgrade-IMPL-PROMPT.md) 已评审 GREEN、
    待 owner 派发；
+   **状态（2026-09-05）**：docs/20 已实施（`d492d04b7e8206811ddbe08705dca6dba2f90098`、
+   `7e02e1ec643f302c1c4b6b256accb2dbbd3cbe4d`）；历史 sweep 见
+   [triage §7](review/2026-09-02-routing-presentation-dimensions-review-triage.fable.md)。
+   CORE 正确性修复与 Watch Lite 均未实施。
 3. **接入体验 E1**（[docs/15](15-device-enrollment-design.md) §8，2026-09-01 两轮评审后
    定形）：Web owner 批准**已实现**（E0）；E1 = 一次性 enrollment ticket 自动批
    （含 hello capability、拒绝已撤销身份、event-envelope schema 升版走契约评审，
@@ -385,6 +413,15 @@ T3 受控输入 / 审批 / 通知与日常验收。Pass/Fail、现有命令与�
   `handoff-validation` / `contract-structure` / `review-manifest` 三项 required gates 均 exit 0，
   唯一 final P2 sweep 已用（`C2-P2-1` / `C3-P2-1` 以 `absorbed` 收口到 docs/20 验收）。施工待 owner
   派发。记录：[review/2026-09-02-routing-presentation-dimensions-review-triage.fable.md](review/2026-09-02-routing-presentation-dimensions-review-triage.fable.md) §6–§8。
+
+- 2026-09-05：契约 1.1.0 升版已有提交 `d492d04b7e8206811ddbe08705dca6dba2f90098` 与
+  `7e02e1ec643f302c1c4b6b256accb2dbbd3cbe4d`；上条「施工待 owner 派发」是 2026-09-02 当日记录。
+  历史 sweep 与仍 deferred 的 `S0-P2-1` / `S1-P2-1` / `S2-P2-1` 见 triage §7，不得开第二次 sweep。
+  本地四条原分支中 `main` / `feat/tab5-firmware` / `claude/friendly-mccarthy-c5cb1f` 停在共同祖先
+  `91abbe099988f81ae06805687503e47ff1b9cbc3`、无独有提交；`feat/contract-1.1.0` 承载升版与评估文档。
+  [docs/21](21-daily-use-convergence-plan-Astra.md) / [docs/22](22-daily-use-convergence-IMPL-PROMPT-Astra.md)
+  r3 已保存、尚未实施。本整合不实施 W0 / CORE，不执行清理或安装，不把真实 cutover 写成全部验收通过。
+  边界：[review/2026-09-05-main-consolidation-Astra.md](review/2026-09-05-main-consolidation-Astra.md)。
 
 ## 5. Backlog（范围泄压阀）
 

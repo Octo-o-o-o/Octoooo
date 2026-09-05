@@ -4,16 +4,26 @@
 让一条事项在所有设备间共享唯一的权威状态（读没读，只记一次）。
 用薄核心契约 + adapter 组合既有生态实现，不重新造轮子。第一块要点亮的屏：M5Stack Tab5。
 
-> 当前状态：**docs/10 软件出口已达，2026-09-02 文档 ↔ 实施对账收口完成；W-fix-2 已交付；docs/19 契约方案已有效 GREEN 定稿并裁决 D1=S1 / D2=A；docs/20 契约升版施工合同已评审 GREEN，待 owner 派发施工**。
-> [docs/10](docs/10-no-tab5-readiness-IMPL-PROMPT.md) 的软件门禁为 `LOCAL_GREEN`（2026-08-31 三引擎补绿）；
+> 当前状态：**契约 1.1.0 升版已有提交**
+> `d492d04b7e8206811ddbe08705dca6dba2f90098`（S0–S6 实施）与
+> `7e02e1ec643f302c1c4b6b256accb2dbbd3cbe4d`（唯一 final P2 sweep 收口）；历史 sweep
+> 台账见 [triage §7](docs/review/2026-09-02-routing-presentation-dimensions-review-triage.fable.md)。
+> 开发代码可以整合，不等于生产就绪或项目全部完成；边界见
+> [2026-09-05 整合说明](docs/review/2026-09-05-main-consolidation-Astra.md)。
+> [docs/21](docs/21-daily-use-convergence-plan-Astra.md) /
+> [docs/22](docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md) 为 r3 方案与施工合同，
+> **尚未实施**；默认 W0 只读原型，CORE 须明确选择。docs/10 软件出口、2026-09-02 文档 ↔ 实施
+> 对账、W-fix-2、docs/19 D1=S1 / D2=A 与 docs/20 施工合同评审 GREEN 是**历史阶段**；
+> 其测试与门禁只称历史，不宣称是此次整合的新门禁通过。
+> [docs/10](docs/10-no-tab5-readiness-IMPL-PROMPT.md) 的软件门禁为历史 `LOCAL_GREEN`（2026-08-31 三引擎补绿）；
 > 跨设备加固、Web Surface 重设计与 PWA、Tab5 列表式 UI、W-fix 与 W-fix-2 均已实施
-> （W-fix-2 证据 [w-fix-2-evidence](docs/review/w-fix-2-evidence.md)）；本轮文档 ↔ 实施
+> （W-fix-2 证据 [w-fix-2-evidence](docs/review/w-fix-2-evidence.md)）；历史文档 ↔ 实施
 > 双向对账、零上下文 Codex 交叉评审与门禁记录见 [对账 readback](docs/review/2026-09-02-docs-vs-implementation-readback.fable.md)。
 > [docs/19](docs/19-routing-presentation-dimensions-plan.md) 契约方案经 c3 有效 GREEN 定稿，
 > owner 已裁 D1=S1 / D2=A（§9）；[docs/20](docs/20-contract-upgrade-IMPL-PROMPT.md) 是其施工合同
-> （S3 c2 有效 GREEN，`validate_handoff.py` valid）。**契约升版施工尚未派发**，三份 schema、
-> `devices.yaml` 与代码仍为 1.0.0；其余候选（docs/11 T0、docs/15 E1）仍按
-> [docs/05 §3.1](docs/05-open-questions-and-next.md) 由 owner 裁决；
+> （S3 c2 有效 GREEN，`validate_handoff.py` valid），升版已落盘。三份 schema、
+> `devices.yaml` 与代码已为 1.1.0。其余候选（docs/11 T0、docs/15 E1、docs/22 W0/CORE）仍按
+> [docs/05 §3.1](docs/05-open-questions-and-next.md) 由 owner 裁决，不因本整合写成已授权；
 > [docs/09](docs/09-cross-device-hardening-IMPL-PROMPT.md) 只作历史记录，已被 docs/10 supersede。
 > 编译或门禁不等于 Mac mini / iPad / Windows / Harmony / Tab5 实机端到端交付。
 > `pnpm test:browser` 默认 Playwright Chromium；`pnpm test:browser:all` 另跑 Firefox 与 WebKit。
@@ -83,7 +93,7 @@ pnpm gate
 | [docs/07-IMPL-PROMPT-full-v1.md](docs/07-IMPL-PROMPT-full-v1.md) | 完整织网 v1 一次性实施 prompt（Codex 执行版；交付物 D1-D9 + 阶段 P1-P7 + 总验收 9 项） | 交接文档（实施完成后归档） |
 | [docs/08-runbook.md](docs/08-runbook.md) | 启动、配对、投递、Surface、备份、现有设备矩阵、隔离 rehearsal profile、launchd、日志与恢复 | canonical · 运维手册 |
 | [docs/09-cross-device-hardening-IMPL-PROMPT.md](docs/09-cross-device-hardening-IMPL-PROMPT.md) | 跨设备加固历史实施 prompt | 历史记录（已被 docs/10 supersede，不再派发） |
-| [docs/10-no-tab5-readiness-IMPL-PROMPT.md](docs/10-no-tab5-readiness-IMPL-PROMPT.md) | Tab5 到货前软件收口与现有设备预演 | **当前执行入口** |
+| [docs/10-no-tab5-readiness-IMPL-PROMPT.md](docs/10-no-tab5-readiness-IMPL-PROMPT.md) | Tab5 到货前软件收口与现有设备预演 | 历史执行入口（软件出口已达；不作为本整合轮新门禁） |
 | [docs/11-existing-agent-terminals-plan.md](docs/11-existing-agent-terminals-plan.md) | 既有 Agent 的 iOS/Android 同期终端：主轴、接入合同、协议演进、分阶段验收 | canonical · 产品规划（不替代 docs/10，不授权本轮施工） |
 | [docs/12-agent-connection-t0-IMPL-PROMPT.md](docs/12-agent-connection-t0-IMPL-PROMPT.md) | Agent 接入 T0 只读探测准备的实施交接（A0 WebKit 补绿、探测脚本、矩阵、findings） | 交接文档（2026-08-31 已交付并关闭，不再派发） |
 | [docs/agent-connection-matrix.json](docs/agent-connection-matrix.json) | Codex / Claude 七种运行模式的能力与证据矩阵 | T0 只读准备 · 未验证原会话 |
@@ -94,7 +104,10 @@ pnpm gate
 | [docs/17-w-fix-IMPL-PROMPT.md](docs/17-w-fix-IMPL-PROMPT.md) | W-fix 缺陷修复包实施交接：Web 离线操作反馈、Tab5 时间本地化、契约诚实化注记 | 交接文档（2026-09-02 已实施，证据 [review/w-fix-evidence.md](docs/review/w-fix-evidence.md)；Tab5 实机 ⚠️） |
 | [docs/18-w-fix-2-IMPL-PROMPT.md](docs/18-w-fix-2-IMPL-PROMPT.md) | W-fix-2 backlog 小合同：send 默认 title、Mac callback POST-only、mac-surface 默认 device id、WS 稳定错误码、ntfy priority 配置开关、列表行内草稿保留、Tab5 read/dismiss 失败恢复 | 交接文档（已实施），证据 [review/w-fix-2-evidence.md](docs/review/w-fix-2-evidence.md) |
 | [docs/19-routing-presentation-dimensions-plan.md](docs/19-routing-presentation-dimensions-plan.md) | 路由与呈现维度扩展契约方案（事×端×时；source / acknowledged 两组 owner choice） | 契约方案（c3 有效 GREEN 定稿；§9 已裁 D1=S1 / D2=A） |
-| [docs/20-contract-upgrade-IMPL-PROMPT.md](docs/20-contract-upgrade-IMPL-PROMPT.md) | 三份核心契约 1.1.0 一次性升版施工合同（S0–S6 竖切、阶段版本矩阵、两种互斥 rollback、红线） | 交接文档（S3 c2 有效 GREEN；**待 owner 派发**，schema / 代码仍为 1.0.0） |
+| [docs/20-contract-upgrade-IMPL-PROMPT.md](docs/20-contract-upgrade-IMPL-PROMPT.md) | 三份核心契约 1.1.0 一次性升版施工合同（S0–S6 竖切、阶段版本矩阵、两种互斥 rollback、红线） | 交接文档（S3 c2 有效 GREEN；已实施于 `d492d04` / `7e02e1e`；历史 P2 sweep 见 [triage §7](docs/review/2026-09-02-routing-presentation-dimensions-review-triage.fable.md)） |
+| [docs/21-daily-use-convergence-plan-Astra.md](docs/21-daily-use-convergence-plan-Astra.md) | 日用闭环与 Watch Lite 方案（r3） | 方案（尚未实施；默认 W0 只读原型，CORE 须明确选择） |
+| [docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md](docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md) | 日用闭环 / Watch Lite 施工合同（r3） | 交接文档（尚未派发实施；策略合同仍有效；默认 W0，不部署整套核心；真实腕上 / 审批 / 上架不在 W0） |
+| [docs/review/2026-09-05-main-consolidation-Astra.md](docs/review/2026-09-05-main-consolidation-Astra.md) | 2026-09-05 本地分支 / worktree 整合说明 | 整合边界（开发代码可整合 ≠ 生产就绪） |
 | [docs/contracts/](docs/contracts/README.md) | Provider inventory、Activity、事件信封三份 JSON Schema 与 validator profile | canonical · 机器契约 |
 | [firmware/tab5/](firmware/tab5/README.md) | ESP32-P4 两阶段固件、ESP32-C6 配套固件与实机步骤 | 实现与硬件验收手册 |
 | [experiments/ipad2-monitor/](experiments/ipad2-monitor/README.md) | iPad 2 / iOS 9 旧设备作弱显示终端的独立实验：ES5 页面 + 15 s 快照轮询、假数据；不接网关、不进 `pnpm gate` | 实验（spike，soak 结论待回填 docs/05） |

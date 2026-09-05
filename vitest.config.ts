@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { applyPlaywrightBrowsersPath } from "./src/test-support/browser-diagnostics.js";
 
 applyPlaywrightBrowsersPath();
@@ -11,8 +11,9 @@ export default defineConfig({
       reporter: ["text", "json-summary"],
     },
     exclude: [
-      "**/node_modules/**",
+      ...configDefaults.exclude,
       "**/dist/**",
+      ".claude/worktrees/**",
       ...(requestedBrowser ? [] : ["tests/browser.test.ts"]),
     ],
     testTimeout: requestedBrowser ? 60_000 : 10_000,

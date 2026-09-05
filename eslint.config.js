@@ -12,6 +12,7 @@ export default tseslint.config(
       ".pnpm-store/**",
       "test-results/**",
       "playwright-report/**",
+      ".claude/worktrees/**",
     ],
   },
   eslint.configs.recommended,
