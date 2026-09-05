@@ -3,8 +3,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import { chmodSync, lstatSync, mkdtempSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import Database from "better-sqlite3";
+import { parse as parseYaml } from "yaml";
 import {
   SQLITE_SIDECAR_SUFFIXES,
   assertExistingDedicatedDirectory,
@@ -29,6 +30,25 @@ import { redactErrorMessage } from "./redact.js";
 import { applyRuntimeEnv, assertRuntimeEnvFile, resolveRuntimeEnvFile } from "./runtime-env.js";
 
 const backupNamePattern = /^\d{8}T\d{6}(?:\d{3})?Z-[0-9a-f]{8}$/;
+
+const ROLLBACK_CANONICAL_FILES = [
+  "docs/contracts/activity.schema.json",
+  "docs/contracts/event-envelope.schema.json",
+  "docs/contracts/provider-inventory.schema.json",
+  "devices.yaml",
+] as const;
+
+const BACKUP_PAYLOAD_FILES = [
+  "octoooo.sqlite",
+  "events.jsonl",
+  ...ROLLBACK_CANONICAL_FILES,
+] as const;
+
+const ONE_OH_SCHEMA_IDS = {
+  "docs/contracts/activity.schema.json": "urn:octoooo:schema:activity:1.0.0",
+  "docs/contracts/event-envelope.schema.json": "urn:octoooo:schema:event-envelope:1.0.0",
+  "docs/contracts/provider-inventory.schema.json": "urn:octoooo:schema:provider-inventory:1.0.0",
+} as const;
 
 function sha256(buffer: Buffer): string {
   return createHash("sha256").update(buffer).digest("hex");
@@ -74,12 +94,17 @@ export interface BackupIoOptions {
   ownedCleanup?: PrivateCleanupHooks;
 }
 
-function verifySqlite(path: string, options: BackupIoOptions = {}): void {
+function withCopiedSqlite<T>(
+  path: string,
+  options: BackupIoOptions,
+  fn: (database: Database.Database) => T,
+): T {
   const before = existingSqliteSidecars(path);
   inspectPersistentPath(path);
   assertSafeWritableFile(path);
   const tracker = new PrivateCreationTracker(options.ownedCleanup ?? {});
   let operationError: unknown;
+  let value: T | undefined;
   try {
     const tempDirectory = mkdtempSync(join(tmpdir(), "octoooo-verify-sqlite-"));
     tracker.recordDirectory(tempDirectory, lstatSync(tempDirectory));
@@ -89,8 +114,7 @@ function verifySqlite(path: string, options: BackupIoOptions = {}): void {
     finalizeNewPrivateFile(copied);
     const database = new Database(copied, { readonly: true, fileMustExist: true });
     try {
-      const result = database.pragma("integrity_check", { simple: true });
-      if (result !== "ok") throw new Error("SQLite integrity_check 失败");
+      value = fn(database);
     } finally {
       database.close();
     }
@@ -104,6 +128,56 @@ function verifySqlite(path: string, options: BackupIoOptions = {}): void {
   const after = existingSqliteSidecars(path);
   if (before.size !== after.size || [...before].some((entry) => !after.has(entry))) {
     throw new Error("SQLite 检查对路径产生了写入");
+  }
+  return value as T;
+}
+
+function verifySqlite(path: string, options: BackupIoOptions = {}): void {
+  withCopiedSqlite(path, options, (database) => {
+    const result = database.pragma("integrity_check", { simple: true });
+    if (result !== "ok") throw new Error("SQLite integrity_check 失败");
+  });
+}
+
+function assertOneOhSchema(path: string, expectedId: string): void {
+  const value = JSON.parse(readRegularFileSync(path)) as unknown;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error(`${basename(path)} 不是对象`);
+  }
+  const schema = value as {
+    $id?: unknown;
+    properties?: { schema_version?: { const?: unknown } };
+  };
+  if (schema.$id !== expectedId) {
+    throw new Error(`${basename(path)} $id 不是 1.0.0`);
+  }
+  if (schema.properties?.schema_version?.const !== "1.0.0") {
+    throw new Error(`${basename(path)} schema_version const 不是 1.0.0`);
+  }
+}
+
+function assertOneOhDevicesYaml(path: string): void {
+  const value = parseYaml(readRegularFileSync(path)) as unknown;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("devices.yaml 不是对象");
+  }
+  if ((value as { schema_version?: unknown }).schema_version !== "1.0.0") {
+    throw new Error("devices.yaml schema_version 不是 1.0.0");
+  }
+}
+
+function assertOneOhActivitiesTable(database: Database.Database): void {
+  const result = database.pragma("integrity_check", { simple: true });
+  if (result !== "ok") throw new Error("SQLite integrity_check 失败");
+  const exists = database
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'activities'")
+    .get();
+  if (exists === undefined) {
+    throw new Error("activities 表不存在");
+  }
+  const columns = database.pragma("table_info(activities)") as Array<{ name: string }>;
+  if (columns.some((column) => column.name === "source_id")) {
+    throw new Error("activities 含有 source_id");
   }
 }
 
@@ -150,7 +224,7 @@ export function verifyBackup(
   if (manifest.schema_version !== "1.0.0" || typeof manifest.files !== "object" || manifest.files === null) {
     throw new Error("备份 manifest 格式无效");
   }
-  for (const name of ["octoooo.sqlite", "events.jsonl"] as const) {
+  for (const name of BACKUP_PAYLOAD_FILES) {
     const expected = manifest.files[name];
     const path = join(root, name);
     assertSafeChild(root, path);
@@ -171,6 +245,27 @@ export function verifyBackup(
     throw new Error("JSONL 记录数与 manifest 不一致");
   }
   return { status: "verified", backup: root, event_records: events };
+}
+
+export function verifyOneOhRollbackBundle(
+  directory: string,
+  options: BackupIoOptions = {},
+): {
+  status: "verified";
+  backup: string;
+  event_records: number;
+} {
+  const verified = verifyBackup(directory, options);
+  const root = resolve(directory);
+  for (const [relative, expectedId] of Object.entries(ONE_OH_SCHEMA_IDS)) {
+    assertOneOhSchema(join(root, relative), expectedId);
+  }
+  assertOneOhDevicesYaml(join(root, "devices.yaml"));
+  withCopiedSqlite(join(root, "octoooo.sqlite"), options, (database) => {
+    assertOneOhActivitiesTable(database);
+  });
+  validateJsonl(join(root, "events.jsonl"));
+  return verified;
 }
 
 function isoName(date: Date): string {
@@ -273,6 +368,25 @@ export async function createBackup(
     writePrivateFileExclusive(eventBackup, eventContent, exclusiveWrite);
     const eventRecords = validateJsonl(eventBackup);
 
+    const files: Record<string, { bytes: number; sha256: string }> = {
+      "octoooo.sqlite": fileEvidence(databaseBackup),
+      "events.jsonl": fileEvidence(eventBackup),
+    };
+    for (const relative of ROLLBACK_CANONICAL_FILES) {
+      const source = resolve(cwd, relative);
+      const copied = join(partial, relative);
+      assertSafeChild(partial, copied);
+      inspectPersistentPath(source);
+      inspectPersistentPath(copied);
+      const parent = dirname(copied);
+      if (parent !== partial) {
+        ensurePrivateDirectory(parent, tracker);
+      }
+      writePrivateFileExclusive(copied, readRegularFileBuffer(source), exclusiveWrite);
+      finalizeNewPrivateFile(copied);
+      files[relative] = fileEvidence(copied);
+    }
+
     const manifest = {
       schema_version: "1.0.0",
       created_at: new Date().toISOString(),
@@ -283,10 +397,7 @@ export async function createBackup(
       },
       event_records: eventRecords,
       omitted_partial_event_record: omittedPartialRecord,
-      files: {
-        "octoooo.sqlite": fileEvidence(databaseBackup),
-        "events.jsonl": fileEvidence(eventBackup),
-      },
+      files,
     };
     writePrivateFileExclusive(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, exclusiveWrite);
     const verified = verifyBackup(partial, options);

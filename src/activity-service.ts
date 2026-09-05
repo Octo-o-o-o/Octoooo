@@ -1,13 +1,21 @@
 import { randomUUID } from "node:crypto";
 import { ClientError } from "./client-error.js";
-import { validateContract } from "./contracts.js";
+import {
+  normalizeActivity11,
+  validateActivityAgainstInventory,
+} from "./contracts.js";
 import type { EventJournal } from "./events.js";
+import type { ProviderRegistry } from "./providers.js";
 import type { Store } from "./store.js";
 import type {
   Activity,
+  ActivityAction,
   DeliveryStatus,
   EventEnvelope,
+  PresentationRequest,
   ReplyRecord,
+  SensitivityLevel,
+  UrgencyLevel,
 } from "./types.js";
 
 export interface CreateActivityInput {
@@ -16,12 +24,34 @@ export interface CreateActivityInput {
   title: string;
   body: string;
   sourceId: string;
+  urgency?: UrgencyLevel;
+  sensitivity?: SensitivityLevel;
+  presentationRequest?: PresentationRequest;
+  actions?: ActivityAction[];
 }
 
-export interface ActivityEventResult {
+export type ActivityChangedResult = {
+  changed: true;
   activity: Activity;
   event: EventEnvelope;
-}
+  deliveryStatus?: DeliveryStatus;
+};
+
+export type DeliveryAckResult =
+  | {
+      changed: true;
+      activity: Activity;
+      event: EventEnvelope;
+      deliveryStatus: DeliveryStatus;
+    }
+  | {
+      changed: false;
+      activity: Activity;
+      event: null;
+      deliveryStatus: DeliveryStatus;
+    };
+
+export type ActivityEventResult = ActivityChangedResult | DeliveryAckResult;
 
 export interface ReplyEventResult {
   reply: ReplyRecord;
@@ -32,17 +62,19 @@ export class ActivityService {
   constructor(
     private readonly store: Store,
     private readonly journal: EventJournal,
+    private readonly providers: ProviderRegistry,
   ) {}
 
-  create(input: CreateActivityInput): ActivityEventResult {
+  create(input: CreateActivityInput): ActivityChangedResult {
     const now = new Date().toISOString();
-    const activity: Activity = {
-      schema_version: "1.0.0",
+    const drafted: Record<string, unknown> = {
+      schema_version: "1.1.0",
       id: randomUUID(),
       owner: input.owner ?? "owner",
       correlation_id: input.correlationId ?? randomUUID(),
       title: input.title,
       body: input.body,
+      source: { id: input.sourceId, kind: "source" },
       status: "unread",
       created_at: now,
       updated_at: now,
@@ -50,9 +82,27 @@ export class ActivityService {
       dismissed_at: null,
       deliveries: [],
     };
-    this.assertValid(activity);
-    this.store.createActivity(activity);
-    const event = this.journal.append({
+    if (input.urgency !== undefined) drafted.urgency = input.urgency;
+    if (input.sensitivity !== undefined) drafted.sensitivity = input.sensitivity;
+    if (input.presentationRequest !== undefined) {
+      drafted.presentation_request = input.presentationRequest;
+    }
+    if (input.actions !== undefined) drafted.actions = input.actions;
+    const normalized = normalizeActivity11(drafted);
+    const validation = validateActivityAgainstInventory(
+      normalized,
+      this.providers.inventory,
+    );
+    if (!validation.valid) {
+      throw new Error(
+        `Activity 违反契约: ${validation.errors
+          .map((error) => `${error.instancePath} ${error.message ?? "校验失败"}`)
+          .join("; ")}`,
+      );
+    }
+    const activity = normalized as Activity;
+    const envelope = this.journal.prepare({
+      schemaVersion: "1.1.0",
       correlationId: activity.correlation_id,
       type: "activity.created",
       source: { id: input.sourceId, kind: "source" },
@@ -69,7 +119,13 @@ export class ActivityService {
       },
       occurredAt: now,
     });
-    return { activity, event };
+    this.store.runInTransaction(() => {
+      this.store.createActivity(activity);
+      this.store.appendEvent(envelope);
+    });
+    this.journal.afterSqliteCommit(envelope);
+    this.journal.writeJsonl(envelope);
+    return { changed: true, activity, event: envelope };
   }
 
   list(includeTerminal = false): Activity[] {
@@ -80,61 +136,24 @@ export class ActivityService {
     return this.store.getActivity(id);
   }
 
-  markRead(id: string, surfaceId: string): ActivityEventResult {
-    const now = new Date().toISOString();
-    const activity = this.store.updateActivityStatus(id, "read", now);
-    const event = this.journal.append({
-      correlationId: activity.correlation_id,
-      type: "activity.read",
-      source: { id: surfaceId, kind: "surface" },
-      subject: { kind: "activity", id },
-      security: {
-        sourceTrust: "untrusted",
-        actionRisk: "L0",
-        sideEffectAllowed: false,
-      },
-      payload: {
-        kind: "inline",
-        content_type: "application/json",
-        data: { activity_id: id, status: "read" },
-      },
-      occurredAt: now,
-    });
-    return { activity, event };
+  markRead(id: string, surfaceId: string): ActivityChangedResult {
+    return this.applyActivityTerminal(id, surfaceId, "read");
   }
 
-  dismiss(id: string, surfaceId: string): ActivityEventResult {
-    const now = new Date().toISOString();
-    const activity = this.store.updateActivityStatus(id, "dismissed", now);
-    const event = this.journal.append({
-      correlationId: activity.correlation_id,
-      type: "activity.dismissed",
-      source: { id: surfaceId, kind: "surface" },
-      subject: { kind: "activity", id },
-      security: {
-        sourceTrust: "untrusted",
-        actionRisk: "L0",
-        sideEffectAllowed: false,
-      },
-      payload: {
-        kind: "inline",
-        content_type: "application/json",
-        data: { activity_id: id, status: "dismissed" },
-      },
-      occurredAt: now,
-    });
-    return { activity, event };
+  dismiss(id: string, surfaceId: string): ActivityChangedResult {
+    return this.applyActivityTerminal(id, surfaceId, "dismissed");
   }
 
   recordDelivery(
     activityId: string,
     surfaceId: string,
     status: DeliveryStatus = "delivered",
-  ): ActivityEventResult {
+  ): ActivityChangedResult {
     const activity = this.requireActivity(activityId);
     const now = new Date().toISOString();
     this.store.upsertDelivery(activityId, surfaceId, status, now);
     const event = this.journal.append({
+      schemaVersion: "1.0.0",
       correlationId: activity.correlation_id,
       type: "activity.delivered",
       source: { id: "gateway", kind: "gateway" },
@@ -151,35 +170,80 @@ export class ActivityService {
       },
       occurredAt: now,
     });
-    return { activity: this.requireActivity(activityId), event };
+    return {
+      changed: true,
+      activity: this.requireActivity(activityId),
+      event,
+      deliveryStatus: status,
+    };
   }
 
-  acknowledgeDelivery(activityId: string, surfaceId: string): ActivityEventResult {
-    const activity = this.requireActivity(activityId);
-    const now = new Date().toISOString();
-    this.store.upsertDelivery(activityId, surfaceId, "acknowledged", now);
-    const event = this.journal.append({
-      correlationId: activity.correlation_id,
-      type: "activity.delivered",
-      source: { id: surfaceId, kind: "surface" },
-      subject: { kind: "activity", id: activityId },
-      security: {
-        sourceTrust: "untrusted",
-        actionRisk: "L0",
-        sideEffectAllowed: false,
-      },
-      payload: {
-        kind: "inline",
-        content_type: "application/json",
-        data: {
-          activity_id: activityId,
-          surface_id: surfaceId,
-          status: "acknowledged",
+  acknowledgeDelivery(activityId: string, surfaceId: string): DeliveryAckResult {
+    this.requireActivity(activityId);
+    let envelope: EventEnvelope | null = null;
+    const result = this.store.runInTransaction(() => {
+      const latest = this.requireActivity(activityId);
+      const current = latest.deliveries.find(
+        (delivery) => delivery.surface_id === surfaceId,
+      );
+      if (
+        current !== undefined &&
+        (current.status === "read" ||
+          current.status === "dismissed" ||
+          current.status === "acknowledged")
+      ) {
+        return {
+          changed: false as const,
+          activity: latest,
+          event: null,
+          deliveryStatus: current.status,
+        };
+      }
+      const now = new Date().toISOString();
+      const prepared = this.journal.prepare({
+        schemaVersion: "1.1.0",
+        correlationId: latest.correlation_id,
+        type: "activity.delivered",
+        source: { id: surfaceId, kind: "surface" },
+        subject: { kind: "activity", id: activityId },
+        security: {
+          sourceTrust: "untrusted",
+          actionRisk: "L0",
+          sideEffectAllowed: false,
         },
-      },
-      occurredAt: now,
+        payload: {
+          kind: "inline",
+          content_type: "application/json",
+          data: {
+            activity_id: activityId,
+            surface_id: surfaceId,
+            status: "acknowledged",
+          },
+        },
+        occurredAt: now,
+      });
+      envelope = prepared;
+      this.store.upsertDelivery(activityId, surfaceId, "acknowledged", now);
+      this.store.appendEvent(prepared);
+      const activity = this.requireActivity(activityId);
+      const delivery = activity.deliveries.find(
+        (item) => item.surface_id === surfaceId,
+      );
+      if (delivery === undefined) {
+        throw new Error("delivery 写入失败");
+      }
+      return {
+        changed: true as const,
+        activity,
+        event: prepared,
+        deliveryStatus: delivery.status,
+      };
     });
-    return { activity: this.requireActivity(activityId), event };
+    if (result.changed && envelope !== null) {
+      this.journal.afterSqliteCommit(envelope);
+      this.journal.writeJsonl(envelope);
+    }
+    return result;
   }
 
   recordReply(input: {
@@ -198,6 +262,7 @@ export class ActivityService {
     };
     this.store.recordReply(reply);
     const event = this.journal.append({
+      schemaVersion: "1.0.0",
       correlationId: reply.correlation_id,
       type: "reply.received",
       source: { id: input.deviceId, kind: "surface" },
@@ -226,22 +291,50 @@ export class ActivityService {
     return this.store.listReplies();
   }
 
+  private applyActivityTerminal(
+    id: string,
+    surfaceId: string,
+    status: "read" | "dismissed",
+  ): ActivityChangedResult {
+    const now = new Date().toISOString();
+    const current = this.requireActivity(id);
+    const envelope = this.journal.prepare({
+      schemaVersion: "1.1.0",
+      correlationId: current.correlation_id,
+      type: status === "read" ? "activity.read" : "activity.dismissed",
+      source: { id: surfaceId, kind: "surface" },
+      subject: { kind: "activity", id },
+      security: {
+        sourceTrust: "untrusted",
+        actionRisk: "L0",
+        sideEffectAllowed: false,
+      },
+      payload: {
+        kind: "inline",
+        content_type: "application/json",
+        data: { activity_id: id, status },
+      },
+      occurredAt: now,
+    });
+    const activity = this.store.runInTransaction(() => {
+      const updated = this.store.updateActivityStatus(id, status, now);
+      for (const delivery of updated.deliveries) {
+        if (delivery.status === "failed") continue;
+        this.store.upsertDelivery(id, delivery.surface_id, status, now);
+      }
+      this.store.appendEvent(envelope);
+      return this.requireActivity(id);
+    });
+    this.journal.afterSqliteCommit(envelope);
+    this.journal.writeJsonl(envelope);
+    return { changed: true, activity, event: envelope };
+  }
+
   private requireActivity(id: string): Activity {
     const activity = this.store.getActivity(id);
     if (activity === null) {
       throw new ClientError("Activity 不存在");
     }
     return activity;
-  }
-
-  private assertValid(activity: Activity): void {
-    const validation = validateContract("activity", activity);
-    if (!validation.valid) {
-      throw new Error(
-        `Activity 违反契约: ${validation.errors
-          .map((error) => `${error.instancePath} ${error.message ?? "校验失败"}`)
-          .join("; ")}`,
-      );
-    }
   }
 }

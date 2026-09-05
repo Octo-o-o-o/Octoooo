@@ -10,10 +10,11 @@
 | source adapter | 把某个来源（AI 会话、任务系统等）的事件接入网关的适配器。 |
 | surface adapter | 把网关事件渲染到某个 Surface 的适配器。 |
 | 事件信封（envelope） | 网关内统一的事件外层结构（id、correlation_id、类型、时间、source、subject、安全元数据、独立版本载荷）。三份核心契约之一。 |
-| Activity | 一条面向人的事项，有**唯一权威生命周期状态**（unread / read / acknowledged / dismissed）。三份核心契约之一。权威状态不含 `resolved`。 |
+| Activity | 一条面向人的事项，有**唯一权威生命周期状态**（unread / read / dismissed）。三份核心契约之一。权威状态不含 `acknowledged`，也不含 `resolved`。当前契约版本 `1.1.0`；`1.0.0` 仅为历史只读（`docs/contracts/history/`）。 |
+| Activity.source | 1.1 冗余字段 `{id, kind:"source"}`，与同一事务写入的 `activity.created` 信封 `source` 双写；`id` 必须是当前 allowlisted Provider。客户端自报 `source` 无授权效力。 |
 | read | Activity 的权威状态之一：人已阅读。`read` 是否导致某 Surface 上隐藏属 presentation policy，不属于 read 的定义。 |
-| acknowledged | 收到显式交互信号（点击、action 回调）。**不得等同 read**；无回调时该 Surface 侧状态为 unknown。 |
-| delivery / presentation 状态 | 每个 Surface 各自维护的送达/展示状态，区别于 Activity 的权威生命周期状态。 |
+| acknowledged | delivery / Surface 的显式点击或 action 回调。**不得等同** Activity 权威状态 `read`，也不是 Activity 权威生命周期的一员。无回调不把 delivery 钉成单一状态；正式路径在成功发送后可为 `delivered`。 |
+| delivery / presentation 状态 | 每个 Surface 各自维护的送达/展示状态，区别于 Activity 的权威生命周期状态。1.1 delivery 增加吸收终态 `read` / `dismissed`。 |
 | Session | 可跨设备继续的交互上下文。当前 **deferred**（docs/05 backlog），不是 v0 已交付的最简实现。docs/11 规划的是外部 AgentSession 投影，不是自建 Session 引擎。 |
 | AgentSession 投影 | 用户选中的原 Agent 会话在本仓的只读/受控镜像（产品、宿主、源端会话 ID、liveness、来源时间、stale）。执行权威在原 Agent。 |
 | Terminal profile | Pocket / Desk 等呈现与输入布局。**不是** DeviceRole（surface/source/observer），也不是 Agent 产品名。 |

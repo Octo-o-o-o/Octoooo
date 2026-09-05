@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:octoooo:schema:provider-inventory:1.0.0",
+  "$id": "urn:octoooo:schema:provider-inventory:1.1.0",
   "title": "Octoooo Provider Inventory",
   "description": "单人织网中的 Provider 机读清单。未明确 allowlisted 的 Provider 必须拒绝接入。",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "providers"],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
+    "schema_version": { "const": "1.1.0" },
     "providers": {
       "type": "array",
       "$comment": "Provider.id 的唯一性由 docs/contracts/README.md 定义的 validator profile 强制。",

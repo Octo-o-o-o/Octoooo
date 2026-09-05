@@ -48,6 +48,10 @@ import { ProviderRegistry } from "../src/providers.js";
 import { loadRuntimeEnvFile } from "../src/runtime-env.js";
 import { Store } from "../src/store.js";
 
+function testProviders(): ProviderRegistry {
+  return ProviderRegistry.fromFile(join(process.cwd(), "devices.yaml"));
+}
+
 const sourceToken = "p0b-source-token-0123456789";
 const ownerToken = "p0b-owner-token-0123456789ab";
 const inventoryPath = join(process.cwd(), "devices.yaml");
@@ -757,19 +761,19 @@ describe("持久化路径安全", () => {
       const log = join(parent, "events.jsonl");
       const store = new Store(db);
       const journal = new EventJournal(store, log);
-      new ActivityService(store, journal).create({
+      new ActivityService(store, journal, testProviders()).create({
         title: "reopen",
         body: "keep",
-        sourceId: "test-source",
+        sourceId: "webhook",
       });
       store.close();
       const reopened = new Store(db);
       try {
         const again = new EventJournal(reopened, log);
-        new ActivityService(reopened, again).create({
+        new ActivityService(reopened, again, testProviders()).create({
           title: "again",
           body: "keep",
-          sourceId: "test-source",
+          sourceId: "webhook",
         });
         expect(reopened.getContext().context).toBe("home");
         expect(reopened.listEvents()).toHaveLength(2);
@@ -821,15 +825,15 @@ describe("持久化路径安全", () => {
       const store = new Store(db);
       try {
         const journal = new EventJournal(store, log);
-        const activities = new ActivityService(store, journal);
-        activities.create({ title: "before-swap", body: "keep", sourceId: "test-source" });
+        const activities = new ActivityService(store, journal, testProviders());
+        activities.create({ title: "before-swap", body: "keep", sourceId: "webhook" });
         const originalLog = readFileSync(log, "utf8");
         rmSync(log);
         symlinkSync(victim, log);
         const beforeVictim = fingerprint(victim);
         const error = expectThrow(
           () =>
-            activities.create({ title: "after-swap", body: "keep", sourceId: "test-source" }),
+            activities.create({ title: "after-swap", body: "keep", sourceId: "webhook" }),
           [parent, victim, log],
         );
         expect(error.message).toMatch(/不安全|普通文件/);
@@ -849,10 +853,10 @@ describe("持久化路径安全", () => {
       const body = `正文🦄${"回绕".repeat(120)}`;
       const store = new Store(db);
       try {
-        new ActivityService(store, new EventJournal(store, log)).create({
+        new ActivityService(store, new EventJournal(store, log), testProviders()).create({
           title,
           body,
-          sourceId: "test-source",
+          sourceId: "webhook",
         });
         const lines = readFileSync(log, "utf8")
           .trim()

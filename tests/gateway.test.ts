@@ -19,6 +19,7 @@ import { WebSocket } from "ws";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { signedCallbackUrl } from "../src/callbacks.js";
 import type { GatewayConfig } from "../src/config.js";
+import { validateContractAtVersion } from "../src/contracts.js";
 import { EventJournal } from "../src/events.js";
 import { Gateway } from "../src/gateway.js";
 import { SQLITE_SIDECAR_SUFFIXES, lstatOptional } from "../src/private-fs.js";
@@ -88,6 +89,22 @@ function waitForClose(socket: WebSocket): Promise<{ code: number; reason: string
   });
 }
 
+function pendingPairing(fields: {
+  code: string;
+  device_id: string;
+  label: string;
+  requested_at: string;
+  expires_at: string;
+  approved_at: string | null;
+}) {
+  return {
+    ...fields,
+    requested_protocol_version: null,
+    requested_capabilities: null,
+    requested_profile: null,
+  };
+}
+
 function isolatedConfig(
   directory: string,
   overrides: Partial<GatewayConfig> = {},
@@ -135,6 +152,7 @@ async function approvePairing(
   code: string,
   ownerToken: string,
   target = "web-surface",
+  profile?: Record<string, unknown>,
 ): Promise<Response> {
   return fetch(`${baseUrl}/v1/pairings/${code}/approve`, {
     method: "POST",
@@ -146,6 +164,7 @@ async function approvePairing(
       role: "surface",
       scopes: ["activity:view", "activity:read", "reply:create"],
       target,
+      ...(profile === undefined ? {} : { profile }),
     }),
   });
 }
@@ -454,14 +473,16 @@ describe("HTTP + WebSocket 网关", () => {
       JSON.stringify({ type: "pair.request", device_id: "web-pending", label: "待批准" }),
     );
     const pendingChallenge = await pendingInbox.next("pairing.required");
-    gateway.store.createPairing({
-      code: "111000",
-      device_id: "web-expired",
-      label: "已过期",
-      requested_at: new Date(Date.now() - 120_000).toISOString(),
-      expires_at: new Date(Date.now() - 60_000).toISOString(),
-      approved_at: null,
-    });
+    gateway.store.createPairing(
+      pendingPairing({
+        code: "111000",
+        device_id: "web-expired",
+        label: "已过期",
+        requested_at: new Date(Date.now() - 120_000).toISOString(),
+        expires_at: new Date(Date.now() - 60_000).toISOString(),
+        approved_at: null,
+      }),
+    );
 
     const pairingsNoAuth = await fetch(`${address.url}/v1/pairings`);
     expect(pairingsNoAuth.status).toBe(401);
@@ -655,14 +676,16 @@ describe("HTTP + WebSocket 网关", () => {
     expect(missingPairing.status).toBe(400);
     expect(await missingPairing.json()).toEqual({ error: "配对码不存在" });
 
-    gateway.store.createPairing({
-      code: "654321",
-      device_id: "expired-http",
-      label: "过期",
-      requested_at: new Date(Date.now() - 120_000).toISOString(),
-      expires_at: new Date(Date.now() - 60_000).toISOString(),
-      approved_at: null,
-    });
+    gateway.store.createPairing(
+      pendingPairing({
+        code: "654321",
+        device_id: "expired-http",
+        label: "过期",
+        requested_at: new Date(Date.now() - 120_000).toISOString(),
+        expires_at: new Date(Date.now() - 60_000).toISOString(),
+        approved_at: null,
+      }),
+    );
     const expired = await approvePairing(address.url, "654321", config.ownerToken);
     expect(expired.status).toBe(400);
     expect(await expired.json()).toEqual({ error: "配对码已过期" });
@@ -1865,6 +1888,7 @@ describe("HTTP + WebSocket 网关", () => {
     ownerToken: string,
     deviceId: string,
     target: "web-surface" | "mac-notification",
+    profile?: Record<string, unknown>,
   ): Promise<{ socket: WebSocket; inbox: SocketInbox; token: string }> {
     const socket = new WebSocket(`${url.replace("http", "ws")}/ws`);
     sockets.push(socket);
@@ -1874,7 +1898,13 @@ describe("HTTP + WebSocket 网关", () => {
       JSON.stringify({ type: "pair.request", device_id: deviceId, label: deviceId }),
     );
     const challenge = await inbox.next("pairing.required");
-    const response = await approvePairing(url, String(challenge.code), ownerToken, target);
+    const response = await approvePairing(
+      url,
+      String(challenge.code),
+      ownerToken,
+      target,
+      profile,
+    );
     expect(response.status).toBe(200);
     const approval = (await response.json()) as {
       token: string;
@@ -2142,6 +2172,233 @@ describe("HTTP + WebSocket 网关", () => {
     expect(gateway.activities.get(body.activity.id)?.deliveries).toEqual([
       expect.objectContaining({ surface_id: "mac-notification", status: "acknowledged" }),
     ]);
+  });
+
+  it.each([
+    ["ntfy", "ntfy-mobile"],
+    ["mac", "mac-notification"],
+  ] as const)(
+    "首次 ack POST /v1/callbacks/%s 写一条 1.1 activity.delivered 并 broadcast",
+    async (channel, surfaceId) => {
+      const directory = mkdtempSync(join(tmpdir(), `octoooo-s3-first-ack-${channel}-`));
+      directories.push(directory);
+      const secret = "callback-secret-0123456789abcdef";
+      const config = isolatedConfig(directory, {
+        callback: { baseUrl: "http://127.0.0.1:0", secret },
+      });
+      const gateway = new Gateway(config);
+      gateways.push(gateway);
+      const address = await gateway.start();
+      if (config.callback === null) {
+        throw new Error("测试 callback 配置缺失");
+      }
+      config.callback.baseUrl = address.url;
+      const paired = await pairAuthenticated(
+        address.url,
+        config.ownerToken,
+        `web-s3-first-${channel}`,
+        "web-surface",
+      );
+      const createdMessage = paired.inbox.next("activity.created");
+      const created = await fetch(`${address.url}/v1/events`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${config.sourceToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title: `s3-first-${channel}`, body: "ack" }),
+      });
+      expect(created.status).toBe(201);
+      const body = (await created.json()) as {
+        activity: { id: string; correlation_id: string; status: string };
+      };
+      await createdMessage;
+      gateway.activities.recordDelivery(body.activity.id, surfaceId);
+      const deliveredBefore = gateway.store
+        .listEvents(body.activity.correlation_id)
+        .filter((event) => event.type === "activity.delivered").length;
+      const updated = paired.inbox.next("activity.delivery.updated");
+      const response = await fetch(
+        signedCallbackUrl(address.url, secret, channel, body.activity.id),
+        { method: "POST" },
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({
+        activity_id: body.activity.id,
+        delivery_status: "acknowledged",
+        activity_status: "unread",
+      });
+      expect(await updated).toMatchObject({
+        type: "activity.delivery.updated",
+        activity: { id: body.activity.id, status: "unread" },
+      });
+      const ackEvents = gateway.store
+        .listEvents(body.activity.correlation_id)
+        .filter(
+          (event) =>
+            event.type === "activity.delivered" &&
+            event.payload.kind === "inline" &&
+            (event.payload.data as { status?: string }).status === "acknowledged",
+        );
+      expect(ackEvents).toHaveLength(1);
+      expect(ackEvents[0]?.schema_version).toBe("1.1.0");
+      expect(
+        gateway.store
+          .listEvents(body.activity.correlation_id)
+          .filter((event) => event.type === "activity.delivered"),
+      ).toHaveLength(deliveredBefore + 1);
+      expect(
+        gateway.store
+          .listEvents()
+          .some((event) => (event.type as string) === "activity.acknowledged"),
+      ).toBe(false);
+      expect(gateway.activities.get(body.activity.id)?.status).toBe("unread");
+      expect(
+        gateway.activities
+          .get(body.activity.id)
+          ?.deliveries.find((item) => item.surface_id === surfaceId),
+      ).toEqual(expect.objectContaining({ surface_id: surfaceId, status: "acknowledged" }));
+    },
+  );
+
+  it.each(["read", "dismissed"] as const)(
+    "terminal late-ack delivery 已 %s 时 HTTP 回显 Store 且不 broadcast",
+    async (terminal) => {
+      const directory = mkdtempSync(join(tmpdir(), `octoooo-s3-late-ack-${terminal}-`));
+      directories.push(directory);
+      const secret = "callback-secret-0123456789abcdef";
+      const config = isolatedConfig(directory, {
+        callback: { baseUrl: "http://127.0.0.1:0", secret },
+      });
+      const gateway = new Gateway(config);
+      gateways.push(gateway);
+      const address = await gateway.start();
+      if (config.callback === null) {
+        throw new Error("测试 callback 配置缺失");
+      }
+      config.callback.baseUrl = address.url;
+      const paired = await pairAuthenticated(
+        address.url,
+        config.ownerToken,
+        `web-s3-late-${terminal}`,
+        "web-surface",
+      );
+      const createdMessage = paired.inbox.next("activity.created");
+      const created = await fetch(`${address.url}/v1/events`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${config.sourceToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title: `s3-late-${terminal}`, body: terminal }),
+      });
+      expect(created.status).toBe(201);
+      const body = (await created.json()) as { activity: { id: string; correlation_id: string } };
+      await createdMessage;
+      gateway.activities.recordDelivery(body.activity.id, "mac-notification");
+      const terminalMessage = paired.inbox.next("activity.updated");
+      const terminalResponse = await fetch(
+        `${address.url}/v1/activities/${body.activity.id}/${terminal === "read" ? "read" : "dismiss"}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${paired.token}`,
+            "x-octo-device-id": `web-s3-late-${terminal}`,
+          },
+        },
+      );
+      expect(terminalResponse.status).toBe(200);
+      await terminalMessage;
+      const before = gateway.activities.get(body.activity.id);
+      const deliveryBefore = before?.deliveries.find(
+        (item) => item.surface_id === "mac-notification",
+      );
+      expect(deliveryBefore?.status).toBe(terminal);
+      const eventCount = gateway.store.listEvents(body.activity.correlation_id).length;
+      const lateUpdated = paired.inbox.next("activity.delivery.updated");
+      const response = await fetch(
+        signedCallbackUrl(address.url, secret, "mac", body.activity.id),
+        { method: "POST" },
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({
+        activity_id: body.activity.id,
+        delivery_status: terminal,
+        activity_status: terminal,
+      });
+      await expect(lateUpdated).rejects.toThrow("等待 WS 消息超时");
+      expect(gateway.store.listEvents(body.activity.correlation_id)).toHaveLength(eventCount);
+      expect(
+        gateway.activities.get(body.activity.id)?.deliveries.find(
+          (item) => item.surface_id === "mac-notification",
+        ),
+      ).toEqual(deliveryBefore);
+    },
+  );
+
+  it("重复 acknowledged 回调不新增事件、不改 acknowledged_at、不 broadcast", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s3-repeat-ack-"));
+    directories.push(directory);
+    const secret = "callback-secret-0123456789abcdef";
+    const config = isolatedConfig(directory, {
+      callback: { baseUrl: "http://127.0.0.1:0", secret },
+    });
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    if (config.callback === null) {
+      throw new Error("测试 callback 配置缺失");
+    }
+    config.callback.baseUrl = address.url;
+    const paired = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-s3-repeat-ack",
+      "web-surface",
+    );
+    const createdMessage = paired.inbox.next("activity.created");
+    const created = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: "s3-repeat-ack", body: "ack" }),
+    });
+    expect(created.status).toBe(201);
+    const body = (await created.json()) as { activity: { id: string; correlation_id: string } };
+    await createdMessage;
+    gateway.activities.recordDelivery(body.activity.id, "ntfy-mobile");
+    const firstUpdated = paired.inbox.next("activity.delivery.updated");
+    const url = signedCallbackUrl(address.url, secret, "ntfy", body.activity.id);
+    const first = await fetch(url, { method: "POST" });
+    expect(first.status).toBe(200);
+    expect(await first.json()).toEqual({
+      activity_id: body.activity.id,
+      delivery_status: "acknowledged",
+      activity_status: "unread",
+    });
+    await firstUpdated;
+    const acknowledgedAt = gateway.activities
+      .get(body.activity.id)
+      ?.deliveries.find((item) => item.surface_id === "ntfy-mobile")?.acknowledged_at;
+    expect(acknowledgedAt).not.toBeNull();
+    const eventCount = gateway.store.listEvents(body.activity.correlation_id).length;
+    const secondUpdated = paired.inbox.next("activity.delivery.updated");
+    const second = await fetch(url, { method: "POST" });
+    expect(second.status).toBe(200);
+    expect(await second.json()).toEqual({
+      activity_id: body.activity.id,
+      delivery_status: "acknowledged",
+      activity_status: "unread",
+    });
+    await expect(secondUpdated).rejects.toThrow("等待 WS 消息超时");
+    expect(gateway.store.listEvents(body.activity.correlation_id)).toHaveLength(eventCount);
+    expect(
+      gateway.activities
+        .get(body.activity.id)
+        ?.deliveries.find((item) => item.surface_id === "ntfy-mobile")?.acknowledged_at,
+    ).toBe(acknowledgedAt);
   });
 
   it("WS 认证失败发送稳定 code 并关闭，其它业务错误不带 code 也不关连接", async () => {
@@ -2450,11 +2707,25 @@ describe("HTTP + WebSocket 网关", () => {
     const journal = new EventJournal(gateway.store, config.eventLogPath);
     const decideSpy = vi.spyOn(gateway.routing, "decide").mockImplementation((activity) => {
       const decided = originalDecide(activity);
-      const targets =
-        activity.title === "web-only"
-          ? (["web-surface"] as const)
-          : (["mac-notification"] as const);
+      const webOnly = activity.title === "web-only";
+      const targets = webOnly
+        ? (["device:surface-gamma"] as const)
+        : (["device:surface-alpha", "device:surface-beta"] as const);
+      const channels = webOnly ? (["web-surface"] as const) : (["mac-notification"] as const);
+      const presentation_by_target = webOnly
+        ? { "device:surface-gamma": "full" as const }
+        : {
+            "device:surface-alpha": "summary" as const,
+            "device:surface-beta": "summary" as const,
+          };
+      const action_policy_by_target = webOnly
+        ? { "device:surface-gamma": "none" as const }
+        : {
+            "device:surface-alpha": "none" as const,
+            "device:surface-beta": "none" as const,
+          };
       const event = journal.append({
+        schemaVersion: "1.1.0",
         correlationId: activity.correlation_id,
         type: "routing.decided",
         source: { id: "gateway", kind: "gateway" },
@@ -2469,12 +2740,22 @@ describe("HTTP + WebSocket 网关", () => {
           content_type: "application/json",
           data: {
             activity_id: activity.id,
+            channels: [...channels],
             targets: [...targets],
+            presentation_by_target,
+            action_policy_by_target,
             reasons: [`测试强制目标：${targets.join(",")}`],
           },
         },
       });
-      return { ...decided, targets: [...targets], event };
+      return {
+        ...decided,
+        channels: [...channels],
+        targets: [...targets],
+        presentation_by_target,
+        action_policy_by_target,
+        event,
+      };
     });
 
     async function postTitled(title: string): Promise<void> {
@@ -2509,10 +2790,11 @@ describe("HTTP + WebSocket 网关", () => {
     }
 
     expect(gateway.routing.why(gateway.activities.list().find((item) => item.title === "mac-only")!)?.targets).toEqual([
-      "mac-notification",
+      "device:surface-alpha",
+      "device:surface-beta",
     ]);
     expect(gateway.routing.why(gateway.activities.list().find((item) => item.title === "web-only")!)?.targets).toEqual([
-      "web-surface",
+      "device:surface-gamma",
     ]);
 
     for (const session of [web, macA, macB]) {
@@ -2543,6 +2825,409 @@ describe("HTTP + WebSocket 网关", () => {
     expect(webSync).not.toContain("mac-only");
   });
 
+  it("broadcast 按 device presentation 投递：summary 不含原文 body，full 保留，同通道 silent 设备不收", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s5-present-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const secretBody = "UNIQUE-SECRET-BODY-S5B2";
+    const title = "s5-present-title";
+    const full = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-cap-full",
+      "web-surface",
+      { presentation_cap: "full" },
+    );
+    const summary = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-cap-summ",
+      "web-surface",
+      { presentation_cap: "summary" },
+    );
+    const silent = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-cap-mute",
+      "web-surface",
+      { presentation_cap: "silent" },
+    );
+    expect(gateway.store.getDevice("web-cap-full")?.presentation_cap).toBe("full");
+    expect(gateway.store.getDevice("web-cap-summ")?.presentation_cap).toBe("summary");
+    expect(gateway.store.getDevice("web-cap-mute")?.presentation_cap).toBe("silent");
+
+    const fullCreated = full.inbox.next("activity.created");
+    const summaryCreated = summary.inbox.next("activity.created");
+    const posted = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+      body: JSON.stringify({
+        title,
+        body: secretBody,
+        sensitivity: "low",
+        presentation_request: "full",
+      }),
+    });
+    expect(posted.status).toBe(201);
+    const created = (await posted.json()) as {
+      activity: { id: string; body: string };
+      routing: {
+        targets: string[];
+        presentation_by_target: Record<string, string>;
+      };
+    };
+    expect(created.activity.body).toBe(secretBody);
+    expect(created.routing.targets).toEqual([
+      "device:web-cap-full",
+      "device:web-cap-summ",
+    ]);
+    expect(created.routing.presentation_by_target).toEqual({
+      "device:web-cap-full": "full",
+      "device:web-cap-summ": "summary",
+    });
+
+    const fullFrame = await fullCreated;
+    const summaryFrame = await summaryCreated;
+    expect(fullFrame.activity as { title: string; body: string }).toMatchObject({
+      title,
+      body: secretBody,
+    });
+    expect(JSON.stringify(fullFrame)).toContain(secretBody);
+    expect(summaryFrame.activity as { title: string; body: string }).toMatchObject({
+      title,
+      body: "有更新",
+    });
+    expect(JSON.stringify(summaryFrame)).not.toContain(secretBody);
+    const summaryEvent = summaryFrame.event as {
+      payload?: { data?: { body?: string } };
+    };
+    expect(summaryEvent.payload?.data?.body).toBe("有更新");
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    expect(silent.inbox.takeQueued("activity.created")).toBeUndefined();
+
+    const stored = gateway.activities.get(created.activity.id);
+    expect(stored?.body).toBe(secretBody);
+    expect(
+      stored?.deliveries.map((item) => item.surface_id).sort(),
+    ).toEqual(["web-cap-full", "web-cap-summ"]);
+
+    async function fetchActivities(
+      deviceId: string,
+      token: string,
+      scope?: "history",
+    ): Promise<unknown> {
+      const query = scope === undefined ? "" : "?scope=history";
+      const response = await fetch(`${address.url}/v1/activities${query}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "x-octo-device-id": deviceId,
+          "Octoooo-Protocol-Version": "1.1.0",
+        },
+      });
+      expect(response.status).toBe(200);
+      return response.json();
+    }
+
+    const summaryList = await fetchActivities("web-cap-summ", summary.token);
+    expect(JSON.stringify(summaryList)).not.toContain(secretBody);
+    expect(
+      (summaryList as { activities: Array<{ body: string }> }).activities[0]?.body,
+    ).toBe("有更新");
+    const fullList = await fetchActivities("web-cap-full", full.token);
+    expect(JSON.stringify(fullList)).toContain(secretBody);
+    const summaryHistory = await fetchActivities(
+      "web-cap-summ",
+      summary.token,
+      "history",
+    );
+    expect(JSON.stringify(summaryHistory)).not.toContain(secretBody);
+    const fullHistory = await fetchActivities("web-cap-full", full.token, "history");
+    expect(JSON.stringify(fullHistory)).toContain(secretBody);
+
+    const summaryUpdated = summary.inbox.next("activity.updated");
+    const fullUpdated = full.inbox.next("activity.updated");
+    const readResponse = await fetch(
+      `${address.url}/v1/activities/${created.activity.id}/read`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${summary.token}`,
+          "x-octo-device-id": "web-cap-summ",
+          "Octoooo-Protocol-Version": "1.1.0",
+        },
+      },
+    );
+    expect(readResponse.status).toBe(200);
+    const readBody = await readResponse.json();
+    expect(JSON.stringify(readBody)).not.toContain(secretBody);
+    expect((readBody as { activity: { body: string } }).activity.body).toBe("有更新");
+    expect(JSON.stringify(await summaryUpdated)).not.toContain(secretBody);
+    expect(JSON.stringify(await fullUpdated)).toContain(secretBody);
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    expect(silent.inbox.takeQueued("activity.updated")).toBeUndefined();
+    expect(gateway.activities.get(created.activity.id)?.body).toBe(secretBody);
+  });
+
+  it("high+weak 封顶 summary，不强改设备 cap，created/sync/history/update/read 不泄漏正文", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s5-high-weak-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const secretBody = "UNIQUE-SECRET-BODY-HIGH-WEAK";
+    const title = "s5-high-weak-title";
+    const weak = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-wk-full",
+      "web-surface",
+      { auth_class: "weak", presentation_cap: "full", occasion: "mixed" },
+    );
+    const strong = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-st-work",
+      "web-surface",
+      { auth_class: "strong", presentation_cap: "full", occasion: "work" },
+    );
+    expect(gateway.store.getDevice("web-wk-full")).toMatchObject({
+      auth_class: "weak",
+      presentation_cap: "full",
+    });
+    expect(gateway.store.getDevice("web-st-work")).toMatchObject({
+      auth_class: "strong",
+      presentation_cap: "full",
+      occasion: "work",
+    });
+
+    const weakCreated = weak.inbox.next("activity.created");
+    const strongCreated = strong.inbox.next("activity.created");
+    const posted = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+      body: JSON.stringify({ title, body: secretBody, presentation_request: "full" }),
+    });
+    expect(posted.status).toBe(201);
+    const created = (await posted.json()) as {
+      activity: { id: string; body: string; sensitivity: string };
+      routing: { presentation_by_target: Record<string, string> };
+    };
+    expect(created.activity.sensitivity).toBe("high");
+    expect(created.activity.body).toBe(secretBody);
+    expect(created.routing.presentation_by_target).toEqual({
+      "device:web-st-work": "full",
+      "device:web-wk-full": "summary",
+    });
+
+    expect(JSON.stringify(await weakCreated)).not.toContain(secretBody);
+    expect(JSON.stringify(await strongCreated)).toContain(secretBody);
+
+    async function listFor(
+      deviceId: string,
+      token: string,
+      scope?: "history",
+    ): Promise<unknown> {
+      const query = scope === undefined ? "" : "?scope=history";
+      const response = await fetch(`${address.url}/v1/activities${query}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "x-octo-device-id": deviceId,
+          "Octoooo-Protocol-Version": "1.1.0",
+        },
+      });
+      expect(response.status).toBe(200);
+      return response.json();
+    }
+
+    expect(JSON.stringify(await listFor("web-wk-full", weak.token))).not.toContain(
+      secretBody,
+    );
+    expect(JSON.stringify(await listFor("web-st-work", strong.token))).toContain(
+      secretBody,
+    );
+    expect(
+      JSON.stringify(await listFor("web-wk-full", weak.token, "history")),
+    ).not.toContain(secretBody);
+    expect(
+      JSON.stringify(await listFor("web-st-work", strong.token, "history")),
+    ).toContain(secretBody);
+
+    weak.socket.close();
+    const resync = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(resync);
+    const resyncInbox = new SocketInbox(resync);
+    await resyncInbox.next("hello");
+    resync.send(
+      JSON.stringify({ type: "auth", device_id: "web-wk-full", token: weak.token }),
+    );
+    await resyncInbox.next("auth.ok");
+    const synced = await resyncInbox.next("sync");
+    expect(JSON.stringify(synced)).not.toContain(secretBody);
+
+    const weakUpdated = resyncInbox.next("activity.updated");
+    const strongUpdated = strong.inbox.next("activity.updated");
+    const dismissResponse = await fetch(
+      `${address.url}/v1/activities/${created.activity.id}/dismiss`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${weak.token}`,
+          "x-octo-device-id": "web-wk-full",
+          "Octoooo-Protocol-Version": "1.1.0",
+        },
+      },
+    );
+    expect(dismissResponse.status).toBe(200);
+    expect(JSON.stringify(await dismissResponse.json())).not.toContain(secretBody);
+    expect(JSON.stringify(await weakUpdated)).not.toContain(secretBody);
+    expect(JSON.stringify(await strongUpdated)).toContain(secretBody);
+    expect(gateway.activities.get(created.activity.id)?.body).toBe(secretBody);
+  });
+
+  it("非目标设备 read/dismiss 的 200 不得泄漏正文，目标 full 设备仍保留", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s5-nontarget-read-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const secretBody = "UNIQUE-SECRET-BODY-NONTARGET";
+    const outsider = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-out-read",
+      "web-surface",
+      { presentation_cap: "full", auth_class: "weak" },
+    );
+    const full = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-in-full",
+      "web-surface",
+      { presentation_cap: "full", auth_class: "strong", occasion: "work" },
+    );
+
+    const silentPost = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+      body: JSON.stringify({
+        title: "inbox-only-read",
+        body: secretBody,
+        sensitivity: "low",
+        presentation_request: "silent",
+      }),
+    });
+    expect(silentPost.status).toBe(201);
+    const silentCreated = (await silentPost.json()) as {
+      activity: { id: string; body: string };
+      routing: { targets: string[] };
+    };
+    expect(silentCreated.routing.targets).toEqual(["channel:activity-inbox"]);
+    expect(silentCreated.activity.body).toBe(secretBody);
+
+    const readResponse = await fetch(
+      `${address.url}/v1/activities/${silentCreated.activity.id}/read`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${outsider.token}`,
+          "x-octo-device-id": "web-out-read",
+          "Octoooo-Protocol-Version": "1.1.0",
+        },
+      },
+    );
+    expect(readResponse.status).toBe(200);
+    const readBody = await readResponse.json();
+    expect(JSON.stringify(readBody)).not.toContain(secretBody);
+    expect((readBody as { activity: { body: string } }).activity.body).toBe("有更新");
+    expect(gateway.activities.get(silentCreated.activity.id)?.body).toBe(secretBody);
+
+    const silentDismissPost = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+      body: JSON.stringify({
+        title: "inbox-only-dismiss",
+        body: secretBody,
+        sensitivity: "low",
+        presentation_request: "silent",
+      }),
+    });
+    expect(silentDismissPost.status).toBe(201);
+    const silentDismissed = (await silentDismissPost.json()) as {
+      activity: { id: string };
+    };
+    const dismissResponse = await fetch(
+      `${address.url}/v1/activities/${silentDismissed.activity.id}/dismiss`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${outsider.token}`,
+          "x-octo-device-id": "web-out-read",
+          "Octoooo-Protocol-Version": "1.1.0",
+        },
+      },
+    );
+    expect(dismissResponse.status).toBe(200);
+    expect(JSON.stringify(await dismissResponse.json())).not.toContain(secretBody);
+    expect(gateway.activities.get(silentDismissed.activity.id)?.body).toBe(secretBody);
+
+    const fullPost = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+      body: JSON.stringify({
+        title: "full-target-read",
+        body: secretBody,
+        sensitivity: "low",
+        presentation_request: "full",
+      }),
+    });
+    expect(fullPost.status).toBe(201);
+    const fullCreated = (await fullPost.json()) as {
+      activity: { id: string };
+      routing: { presentation_by_target: Record<string, string> };
+    };
+    expect(fullCreated.routing.presentation_by_target["device:web-in-full"]).toBe("full");
+    const fullRead = await fetch(
+      `${address.url}/v1/activities/${fullCreated.activity.id}/read`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${full.token}`,
+          "x-octo-device-id": "web-in-full",
+          "Octoooo-Protocol-Version": "1.1.0",
+        },
+      },
+    );
+    expect(fullRead.status).toBe(200);
+    const fullReadBody = await fullRead.json();
+    expect(JSON.stringify(fullReadBody)).toContain(secretBody);
+    expect((fullReadBody as { activity: { body: string } }).activity.body).toBe(secretBody);
+  });
+
   it("非 surface 设备不能 revoke/rotate", async () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-non-surface-"));
     directories.push(directory);
@@ -2550,14 +3235,16 @@ describe("HTTP + WebSocket 网关", () => {
     const gateway = new Gateway(config);
     gateways.push(gateway);
     const address = await gateway.start();
-    gateway.store.createPairing({
-      code: "111111",
-      device_id: "src-device",
-      label: "source",
-      requested_at: new Date().toISOString(),
-      expires_at: new Date(Date.now() + 60_000).toISOString(),
-      approved_at: null,
-    });
+    gateway.store.createPairing(
+      pendingPairing({
+        code: "111111",
+        device_id: "src-device",
+        label: "source",
+        requested_at: new Date().toISOString(),
+        expires_at: new Date(Date.now() + 60_000).toISOString(),
+        approved_at: null,
+      }),
+    );
     gateway.store.approvePairing(
       "111111",
       "source",
@@ -2578,5 +3265,1149 @@ describe("HTTP + WebSocket 网关", () => {
     });
     expect(rotate.status).toBe(400);
     expect(await rotate.json()).toEqual({ error: "设备不是 surface" });
+  });
+
+  it("强制 1.0 出站剥离 1.1 事属性，routing.decided 仍为信封 1.0", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-gateway-1oh-out-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const paired = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-legacy-out",
+      "web-surface",
+    );
+    const hello = await new Promise<Message>((resolve, reject) => {
+      const socket = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+      sockets.push(socket);
+      socket.once("message", (data) => {
+        resolve(JSON.parse(data.toString()) as Message);
+      });
+      socket.once("error", reject);
+    });
+    expect(hello).toEqual({
+      type: "hello",
+      protocol_version: "1.1.0",
+      authentication: ["pair.request", "auth"],
+      capabilities: ["device_profile", "presentation_tiers"],
+      activity_schema: "1.1.0",
+      event_schema: "1.1.0",
+    });
+
+    const createdMessage = paired.inbox.next("activity.created");
+    const createResponse = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: "出站投影", body: "强制 1.0" }),
+    });
+    expect(createResponse.status).toBe(201);
+    const createdBody = (await createResponse.json()) as {
+      activity: Record<string, unknown>;
+      event: Record<string, unknown> & { payload?: { data?: Record<string, unknown> } };
+      routing: Record<string, unknown> & { event_id: string; targets: string[] };
+    };
+    const activity11Keys = [
+      "source",
+      "urgency",
+      "sensitivity",
+      "presentation_request",
+      "actions",
+    ];
+    expect(createdBody.activity.schema_version).toBe("1.0.0");
+    for (const key of activity11Keys) {
+      expect(createdBody.activity).not.toHaveProperty(key);
+    }
+    expect(createdBody.event.schema_version).toBe("1.0.0");
+    const inline = createdBody.event.payload?.data;
+    expect(inline?.schema_version).toBe("1.0.0");
+    for (const key of activity11Keys) {
+      expect(inline).not.toHaveProperty(key);
+    }
+    const stored = gateway.activities.get(String(createdBody.activity.id));
+    expect(stored?.schema_version).toBe("1.1.0");
+    expect(stored?.urgency).toBe("normal");
+    const custom = gateway.activities.create({
+      title: "非默认出站",
+      body: "库内非默认仍剥离",
+      sourceId: "webhook",
+      urgency: "critical",
+      sensitivity: "low",
+      presentationRequest: "summary",
+      actions: [{ id: "a1", label: "确认", kind: "choice" }],
+    });
+    expect(custom.activity.urgency).toBe("critical");
+    gateway.routing.decide(custom.activity);
+    const routingEvent = gateway.store
+      .listEvents(stored?.correlation_id)
+      .find((event) => event.type === "routing.decided");
+    expect(routingEvent?.schema_version).toBe("1.1.0");
+    expect(validateContractAtVersion("event-envelope", "1.1.0", routingEvent).valid).toBe(true);
+    expect(validateContractAtVersion("event-envelope", "1.0.0", routingEvent).valid).toBe(false);
+    expect(createdBody.routing.targets.every((target) => !target.includes(":"))).toBe(true);
+    expect(createdBody.routing).not.toHaveProperty("channels");
+    expect(createdBody.routing).not.toHaveProperty("presentation_by_target");
+    expect(createdBody.routing).not.toHaveProperty("action_policy_by_target");
+
+    const wsCreated = await createdMessage;
+    const wsActivity = wsCreated.activity as Record<string, unknown>;
+    const wsEvent = wsCreated.event as Record<string, unknown>;
+    expect(wsActivity.schema_version).toBe("1.0.0");
+    expect(wsEvent.schema_version).toBe("1.0.0");
+    for (const key of activity11Keys) {
+      expect(wsActivity).not.toHaveProperty(key);
+    }
+
+    const listResponse = await fetch(`${address.url}/v1/activities`, {
+      headers: {
+        Authorization: `Bearer ${paired.token}`,
+        "x-octo-device-id": "web-legacy-out",
+      },
+    });
+    expect(listResponse.status).toBe(200);
+    const listBody = (await listResponse.json()) as { activities: Array<Record<string, unknown>> };
+    expect(listBody.activities.some((item) => item.schema_version !== "1.0.0")).toBe(false);
+    for (const item of listBody.activities) {
+      for (const key of activity11Keys) {
+        expect(item).not.toHaveProperty(key);
+      }
+    }
+    expect(
+      listBody.activities.some((item) => item.title === "非默认出站" && item.schema_version === "1.0.0"),
+    ).toBe(true);
+
+    const historyResponse = await fetch(`${address.url}/v1/activities?scope=history`, {
+      headers: {
+        Authorization: `Bearer ${paired.token}`,
+        "x-octo-device-id": "web-legacy-out",
+      },
+    });
+    expect(historyResponse.status).toBe(200);
+    const historyBody = (await historyResponse.json()) as {
+      activities: Array<Record<string, unknown>>;
+    };
+    expect(historyBody.activities[0]?.schema_version).toBe("1.0.0");
+
+    const updatedMessage = paired.inbox.next("activity.updated");
+    const readResponse = await fetch(
+      `${address.url}/v1/activities/${String(createdBody.activity.id)}/read`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${paired.token}`,
+          "x-octo-device-id": "web-legacy-out",
+        },
+      },
+    );
+    expect(readResponse.status).toBe(200);
+    const readBody = (await readResponse.json()) as {
+      activity: Record<string, unknown>;
+      event: Record<string, unknown>;
+    };
+    expect(readBody.activity.schema_version).toBe("1.0.0");
+    expect(readBody.event.schema_version).toBe("1.0.0");
+    for (const key of activity11Keys) {
+      expect(readBody.activity).not.toHaveProperty(key);
+    }
+    const wsUpdated = await updatedMessage;
+    expect((wsUpdated.activity as Record<string, unknown>).schema_version).toBe("1.0.0");
+
+    const created2 = gateway.activities.create({
+      title: "dismiss-out",
+      body: "dismiss-out",
+      sourceId: "webhook",
+    });
+    const dismissResponse = await fetch(
+      `${address.url}/v1/activities/${created2.activity.id}/dismiss`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${paired.token}`,
+          "x-octo-device-id": "web-legacy-out",
+        },
+      },
+    );
+    expect(dismissResponse.status).toBe(200);
+    const dismissBody = (await dismissResponse.json()) as {
+      activity: Record<string, unknown>;
+      event: Record<string, unknown>;
+    };
+    expect(dismissBody.activity.schema_version).toBe("1.0.0");
+    expect(dismissBody.event.schema_version).toBe("1.0.0");
+    for (const key of activity11Keys) {
+      expect(dismissBody.activity).not.toHaveProperty(key);
+    }
+  });
+
+  it("S2 legacy GET pairings/devices 不暴露 protocol/capabilities/profile", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-legacy-pair-device-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    gateway.store.createPairing({
+      code: "654321",
+      device_id: "web-s2-shape",
+      label: "形状",
+      requested_at: new Date().toISOString(),
+      expires_at: new Date(Date.now() + 60_000).toISOString(),
+      approved_at: null,
+      requested_protocol_version: "1.1.0",
+      requested_capabilities: JSON.stringify(["device_profile", "presentation_tiers"]),
+      requested_profile: JSON.stringify({
+        occasion: "work",
+        presentation_cap: "summary",
+      }),
+    });
+
+    const pairingsResponse = await fetch(`${address.url}/v1/pairings`, {
+      headers: { Authorization: `Bearer ${config.ownerToken}` },
+    });
+    expect(pairingsResponse.status).toBe(200);
+    const pairingsBody = (await pairingsResponse.json()) as {
+      pairings: Array<Record<string, unknown>>;
+    };
+    expect(pairingsBody.pairings).toHaveLength(1);
+    const pairing = pairingsBody.pairings[0];
+    expect(pairing).toMatchObject({
+      code: "654321",
+      device_id: "web-s2-shape",
+      label: "形状",
+    });
+    expect(Object.keys(pairing ?? {}).sort()).toEqual([
+      "approved_at",
+      "code",
+      "device_id",
+      "expires_at",
+      "label",
+      "requested_at",
+    ]);
+    for (const key of [
+      "requested_protocol_version",
+      "requested_capabilities",
+      "requested_profile",
+    ]) {
+      expect(pairing).not.toHaveProperty(key);
+    }
+
+    const approveResponse = await approvePairing(
+      address.url,
+      "654321",
+      config.ownerToken,
+    );
+    expect(approveResponse.status).toBe(200);
+    expect(gateway.store.getDevice("web-s2-shape")).toMatchObject({
+      protocol_version: "1.1.0",
+      capabilities: ["device_profile", "presentation_tiers"],
+      occasion: "work",
+      presentation_cap: "summary",
+    });
+
+    const devicesResponse = await fetch(`${address.url}/v1/devices`, {
+      headers: { Authorization: `Bearer ${config.ownerToken}` },
+    });
+    expect(devicesResponse.status).toBe(200);
+    const devicesBody = (await devicesResponse.json()) as {
+      devices: Array<Record<string, unknown>>;
+    };
+    expect(devicesBody.devices).toHaveLength(1);
+    const device = devicesBody.devices[0];
+    expect(device).toMatchObject({
+      id: "web-s2-shape",
+      label: "形状",
+      target: "web-surface",
+    });
+    expect(Object.keys(device ?? {}).sort()).toEqual([
+      "approved_at",
+      "id",
+      "label",
+      "revoked_at",
+      "role",
+      "scopes",
+      "target",
+    ]);
+    for (const key of [
+      "protocol_version",
+      "capabilities",
+      "form_factor",
+      "occasion",
+      "mobility",
+      "presentation_cap",
+      "auth_class",
+      "profile_source",
+      "token_hash",
+    ]) {
+      expect(device).not.toHaveProperty(key);
+    }
+  });
+
+  const activity11Keys = [
+    "source",
+    "urgency",
+    "sensitivity",
+    "presentation_request",
+    "actions",
+  ] as const;
+  const b7Actions = [
+    { id: "act-ok", label: "确认", kind: "choice" as const },
+    { id: "act-later", label: "稍后", kind: "choice" as const },
+  ];
+  const b7Fields = {
+    urgency: "critical" as const,
+    sensitivity: "low" as const,
+    presentation_request: "summary" as const,
+    actions: b7Actions,
+  };
+
+  function expectExactB7Fields(activity: Record<string, unknown> | undefined): void {
+    expect(activity).toMatchObject(b7Fields);
+    expect(activity?.urgency).toBe("critical");
+    expect(activity?.sensitivity).toBe("low");
+    expect(activity?.presentation_request).toBe("summary");
+    expect(activity?.actions).toEqual(b7Actions);
+  }
+
+  it("REST 缺省与显式 1.0 出站通过 1.0 校验器，显式 1.1 含新字段且回显协议头", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s4-rest-select-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+
+    const defaultPost = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: "缺省1.0", body: "三键" }),
+    });
+    expect(defaultPost.status).toBe(201);
+    expect(defaultPost.headers.get("octoooo-protocol-version")).toBe("1.0.0");
+    const defaultBody = (await defaultPost.json()) as {
+      activity: Record<string, unknown>;
+      event: Record<string, unknown>;
+    };
+    expect(defaultBody.activity.schema_version).toBe("1.0.0");
+    expect(validateContractAtVersion("activity", "1.0.0", defaultBody.activity).valid).toBe(true);
+    expect(validateContractAtVersion("activity", "1.1.0", defaultBody.activity).valid).toBe(false);
+    for (const key of activity11Keys) {
+      expect(defaultBody.activity).not.toHaveProperty(key);
+    }
+
+    const explicit10 = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.0.0",
+      },
+      body: JSON.stringify({ title: "显式1.0", body: "三键" }),
+    });
+    expect(explicit10.status).toBe(201);
+    expect(explicit10.headers.get("octoooo-protocol-version")).toBe("1.0.0");
+    const explicit10Body = (await explicit10.json()) as { activity: Record<string, unknown> };
+    expect(explicit10Body.activity.schema_version).toBe("1.0.0");
+    expect(validateContractAtVersion("activity", "1.0.0", explicit10Body.activity).valid).toBe(
+      true,
+    );
+
+    const explicit11 = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+      body: JSON.stringify({ title: "显式1.1", body: "新字段" }),
+    });
+    expect(explicit11.status).toBe(201);
+    expect(explicit11.headers.get("octoooo-protocol-version")).toBe("1.1.0");
+    const explicit11Body = (await explicit11.json()) as { activity: Record<string, unknown> };
+    expect(explicit11Body.activity.schema_version).toBe("1.1.0");
+    expect(explicit11Body.activity.urgency).toBe("normal");
+    expect(explicit11Body.activity.sensitivity).toBe("high");
+    expect(explicit11Body.activity.presentation_request).toBe("full");
+    expect(explicit11Body.activity.actions).toEqual([]);
+    expect(explicit11Body.activity.source).toEqual({ id: "webhook", kind: "source" });
+    expect(validateContractAtVersion("activity", "1.1.0", explicit11Body.activity).valid).toBe(
+      true,
+    );
+
+    const viaAccept = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        Accept: "application/vnd.octoooo+json; version=1.1.0",
+      },
+      body: JSON.stringify({ title: "Accept1.1", body: "accept" }),
+    });
+    expect(viaAccept.status).toBe(201);
+    expect(viaAccept.headers.get("octoooo-protocol-version")).toBe("1.1.0");
+    expect(((await viaAccept.json()) as { activity: { schema_version: string } }).activity.schema_version).toBe(
+      "1.1.0",
+    );
+
+    const viaVnd = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/vnd.octoooo.v1.1.0+json",
+        Accept: "application/vnd.octoooo.v1.1.0+json",
+      },
+      body: JSON.stringify({ title: "vnd1.1", body: "vnd" }),
+    });
+    expect(viaVnd.status).toBe(201);
+    expect(viaVnd.headers.get("octoooo-protocol-version")).toBe("1.1.0");
+  });
+
+  it("1.1 POST 非默认事属性在 201、Store、created inline、routing 输入上精确相等", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s4-b7-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const paired = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-s4-b7",
+      "web-surface",
+    );
+    const decideSpy = vi.spyOn(gateway.routing, "decide");
+    const createdMessage = paired.inbox.next("activity.created");
+    const beforeCount = gateway.activities.list(true).length;
+    const response = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+      body: JSON.stringify({
+        title: "B7 非默认",
+        body: "端到端 oracle",
+        ...b7Fields,
+      }),
+    });
+    expect(response.status).toBe(201);
+    expect(response.headers.get("octoooo-protocol-version")).toBe("1.1.0");
+    const created = (await response.json()) as {
+      activity: Record<string, unknown> & { id: string; correlation_id: string };
+      event: { type: string; payload?: { data?: Record<string, unknown> } };
+    };
+    expectExactB7Fields(created.activity);
+    expect(created.activity.schema_version).toBe("1.1.0");
+    expect(validateContractAtVersion("activity", "1.1.0", created.activity).valid).toBe(true);
+
+    const stored = gateway.activities.get(created.activity.id);
+    expect(stored).not.toBeNull();
+    expectExactB7Fields(stored as unknown as Record<string, unknown>);
+    const listed = gateway.activities.list().find((item) => item.id === created.activity.id);
+    const listedTerminal = gateway.activities
+      .list(true)
+      .find((item) => item.id === created.activity.id);
+    expectExactB7Fields(listed as unknown as Record<string, unknown>);
+    expectExactB7Fields(listedTerminal as unknown as Record<string, unknown>);
+    expect(gateway.store.getActivity(created.activity.id)).toEqual(stored);
+
+    expect(created.event.type).toBe("activity.created");
+    expectExactB7Fields(created.event.payload?.data);
+    const persistedCreated = gateway.store
+      .listEvents(created.activity.correlation_id)
+      .find((event) => event.type === "activity.created");
+    expect(persistedCreated?.payload.kind).toBe("inline");
+    if (persistedCreated?.payload.kind === "inline") {
+      expectExactB7Fields(persistedCreated.payload.data as Record<string, unknown>);
+    }
+
+    expect(decideSpy).toHaveBeenCalled();
+    const routed = decideSpy.mock.calls[0]?.[0] as Record<string, unknown> | undefined;
+    expectExactB7Fields(routed);
+    decideSpy.mockRestore();
+
+    const list11 = await fetch(`${address.url}/v1/activities`, {
+      headers: {
+        Authorization: `Bearer ${paired.token}`,
+        "x-octo-device-id": "web-s4-b7",
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+    });
+    expect(list11.status).toBe(200);
+    const list11Body = (await list11.json()) as { activities: Array<Record<string, unknown>> };
+    const listedHttp = list11Body.activities.find((item) => item.id === created.activity.id);
+    expectExactB7Fields(listedHttp);
+
+    const list10 = await fetch(`${address.url}/v1/activities`, {
+      headers: {
+        Authorization: `Bearer ${paired.token}`,
+        "x-octo-device-id": "web-s4-b7",
+        "Octoooo-Protocol-Version": "1.0.0",
+      },
+    });
+    expect(list10.status).toBe(200);
+    const list10Body = (await list10.json()) as { activities: Array<Record<string, unknown>> };
+    const projected = list10Body.activities.find((item) => item.id === created.activity.id);
+    expect(projected?.schema_version).toBe("1.0.0");
+    for (const key of activity11Keys) {
+      expect(projected).not.toHaveProperty(key);
+    }
+    expect(validateContractAtVersion("activity", "1.0.0", projected).valid).toBe(true);
+
+    const afterDevice = gateway.store.getDevice("web-s4-b7");
+    expect(afterDevice?.protocol_version).toBe("1.0.0");
+    expect(gateway.activities.list(true).length).toBe(beforeCount + 1);
+    await createdMessage;
+  });
+
+  it("1.0 POST 拒 1.1 事属性键；1.1 POST 出现 source 为 400 且不写库", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s4-post-grammar-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const before = gateway.activities.list(true).length;
+
+    const rejected10 = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        title: "拒新键",
+        body: "1.0",
+        urgency: "critical",
+      }),
+    });
+    expect(rejected10.status).toBe(400);
+    expect(gateway.activities.list(true)).toHaveLength(before);
+
+    const rejectedSource = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+      body: JSON.stringify({
+        title: "source禁",
+        body: "1.1",
+        source: { id: "webhook", kind: "source" },
+      }),
+    });
+    expect(rejectedSource.status).toBe(400);
+    expect(gateway.activities.list(true)).toHaveLength(before);
+  });
+
+  it("REST 未知版本 406、头与 Accept 冲突 400，均不写库", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s4-rest-failclosed-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const before = gateway.activities.list(true).length;
+
+    const unknown = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "2.0.0",
+      },
+      body: JSON.stringify({ title: "未知版本", body: "三键" }),
+    });
+    expect(unknown.status).toBe(406);
+    expect(await unknown.json()).toEqual({
+      error: "不支持的协议版本",
+      code: "unsupported_protocol_version",
+      requested: "2.0.0",
+      supported: ["1.0.0", "1.1.0"],
+    });
+    expect(gateway.activities.list(true)).toHaveLength(before);
+
+    const conflict = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.1.0",
+        Accept: "application/vnd.octoooo+json; version=1.0.0",
+      },
+      body: JSON.stringify({ title: "冲突", body: "三键" }),
+    });
+    expect(conflict.status).toBe(400);
+    expect(await conflict.json()).toEqual({
+      error: "协议版本头冲突",
+      code: "version_conflict",
+    });
+    expect(gateway.activities.list(true)).toHaveLength(before);
+
+    const mismatchedType = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/vnd.octoooo+json; version=1.1.0",
+      },
+      body: JSON.stringify({ title: "CT不一致", body: "三键" }),
+    });
+    expect(mismatchedType.status).toBe(400);
+    expect(gateway.activities.list(true)).toHaveLength(before);
+  });
+
+  it("已认证 Device 协议用于缺省 REST 选择，单次头不回写 Device", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s4-device-proto-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const socket = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(socket);
+    const inbox = new SocketInbox(socket);
+    await inbox.next("hello");
+    socket.send(
+      JSON.stringify({
+        type: "pair.request",
+        device_id: "web-s4-device-proto",
+        label: "device-proto",
+        protocol_version: "1.1.0",
+        capabilities: ["device_profile"],
+      }),
+    );
+    const challenge = await inbox.next("pairing.required");
+    const approved = await approvePairing(
+      address.url,
+      String(challenge.code),
+      config.ownerToken,
+    );
+    expect(approved.status).toBe(200);
+    const approval = (await approved.json()) as { token: string };
+    await inbox.next("pairing.approved");
+    socket.send(
+      JSON.stringify({
+        type: "auth",
+        device_id: "web-s4-device-proto",
+        token: approval.token,
+        protocol_version: "1.1.0",
+      }),
+    );
+    expect(await inbox.next("auth.ok")).toMatchObject({
+      protocol_version: "1.1.0",
+      capabilities: ["device_profile"],
+      activity_schema: "1.1.0",
+      event_schema: "1.1.0",
+      device: {
+        id: "web-s4-device-proto",
+        occasion: "mixed",
+        auth_class: "weak",
+      },
+    });
+    await inbox.next("sync");
+    expect(gateway.store.getDevice("web-s4-device-proto")?.protocol_version).toBe("1.1.0");
+
+    const created = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+      body: JSON.stringify({ title: "device-proto", body: "x", urgency: "critical" }),
+    });
+    expect(created.status).toBe(201);
+    await inbox.next("activity.created");
+
+    const implicit = await fetch(`${address.url}/v1/activities`, {
+      headers: {
+        Authorization: `Bearer ${approval.token}`,
+        "x-octo-device-id": "web-s4-device-proto",
+      },
+    });
+    expect(implicit.status).toBe(200);
+    expect(implicit.headers.get("octoooo-protocol-version")).toBe("1.1.0");
+    const implicitBody = (await implicit.json()) as { activities: Array<Record<string, unknown>> };
+    expect(implicitBody.activities[0]?.urgency).toBe("critical");
+
+    const override = await fetch(`${address.url}/v1/activities`, {
+      headers: {
+        Authorization: `Bearer ${approval.token}`,
+        "x-octo-device-id": "web-s4-device-proto",
+        "Octoooo-Protocol-Version": "1.0.0",
+      },
+    });
+    expect(override.status).toBe(200);
+    expect(override.headers.get("octoooo-protocol-version")).toBe("1.0.0");
+    const overrideBody = (await override.json()) as { activities: Array<Record<string, unknown>> };
+    expect(overrideBody.activities[0]).not.toHaveProperty("urgency");
+    expect(gateway.store.getDevice("web-s4-device-proto")?.protocol_version).toBe("1.1.0");
+  });
+
+  it("1.1 会话 routing.decided 信封 1.1，1.0 会话出站不含 by-target", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s5-routing-11-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const created = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+      body: JSON.stringify({ title: "routing-11", body: "1.1信封" }),
+    });
+    expect(created.status).toBe(201);
+    const body = (await created.json()) as {
+      activity: { correlation_id: string };
+      routing: {
+        channels: string[];
+        targets: string[];
+        presentation_by_target: Record<string, string>;
+        action_policy_by_target: Record<string, string>;
+      };
+    };
+    expect(body.routing.channels).toEqual(["activity-inbox"]);
+    expect(body.routing.targets).toEqual(["channel:activity-inbox"]);
+    expect(body.routing.presentation_by_target).toEqual({
+      "channel:activity-inbox": "silent",
+    });
+    expect(body.routing.action_policy_by_target).toEqual({
+      "channel:activity-inbox": "none",
+    });
+    const routingEvent = gateway.store
+      .listEvents(body.activity.correlation_id)
+      .find((event) => event.type === "routing.decided");
+    expect(routingEvent?.schema_version).toBe("1.1.0");
+    expect(validateContractAtVersion("event-envelope", "1.1.0", routingEvent).valid).toBe(true);
+    expect(validateContractAtVersion("event-envelope", "1.0.0", routingEvent).valid).toBe(false);
+    if (routingEvent?.payload.kind === "inline") {
+      const data = routingEvent.payload.data as Record<string, unknown>;
+      expect(data).toHaveProperty("channels");
+      expect(data).toHaveProperty("presentation_by_target");
+      expect(data).toHaveProperty("action_policy_by_target");
+    }
+
+    const created10 = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.0.0",
+      },
+      body: JSON.stringify({ title: "routing-10-out", body: "1.0出站" }),
+    });
+    expect(created10.status).toBe(201);
+    const body10 = (await created10.json()) as { routing: Record<string, unknown> };
+    expect(body10.routing.targets).toEqual(["activity-inbox"]);
+    expect(body10.routing).not.toHaveProperty("channels");
+    expect(body10.routing).not.toHaveProperty("presentation_by_target");
+    expect(body10.routing).not.toHaveProperty("action_policy_by_target");
+  });
+
+  it("WS 首包未知 protocol/capability 关闭且不写 pairings/devices", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s4-ws-unknown-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const wsUrl = `${address.url.replace("http", "ws")}/ws`;
+
+    const unknownProto = new WebSocket(wsUrl);
+    sockets.push(unknownProto);
+    const unknownInbox = new SocketInbox(unknownProto);
+    await unknownInbox.next("hello");
+    const unknownClose = waitForClose(unknownProto);
+    unknownProto.send(
+      JSON.stringify({
+        type: "pair.request",
+        device_id: "web-s4-unknown-proto",
+        label: "unknown",
+        protocol_version: "9.9.9",
+      }),
+    );
+    expect(await unknownInbox.next("error")).toMatchObject({
+      code: "unsupported_protocol_version",
+    });
+    expect(await unknownClose).toMatchObject({ code: 4406 });
+
+    const unknownCap = new WebSocket(wsUrl);
+    sockets.push(unknownCap);
+    const capInbox = new SocketInbox(unknownCap);
+    await capInbox.next("hello");
+    const capClose = waitForClose(unknownCap);
+    unknownCap.send(
+      JSON.stringify({
+        type: "pair.request",
+        device_id: "web-s4-unknown-cap",
+        label: "unknown-cap",
+        protocol_version: "1.1.0",
+        capabilities: ["enrollment"],
+      }),
+    );
+    expect(await capInbox.next("error")).toMatchObject({
+      code: "unsupported_capability",
+    });
+    expect((await capClose).code).toBe(4400);
+
+    const mismatch = new WebSocket(wsUrl);
+    sockets.push(mismatch);
+    const mismatchInbox = new SocketInbox(mismatch);
+    await mismatchInbox.next("hello");
+    const mismatchClose = waitForClose(mismatch);
+    mismatch.send(
+      JSON.stringify({
+        type: "pair.request",
+        device_id: "web-s4-mismatch",
+        label: "mismatch",
+        protocol_version: "1.0.0",
+        capabilities: ["device_profile"],
+      }),
+    );
+    expect(await mismatchInbox.next("error")).toMatchObject({
+      code: "capability_version_mismatch",
+    });
+    expect((await mismatchClose).code).toBe(4400);
+
+    const pairings = await fetch(`${address.url}/v1/pairings`, {
+      headers: { Authorization: `Bearer ${config.ownerToken}` },
+    });
+    expect(((await pairings.json()) as { pairings: unknown[] }).pairings).toEqual([]);
+    const devices = await fetch(`${address.url}/v1/devices`, {
+      headers: { Authorization: `Bearer ${config.ownerToken}` },
+    });
+    expect(((await devices.json()) as { devices: unknown[] }).devices).toEqual([]);
+  });
+
+  it("profile durable：规范化写入、重启后批准、owner override 与 auth_class 丢弃", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s4-profile-durable-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const first = new Gateway(config);
+    gateways.push(first);
+    const address = await first.start();
+    const socket = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(socket);
+    const inbox = new SocketInbox(socket);
+    await inbox.next("hello");
+    socket.send(
+      JSON.stringify({
+        type: "pair.request",
+        device_id: "web-s4-profile",
+        label: "profile",
+        protocol_version: "1.1.0",
+        capabilities: ["device_profile"],
+        profile: {
+          occasion: "work",
+          presentation_cap: "summary",
+          auth_class: "strong",
+        },
+      }),
+    );
+    const challenge = await inbox.next("pairing.required");
+    expect(challenge).toMatchObject({
+      protocol_version: "1.1.0",
+      capabilities: ["device_profile"],
+      requested_profile: { occasion: "work", presentation_cap: "summary" },
+    });
+    expect(challenge.requested_profile).not.toHaveProperty("auth_class");
+    const stored = first.store.getPairing(String(challenge.code));
+    expect(stored?.requested_profile).toBe(
+      JSON.stringify({ occasion: "work", presentation_cap: "summary" }),
+    );
+    expect(stored?.requested_profile).not.toContain("auth_class");
+
+    const snapshotCode = String(challenge.code);
+    socket.close();
+    await first.stop();
+    gateways.splice(gateways.indexOf(first), 1);
+
+    const restarted = new Gateway(config);
+    gateways.push(restarted);
+    const restartedAddress = await restarted.start();
+    const approve = await fetch(
+      `${restartedAddress.url}/v1/pairings/${snapshotCode}/approve`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${config.ownerToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          role: "surface",
+          scopes: ["activity:view", "activity:read", "reply:create"],
+          target: "web-surface",
+        }),
+      },
+    );
+    expect(approve.status).toBe(200);
+    const copied = restarted.store.getDevice("web-s4-profile");
+    expect(copied).toMatchObject({
+      occasion: "work",
+      presentation_cap: "summary",
+      form_factor: "computer",
+      mobility: "fixed",
+      auth_class: "weak",
+      profile_source: {
+        form_factor: "default",
+        occasion: "requested_profile",
+        mobility: "default",
+        presentation_cap: "requested_profile",
+        auth_class: "default",
+      },
+    });
+
+    const overrideSocket = new WebSocket(`${restartedAddress.url.replace("http", "ws")}/ws`);
+    sockets.push(overrideSocket);
+    const overrideInbox = new SocketInbox(overrideSocket);
+    await overrideInbox.next("hello");
+    overrideSocket.send(
+      JSON.stringify({
+        type: "pair.request",
+        device_id: "web-s4-profile-owner",
+        label: "owner-profile",
+        protocol_version: "1.1.0",
+        capabilities: ["device_profile"],
+        profile: { occasion: "work", presentation_cap: "summary" },
+      }),
+    );
+    const ownerChallenge = await overrideInbox.next("pairing.required");
+    const ownerApprove = await fetch(
+      `${restartedAddress.url}/v1/pairings/${String(ownerChallenge.code)}/approve`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${config.ownerToken}`,
+          "Content-Type": "application/json",
+          "Octoooo-Protocol-Version": "1.1.0",
+        },
+        body: JSON.stringify({
+          role: "surface",
+          scopes: ["activity:view", "activity:read", "reply:create"],
+          target: "web-surface",
+          profile: { presentation_cap: "silent", auth_class: "strong" },
+        }),
+      },
+    );
+    expect(ownerApprove.status).toBe(200);
+    const overridden = restarted.store.getDevice("web-s4-profile-owner");
+    expect(overridden).toMatchObject({
+      occasion: "work",
+      presentation_cap: "silent",
+      auth_class: "strong",
+      profile_source: {
+        occasion: "requested_profile",
+        presentation_cap: "owner_override",
+        auth_class: "owner_override",
+      },
+    });
+    const ownerBody = (await ownerApprove.json()) as {
+      profile: Record<string, unknown>;
+      profile_source: Record<string, unknown>;
+    };
+    expect(ownerBody.profile).toMatchObject({
+      presentation_cap: "silent",
+      auth_class: "strong",
+      occasion: "work",
+    });
+    expect(ownerBody.profile_source.presentation_cap).toBe("owner_override");
+  });
+
+  it("相同元组 pair.request 保持 code，只改 presentation_cap 则新 code", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s4-pair-idempotent-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const socket = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(socket);
+    const inbox = new SocketInbox(socket);
+    await inbox.next("hello");
+    const requestBody = {
+      type: "pair.request",
+      device_id: "web-s4-idem",
+      label: "idem",
+      protocol_version: "1.1.0",
+      capabilities: ["device_profile"],
+      profile: { occasion: "work", presentation_cap: "summary" },
+    };
+    socket.send(JSON.stringify(requestBody));
+    const first = await inbox.next("pairing.required");
+    socket.send(JSON.stringify(requestBody));
+    const second = await inbox.next("pairing.required");
+    expect(second.code).toBe(first.code);
+    expect(second.expires_at).toBe(first.expires_at);
+    expect(
+      gateway.store.listPendingPairings(new Date().toISOString()).filter(
+        (item) => item.device_id === "web-s4-idem",
+      ),
+    ).toHaveLength(1);
+
+    socket.send(
+      JSON.stringify({
+        ...requestBody,
+        profile: { occasion: "work", presentation_cap: "full" },
+      }),
+    );
+    const third = await inbox.next("pairing.required");
+    expect(third.code).not.toBe(first.code);
+    const pending = gateway.store
+      .listPendingPairings(new Date().toISOString())
+      .filter((item) => item.device_id === "web-s4-idem");
+    expect(pending).toHaveLength(1);
+    expect(pending[0]?.code).toBe(third.code);
+    expect(gateway.store.getPairing(String(first.code))).toBeNull();
+  });
+
+  it("1.1 GET pairings/devices 含 profile，1.0 仍下投影", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s4-get-shapes-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const socket = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(socket);
+    const inbox = new SocketInbox(socket);
+    await inbox.next("hello");
+    socket.send(
+      JSON.stringify({
+        type: "pair.request",
+        device_id: "web-s4-get-shape",
+        label: "get-shape",
+        protocol_version: "1.1.0",
+        capabilities: ["device_profile"],
+        profile: { occasion: "life", presentation_cap: "summary" },
+      }),
+    );
+    const challenge = await inbox.next("pairing.required");
+
+    const pairings11 = await fetch(`${address.url}/v1/pairings`, {
+      headers: {
+        Authorization: `Bearer ${config.ownerToken}`,
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+    });
+    expect(pairings11.status).toBe(200);
+    const pairings11Body = (await pairings11.json()) as {
+      pairings: Array<Record<string, unknown>>;
+    };
+    expect(pairings11Body.pairings[0]).toMatchObject({
+      code: challenge.code,
+      requested_profile: { occasion: "life", presentation_cap: "summary" },
+    });
+    expect(pairings11Body.pairings[0]?.requested_profile).not.toHaveProperty("auth_class");
+
+    const pairings10 = await fetch(`${address.url}/v1/pairings`, {
+      headers: { Authorization: `Bearer ${config.ownerToken}` },
+    });
+    const pairing10 = ((await pairings10.json()) as { pairings: Array<Record<string, unknown>> })
+      .pairings[0];
+    expect(pairing10).not.toHaveProperty("requested_profile");
+
+    const approved = await approvePairing(
+      address.url,
+      String(challenge.code),
+      config.ownerToken,
+    );
+    expect(approved.status).toBe(200);
+
+    const devices11 = await fetch(`${address.url}/v1/devices`, {
+      headers: {
+        Authorization: `Bearer ${config.ownerToken}`,
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+    });
+    const device11 = ((await devices11.json()) as { devices: Array<Record<string, unknown>> })
+      .devices[0];
+    expect(device11).toMatchObject({
+      id: "web-s4-get-shape",
+      occasion: "life",
+      presentation_cap: "summary",
+      protocol_version: "1.1.0",
+    });
+    expect(device11).not.toHaveProperty("token_hash");
+
+    const devices10 = await fetch(`${address.url}/v1/devices`, {
+      headers: { Authorization: `Bearer ${config.ownerToken}` },
+    });
+    const device10 = ((await devices10.json()) as { devices: Array<Record<string, unknown>> })
+      .devices[0];
+    expect(device10).not.toHaveProperty("occasion");
+    expect(device10).not.toHaveProperty("protocol_version");
+  });
+
+  it("profile 出现但无 device_profile 能力则 capability_required 且不写库", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s4-cap-required-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const socket = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(socket);
+    const inbox = new SocketInbox(socket);
+    await inbox.next("hello");
+    const closed = waitForClose(socket);
+    socket.send(
+      JSON.stringify({
+        type: "pair.request",
+        device_id: "web-s4-cap-required",
+        label: "cap-required",
+        protocol_version: "1.1.0",
+        profile: { occasion: "work" },
+      }),
+    );
+    expect(await inbox.next("error")).toMatchObject({ code: "capability_required" });
+    expect((await closed).code).toBe(4400);
+    const pairings = await fetch(`${address.url}/v1/pairings`, {
+      headers: { Authorization: `Bearer ${config.ownerToken}` },
+    });
+    expect(((await pairings.json()) as { pairings: unknown[] }).pairings).toEqual([]);
+  });
+
+  it("非法 profile 枚举 invalid_profile 关闭且不写库", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s4-invalid-profile-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const socket = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(socket);
+    const inbox = new SocketInbox(socket);
+    await inbox.next("hello");
+    const closed = waitForClose(socket);
+    socket.send(
+      JSON.stringify({
+        type: "pair.request",
+        device_id: "web-s4-invalid-profile",
+        label: "invalid-profile",
+        protocol_version: "1.1.0",
+        capabilities: ["device_profile"],
+        profile: { occasion: "weekend" },
+      }),
+    );
+    expect(await inbox.next("error")).toMatchObject({ code: "invalid_profile" });
+    expect((await closed).code).toBe(4400);
+    const pairings = await fetch(`${address.url}/v1/pairings`, {
+      headers: { Authorization: `Bearer ${config.ownerToken}` },
+    });
+    expect(((await pairings.json()) as { pairings: unknown[] }).pairings).toEqual([]);
+    expect(gateway.store.getDevice("web-s4-invalid-profile")).toBeNull();
   });
 });

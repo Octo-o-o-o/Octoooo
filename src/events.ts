@@ -8,11 +8,12 @@ import {
   readRegularFileSync,
   type PrivateCreationTracker,
 } from "./private-fs.js";
-import { validateContract } from "./contracts.js";
+import { validateContractAtVersion } from "./contracts.js";
 import type { Store } from "./store.js";
 import type {
   ActionRisk,
   EventEnvelope,
+  EventSchemaVersion,
   EventType,
   SourceKind,
   SourceTrust,
@@ -33,6 +34,7 @@ export type EventJournalHooks = {
 };
 
 export interface NewEvent {
+  schemaVersion: EventSchemaVersion;
   correlationId: string;
   type: EventType;
   source: { id: string; kind: SourceKind };
@@ -47,6 +49,10 @@ export interface NewEvent {
   };
   payload: NewEventPayload;
   occurredAt?: string;
+}
+
+function isEventSchemaVersion(value: unknown): value is EventSchemaVersion {
+  return value === "1.0.0" || value === "1.1.0";
 }
 
 export class EventJournal {
@@ -72,8 +78,11 @@ export class EventJournal {
   }
 
   prepare(input: NewEvent): EventEnvelope {
+    if (!isEventSchemaVersion(input.schemaVersion)) {
+      throw new Error("事件信封 schema_version 缺失或未知");
+    }
     const envelope: EventEnvelope = {
-      schema_version: "1.0.0",
+      schema_version: input.schemaVersion,
       event_id: randomUUID(),
       correlation_id: input.correlationId,
       type: input.type,
@@ -87,7 +96,11 @@ export class EventJournal {
       },
       payload: { payload_version: "1.0.0", ...input.payload },
     };
-    const validation = validateContract("event-envelope", envelope);
+    const validation = validateContractAtVersion(
+      "event-envelope",
+      input.schemaVersion,
+      envelope,
+    );
     if (!validation.valid) {
       throw new Error(
         `事件信封违反契约: ${validation.errors
@@ -96,6 +109,10 @@ export class EventJournal {
       );
     }
     return envelope;
+  }
+
+  afterSqliteCommit(envelope: EventEnvelope): void {
+    this.hooks.afterSqlite?.(envelope);
   }
 
   append(input: NewEvent): EventEnvelope {

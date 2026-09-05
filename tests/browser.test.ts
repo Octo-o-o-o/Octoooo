@@ -294,7 +294,11 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
       const offlineStore = new Store(config.databasePath);
       try {
         const journal = new EventJournal(offlineStore, config.eventLogPath);
-        const activities = new ActivityService(offlineStore, journal);
+        const activities = new ActivityService(
+          offlineStore,
+          journal,
+          ProviderRegistry.fromFile(config.providerInventoryPath),
+        );
         const routing = new RoutingService(
           offlineStore,
           journal,
@@ -304,11 +308,11 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
         const created = activities.create({
           title: "browser-offline-changed",
           body: "offline-authoritative-change",
-          sourceId: "offline-test",
+          sourceId: "webhook",
         });
         const decision = routing.decide(created.activity);
-        expect(decision.targets).toContain("web-surface");
-        expect(routing.why(created.activity)?.targets).toContain("web-surface");
+        expect(decision.targets).toContain(`device:${deviceId ?? ""}`);
+        expect(routing.why(created.activity)?.targets).toContain(`device:${deviceId ?? ""}`);
       } finally {
         offlineStore.close();
       }
@@ -820,6 +824,79 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
     } catch (error) {
       const diagnostic = await pageText(page, [issuedToken]).catch(() => "无法读取页面");
       throw browserSmokeFailure(error, diagnostic, allSecrets([issuedToken]), "行内草稿保留失败");
+    }
+  });
+
+  it(`${engineLabel} 1.0 帧仍工作，未知键不崩，source.id 可展示，acknowledged 不等于已读`, async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-browser-s5-fields-"));
+    directories.push(directory);
+    const gateway = new Gateway(isolatedConfig(directory));
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const context = await browser.newContext();
+    contexts.push(context);
+    await context.addInitScript(`(() => {
+      const Original = window.WebSocket;
+      window.WebSocket = new Proxy(Original, {
+        construct(target, args) {
+          const socket = Reflect.construct(target, args);
+          const current = window.__octoTestSockets;
+          window.__octoTestSockets = Array.isArray(current) ? current.concat(socket) : [socket];
+          return socket;
+        },
+      });
+    })()`);
+    const page = await context.newPage();
+    let issuedToken = "";
+    try {
+      await page.goto(address.url, { waitUntil: "load" });
+      const code = await waitForPairingCode(page);
+      issuedToken = await approvePairing(address.url, code);
+      extraSecrets.push(issuedToken);
+      await waitForConnected(page);
+
+      await postActivity(address.url, "legacy-frame");
+      await waitForTitle(page, "legacy-frame", "1.0 帧可见");
+      expect(await page.locator("#empty").isHidden()).toBe(true);
+
+      await page.evaluate(`(() => {
+        const sockets = window.__octoTestSockets;
+        const socket = sockets[sockets.length - 1];
+        socket.dispatchEvent(new MessageEvent("message", {
+          data: JSON.stringify({
+            type: "activity.created",
+            activity: {
+              schema_version: "1.1.0",
+              id: "00000000-0000-4000-8000-0000000000aa",
+              title: "new-fields",
+              body: "1.1 body",
+              status: "unread",
+              created_at: new Date().toISOString(),
+              correlation_id: "00000000-0000-4000-8000-0000000000bb",
+              source: { id: "webhook", kind: "source" },
+              urgency: "critical",
+              unknown_future_key: { nested: true },
+              deliveries: [{
+                surface_id: "ntfy-mobile",
+                status: "acknowledged",
+                updated_at: new Date().toISOString(),
+                acknowledged_at: new Date().toISOString(),
+              }],
+            },
+          }),
+        }));
+      })()`);
+      await waitForTitle(page, "new-fields", "新字段不打崩");
+      expect(await page.locator(".activity h3").allTextContents()).toContain("new-fields");
+      await page.locator(".activity h3", { hasText: "new-fields" }).click();
+      expect(await page.locator("#detail").isVisible()).toBe(true);
+      expect(await page.locator("#detail-title").textContent()).toBe("new-fields");
+      expect(await page.locator("#detail-meta").innerText()).toContain("webhook");
+      expect(await page.locator("#detail-meta").innerText()).toContain("unread");
+      await page.locator("#detail-close").click();
+    } catch (error) {
+      const diagnostic = await pageText(page, [issuedToken]).catch(() => "无法读取页面");
+      throw browserSmokeFailure(error, diagnostic, allSecrets([issuedToken]), "S5 最小消费者失败");
     }
   });
 });

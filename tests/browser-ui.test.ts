@@ -83,14 +83,24 @@ async function approvePairing(baseUrl: string, code: string): Promise<string> {
   return approval.token;
 }
 
-async function postActivity(baseUrl: string, title: string): Promise<void> {
+async function postActivity(
+  baseUrl: string,
+  title: string,
+  fields?: { sensitivity?: "low" | "high" },
+): Promise<void> {
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${sourceToken}`,
+    "Content-Type": "application/json",
+  };
+  const body: Record<string, unknown> = { title, body: `${title} 正文` };
+  if (fields !== undefined) {
+    headers["Octoooo-Protocol-Version"] = "1.1.0";
+    Object.assign(body, fields);
+  }
   const response = await fetch(`${baseUrl}/v1/events`, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${sourceToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ title, body: `${title} 正文` }),
+    headers,
+    body: JSON.stringify(body),
   });
   if (response.status !== 201) throw new Error("投递失败");
 }
@@ -300,7 +310,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     const page = await openPage(browser, baseUrl);
     try {
       await pairPage(page, baseUrl);
-      await postActivity(baseUrl, "ui-detail");
+      await postActivity(baseUrl, "ui-detail", { sensitivity: "low" });
       await waitFor("卡片可见", async () =>
         (await page.locator(".activity h3").textContent()) === "ui-detail" ? true : null,
       );

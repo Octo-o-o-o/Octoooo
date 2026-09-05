@@ -1,6 +1,8 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { createHash, randomUUID } from "node:crypto";
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   linkSync,
   lstatSync,
@@ -18,7 +20,7 @@ import {
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
@@ -27,7 +29,7 @@ import {
   summarizeLaunchdStatus,
   writeValidatedPlist,
 } from "../scripts/launchd.mjs";
-import { createBackup, verifyBackup } from "../src/backup.js";
+import { createBackup, verifyBackup, verifyOneOhRollbackBundle } from "../src/backup.js";
 import { SQLITE_SIDECAR_SUFFIXES, lstatOptional } from "../src/private-fs.js";
 
 interface BackupResult {
@@ -107,6 +109,71 @@ function chmodPrivateFile(path: string): void {
   }
 }
 
+const CANONICAL_ROLLBACK_FILES = [
+  "docs/contracts/activity.schema.json",
+  "docs/contracts/event-envelope.schema.json",
+  "docs/contracts/provider-inventory.schema.json",
+  "devices.yaml",
+] as const;
+
+const BACKUP_TREE_FILES = [
+  "octoooo.sqlite",
+  "events.jsonl",
+  "manifest.json",
+  ...CANONICAL_ROLLBACK_FILES,
+] as const;
+
+function seedCanonicalRollbackFiles(cwd: string): void {
+  for (const relative of CANONICAL_ROLLBACK_FILES) {
+    const dest = join(cwd, relative);
+    mkdirSync(dirname(dest), { recursive: true, mode: 0o700 });
+    copyFileSync(join(process.cwd(), relative), dest);
+  }
+}
+
+function seedOneOhRollbackFiles(cwd: string): void {
+  const mapping = {
+    "docs/contracts/activity.schema.json": "docs/contracts/history/activity.1.0.0.schema.json",
+    "docs/contracts/event-envelope.schema.json":
+      "docs/contracts/history/event-envelope.1.0.0.schema.json",
+    "docs/contracts/provider-inventory.schema.json":
+      "docs/contracts/history/provider-inventory.1.0.0.schema.json",
+  } as const;
+  for (const [destRel, sourceRel] of Object.entries(mapping)) {
+    const dest = join(cwd, destRel);
+    mkdirSync(dirname(dest), { recursive: true, mode: 0o700 });
+    copyFileSync(join(process.cwd(), sourceRel), dest);
+  }
+  const devicesDest = join(cwd, "devices.yaml");
+  writeFileSync(
+    devicesDest,
+    readFileSync(join(process.cwd(), "devices.yaml"), "utf8").replace(
+      /^schema_version:\s*1\.1\.0\s*$/m,
+      "schema_version: 1.0.0",
+    ),
+    { mode: 0o600 },
+  );
+  chmodSync(devicesDest, 0o600);
+}
+
+function sha256File(path: string): string {
+  return createHash("sha256").update(readFileSync(path)).digest("hex");
+}
+
+function writePrivateCopy(dest: string, data: Buffer | string): void {
+  mkdirSync(dirname(dest), { recursive: true, mode: 0o700 });
+  writeFileSync(dest, data, { mode: 0o600 });
+  chmodSync(dest, 0o600);
+}
+
+function copyBackupTree(from: string, to: string): void {
+  mkdirSync(to, { recursive: true, mode: 0o700 });
+  chmodSync(to, 0o700);
+  for (const name of BACKUP_TREE_FILES) {
+    writePrivateCopy(join(to, name), readFileSync(join(from, name)));
+  }
+}
+
 describe("运维脚本", () => {
   const directories: string[] = [];
 
@@ -119,6 +186,7 @@ describe("运维脚本", () => {
   it("从 WAL 数据库和 JSONL 生成可校验备份并执行受限保留", () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-backup-test-"));
     directories.push(directory);
+    seedCanonicalRollbackFiles(directory);
     const databasePath = join(directory, "source.sqlite");
     const eventLogPath = join(directory, "events.jsonl");
     const backupRoot = join(directory, "backups");
@@ -170,6 +238,171 @@ describe("运维脚本", () => {
       expect(manifest).not.toContain(directory);
     } finally {
       source.close();
+    }
+  });
+
+  it("1.0 rollback bundle 从真实 activities 表恢复 schema、yaml 与 sqlite 内容版本", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-1oh-rollback-"));
+    directories.push(directory);
+    chmodSync(directory, 0o700);
+    seedOneOhRollbackFiles(directory);
+
+    const databasePath = join(directory, "state.sqlite");
+    const eventLogPath = join(directory, "events.jsonl");
+    const backupRoot = join(directory, "backups");
+    const activitySchemaPath = join(directory, "docs/contracts/activity.schema.json");
+    const envelopePath = join(directory, "docs/contracts/event-envelope.schema.json");
+    const inventoryPath = join(directory, "docs/contracts/provider-inventory.schema.json");
+    const devicesPath = join(directory, "devices.yaml");
+
+    const activityId = randomUUID();
+    const now = new Date().toISOString();
+    const title = "one-oh-rollback-row";
+    const body = "readable-1.0-activity";
+    const legacy = new Database(databasePath);
+    try {
+      legacy.exec(`
+        CREATE TABLE activities (
+          id TEXT PRIMARY KEY,
+          owner TEXT NOT NULL,
+          correlation_id TEXT NOT NULL,
+          title TEXT NOT NULL,
+          body TEXT NOT NULL,
+          status TEXT NOT NULL CHECK (status IN ('unread', 'read', 'acknowledged', 'dismissed')),
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          read_at TEXT,
+          dismissed_at TEXT
+        );
+      `);
+      legacy
+        .prepare(
+          `INSERT INTO activities
+            (id, owner, correlation_id, title, body, status, created_at, updated_at, read_at, dismissed_at)
+           VALUES (?, 'owner', ?, ?, ?, 'unread', ?, ?, NULL, NULL)`,
+        )
+        .run(activityId, randomUUID(), title, body, now, now);
+    } finally {
+      legacy.close();
+    }
+    chmodPrivateFile(databasePath);
+    for (const suffix of SQLITE_SIDECAR_SUFFIXES) {
+      chmodPrivateFile(`${databasePath}${suffix}`);
+    }
+    writeFileSync(eventLogPath, `{"event_id":${JSON.stringify(activityId)}}\n`, { mode: 0o600 });
+    chmodSync(eventLogPath, 0o600);
+
+    const created = await createBackup(
+      isolatedBackupEnv(directory, {
+        OCTO_DB_PATH: databasePath,
+        OCTO_EVENT_LOG: eventLogPath,
+        OCTO_BACKUP_DIR: backupRoot,
+        OCTO_BACKUP_KEEP: "14",
+      }),
+      directory,
+    );
+    expect(verifyOneOhRollbackBundle(created.backup)).toMatchObject({
+      status: "verified",
+      event_records: 1,
+    });
+
+    const bundleFiles = {
+      sqlite: join(created.backup, "octoooo.sqlite"),
+      jsonl: join(created.backup, "events.jsonl"),
+      activity: join(created.backup, "docs/contracts/activity.schema.json"),
+      envelope: join(created.backup, "docs/contracts/event-envelope.schema.json"),
+      inventory: join(created.backup, "docs/contracts/provider-inventory.schema.json"),
+      devices: join(created.backup, "devices.yaml"),
+    };
+    const bundleHashes = {
+      sqlite: sha256File(bundleFiles.sqlite),
+      jsonl: sha256File(bundleFiles.jsonl),
+      activity: sha256File(bundleFiles.activity),
+      envelope: sha256File(bundleFiles.envelope),
+      inventory: sha256File(bundleFiles.inventory),
+      devices: sha256File(bundleFiles.devices),
+    };
+    const manifest = JSON.parse(readFileSync(join(created.backup, "manifest.json"), "utf8")) as {
+      schema_version: string;
+      files: Record<string, { sha256: string }>;
+    };
+    expect(manifest.schema_version).toBe("1.0.0");
+    expect(manifest.files["docs/contracts/activity.schema.json"]?.sha256).toBe(bundleHashes.activity);
+
+    const mutateSchema = (path: string): void => {
+      const schema = JSON.parse(readFileSync(path, "utf8")) as {
+        $id: string;
+        properties: { schema_version: { const: string } };
+      };
+      schema.$id = schema.$id.replace(":1.0.0", ":1.1.0");
+      schema.properties.schema_version.const = "1.1.0";
+      writeFileSync(path, `${JSON.stringify(schema, null, 2)}\n`);
+    };
+    mutateSchema(activitySchemaPath);
+    mutateSchema(envelopePath);
+    mutateSchema(inventoryPath);
+    writeFileSync(
+      devicesPath,
+      readFileSync(devicesPath, "utf8").replace("schema_version: 1.0.0", "schema_version: 1.1.0"),
+    );
+    const mutated = new Database(databasePath);
+    try {
+      mutated.exec("ALTER TABLE activities ADD COLUMN source_id TEXT");
+    } finally {
+      mutated.close();
+    }
+    expect(
+      (JSON.parse(readFileSync(activitySchemaPath, "utf8")) as { $id: string }).$id,
+    ).toContain(":1.1.0");
+    const mutatedDb = new Database(databasePath, { readonly: true, fileMustExist: true });
+    try {
+      const columns = mutatedDb.pragma("table_info(activities)") as Array<{ name: string }>;
+      expect(columns.some((column) => column.name === "source_id")).toBe(true);
+    } finally {
+      mutatedDb.close();
+    }
+
+    copyFileSync(bundleFiles.sqlite, databasePath);
+    copyFileSync(bundleFiles.jsonl, eventLogPath);
+    copyFileSync(bundleFiles.activity, activitySchemaPath);
+    copyFileSync(bundleFiles.envelope, envelopePath);
+    copyFileSync(bundleFiles.inventory, inventoryPath);
+    copyFileSync(bundleFiles.devices, devicesPath);
+    for (const suffix of SQLITE_SIDECAR_SUFFIXES) {
+      rmSync(`${databasePath}${suffix}`, { force: true });
+    }
+
+    expect(sha256File(activitySchemaPath)).toBe(bundleHashes.activity);
+    expect(sha256File(envelopePath)).toBe(bundleHashes.envelope);
+    expect(sha256File(inventoryPath)).toBe(bundleHashes.inventory);
+    expect(sha256File(devicesPath)).toBe(bundleHashes.devices);
+    expect(sha256File(databasePath)).toBe(bundleHashes.sqlite);
+    expect(sha256File(eventLogPath)).toBe(bundleHashes.jsonl);
+
+    for (const [path, expectedId] of [
+      [activitySchemaPath, "urn:octoooo:schema:activity:1.0.0"],
+      [envelopePath, "urn:octoooo:schema:event-envelope:1.0.0"],
+      [inventoryPath, "urn:octoooo:schema:provider-inventory:1.0.0"],
+    ] as const) {
+      const schema = JSON.parse(readFileSync(path, "utf8")) as {
+        $id: string;
+        properties: { schema_version: { const: string } };
+      };
+      expect(schema.$id).toBe(expectedId);
+      expect(schema.properties.schema_version.const).toBe("1.0.0");
+    }
+    expect(readFileSync(devicesPath, "utf8")).toMatch(/^schema_version:\s*1\.0\.0\s*$/m);
+
+    const restored = new Database(databasePath, { readonly: true, fileMustExist: true });
+    try {
+      expect(restored.pragma("integrity_check", { simple: true })).toBe("ok");
+      const columns = restored.pragma("table_info(activities)") as Array<{ name: string }>;
+      expect(columns.some((column) => column.name === "source_id")).toBe(false);
+      expect(
+        restored.prepare("SELECT title, body, status FROM activities WHERE id = ?").get(activityId),
+      ).toEqual({ title, body, status: "unread" });
+    } finally {
+      restored.close();
     }
   });
 
@@ -649,6 +882,7 @@ describe("运维脚本", () => {
       source.exec("CREATE TABLE sample (id INTEGER PRIMARY KEY, value TEXT NOT NULL)");
       source.prepare("INSERT INTO sample (value) VALUES (?)").run("persisted-in-wal");
       source.close();
+      seedCanonicalRollbackFiles(directory);
       chmodPrivateFile(databasePath);
       for (const suffix of SQLITE_SIDECAR_SUFFIXES) {
         chmodPrivateFile(`${databasePath}${suffix}`);
@@ -815,11 +1049,12 @@ describe("运维脚本", () => {
       listing: string[];
       files: Record<string, ReturnType<typeof fingerprint>>;
     } {
-      const names = ["octoooo.sqlite", "events.jsonl", "manifest.json"] as const;
       return {
         root: fingerprint(root),
         listing: readdirSync(root).sort(),
-        files: Object.fromEntries(names.map((name) => [name, fingerprint(join(root, name))])),
+        files: Object.fromEntries(
+          BACKUP_TREE_FILES.map((name) => [name, fingerprint(join(root, name))]),
+        ),
       };
     }
 
@@ -862,14 +1097,7 @@ describe("运维脚本", () => {
           ownedCleanup: { afterIdentityCheck: setupOwned.afterIdentityCheck },
         });
         const cloneRoot = join(directory, "verify-mtime-fail");
-        mkdirSync(cloneRoot, { mode: 0o700 });
-        chmodSync(cloneRoot, 0o700);
-        for (const name of ["octoooo.sqlite", "events.jsonl", "manifest.json"] as const) {
-          writeFileSync(join(cloneRoot, name), readFileSync(join(created.backup, name)), {
-            mode: 0o600,
-          });
-          chmodSync(join(cloneRoot, name), 0o600);
-        }
+        copyBackupTree(created.backup, cloneRoot);
         writeFileSync(join(cloneRoot, "octoooo.sqlite"), "not-a-database", { mode: 0o600 });
         chmodSync(join(cloneRoot, "octoooo.sqlite"), 0o600);
         const before = backupTreeSnapshot(cloneRoot);
@@ -904,16 +1132,7 @@ describe("运维脚本", () => {
       for (const name of names) {
         for (const defect of defects) {
           const cloneRoot = join(directory, `verify-${name}-${defect}`);
-          mkdirSync(cloneRoot, { mode: 0o700 });
-          chmodSync(cloneRoot, 0o700);
-          for (const copyName of names) {
-            writeFileSync(
-              join(cloneRoot, copyName),
-              readFileSync(join(created.backup, copyName)),
-              { mode: 0o600 },
-            );
-            chmodSync(join(cloneRoot, copyName), 0o600);
-          }
+          copyBackupTree(created.backup, cloneRoot);
           const target = join(cloneRoot, name);
           const watched = applyDefect(target, defect, cloneRoot);
           const before = new Map(watched.map((item) => [item, fingerprint(item)]));

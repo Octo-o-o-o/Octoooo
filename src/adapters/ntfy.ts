@@ -1,5 +1,5 @@
 import { signedCallbackUrl } from "../callbacks.js";
-import type { Activity } from "../types.js";
+import type { Activity, PresentationCap } from "../types.js";
 
 export interface NtfyConfig {
   serverUrl: string;
@@ -8,6 +8,12 @@ export interface NtfyConfig {
   callbackSecret: string;
   accessToken?: string;
   priority?: number;
+}
+
+const SUMMARY_FALLBACK = "有更新";
+
+function summaryText(activity: Activity): string {
+  return activity.title.length > 0 ? activity.title : SUMMARY_FALLBACK;
 }
 
 export class NtfyAdapter {
@@ -25,7 +31,32 @@ export class NtfyAdapter {
     );
   }
 
-  async publish(activity: Activity): Promise<void> {
+  async publish(
+    activity: Activity,
+    presentation: PresentationCap = "summary",
+  ): Promise<void> {
+    if (presentation === "silent") return;
+    const title =
+      presentation === "full" ? activity.title : summaryText(activity);
+    const payload: Record<string, unknown> = {
+      topic: this.config.topic,
+      title,
+      actions: [
+        {
+          action: "http",
+          label: "确认收到",
+          url: this.callbackUrl(activity.id),
+          method: "POST",
+          clear: true,
+        },
+      ],
+    };
+    if (presentation === "full") {
+      payload.message = activity.body;
+    }
+    if (this.config.priority !== undefined) {
+      payload.priority = this.config.priority;
+    }
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
@@ -35,21 +66,7 @@ export class NtfyAdapter {
     const response = await this.fetchImpl(this.config.serverUrl, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        topic: this.config.topic,
-        title: activity.title,
-        message: activity.body,
-        ...(this.config.priority === undefined ? {} : { priority: this.config.priority }),
-        actions: [
-          {
-            action: "http",
-            label: "确认收到",
-            url: this.callbackUrl(activity.id),
-            method: "POST",
-            clear: true,
-          },
-        ],
-      }),
+      body: JSON.stringify(payload),
     });
     if (!response.ok) {
       throw new Error(`ntfy publish HTTP ${response.status}`);

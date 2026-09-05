@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:octoooo:schema:activity:1.0.0",
+  "$id": "urn:octoooo:schema:activity:1.1.0",
   "title": "Octoooo Activity",
   "description": "Activity 拥有唯一权威生命周期；Surface 的送达与 acknowledged 独立记录。",
   "type": "object",
@@ -12,6 +12,11 @@
     "correlation_id",
     "title",
     "body",
+    "source",
+    "urgency",
+    "sensitivity",
+    "presentation_request",
+    "actions",
     "status",
     "created_at",
     "updated_at",
@@ -20,14 +25,25 @@
     "deliveries"
   ],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
+    "schema_version": { "const": "1.1.0" },
     "id": { "$ref": "#/$defs/uuid" },
     "owner": { "type": "string", "minLength": 1, "maxLength": 64 },
     "correlation_id": { "$ref": "#/$defs/uuid" },
     "title": { "type": "string", "minLength": 1, "maxLength": 200 },
     "body": { "type": "string", "minLength": 1, "maxLength": 10000 },
+    "source": { "$ref": "#/$defs/activity_source" },
+    "urgency": { "enum": ["low", "normal", "high", "critical"] },
+    "sensitivity": { "enum": ["low", "high"] },
+    "presentation_request": { "enum": ["silent", "summary", "full"] },
+    "actions": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/activity_action" }
+    },
     "status": {
-      "enum": ["unread", "read", "acknowledged", "dismissed"],
+      "enum": ["unread", "read", "dismissed"],
       "description": "权威生命周期状态；receiver-only 回调只更新 delivery，不得改写本字段。"
     },
     "created_at": { "$ref": "#/$defs/date_time" },
@@ -75,9 +91,7 @@
     {
       "if": {
         "type": "object",
-        "properties": {
-          "status": { "enum": ["unread", "acknowledged"] }
-        },
+        "properties": { "status": { "const": "unread" } },
         "required": ["status"]
       },
       "then": {
@@ -100,6 +114,29 @@
       "format": "date-time",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$"
     },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "activity_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/provider_id" },
+        "kind": { "const": "source" }
+      }
+    },
+    "activity_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "kind"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]{1,32}$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "kind": { "const": "choice" }
+      }
+    },
     "delivery": {
       "type": "object",
       "additionalProperties": false,
@@ -110,7 +147,7 @@
           "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
         },
         "status": {
-          "enum": ["unknown", "pending", "delivered", "acknowledged", "failed"]
+          "enum": ["unknown", "pending", "delivered", "acknowledged", "failed", "read", "dismissed"]
         },
         "updated_at": { "$ref": "#/$defs/date_time" },
         "acknowledged_at": {
@@ -129,10 +166,21 @@
             "properties": {
               "acknowledged_at": { "$ref": "#/$defs/date_time" }
             }
-          },
-          "else": {
+          }
+        },
+        {
+          "if": {
             "type": "object",
-            "properties": { "acknowledged_at": { "type": "null" } }
+            "properties": {
+              "status": { "enum": ["unknown", "pending", "delivered", "failed"] }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "acknowledged_at": { "type": "null" }
+            }
           }
         }
       ]

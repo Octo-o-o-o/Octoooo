@@ -1,9 +1,4 @@
-export const activityStatuses = [
-  "unread",
-  "read",
-  "acknowledged",
-  "dismissed",
-] as const;
+export const activityStatuses = ["unread", "read", "dismissed"] as const;
 
 export type ActivityStatus = (typeof activityStatuses)[number];
 
@@ -13,6 +8,8 @@ export const deliveryStatuses = [
   "delivered",
   "acknowledged",
   "failed",
+  "read",
+  "dismissed",
 ] as const;
 
 export type DeliveryStatus = (typeof deliveryStatuses)[number];
@@ -32,13 +29,38 @@ export interface ActivityDelivery {
   acknowledged_at: string | null;
 }
 
+export const urgencyLevels = ["low", "normal", "high", "critical"] as const;
+export type UrgencyLevel = (typeof urgencyLevels)[number];
+
+export const sensitivityLevels = ["low", "high"] as const;
+export type SensitivityLevel = (typeof sensitivityLevels)[number];
+
+export const presentationRequests = ["silent", "summary", "full"] as const;
+export type PresentationRequest = (typeof presentationRequests)[number];
+
+export interface ActivityAction {
+  id: string;
+  label: string;
+  kind: "choice";
+}
+
+export interface ActivitySource {
+  id: string;
+  kind: "source";
+}
+
 export interface Activity {
-  schema_version: "1.0.0";
+  schema_version: "1.1.0";
   id: string;
   owner: string;
   correlation_id: string;
   title: string;
   body: string;
+  source: ActivitySource;
+  urgency: UrgencyLevel;
+  sensitivity: SensitivityLevel;
+  presentation_request: PresentationRequest;
+  actions: ActivityAction[];
   status: ActivityStatus;
   created_at: string;
   updated_at: string;
@@ -52,7 +74,6 @@ export const eventTypes = [
   "activity.updated",
   "activity.delivered",
   "activity.read",
-  "activity.acknowledged",
   "activity.dismissed",
   "pairing.requested",
   "pairing.approved",
@@ -62,9 +83,11 @@ export const eventTypes = [
   "reply.received",
   "routing.decided",
   "system.context_changed",
+  "decision.drafted",
 ] as const;
 
 export type EventType = (typeof eventTypes)[number];
+export type EventSchemaVersion = "1.0.0" | "1.1.0";
 export type SourceKind = "source" | "surface" | "gateway" | "owner";
 export type SourceTrust = "untrusted" | "paired" | "owner";
 export type ActionRisk = "L0" | "L1" | "L2" | "L3" | "L4" | "L5";
@@ -85,7 +108,7 @@ export type EventPayload =
     };
 
 export interface EventEnvelope {
-  schema_version: "1.0.0";
+  schema_version: EventSchemaVersion;
   event_id: string;
   correlation_id: string;
   type: EventType;
@@ -120,6 +143,51 @@ export const deviceScopes = [
 ] as const;
 export type DeviceScope = (typeof deviceScopes)[number];
 
+export const formFactors = [
+  "computer",
+  "mobile",
+  "tablet",
+  "wearable",
+  "ambient",
+  "iot",
+] as const;
+export type FormFactor = (typeof formFactors)[number];
+
+export const occasions = ["work", "life", "mixed"] as const;
+export type Occasion = (typeof occasions)[number];
+
+export const mobilities = ["mobile", "fixed"] as const;
+export type Mobility = (typeof mobilities)[number];
+
+export const presentationCaps = ["silent", "summary", "full"] as const;
+export type PresentationCap = (typeof presentationCaps)[number];
+
+export const authClasses = ["weak", "strong"] as const;
+export type AuthClass = (typeof authClasses)[number];
+
+export const protocolVersions = ["1.0.0", "1.1.0"] as const;
+export type ProtocolVersion = (typeof protocolVersions)[number];
+
+export const capabilityNames = ["device_profile", "presentation_tiers"] as const;
+export type CapabilityName = (typeof capabilityNames)[number];
+
+export const profileFieldSources = [
+  "owner_override",
+  "requested_profile",
+  "default",
+] as const;
+export type ProfileFieldSource = (typeof profileFieldSources)[number];
+
+export interface DeviceProfileSource {
+  form_factor: ProfileFieldSource;
+  occasion: ProfileFieldSource;
+  mobility: ProfileFieldSource;
+  presentation_cap: ProfileFieldSource;
+  auth_class: ProfileFieldSource;
+}
+
+export type EndpointId = `device:${string}` | `channel:${string}`;
+
 export interface Device {
   id: string;
   label: string;
@@ -129,9 +197,22 @@ export interface Device {
   token_hash: string;
   approved_at: string;
   revoked_at: string | null;
+  form_factor: FormFactor;
+  occasion: Occasion;
+  mobility: Mobility;
+  presentation_cap: PresentationCap;
+  auth_class: AuthClass;
+  profile_source: DeviceProfileSource;
+  protocol_version: ProtocolVersion;
+  capabilities: CapabilityName[];
 }
 
 export type PublicDevice = Omit<Device, "token_hash">;
+
+export type LegacyPublicDevice = Pick<
+  PublicDevice,
+  "id" | "label" | "role" | "target" | "scopes" | "approved_at" | "revoked_at"
+>;
 
 export interface PairingChallenge {
   code: string;
@@ -140,7 +221,15 @@ export interface PairingChallenge {
   requested_at: string;
   expires_at: string;
   approved_at: string | null;
+  requested_protocol_version: string | null;
+  requested_capabilities: string | null;
+  requested_profile: string | null;
 }
+
+export type LegacyPairingChallenge = Pick<
+  PairingChallenge,
+  "code" | "device_id" | "label" | "requested_at" | "expires_at" | "approved_at"
+>;
 
 export interface ReplyRecord {
   id: string;

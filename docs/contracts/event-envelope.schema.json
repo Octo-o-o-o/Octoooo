@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:octoooo:schema:event-envelope:1.0.0",
+  "$id": "urn:octoooo:schema:event-envelope:1.1.0",
   "title": "Octoooo Event Envelope",
   "description": "网关内部事件信封；correlation_id 必须贯穿全链，subject 明确目标资源。",
   "type": "object",
@@ -17,7 +17,7 @@
     "payload"
   ],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
+    "schema_version": { "const": "1.1.0" },
     "event_id": { "$ref": "#/$defs/uuid" },
     "correlation_id": { "$ref": "#/$defs/uuid" },
     "type": {
@@ -26,7 +26,6 @@
         "activity.updated",
         "activity.delivered",
         "activity.read",
-        "activity.acknowledged",
         "activity.dismissed",
         "pairing.requested",
         "pairing.approved",
@@ -35,6 +34,7 @@
         "device.token_rotated",
         "reply.received",
         "routing.decided",
+        "decision.drafted",
         "system.context_changed"
       ]
     },
@@ -121,7 +121,8 @@
               "activity.read",
               "activity.dismissed",
               "pairing.requested",
-              "reply.received"
+              "reply.received",
+              "decision.drafted"
             ]
           },
           "security": {
@@ -178,10 +179,6 @@
       "then": { "$ref": "#/$defs/event_activity_read" }
     },
     {
-      "if": { "$ref": "#/$defs/type_activity_acknowledged" },
-      "then": { "$ref": "#/$defs/event_activity_acknowledged" }
-    },
-    {
       "if": { "$ref": "#/$defs/type_activity_dismissed" },
       "then": { "$ref": "#/$defs/event_activity_dismissed" }
     },
@@ -216,6 +213,10 @@
     {
       "if": { "$ref": "#/$defs/type_context_changed" },
       "then": { "$ref": "#/$defs/event_context_changed" }
+    },
+    {
+      "if": { "$ref": "#/$defs/type_decision_drafted" },
+      "then": { "$ref": "#/$defs/event_decision_drafted" }
     }
   ],
   "$defs": {
@@ -232,6 +233,10 @@
     "provider_id": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "endpoint_id": {
+      "type": "string",
+      "pattern": "^(device|channel):[a-z0-9][a-z0-9-]{1,62}$"
     },
     "subject_id": {
       "type": "string",
@@ -265,11 +270,6 @@
     "type_activity_read": {
       "type": "object",
       "properties": { "type": { "const": "activity.read" } },
-      "required": ["type"]
-    },
-    "type_activity_acknowledged": {
-      "type": "object",
-      "properties": { "type": { "const": "activity.acknowledged" } },
       "required": ["type"]
     },
     "type_activity_dismissed": {
@@ -317,6 +317,11 @@
       "properties": { "type": { "const": "system.context_changed" } },
       "required": ["type"]
     },
+    "type_decision_drafted": {
+      "type": "object",
+      "properties": { "type": { "const": "decision.drafted" } },
+      "required": ["type"]
+    },
     "activity_subject": {
       "type": "object",
       "properties": { "kind": { "const": "activity" } }
@@ -343,7 +348,7 @@
               "type": "object",
               "properties": {
                 "kind": { "const": "inline" },
-                "data": { "$ref": "urn:octoooo:schema:activity:1.0.0" }
+                "data": { "$ref": "urn:octoooo:schema:activity:1.1.0" }
               },
               "required": ["kind", "data"]
             },
@@ -363,7 +368,7 @@
         "payload": {
           "allOf": [
             { "$ref": "#/$defs/inline_payload_with" },
-            { "type": "object", "properties": { "data": { "$ref": "urn:octoooo:schema:activity:1.0.0" } } }
+            { "type": "object", "properties": { "data": { "$ref": "urn:octoooo:schema:activity:1.1.0" } } }
           ]
         }
       }
@@ -388,26 +393,6 @@
           "allOf": [
             { "$ref": "#/$defs/inline_payload_with" },
             { "type": "object", "properties": { "data": { "$ref": "#/$defs/activity_read_data" } } }
-          ]
-        }
-      }
-    },
-    "event_activity_acknowledged": {
-      "type": "object",
-      "properties": {
-        "source": {
-          "type": "object",
-          "properties": { "kind": { "const": "owner" } }
-        },
-        "subject": { "$ref": "#/$defs/activity_subject" },
-        "security": {
-          "type": "object",
-          "properties": { "source_trust": { "const": "owner" } }
-        },
-        "payload": {
-          "allOf": [
-            { "$ref": "#/$defs/inline_payload_with" },
-            { "type": "object", "properties": { "data": { "$ref": "#/$defs/activity_acknowledged_data" } } }
           ]
         }
       }
@@ -579,7 +564,7 @@
         "activity_id": { "$ref": "#/$defs/uuid" },
         "surface_id": { "$ref": "#/$defs/provider_id" },
         "status": {
-          "enum": ["unknown", "pending", "delivered", "acknowledged", "failed"]
+          "enum": ["unknown", "pending", "delivered", "acknowledged", "failed", "read", "dismissed"]
         }
       }
     },
@@ -590,15 +575,6 @@
       "properties": {
         "activity_id": { "$ref": "#/$defs/uuid" },
         "status": { "const": "read" }
-      }
-    },
-    "activity_acknowledged_data": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["activity_id", "status"],
-      "properties": {
-        "activity_id": { "$ref": "#/$defs/uuid" },
-        "status": { "const": "acknowledged" }
       }
     },
     "activity_dismissed_data": {
@@ -685,17 +661,83 @@
     "routing_data": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["activity_id", "targets", "reasons"],
+      "required": [
+        "activity_id",
+        "channels",
+        "targets",
+        "presentation_by_target",
+        "action_policy_by_target",
+        "reasons"
+      ],
       "properties": {
         "activity_id": { "$ref": "#/$defs/uuid" },
-        "targets": {
+        "channels": {
           "type": "array",
           "items": { "$ref": "#/$defs/provider_id" },
           "uniqueItems": true
         },
+        "targets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/endpoint_id" },
+          "uniqueItems": true
+        },
+        "presentation_by_target": {
+          "type": "object",
+          "additionalProperties": { "enum": ["silent", "summary", "full"] }
+        },
+        "action_policy_by_target": {
+          "type": "object",
+          "additionalProperties": { "enum": ["draft_only", "none"] }
+        },
         "reasons": {
           "type": "array",
           "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    },
+    "decision_drafted_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "activity_id",
+        "action_id",
+        "request_id",
+        "nonce",
+        "expires_at",
+        "group_id",
+        "side_effect_allowed"
+      ],
+      "properties": {
+        "activity_id": { "$ref": "#/$defs/uuid" },
+        "action_id": { "type": "string", "pattern": "^[a-z0-9-]{1,32}$" },
+        "request_id": { "$ref": "#/$defs/uuid" },
+        "nonce": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "expires_at": { "$ref": "#/$defs/date_time" },
+        "group_id": { "$ref": "#/$defs/uuid" },
+        "side_effect_allowed": { "const": false }
+      }
+    },
+    "event_decision_drafted": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": { "kind": { "enum": ["surface", "gateway"] } }
+        },
+        "subject": { "$ref": "#/$defs/activity_subject" },
+        "security": {
+          "type": "object",
+          "properties": {
+            "source_trust": { "const": "untrusted" },
+            "action_risk": { "enum": ["L0", "L1"] },
+            "side_effect_allowed": { "const": false }
+          }
+        },
+        "payload": {
+          "allOf": [
+            { "$ref": "#/$defs/inline_payload_with" },
+            { "type": "object", "properties": { "data": { "$ref": "#/$defs/decision_drafted_data" } } }
+          ]
         }
       }
     },

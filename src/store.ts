@@ -1,6 +1,8 @@
 import { resolve } from "node:path";
 import Database from "better-sqlite3";
 import { ClientError } from "./client-error.js";
+import { validateContractAtVersion } from "./contracts.js";
+import { ProviderRegistry } from "./providers.js";
 import {
   ensurePrivateSqlite,
   existingSqliteSidecarIdentities,
@@ -9,21 +11,38 @@ import {
   type PrivateCreationTracker,
 } from "./private-fs.js";
 import {
+  capabilityNames,
   deviceTargets,
+  formFactors,
+  mobilities,
+  occasions,
+  presentationCaps,
+  protocolVersions,
   type Activity,
   type ActivityDelivery,
   type ActivityStatus,
+  type AuthClass,
+  type CapabilityName,
   type ContextMode,
   type ContextState,
   type Device,
+  type DeviceProfileSource,
   type DeviceRole,
   type DeviceScope,
   type DeviceTarget,
   type DeliveryStatus,
   type EventEnvelope,
+  type FormFactor,
+  type Mobility,
+  type Occasion,
   type PairingChallenge,
+  type PresentationCap,
+  type PresentationRequest,
+  type ProtocolVersion,
   type PublicDevice,
   type ReplyRecord,
+  type SensitivityLevel,
+  type UrgencyLevel,
 } from "./types.js";
 
 interface ActivityRow {
@@ -37,6 +56,11 @@ interface ActivityRow {
   updated_at: string;
   read_at: string | null;
   dismissed_at: string | null;
+  source_id: string;
+  urgency: UrgencyLevel;
+  sensitivity: SensitivityLevel;
+  presentation_request: PresentationRequest;
+  actions_json: string;
 }
 
 interface DeliveryRow {
@@ -55,6 +79,14 @@ interface DeviceRow {
   token_hash: string;
   approved_at: string;
   revoked_at: string | null;
+  form_factor: FormFactor;
+  occasion: Occasion;
+  mobility: Mobility;
+  presentation_cap: PresentationCap;
+  auth_class: AuthClass;
+  profile_source: string;
+  protocol_version: ProtocolVersion;
+  capabilities: string;
 }
 
 interface PublicDeviceRow {
@@ -65,6 +97,14 @@ interface PublicDeviceRow {
   scopes: string;
   approved_at: string;
   revoked_at: string | null;
+  form_factor: FormFactor;
+  occasion: Occasion;
+  mobility: Mobility;
+  presentation_cap: PresentationCap;
+  auth_class: AuthClass;
+  profile_source: string;
+  protocol_version: ProtocolVersion;
+  capabilities: string;
 }
 
 interface PairingRow {
@@ -74,6 +114,21 @@ interface PairingRow {
   requested_at: string;
   expires_at: string;
   approved_at: string | null;
+  requested_protocol_version: string | null;
+  requested_capabilities: string | null;
+  requested_profile: string | null;
+}
+
+const DEFAULT_PROFILE_SOURCE_JSON =
+  '{"form_factor":"default","occasion":"default","mobility":"default","presentation_cap":"default","auth_class":"default"}';
+
+const DEVICE_SELECT_PUBLIC =
+  `id, label, role, target, scopes, approved_at, revoked_at,
+   form_factor, occasion, mobility, presentation_cap, auth_class,
+   profile_source, protocol_version, capabilities`;
+
+interface CreatedEventScan {
+  envelope_json: string;
 }
 
 export type StorePersistence =
@@ -110,6 +165,132 @@ function assertDeviceTarget(target: string): asserts target is DeviceTarget {
   if (!(deviceTargets as readonly string[]).includes(target)) {
     throw new ClientError("设备 target 无效");
   }
+}
+
+function isClosedValue<T extends string>(
+  value: string,
+  allowed: readonly T[],
+): value is T {
+  return (allowed as readonly string[]).includes(value);
+}
+
+function parseRequestedProtocol(raw: string | null): ProtocolVersion {
+  if (raw === null) return "1.0.0";
+  if (isClosedValue(raw, protocolVersions)) return raw;
+  throw new ClientError("配对请求的协议版本无效");
+}
+
+function parseRequestedCapabilities(raw: string | null): CapabilityName[] {
+  if (raw === null) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw) as unknown;
+  } catch {
+    throw new ClientError("配对请求的能力无效");
+  }
+  if (!Array.isArray(parsed)) {
+    throw new ClientError("配对请求的能力无效");
+  }
+  const unique = new Set<CapabilityName>();
+  for (const item of parsed) {
+    if (typeof item !== "string" || !isClosedValue(item, capabilityNames)) {
+      throw new ClientError("配对请求的能力无效");
+    }
+    unique.add(item);
+  }
+  return capabilityNames.filter((name) => unique.has(name));
+}
+
+function resolveApprovedDeviceProfile(
+  pairing: PairingChallenge,
+  target: DeviceTarget,
+): {
+  protocol_version: ProtocolVersion;
+  capabilities: CapabilityName[];
+  form_factor: FormFactor;
+  occasion: Occasion;
+  mobility: Mobility;
+  presentation_cap: PresentationCap;
+  auth_class: AuthClass;
+  profile_source: DeviceProfileSource;
+} {
+  void target;
+  const profile: {
+    protocol_version: ProtocolVersion;
+    capabilities: CapabilityName[];
+    form_factor: FormFactor;
+    occasion: Occasion;
+    mobility: Mobility;
+    presentation_cap: PresentationCap;
+    auth_class: AuthClass;
+    profile_source: DeviceProfileSource;
+  } = {
+    protocol_version: parseRequestedProtocol(pairing.requested_protocol_version),
+    capabilities: parseRequestedCapabilities(pairing.requested_capabilities),
+    form_factor: "computer",
+    occasion: "mixed",
+    mobility: "fixed",
+    presentation_cap: "full",
+    auth_class: "weak",
+    profile_source: {
+      form_factor: "default",
+      occasion: "default",
+      mobility: "default",
+      presentation_cap: "default",
+      auth_class: "default",
+    },
+  };
+  if (pairing.requested_profile === null) return profile;
+  let requested: unknown;
+  try {
+    requested = JSON.parse(pairing.requested_profile) as unknown;
+  } catch {
+    throw new ClientError("配对请求的 profile 无效");
+  }
+  if (typeof requested !== "object" || requested === null || Array.isArray(requested)) {
+    throw new ClientError("配对请求的 profile 无效");
+  }
+  const record = requested as Record<string, unknown>;
+  if (Object.prototype.hasOwnProperty.call(record, "auth_class")) {
+    throw new ClientError("配对请求的 profile 无效");
+  }
+  const allowedKeys = new Set([
+    "form_factor",
+    "occasion",
+    "mobility",
+    "presentation_cap",
+  ]);
+  for (const key of Object.keys(record)) {
+    if (!allowedKeys.has(key)) {
+      throw new ClientError("配对请求的 profile 无效");
+    }
+  }
+  const overlay = <K extends keyof DeviceProfileSource>(
+    key: K,
+    allowed: readonly string[],
+    assign: (value: string) => void,
+  ): void => {
+    if (!Object.prototype.hasOwnProperty.call(record, key)) return;
+    const value = record[key];
+    if (typeof value !== "string" || !allowed.includes(value)) {
+      throw new ClientError("配对请求的 profile 无效");
+    }
+    assign(value);
+    profile.profile_source[key] = "requested_profile";
+  };
+  overlay("form_factor", formFactors, (value) => {
+    profile.form_factor = value as FormFactor;
+  });
+  overlay("occasion", occasions, (value) => {
+    profile.occasion = value as Occasion;
+  });
+  overlay("mobility", mobilities, (value) => {
+    profile.mobility = value as Mobility;
+  });
+  overlay("presentation_cap", presentationCaps, (value) => {
+    profile.presentation_cap = value as PresentationCap;
+  });
+  return profile;
 }
 
 function restoreSqliteJournalMode(
@@ -320,6 +501,11 @@ export class Store {
   }
 
   private migrate(): void {
+    // 已有 1.0 activities（缺 source_id）必须在任何 CREATE/ALTER/DROP/索引前只读预扫描。
+    const activityColumns = this.tableColumns("activities");
+    if (activityColumns.size > 0 && !activityColumns.has("source_id")) {
+      this.assertLegacyActivitiesMigratable();
+    }
     this.database.exec(`
       CREATE TABLE IF NOT EXISTS devices (
         id TEXT PRIMARY KEY,
@@ -329,7 +515,15 @@ export class Store {
         scopes TEXT NOT NULL,
         token_hash TEXT NOT NULL,
         approved_at TEXT NOT NULL,
-        revoked_at TEXT
+        revoked_at TEXT,
+        protocol_version TEXT NOT NULL DEFAULT '1.0.0' CHECK (protocol_version IN ('1.0.0', '1.1.0')),
+        capabilities TEXT NOT NULL DEFAULT '[]',
+        form_factor TEXT NOT NULL DEFAULT 'computer' CHECK (form_factor IN ('computer', 'mobile', 'tablet', 'wearable', 'ambient', 'iot')),
+        occasion TEXT NOT NULL DEFAULT 'mixed' CHECK (occasion IN ('work', 'life', 'mixed')),
+        mobility TEXT NOT NULL DEFAULT 'fixed' CHECK (mobility IN ('mobile', 'fixed')),
+        presentation_cap TEXT NOT NULL DEFAULT 'full' CHECK (presentation_cap IN ('silent', 'summary', 'full')),
+        auth_class TEXT NOT NULL DEFAULT 'weak' CHECK (auth_class IN ('weak', 'strong')),
+        profile_source TEXT NOT NULL DEFAULT '{"form_factor":"default","occasion":"default","mobility":"default","presentation_cap":"default","auth_class":"default"}'
       );
 
       CREATE TABLE IF NOT EXISTS pairings (
@@ -338,7 +532,10 @@ export class Store {
         label TEXT NOT NULL,
         requested_at TEXT NOT NULL,
         expires_at TEXT NOT NULL,
-        approved_at TEXT
+        approved_at TEXT,
+        requested_protocol_version TEXT,
+        requested_capabilities TEXT,
+        requested_profile TEXT
       );
       CREATE INDEX IF NOT EXISTS pairings_device_id ON pairings(device_id);
 
@@ -348,11 +545,16 @@ export class Store {
         correlation_id TEXT NOT NULL,
         title TEXT NOT NULL,
         body TEXT NOT NULL,
-        status TEXT NOT NULL CHECK (status IN ('unread', 'read', 'acknowledged', 'dismissed')),
+        status TEXT NOT NULL CHECK (status IN ('unread', 'read', 'dismissed')),
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         read_at TEXT,
-        dismissed_at TEXT
+        dismissed_at TEXT,
+        source_id TEXT NOT NULL,
+        urgency TEXT NOT NULL DEFAULT 'normal' CHECK (urgency IN ('low', 'normal', 'high', 'critical')),
+        sensitivity TEXT NOT NULL DEFAULT 'high' CHECK (sensitivity IN ('low', 'high')),
+        presentation_request TEXT NOT NULL DEFAULT 'full' CHECK (presentation_request IN ('silent', 'summary', 'full')),
+        actions_json TEXT NOT NULL DEFAULT '[]'
       );
       CREATE INDEX IF NOT EXISTS activities_status_updated ON activities(status, updated_at);
       CREATE INDEX IF NOT EXISTS activities_correlation ON activities(correlation_id);
@@ -360,9 +562,10 @@ export class Store {
       CREATE TABLE IF NOT EXISTS deliveries (
         activity_id TEXT NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
         surface_id TEXT NOT NULL,
-        status TEXT NOT NULL CHECK (status IN ('unknown', 'pending', 'delivered', 'acknowledged', 'failed')),
+        status TEXT NOT NULL CHECK (status IN ('unknown', 'pending', 'delivered', 'acknowledged', 'failed', 'read', 'dismissed')),
         updated_at TEXT NOT NULL,
         acknowledged_at TEXT,
+        acknowledged_at_retained TEXT,
         PRIMARY KEY (activity_id, surface_id)
       );
 
@@ -380,7 +583,9 @@ export class Store {
         correlation_id TEXT NOT NULL,
         type TEXT NOT NULL,
         occurred_at TEXT NOT NULL,
-        envelope_json TEXT NOT NULL
+        envelope_json TEXT NOT NULL,
+        subject_kind TEXT NOT NULL,
+        subject_id TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS events_correlation ON events(correlation_id, occurred_at);
 
@@ -393,6 +598,17 @@ export class Store {
       VALUES (1, 'home', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
     `);
     this.ensureCanonicalDevicesTarget();
+    this.migrateContract11();
+    if (this.hasActivitiesSourceId()) {
+      this.database.exec(
+        "CREATE INDEX IF NOT EXISTS activities_source_id ON activities(source_id)",
+      );
+    }
+    if (this.tableColumns("events").has("subject_id")) {
+      this.database.exec(
+        "CREATE INDEX IF NOT EXISTS events_type_subject ON events(type, subject_id)",
+      );
+    }
   }
 
   private devicesTargetSql(): string | undefined {
@@ -473,6 +689,453 @@ export class Store {
     }
   }
 
+  private tableColumns(table: string): Set<string> {
+    const rows = this.database.prepare(`PRAGMA table_info(${table})`).all() as Array<{
+      name: string;
+    }>;
+    return new Set(rows.map((row) => row.name));
+  }
+
+  private tableSql(table: string): string {
+    const row = this.database
+      .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?")
+      .get(table) as { sql: string | null } | undefined;
+    return row?.sql ?? "";
+  }
+
+  private hasActivitiesSourceId(): boolean {
+    return this.tableColumns("activities").has("source_id");
+  }
+
+  private addColumnIfMissing(table: string, column: string, definition: string): void {
+    if (this.tableColumns(table).has(column)) return;
+    this.database.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+
+  private migrateContract11(): void {
+    const upgrading = !this.hasActivitiesSourceId();
+    if (upgrading) {
+      this.migrateEventsSubjectColumns();
+      this.migrateActivities11();
+      this.migrateDeliveries11();
+      this.backfillHistoricalDeliveryTerminals();
+      this.migrateDevices11();
+      this.migratePairings11();
+      return;
+    }
+    this.ensureEventsSubjectColumns();
+    this.ensureDeliveries11();
+    this.migrateDevices11();
+    this.migratePairings11();
+  }
+
+  private failLegacyActivity(
+    activityId: string,
+    reason: string,
+    createdEventCount: number,
+    sourceIds: Array<string | null>,
+  ): never {
+    const report = {
+      activity_id: activityId,
+      reason,
+      created_event_count: createdEventCount,
+      source_ids: sourceIds,
+    };
+    console.error(JSON.stringify(report));
+    throw new Error(`Activity 1.1 迁移失败: ${reason}`);
+  }
+
+  private createdEventsForActivity(activityId: string): CreatedEventScan[] {
+    return this.database
+      .prepare(
+        `SELECT envelope_json FROM events
+         WHERE type = 'activity.created'
+           AND json_extract(envelope_json, '$.subject.id') = ?`,
+      )
+      .all(activityId) as CreatedEventScan[];
+  }
+
+  private parseCreatedSource(envelopeJson: string): {
+    id: string | null;
+    kind: string | null;
+  } {
+    try {
+      const envelope = JSON.parse(envelopeJson) as unknown;
+      if (typeof envelope !== "object" || envelope === null || Array.isArray(envelope)) {
+        return { id: null, kind: null };
+      }
+      const source = (envelope as { source?: unknown }).source;
+      if (typeof source !== "object" || source === null || Array.isArray(source)) {
+        return { id: null, kind: null };
+      }
+      const id = (source as { id?: unknown }).id;
+      const kind = (source as { kind?: unknown }).kind;
+      return {
+        id: typeof id === "string" ? id : null,
+        kind: typeof kind === "string" ? kind : null,
+      };
+    } catch {
+      return { id: null, kind: null };
+    }
+  }
+
+  private assertLegacyActivitiesMigratable(): void {
+    const acknowledged = this.database
+      .prepare("SELECT id FROM activities WHERE status = 'acknowledged'")
+      .all() as Array<{ id: string }>;
+    if (acknowledged[0] !== undefined) {
+      const events = this.createdEventsForActivity(acknowledged[0].id);
+      this.failLegacyActivity(
+        acknowledged[0].id,
+        "acknowledged_status",
+        events.length,
+        events.map((event) => this.parseCreatedSource(event.envelope_json).id),
+      );
+    }
+
+    const registry = ProviderRegistry.fromFile(resolve(process.cwd(), "devices.yaml"));
+    const allowlisted = new Set(
+      registry.inventory.providers
+        .filter((provider) => provider.allowlisted)
+        .map((provider) => provider.id),
+    );
+    const activities = this.database.prepare("SELECT id FROM activities").all() as Array<{
+      id: string;
+    }>;
+    for (const activity of activities) {
+      const events = this.createdEventsForActivity(activity.id);
+      const sourceIds = events.map((event) => this.parseCreatedSource(event.envelope_json).id);
+      if (events.length === 0) {
+        this.failLegacyActivity(activity.id, "missing_created_event", 0, []);
+      }
+      if (events.length > 1) {
+        this.failLegacyActivity(
+          activity.id,
+          "duplicate_created_event",
+          events.length,
+          sourceIds,
+        );
+      }
+      const source = this.parseCreatedSource(events[0]!.envelope_json);
+      if (source.id === null) {
+        this.failLegacyActivity(activity.id, "missing_source_id", 1, sourceIds);
+      }
+      if (source.kind !== "source") {
+        this.failLegacyActivity(activity.id, "source_kind_not_source", 1, sourceIds);
+      }
+      if (!allowlisted.has(source.id)) {
+        this.failLegacyActivity(activity.id, "source_not_allowlisted", 1, sourceIds);
+      }
+    }
+  }
+
+  private migrateEventsSubjectColumns(): void {
+    this.addColumnIfMissing("events", "subject_kind", "TEXT");
+    this.addColumnIfMissing("events", "subject_id", "TEXT");
+    this.database.exec(`
+      UPDATE events
+      SET
+        subject_kind = json_extract(envelope_json, '$.subject.kind'),
+        subject_id = json_extract(envelope_json, '$.subject.id')
+      WHERE subject_kind IS NULL OR subject_id IS NULL
+    `);
+    const leftover = this.database
+      .prepare("SELECT event_id FROM events WHERE subject_kind IS NULL OR subject_id IS NULL")
+      .get() as { event_id: string } | undefined;
+    if (leftover !== undefined) {
+      throw new Error("events subject 列回填失败");
+    }
+    this.database.exec(
+      "CREATE INDEX IF NOT EXISTS events_type_subject ON events(type, subject_id)",
+    );
+  }
+
+  private ensureEventsSubjectColumns(): void {
+    if (
+      this.tableColumns("events").has("subject_kind") &&
+      this.tableColumns("events").has("subject_id")
+    ) {
+      this.database.exec(
+        "CREATE INDEX IF NOT EXISTS events_type_subject ON events(type, subject_id)",
+      );
+      return;
+    }
+    this.migrateEventsSubjectColumns();
+  }
+
+  private migrateActivities11(): void {
+    this.addColumnIfMissing("activities", "urgency", "TEXT NOT NULL DEFAULT 'normal'");
+    this.addColumnIfMissing("activities", "sensitivity", "TEXT NOT NULL DEFAULT 'high'");
+    this.addColumnIfMissing(
+      "activities",
+      "presentation_request",
+      "TEXT NOT NULL DEFAULT 'full'",
+    );
+    this.addColumnIfMissing("activities", "actions_json", "TEXT NOT NULL DEFAULT '[]'");
+    this.addColumnIfMissing("activities", "source_id", "TEXT");
+    this.database.exec(`
+      UPDATE activities
+      SET source_id = (
+        SELECT json_extract(envelope_json, '$.source.id')
+        FROM events
+        WHERE type = 'activity.created'
+          AND json_extract(envelope_json, '$.subject.id') = activities.id
+      )
+      WHERE source_id IS NULL
+    `);
+    const missing = this.database
+      .prepare("SELECT id FROM activities WHERE source_id IS NULL")
+      .get() as { id: string } | undefined;
+    if (missing !== undefined) {
+      throw new Error("activities source_id 回填失败");
+    }
+    this.database.exec(`
+      CREATE TABLE activities_new (
+        id TEXT PRIMARY KEY,
+        owner TEXT NOT NULL,
+        correlation_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('unread', 'read', 'dismissed')),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        read_at TEXT,
+        dismissed_at TEXT,
+        source_id TEXT NOT NULL,
+        urgency TEXT NOT NULL DEFAULT 'normal' CHECK (urgency IN ('low', 'normal', 'high', 'critical')),
+        sensitivity TEXT NOT NULL DEFAULT 'high' CHECK (sensitivity IN ('low', 'high')),
+        presentation_request TEXT NOT NULL DEFAULT 'full' CHECK (presentation_request IN ('silent', 'summary', 'full')),
+        actions_json TEXT NOT NULL DEFAULT '[]'
+      );
+      INSERT INTO activities_new
+        (id, owner, correlation_id, title, body, status, created_at, updated_at, read_at, dismissed_at,
+         source_id, urgency, sensitivity, presentation_request, actions_json)
+      SELECT
+        id, owner, correlation_id, title, body, status, created_at, updated_at, read_at, dismissed_at,
+        source_id, urgency, sensitivity, presentation_request, actions_json
+      FROM activities;
+    `);
+    this.database.exec(`
+      CREATE TABLE deliveries_hold (
+        activity_id TEXT NOT NULL,
+        surface_id TEXT NOT NULL,
+        status TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        acknowledged_at TEXT,
+        PRIMARY KEY (activity_id, surface_id)
+      );
+      INSERT INTO deliveries_hold
+        (activity_id, surface_id, status, updated_at, acknowledged_at)
+      SELECT activity_id, surface_id, status, updated_at, acknowledged_at FROM deliveries;
+      DROP TABLE deliveries;
+      DROP TABLE activities;
+      ALTER TABLE activities_new RENAME TO activities;
+      CREATE INDEX IF NOT EXISTS activities_status_updated ON activities(status, updated_at);
+      CREATE INDEX IF NOT EXISTS activities_correlation ON activities(correlation_id);
+      CREATE INDEX IF NOT EXISTS activities_source_id ON activities(source_id);
+      CREATE TABLE deliveries (
+        activity_id TEXT NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+        surface_id TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('unknown', 'pending', 'delivered', 'acknowledged', 'failed')),
+        updated_at TEXT NOT NULL,
+        acknowledged_at TEXT,
+        PRIMARY KEY (activity_id, surface_id)
+      );
+      INSERT INTO deliveries
+        (activity_id, surface_id, status, updated_at, acknowledged_at)
+      SELECT activity_id, surface_id, status, updated_at, acknowledged_at FROM deliveries_hold;
+      DROP TABLE deliveries_hold;
+    `);
+  }
+
+  private migrateDeliveries11(): void {
+    this.database.exec(`
+      CREATE TABLE deliveries_new (
+        activity_id TEXT NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+        surface_id TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('unknown', 'pending', 'delivered', 'acknowledged', 'failed', 'read', 'dismissed')),
+        updated_at TEXT NOT NULL,
+        acknowledged_at TEXT,
+        acknowledged_at_retained TEXT,
+        PRIMARY KEY (activity_id, surface_id)
+      );
+      INSERT INTO deliveries_new
+        (activity_id, surface_id, status, updated_at, acknowledged_at, acknowledged_at_retained)
+      SELECT
+        activity_id,
+        surface_id,
+        status,
+        updated_at,
+        acknowledged_at,
+        acknowledged_at
+      FROM deliveries;
+      DROP TABLE deliveries;
+      ALTER TABLE deliveries_new RENAME TO deliveries;
+    `);
+  }
+
+  private ensureDeliveries11(): void {
+    const sql = this.tableSql("deliveries");
+    if (
+      this.tableColumns("deliveries").has("acknowledged_at_retained") &&
+      /'read'/.test(sql) &&
+      /'dismissed'/.test(sql)
+    ) {
+      return;
+    }
+    this.migrateDeliveries11();
+  }
+
+  private backfillHistoricalDeliveryTerminals(): void {
+    this.database.exec(`
+      UPDATE deliveries
+      SET status = 'read'
+      WHERE status != 'failed'
+        AND activity_id IN (SELECT id FROM activities WHERE status = 'read');
+      UPDATE deliveries
+      SET status = 'dismissed'
+      WHERE status != 'failed'
+        AND activity_id IN (SELECT id FROM activities WHERE status = 'dismissed');
+    `);
+  }
+
+  private devices11Canonical(): boolean {
+    const columns = this.tableColumns("devices");
+    const sql = this.tableSql("devices");
+    return (
+      columns.has("form_factor") &&
+      columns.has("occasion") &&
+      columns.has("mobility") &&
+      columns.has("presentation_cap") &&
+      columns.has("auth_class") &&
+      columns.has("profile_source") &&
+      columns.has("protocol_version") &&
+      columns.has("capabilities") &&
+      /CHECK\s*\(\s*form_factor\s+IN/i.test(sql) &&
+      /CHECK\s*\(\s*occasion\s+IN/i.test(sql) &&
+      /CHECK\s*\(\s*mobility\s+IN/i.test(sql) &&
+      /CHECK\s*\(\s*presentation_cap\s+IN/i.test(sql) &&
+      /CHECK\s*\(\s*auth_class\s+IN/i.test(sql)
+    );
+  }
+
+  private migrateDevices11(): void {
+    this.addColumnIfMissing(
+      "devices",
+      "protocol_version",
+      "TEXT NOT NULL DEFAULT '1.0.0'",
+    );
+    this.addColumnIfMissing("devices", "capabilities", "TEXT NOT NULL DEFAULT '[]'");
+    this.addColumnIfMissing("devices", "form_factor", "TEXT NOT NULL DEFAULT 'computer'");
+    this.addColumnIfMissing("devices", "occasion", "TEXT NOT NULL DEFAULT 'mixed'");
+    this.addColumnIfMissing("devices", "mobility", "TEXT NOT NULL DEFAULT 'fixed'");
+    this.addColumnIfMissing(
+      "devices",
+      "presentation_cap",
+      "TEXT NOT NULL DEFAULT 'full'",
+    );
+    this.addColumnIfMissing("devices", "auth_class", "TEXT NOT NULL DEFAULT 'weak'");
+    this.addColumnIfMissing(
+      "devices",
+      "profile_source",
+      `TEXT NOT NULL DEFAULT '${DEFAULT_PROFILE_SOURCE_JSON}'`,
+    );
+    if (this.devices11Canonical()) return;
+    this.database.exec(`
+      CREATE TABLE devices_new (
+        id TEXT PRIMARY KEY,
+        label TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN ('surface', 'source', 'observer')),
+        target TEXT NOT NULL CHECK (target IN ('web-surface', 'mac-notification')),
+        scopes TEXT NOT NULL,
+        token_hash TEXT NOT NULL,
+        approved_at TEXT NOT NULL,
+        revoked_at TEXT,
+        protocol_version TEXT NOT NULL DEFAULT '1.0.0' CHECK (protocol_version IN ('1.0.0', '1.1.0')),
+        capabilities TEXT NOT NULL DEFAULT '[]',
+        form_factor TEXT NOT NULL DEFAULT 'computer' CHECK (form_factor IN ('computer', 'mobile', 'tablet', 'wearable', 'ambient', 'iot')),
+        occasion TEXT NOT NULL DEFAULT 'mixed' CHECK (occasion IN ('work', 'life', 'mixed')),
+        mobility TEXT NOT NULL DEFAULT 'fixed' CHECK (mobility IN ('mobile', 'fixed')),
+        presentation_cap TEXT NOT NULL DEFAULT 'full' CHECK (presentation_cap IN ('silent', 'summary', 'full')),
+        auth_class TEXT NOT NULL DEFAULT 'weak' CHECK (auth_class IN ('weak', 'strong')),
+        profile_source TEXT NOT NULL DEFAULT '${DEFAULT_PROFILE_SOURCE_JSON}'
+      );
+      INSERT INTO devices_new
+        (id, label, role, target, scopes, token_hash, approved_at, revoked_at,
+         protocol_version, capabilities, form_factor, occasion, mobility,
+         presentation_cap, auth_class, profile_source)
+      SELECT
+        id,
+        label,
+        role,
+        CASE
+          WHEN target IN ('web-surface', 'mac-notification') THEN target
+          WHEN id = 'mac-notification' THEN 'mac-notification'
+          ELSE 'web-surface'
+        END,
+        scopes,
+        token_hash,
+        approved_at,
+        revoked_at,
+        protocol_version,
+        capabilities,
+        form_factor,
+        occasion,
+        mobility,
+        presentation_cap,
+        auth_class,
+        profile_source
+      FROM devices;
+      DROP TABLE devices;
+      ALTER TABLE devices_new RENAME TO devices;
+    `);
+    if (!this.devices11Canonical()) {
+      throw new Error("SQLite devices 1.1 约束迁移失败");
+    }
+  }
+
+  private migratePairings11(): void {
+    this.addColumnIfMissing("pairings", "requested_protocol_version", "TEXT");
+    this.addColumnIfMissing("pairings", "requested_capabilities", "TEXT");
+    this.addColumnIfMissing("pairings", "requested_profile", "TEXT");
+  }
+
+  runInTransaction<T>(fn: () => T): T {
+    return this.database.transaction(fn)();
+  }
+
+  assertDeliveryAckTimestampInvariant(activityId: string): void {
+    const rows = this.database
+      .prepare(
+        `SELECT surface_id, acknowledged_at, acknowledged_at_retained
+         FROM deliveries WHERE activity_id = ?`,
+      )
+      .all(activityId) as Array<{
+      surface_id: string;
+      acknowledged_at: string | null;
+      acknowledged_at_retained: string | null;
+    }>;
+    for (const row of rows) {
+      if (row.acknowledged_at_retained !== null && row.acknowledged_at === null) {
+        throw new Error("delivery acknowledged_at 不变量失败");
+      }
+    }
+  }
+
+  assertHistoricalDeliveryTerminalInvariant(activityId: string): void {
+    const activity = this.getActivity(activityId);
+    if (activity === null) {
+      throw new Error("Activity 不存在");
+    }
+    if (activity.status !== "read" && activity.status !== "dismissed") return;
+    for (const delivery of activity.deliveries) {
+      if (delivery.status === "failed") continue;
+      if (delivery.status !== activity.status) {
+        throw new Error("历史 delivery 终态不变量失败");
+      }
+    }
+  }
+
   createPairing(challenge: PairingChallenge): void {
     const transaction = this.database.transaction(() => {
       this.database
@@ -481,8 +1144,9 @@ export class Store {
       this.database
         .prepare(
           `INSERT INTO pairings
-            (code, device_id, label, requested_at, expires_at, approved_at)
-           VALUES (?, ?, ?, ?, ?, NULL)`,
+            (code, device_id, label, requested_at, expires_at, approved_at,
+             requested_protocol_version, requested_capabilities, requested_profile)
+           VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
         )
         .run(
           challenge.code,
@@ -490,6 +1154,9 @@ export class Store {
           challenge.label,
           challenge.requested_at,
           challenge.expires_at,
+          challenge.requested_protocol_version,
+          challenge.requested_capabilities,
+          challenge.requested_profile,
         );
     });
     transaction();
@@ -534,11 +1201,14 @@ export class Store {
         throw new ClientError("配对码已过期");
       }
 
+      const profile = resolveApprovedDeviceProfile(pairing, target);
       this.database
         .prepare(
           `INSERT INTO devices
-            (id, label, role, target, scopes, token_hash, approved_at, revoked_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, NULL)
+            (id, label, role, target, scopes, token_hash, approved_at, revoked_at,
+             protocol_version, capabilities, form_factor, occasion, mobility,
+             presentation_cap, auth_class, profile_source)
+           VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET
              label = excluded.label,
              role = excluded.role,
@@ -546,7 +1216,15 @@ export class Store {
              scopes = excluded.scopes,
              token_hash = excluded.token_hash,
              approved_at = excluded.approved_at,
-             revoked_at = NULL`,
+             revoked_at = NULL,
+             protocol_version = excluded.protocol_version,
+             capabilities = excluded.capabilities,
+             form_factor = excluded.form_factor,
+             occasion = excluded.occasion,
+             mobility = excluded.mobility,
+             presentation_cap = excluded.presentation_cap,
+             auth_class = excluded.auth_class,
+             profile_source = excluded.profile_source`,
         )
         .run(
           pairing.device_id,
@@ -556,6 +1234,14 @@ export class Store {
           JSON.stringify(scopes),
           tokenHash,
           approvedAt,
+          profile.protocol_version,
+          JSON.stringify(profile.capabilities),
+          profile.form_factor,
+          profile.occasion,
+          profile.mobility,
+          profile.presentation_cap,
+          profile.auth_class,
+          JSON.stringify(profile.profile_source),
         );
       this.database
         .prepare("UPDATE pairings SET approved_at = ? WHERE code = ?")
@@ -583,7 +1269,7 @@ export class Store {
   listDevices(): PublicDevice[] {
     const rows = this.database
       .prepare(
-        `SELECT id, label, role, target, scopes, approved_at, revoked_at
+        `SELECT ${DEVICE_SELECT_PUBLIC}
          FROM devices
          ORDER BY approved_at, id`,
       )
@@ -651,7 +1337,7 @@ export class Store {
   private getPublicDevice(id: string): PublicDevice | null {
     const row = this.database
       .prepare(
-        `SELECT id, label, role, target, scopes, approved_at, revoked_at
+        `SELECT ${DEVICE_SELECT_PUBLIC}
          FROM devices
          WHERE id = ?`,
       )
@@ -664,24 +1350,41 @@ export class Store {
 
   private hydrateDevice(row: DeviceRow): Device {
     return {
-      ...row,
+      id: row.id,
+      label: row.label,
+      role: row.role,
+      target: row.target,
       scopes: JSON.parse(row.scopes) as DeviceScope[],
+      token_hash: row.token_hash,
+      approved_at: row.approved_at,
+      revoked_at: row.revoked_at,
+      form_factor: row.form_factor,
+      occasion: row.occasion,
+      mobility: row.mobility,
+      presentation_cap: row.presentation_cap,
+      auth_class: row.auth_class,
+      profile_source: JSON.parse(row.profile_source) as DeviceProfileSource,
+      protocol_version: row.protocol_version,
+      capabilities: JSON.parse(row.capabilities) as CapabilityName[],
     };
   }
 
   private hydratePublicDevice(row: PublicDeviceRow): PublicDevice {
-    return {
+    const { token_hash: _tokenHash, ...device } = this.hydrateDevice({
       ...row,
-      scopes: JSON.parse(row.scopes) as DeviceScope[],
-    };
+      token_hash: "",
+    });
+    void _tokenHash;
+    return device;
   }
 
   createActivity(activity: Activity): void {
     this.database
       .prepare(
         `INSERT INTO activities
-          (id, owner, correlation_id, title, body, status, created_at, updated_at, read_at, dismissed_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          (id, owner, correlation_id, title, body, status, created_at, updated_at, read_at, dismissed_at,
+           source_id, urgency, sensitivity, presentation_request, actions_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         activity.id,
@@ -694,6 +1397,11 @@ export class Store {
         activity.updated_at,
         activity.read_at,
         activity.dismissed_at,
+        activity.source.id,
+        activity.urgency,
+        activity.sensitivity,
+        activity.presentation_request,
+        JSON.stringify(activity.actions),
       );
   }
 
@@ -749,21 +1457,44 @@ export class Store {
     status: DeliveryStatus,
     updatedAt: string,
   ): ActivityDelivery {
+    const current = this.database
+      .prepare(
+        "SELECT surface_id, status, updated_at, acknowledged_at FROM deliveries WHERE activity_id = ? AND surface_id = ?",
+      )
+      .get(activityId, surfaceId) as DeliveryRow | undefined;
+    if (
+      current !== undefined &&
+      (current.status === "read" || current.status === "dismissed") &&
+      status === "acknowledged"
+    ) {
+      return current;
+    }
     const acknowledgedAt = status === "acknowledged" ? updatedAt : null;
     this.database
       .prepare(
         `INSERT INTO deliveries
-          (activity_id, surface_id, status, updated_at, acknowledged_at)
-         VALUES (?, ?, ?, ?, ?)
+          (activity_id, surface_id, status, updated_at, acknowledged_at, acknowledged_at_retained)
+         VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT(activity_id, surface_id) DO UPDATE SET
            status = excluded.status,
            updated_at = excluded.updated_at,
            acknowledged_at = CASE
              WHEN excluded.status = 'acknowledged' THEN excluded.acknowledged_at
              ELSE deliveries.acknowledged_at
-           END`,
+           END,
+           acknowledged_at_retained = COALESCE(
+             deliveries.acknowledged_at_retained,
+             excluded.acknowledged_at_retained
+           )`,
       )
-      .run(activityId, surfaceId, status, updatedAt, acknowledgedAt);
+      .run(
+        activityId,
+        surfaceId,
+        status,
+        updatedAt,
+        acknowledgedAt,
+        acknowledgedAt,
+      );
     const row = this.database
       .prepare(
         "SELECT surface_id, status, updated_at, acknowledged_at FROM deliveries WHERE activity_id = ? AND surface_id = ?",
@@ -802,8 +1533,8 @@ export class Store {
     this.database
       .prepare(
         `INSERT INTO events
-          (event_id, correlation_id, type, occurred_at, envelope_json)
-         VALUES (?, ?, ?, ?, ?)`,
+          (event_id, correlation_id, type, occurred_at, envelope_json, subject_kind, subject_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         envelope.event_id,
@@ -811,6 +1542,8 @@ export class Store {
         envelope.type,
         envelope.occurred_at,
         JSON.stringify(envelope),
+        envelope.subject.kind,
+        envelope.subject.id,
       );
   }
 
@@ -824,7 +1557,7 @@ export class Store {
             )
             .all(correlationId)
     ) as Array<{ envelope_json: string }>;
-    return rows.map((row) => JSON.parse(row.envelope_json) as EventEnvelope);
+    return rows.map((row) => this.hydrateEventEnvelope(row.envelope_json));
   }
 
   getContext(): ContextState {
@@ -846,6 +1579,31 @@ export class Store {
     return this.getContext();
   }
 
+  private hydrateEventEnvelope(envelopeJson: string): EventEnvelope {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(envelopeJson) as unknown;
+    } catch {
+      throw new Error("事件信封 schema_version 缺失或未知");
+    }
+    const version =
+      typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+        ? (parsed as { schema_version?: unknown }).schema_version
+        : undefined;
+    if (version !== "1.0.0" && version !== "1.1.0") {
+      throw new Error("事件信封 schema_version 缺失或未知");
+    }
+    const validation = validateContractAtVersion("event-envelope", version, parsed);
+    if (!validation.valid) {
+      throw new Error(
+        `事件信封违反契约: ${validation.errors
+          .map((error) => `${error.instancePath} ${error.message ?? "校验失败"}`)
+          .join("; ")}`,
+      );
+    }
+    return parsed as EventEnvelope;
+  }
+
   private hydrateActivity(row: ActivityRow): Activity {
     const deliveries = this.database
       .prepare(
@@ -853,8 +1611,22 @@ export class Store {
       )
       .all(row.id) as DeliveryRow[];
     return {
-      schema_version: "1.0.0",
-      ...row,
+      schema_version: "1.1.0",
+      id: row.id,
+      owner: row.owner,
+      correlation_id: row.correlation_id,
+      title: row.title,
+      body: row.body,
+      source: { id: row.source_id, kind: "source" },
+      urgency: row.urgency,
+      sensitivity: row.sensitivity,
+      presentation_request: row.presentation_request,
+      actions: JSON.parse(row.actions_json) as Activity["actions"],
+      status: row.status,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      read_at: row.read_at,
+      dismissed_at: row.dismissed_at,
       deliveries,
     };
   }

@@ -18,12 +18,17 @@ import { Gateway } from "../src/gateway.js";
 import type { Activity } from "../src/types.js";
 
 const activity: Activity = {
-  schema_version: "1.0.0",
+  schema_version: "1.1.0",
   id: randomUUID(),
   owner: "owner",
   correlation_id: randomUUID(),
   title: "Adapter 测试",
   body: "不可信文本 ' ; $(touch never)",
+  source: { id: "webhook", kind: "source" },
+  urgency: "normal",
+  sensitivity: "high",
+  presentation_request: "full",
+  actions: [],
   status: "unread",
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
@@ -57,7 +62,7 @@ describe("surface adapters", () => {
       },
       fetchMock,
     );
-    await adapter.publish(activity);
+    await adapter.publish(activity, "full");
     const request = fetchMock.mock.calls[0];
     expect(request?.[0]).toBe("https://ntfy.sh");
     const body = JSON.parse(String(request?.[1]?.body)) as {
@@ -95,7 +100,7 @@ describe("surface adapters", () => {
       },
       fetchMock,
     );
-    await adapter.publish(activity);
+    await adapter.publish(activity, "full");
     const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
       priority: unknown;
     };
@@ -134,7 +139,7 @@ describe("surface adapters", () => {
       },
       runner,
     );
-    expect(await notifier.notify(activity)).toEqual({
+    expect(await notifier.notify(activity, "full")).toEqual({
       backend: "terminal-notifier",
       interactive: true,
     });
@@ -163,7 +168,7 @@ describe("surface adapters", () => {
       },
       fallbackRunner,
     );
-    expect(await fallback.notify(activity)).toEqual({
+    expect(await fallback.notify(activity, "full")).toEqual({
       backend: "osascript",
       interactive: false,
     });
@@ -202,6 +207,78 @@ describe("surface adapters", () => {
     expect(macUrl.pathname.startsWith("/base/v1/callbacks/mac/")).toBe(true);
     expect(macUrl.search).toBe("");
     expect(macUrl.hash).toBe("");
+  });
+
+  it("ntfy/mac 按呈现档：silent 不发、summary 不含 body、full 含 title+body，且只有 ack action", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ id: "ntfy-message" }), { status: 200 }),
+    );
+    const ntfy = new NtfyAdapter(
+      {
+        serverUrl: "https://ntfy.sh",
+        topic: "private-test-topic",
+        callbackBaseUrl: "https://gateway.example.invalid",
+        callbackSecret: "callback-secret-0123456789abcdef",
+      },
+      fetchMock,
+    );
+    await ntfy.publish(activity, "silent");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await ntfy.publish(activity, "summary");
+    const summary = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
+      title: string;
+      message?: string;
+      actions: Array<{ action: string; label: string }>;
+    };
+    expect(summary.title).toBe(activity.title);
+    expect(summary.message).toBeUndefined();
+    expect(JSON.stringify(summary)).not.toContain(activity.body);
+    expect(summary.actions).toEqual([
+      expect.objectContaining({ action: "http", label: "确认收到" }),
+    ]);
+    expect(summary.actions).toHaveLength(1);
+
+    await ntfy.publish(activity, "full");
+    const full = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)) as {
+      title: string;
+      message: string;
+      actions: unknown[];
+    };
+    expect(full.title).toBe(activity.title);
+    expect(full.message).toBe(activity.body);
+    expect(full.actions).toHaveLength(1);
+
+    const calls: Array<{ command: string; args: string[] }> = [];
+    const runner: CommandRunner = {
+      run: vi.fn(async (command: string, args: string[]) => {
+        calls.push({ command, args });
+      }),
+    };
+    const notifier = new MacNotifier(
+      {
+        callbackBaseUrl: "https://gateway.example.invalid",
+        callbackSecret: "callback-secret-0123456789abcdef",
+        terminalNotifierCommand: "terminal-notifier",
+      },
+      runner,
+    );
+    expect(await notifier.notify(activity, "silent")).toEqual({
+      backend: "skipped",
+      interactive: false,
+    });
+    expect(runner.run).not.toHaveBeenCalled();
+
+    await notifier.notify(activity, "summary");
+    expect(calls[0]?.args).toEqual(
+      expect.arrayContaining(["-title", activity.title, "-message", activity.title]),
+    );
+    expect(calls[0]?.args.includes(activity.body)).toBe(false);
+
+    await notifier.notify(activity, "full");
+    expect(calls[1]?.args).toEqual(
+      expect.arrayContaining(["-title", activity.title, "-message", activity.body]),
+    );
   });
 
   it("ntfy callback 只记 delivery acknowledged，Activity read 不变", async () => {

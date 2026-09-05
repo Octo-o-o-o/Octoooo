@@ -229,6 +229,50 @@ owner 新周期授权后，c3 机械结转 c2 三个 blocker：
   `s1-count-gt-1-diff-source` fixtures 与 DDL 前 `PRAGMA` 反例门禁。此状态只表示未来施工合同已吸收，
   不表示迁移代码已实现。
 
+### `S0-P2-1` · open
+
+- first seen：`8cc4b33cfaf8d2bdd51f76fbd3785f84d87830619a84a321c9d776ca37253b23`
+- last validated：`8cc4b33cfaf8d2bdd51f76fbd3785f84d87830619a84a321c9d776ca37253b23`
+- location：`tests/ops.test.ts:270,314-329,1085-1113`
+- evidence：`verifyOneOhRollbackBundle` 只以有效 bundle 调用；`source_id` 变异库未交给该 verifier，
+  且 verify 缺陷矩阵只覆盖 sqlite/jsonl/manifest，未直接执行 A1-neg/A2-neg。
+- impact：当前实现会拒绝缺失 canonical 文件和含 `source_id` 的 bundle，但 focused suite
+  没有直接拦截这些 guard 被未来改坏。
+- resolution：
+
+### `S1-P2-1` · open
+
+- first seen：`ffccc685fff850bbced8ce5d1f4a7638b1f7913138624d56cbce5efc6b2cdead`
+- last validated：`ffccc685fff850bbced8ce5d1f4a7638b1f7913138624d56cbce5efc6b2cdead`
+- location：`tests/contracts.test.ts:399,505,519`；
+  `tests/fixtures/contracts/1.1.0/event-routing-decided-keyset-mismatch.json:22`；
+  `tests/fixtures/contracts/1.1.0/event-decision-drafted-side-effect-true.json:9`
+- evidence：跨版本 Activity、routing keyset、drafted side-effect 三组负例使用复合非法输入，
+  focused test 只断言整体失败；当前逐项正式路径探针仍分别拒绝了每个单点变异。
+- impact：未来若删掉其中一个单独约束，另一处非法字段仍可能让 focused suite 保持红而掩盖回归。
+- resolution：Deferred to the single workflow-final P2 sweep; no step-scope repair requested.
+
+### `S2-P2-1` · open
+
+- first seen：`96b69ec293be3fff4843c28a68a145afe9a5f0ca46bd074d4c587980eb0ea5b0`
+- last validated：`96b69ec293be3fff4843c28a68a145afe9a5f0ca46bd074d4c587980eb0ea5b0`
+- location：`src/contracts.ts:364-380`
+- evidence：`projectEventTo10` 把 `decision.drafted` 的 `schema_version` 改为 `1.0.0`，
+  但保留 1.1-only event type；直接校验结果 `valid=false`。当前 `src` 中没有该事件 producer。
+- impact：未来 producer 接入 legacy 投影后会形成非法 1.0 信封；当前 S2 canonical path 不可达，
+  因此只作为 defense-in-depth P2。
+- resolution：Deferred to the single workflow-final P2 sweep; no step-scope repair requested.
+
+### `S5-P2-1` · deferred
+
+- first seen：`91abbe099988f81ae06805687503e47ff1b9cbc3`
+- last validated：`91abbe099988f81ae06805687503e47ff1b9cbc3`
+- location：`tests/gateway.test.ts:2858`
+- evidence：测试标题声称 `routing.decided` 信封仍为 1.0，但同测试 2937–2939 已断言
+  1.1 绿、1.0 红。
+- impact：仅误导测试输出与后续诊断，不改变产品行为或断言结果。
+- resolution：留待任务最终 P2 sweep 将测试标题更新为 S5 的 1.1 producer 语义；本轮只读不修改。
+
 ## 8. S3 合同 c1/c2 监督交付闭环
 
 ### 8.1 c1 停止点

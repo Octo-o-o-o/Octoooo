@@ -183,6 +183,14 @@ function pairLabel() {
   return navigator.userAgent.slice(0, 80);
 }
 
+function helloDeclaresUpgrade(message) {
+  return (
+    Array.isArray(message.capabilities) &&
+    typeof message.activity_schema === "string" &&
+    typeof message.event_schema === "string"
+  );
+}
+
 function requestPairing() {
   send({
     type: "pair.request",
@@ -191,11 +199,17 @@ function requestPairing() {
   });
 }
 
+function sendAuth(token) {
+  send({ type: "auth", device_id: deviceId(), token });
+}
+
 function handleSocketMessage(message) {
   if (message.type === "hello") {
+    // 本轮合法降级：即使 hello 已升版也只发 1.0 pair/auth 键，不发 profile。
+    void helloDeclaresUpgrade(message);
     const token = localStorage.getItem(storageKeys.token);
     if (token) {
-      send({ type: "auth", device_id: deviceId(), token });
+      sendAuth(token);
     } else {
       requestPairing();
     }
@@ -214,7 +228,7 @@ function handleSocketMessage(message) {
   if (message.type === "pairing.approved") {
     localStorage.setItem(storageKeys.token, message.token);
     $("#pairing").hidden = true;
-    send({ type: "auth", device_id: deviceId(), token: message.token });
+    sendAuth(message.token);
     return;
   }
   if (message.type === "auth.ok") {
@@ -260,10 +274,14 @@ function handleSocketMessage(message) {
 }
 
 function upsertActivity(activity) {
-  if (activity.status === "read" || activity.status === "dismissed") {
-    state.activities.delete(activity.id);
+  if (activity == null || typeof activity !== "object") return;
+  const id = activity.id;
+  const status = activity.status;
+  if (typeof id !== "string") return;
+  if (status === "read" || status === "dismissed") {
+    state.activities.delete(id);
   } else {
-    state.activities.set(activity.id, activity);
+    state.activities.set(id, activity);
   }
   renderInbox();
   if (state.view === "desk") deskRefreshDynamic();
@@ -439,6 +457,15 @@ function openDetail(id) {
   const dtStatus = el("dt", "", "状态");
   const ddStatus = el("dd", "", activity.status);
   meta.append(dtId, ddId, dtStatus, ddStatus);
+  const source = activity.source;
+  if (
+    source != null &&
+    typeof source === "object" &&
+    typeof source.id === "string" &&
+    source.id.length > 0
+  ) {
+    meta.append(el("dt", "", "来源"), el("dd", "", source.id));
+  }
   renderDeliveries(activity);
   $("#detail-why").hidden = !state.owner.unlocked;
   $("#detail-why-box").hidden = true;

@@ -1,7 +1,10 @@
 # 核心契约与 Validator Profile
 
-三份 schema 使用 JSON Schema Draft 2020-12，当前内部预发布版本均为 `1.0.0`。它们在首次公开 release
-前仍可修订；公开发布后，同一版本只允许勘误，不兼容变更必须提升版本。
+三份 schema 使用 JSON Schema Draft 2020-12，当前内部预发布版本均为 `1.1.0`。
+`1.0.0` 历史 schema 位于 `docs/contracts/history/`，仅作只读校验与回放。
+`pnpm test:contracts` 同时验证两版。信封内 `payload_version` 仍为 const `1.0.0`
+（包装未变）。它们在首次公开 release 前仍可修订；公开发布后，同一版本只允许勘误，
+不兼容变更必须提升版本。
 
 ## 合规校验要求
 
@@ -11,14 +14,82 @@
 2. 启用 `uuid`、`date-time`、`uri` 的 format assertion；schema 同时对 UUID 和时间添加 pattern，
    避免未启用 format 时把明显非法值误收；
 3. Provider inventory 的 `providers[].id` 必须唯一；Activity 的 `deliveries[].surface_id` 必须唯一；
+   Activity 1.1 的 `actions[].id` 必须唯一（semantic keyword `uniqueBy`；JSON Schema `uniqueItems`
+   只是 defense-in-depth，不得当作唯一性唯一门禁）；
 4. inline event 的 `subject.id` 必须与其 payload 中的资源 id 一致；
-5. 运行 `src/contracts.ts` 的 reference validator，或实现与它等价的语义检查。
+5. 1.1 `routing.decided` 的 `presentation_by_target` 与 `action_policy_by_target` 键集必须各自等于
+   `payload.data.targets`（semantic keyword `keysetEqualsTargets`）；
+6. 运行 `src/contracts.ts` 的 reference validator，或实现与它等价的语义检查。
+   `validateContract` 按实例 `schema_version` 选择 1.0.0 / 1.1.0 校验器；缺省或未知版本
+   `valid: false`。
 
 项目门禁命令：
 
 ```sh
 pnpm test:contracts
 ```
+
+## 加载规则
+
+- canonical 1.1.0：`docs/contracts/{activity,event-envelope,provider-inventory}.schema.json`。
+- 历史 1.0.0：`docs/contracts/history/{activity,event-envelope,provider-inventory}.1.0.0.schema.json`。
+- `src/contracts.ts` 同时加载两版；Activity 必须在 event-envelope 之前（`$ref` `$id`）。
+- `ProviderRegistry.fromFile` 解析 YAML 后走 `validateContract("provider-inventory")`：按 inventory 自身 `schema_version` 选择对应校验器，校验失败则拒绝加载。合法历史 1.0 inventory 可被 reference validator 读取；Registry 不拿 canonical const 做比较。
+- 正式发布/部署门禁：根目录 `devices.yaml` 必须与当前 canonical provider-inventory const 一致（`1.1.0`）。这不是 `fromFile` 的加载语义。用指定版本的校验器去校验另一版实例会失败，但加载路径不会对合法 1.0 文件强制 1.1。
+
+## 版本选择与投影
+
+REST 与 WS 的协议闭集为 `{1.0.0, 1.1.0}`。所选为 `1.0.0` 时，已升版的 Activity / Event / routing
+必须先下投影再发送；所选为 `1.1.0` 时，这些已升版资源按 1.1 形状发送。生产者自身仍为 1.0 的事件
+（例如 `reply.received`）保持其信封 `schema_version`，协商不会把它们升成 1.1。是否对已升版资源发送新形状只由
+`protocol_version == "1.1.0"` 决定，不用 capability 交集。`GET /health` 的 `version` 字段不是协议选择。
+
+### REST
+
+按下列顺序取第一条出现的值：
+
+1. 请求头 `Octoooo-Protocol-Version`（精确匹配闭集）；
+2. versioned Accept：`application/vnd.octoooo+json; version=<semver>`，或
+   `application/vnd.octoooo.v<semver>+json`；
+3. 已认证 Device 行上持久化的 `protocol_version`（source-token 的 `POST /v1/events` 没有这项）；
+4. 缺省 `1.0.0`。
+
+冲突与未知：
+
+- 头与 Accept 都出现但值不同 → `400`，`code=version_conflict`，不写库。
+- 解析到的版本不在闭集 → `406`，`code=unsupported_protocol_version`，body 含 `requested` 与 `supported`。
+- 成功绑定后的 JSON 响应回显 `Octoooo-Protocol-Version`（含缺省 `1.0.0`）。单次 REST 头只作用于该响应，不回写 Device。
+- `POST /v1/events` 的 `Content-Type` 若带 vnd 版本，必须与所选协议一致，否则 `400`。1.0.0 入站只收 `title` / `body` / `correlation_id`；1.1.0 才允许事属性可选键。body 出现 `source` → `400`。
+
+### WS 首包 grammar
+
+服务端连上即发 `hello`，同时广告 `protocol_version`、`capabilities`、`activity_schema`、
+`event_schema`（均为 `1.1.0` 形状；`capabilities` 闭集为 `device_profile`、`presentation_tiers`）。
+hello 是服务端广告，不是本会话已选项。HTTP upgrade 不读自定义头；客户端版本只能从认证前首包
+JSON 进入：
+
+| 字段 | 消息 | 约束 | 缺省 |
+|---|---|---|---|
+| `protocol_version` | `pair.request` 与 `auth` 可选 | 精确匹配 `{1.0.0, 1.1.0}` | 省略：已有 Device 则用其持久化值，否则 `1.0.0` |
+| `capabilities` | 同上可选 | 元素 ∈ `{device_profile, presentation_tiers}` | 省略：已有 Device 则用其持久化数组，否则 `[]` |
+| `profile` | 仅 `pair.request` 可选 | 仅当本会话所选 capabilities 含 `device_profile` | 省略则批准时按缺省填 |
+
+`pair.request` allowlist = `type, device_id, label, protocol_version, capabilities, profile`。
+`auth` allowlist = `type, device_id, token, protocol_version, capabilities`。
+所选为 `1.0.0` 时 `capabilities` 必须省略或 `[]`，非空 → 关闭，`code=capability_version_mismatch`，不写库。
+未知 / 不在闭集的 `protocol_version` → 关闭（close `4406`），`code=unsupported_protocol_version`，不写 Device / pairings。
+`auth.ok` 在所选为 `1.1.0` 时回显 `protocol_version` / `capabilities` / `activity_schema` / `event_schema`。
+
+### 1.1 对 1.0 消费者下投影
+
+- Activity：剥 `source` / `urgency` / `sensitivity` / `presentation_request` / `actions`；写回
+  `schema_version="1.0.0"`；永不发 `status=acknowledged`。
+- Event：写回 `schema_version="1.0.0"`；inline Activity 同样下投影；delivery `read` / `dismissed`
+  → 若 `acknowledged_at` 非 null 则为 `acknowledged`，否则 `delivered`。
+- routing 视图：剥 `channels` / `presentation_by_target` / `action_policy_by_target`；`targets`
+  下投影为 Provider id 列表（复制 `channels`）。
+- `routing.decided` 信封：`schema_version="1.0.0"`；payload 只保留 `activity_id` / `targets` /
+  `reasons`，其中 `targets` 取自 `channels`。
 
 ## 安全边界
 
@@ -28,25 +99,23 @@ pnpm test:contracts
 - reference payload 只接受带 SHA-256 的不透明 `urn:`；核心不会自动解引用。HTTPS/file URI 与通用
   resolver 均不在 v1 范围内。
 - `source` 与 `security` 必须由网关根据认证上下文构造，客户端自报字段没有授权效力。
-- 运行时还必须把 source id 对应到唯一、显式 allowlisted 的 Provider。当前 webhook source 是网关代码
-  中唯一固定的 `webhook` id；P5 的 `devices.yaml` 将成为完整机读 allowlist。
+- 运行时还必须把 source id 对应到唯一、显式 allowlisted 的 Provider。`POST /v1/events` 由网关写入
+  固定 allowlisted id `webhook`；客户端 body 出现 `source` 键 → 400。
 
-## 实现现状注记（2026-09-02）
+## 实现现状注记（2026-09-05）
 
-以下为当前实现与契约之间的已知差距，只作诚实记录，不改变任何 `.json` schema；正式收窄或补
-producer 的裁决归 [docs/05](../05-open-questions-and-next.md) §3.1-2 维度契约立项，届时在同一次
-契约评审中裁决，不允许 schema 两次演进。
+案 A 已收窄。下列为当前 1.1 落地行为，不再是「契约与实现的差距」。
 
-1. `activity.status="acknowledged"` 与事件 `activity.acknowledged` 在 schema 与类型枚举中存在，
-   但当前实现**不产生**它们：`src/activity-service.ts` 的状态转换只有 unread → read / dismissed；
-   acknowledged 语义只存在于 delivery 层（`upsertDelivery` 写入 `deliveries[].status`），来源是
-   receiver-only 通道的显式点击/回调（docs/03 R7）。
-2. delivery 状态机（unknown / pending / delivered / acknowledged / failed）没有与 Activity `read`
-   对应的终态：Activity 被标为 read 后，其 `deliveries[]` 仍停留在 delivered / acknowledged。
-3. 消费方（Surface、固件、测试）在契约裁决前应继续按 schema 接受上述值，不得因“当前不产生”而
-   提前收窄解析逻辑。
+1. Activity 权威状态闭集为 `unread | read | dismissed`。1.1 schema、类型与生产路径均无
+   `activity.status=acknowledged`，也不生产 `activity.acknowledged` 事件。历史 1.0 journal 仍可只读解析该旧 type。
+2. `acknowledged` 只存在于 delivery：receiver-only 通道的显式点击/回调写入
+   `deliveries[].status=acknowledged`，不改写 Activity 权威状态，也不因此变成 `read`。
+   delivery 已处于 `read` / `dismissed` / `acknowledged` 时，迟到或重复 ack 为真正 no-op。
+3. delivery 状态机在 unknown / pending / delivered / acknowledged / failed 之外增加吸收终态
+   `read` / `dismissed`：Activity 被标为 `read` 或 `dismissed` 后，其非 `failed` 的 deliveries
+   吸收为对应终态；`failed` 保持 `failed`。1.0 消费者收到的是下投影后的 1.0 形状，不得再按四值权威状态解析 1.1 Activity。
 
-## WebSocket 认证错误（兼容式可选字段，协议仍为 1.0.0）
+## WebSocket 认证错误（兼容式可选字段）
 
 网关在设备认证失败时于既有 `{type:"error", error}` 上增加可选 `code`，三份 schema JSON 未改：
 
@@ -56,3 +125,4 @@ producer 的裁决归 [docs/05](../05-open-questions-and-next.md) §3.1-2 维度
 | device 已撤销、在线 session 被撤销 | `device_revoked` | `4403` | `设备认证已失效` |
 
 其它 WS 业务错误不带 `code`、不因此关闭连接。固件继续读取既有 `error` 字段并忽略额外 `code`。
+版本协商失败（未知协议、未知 capability 等）走单独的协商关闭路径，不是上表认证错误。

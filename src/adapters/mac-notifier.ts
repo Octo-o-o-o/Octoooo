@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { signedCallbackUrl } from "../callbacks.js";
-import type { Activity } from "../types.js";
+import type { Activity, PresentationCap } from "../types.js";
 
 export interface CommandRunner {
   run(command: string, args: string[]): Promise<void>;
@@ -25,8 +25,14 @@ export interface MacNotifierConfig {
 }
 
 export interface MacNotificationResult {
-  backend: "terminal-notifier" | "osascript";
+  backend: "terminal-notifier" | "osascript" | "skipped";
   interactive: boolean;
+}
+
+const SUMMARY_FALLBACK = "有更新";
+
+function summaryText(activity: Activity): string {
+  return activity.title.length > 0 ? activity.title : SUMMARY_FALLBACK;
 }
 
 function shellQuote(value: string): string {
@@ -48,7 +54,16 @@ export class MacNotifier {
     );
   }
 
-  async notify(activity: Activity): Promise<MacNotificationResult> {
+  async notify(
+    activity: Activity,
+    presentation: PresentationCap = "summary",
+  ): Promise<MacNotificationResult> {
+    if (presentation === "silent") {
+      return { backend: "skipped", interactive: false };
+    }
+    const title =
+      presentation === "full" ? activity.title : summaryText(activity);
+    const message = presentation === "full" ? activity.body : title;
     const callbackUrl = this.callbackUrl(activity.id);
     const terminalNotifier =
       this.config.terminalNotifierCommand ?? "terminal-notifier";
@@ -57,9 +72,9 @@ export class MacNotifier {
     try {
       await this.runner.run(terminalNotifier, [
         "-title",
-        activity.title,
+        title,
         "-message",
-        activity.body,
+        message,
         "-group",
         `octoooo-${activity.id}`,
         "-execute",
@@ -75,8 +90,8 @@ export class MacNotifier {
         "-e",
         "end run",
         "--",
-        activity.title,
-        activity.body,
+        title,
+        message,
       ]);
       return { backend: "osascript", interactive: false };
     }

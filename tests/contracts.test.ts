@@ -1,6 +1,15 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { contractNames, validateContract } from "../src/contracts.js";
+import { parse as parseYaml } from "yaml";
+import {
+  contractNames,
+  normalizeActivity11,
+  validateActivityAgainstInventory,
+  validateContract,
+  validateContractAtVersion,
+} from "../src/contracts.js";
 
 const now = new Date().toISOString();
 const eventCorrelationId = randomUUID();
@@ -339,5 +348,249 @@ describe("核心契约", () => {
         subject: { kind: "activity", id: "00000000-0000-4000-8000-000000000009" },
       }).valid,
     ).toBe(false);
+  });
+});
+
+function loadFixture(relative: string): unknown {
+  return JSON.parse(
+    readFileSync(join(import.meta.dirname, "fixtures/contracts", relative), "utf8"),
+  ) as unknown;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function inventorySnapshot(
+  allowlistedId: string,
+  extras: Array<{ id: string; allowlisted: boolean }> = [],
+): Record<string, unknown> {
+  const provider = (id: string, allowlisted: boolean): Record<string, unknown> => ({
+    id,
+    owner: "owner",
+    kind: "cloud",
+    always_on: "yes",
+    input: ["event"],
+    output: ["event"],
+    compute: "limited",
+    integration_mode: "native",
+    integration_reliability: "high",
+    allowlisted,
+  });
+  return {
+    schema_version: "1.1.0",
+    providers: [
+      provider(allowlistedId, true),
+      ...extras.map((entry) => provider(entry.id, entry.allowlisted)),
+    ],
+  };
+}
+
+function activity11WithSource(sourceId: string): Record<string, unknown> {
+  const defaults = loadFixture("1.1.0/activity-defaults.json");
+  if (!isRecord(defaults)) throw new Error("activity-defaults fixture 不是对象");
+  return {
+    ...defaults,
+    source: { id: sourceId, kind: "source" },
+  };
+}
+
+describe("S1 双版本契约", () => {
+  it("activity-1.0.0-unread：1.0 绿且 1.1 因 schema_version 红", () => {
+    const value = loadFixture("1.0.0/activity-unread.json");
+    expect(validateContractAtVersion("activity", "1.0.0", value).valid).toBe(true);
+    expect(validateContractAtVersion("activity", "1.1.0", value).valid).toBe(false);
+    expect(validateContract("activity", value).valid).toBe(true);
+  });
+
+  it("activity-1.1.0-defaults oracle: 无 normalizer 红、normalize 精确四缺省后绿", () => {
+    const input = loadFixture("1.1.0/activity-defaults.json");
+    expect(validateContractAtVersion("activity", "1.1.0", input).valid).toBe(false);
+    const normalized = normalizeActivity11(input);
+    if (!isRecord(normalized)) throw new Error("normalizeActivity11 应返回对象");
+    expect(normalized.urgency).toBe("normal");
+    expect(normalized.sensitivity).toBe("high");
+    expect(normalized.presentation_request).toBe("full");
+    expect(Array.isArray(normalized.actions) && normalized.actions.length === 0).toBe(true);
+    expect(normalized.schema_version).toBe("1.1.0");
+    expect(validateContractAtVersion("activity", "1.1.0", normalized).valid).toBe(true);
+  });
+
+  it("normalizeActivity11 不发明 source、不把 1.0.0 升成 1.1.0", () => {
+    const unread = loadFixture("1.0.0/activity-unread.json");
+    const normalized = normalizeActivity11(unread);
+    if (!isRecord(normalized)) throw new Error("normalizeActivity11 应返回对象");
+    expect(normalized.schema_version).toBe("1.0.0");
+    expect(normalized).not.toHaveProperty("source");
+  });
+
+  it("activity-1.1.0-summary-high-sens-actions 1.1 绿", () => {
+    const value = loadFixture("1.1.0/activity-summary-high-sens-actions.json");
+    expect(validateContractAtVersion("activity", "1.1.0", value).valid).toBe(true);
+  });
+
+  it("activity-1.1.0-status-acknowledged 1.1 红（D2=A）", () => {
+    const value = loadFixture("1.1.0/activity-status-acknowledged.json");
+    expect(validateContractAtVersion("activity", "1.1.0", value).valid).toBe(false);
+  });
+
+  it("inventory oracle: allowlisted source 绿且未 allowlist 语法绿语义红", () => {
+    const allowlistedId = `src-oracle-${randomUUID().replaceAll("-", "").slice(0, 12)}`;
+    const snapshotA = inventorySnapshot(allowlistedId, [
+      { id: `src-blocked-${randomUUID().replaceAll("-", "").slice(0, 8)}`, allowlisted: false },
+    ]);
+    const allowed = activity11WithSource(allowlistedId);
+    expect(validateActivityAgainstInventory(allowed, snapshotA).valid).toBe(true);
+
+    const absentId = `src-absent-${randomUUID().replaceAll("-", "").slice(0, 12)}`;
+    const notAllowlisted = activity11WithSource(absentId);
+    const normalized = normalizeActivity11(notAllowlisted);
+    expect(validateContractAtVersion("activity", "1.1.0", normalized).valid).toBe(true);
+    const againstInventory = validateActivityAgainstInventory(notAllowlisted, snapshotA);
+    expect(againstInventory.valid).toBe(false);
+    expect(againstInventory.errors).toEqual(
+      expect.arrayContaining([expect.objectContaining({ keyword: "sourceNotAllowlisted" })]),
+    );
+  });
+
+  it("activity-1.1.0-duplicate-action-ids：semantic uniqueBy 必须红", () => {
+    const value = loadFixture("1.1.0/activity-duplicate-action-ids.json");
+    const result = validateContractAtVersion("activity", "1.1.0", value);
+    expect(result.valid).toBe(false);
+    expect(result.errors).toEqual(
+      expect.arrayContaining([expect.objectContaining({ keyword: "uniqueBy" })]),
+    );
+  });
+
+  it("activity-1.0.0-extra-key 1.0 红", () => {
+    const value = loadFixture("1.0.0/activity-extra-key.json");
+    expect(validateContractAtVersion("activity", "1.0.0", value).valid).toBe(false);
+  });
+
+  it("activity-1.1.0-on-1.0-validator 带新字段用 1.0 校验器红", () => {
+    const value = loadFixture("1.1.0/activity-summary-high-sens-actions.json");
+    expect(validateContractAtVersion("activity", "1.0.0", value).valid).toBe(false);
+  });
+
+  it("delivery-1.1.0-read-keeps-acknowledged_at 1.1 绿", () => {
+    const value = loadFixture("1.1.0/delivery-read-keeps-acknowledged_at.json");
+    expect(validateContractAtVersion("activity", "1.1.0", value).valid).toBe(true);
+  });
+
+  it("delivery-1.1.0-read-without-ack 1.1 绿", () => {
+    const value = loadFixture("1.1.0/delivery-read-without-ack.json");
+    expect(validateContractAtVersion("activity", "1.1.0", value).valid).toBe(true);
+  });
+
+  it("delivery-1.1.0-dismissed-keeps-acknowledged_at C2-P2-1 正例 1.1 绿", () => {
+    const value = loadFixture("1.1.0/delivery-dismissed-keeps-acknowledged_at.json");
+    expect(validateContractAtVersion("activity", "1.1.0", value).valid).toBe(true);
+  });
+
+  it("delivery-1.1.0-delivered-with-acknowledged_at 1.1 红", () => {
+    const value = loadFixture("1.1.0/delivery-delivered-with-acknowledged_at.json");
+    expect(validateContractAtVersion("activity", "1.1.0", value).valid).toBe(false);
+  });
+
+  it("delivery-1.0.0-read-with-acknowledged_at 1.0 红", () => {
+    const value = loadFixture("1.0.0/delivery-read-with-acknowledged_at.json");
+    expect(validateContractAtVersion("activity", "1.0.0", value).valid).toBe(false);
+  });
+
+  it("event-routing-decided-1.1.0 1.1 绿", () => {
+    const value = loadFixture("1.1.0/event-routing-decided.json");
+    expect(validateContractAtVersion("event-envelope", "1.1.0", value).valid).toBe(true);
+  });
+
+  it("event-routing-decided-1.1.0-keyset-mismatch semantic 红", () => {
+    const value = loadFixture("1.1.0/event-routing-decided-keyset-mismatch.json");
+    const result = validateContractAtVersion("event-envelope", "1.1.0", value);
+    expect(result.valid).toBe(false);
+    expect(result.errors).toEqual(
+      expect.arrayContaining([expect.objectContaining({ keyword: "keysetEqualsTargets" })]),
+    );
+  });
+
+  it("event-decision-drafted-1.1.0 side_effect_allowed=false 1.1 绿", () => {
+    const value = loadFixture("1.1.0/event-decision-drafted.json");
+    expect(validateContractAtVersion("event-envelope", "1.1.0", value).valid).toBe(true);
+  });
+
+  it("event-decision-drafted-1.1.0-side-effect-true 红", () => {
+    const value = loadFixture("1.1.0/event-decision-drafted-side-effect-true.json");
+    expect(validateContractAtVersion("event-envelope", "1.1.0", value).valid).toBe(false);
+  });
+
+  it("event-activity-acknowledged-1.1.0 红（类型已删）", () => {
+    const value = loadFixture("1.1.0/event-activity-acknowledged.json");
+    expect(validateContractAtVersion("event-envelope", "1.1.0", value).valid).toBe(false);
+  });
+
+  it("1.0 历史仍接受 activity.acknowledged 与旧 routing 三字段", () => {
+    expect(
+      validateContractAtVersion(
+        "event-envelope",
+        "1.0.0",
+        loadFixture("1.0.0/event-activity-acknowledged.json"),
+      ).valid,
+    ).toBe(true);
+    expect(
+      validateContractAtVersion(
+        "event-envelope",
+        "1.0.0",
+        loadFixture("1.0.0/event-routing-decided.json"),
+      ).valid,
+    ).toBe(true);
+  });
+
+  it("1.1 拒绝旧 routing 三字段", () => {
+    const legacy = loadFixture("1.0.0/event-routing-decided.json");
+    if (!isRecord(legacy)) throw new Error("routing fixture 不是对象");
+    const as11 = { ...legacy, schema_version: "1.1.0" };
+    expect(validateContractAtVersion("event-envelope", "1.1.0", as11).valid).toBe(false);
+  });
+
+  it("actions-kind-tool 与 http-exec 红", () => {
+    expect(
+      validateContractAtVersion(
+        "activity",
+        "1.1.0",
+        loadFixture("1.1.0/activity-actions-kind-tool.json"),
+      ).valid,
+    ).toBe(false);
+    expect(
+      validateContractAtVersion(
+        "activity",
+        "1.1.0",
+        loadFixture("1.1.0/activity-actions-kind-http-exec.json"),
+      ).valid,
+    ).toBe(false);
+  });
+
+  it("inventory-1.1.0-devices-yaml 1.1 绿", () => {
+    const yaml = parseYaml(readFileSync(join(process.cwd(), "devices.yaml"), "utf8")) as unknown;
+    expect(validateContractAtVersion("provider-inventory", "1.1.0", yaml).valid).toBe(true);
+    expect(validateContract("provider-inventory", yaml).valid).toBe(true);
+  });
+
+  it("inventory 双向半升版均失败、1.1 配对成功", () => {
+    const yaml11 = parseYaml(readFileSync(join(process.cwd(), "devices.yaml"), "utf8")) as unknown;
+    if (!isRecord(yaml11)) throw new Error("devices.yaml 不是对象");
+    const yaml10 = { ...yaml11, schema_version: "1.0.0" };
+    expect(validateContractAtVersion("provider-inventory", "1.1.0", yaml10).valid).toBe(false);
+    expect(validateContractAtVersion("provider-inventory", "1.0.0", yaml11).valid).toBe(false);
+    expect(validateContractAtVersion("provider-inventory", "1.1.0", yaml11).valid).toBe(true);
+    expect(validateContractAtVersion("provider-inventory", "1.0.0", yaml10).valid).toBe(true);
+  });
+
+  it("未知 schema_version 2.0.0 红", () => {
+    const unread = loadFixture("1.0.0/activity-unread.json");
+    if (!isRecord(unread)) throw new Error("unread fixture 不是对象");
+    expect(validateContract("activity", { ...unread, schema_version: "2.0.0" }).valid).toBe(false);
+  });
+
+  it("weak-channel-action-policy-execute 红", () => {
+    const value = loadFixture("1.1.0/event-routing-execute-policy.json");
+    expect(validateContractAtVersion("event-envelope", "1.1.0", value).valid).toBe(false);
   });
 });

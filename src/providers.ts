@@ -32,7 +32,7 @@ export interface Provider {
 }
 
 export interface ProviderInventory {
-  schema_version: "1.0.0";
+  schema_version: "1.1.0";
   providers: Provider[];
 }
 

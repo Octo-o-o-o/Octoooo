@@ -219,7 +219,7 @@ static bool activity_is_visible(const char *status)
 static bool valid_activity_status(const char *status)
 {
     return strcmp(status, "unread") == 0 || strcmp(status, "read") == 0 ||
-           strcmp(status, "acknowledged") == 0 || strcmp(status, "dismissed") == 0;
+           strcmp(status, "dismissed") == 0;
 }
 
 static bool valid_activity_text(const char *value, size_t maximum_bytes)
