@@ -13,6 +13,8 @@ export default tseslint.config(
       "test-results/**",
       "playwright-report/**",
       ".claude/worktrees/**",
+      // Watch Lite W0 固化的 Aindle 只读参考副本，非产品代码、位于 gitignore 内；eslint 不读 .gitignore，故单独最小排除。
+      "docs/plan/octoooo-watch-lite/aindle-reference/**",
     ],
   },
   eslint.configs.recommended,

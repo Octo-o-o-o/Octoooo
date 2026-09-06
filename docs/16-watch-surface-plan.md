@@ -206,3 +206,23 @@ v1.5 承诺「腕上一句话能落进 test-inbox、腕上一次点选能被记�
   属 SayDo/信息库侧，此处只记不做；
 - Wear OS / 华为 / vivo / OPPO / 三星逐家验证（§2 矩阵升档），安卓侧输入面
   （通知 RemoteInput / 自动化接力）随各家验证一并评估。
+
+## 8. Watch Lite 只读原型实验（2026-09-05 增补，不改写上文 v1 / v1.5）
+
+[docs/21 §13](21-daily-use-convergence-plan-Astra.md) 与
+[docs/22 W0](22-daily-use-convergence-IMPL-PROMPT-Astra.md) 另立隔离实验入口，在
+[`experiments/watch-lite/`](../experiments/watch-lite/README.md) 交付合成数据上的原生只读
+演示（SwiftUI App + WidgetKit complication）。本节**不改变** §1–§6 的零手表端代码验收，
+也不把实验启动写成 S9 真机通过、真实来源接入或审批可用。Q8 既有 v1 镜像 / v1.5 轻输入边界
+保留。W1 准备见 [`experiments/watch-lite/W1-preparation.md`](../experiments/watch-lite/W1-preparation.md)。
+2026-09-06 repair-3 只改隔离实验投影（额度样本身份、畸形 `runs` 计数），不改写上文 Q8 / R5。
+2026-09-06 repair-4 续修同一隔离实验（lastValid 窗口/方向身份、Run 必填字段完整性），仍不改写上文 Q8 / R5。
+2026-09-06 repair-5 续修同一隔离实验（离线回退绑定请求账号、历史样本整份身份、freshness 结构可信性），仍不改写上文 Q8 / R5。
+2026-09-06 repair-6 续修同一隔离实验（host.status 与 staleHosts 联合陈旧、quota/task-source 证据冲突不按数组首项取值），仍不改写上文 Q8 / R5。
+2026-09-06 repair-8 续修同一隔离实验（重复订阅身份唯一化：相同去重、冲突未知、不按数组首项），仍不改写上文 Q8 / R5。
+2026-09-06 repair-10 续修同一隔离实验（重复 run 身份唯一化：相同去重、冲突则集合不可信、不按数组顺序），仍不改写上文 Q8 / R5。
+2026-09-06 repair-11 续修同一隔离实验（旧缓存任务身份唯一化：相同去重、冲突则集合不可信、不按数组顺序），仍不改写上文 Q8 / R5。
+2026-09-06 repair-12 续修同一隔离实验（hosts 身份唯一化与 hostSeenAt 顺序无关派生：相同去重、冲突则集合不可信、取 max seenAt），仍不改写上文 Q8 / R5。
+2026-09-06 repair-13 续修同一隔离实验（tasks 输出顺序规范化：唯一化后按 lastActivityAt 降序、opaqueId 升序，与输入顺序无关），仍不改写上文 Q8 / R5。
+2026-09-06 repair-14 续修同一隔离实验（时间字段严格 ISO-8601：与 Aindle datetime({offset:true}) 等价，其余为 null，不经 Date.parse 宽松解析），仍不改写上文 Q8 / R5。
+2026-09-06 supervisor 收口：该隔离实验（W0）经独立评审 GREEN 与六项冻结门禁后报告 PROTOTYPE_READY（模拟器；S9 真机未测），仍不改写上文 v1 / v1.5、Q8 / R5。

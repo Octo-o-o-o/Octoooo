@@ -33,3 +33,8 @@ firmware/**/sdkconfig.old
 .env
 .env.*
 !.env.example
+
+# Watch Lite 原生构建产物（控制面 derived-data，不入库）
+docs/plan/octoooo-watch-lite/derived-data/
+experiments/watch-lite/native/WatchLite.xcodeproj/xcuserdata/
+experiments/watch-lite/native/WatchLite.xcodeproj/project.xcworkspace/xcuserdata/

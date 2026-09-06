@@ -58,6 +58,37 @@
   整合边界见 [2026-09-05 整合说明](review/2026-09-05-main-consolidation-Astra.md)。
   真实库测试数据、Mac mini install、实际 ntfy / 设备 / 原 Agent 连接继续未验；
   CORE 正确性修复与 Watch Lite 均未实施。开发代码可以整合，不等于生产就绪或项目全部完成。
+- **隔离实验状态（2026-09-05，独立 clone，不改上表裁定）**：Watch Lite W0 只读原型在
+  独立 clone / 分支 `codex/watch-lite-prototype` 施工，代码落在
+  [`experiments/watch-lite/`](../experiments/watch-lite/README.md)，方案回指
+  [docs/21 §13](21-daily-use-convergence-plan-Astra.md) 与
+  [docs/22 W0](22-daily-use-convergence-IMPL-PROMPT-Astra.md)。不改三份核心 schema、
+  Device scope、gateway/Web 运行代码。Q4 仍待决；Q7 双端同期与不自建 loop 不变；Q8 既有
+  v1/v1.5 **零手表端代码**裁定与 [docs/16](16-watch-surface-plan.md) 镜像验收不变，本实验是
+  另立入口；Q9 仍待决并继续阻塞 E1。真机、真实来源、审批、上架均未验证。本条目不把实施会话
+  写成 `PROTOTYPE_READY`，最终状态待独立评审与 supervisor 门禁。2026-09-06 repair-3
+  仅修补投影：额度 lastValid 绑定账号+实际窗口+方向；缺失/畸形 `runs` 不再当作可信空集。
+  2026-09-06 repair-4 续修：缺当前 quota evidence 时保留 lastValid 自身的窗口/方向身份；
+  按 Aindle Run 必填字段拒绝“合法 id 但缺字段”的假 current 0。2026-09-06 repair-5
+  续修：离线/无效早返回先绑定请求账号；缺证据时不把 lastValidPct 升成当前 pct；
+  畸形 freshness/staleHosts 不再当成可信空集。2026-09-06 repair-6
+  续修：host.status 与 staleHosts 取并集，空 staleHosts 不能覆盖 status=stale；
+  同身份 quota/task-source 证据冲突降为未知，完全相同重复去重，不按数组顺序改含义。
+  2026-09-06 repair-8 续修：同一 snapshot 内相同 subscription.id 先唯一化再绑定窗口，
+  完全相同重复去重，冲突则当前样本未知且与数组顺序无关。
+  2026-09-06 repair-10 续修：同一 snapshot 内相同 run.id 完全相同重复去重，字段冲突则
+  整个 runs 集合不可信，不按数组顺序把同一身份计两次。
+  2026-09-06 repair-11 续修：旧缓存 previous.tasks 按 opaqueId 唯一化，完全相同重复去重，
+  同 id 字段冲突则任务集合不可信（计数 unknown，不伪装 0 或历史值），与数组顺序无关。
+  2026-09-06 repair-12 续修：snapshot.hosts 按 id 唯一化，完全相同重复去重，同 id 字段冲突则
+  hosts 集合不可信；hostSeenAt 改为可信集合的最新 seenAt，不再取数组首项。
+  2026-09-06 repair-13 续修：投影 tasks 输出顺序在正式路径与缓存回退路径按 lastActivityAt
+  降序、opaqueId 升序规范化，与输入排列无关。
+  2026-09-06 repair-14 续修：时间字段只接受与 Aindle datetime({offset:true}) 等价的严格
+  ISO-8601，其余为 null，不经 Date.parse 宽松解析。
+  本条仍不宣称 READY。2026-09-06 supervisor 收口：W0 软件原型经独立评审 GREEN 与六项冻结门禁
+  （含模拟器 native-ui：四场景、重开、表盘 complication 真实点击）后报告 PROTOTYPE_READY；
+  Apple S9 真机、真实来源、审批、上架仍未验证，Q4/Q7/Q8/Q9 与 R5 不变。
 - **历史流程分级（标准的分层，不是折扣）**：
   1. spike：轻流程，可由会话直接实施——spike 的使命是廉价回答技术问题，代码允许丢弃重写，
      但**结论必须落档**（回填本文档 §2 对应条目，附证据），供后续决策引用；
