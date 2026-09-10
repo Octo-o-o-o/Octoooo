@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Octoooo · Waveshare 圆屏 — 概念 Demo</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<style>
+  /* 圆屏设备框:金属细环 + 直径 280 圆形 AMOLED */
+  .frame-round {
+    width: 300px; height: 300px;
+    padding: 10px;
+    border-radius: 50%;
+    background: conic-gradient(from 210deg, #4a4e57, #191b1f 25%, #3c4048 55%, #101114 78%, #484c55);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.13),
+      inset 0 0 6px rgba(0, 0, 0, 0.85),
+      0 34px 70px rgba(0, 0, 0, 0.6);
+  }
+  .frame-round .screen {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #000;
+    position: relative;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 24px rgba(0,0,0,0.6);
+  }
+
+  .screen { display: flex; flex-direction: column; }
+
+  /* 圆形安全区:中心内缩 ≥24,内容垂直居中,顶底弧边距一致 */
+  .rdisc {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 36px 28px 34px;
+    text-align: center;
+  }
+  .rtime {
+    position: absolute; top: 26px; left: 0; right: 0;
+    display: flex; justify-content: center; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .rtime svg { display: block; }
+
+  .rtitle { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; }
+  .rsub { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+
+  /* 圆屏紧凑行 */
+  .rrow {
+    width: 206px;
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: left;
+  }
+  .rrow + .rrow { margin-top: 5px; }
+  .ric {
+    width: 18px; height: 18px; flex: none;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--accent);
+  }
+  .rrow .rm { flex: 1; min-width: 0; }
+  .rrow .rn { font-size: 11px; font-weight: 650; line-height: 1.25; }
+  .rrow .rs { font-size: 8.5px; color: var(--muted); margin-top: 1px; }
+  .rrow .rt { font-size: 9.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .gdot { width: 5px; height: 5px; border-radius: 50%; background: var(--success); box-shadow: 0 0 5px rgba(63,182,139,0.7); flex: none; }
+  .gtxt { font-size: 9px; color: var(--success); flex: none; }
+
+  /* 扫视计数(分行) */
+  .glance-n { display: flex; align-items: baseline; justify-content: center; gap: 14px; margin-top: 4px; }
+  .glance-n .gi { display: flex; align-items: baseline; gap: 4px; }
+  .glance-n .gv { font-size: 16px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .glance-n .gk { font-size: 10px; color: var(--muted); }
+
+  /* 额度行 */
+  .qrow {
+    width: 206px;
+    padding: 5px 10px 6px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: left;
+  }
+  .qrow + .qrow { margin-top: 5px; }
+  .qrow .qh { display: flex; align-items: center; gap: 6px; }
+  .qrow .qn { font-size: 11px; font-weight: 650; }
+  .qrow .qw { font-size: 8.5px; color: var(--faint); }
+  .qrow .qv { margin-left: auto; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .qbar {
+    height: 4px; border-radius: 99px; margin-top: 4px;
+    background: rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+  }
+  .qbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), #8fbbff); box-shadow: 0 0 8px rgba(110,168,254,0.5); }
+  .qbar.unknown { background: repeating-linear-gradient(45deg, rgba(255,255,255,0.09) 0 5px, transparent 5px 10px); }
+  .qrow .qf { display: flex; justify-content: space-between; font-size: 7.5px; color: var(--faint); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* 任务卡片 */
+  .tcard {
+    width: 206px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: linear-gradient(165deg, rgba(27,30,36,0.9), rgba(18,20,24,0.9));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: left;
+  }
+  .tcard .tt { font-size: 13.5px; font-weight: 700; margin-top: 8px; }
+  .tcard .ts { font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .tcard .tm { font-size: 9.5px; color: var(--faint); margin-top: 7px; font-variant-numeric: tabular-nums; }
+
+  .pgdots { display: flex; gap: 5px; margin-top: 12px; }
+  .pgdots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.18); }
+  .pgdots i.on { background: var(--accent); box-shadow: 0 0 6px rgba(110,168,254,0.6); }
+
+  .hr { width: 140px; border-top: 1px solid rgba(255,255,255,0.1); margin: 10px 0; }
+
+  /* 扫视/额度:圆形安全区内紧凑化,防下缘裁切 */
+  [data-scene="glance"] .rrow { padding: 4px 8px; }
+  [data-scene="glance"] .rrow + .rrow { margin-top: 4px; }
+  [data-scene="quota"] .qrow { padding: 4px 10px 5px; }
+  [data-scene="quota"] .qrow + .qrow { margin-top: 4px; }
+
+  /* 用量同心环:环中心即屏中心,图例水平对齐环心下方 */
+  .rings {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 166px; height: 166px;
+  }
+  .rings .rc {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .rings .rc .t {
+    font-size: 27px; font-weight: 250; letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #fff, #aeb6c2);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .rings .rc .d { font-size: 9px; color: var(--muted); margin-top: 3px; }
+  .rings .rc .c { font-size: 8px; color: var(--faint); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .legend {
+    position: absolute; left: 0; right: 0; top: calc(50% + 84px);
+    display: flex; flex-direction: column; align-items: center; gap: 3.5px;
+  }
+  .legend .li { display: flex; align-items: center; gap: 5px; font-size: 8.5px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .legend .li b { color: var(--text); font-weight: 650; }
+  .legend .dt { width: 5px; height: 5px; border-radius: 50%; flex: none; }
+
+  #rd-card { transition: transform 0.2s ease, opacity 0.2s ease; cursor: pointer; }
+  #rd-card.slide-l { transform: translateX(-40px); opacity: 0; }
+  #rd-card.slide-r { transform: translateX(40px); opacity: 0; }
+  #rd-dots i { cursor: pointer; }
+</style>
+</head>
+<body>
+<script>
+  window.OCTO_DEVICE = { name: "Waveshare ESP32-S3-Touch-AMOLED-1.75C", note: "1.75″ 圆屏 · 只读" };
+  window.OCTO_SCENES = [
+    { id: "source",  t: "来源",   d: "只读来源已连接,逐行标注连接时间", group: "flow" },
+    { id: "glance",  t: "扫视",   d: "等你 2 与进行中 3 分行,各来源最新动态", group: "flow" },
+    { id: "task",    t: "任务",   d: "滑动分页,每屏一张极简任务卡", group: "flow" },
+    { id: "quota",   t: "额度",   d: "带账户、窗口与采集时间;无数据显示未知,绝不画 0%", group: "flow" },
+    { id: "empty",   t: "无事项", d: "独立空状态:当前没有待查看事项,数据保持新鲜", group: "flow" },
+    { id: "offline", t: "断线",   d: "数据已过期,仅显示上次更新,无任何操作按钮", group: "flow" },
+    { id: "usage",   t: "用量环", d: "同心环:Codex 蓝 42% / Claude 绿 28%,每页最多 4 订阅", group: "usage" }
+  ];
+</script>
+
+<div class="stage">
+  <header class="stage-head">
+    <div class="brand">Octoooo · Surface 19</div>
+    <h1>Waveshare 圆屏</h1>
+    <div class="sub">ESP32-S3-Touch-AMOLED-1.75C · 只读投影 · 全部数据为合成演示</div>
+  </header>
+
+  <div class="device frame-round">
+    <div class="screen">
+
+      <!-- 01 来源 -->
+      <section class="scene" data-scene="source">
+        <div class="rtime"><span>21:07</span>
+          <svg width="14" height="8" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+        </div>
+        <div class="rdisc">
+          <div class="rtitle">来源</div>
+          <div class="rsub">只读来源已连接</div>
+          <div style="height:10px"></div>
+          <div class="rrow">
+            <span class="ric"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span>
+            <span class="rm"><span class="rn">Atlas</span></span>
+            <span class="gdot"></span><span class="gtxt">已连接</span>
+            <span class="rt">21:07</span>
+          </div>
+          <div class="rrow">
+            <span class="ric" style="color:var(--success);"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+            <span class="rm"><span class="rn">Docs</span></span>
+            <span class="gdot"></span><span class="gtxt">已连接</span>
+            <span class="rt">21:07</span>
+          </div>
+          <div class="rrow">
+            <span class="ric" style="color:var(--violet);"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 6 3 12l5 6M16 6l5 6-5 6"/></svg></span>
+            <span class="rm"><span class="rn">Build</span></span>
+            <span class="gdot"></span><span class="gtxt">已连接</span>
+            <span class="rt">21:07</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 扫视 -->
+      <section class="scene" data-scene="glance">
+        <div class="rdisc">
+          <div class="rtitle">扫视</div>
+          <div class="glance-n" style="flex-direction:column; gap:1px; margin-top:2px;">
+            <span class="gi"><span class="gk">等你</span><span class="gv" style="color:var(--attention);">2</span></span>
+            <span class="gi"><span class="gk">进行中</span><span class="gv" style="color:var(--accent);">3</span></span>
+          </div>
+          <div style="height:7px"></div>
+          <div class="rrow" data-goto="task">
+            <span class="ric"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span>
+            <span class="rm"><span class="rn">Atlas</span><div class="rs">有新活动</div></span>
+            <span class="rt">21:07</span>
+          </div>
+          <div class="rrow">
+            <span class="ric" style="color:var(--success);"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+            <span class="rm"><span class="rn">Docs</span><div class="rs">有新内容</div></span>
+            <span class="rt">21:08</span>
+          </div>
+          <div class="rrow">
+            <span class="ric" style="color:var(--violet);"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 6 3 12l5 6M16 6l5 6-5 6"/></svg></span>
+            <span class="rm"><span class="rn">Build</span><div class="rs">有新活动</div></span>
+            <span class="rt">21:08</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 任务 -->
+      <section class="scene" data-scene="task">
+        <div class="rtime"><span>21:08</span>
+          <svg width="14" height="8" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+        </div>
+        <div class="rdisc">
+          <div style="width:206px; display:flex; justify-content:space-between; align-items:baseline;">
+            <span class="rtitle">任务</span>
+            <span class="rsub tnum" id="rd-idx" style="margin-top:0;">1 / 3</span>
+          </div>
+          <div style="height:10px"></div>
+          <div class="tcard" id="rd-card">
+            <div style="display:flex; align-items:center; gap:7px;">
+              <span class="ric"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span>
+              <span style="font-size:12px; font-weight:700;">Atlas</span>
+              <span class="pill pill-wait" style="font-size:9px; padding:1.5px 7px;">等你</span>
+            </div>
+            <div class="tt">梳理项目要点</div>
+            <div class="ts">来自最近的文档与讨论</div>
+            <div class="tm">21:07</div>
+          </div>
+          <div class="pgdots" id="rd-dots"><i class="on"></i><i></i><i></i></div>
+        </div>
+      </section>
+
+      <!-- 04 额度 -->
+      <section class="scene" data-scene="quota">
+        <div class="rdisc">
+          <div><span class="rtitle">额度</span> <span class="rsub" style="margin-top:0;">· 账户使用情况</span></div>
+          <div style="height:7px"></div>
+          <div class="qrow">
+            <div class="qh">
+              <span class="ric"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span>
+              <span class="qn">Atlas</span>
+              <span class="qw">个人 A · 本月</span>
+              <span class="qv" style="color:var(--accent);">已用 42%</span>
+            </div>
+            <div class="qbar"><i style="width:42%"></i></div>
+            <div class="qf"><span>采集 21:07</span><span>剩余 58%</span></div>
+          </div>
+          <div class="qrow">
+            <div class="qh">
+              <span class="ric" style="color:var(--success);"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+              <span class="qn">Docs</span>
+              <span class="qw">个人 A · 本月</span>
+              <span class="qv" style="color:var(--muted);">— 未知</span>
+            </div>
+            <div class="qbar unknown"></div>
+            <div class="qf"><span>尚未采集成功</span><span>从不显示 0%</span></div>
+          </div>
+          <div class="qrow">
+            <div class="qh">
+              <span class="ric" style="color:var(--violet);"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 6 3 12l5 6M16 6l5 6-5 6"/></svg></span>
+              <span class="qn">Build</span>
+              <span class="qw">个人 A · 本月</span>
+              <span class="qv" style="color:var(--muted);">— 未知</span>
+            </div>
+            <div class="qbar unknown"></div>
+            <div class="qf"><span>尚未采集成功</span><span>从不显示 0%</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 无事项 -->
+      <section class="scene" data-scene="empty">
+        <div class="rtime"><span>21:08</span>
+          <svg width="14" height="8" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+        </div>
+        <div class="rdisc">
+          <div style="width:46px; height:46px; border-radius:50%; background:var(--success-dim); border:1.5px solid rgba(63,182,139,0.55); display:flex; align-items:center; justify-content:center; color:var(--success); box-shadow:0 0 22px rgba(63,182,139,0.18);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
+          </div>
+          <div class="rtitle" style="margin-top:12px;">无事项</div>
+          <div class="rsub">当前没有待查看事项</div>
+          <div class="hr"></div>
+          <div class="rsub" style="margin-top:0;">数据保持新鲜</div>
+          <div class="rsub tnum" style="margin-top:2px; color:var(--faint);">最后更新 21:07</div>
+        </div>
+      </section>
+
+      <!-- 06 断线 -->
+      <section class="scene" data-scene="offline">
+        <div class="rtime" style="opacity:0.55;"><span>21:08</span>
+          <svg width="14" height="8" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+        </div>
+        <div class="rdisc">
+          <div style="width:46px; height:46px; border-radius:50%; border:1.5px dashed rgba(154,163,173,0.5); display:flex; align-items:center; justify-content:center; color:var(--muted);">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9.5 14.5 5 19M14.5 9.5 19 5M8 11a4.2 4.2 0 0 1 0-6l1.5-1.5a4.2 4.2 0 0 1 6 6L14 11M16 13a4.2 4.2 0 0 1 0 6l-1.5 1.5a4.2 4.2 0 0 1-6-6L10 13"/></svg>
+          </div>
+          <div class="rtitle" style="margin-top:12px;">数据已过期</div>
+          <div class="rsub">无法获取最新内容</div>
+          <div class="hr"></div>
+          <div class="rsub" style="margin-top:0;">上次更新</div>
+          <div class="rsub tnum" style="margin-top:2px; color:var(--faint);">21:07</div>
+        </div>
+      </section>
+
+      <!-- 07 用量环 -->
+      <section class="scene" data-scene="usage">
+        <div class="rdisc">
+          <div class="rings">
+            <svg width="166" height="166" viewBox="0 0 166 166">
+              <circle class="ring-bg" cx="83" cy="83" r="70" fill="none" stroke-width="9"/>
+              <circle class="ring-fg" cx="83" cy="83" r="70" fill="none" stroke="#6ea8fe" stroke-width="9"
+                stroke-dasharray="184.7 439.8" style="filter: drop-shadow(0 0 5px rgba(110,168,254,0.55));"/>
+              <circle class="ring-bg" cx="83" cy="83" r="54" fill="none" stroke-width="8"/>
+              <circle class="ring-fg" cx="83" cy="83" r="54" fill="none" stroke="#3fb68b" stroke-width="8"
+                stroke-dasharray="95.0 339.3" style="filter: drop-shadow(0 0 5px rgba(63,182,139,0.5));"/>
+              <circle cx="83" cy="83" r="78.5" fill="none" stroke="#d9a13f" stroke-width="2.5"
+                stroke-linecap="round" stroke-dasharray="52.7 440.5"
+                transform="rotate(-38 83 83)"
+                style="filter: drop-shadow(0 0 4px rgba(217,161,63,0.6));"/>
+            </svg>
+            <div class="rc">
+              <div class="t">21:08</div>
+              <div class="d">9月9日 周三</div>
+              <div class="c">最后采集 21:07</div>
+            </div>
+          </div>
+          <div class="legend">
+            <div class="li"><span class="dt" style="background:var(--accent);"></span><span>Codex · 5h</span><b>42%</b><span style="color:var(--faint);">已用 42% · 剩余 58%</span></div>
+            <div class="li"><span class="dt" style="background:var(--success);"></span><span>Claude · 5h</span><b>28%</b><span style="color:var(--faint);">已用 28% · 剩余 72%</span></div>
+            <div class="li"><span class="dt" style="background:var(--attention);"></span><span style="color:#f0c47a;">等你 <b style="color:#f0c47a;">2</b> · 琥珀弧段</span></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+
+<script>
+(function () {
+  var card = document.getElementById("rd-card");
+  var dots = document.getElementById("rd-dots").querySelectorAll("i");
+  var idx = document.getElementById("rd-idx");
+  var pages = [
+    { nm: "Atlas", tt: "梳理项目要点", ts: "来自最近的文档与讨论", tm: "21:07", pill: "等你" },
+    { nm: "Docs", tt: "整理会议纪要", ts: "来自桌面 · 会议记录", tm: "21:08", pill: "等你" },
+    { nm: "Build", tt: "运行测试", ts: "办公室电脑 · 进行中", tm: "21:08", pill: "进行中" }
+  ];
+  var cur = 0, busy = false;
+  function render(i) {
+    var p = pages[i];
+    card.innerHTML =
+      '<div style="display:flex; align-items:center; gap:7px;">' +
+      '<span class="ric"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span>' +
+      '<span style="font-size:12px; font-weight:700;">' + p.nm + '</span>' +
+      '<span class="pill ' + (p.pill === "等你" ? "pill-wait" : "pill-run") + '" style="font-size:9px; padding:1.5px 7px;">' + p.pill + '</span></div>' +
+      '<div class="tt">' + p.tt + '</div>' +
+      '<div class="ts">' + p.ts + '</div>' +
+      '<div class="tm">' + p.tm + '</div>';
+    idx.textContent = (i + 1) + " / 3";
+    dots.forEach(function (d, j) { d.classList.toggle("on", j === i); });
+  }
+  function go(dir, jump) {
+    if (busy) return;
+    var n = jump !== undefined ? jump : (cur + dir + 3) % 3;
+    if (n === cur) return;
+    busy = true;
+    card.classList.add(dir >= 0 ? "slide-l" : "slide-r");
+    setTimeout(function () {
+      cur = n; render(cur);
+      card.classList.remove("slide-l", "slide-r");
+      card.style.transform = "translateX(" + (dir >= 0 ? 40 : -40) + "px)";
+      requestAnimationFrame(function () {
+        card.style.transform = "";
+        setTimeout(function () { busy = false; }, 220);
+      });
+    }, 180);
+  }
+  card.addEventListener("click", function () { go(1); });
+  dots.forEach(function (d, j) { d.addEventListener("click", function (e) { e.stopPropagation(); go(j > cur ? 1 : -1, j); }); });
+  var sx = null;
+  card.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  card.addEventListener("touchend", function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 24) go(dx < 0 ? 1 : -1);
+    sx = null;
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

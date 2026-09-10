@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Octoooo · iPad Pro 11 — 概念 Demo</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<style>
+  .frame-pad { width: 912px; height: 652px; }
+  .screen { display: flex; flex-direction: column; }
+
+  .home-indicator {
+    position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%);
+    width: 130px; height: 4px; border-radius: 2px;
+    background: rgba(255, 255, 255, 0.5); z-index: 6;
+  }
+  .pad-status {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 20px 4px;
+    font-size: 12.5px; font-weight: 600;
+  }
+  .pad-status .sicons { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+
+  .body { flex: 1; display: flex; min-height: 0; }
+
+  /* 侧栏 */
+  .pside {
+    width: 196px; flex: none;
+    border-right: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.015);
+    display: flex; flex-direction: column;
+    padding: 8px 12px 14px;
+  }
+  .pside .logo { display: flex; align-items: center; gap: 8px; padding: 8px 10px 14px; }
+  .pside .logo .wm { font-size: 15px; font-weight: 750; }
+  .ni {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 11px; border-radius: 10px;
+    font-size: 13px; color: var(--muted);
+  }
+  .ni svg { width: 16px; height: 16px; flex: none; }
+  .ni.on { background: var(--accent-dim); color: var(--accent); font-weight: 600; }
+  .ni .bdg {
+    margin-left: auto; font-size: 10px; font-weight: 700;
+    background: var(--accent); color: #06101f;
+    border-radius: 999px; padding: 1.5px 7px;
+    font-variant-numeric: tabular-nums;
+  }
+  .pside .foot { margin-top: auto; }
+
+  .pmain { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* 收件箱 */
+  .ibx { flex: 1; display: flex; min-height: 0; }
+  .ilist { width: 296px; flex: none; border-right: 1px solid var(--hairline); padding: 12px 12px 12px 16px; display: flex; flex-direction: column; }
+  .idetail { flex: 1; min-width: 0; padding: 16px 22px; display: flex; flex-direction: column; overflow: hidden; }
+  .irow {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 12px; border-radius: var(--r2);
+    border: 1px solid transparent; position: relative;
+  }
+  .irow + .irow { margin-top: 6px; }
+  .irow.sel { background: var(--accent-dim); border-color: rgba(110, 168, 254, 0.35); }
+  .irow .mid { flex: 1; min-width: 0; }
+  .irow .nm { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .irow .sm { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .irow .tm { font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .irow .ud { width: 7px; height: 7px; border-radius: 50%; background: var(--attention); flex: none; box-shadow: 0 0 6px rgba(217,161,63,0.7); }
+  .rd-bdg { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; color: var(--success); background: var(--success-dim); border-radius: 999px; padding: 2px 8px; }
+
+  .dkv { display: flex; font-size: 12.5px; padding: 7px 0; }
+  .dkv + .dkv { border-top: 1px solid var(--hairline); }
+  .dkv .k { width: 44px; flex: none; color: var(--muted); font-size: 11.5px; }
+  .dkv .v { font-variant-numeric: tabular-nums; }
+
+  .dtl-head { display: flex; align-items: flex-start; justify-content: space-between; }
+  .dtl-head .t { font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+  .dtl-head .t .tm { font-size: 12px; color: var(--faint); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+  /* 桌面概览 */
+  .big3 { display: flex; gap: 14px; }
+  .big3 .cell {
+    flex: 1; border-radius: var(--r3);
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--hairline);
+    padding: 18px 16px 15px; text-align: center;
+  }
+  .big3 .cell .n { font-size: 34px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .big3 .cell .l { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .big3 .cell.c1 .n { color: var(--text); }
+  .big3 .cell.c2 .n { color: var(--attention); text-shadow: 0 0 18px rgba(217, 161, 63, 0.35); }
+  .big3 .cell.c3 .n { color: var(--success); text-shadow: 0 0 18px rgba(63, 182, 139, 0.3); }
+
+  /* 用量大卡(横屏) */
+  .ucards { display: flex; gap: 16px; }
+  .ucards .usage-card { flex: 1; display: flex; align-items: center; gap: 18px; padding: 18px; }
+  .ucards .uc-right { flex: 1; }
+  .ucards .usage-nums { margin-top: 9px; }
+  .ucards .usage-foot { margin-top: 9px; }
+  .ring-ctr .p { font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .ring-ctr .u { font-size: 9px; color: var(--muted); margin-top: 1px; }
+
+  /* 用量看板:横屏桌面模式,整体放大、垂直居中 */
+  [data-scene^="usage"] .pmain { justify-content: center; }
+  [data-scene^="usage"] .bigclock .t { font-size: 88px !important; }
+  [data-scene^="usage"] .bigclock .d { font-size: 14px; margin-top: 4px; }
+  [data-scene^="usage"] .ucards { gap: 22px; }
+  [data-scene^="usage"] .ucards .usage-card { gap: 20px; padding: 22px; border-radius: var(--r3); }
+  [data-scene^="usage"] .ring-ctr .p { font-size: 24px; }
+  [data-scene^="usage"] .ring-ctr .u { font-size: 11px; margin-top: 3px; }
+  [data-scene^="usage"] .ucards .usage-head .nm { font-size: 16px; }
+  [data-scene^="usage"] .ucards .usage-head .acct { font-size: 12px; }
+  [data-scene^="usage"] .ucards .win { font-size: 11.5px; padding: 3px 9px; white-space: nowrap; }
+  [data-scene^="usage"] .ucards .usage-nums span, [data-scene^="usage"] .ucards .usage-foot span { white-space: nowrap; }
+  [data-scene^="usage"] .ucards .usage-nums { margin-top: 14px; font-size: 13.5px; }
+  [data-scene^="usage"] .ucards .usage-foot { margin-top: 12px; font-size: 11.5px; }
+  [data-scene^="usage"] .task-row { flex: none; margin-top: 26px; }
+  [data-scene^="usage"] .bigclock { margin-top: auto; }
+</style>
+</head>
+<body>
+<script>
+  window.OCTO_DEVICE = { name: "iPad Pro 11″", note: "M1 · 2021 · iPadOS" };
+  window.OCTO_SCENES = [
+    { id: "pair",       t: "接入",          d: "扫描二维码或输入六位配对码 472961,有效期至 21:15", group: "flow" },
+    { id: "inbox",      t: "收件箱",        d: "侧栏 + 列表 + 选中详情;全部 3 · 未读 2 · 已读 1", group: "flow" },
+    { id: "reading",    t: "阅读",          d: "全屏阅读选中事项,大字号,显式「标为已读」", group: "flow" },
+    { id: "synced",     t: "已同步",        d: "已读只清未读(2→1),任务仍「等待处理」", group: "flow" },
+    { id: "desk",       t: "桌面",          d: "大字概览:全部 3 · 未读 1 · 已连接设备 3", group: "flow" },
+    { id: "window",     t: "窗口",          d: "Split View 窄栏保持选择;离线 inset 独立于断连状态", group: "flow" },
+    { id: "usage-calm", t: "用量 · 平静",   d: "横屏桌面模式:大时钟 + 两张订阅用量卡 + 底部事项条", group: "usage" },
+    { id: "usage-attn", t: "用量 · 需关注", d: "顶部提醒横幅 1 项待查看,用量页保持", group: "usage" }
+  ];
+</script>
+
+<div class="stage">
+  <header class="stage-head">
+    <div class="brand">Octoooo · Surface 23</div>
+    <h1>iPad Pro 11-inch M1 (2021)</h1>
+    <div class="sub">iPadOS 原生意向 · 横屏 · 全部数据为合成演示</div>
+  </header>
+
+  <div class="device frame-pad">
+    <div class="screen">
+      <div class="home-indicator"></div>
+
+      <!-- 01 接入 -->
+      <section class="scene" data-scene="pair">
+        <div class="pad-status"><span class="tnum">21:07</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0L12.1 4.6a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+          </span>
+        </div>
+        <div class="body">
+          <aside class="pside">
+            <div class="logo">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+              <span class="wm">Octoooo</span>
+            </div>
+            <div class="ni" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>今日</div>
+            <div class="ni" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>事项</div>
+            <div class="ni" data-goto="window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18.5h3"/></svg>本机</div>
+            <div class="ni foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>设置</div>
+          </aside>
+          <main class="pmain" style="align-items:center; justify-content:center;">
+            <div style="font-size:21px; font-weight:700;">连接你的设备</div>
+            <div class="dim" style="font-size:13px; margin-top:8px;">在其他设备上打开 Octoooo,扫描二维码或输入配对码</div>
+            <div style="display:flex; align-items:center; gap:36px; margin-top:30px;">
+              <div class="qr" data-qr="octo-ipad-472961" style="width:156px; height:156px; border-radius:16px;"></div>
+              <div>
+                <div class="fine" style="letter-spacing:0.14em;">配对码</div>
+                <div class="tnum" style="font-family:var(--mono); font-size:34px; font-weight:700; letter-spacing:0.14em; margin-top:8px;">472961</div>
+                <div class="dim" style="font-size:12px; margin-top:10px;">有效期至 <span class="tnum">21:15</span> · 仅建立只读连接</div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <!-- 02 收件箱 -->
+      <section class="scene" data-scene="inbox">
+        <div class="pad-status"><span class="tnum">21:07</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0L12.1 4.6a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+          </span>
+        </div>
+        <div class="body">
+          <aside class="pside">
+            <div class="logo">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+              <span class="wm">Octoooo</span>
+            </div>
+            <div class="ni on" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>今日<span class="bdg">3</span></div>
+            <div class="ni" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>事项</div>
+            <div class="ni" data-goto="window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18.5h3"/></svg>本机</div>
+            <div class="ni foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>设置</div>
+          </aside>
+          <main class="pmain">
+            <div class="appbar" style="padding:8px 18px 10px;">
+              <span class="ttl" style="font-size:19px;">收件箱</span>
+              <span class="seg"><span class="on">全部 3</span><span>未读 2</span><span>已读 1</span></span>
+            </div>
+            <div class="ibx">
+              <div class="ilist">
+                <div class="irow sel" data-goto="reading">
+                  <span class="ud"></span>
+                  <div class="mid"><div class="nm">Atlas</div><div class="sm">更新方案草稿</div></div>
+                  <span class="tm">21:07</span>
+                </div>
+                <div class="irow" data-goto="reading">
+                  <span class="ud"></span>
+                  <div class="mid"><div class="nm">Docs</div><div class="sm">整理会议纪要</div></div>
+                  <span class="tm">21:06</span>
+                </div>
+                <div class="irow" data-goto="reading">
+                  <span style="width:7px; flex:none;"></span>
+                  <div class="mid"><div class="nm dim">Build</div><div class="sm">检查构建结果</div></div>
+                  <span class="tm">20:58</span>
+                </div>
+              </div>
+              <div class="idetail">
+                <div class="dtl-head">
+                  <div class="t">Atlas <span class="tm">21:07</span></div>
+                  <span class="pill pill-run">未读</span>
+                </div>
+                <div style="margin-top:12px;">
+                  <div class="dkv"><span class="k">项目</span><span class="v">Atlas</span></div>
+                  <div class="dkv"><span class="k">类型</span><span class="v">进度更新</span></div>
+                  <div class="dkv"><span class="k">来自</span><span class="v">桌面</span></div>
+                  <div class="dkv"><span class="k">时间</span><span class="v">21:07(观察) · 21:06(连接)</span></div>
+                </div>
+                <div class="fine" style="margin:12px 0 6px; letter-spacing:0.1em;">摘要</div>
+                <div class="card" style="font-size:13.5px; line-height:1.7;">已完成方案初稿,等待进一步反馈。</div>
+                <div style="flex:1"></div>
+                <div style="display:flex; justify-content:flex-end;">
+                  <button class="btn btn-primary" style="padding:10px 22px; font-size:13px;" data-goto="synced">标为已读</button>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <!-- 03 阅读 -->
+      <section class="scene" data-scene="reading">
+        <div class="pad-status"><span class="tnum">21:10</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0L12.1 4.6a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+          </span>
+        </div>
+        <div class="body">
+          <main class="pmain" style="padding:6px 40px 20px;">
+            <div class="appbar" style="padding:4px 0 10px;">
+              <span class="back">‹ 收件箱</span>
+              <span class="meta">···</span>
+            </div>
+            <div style="max-width:560px; margin:0 auto; width:100%; flex:1; display:flex; flex-direction:column;">
+              <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                <div style="font-size:26px; font-weight:700;">Atlas</div>
+                <span class="pill pill-run">未读</span>
+              </div>
+              <div class="fine tnum" style="margin-top:4px;">21:07</div>
+              <div style="margin-top:16px;">
+                <div class="dkv"><span class="k">项目</span><span class="v">Atlas</span></div>
+                <div class="dkv"><span class="k">类型</span><span class="v">进度更新</span></div>
+                <div class="dkv"><span class="k">来自</span><span class="v">桌面</span></div>
+                <div class="dkv"><span class="k">时间</span><span class="v">21:07(观察) · 21:06(连接)</span></div>
+              </div>
+              <div class="fine" style="margin:16px 0 8px; letter-spacing:0.1em;">摘要</div>
+              <div style="font-size:17px; line-height:1.85;">已完成方案初稿,等待进一步反馈。草稿覆盖目标、范围与下一步建议,确认方向后继续完善。</div>
+              <div style="flex:1"></div>
+              <div style="display:flex; justify-content:flex-end; align-items:center; gap:14px;">
+                <span class="fine">只读视图 · 批准与回复请在来源设备完成</span>
+                <button class="btn btn-primary" style="padding:11px 24px; font-size:13.5px;" data-goto="synced">标为已读</button>
+              </div>
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <!-- 04 已同步 -->
+      <section class="scene" data-scene="synced">
+        <div class="pad-status"><span class="tnum">21:10</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0L12.1 4.6a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+          </span>
+        </div>
+        <div class="body">
+          <aside class="pside">
+            <div class="logo">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+              <span class="wm">Octoooo</span>
+            </div>
+            <div class="ni on" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>今日<span class="bdg">3</span></div>
+            <div class="ni" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>事项</div>
+            <div class="ni" data-goto="window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18.5h3"/></svg>本机</div>
+            <div class="ni foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>设置</div>
+          </aside>
+          <main class="pmain">
+            <div class="appbar" style="padding:8px 18px 10px;">
+              <span class="ttl" style="font-size:19px;">收件箱</span>
+              <span class="seg"><span class="on">全部 3</span><span>未读 1</span><span>已读 2</span></span>
+            </div>
+            <div class="ibx">
+              <div class="ilist">
+                <div class="irow sel" data-goto="reading">
+                  <span style="width:7px; flex:none;"></span>
+                  <div class="mid"><div class="nm">Atlas <span class="rd-bdg"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6"><path d="M4 12.5 9.5 18 20 6.5"/></svg>已读</span></div><div class="sm">更新方案草稿</div></div>
+                  <span class="tm">21:07</span>
+                </div>
+                <div class="irow" data-goto="reading">
+                  <span class="ud"></span>
+                  <div class="mid"><div class="nm">Docs</div><div class="sm">整理会议纪要</div></div>
+                  <span class="tm">21:06</span>
+                </div>
+                <div class="irow" data-goto="reading">
+                  <span style="width:7px; flex:none;"></span>
+                  <div class="mid"><div class="nm dim">Build</div><div class="sm">检查构建结果</div></div>
+                  <span class="tm">20:58</span>
+                </div>
+              </div>
+              <div class="idetail">
+                <div class="dtl-head">
+                  <div class="t">Atlas <span class="tm">21:07</span></div>
+                  <span class="pill pill-ok">已读</span>
+                </div>
+                <div style="margin-top:12px;">
+                  <div class="dkv"><span class="k">项目</span><span class="v">Atlas</span></div>
+                  <div class="dkv"><span class="k">状态</span><span class="v"><span class="pill pill-wait">等待处理</span></span></div>
+                  <div class="dkv"><span class="k">来自</span><span class="v">桌面</span></div>
+                  <div class="dkv"><span class="k">时间</span><span class="v">21:07(观察) · 21:06(连接)</span></div>
+                </div>
+                <div class="fine" style="margin:12px 0 6px; letter-spacing:0.1em;">摘要</div>
+                <div class="card" style="font-size:13.5px; line-height:1.7;">已完成方案初稿,等待进一步反馈。</div>
+                <div style="flex:1"></div>
+                <div style="display:flex; justify-content:center;">
+                  <div class="toast">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
+                    已读 · 已同步&ensp;·&ensp;任务仍在等待处理
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <!-- 05 桌面 -->
+      <section class="scene" data-scene="desk">
+        <div class="pad-status"><span class="tnum">21:15</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0L12.1 4.6a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+          </span>
+        </div>
+        <div class="body">
+          <aside class="pside">
+            <div class="logo">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+              <span class="wm">Octoooo</span>
+            </div>
+            <div class="ni on" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>今日</div>
+            <div class="ni" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>事项</div>
+            <div class="ni" data-goto="window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18.5h3"/></svg>本机</div>
+            <div class="ni foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>设置</div>
+          </aside>
+          <main class="pmain" style="padding:14px 26px 18px;">
+            <div class="bigclock">
+              <div class="t" style="font-size:56px;">21:15</div>
+              <div class="d">9月9日 星期三</div>
+            </div>
+            <div class="big3" style="margin-top:20px;">
+              <div class="cell c1"><div class="n">3</div><div class="l">全部任务</div></div>
+              <div class="cell c2"><div class="n">1</div><div class="l">未读任务</div></div>
+              <div class="cell c3"><div class="n">3</div><div class="l">已连接设备</div></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin:18px 2px 9px;">
+              <span style="font-size:13px; font-weight:650;">最近事项</span>
+              <span class="fine tnum">21:08 更新</span>
+            </div>
+            <div class="task-row">
+              <div class="src-ic" style="width:28px;height:28px;font-size:12px;">A</div>
+              <div class="mid"><div class="name" style="font-size:13px;">Atlas <span class="rd-bdg" style="font-size:9.5px;"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6"><path d="M4 12.5 9.5 18 20 6.5"/></svg>已读</span></div><div class="sum">更新方案草稿</div></div>
+              <span class="time">21:07</span>
+            </div>
+            <div class="task-row unread">
+              <div class="src-ic g" style="width:28px;height:28px;font-size:12px;">D</div>
+              <div class="mid"><div class="name" style="font-size:13px;">Docs</div><div class="sum">整理会议纪要</div></div>
+              <span class="time">21:06</span>
+            </div>
+            <div class="task-row">
+              <div class="src-ic a" style="width:28px;height:28px;font-size:12px;">B</div>
+              <div class="mid"><div class="name" style="font-size:13px;">Build</div><div class="sum">检查构建结果</div></div>
+              <span class="time">20:58</span>
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <!-- 06 窗口 -->
+      <section class="scene" data-scene="window">
+        <div class="pad-status"><span class="tnum">21:15</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0L12.1 4.6a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+          </span>
+        </div>
+        <div class="body">
+          <aside class="pside" style="width:170px;">
+            <div class="logo">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+              <span class="wm">Octoooo</span>
+            </div>
+            <div class="ni" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>今日</div>
+            <div class="ni on" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>事项</div>
+            <div class="ni" data-goto="window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18.5h3"/></svg>本机</div>
+            <div class="ni foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>设置</div>
+          </aside>
+          <main class="pmain">
+            <div class="ibx">
+              <div class="ilist" style="width:236px; padding:14px 10px 12px 14px;">
+                <div class="irow sel" data-goto="reading">
+                  <span class="ud"></span>
+                  <div class="mid"><div class="nm">Docs</div><div class="sm">会议纪要</div></div>
+                  <span class="tm">21:06</span>
+                </div>
+                <div class="irow" data-goto="reading">
+                  <span style="width:7px; flex:none;"></span>
+                  <div class="mid"><div class="nm dim">Atlas</div><div class="sm">更新方案草稿</div></div>
+                  <span class="tm">21:07</span>
+                </div>
+                <div class="irow" data-goto="reading">
+                  <span style="width:7px; flex:none;"></span>
+                  <div class="mid"><div class="nm dim">Build</div><div class="sm">检查构建结果</div></div>
+                  <span class="tm">20:58</span>
+                </div>
+              </div>
+              <div class="idetail" style="padding:16px 18px;">
+                <div class="dtl-head">
+                  <div class="t">Docs <span class="tm">21:06</span></div>
+                  <span class="pill pill-run">未读</span>
+                </div>
+                <div style="margin-top:10px;">
+                  <div class="dkv"><span class="k">类型</span><span class="v">会议纪要</span></div>
+                  <div class="dkv"><span class="k">来自</span><span class="v">桌面</span></div>
+                </div>
+                <div class="fine" style="margin:10px 0 6px; letter-spacing:0.1em;">摘要</div>
+                <div class="card" style="font-size:13px; line-height:1.7;">整理 Q3 会议要点,待补充行动项并同步给团队。</div>
+                <div style="flex:1"></div>
+                <div class="revoked-inset" style="border-style:dashed;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--faint)" stroke-width="2" style="flex:none;"><path d="M3 3l18 18M8.5 8.6A9 9 0 0 1 12 8c2.4 0 4.6.9 6.3 2.4M5 10.4A12.4 12.4 0 0 1 12 5c3 0 5.8 1.1 7.9 3M12 19h.01"/></svg>
+                  <span>离线 · 未知设备 — 状态未知</span>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <!-- 07 用量 · 平静 -->
+      <section class="scene" data-scene="usage-calm">
+        <div class="pad-status"><span class="tnum">21:08</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0L12.1 4.6a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+          </span>
+        </div>
+        <div class="body">
+          <aside class="pside">
+            <div class="logo">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+              <span class="wm">Octoooo</span>
+            </div>
+            <div class="ni" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>今日</div>
+            <div class="ni" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>事项</div>
+            <div class="ni on" data-goto="usage-calm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.2"/><path d="M12 12V6.5"/></svg>用量</div>
+            <div class="ni" data-goto="window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18.5h3"/></svg>本机</div>
+            <div class="ni foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>设置</div>
+          </aside>
+          <main class="pmain" style="padding:10px 26px 16px;">
+            <div class="bigclock">
+              <div class="t" style="font-size:52px;">21:08</div>
+              <div class="d">9月9日 星期三 · 专注当下,保持节奏</div>
+            </div>
+            <div class="ucards" style="margin-top:18px;">
+              <div class="usage-card">
+                <div class="ring-wrap">
+                  <svg width="96" height="96" viewBox="0 0 96 96">
+                    <circle class="ring-bg" cx="48" cy="48" r="38" fill="none" stroke-width="9"/>
+                    <circle class="ring-fg" cx="48" cy="48" r="38" fill="none" stroke-width="9" stroke="var(--accent)" stroke-dasharray="100.3 238.8"/>
+                  </svg>
+                  <div class="ctr ring-ctr"><div class="p">42%</div><div class="u">已用</div></div>
+                </div>
+                <div class="uc-right">
+                  <div class="usage-head">
+                    <div class="who"><div><div class="nm">Codex</div><div class="acct">个人 A</div></div></div>
+                    <span class="win">5h 窗口</span>
+                  </div>
+                  <div class="usage-nums"><span>已用 <b>42%</b></span><span>剩余 <b>58%</b></span></div>
+                  <div class="usage-foot"><span>重置 23:00</span><span>采集 21:07</span></div>
+                </div>
+              </div>
+              <div class="usage-card">
+                <div class="ring-wrap">
+                  <svg width="96" height="96" viewBox="0 0 96 96">
+                    <circle class="ring-bg" cx="48" cy="48" r="38" fill="none" stroke-width="9"/>
+                    <circle class="ring-fg" cx="48" cy="48" r="38" fill="none" stroke-width="9" stroke="var(--success)" stroke-dasharray="66.9 238.8"/>
+                  </svg>
+                  <div class="ctr ring-ctr"><div class="p">28%</div><div class="u">已用</div></div>
+                </div>
+                <div class="uc-right">
+                  <div class="usage-head">
+                    <div class="who"><div><div class="nm">Claude</div><div class="acct">个人 A</div></div></div>
+                    <span class="win">5h 窗口</span>
+                  </div>
+                  <div class="usage-nums"><span>已用 <b>28%</b></span><span>剩余 <b>72%</b></span></div>
+                  <div class="usage-foot"><span>重置 23:00</span><span>采集 21:07</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="fine" style="text-align:center; margin-top:18px;">「已用」为窗口内已消耗比例 · 无数据显示 — 未知,绝不画 0%</div>
+            <div style="flex:1"></div>
+            <div class="task-row" style="border-style:dashed; background:rgba(255,255,255,0.02);">
+              <div class="mid" style="text-align:center;"><div class="sum" style="font-size:12.5px;">当前无待查看事项</div></div>
+              <span class="fine">›</span>
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <!-- 08 用量 · 需关注 -->
+      <section class="scene" data-scene="usage-attn">
+        <div class="pad-status"><span class="tnum">21:09</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0L12.1 4.6a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+          </span>
+        </div>
+        <div class="body">
+          <aside class="pside">
+            <div class="logo">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+              <span class="wm">Octoooo</span>
+            </div>
+            <div class="ni" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>今日</div>
+            <div class="ni" data-goto="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>事项<span class="bdg">1</span></div>
+            <div class="ni on" data-goto="usage-calm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.2"/><path d="M12 12V6.5"/></svg>用量</div>
+            <div class="ni" data-goto="window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18.5h3"/></svg>本机</div>
+            <div class="ni foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>设置</div>
+          </aside>
+          <main class="pmain" style="padding:10px 26px 16px;">
+            <div class="attn-banner" style="margin-bottom:12px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--attention); flex:none;"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.2h.01"/></svg>
+              <span class="txt">1 项待查看 · Atlas</span>
+              <button class="go" data-goto="reading">查看</button>
+            </div>
+            <div class="bigclock">
+              <div class="t" style="font-size:46px;">21:09</div>
+              <div class="d">9月9日 星期三</div>
+            </div>
+            <div class="ucards" style="margin-top:14px;">
+              <div class="usage-card">
+                <div class="ring-wrap">
+                  <svg width="96" height="96" viewBox="0 0 96 96">
+                    <circle class="ring-bg" cx="48" cy="48" r="38" fill="none" stroke-width="9"/>
+                    <circle class="ring-fg" cx="48" cy="48" r="38" fill="none" stroke-width="9" stroke="var(--accent)" stroke-dasharray="100.3 238.8"/>
+                  </svg>
+                  <div class="ctr ring-ctr"><div class="p">42%</div><div class="u">已用</div></div>
+                </div>
+                <div class="uc-right">
+                  <div class="usage-head">
+                    <div class="who"><div><div class="nm">Codex</div><div class="acct">个人 A</div></div></div>
+                    <span class="win">5h 窗口</span>
+                  </div>
+                  <div class="usage-nums"><span>已用 <b>42%</b></span><span>剩余 <b>58%</b></span></div>
+                  <div class="usage-foot"><span>重置 23:00</span><span>采集 21:07</span></div>
+                </div>
+              </div>
+              <div class="usage-card">
+                <div class="ring-wrap">
+                  <svg width="96" height="96" viewBox="0 0 96 96">
+                    <circle class="ring-bg" cx="48" cy="48" r="38" fill="none" stroke-width="9"/>
+                    <circle class="ring-fg" cx="48" cy="48" r="38" fill="none" stroke-width="9" stroke="var(--success)" stroke-dasharray="66.9 238.8"/>
+                  </svg>
+                  <div class="ctr ring-ctr"><div class="p">28%</div><div class="u">已用</div></div>
+                </div>
+                <div class="uc-right">
+                  <div class="usage-head">
+                    <div class="who"><div><div class="nm">Claude</div><div class="acct">个人 A</div></div></div>
+                    <span class="win">5h 窗口</span>
+                  </div>
+                  <div class="usage-nums"><span>已用 <b>28%</b></span><span>剩余 <b>72%</b></span></div>
+                  <div class="usage-foot"><span>重置 23:00</span><span>采集 21:07</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="fine" style="text-align:center; margin-top:16px;">「已用」为窗口内已消耗比例 · 无数据显示 — 未知,绝不画 0%</div>
+            <div style="flex:1"></div>
+            <div class="fine" style="text-align:center;">查看任务后返回,仍停留在此用量页</div>
+          </main>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+</body>
+</html>

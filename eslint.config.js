@@ -38,6 +38,7 @@ export default tseslint.config(
         clients: "readonly",
         confirm: "readonly",
         crypto: "readonly",
+        CustomEvent: "readonly",
         document: "readonly",
         fetch: "readonly",
         history: "readonly",
@@ -62,9 +63,42 @@ export default tseslint.config(
       globals: {
         AbortSignal: "readonly",
         Buffer: "readonly",
+        clearTimeout: "readonly",
+        console: "readonly",
         fetch: "readonly",
+        performance: "readonly",
         process: "readonly",
+        setTimeout: "readonly",
         URL: "readonly",
+        WebSocket: "readonly",
+      },
+    },
+  },
+  {
+    files: ["docs/device-surface-kit/html/**/*.js"],
+    languageOptions: {
+      globals: {
+        document: "readonly",
+      },
+    },
+  },
+  {
+    files: ["scripts/recordings/core-walkthrough.mjs"],
+    languageOptions: {
+      globals: {
+        document: "readonly",
+        localStorage: "readonly",
+        location: "readonly",
+      },
+    },
+  },
+  {
+    files: ["web/design-demos/octoooo-surfaces/*.mjs"],
+    languageOptions: {
+      globals: {
+        console: "readonly",
+        process: "readonly",
+        window: "readonly",
       },
     },
   },

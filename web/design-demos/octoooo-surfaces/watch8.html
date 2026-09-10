@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Octoooo · Galaxy Watch8 — 概念 Demo</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<style>
+  /* Galaxy Watch8 44mm 圆形框架 */
+  .frame-watch { width: 260px; height: 260px; border-radius: 50%; }
+  .frame-watch .screen { border-radius: 50%; }
+  .rbtn {
+    position: absolute; right: -4px; width: 6px; border-radius: 3px;
+    background: linear-gradient(90deg, #43464e, #1b1d22 60%, #31343b);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+  }
+  .rbtn.b1 { top: 56px; height: 34px; }
+  .rbtn.b2 { top: 170px; height: 34px; }
+
+  /* 圆形安全区:内容收进内切区域 */
+  .rscr {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; text-align: center;
+    padding: 26px 30px 24px;
+    overflow: hidden;
+    background: radial-gradient(120% 60% at 50% -12%, rgba(110,168,254,0.05), transparent 55%), #000;
+  }
+  .rclock { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rbrand { font-size: 12px; font-weight: 650; letter-spacing: 0.02em; margin-top: 2px; }
+
+  .rbtn-ui {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 999px; padding: 9px 20px;
+    font-size: 11.5px; font-weight: 650; cursor: pointer;
+  }
+  .rbtn-ui.pri { background: linear-gradient(180deg, #7fb2ff, #5b93f5); color: #06101f; border: none; box-shadow: 0 4px 16px rgba(110,168,254,0.3); }
+  .rbtn-ui.gho { background: rgba(255,255,255,0.09); color: var(--text); border: 1px solid rgba(255,255,255,0.1); }
+
+  /* 一眼大卡(圆形内收宽度) */
+  .gcard {
+    width: 100%;
+    display: flex; align-items: center; gap: 9px;
+    border-radius: 18px; padding: 10px 12px;
+    background: rgba(255,255,255,0.05);
+    text-align: left;
+  }
+  .gcard.amber { border: 1.2px solid rgba(217,161,63,0.55); box-shadow: 0 0 16px rgba(217,161,63,0.1); }
+  .gcard.green { border: 1.2px solid rgba(63,182,139,0.55); box-shadow: 0 0 16px rgba(63,182,139,0.1); }
+  .gcard .n { font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .gcard.amber .n { color: var(--attention); }
+  .gcard.green .n { color: var(--success); }
+  .gcard .tt { font-size: 12.5px; font-weight: 650; }
+  .gcard .ss { font-size: 9px; color: var(--muted); margin-top: 1px; }
+  .gcard .chev { margin-left: auto; color: var(--faint); font-size: 13px; }
+
+  /* 事项单卡 */
+  .icard {
+    width: 100%; border-radius: 18px; padding: 12px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+  .icard .nm { font-size: 13px; font-weight: 700; }
+  .icard .src { font-size: 9.5px; color: var(--muted); margin-top: 2px; }
+  .icard .body { font-size: 11.5px; line-height: 1.55; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .icard .pg { font-size: 9px; color: var(--faint); margin-top: 7px; font-variant-numeric: tabular-nums; }
+  .swipe-arr {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    color: var(--faint); font-size: 15px;
+  }
+
+  /* Tile 列表 */
+  .trow {
+    width: 100%; display: flex; align-items: center; gap: 9px;
+    padding: 8px 4px; text-align: left;
+  }
+  .trow + .trow { border-top: 1px solid rgba(255,255,255,0.07); }
+  .trow .l { flex: 1; font-size: 12.5px; font-weight: 600; }
+  .trow .n { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .trow .chev { color: var(--faint); font-size: 12px; }
+
+  .rev-mini {
+    width: 100%; border-radius: 12px; padding: 7px 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--hairline);
+    font-size: 9px; color: var(--muted);
+    display: flex; gap: 6px; align-items: center; text-align: left;
+  }
+  .rev-mini .rk { color: var(--error); }
+
+  #w8-card { transition: transform 0.22s ease, opacity 0.22s ease; }
+  #w8-card.slide-l { transform: translateX(-46px); opacity: 0; }
+  #w8-card.slide-r { transform: translateX(46px); opacity: 0; }
+</style>
+</head>
+<body>
+<script>
+  window.OCTO_DEVICE = { name: "Galaxy Watch8", note: "Wear OS · 44mm BT" };
+  window.OCTO_SCENES = [
+    { id: "connect", t: "连接", d: "手表无键盘,引导前往手机完成绑定", group: "flow" },
+    { id: "glance",  t: "一眼", d: "2 待查看 · 3 进行中,更新于 21:08", group: "flow" },
+    { id: "item",    t: "事项", d: "单页一卡只读摘要,滑动翻页(无旋转表冠)", group: "flow" },
+    { id: "notify",  t: "提醒", d: "最小投影提醒,点「查看」打开卡片不标读", group: "flow" },
+    { id: "tile",    t: "Tile", d: "只读列表:待查看/进行中/设备,时间必须标注", group: "flow" },
+    { id: "offline", t: "离线", d: "已离线 + 上次更新 20:41 + 撤销 inset", group: "flow" },
+    { id: "usage",   t: "用量", d: "低功耗用量视图:Codex 5h 已用 42%", group: "usage" }
+  ];
+</script>
+
+<div class="stage">
+  <header class="stage-head">
+    <div class="brand">Octoooo · Surface 16</div>
+    <h1>Galaxy Watch8</h1>
+    <div class="sub">Wear OS 腕上端 · 只读投影 · 全部数据为合成演示</div>
+  </header>
+
+  <div class="device frame-watch">
+    <div class="rbtn b1"></div>
+    <div class="rbtn b2"></div>
+    <div class="screen">
+
+      <!-- 01 连接 -->
+      <section class="scene" data-scene="connect">
+        <div class="rscr">
+          <div class="rclock">21:07</div>
+          <div class="rbrand">Octoooo</div>
+          <div style="flex:0.6"></div>
+          <div style="display:flex; align-items:center; gap:10px; color:var(--muted);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+            <span style="display:flex; gap:2.5px;">
+              <i style="width:3px;height:3px;border-radius:50%;background:var(--faint);"></i>
+              <i style="width:3px;height:3px;border-radius:50%;background:var(--faint);"></i>
+              <i style="width:3px;height:3px;border-radius:50%;background:var(--faint);"></i>
+            </span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="6.5"/><rect x="9" y="2.5" width="6" height="3.5" rx="1.2"/><rect x="9" y="18" width="6" height="3.5" rx="1.2"/></svg>
+          </div>
+          <div style="font-size:12.5px; font-weight:700; margin-top:12px; line-height:1.5;">请在手机上<br>完成设备绑定</div>
+          <div style="flex:0.6"></div>
+          <button class="rbtn-ui pri">前往手机设置</button>
+        </div>
+      </section>
+
+      <!-- 02 一眼 -->
+      <section class="scene" data-scene="glance">
+        <div class="rscr">
+          <div class="rclock">21:08</div>
+          <div class="rbrand">Octoooo</div>
+          <div style="flex:0.5"></div>
+          <div class="gcard amber" data-goto="item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--attention)" stroke-width="1.8" style="flex:none;"><path d="M6 2.5h8L19 7.5V21.5H6z"/><path d="M14 2.5v5h5"/></svg>
+            <div><span class="n">2</span> <span class="tt">待查看</span><div class="ss">来自 Atlas · Docs</div></div>
+            <span class="chev">›</span>
+          </div>
+          <div style="height:8px;"></div>
+          <div class="gcard green" data-goto="item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="1.8" style="flex:none;"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z" fill="var(--success)" stroke="none"/></svg>
+            <div><span class="n">3</span> <span class="tt">进行中</span><div class="ss">Atlas · Build</div></div>
+            <span class="chev">›</span>
+          </div>
+          <div style="flex:0.5"></div>
+          <div class="fine">更新于 <span class="tnum">21:08</span></div>
+        </div>
+      </section>
+
+      <!-- 03 事项 -->
+      <section class="scene" data-scene="item">
+        <div class="rscr" style="position:relative;">
+          <div class="rclock">21:08</div>
+          <div style="flex:0.4"></div>
+          <div class="icard" id="w8-card">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+              <span style="width:26px; height:26px; border-radius:8px; background:var(--attention-dim); border:1px solid rgba(217,161,63,0.3); display:flex; align-items:center; justify-content:center;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--attention)" stroke-width="1.8"><path d="M6 2.5h8L19 7.5V21.5H6z"/><path d="M14 2.5v5h5"/></svg>
+              </span>
+              <div>
+                <div class="nm">Docs</div>
+                <div class="src">来自桌面 · <span class="tnum">21:03</span></div>
+              </div>
+            </div>
+            <div class="body">整理会议纪要<br>并补充待办项</div>
+            <div class="pg">1/2 · 滑动查看</div>
+          </div>
+          <div style="flex:0.4"></div>
+          <span class="swipe-arr" id="w8-prev" style="left:12px; cursor:pointer;">‹</span>
+          <span class="swipe-arr" id="w8-next" style="right:12px; cursor:pointer;">›</span>
+        </div>
+      </section>
+
+      <!-- 04 提醒 -->
+      <section class="scene" data-scene="notify">
+        <div class="rscr">
+          <div class="rclock">21:08</div>
+          <div style="flex:0.7"></div>
+          <span style="width:44px; height:44px; border-radius:50%; background:var(--attention-dim); border:1px solid rgba(217,161,63,0.35); display:flex; align-items:center; justify-content:center; box-shadow:0 0 20px rgba(217,161,63,0.15);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--attention)" stroke-width="1.8"><path d="M18 9.5a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>
+          </span>
+          <div style="font-size:13px; font-weight:700; margin-top:10px;">有一项需要查看</div>
+          <div class="dim" style="font-size:10px; margin-top:3px;">来自 Atlas · <span class="tnum">21:07</span></div>
+          <div style="flex:0.7"></div>
+          <button class="rbtn-ui gho" data-goto="item">查看</button>
+          <div class="fine" style="font-size:8.5px; margin-top:6px;">查看不标读</div>
+        </div>
+      </section>
+
+      <!-- 05 Tile -->
+      <section class="scene" data-scene="tile">
+        <div class="rscr" style="padding-left:36px; padding-right:36px;">
+          <div class="rclock">21:08</div>
+          <div class="rbrand">Octoooo</div>
+          <div style="flex:0.4"></div>
+          <div style="width:100%;">
+            <div class="trow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--attention)" stroke-width="1.8" style="flex:none;"><path d="M6 2.5h8L19 7.5V21.5H6z"/><path d="M14 2.5v5h5"/></svg>
+              <span class="l">待查看</span><span class="n">2</span><span class="chev">›</span>
+            </div>
+            <div class="trow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="1.8" style="flex:none;"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z" fill="var(--success)" stroke="none"/></svg>
+              <span class="l">进行中</span><span class="n">3</span><span class="chev">›</span>
+            </div>
+            <div class="trow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8" style="flex:none;"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+              <span class="l">设备</span><span class="n">3</span><span class="chev">›</span>
+            </div>
+          </div>
+          <div style="flex:0.4"></div>
+          <div class="fine">更新于 <span class="tnum">21:08</span></div>
+        </div>
+      </section>
+
+      <!-- 06 离线 -->
+      <section class="scene" data-scene="offline">
+        <div class="rscr" style="padding:24px 22px 18px;">
+          <div class="rclock">21:08</div>
+          <div style="flex:0.35"></div>
+          <span style="width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.05); border:1px solid var(--hairline-strong); display:flex; align-items:center; justify-content:center; color:var(--error);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M8.5 8.6A9 9 0 0 1 12 8c2.4 0 4.6.9 6.3 2.4M5 10.4A12.4 12.4 0 0 1 12 5c3 0 5.8 1.1 7.9 3M12 19h.01"/></svg>
+          </span>
+          <div style="font-size:12.5px; font-weight:700; margin-top:7px;">已离线</div>
+          <div class="dim" style="font-size:10px; margin-top:2px;">上次更新 <span class="tnum">20:41</span></div>
+          <div style="height:8px;"></div>
+          <button class="rbtn-ui gho" style="padding:8px 18px;">重新连接</button>
+          <div style="flex:0.35"></div>
+          <div class="rev-mini" style="white-space:nowrap; font-size:8.5px; padding:6px 9px;">
+            <span class="rk">⌀</span>
+            <span>已在其他设备上解绑 · 上次连接 <span class="tnum">19:02</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 用量(低功耗) -->
+      <section class="scene" data-scene="usage">
+        <div class="rscr">
+          <div class="rbrand" style="margin-top:0;">Octoooo</div>
+          <div class="fine" style="font-size:9px;">最后采集 <span class="tnum">21:07</span></div>
+          <div style="flex:0.35"></div>
+          <div class="ring-wrap">
+            <svg width="112" height="112" viewBox="0 0 112 112">
+              <circle class="ring-bg" cx="56" cy="56" r="46" fill="none" stroke-width="9"/>
+              <circle class="ring-fg" cx="56" cy="56" r="46" fill="none" stroke="var(--accent)" stroke-width="9" stroke-dasharray="121.4 289" style="filter:drop-shadow(0 0 7px rgba(110,168,254,0.5));"/>
+            </svg>
+            <div class="ctr">
+              <div style="font-size:10px; color:var(--muted);">Codex</div>
+              <div class="p" style="font-size:26px; font-weight:750;">42<span style="font-size:12px; color:var(--muted);">%</span></div>
+              <div class="u">5h 窗口</div>
+            </div>
+          </div>
+          <div style="flex:0.35"></div>
+          <div style="font-size:10px; color:var(--muted);">已用 <b style="color:var(--text);" class="tnum">42%</b> · 剩余 <b style="color:var(--text);" class="tnum">58%</b></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+
+<script>
+(function () {
+  var card = document.getElementById("w8-card");
+  var pages = [
+    { nm: "Docs", src: "来自桌面 · 21:03", body: "整理会议纪要<br>并补充待办项", pg: "1/2 · 滑动查看" },
+    { nm: "Atlas", src: "来自 MacBook Pro · 21:07", body: "梳理项目要点<br>更新方案草稿", pg: "2/2 · 滑动查看" }
+  ];
+  var cur = 0, busy = false;
+  function render(i) {
+    var p = pages[i];
+    card.innerHTML =
+      '<div style="display:flex; flex-direction:column; align-items:center; gap:5px;">' +
+      '<span style="width:26px; height:26px; border-radius:8px; background:var(--attention-dim); border:1px solid rgba(217,161,63,0.3); display:flex; align-items:center; justify-content:center;">' +
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--attention)" stroke-width="1.8"><path d="M6 2.5h8L19 7.5V21.5H6z"/><path d="M14 2.5v5h5"/></svg></span>' +
+      '<div><div class="nm">' + p.nm + '</div><div class="src">' + p.src + '</div></div></div>' +
+      '<div class="body">' + p.body + '</div>' +
+      '<div class="pg">' + p.pg + '</div>';
+  }
+  function go(dir) {
+    if (busy) return;
+    var n = cur + dir;
+    if (n < 0 || n > 1) return;
+    busy = true;
+    card.classList.add(dir > 0 ? "slide-l" : "slide-r");
+    setTimeout(function () {
+      cur = n; render(cur);
+      card.classList.remove("slide-l", "slide-r");
+      card.style.transform = "translateX(" + (dir > 0 ? 46 : -46) + "px)";
+      requestAnimationFrame(function () {
+        card.style.transform = "";
+        setTimeout(function () { busy = false; }, 240);
+      });
+    }, 200);
+  }
+  document.getElementById("w8-prev").addEventListener("click", function () { go(-1); });
+  document.getElementById("w8-next").addEventListener("click", function () { go(1); });
+  /* 触屏滑动 */
+  var sx = null;
+  card.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  card.addEventListener("touchend", function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 28) go(dx < 0 ? 1 : -1);
+    sx = null;
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

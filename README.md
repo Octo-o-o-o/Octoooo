@@ -107,6 +107,7 @@ pnpm gate
 | [docs/20-contract-upgrade-IMPL-PROMPT.md](docs/20-contract-upgrade-IMPL-PROMPT.md) | 三份核心契约 1.1.0 一次性升版施工合同（S0–S6 竖切、阶段版本矩阵、两种互斥 rollback、红线） | 交接文档（S3 c2 有效 GREEN；已实施于 `d492d04` / `7e02e1e`；历史 P2 sweep 见 [triage §7](docs/review/2026-09-02-routing-presentation-dimensions-review-triage.fable.md)） |
 | [docs/21-daily-use-convergence-plan-Astra.md](docs/21-daily-use-convergence-plan-Astra.md) | 日用闭环与 Watch Lite 方案（r3） | 方案（尚未实施；默认 W0 只读原型，CORE 须明确选择） |
 | [docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md](docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md) | 日用闭环 / Watch Lite 施工合同（r3） | 交接文档（尚未派发实施；策略合同仍有效；默认 W0，不部署整套核心；真实腕上 / 审批 / 上架不在 W0） |
+| [个人多端接入方案](docs/plan/2026-09-09-personal-multi-surface-integration-plan.md) | r5：任务＋用量常驻、15目标形态；[图集](docs/image2code/20260909-2202-octoooo-first-wave/README.md)；[完整实施prompt](docs/plan/2026-09-09-personal-multi-surface-integration-plan-IMPL-PROMPT.md) | 视觉方向已认可，待新会话采用交接实施；既有CORE/W0历史不变 |
 | [docs/review/2026-09-05-main-consolidation-Astra.md](docs/review/2026-09-05-main-consolidation-Astra.md) | 2026-09-05 本地分支 / worktree 整合说明 | 整合边界（开发代码可整合 ≠ 生产就绪） |
 | [docs/contracts/](docs/contracts/README.md) | Provider inventory、Activity、事件信封三份 JSON Schema 与 validator profile | canonical · 机器契约 |
 | [firmware/tab5/](firmware/tab5/README.md) | ESP32-P4 两阶段固件、ESP32-C6 配套固件与实机步骤 | 实现与硬件验收手册 |

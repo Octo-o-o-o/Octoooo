@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Octoooo · Apple Watch S9 — 概念 Demo</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<style>
+  /* Apple Watch S9 45mm 框架 */
+  .frame-watch { width: 250px; height: 310px; border-radius: 76px; }
+  .frame-watch .screen { border-radius: 66px; }
+  .crown {
+    position: absolute; right: -5px; top: 66px;
+    width: 6px; height: 46px; border-radius: 4px;
+    background: linear-gradient(90deg, #4a4e57, #23252b 60%, #3a3d45);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+  }
+  .crown::after {
+    content: ""; position: absolute; inset: 4px 1.5px;
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,0.14) 0 1.5px, transparent 1.5px 4px);
+    border-radius: 2px;
+  }
+  .sidebtn {
+    position: absolute; right: -4px; top: 126px;
+    width: 5px; height: 62px; border-radius: 3px;
+    background: linear-gradient(90deg, #3a3d45, #191b20 60%, #2c2f36);
+  }
+
+  /* 屏内通用 */
+  .wbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 18px 2px;
+    font-size: 10.5px; color: var(--muted);
+  }
+  .wbar .b { font-weight: 650; color: var(--text); letter-spacing: 0.02em; }
+  .wbar .tnum { font-variant-numeric: tabular-nums; }
+  .wscr {
+    flex: 1; display: flex; flex-direction: column;
+    padding: 8px 12px 16px;
+    overflow: hidden;
+    background: radial-gradient(120% 60% at 50% -12%, rgba(110,168,254,0.05), transparent 55%), #000;
+  }
+  .wcenter { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+
+  .ic-disc {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--hairline-strong);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
+  }
+
+  /* 大胶囊行 */
+  .caps {
+    display: flex; align-items: center; gap: 9px;
+    height: 47px; border-radius: 999px; padding: 0 15px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .caps + .caps { margin-top: 8px; }
+  .caps .l { flex: 1; font-size: 13px; font-weight: 600; }
+  .caps .n { font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .caps.amber .n { color: var(--attention); }
+  .caps.blue .n { color: var(--accent); }
+  .caps.green .n { color: var(--success); }
+  .cdot { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+  .cdot.amber { background: var(--attention); box-shadow: 0 0 10px rgba(217,161,63,0.5); }
+  .cdot.blue { background: var(--accent); box-shadow: 0 0 10px rgba(110,168,254,0.5); }
+  .cdot.green { background: var(--success); box-shadow: 0 0 10px rgba(63,182,139,0.45); display:flex; align-items:center; justify-content:center; color:#06110c; }
+
+  .upd-row {
+    display: flex; align-items: center; gap: 7px;
+    margin-top: 10px; padding: 8px 6px 0 10px;
+    font-size: 10.5px; color: var(--muted);
+  }
+  .upd-row .chev { margin-left: auto; color: var(--faint); }
+
+  /* 事项卡 */
+  .wcard {
+    border-radius: 16px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 11px 12px;
+  }
+  .wcard .hd { display: flex; align-items: center; gap: 8px; }
+  .wcard .nm { flex: 1; font-size: 13px; font-weight: 650; }
+  .wcard .sub { font-size: 10px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .wcard .meta { margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 7px; }
+  .wcard .mrow { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--faint); }
+  .wcard .mrow + .mrow { margin-top: 4px; }
+  .wcard .mrow .v { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .doc-ic {
+    width: 26px; height: 26px; border-radius: 7px; flex: none;
+    background: var(--accent-dim); color: var(--accent);
+    border: 1px solid rgba(110,168,254,0.25);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .attn-line { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 650; margin: 2px 2px 9px; }
+
+  .wbtn {
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 999px; padding: 11px;
+    font-size: 13px; font-weight: 650;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.09);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .wbtn.sm { padding: 9px; font-size: 11.5px; }
+
+  /* 表盘 */
+  .face-date { font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 30px; }
+  .face-time {
+    font-size: 58px; font-weight: 250; letter-spacing: 0.02em;
+    color: #f2f5fa; font-variant-numeric: tabular-nums; line-height: 1.05;
+  }
+  .complic {
+    width: 66px; height: 66px; border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  }
+  .complic .d { width: 8px; height: 8px; border-radius: 50%; background: var(--attention); box-shadow: 0 0 8px rgba(217,161,63,0.6); }
+  .complic .n { font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .complic .l { font-size: 7.5px; color: var(--faint); letter-spacing: 0.06em; }
+
+  /* 用量卡 */
+  .u-card {
+    border-radius: 16px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 10px 12px;
+    display: flex; align-items: center; gap: 11px;
+  }
+  .u-card .nm { font-size: 11.5px; font-weight: 650; display: flex; align-items: baseline; gap: 6px; }
+  .u-card .nm .win { font-size: 9px; color: var(--muted); border: 1px solid rgba(255,255,255,0.14); padding: 1px 5px; border-radius: 999px; }
+  .u-card .nums { font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .u-card .nums b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .u-card .foot { font-size: 9px; color: var(--faint); margin-top: 4px; }
+  .ring-wrap .ctr .p { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<script>
+  window.OCTO_DEVICE = { name: "Apple Watch S9", note: "watchOS · 45mm" };
+  window.OCTO_SCENES = [
+    { id: "connect", t: "连接",     d: "手表只读无键盘,引导回 iPhone 完成绑定", group: "flow" },
+    { id: "glance",  t: "一眼",     d: "等你 2 · 进行中 3 · 已完成 0,更新于 21:08", group: "flow" },
+    { id: "item",    t: "事项",     d: "最小公开摘要卡:发现 21:07 / 送达 21:08", group: "flow" },
+    { id: "notify",  t: "提醒",     d: "最小投影「有一项需要查看」,点开卡片不标读", group: "flow" },
+    { id: "face",    t: "表盘入口", d: "表盘 complication 是快照,不承诺实时刷新", group: "flow" },
+    { id: "offline", t: "断连",     d: "与 iPhone 断开,最新状态未知,上次更新 21:08", group: "flow" },
+    { id: "empty",   t: "空态",     d: "全部平静是独立场景,不与断连混为同一状态", group: "flow" },
+    { id: "usage",   t: "用量",     d: "表盘变体 + Codex 5h 已用 42%,21:07 更新", group: "usage" }
+  ];
+</script>
+
+<div class="stage">
+  <header class="stage-head">
+    <div class="brand">Octoooo · Surface 15</div>
+    <h1>Apple Watch S9</h1>
+    <div class="sub">watchOS 腕上端 · 只读投影 · 全部数据为合成演示</div>
+  </header>
+
+  <div class="device frame-watch">
+    <div class="crown"></div>
+    <div class="sidebtn"></div>
+    <div class="screen">
+
+      <!-- 01 连接 -->
+      <section class="scene" data-scene="connect">
+        <div class="wbar"><span class="b">Octoooo</span><span class="tnum">21:08</span></div>
+        <div class="wscr">
+          <div class="wcenter" style="gap:10px;">
+            <div class="ic-disc">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0l-2.4 2.4a5 5 0 0 0 7.1 7.1L13 18.1"/></svg>
+            </div>
+            <div style="font-size:13.5px; font-weight:700;">在 iPhone 上完成绑定</div>
+            <div class="dim" style="font-size:10px; line-height:1.6;">打开 iPhone 上的 Octoooo<br>完成设备连接</div>
+          </div>
+          <button class="wbtn sm">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+            在 iPhone 上打开
+          </button>
+        </div>
+      </section>
+
+      <!-- 02 一眼 -->
+      <section class="scene" data-scene="glance">
+        <div class="wbar"><span class="b">Octoooo</span><span class="tnum">21:08</span></div>
+        <div class="wscr">
+          <div class="caps amber" data-goto="item"><span class="cdot amber"></span><span class="l">等你</span><span class="n">2</span></div>
+          <div class="caps blue" data-goto="item">
+            <span class="cdot blue" style="background:transparent; box-shadow:none; display:flex; align-items:center; justify-content:center;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="var(--accent)"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.9l11.2-7.2a1 1 0 0 0 0-1.7L8.5 3.9a1 1 0 0 0-1.5.9z"/></svg>
+            </span>
+            <span class="l">进行中</span><span class="n">3</span>
+          </div>
+          <div class="caps green">
+            <span class="cdot green">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
+            </span>
+            <span class="l">已完成</span><span class="n">0</span>
+          </div>
+          <div class="upd-row">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            更新于 <span class="tnum">21:08</span>
+            <span class="chev">›</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 事项 -->
+      <section class="scene" data-scene="item">
+        <div class="wbar"><span style="color:var(--accent);" data-goback>‹ 事项</span><span class="tnum">21:08</span></div>
+        <div class="wscr">
+          <div class="attn-line"><span class="udot"></span>有一项需要查看</div>
+          <div class="wcard">
+            <div class="hd">
+              <div class="doc-ic">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2.5h8L19 7.5V21.5H6z"/><path d="M14 2.5v5h5"/></svg>
+              </div>
+              <span class="nm">Docs</span>
+              <span class="fine" style="font-size:12px;">›</span>
+            </div>
+            <div class="sub">AI 发现一个需查看的内容</div>
+            <div class="meta">
+              <div class="mrow">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                发现时间<span class="v">21:07</span>
+              </div>
+              <div class="mrow">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>
+                送达时间<span class="v">21:08</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 提醒 -->
+      <section class="scene" data-scene="notify">
+        <div class="wbar"><span class="b">Octoooo</span><span class="tnum">21:08</span></div>
+        <div class="wscr">
+          <div class="attn-line"><span class="udot"></span>有一项需要查看</div>
+          <div class="wcard">
+            <div class="hd">
+              <div class="doc-ic">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2.5h8L19 7.5V21.5H6z"/><path d="M14 2.5v5h5"/></svg>
+              </div>
+              <span class="nm">Docs</span>
+            </div>
+            <div class="sub">AI 发现一个需查看的内容</div>
+          </div>
+          <div style="flex:1"></div>
+          <button class="wbtn" data-goto="item">查看</button>
+          <div class="fine" style="text-align:center; margin-top:7px; font-size:9px;">点开卡片不标读 · 未读标记保留</div>
+        </div>
+      </section>
+
+      <!-- 05 表盘入口 -->
+      <section class="scene" data-scene="face">
+        <div class="wscr" style="align-items:center; text-align:center;">
+          <div class="face-date">9月9日 周三</div>
+          <div class="face-time">21:08</div>
+          <div style="flex:1"></div>
+          <div class="comp" data-goto="glance">
+            <span class="d"></span>
+            <span class="n">2</span>
+            <span class="l">Octoooo</span>
+          </div>
+          <div class="fine" style="font-size:8.5px; margin-top:8px;">表盘入口为快照 · 刷新由系统决定</div>
+        </div>
+      </section>
+
+      <!-- 06 断连 -->
+      <section class="scene" data-scene="offline">
+        <div class="wbar"><span class="b">Octoooo</span><span class="tnum">21:08</span></div>
+        <div class="wscr">
+          <div class="wcenter" style="gap:8px;">
+            <div class="ic-disc" style="color:var(--error); border-color:rgba(224,93,93,0.3);">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18"/><path d="M10 14a5 5 0 0 0 6.3.6M14 10a5 5 0 0 0-6.3-.6"/><path d="M11 5.9l1.4-1.4a5 5 0 0 1 7.1 7.1l-.8.8M13 18.1l-1.4 1.4a5 5 0 0 1-7.1-7.1l.8-.8"/></svg>
+            </div>
+            <div style="font-size:13px; font-weight:700;">与 iPhone 断开连接</div>
+            <div class="dim" style="font-size:10.5px;">最新状态未知</div>
+            <div class="fine tnum" style="font-size:10px;">上次更新 21:08</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 空态(独立场景) -->
+      <section class="scene" data-scene="empty">
+        <div class="wbar"><span class="b">Octoooo</span><span class="tnum">21:08</span></div>
+        <div class="wscr">
+          <div class="wcenter" style="gap:9px;">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="1.7"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-13 15"/><path d="M5 19c3-5 7-8.5 11-10.5"/></svg>
+            <div style="font-size:13.5px; font-weight:700; color:var(--success);">全部平静</div>
+            <div class="fine" style="font-size:9px;">(仅作状态示例 · 独立于断连)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 用量 -->
+      <section class="scene" data-scene="usage">
+        <div class="wscr" style="align-items:center; text-align:center;">
+          <div style="font-size:10.5px; color:var(--muted); margin-top:16px;">9月9日 周三</div>
+          <div style="font-size:46px; font-weight:250; letter-spacing:0.02em; color:#f2f5fa; font-variant-numeric:tabular-nums; line-height:1.1;">21:08</div>
+          <div class="u-card" style="margin-top:12px; width:100%; text-align:left;">
+            <div class="ring-wrap">
+              <svg width="54" height="54" viewBox="0 0 54 54">
+                <circle class="ring-bg" cx="27" cy="27" r="21" fill="none" stroke-width="6"/>
+                <circle class="ring-fg" cx="27" cy="27" r="21" fill="none" stroke="var(--accent)" stroke-width="6" stroke-dasharray="55.4 131.9" style="filter:drop-shadow(0 0 5px rgba(110,168,254,0.5));"/>
+              </svg>
+              <div class="ctr"><div class="p" style="font-size:14px; font-weight:750;">42<span style="font-size:8px; color:var(--muted);">%</span></div></div>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div class="nm">Codex <span class="win">5h</span></div>
+              <div class="nums">已用 <b>42%</b> · 剩余 <b>58%</b></div>
+              <div class="foot">21:07 更新</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+</body>
+</html>

@@ -116,6 +116,7 @@
 | Q7 既有 Agent × 双移动端 | **已裁定**（owner 2026-08-31：先有满意的原 Agent；iOS 与 Android 均为第一期；不自建 reasoning loop） | 不阻塞 docs/10 收口；T0 前不授权新产品代码。canonical：[11](11-existing-agent-terminals-plan.md) |
 | Q8 手表优先 | **已裁定**（owner 2026-09-01：手表为最优先注意力面提前实施；Apple Watch S9 先行实测，安卓系手表逐家验证；v1 = 通知镜像面 + v1.5 轻输入面【腕上语音速记走现有 `/v1/replies`、裁决按钮一律 draft】，均零手表端代码） | 不阻塞 docs/10/11 既有阶段；canonical：[16](16-watch-surface-plan.md) |
 | Q9 接入 E1 前置三问 | **待决**（2026-09-02 从 docs/15 §9 升格：①伪造网关防护形态【fp 校验 / PAKE / 强制 wss】；②自动批默认 role/target/scope 档位及与呈现档位联动；③`octoooo://join` URI 规范实体化） | **阻塞 docs/15 E1 施工合同**；不阻塞 E0/手表 spike |
+| Q10 个人多端外网试用 | **两批视觉方向已认可，完整实施交接已定稿**（owner 2026-09-09：任务＋用量常驻；原14目标＋Q10兼容；已有设备优先） | [多端计划r5](plan/2026-09-09-personal-multi-surface-integration-plan.md)与[IMPL-PROMPT](plan/2026-09-09-personal-multi-surface-integration-plan-IMPL-PROMPT.md)：新会话明确采用后实施。本会话只交接，产品未实施；Q7延续、Q8历史不改、Q9仍阻塞E1 |
 
 **方案引用（2026-09-05，不改上表裁定）**：[docs/21](21-daily-use-convergence-plan-Astra.md) /
 [docs/22](22-daily-use-convergence-IMPL-PROMPT-Astra.md) 为 r3 日用闭环与 Watch Lite 方案及施工合同，

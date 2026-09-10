@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L13 · Oasis 侧键</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L13</p>
+    <h1>Oasis 侧键</h1>
+    <p class="why">侧键 chrome / 实验弱 Web，不是 Aindle 锁屏（锁屏走 L43）。Oasis 1 默认右侧厚握 + 两颗长键；横握键转到长边。触摸不要当主路径。封闭 Kindle 不当 I。</p>
+    <div class="kit-meta">
+      <span>1072×1448</span><span>右侧双键</span><span>竖 / 横握</span><span>弱 Web P1</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="oasis" class="on">竖</button>
+        <button data-set="variant" data-value="oasis-l">横握</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="keys">keys</button>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel eink oasis" data-variant-host data-variant="oasis" data-variants="oasis oasis-l">
+      <div class="keys" title="右侧翻页键"><i></i><i></i></div>
+      <div class="screen eink-skin" id="screen" data-role="M" data-input="keys" data-state="monitor">
+        <div class="top"><span class="brand">OCTOOOO</span><span>Oasis 1</span></div>
+        <div class="app fill">
+          <main class="pad fill">
+            <div class="block-st block-st-pairing">
+              <div class="h">配对 Oasis</div>
+              <div class="huge">184 293</div>
+              <p class="tiny">到电脑确认。侧键此时无 ack。</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="huge">21:26</div>
+              <p class="h">没有未读</p>
+              <p class="muted">左键翻页 · 右键空翻</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="huge">21:26</div>
+              <div class="card" style="margin-top:10px">
+                <div class="h">Claude · 进行中</div>
+                <p class="tiny">fresh 4s · 1 条</p>
+              </div>
+              <p class="tiny" style="margin-top:10px">侧键翻页。不要把触控当主路径。</p>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="huge">21:26</div>
+              <div class="card" style="margin-top:10px;border-width:2px">
+                <div class="h">2 未读</div>
+                <p>额度 81% · 一条失败</p>
+                <p class="tiny">fresh 12s · 侧键翻下一条</p>
+              </div>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="huge">21:26</div>
+              <div class="card" style="margin-top:10px;border-width:2px">
+                <div class="h">需要拍板</div>
+                <p>是否允许改 docs/02？</p>
+                <p class="tiny">fresh 3s · 弱端 = draft</p>
+                <div class="btns need-A" style="margin-top:8px">
+                  <button class="btn need-phys">侧键 ack</button>
+                  <button class="btn">去电脑</button>
+                </div>
+                <p class="tiny need-A">侧键 ack 只记 draft，不是真批。</p>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="h">无输入位</p>
+              <p class="muted">Oasis 封闭浏览器不当 I。回发去电脑。</p>
+              <p class="tiny need-I">本壳没有可靠键盘。</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <div class="huge">21:10</div>
+              <div class="card" style="margin-top:10px"><span class="chip">旧</span>
+                <div class="h">Claude · 进行中</div>
+                <p class="tiny">上一帧 · 16 分钟前 · 侧键禁 ack</p>
+              </div>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="huge">— —</div>
+              <div class="card" style="margin-top:10px">
+                <div class="h">OFFLINE</div>
+                <p>保留上帧 · 禁动作</p>
+              </div>
+            </div>
+          </main>
+        </div>
+        <div class="pad tiny" style="border-top:1px solid #111">侧键翻页 · 锁屏路径见 L43 · 本页是弱 Web</div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>与同像素 Paperwhite（L12）差在握把侧 .keys。默认右侧，不是左侧。</li>
+        <li>触摸可有，但不要当主路径。封闭 Kindle 无 composer。</li>
+        <li>横握是 variant，不换族。Aindle 锁屏 PNG 走 L43。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L17 · 墨水桌牌</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L17</p>
+    <h1>墨水桌牌</h1>
+    <p class="why">4.2″ 模块、400×300。大字报 + 时间戳。无触、无输入。全刷约数秒，纸色黑字，状态靠字重。</p>
+    <div class="kit-meta">
+      <span>400×300</span><span>4.2″ 模块</span><span>无触</span><span>大字报+时间戳</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="card" class="on">card</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel eink card" data-variant-host data-variant="card" data-variants="card">
+      <div class="screen eink-skin" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="pad fill" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div class="block-st block-st-pairing">
+            <p class="tiny">OCTOOOO · 配对</p>
+            <div class="huge">184 293</div>
+            <p class="h">去电脑确认</p>
+          </div>
+          <div class="block-st block-st-idle">
+            <p class="tiny">OCTOOOO · 空闲</p>
+            <div class="huge">21:26</div>
+            <p class="h">没有未读</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <p class="tiny">OCTOOOO · 1 条</p>
+            <div class="huge">进行中</div>
+            <p class="h">Claude</p>
+          </div>
+          <div class="block-st block-st-unread">
+            <p class="tiny">OCTOOOO · 未读</p>
+            <div class="huge">2</div>
+            <p class="h">额度 81% · 一条失败</p>
+          </div>
+          <div class="block-st block-st-approval">
+            <p class="tiny">OCTOOOO · 待拍板</p>
+            <div class="big">改 docs/02？</div>
+            <p class="h">无触 · 不画钮</p>
+            <p class="tiny need-A">去电脑 · draft</p>
+          </div>
+          <div class="block-st block-st-composing">
+            <p class="tiny">OCTOOOO · 无输入</p>
+            <div class="big">去电脑写</div>
+            <p class="muted need-I">桌牌没有 I</p>
+          </div>
+          <div class="block-st block-st-stale">
+            <p class="tiny">OCTOOOO · 旧</p>
+            <div class="huge">进行中</div>
+            <p class="h">上一帧 Claude</p>
+          </div>
+          <div class="block-st block-st-offline">
+            <p class="tiny">OCTOOOO · OFFLINE</p>
+            <div class="huge">进行中</div>
+            <p class="h">保留上帧 · 禁动作</p>
+          </div>
+          <p class="tiny" style="border-top:1px solid #111;padding-top:6px">
+            <span class="block-st block-st-pairing">时间戳 · 未对时</span>
+            <span class="block-st block-st-idle">stamp 21:26:04</span>
+            <span class="block-st block-st-monitor">fresh 4s · stamp 21:26:08</span>
+            <span class="block-st block-st-unread">fresh 12s · stamp 21:26:01</span>
+            <span class="block-st block-st-approval">fresh 3s · stamp 21:26:11</span>
+            <span class="block-st block-st-composing">stamp 21:26:11</span>
+            <span class="block-st block-st-stale">旧 · 16 分钟前 · stamp 21:10:02</span>
+            <span class="block-st block-st-offline">断线 · 保留 stamp 21:10:02</span>
+          </p>
+        </div>
+        <p class="tiny pad">无触 · 无输入条</p>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>400×300 大字报，不是徽章一行（L16），也不是 10″ 分栏（L15）。</li>
+        <li>无触：A 只写「去电脑 draft」，不要按钮。7.5″ 墙挂只放大，不换族。</li>
+        <li>底部时间戳是新鲜度，不是装饰。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>
