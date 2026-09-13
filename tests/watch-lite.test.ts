@@ -11,6 +11,8 @@ import {
   type WatchLiteProjection,
 } from "../experiments/watch-lite/src/index.js";
 
+import { parseIso } from "../experiments/watch-lite/src/parse.js";
+
 const FIXTURES = join(process.cwd(), "experiments/watch-lite/fixtures");
 const DEMO_NOW = "2026-09-05T12:00:00.000Z";
 
@@ -1342,6 +1344,22 @@ describe("watch-lite projection adapter", () => {
     expect(projection.quota?.windowLabel).toBe("7d");
     expect(projection.quota?.windowMs).toBe(604_800_000);
     expect(projection.quota?.pct).not.toBe(62);
+  });
+
+  it("W0-B3-negative: a single explicitly keyed window cannot be relabelled by other-window evidence", () => {
+    const snapshot = cloneJson(loadJson("snapshots/fresh.json")) as { subscriptions: Array<{ windows: Array<{ key?: string; pct: number }> }> };
+    snapshot.subscriptions[0]!.windows = [{ key: "5h", pct: 62 }];
+    const evidence = [{ ...CLAUDE_USED_5H, windowKey: "7d", windowDurationMs: 604_800_000 }, TASK_SOURCE_FRESH];
+    const mismatch = projectFresh({ snapshot, evidence });
+    expect(mismatch.quota?.pct).toBeNull();
+    expect(mismatch.quota?.lastValidPct).toBeNull();
+    expect(mismatch.quota?.evidenceMissing).toBe(true);
+    const matching = projectFresh({ snapshot, evidence: [CLAUDE_USED_5H, TASK_SOURCE_FRESH] });
+    expect(matching.quota?.pct).toBe(62);
+    snapshot.subscriptions[0]!.windows = [{ pct: 62 }];
+    const unkeyed = projectFresh({ snapshot, evidence });
+    expect(unkeyed.quota?.pct).toBe(62);
+    expect(unkeyed.quota?.windowLabel).toBe("7d");
   });
 
   it("W0-B3-negative: unmatched or conflicting window evidence is unknown rather than mixed", () => {
@@ -2992,5 +3010,15 @@ describe("watch-lite projection adapter", () => {
     expect(JSON.parse(serializeProjection(stale))).toEqual(loadJson("projections/stale.json"));
     expect(JSON.parse(serializeProjection(offline))).toEqual(loadJson("projections/offline.json"));
     expect(JSON.parse(serializeProjection(unknown))).toEqual(loadJson("projections/unknown.json"));
+  });
+});
+
+
+describe("Watch Lite calendar validation", () => {
+  it.each(["2026-02-30T12:00:00Z", "2025-02-29T12:00:00+08:00", "1900-02-29T12:00:00Z", "2026-04-31T12:00:00Z", "2026-09-13T24:00:00Z"])("rejects normalized invalid date %s", value => {
+    expect(parseIso(value)).toBeNull();
+  });
+  it.each(["2024-02-29T12:00:00Z", "2000-02-29T12:00:00+08:00", "2026-09-13T12:00:00.123456789-03:00"])("preserves valid date %s", value => {
+    expect(parseIso(value)).toBe(value);
   });
 });

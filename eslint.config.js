@@ -29,9 +29,10 @@ export default tseslint.config(
     },
   },
   {
-    files: ["web/**/*.js"],
+    files: ["web/**/*.js", "docs/device-surface-kit/html/**/*.js"],
     languageOptions: {
       globals: {
+        AbortController: "readonly",
         caches: "readonly",
         clearInterval: "readonly",
         clearTimeout: "readonly",
@@ -52,13 +53,14 @@ export default tseslint.config(
         setTimeout: "readonly",
         Uint8Array: "readonly",
         URL: "readonly",
+        URLSearchParams: "readonly",
         WebSocket: "readonly",
         window: "readonly",
       },
     },
   },
   {
-    files: ["scripts/**/*.mjs", "examples/**/*.mjs", "experiments/**/*.mjs"],
+    files: ["scripts/**/*.mjs", "examples/**/*.mjs", "experiments/**/*.mjs", "tests/**/*.mjs"],
     languageOptions: {
       globals: {
         AbortSignal: "readonly",

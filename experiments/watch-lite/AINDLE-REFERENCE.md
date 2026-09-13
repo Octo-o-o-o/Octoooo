@@ -51,3 +51,7 @@ snapshot.v2 **没有**限额方向、实际窗口长度、源采样时间；W0 �
 - `snapshot.hosts`（`id`）：逐条校验通过后按 id 唯一化。完全相同重复（label、os、seenAt、status 一致）去重为一条且集合仍可信；同 id 任一上述字段冲突则整个 hosts 集合不可信（`hostsTrusted=false` → `countsAre=unknown`、计数 null），与数组顺序无关。去重后任一记录 `status!==ok` 仍并入 stale；`knownHostIds` 来自唯一化后的集合。`hostSeenAt` 只在集合可信且非空时取唯一化后各 host 的最新 `seenAt`（max），不可信或空集为 null。`hostSeenAt` 是已知主机最近一次被看到的时间，不是源采样时间；`hostSeenIsNotSourceFresh` 恒为 true，不参与 freshness.kind 或计数。
 - `freshness.staleHosts`：解析后经 Set 使用，重复 id 不双计。
 - `request.publicAliases`：对象键天然唯一。`previous.quota` 为单对象，无数组首项/双计路径。
+
+## 2026-09-13 窗口绑定补充
+
+上游通用窗口标签与独立证据的实际时长须分开：证据显式提供 `windowKey` 时，不能匹配另一个已标明的窗口 key；未提供 key 的唯一窗口才可沿用独立时长证据，以保留上游曾压成 5h 标签的真实 90m 语义。该兼容推断不适用于多窗口。回归见 `tests/watch-lite.test.ts` 的单窗口错配与分钟窗口用例。

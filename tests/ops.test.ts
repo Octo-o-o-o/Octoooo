@@ -29,8 +29,12 @@ import {
   summarizeLaunchdStatus,
   writeValidatedPlist,
 } from "../scripts/launchd.mjs";
-import { createBackup, verifyBackup, verifyOneOhRollbackBundle } from "../src/backup.js";
+import { createBackup, prepareRestore, verifyBackup, verifyOneOhRollbackBundle } from "../src/backup.js";
 import { SQLITE_SIDECAR_SUFFIXES, lstatOptional } from "../src/private-fs.js";
+
+import { Store } from "../src/store.js";
+import { QueryAuthorization, parseQueryGrant } from "../src/authorization.js";
+import type { RoutingService } from "../src/routing.js";
 
 interface BackupResult {
   status: string;
@@ -181,6 +185,47 @@ describe("运维脚本", () => {
     for (const directory of directories.splice(0)) {
       rmSync(directory, { recursive: true, force: true });
     }
+  });
+
+  it("恢复撤销前备份不会复活旧设备凭据或对象授权，且不修改原备份", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-restore-test-"));
+    directories.push(directory); seedCanonicalRollbackFiles(directory);
+    const databasePath = join(directory, "source.sqlite");
+    const source = new Store(databasePath);
+    const routing = { why: () => null } as unknown as RoutingService;
+    const auth = new QueryAuthorization(source, routing);
+    const now = new Date().toISOString();
+    source.createPairing({ code: "123456", device_id: "phone", label: "phone", requested_at: now,
+      expires_at: new Date(Date.now() + 60000).toISOString(), approved_at: null,
+      requested_protocol_version: null, requested_capabilities: null, requested_profile: null });
+    source.approvePairing("123456", "surface", "web-surface", ["activity:view", "quota:view"], "old-token-hash", now);
+    auth.rebind("phone");
+    auth.replace("phone", parseQueryGrant({ source_ids: ["allowed"], activity_ids: [], source_keys: ["account"], include_history: true }));
+    const eventLog = join(directory, "events.jsonl"); writePrivateCopy(eventLog, "");
+    try {
+      const backup = await createBackup(isolatedBackupEnv(directory, {
+        OCTO_DB_PATH: databasePath, OCTO_EVENT_LOG: eventLog, OCTO_BACKUP_DIR: join(directory, "backups"),
+      }), directory);
+      source.revokeDevice("phone", now); expect(auth.active("phone")).toBe(false);
+      const original = sha256File(join(backup.backup, "octoooo.sqlite"));
+      const output = join(directory, "prepared");
+      expect(prepareRestore(backup.backup, output)).toMatchObject({ status: "prepared", revoked_devices: 1 });
+      expect(() => prepareRestore(backup.backup, output)).toThrow("新目录");
+      expect(() => prepareRestore(backup.backup, join(backup.backup, "nested"))).toThrow("原备份");
+      expect(sha256File(join(backup.backup, "octoooo.sqlite"))).toBe(original);
+      expect(verifyBackup(backup.backup).status).toBe("verified");
+      const restored = new Store(join(output, "octoooo.sqlite"));
+      try {
+        const restoredAuth = new QueryAuthorization(restored, routing);
+        expect(restoredAuth.active("phone")).toBe(false);
+        expect(restored.getDevice("phone")?.token_hash).not.toBe("old-token-hash");
+        expect(restored.getDevice("phone")?.revoked_at).not.toBeNull();
+        expect(restored.getPairing("123456")).toBeNull();
+        expect(restoredAuth.description("phone").grant.source_keys).toEqual([]);
+      } finally { restored.close(); }
+      expect(statSync(output).mode & 0o077).toBe(0);
+      expect(statSync(join(output, "octoooo.sqlite")).mode & 0o077).toBe(0);
+    } finally { source.close(); }
   });
 
   it("从 WAL 数据库和 JSONL 生成可校验备份并执行受限保留", () => {
@@ -834,9 +879,25 @@ describe("运维脚本", () => {
     child.stderr.on("data", (chunk: string) => {
       stderr += chunk;
     });
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    child.kill("SIGTERM");
-    await new Promise<void>((resolve) => child.once("close", () => resolve()));
+    await new Promise<void>((resolve) => {
+      const finish = (): void => {
+        clearTimeout(timer);
+        child.stderr.off("data", onData);
+        child.off("close", finish);
+        resolve();
+      };
+      const onData = (): void => {
+        if (/JSON|Mac Surface|运行失败|Unexpected|position/u.test(stderr)) finish();
+      };
+      const timer = setTimeout(finish, 5_000);
+      child.stderr.on("data", onData);
+      child.once("close", finish);
+    });
+    if (child.exitCode === null && child.signalCode === null) {
+      const closed = new Promise<void>((resolve) => child.once("close", () => resolve()));
+      child.kill("SIGTERM");
+      await closed;
+    }
     await new Promise<void>((resolve) => wss.close(() => resolve()));
     const lines = stderr
       .split("\n")

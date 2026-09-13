@@ -203,3 +203,50 @@ M5Stack 官方资料说明板载 C6 出厂已有 Wi-Fi SDIO 固件，并提供�
 - ⚠️ 断网重连后按网关权威状态同步。
 
 当前没有照片或实机串口记录，因此本文没有创建占位图片，也没有伪造任何设备输出。
+
+## 2026-09-12 用量投影与语音输入增量
+
+本增量把两处占位做成真实实现：待机页用量区（网关 quota 投影）与语音输入页（固件录音 →
+WS 分片上传 → 网关 STT → 识别文本走 `reply.submit` 同路径进 `test-inbox`）。
+
+已验证（非实机）：
+
+- ✅ 网关侧 `pnpm gate` 全绿（lint / typecheck / 962+2 单测 / Chromium 浏览器测试 19 项 /
+  e2e / build）；e2e 实测 `quota_sync_received=true`、`quota_rest_ok=true`、
+  `audio_recognized=true`、`reply_side_effect_allowed=false`；
+- ✅ 数据源实测：CodexBar CLI（`/Applications/CodexBar.app/Contents/Helpers/CodexBarCLI
+  usage --format json`）在本机真实输出 codex/claude/cursor/kimi 等账号的结构化用量 JSON；
+- ✅ 固件 `idf.py -B build-device build` 通过，`pnpm firmware:manifest --stage p4-stage2
+  --build-dir firmware/tab5/build-device` 通过；当前 binary 2425680 bytes，
+  SHA-256 `179df3f48e80446373091382874eeccd56a631db6008438a86d1d324dede2f9d`，
+  manifest `created_at 2026-09-11T16:19:17Z`、`dirty: true`（工作树未提交，如实记录）；
+- ✅ 语音链路以假 STT 命令完成全栈测试（分片组装、幂等 request_id、临时 WAV 用后即删、
+  未配置时返回 `unconfigured` 诚实状态）；本机未安装 whisper.cpp，`OCTO_STT_COMMAND`
+  默认关闭属预期。
+
+待实机（设备到货且 owner 在场时按 `firmware/tab5/README.md` §4 顺序补齐）：
+
+- ⚠️ 用量卡真机渲染：多账号多窗口条形、>90% amber / 100% red、reset 倒计时、采样时间，
+  以及「等待网关用量投影 / 数据源未配置 / 采样失败 / 已过期」四种诚实状态的实际呈现；
+- ⚠️ 存量 token 升级路径：revoke + 擦除 NVS + 重新配对后 `quota:view` 生效的真实走查；
+- ⚠️ 语音：ES7210 麦克风实采（增益 24 dB 起调）、15s 上限、点按起停、上传/识别/失败
+  四态 UI、识别文本真机确认入 `test-inbox`（`pnpm exec tsx src/cli.ts inbox` 核对）；
+- ⚠️ 真实 whisper.cpp 端命令配置后的端到端识别（当前仅有假命令证据）；
+- ⚠️ 断网重连后用量快照以 `quota.sync` 权威收敛、离线期间展示缓存快照的真实表现。
+
+本轮没有照片或实机串口记录；编译通过与测试通过不冒充实机结果。
+
+## 2026-09-12 交互收敛增量（合并回复入口 / 用量页设为默认 / 时钟降级顶栏）
+
+- ✅ 详情页「文本回复」「语音回复」合并为单一「回复 »」composer：文本键盘与语音录音面板
+  同页切换；语音改为草稿确认模式（`audio.begin` 新增可选 `submit:false`，识别文本回填输入框
+  可编辑，用户点「发送」才经 `reply.submit` 进 test-inbox）；固定回发保持一键即发不合并；
+- ✅ 用量页成为开机与配对后的默认页，底部导航顺序 [用量][事项]；大时钟从用量页移除，
+  日期时间降级为顶栏右侧状态区两行小字（未校时显示 `--:--`），用量页顶部仅保留采样节奏与
+  投影时间元信息行，用量卡列表占满页面；
+- ✅ 网关侧 `pnpm test` 965 项全绿、`pnpm e2e` 通过；固件构建通过并重新生成 manifest：
+  binary 2424880 bytes，SHA-256 `1d45f25486cc6e9a255501370df2033235e8fd9d7dc86923b5130f8cc722e2ab`，
+  `created_at 2026-09-11T16:47:58Z`、`dirty: true`；
+- ⚠️ 待实机：composer 合并后的触摸流（录音面板切换、草稿回填编辑、发送）、用量默认页的
+  首屏观感、顶栏时钟可读性、删除语音独立页后的返回路径，均需按 firmware README §4 更新后的
+  步骤在真机走查。

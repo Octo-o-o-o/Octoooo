@@ -1,0 +1,240 @@
+[
+  {
+    "path": "config/device-edge.nginx.conf.example",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "0fd7cfcd4c70b2c34b36b6635d09ec92a31b67dac61a6a752da5e94a1812697b",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "docs/contracts/authorization-grant.1.2.0.schema.json",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "08f8aa3789c1a47d5876261ba7f2b538ec65f48ffe2e3906c0815bc2108a38cb",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "docs/contracts/resources-1.2.md",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "3b30ea3a71d5f7948c7b8bb8a584b2f0b26a35595620130fcabd84149d3f2034",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "docs/contracts/source-observation.1.2.0.schema.json",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "7a74893a25cec6d7e574f1d0da353aaa4892cc2020dce6c066c0b709988435a8",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "docs/contracts/sync-delta.1.2.0.schema.json",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "a4bf04081f2210cc2ad0e45ca0c66bdbb45d68e3b0b491d2ee5c6bc1d0cb7a67",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "docs/contracts/sync-snapshot.1.2.0.schema.json",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "8cf8e85223ca0a0f764cba0668e6f2c303dfa8ba720ad8310c1534c391d71642",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "docs/contracts/usage-observation.1.2.0.schema.json",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "5aa5e860bd5fe6e06d720247e5a79f12ecf537abb624958a3c4a8d423959cc4d",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "docs/operations-personal-surfaces.md",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "fd5262efa2364a957277b6b3daa7a18192c11865132e620854784dbe3c0d5a3a",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "docs/review/2026-09-12-personal-r6-c1.codex.md",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "5a5039385850ba727f8349ff6ac2d5e8d99ebdadfc31bb74b6bd69652b4ecce4",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "firmware/tab5/main/octo_paging.h",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "b726bb4c0495b9f4a0270561a066091d25a18cfadc528b0ad30d9ff8d33c37cc",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "scripts/build-web-sync.mjs",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "f20f221ad02e9d9895a7ba0c88c4d9762853197d0a6513051ed7722c7195c107",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "scripts/display-projection.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "943e98da692530f68e2a6f0afe23af7b8812306e91f83959effb95b4a92b37a2",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "scripts/replay-readonly-sources.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "60a368873b37b3a68f2509d9aa8cfd7053dbebd4fd9a99b0401ca8f9bf3d4fc0",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "scripts/test-browser-all.mjs",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "f0cea6e74cd2ad5851b49764b8218a4dec83c1534b8e63a21fea4a389e57a466",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "scripts/verify-demo-surfaces.mjs",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "39a6a066cd8785a1aa3ea2edd7443f1e88a53490b46bb87def60d2702fd69574",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "src/adapters/codex-websocket.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "fc1f06599d1814fabbf493efb6df77ae93c29a8c811203a201d01a0b7bf1b4bf",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "src/adapters/device-projection.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "05508e5050b2689a83588fda09d7d5bd6882162a12f7114c3f7d2de15734552c",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "src/adapters/readonly-sources.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "eb0b72124631cbd4342e0bed34e0dc60b0dadb6858be5ee14353503de85ab8b3",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "src/push.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "306fc145333c5c731e4ef93e83edead7692d5e0a30945191f3010e3eae31a104",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "src/resource-contracts.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "73914d761b73ab17c9f6a79db2684bdbf9035d5fbfc9dedf2c46846c65edf857",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "src/resource-projection.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "53973639541fd525f31653978ebddab3b8dbfe42bf24472f2af96c9f8df43360",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "src/source-observation.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "e2fddd5c32a75b18c8ec378b7ef3917c147fad430a0b4fcbb1961e13012ee863",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "src/sync-client.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "692d4f25913684f431db9c872b3b7938ea7d58d5ae99bb1d475444fb7a4f9ff6",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "src/sync-service.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "cd7e688b795e7758989433f97a6521a8dc59cb75e5c917b72402953063053284",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "src/usage-observation.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "63176d9b9dd8fdb1fd655953e9bd36a5d6563dbeb57da5a1af09b5ff0e9c50a5",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "tests/authorization.test.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "9fc0129b3746ce7818dee8907880e815f13f8ba4c1a7e2344a029057d7485046",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "tests/core-recovery.test.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "21f14278fe9bf6928eb37086b7a798c204ee35f5d5ab5c006dafcef7f68fd976",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "tests/device-projection.test.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "b8873b116805a5cbaca7b4afbf2082d47d1d722ae638e7b935cce2b9f0670aba",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "tests/firmware-paging.test.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "0d6bafb6308888783c49d0507a700a061ba3dd9e465b5b29125b3bbc5776eee9",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "tests/fixtures/readonly-sources/claude-stream.jsonl",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "1bc242b98547d4a52dde705002f57bf9e8001b5e914eb50c761502098690d118",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "tests/fixtures/readonly-sources/codex-thread-read.json",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "203ca24a2d25e6d2217559e85a04b99ff933f048c77d5e2bf28b97a632fc26db",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "tests/observations.test.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "d1e65046b851702c5cef903e5b77511813f4df3a0fa7f9a494e0315fead3d97f",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "tests/push.test.ts",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "090ed1e9f2a0b6600085176829cfd77919772ea23a9ebad148d1206dfeb719a2",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  },
+  {
+    "path": "web/sync-client.js",
+    "decision": "superseded-v1-alternative-retained-in-private-history",
+    "source_repo_index": 0,
+    "source_sha256": "60917cdf03406e5e4ae5fcf61bd220e47e23d4e990e8bf2afc93cedb1276a8eb",
+    "reason": "r6 v2 canonical replaces alternate v1 authorization/sync/native model; useful fixes already reconciled in prior A/B review"
+  }
+]

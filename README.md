@@ -4,40 +4,13 @@
 让一条事项在所有设备间共享唯一的权威状态（读没读，只记一次）。
 用薄核心契约 + adapter 组合既有生态实现，不重新造轮子。第一块要点亮的屏：M5Stack Tab5。
 
-> 当前状态：**契约 1.1.0 升版已有提交**
-> `d492d04b7e8206811ddbe08705dca6dba2f90098`（S0–S6 实施）与
-> `7e02e1ec643f302c1c4b6b256accb2dbbd3cbe4d`（唯一 final P2 sweep 收口）；历史 sweep
-> 台账见 [triage §7](docs/review/2026-09-02-routing-presentation-dimensions-review-triage.fable.md)。
-> 开发代码可以整合，不等于生产就绪或项目全部完成；边界见
-> [2026-09-05 整合说明](docs/review/2026-09-05-main-consolidation-Astra.md)。
-> [docs/21](docs/21-daily-use-convergence-plan-Astra.md) /
-> [docs/22](docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md) 为 r3 方案与施工合同，
-> **尚未实施**；默认 W0 只读原型，CORE 须明确选择。docs/10 软件出口、2026-09-02 文档 ↔ 实施
-> 对账、W-fix-2、docs/19 D1=S1 / D2=A 与 docs/20 施工合同评审 GREEN 是**历史阶段**；
-> 其测试与门禁只称历史，不宣称是此次整合的新门禁通过。
-> [docs/10](docs/10-no-tab5-readiness-IMPL-PROMPT.md) 的软件门禁为历史 `LOCAL_GREEN`（2026-08-31 三引擎补绿）；
-> 跨设备加固、Web Surface 重设计与 PWA、Tab5 列表式 UI、W-fix 与 W-fix-2 均已实施
-> （W-fix-2 证据 [w-fix-2-evidence](docs/review/w-fix-2-evidence.md)）；历史文档 ↔ 实施
-> 双向对账、零上下文 Codex 交叉评审与门禁记录见 [对账 readback](docs/review/2026-09-02-docs-vs-implementation-readback.fable.md)。
-> [docs/19](docs/19-routing-presentation-dimensions-plan.md) 契约方案经 c3 有效 GREEN 定稿，
-> owner 已裁 D1=S1 / D2=A（§9）；[docs/20](docs/20-contract-upgrade-IMPL-PROMPT.md) 是其施工合同
-> （S3 c2 有效 GREEN，`validate_handoff.py` valid），升版已落盘。三份 schema、
-> `devices.yaml` 与代码已为 1.1.0。其余候选（docs/11 T0、docs/15 E1、docs/22 W0/CORE）仍按
-> [docs/05 §3.1](docs/05-open-questions-and-next.md) 由 owner 裁决，不因本整合写成已授权；
-> [docs/09](docs/09-cross-device-hardening-IMPL-PROMPT.md) 只作历史记录，已被 docs/10 supersede。
-> 编译或门禁不等于 Mac mini / iPad / Windows / Harmony / Tab5 实机端到端交付。
-> `pnpm test:browser` 默认 Playwright Chromium；`pnpm test:browser:all` 另跑 Firefox 与 WebKit。
-> WebKit 是兼容预演，不是 Safari/iPad 真机。Tab5 未到货，上屏/触摸仍为 ⚠️；launchd 真实注册、
-> 正式系统激活与真实 ntfy 推送尚未执行。
-> 不设上线预期，"慢而正"优先于"快而糙"，按完整工程标准建设、不设日历排期（docs/01 §6）。
-> 是否开源未定，但仓库按可开源卫生标准维护：不入库凭据与本机路径，
-> 真实环境信息集中于标注了私有层的文件与 gitignored 的 docs/private/。
-> 2026-08-31 起另有新产品规划 [docs/11](docs/11-existing-agent-terminals-plan.md)：在用户已有的
-> Codex / Claude Code 等 Agent 上做 iOS 与 Android 同期终端。它**不**自动承接代码实施，
-> 也不能把 docs/10 未完成的物理验收报绿。
-> 当前 T0 只完成只读探测准备；[docs/13](docs/13-agent-connection-findings.md) 与
-> [Agent 接入矩阵](docs/agent-connection-matrix.json) 的 `t0_connection_status` 保持
-> `NOT_VERIFIED`，不代表真实会话已接入。
+当前主线包含 v1/1.1 网关、CORE 日用修复、r6 对象授权与一致同步、来源/用量事实、独立设备 TLS 与原生推送服务，以及 Tab5 和 AI Passport 固件。r6 的 `/v2/sync/*` 使用 1.2.0 增量合同，旧 REST/WS 握手仍支持 1.0.0/1.1.0。两种版本维度不能混为一谈。
+
+2026-09-13 正在完成本地版本整合和近 30 天双向核对，验收与提交状态见 [本轮记录](docs/review/2026-09-13-main-reconciliation.md)，文档入口见 [docs/README.md](docs/README.md)。历史阶段的未到货、未实施或门禁结果仅描述当时状态，不能覆盖当前记录。
+
+Tab5 和 Passport 已有各自历史实机记录；本轮构建与软件测试不等于重新刷机验收。r6 手机、手表与专用屏的软件候选分属相应项目，GT3 按既有裁决暂缓；真实来源、签名安装、推送到达、恢复及七天使用仍未完整验收。原生推送和设备 TLS 默认关闭。Watch Lite W0 是合成只读实验，CORE 已并入主线；没有把设备回复接入真实 Agent 工具执行的路径。
+
+`pnpm gate` 包含 Chromium，`pnpm test:browser:all` 包含 Chromium、Firefox 和 WebKit。WebKit 兼容测试不是 Safari/iPad 真机验收。真实配置与凭据保留在 gitignored 的私有层。
 
 ## v1 已具备的链路
 
@@ -69,7 +42,8 @@ pnpm exec tsx src/cli.ts send "hello"
 ```
 
 浏览器打开 `http://127.0.0.1:8787/`，核对六位码后运行
-`pnpm exec tsx src/cli.ts pair approve <code> --target web-surface`。完整配置、Surface、备份、
+`pnpm exec tsx src/cli.ts pair approve <code> --target web-surface --scopes activity:view,activity:read,reply:create,quota:view`。
+完整配置、Surface、备份、
 恢复、设备 list/revoke/rotate 和 launchd 步骤见 [运行手册](docs/08-runbook.md)。跨设备验收记录用
 `pnpm evidence:devices -- --input docs/device-evidence-template.json --output docs/private/device-evidence`，
 模板见 [docs/device-evidence-template.json](docs/device-evidence-template.json)。模板示例默认是
@@ -79,6 +53,60 @@ skipped/warning，不表示本轮已跑过；物理项保持 ⚠️，helper 不
 ```sh
 pnpm gate
 ```
+
+## 配额/用量投影（可选）
+
+设置 `OCTO_QUOTA_COMMAND` 后，网关周期性执行 CodexBar CLI（`usage --format json`），把各
+provider 的用量窗口聚合为 quota 投影：认证后向持有 `quota:view` scope 的 Surface 发送
+`quota.sync`，采样成功或失败时广播 `quota.updated`，并提供 `GET /v1/quota`
+（设备 token + `quota:view` scope，或 owner token）。未设置命令时 projection 如实报告
+`sampler.configured:false`。环境键（见 `.env.example`）：
+
+- `OCTO_QUOTA_COMMAND`：完整命令行，支持单双引号拆分，例如
+  `/Applications/CodexBar.app/Contents/Helpers/CodexBarCLI usage --format json`。
+- `OCTO_QUOTA_INTERVAL_MS`：采样间隔，默认 300000，下限 60000。
+- `OCTO_QUOTA_TIMEOUT_MS`：单次采样子进程超时，默认 90000。
+- `OCTO_QUOTA_STALE_MS`：超过该时长未更新则窗口标 `stale:true`，默认 max(3×interval, 900000)。
+
+`used_percent` 原样透传（可超过 100；null 表示来源未知）；采样失败只更新 sampler 状态，
+历史窗口行保留。缺少有效 `usage.updatedAt` 的来源不导入，接收时刻不能冒充采样时刻；旧采样不覆盖
+同一 provider/account/window 的新值。全部来源无有效窗口时不更新成功时间，部分失败显示摘要，
+命令行、stderr 与旧错误原文不进入投影。关闭网关时先取消并等待活采样，再关闭数据库。
+投影 schema 见 [docs/contracts/quota.schema.json](docs/contracts/quota.schema.json)。
+
+Web 的「用量」页直接读取该接口并接收 WS 更新；打开页面时刷新，此后可见期间每分钟重读，
+「刷新视图」不强制运行采样命令。各账号窗口分别展示原始百分比、未知、历史采样、来源时间与接收时间，
+没有总余额或合成趋势。数据仅保存在连接内存中，断线/撤销即清除，REST 响应为 `no-store`。
+Web owner 批准配对时可明确勾选「允许查看账号用量」，默认不选；既有设备仍须重新批准。
+
+资料包逐项裁决、已完成与待完成边界见
+[2026-09-12 资料包实施对应](docs/review/2026-09-12-knowledge-pack-reconciliation.md)。
+
+## 语音输入（可选）
+
+设置 `OCTO_STT_COMMAND` 后，持有 `reply:create` scope 的 Surface 可经 WS
+`audio.begin` / `audio.chunk` / `audio.end` 上传 PCM（pcm-s16le）语音，网关把音频
+包成临时 WAV 交给该命令识别，stdout 作为识别文本走与 `reply.submit` 完全相同的
+`recordReply` 路径进入 `test-inbox`（`reply.received` 信封、`side_effect_allowed=false`）。
+未设置命令时音频直接丢弃，`audio.result` 如实报告 `status:"unconfigured"`。
+`audio.begin` 支持可选 `submit:false` 草稿模式：识别文本只回给设备形成可编辑草稿，
+不写 `test-inbox`；用户确认后由 `reply.submit` 走同一边界发送（Tab5 固件的统一回复页
+即采用此模式）。
+环境键（见 `.env.example`）：
+
+- `OCTO_STT_COMMAND`：命令行模板，必须含 `{wav}` 占位符，支持单双引号拆分，例如
+  `/usr/local/bin/whisper-cli -m /models/ggml-base.bin -f {wav} --no-timestamps -l auto`。
+- `OCTO_STT_TIMEOUT_MS`：单次识别子进程超时，默认 60000。
+
+音频只保存在内存（单帧 32KB、累计 ≤1 MiB、会话 120s 过期）；WAV 只写入 OS 临时目录
+（`mkdtemp octo-stt-*`，0600），识别结束无论成败都删除，绝不落库或进 Git。
+安全边界不变：语音回程只能进 `test-inbox`，不接 shell、文件、网络工具或真实 agent 会话。
+
+**既有设备 token 的升级路径（再批准）**：scope 只在配对批准时写入，已批准设备保持旧 scope——
+收不到 quota 推送、`GET /v1/quota` 返回 403，但不会崩溃。要获得 `quota:view`：owner 先
+`devices revoke <device-id>`，再用新默认 scopes 重新配对（Tab5 固件须先擦除 NVS 分区再配对，
+见 [firmware/tab5/README.md](firmware/tab5/README.md)）。scope 扩张必须走 owner 确认的批准流
+并留下 pairing 事件，不做静默迁移。
 
 ## 文档地图
 
@@ -105,9 +133,9 @@ pnpm gate
 | [docs/18-w-fix-2-IMPL-PROMPT.md](docs/18-w-fix-2-IMPL-PROMPT.md) | W-fix-2 backlog 小合同：send 默认 title、Mac callback POST-only、mac-surface 默认 device id、WS 稳定错误码、ntfy priority 配置开关、列表行内草稿保留、Tab5 read/dismiss 失败恢复 | 交接文档（已实施），证据 [review/w-fix-2-evidence.md](docs/review/w-fix-2-evidence.md) |
 | [docs/19-routing-presentation-dimensions-plan.md](docs/19-routing-presentation-dimensions-plan.md) | 路由与呈现维度扩展契约方案（事×端×时；source / acknowledged 两组 owner choice） | 契约方案（c3 有效 GREEN 定稿；§9 已裁 D1=S1 / D2=A） |
 | [docs/20-contract-upgrade-IMPL-PROMPT.md](docs/20-contract-upgrade-IMPL-PROMPT.md) | 三份核心契约 1.1.0 一次性升版施工合同（S0–S6 竖切、阶段版本矩阵、两种互斥 rollback、红线） | 交接文档（S3 c2 有效 GREEN；已实施于 `d492d04` / `7e02e1e`；历史 P2 sweep 见 [triage §7](docs/review/2026-09-02-routing-presentation-dimensions-review-triage.fable.md)） |
-| [docs/21-daily-use-convergence-plan-Astra.md](docs/21-daily-use-convergence-plan-Astra.md) | 日用闭环与 Watch Lite 方案（r3） | 方案（尚未实施；默认 W0 只读原型，CORE 须明确选择） |
-| [docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md](docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md) | 日用闭环 / Watch Lite 施工合同（r3） | 交接文档（尚未派发实施；策略合同仍有效；默认 W0，不部署整套核心；真实腕上 / 审批 / 上架不在 W0） |
-| [个人多端接入方案](docs/plan/2026-09-09-personal-multi-surface-integration-plan.md) | r5：任务＋用量常驻、15目标形态；[图集](docs/image2code/20260909-2202-octoooo-first-wave/README.md)；[完整实施prompt](docs/plan/2026-09-09-personal-multi-surface-integration-plan-IMPL-PROMPT.md) | 视觉方向已认可，待新会话采用交接实施；既有CORE/W0历史不变 |
+| [docs/21-daily-use-convergence-plan-Astra.md](docs/21-daily-use-convergence-plan-Astra.md) | 日用闭环与 Watch Lite 方案（r3） | 历史方案（W0 原型已提交，CORE 修复已并入；现行范围见 docs/README） |
+| [docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md](docs/22-daily-use-convergence-IMPL-PROMPT-Astra.md) | 日用闭环 / Watch Lite 施工合同（r3） | 历史交接（W0/CORE 后续已分别实施；不重复派发，真实腕上 / 审批 / 上架不由原型证明） |
+| [个人多端接入方案](docs/plan/2026-09-09-personal-multi-surface-integration-plan.md) | r6：复用已有实现，核心授权/来源/同步先行，完整15目标；[图集](docs/image2code/20260909-2202-octoooo-first-wave/README.md)；[完整实施prompt](docs/plan/2026-09-09-personal-multi-surface-integration-plan-IMPL-PROMPT.md) | r6 核心软件已并入主线，跨仓候选及未完成的 C2 边界见 docs/profiles/r6-surfaces.md |
 | [docs/review/2026-09-05-main-consolidation-Astra.md](docs/review/2026-09-05-main-consolidation-Astra.md) | 2026-09-05 本地分支 / worktree 整合说明 | 整合边界（开发代码可整合 ≠ 生产就绪） |
 | [docs/contracts/](docs/contracts/README.md) | Provider inventory、Activity、事件信封三份 JSON Schema 与 validator profile | canonical · 机器契约 |
 | [firmware/tab5/](firmware/tab5/README.md) | ESP32-P4 两阶段固件、ESP32-C6 配套固件与实机步骤 | 实现与硬件验收手册 |

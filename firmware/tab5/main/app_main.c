@@ -4,7 +4,10 @@
 #include "esp_log.h"
 
 #if CONFIG_OCTO_UI_STAGE_FULL
+#include "octo_bgm.h"
+#include "octo_chime.h"
 #include "octo_network.h"
+#include "octo_photos.h"
 #endif
 
 static const char *TAG = "octoooo_tab5";
@@ -24,6 +27,24 @@ void app_main(void)
     }
 
 #if CONFIG_OCTO_UI_STAGE_FULL
+    err = octo_bgm_start();
+    if (err == ESP_ERR_NOT_FOUND) {
+        ESP_LOGI(TAG, "No music folder on SD, music feature disabled");
+    } else if (err != ESP_OK) {
+        ESP_LOGW(TAG, "Background music startup failed: %s", esp_err_to_name(err));
+    }
+    err = octo_chime_start();
+    if (err == ESP_ERR_NOT_FOUND) {
+        ESP_LOGI(TAG, "No notify.wav on SD, chime disabled");
+    } else if (err != ESP_OK) {
+        ESP_LOGW(TAG, "Notify chime startup failed: %s", esp_err_to_name(err));
+    }
+    err = octo_photos_start();
+    if (err == ESP_ERR_NOT_FOUND) {
+        ESP_LOGI(TAG, "No photos folder on SD, photo backdrop disabled");
+    } else if (err != ESP_OK) {
+        ESP_LOGW(TAG, "Photo screensaver startup failed: %s", esp_err_to_name(err));
+    }
     err = octo_network_start();
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Network startup failed: %s", esp_err_to_name(err));

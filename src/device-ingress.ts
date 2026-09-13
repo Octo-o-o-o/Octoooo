@@ -1,0 +1,26 @@
+import { readPrivateFileSync } from './private-fs.js';
+import { canonicalListenHost, isCanonicalLoopbackHost } from './endpoint.js';
+import type { ServerOptions } from 'node:https';
+export interface DeviceIngressConfig { host: string; port: number; keyFile: string; certFile: string }
+export function deviceIngressConfig(env: NodeJS.ProcessEnv): DeviceIngressConfig | undefined {
+  if (env.OCTO_DEVICE_TLS_ENABLED !== 'true') return undefined;
+  const host = env.OCTO_DEVICE_TLS_HOST;
+  const port = env.OCTO_DEVICE_TLS_PORT;
+  const keyFile = env.OCTO_DEVICE_TLS_KEY_FILE;
+  const certFile = env.OCTO_DEVICE_TLS_CERT_FILE;
+  if (!host || !port || !/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535 || !keyFile || !certFile) throw new Error('设备 TLS 入口配置不完整');
+  return { host: canonicalListenHost(host), port: Number(port), keyFile, certFile };
+}
+export function deviceTlsOptions(config: DeviceIngressConfig, ownerHost: string): ServerOptions {
+  if (!isCanonicalLoopbackHost(canonicalListenHost(ownerHost))) throw new Error('启用设备 TLS 时，owner/Agent 监听必须仅绑定 loopback');
+  return { key: readPrivateFileSync(config.keyFile), cert: readPrivateFileSync(config.certFile), minVersion: 'TLSv1.2' };
+}
+export function deviceHttpAllowed(method: string, target: string): boolean {
+  const path = target.split('?')[0];
+  if (method === 'GET' && ['/v2/sync/snapshot', '/v2/sync/delta', '/v2/usage', '/v2/source-observations', '/v1/activities', '/v1/quota'].includes(path ?? '')) return true;
+  if (['GET', 'POST', 'DELETE'].includes(method) && path === '/v2/device/push') return true;
+  return method === 'POST' && /^\/v1\/activities\/[0-9a-f-]{36}\/(read|dismiss)$/.test(path ?? '');
+}
+export function deviceSocketAllowed(type: string): boolean {
+  return ['pair.request', 'auth', 'activity.read', 'activity.dismiss', 'ping'].includes(type);
+}

@@ -34,6 +34,7 @@ import {
 import {
   PrivateCreationTracker,
   SQLITE_SIDECAR_SUFFIXES,
+  appendPrivateFile,
   assertOwnedCleanupRetained,
   copyRegularFileNoFollow,
   createPrivateFileIfAbsent,
@@ -41,6 +42,7 @@ import {
   inspectPersistentPath,
   lstatOptional,
   rethrowAfterOwnedCleanup,
+  truncatePrivateFile,
   writePrivateFileExclusive,
 } from "../src/private-fs.js";
 import { buildIsolatedEnv, runPreflight } from "../src/preflight.js";
@@ -1515,6 +1517,133 @@ describe("持久化路径安全", () => {
 
   });
 
+
+  describe("appendPrivateFile", () => {
+    function enospc(): never {
+      const error = new Error("ENOSPC: no space left on device") as NodeJS.ErrnoException;
+      error.code = "ENOSPC";
+      throw error;
+    }
+
+    it("短写最终仍完整追加且 inode/mode 不变", () => {
+      const parent = privateDir();
+      const target = join(parent, "events.jsonl");
+      createPrivateFileIfAbsent(target);
+      const original = '{"ok":true}\n';
+      appendPrivateFile(target, original);
+      const before = lstatSync(target);
+      const extra = '{"more":true}\n';
+      appendPrivateFile(target, extra, {
+        writeSync: (fd, buffer, offset, length) =>
+          writeSync(fd, buffer, offset, Math.min(3, length)),
+      });
+      expect(readFileSync(target, "utf8")).toBe(`${original}${extra}`);
+      expect(lstatSync(target).ino).toBe(before.ino);
+      expect(statSync(target).mode & 0o777).toBe(0o600);
+      expect(lstatSync(target).nlink).toBe(1);
+      expect(readdirSync(parent).filter((name) => name.startsWith(".octoooo-recovery-"))).toEqual(
+        [],
+      );
+    });
+
+    it("部分写入后下一 write 抛错时 truncate 回滚到原内容", () => {
+      const parent = privateDir();
+      const target = join(parent, "events.jsonl");
+      createPrivateFileIfAbsent(target);
+      const original = '{"ok":true}\n';
+      appendPrivateFile(target, original);
+      const before = lstatSync(target);
+      let writes = 0;
+      const error = expectThrow(
+        () =>
+          appendPrivateFile(target, '{"more":true}\n', {
+            writeSync: (fd, buffer, offset, length) => {
+              writes += 1;
+              if (writes === 1) {
+                return writeSync(fd, buffer, offset, Math.min(4, Math.max(1, length - 1)));
+              }
+              enospc();
+            },
+          }),
+        [parent, target],
+      );
+      expect(writes).toBe(2);
+      expect(error).not.toBeInstanceOf(AggregateError);
+      expect(error.message).toBe("持久化文件不安全");
+      expect(readFileSync(target, "utf8")).toBe(original);
+      expect(lstatSync(target).ino).toBe(before.ino);
+      expect(statSync(target).mode & 0o777).toBe(0o600);
+      expect(lstatSync(target).nlink).toBe(1);
+      expect(readdirSync(parent).filter((name) => name.startsWith(".octoooo-recovery-"))).toEqual(
+        [],
+      );
+    });
+
+    it("部分写入后 truncate 也失败时保留未完成前缀且不改 inode/mode", () => {
+      const parent = privateDir();
+      const target = join(parent, "events.jsonl");
+      createPrivateFileIfAbsent(target);
+      const original = '{"ok":true}\n';
+      appendPrivateFile(target, original);
+      const before = lstatSync(target);
+      const extra = '{"more":true}\n';
+      let writes = 0;
+      const error = expectThrow(
+        () =>
+          appendPrivateFile(target, extra, {
+            writeSync: (fd, buffer, offset, length) => {
+              writes += 1;
+              if (writes === 1) {
+                return writeSync(fd, buffer, offset, Math.min(4, Math.max(1, length - 1)));
+              }
+              enospc();
+            },
+            ftruncateSync: () => enospc(),
+          }),
+        [parent, target],
+      );
+      expect(writes).toBe(2);
+      expect(error).toBeInstanceOf(AggregateError);
+      const aggregate = error as AggregateError;
+      expect(nestedErrorMessages(aggregate)).toEqual([
+        "持久化文件不安全",
+        "持久化文件不安全",
+      ]);
+      expect(aggregate.cause).toBe(aggregate.errors[0]);
+      expect(((aggregate.errors[0] as Error).cause as NodeJS.ErrnoException).code).toBe("ENOSPC");
+      expect(((aggregate.errors[1] as Error).cause as NodeJS.ErrnoException).code).toBe("ENOSPC");
+      const after = readFileSync(target);
+      expect(after.subarray(0, Buffer.byteLength(original)).toString("utf8")).toBe(original);
+      expect(after.length).toBeGreaterThan(Buffer.byteLength(original));
+      expect(after.at(-1)).not.toBe(0x0a);
+      expect(lstatSync(target).ino).toBe(before.ino);
+      expect(statSync(target).mode & 0o777).toBe(0o600);
+      expect(lstatSync(target).nlink).toBe(1);
+      expect(readdirSync(parent).filter((name) => name.startsWith(".octoooo-recovery-"))).toEqual(
+        [],
+      );
+    });
+
+    it("truncatePrivateFile 只截断未完成尾部、拒绝扩大、不 chmod", () => {
+      const parent = privateDir();
+      const target = join(parent, "events.jsonl");
+      createPrivateFileIfAbsent(target);
+      appendPrivateFile(target, '{"ok":true}\npartial');
+      const before = lstatSync(target);
+      truncatePrivateFile(target, Buffer.byteLength('{"ok":true}\n'));
+      expect(readFileSync(target, "utf8")).toBe('{"ok":true}\n');
+      expect(lstatSync(target).ino).toBe(before.ino);
+      expect(statSync(target).mode & 0o777).toBe(0o600);
+      expectThrow(() => truncatePrivateFile(target, before.size + 1), [parent, target]);
+      expect(readFileSync(target, "utf8")).toBe('{"ok":true}\n');
+      const wide = join(parent, "wide.jsonl");
+      writeFileSync(wide, '{"ok":true}\npartial', { mode: 0o644 });
+      chmodSync(wide, 0o644);
+      expect(expectThrow(() => truncatePrivateFile(wide, 0), [parent, wide]).message).toMatch(
+        /权限过宽/,
+      );
+    });
+  });
 
   describe("writePrivateFileExclusive", () => {
     it("exclusive 创建得到的同一个 fd 完成完整写入", () => {

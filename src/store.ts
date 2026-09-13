@@ -119,6 +119,35 @@ interface PairingRow {
   requested_profile: string | null;
 }
 
+export interface QuotaWindowRow {
+  provider: string;
+  account: string;
+  window_key: string;
+  label: string;
+  title: string | null;
+  window_minutes: number | null;
+  used_percent: number | null;
+  resets_at: string | null;
+  reset_description: string | null;
+  confidence: string | null;
+  sampled_at: string;
+  received_at: string;
+}
+
+export interface QuotaSamplerState {
+  configured: boolean;
+  last_attempt_at: string | null;
+  last_success_at: string | null;
+  last_error: string | null;
+}
+
+interface QuotaSamplerStateRow {
+  configured: number;
+  last_attempt_at: string | null;
+  last_success_at: string | null;
+  last_error: string | null;
+}
+
 const DEFAULT_PROFILE_SOURCE_JSON =
   '{"form_factor":"default","occasion":"default","mobility":"default","presentation_cap":"default","auth_class":"default"}';
 
@@ -138,7 +167,45 @@ export type StorePersistence =
 export type StoreHooks = {
   afterMigrate?: () => void;
   deferInitializationCommit?: boolean;
+  providerInventoryPath?: string;
 };
+
+export const ownerActivityStatusFilters = [
+  "unread",
+  "read",
+  "dismissed",
+  "all",
+] as const;
+export type OwnerActivityStatusFilter = (typeof ownerActivityStatusFilters)[number];
+
+export function encodeOwnerCursor(createdAt: string, id: string): string {
+  return Buffer.from(JSON.stringify({ t: createdAt, i: id }), "utf8").toString(
+    "base64url",
+  );
+}
+
+export function decodeOwnerCursor(cursor: string): { created_at: string; id: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8")) as unknown;
+  } catch {
+    throw new ClientError("cursor 无效");
+  }
+  if (
+    typeof parsed !== "object" ||
+    parsed === null ||
+    typeof (parsed as { t?: unknown }).t !== "string" ||
+    typeof (parsed as { i?: unknown }).i !== "string"
+  ) {
+    throw new ClientError("cursor 无效");
+  }
+  const createdAt = (parsed as { t: string }).t;
+  const id = (parsed as { i: string }).i;
+  if (createdAt.length === 0 || id.length === 0) {
+    throw new ClientError("cursor 无效");
+  }
+  return { created_at: createdAt, id };
+}
 
 const SQLITE_JOURNAL_MODES = new Set([
   "delete",
@@ -313,6 +380,7 @@ function restoreSqliteJournalMode(
 export class Store {
   readonly database: Database.Database;
   readonly persistence: StorePersistence;
+  readonly providerInventoryPath: string;
   private pendingInitialization: { previousJournalMode: string | null } | null =
     null;
 
@@ -321,6 +389,9 @@ export class Store {
     tracker?: PrivateCreationTracker,
     hooks: StoreHooks = {},
   ) {
+    this.providerInventoryPath = resolve(
+      hooks.providerInventoryPath ?? "devices.yaml",
+    );
     if (filename === ":memory:") {
       this.persistence = { kind: "memory" };
       const database = new Database(filename);
@@ -575,6 +646,7 @@ export class Store {
         activity_id TEXT,
         device_id TEXT NOT NULL,
         text TEXT NOT NULL,
+        request_id TEXT,
         created_at TEXT NOT NULL
       );
 
@@ -596,9 +668,34 @@ export class Store {
       );
       INSERT OR IGNORE INTO context_state (singleton, context, updated_at)
       VALUES (1, 'home', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
+
+      CREATE TABLE IF NOT EXISTS quota_windows (
+        provider TEXT NOT NULL,
+        account TEXT NOT NULL,
+        window_key TEXT NOT NULL,
+        label TEXT NOT NULL,
+        title TEXT,
+        window_minutes INTEGER,
+        used_percent REAL,
+        resets_at TEXT,
+        reset_description TEXT,
+        confidence TEXT,
+        sampled_at TEXT NOT NULL,
+        received_at TEXT NOT NULL,
+        PRIMARY KEY (provider, account, window_key)
+      );
+
+      CREATE TABLE IF NOT EXISTS quota_sampler_state (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        configured INTEGER NOT NULL DEFAULT 0,
+        last_attempt_at TEXT,
+        last_success_at TEXT,
+        last_error TEXT
+      );
     `);
     this.ensureCanonicalDevicesTarget();
     this.migrateContract11();
+    this.migrateTestInboxRequestId();
     if (this.hasActivitiesSourceId()) {
       this.database.exec(
         "CREATE INDEX IF NOT EXISTS activities_source_id ON activities(source_id)",
@@ -793,7 +890,15 @@ export class Store {
       );
     }
 
-    const registry = ProviderRegistry.fromFile(resolve(process.cwd(), "devices.yaml"));
+    let registry: ProviderRegistry;
+    try {
+      registry = ProviderRegistry.fromFile(this.providerInventoryPath);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "unknown";
+      throw new Error(`Activity 1.1 迁移失败: inventory_unreadable (${detail})`, {
+        cause: error,
+      });
+    }
     const allowlisted = new Set(
       registry.inventory.providers
         .filter((provider) => provider.allowlisted)
@@ -1100,6 +1205,15 @@ export class Store {
     this.addColumnIfMissing("pairings", "requested_profile", "TEXT");
   }
 
+  private migrateTestInboxRequestId(): void {
+    // request_id 允许 NULL；SQLite 唯一索引天然容许多个 NULL（无键旧行不参与去重）
+    this.addColumnIfMissing("test_inbox", "request_id", "TEXT");
+    this.database.exec(
+      `CREATE UNIQUE INDEX IF NOT EXISTS test_inbox_device_request
+       ON test_inbox(device_id, request_id)`,
+    );
+  }
+
   runInTransaction<T>(fn: () => T): T {
     return this.database.transaction(fn)();
   }
@@ -1141,6 +1255,10 @@ export class Store {
       this.database
         .prepare("DELETE FROM pairings WHERE device_id = ? AND approved_at IS NULL")
         .run(challenge.device_id);
+      // 顺手清理过期未批准行，避免 pairings 表无界增长
+      this.database
+        .prepare("DELETE FROM pairings WHERE approved_at IS NULL AND expires_at <= ?")
+        .run(challenge.requested_at);
       this.database
         .prepare(
           `INSERT INTO pairings
@@ -1170,6 +1288,9 @@ export class Store {
   }
 
   listPendingPairings(now: string): PairingChallenge[] {
+    this.database
+      .prepare("DELETE FROM pairings WHERE approved_at IS NULL AND expires_at <= ?")
+      .run(now);
     const rows = this.database
       .prepare(
         `SELECT * FROM pairings
@@ -1293,6 +1414,36 @@ export class Store {
       throw new Error("设备撤销后丢失");
     }
     return device;
+  }
+
+  authorizationStartedAt(deviceId: string): string | null {
+    const lastRevoke = this.database
+      .prepare(
+        `SELECT occurred_at FROM events
+         WHERE type = 'device.revoked' AND subject_kind = 'device' AND subject_id = ?
+         ORDER BY occurred_at DESC
+         LIMIT 1`,
+      )
+      .get(deviceId) as { occurred_at: string } | undefined;
+    const revokeAt = lastRevoke?.occurred_at ?? null;
+    const pairingRows = this.database
+      .prepare(
+        `SELECT approved_at FROM pairings
+         WHERE device_id = ? AND approved_at IS NOT NULL`,
+      )
+      .all(deviceId) as Array<{ approved_at: string }>;
+    const eventRows = this.database
+      .prepare(
+        `SELECT occurred_at FROM events
+         WHERE type = 'pairing.approved' AND subject_kind = 'device' AND subject_id = ?`,
+      )
+      .all(deviceId) as Array<{ occurred_at: string }>;
+    const candidates = [
+      ...pairingRows.map((row) => row.approved_at),
+      ...eventRows.map((row) => row.occurred_at),
+    ].filter((stamp) => revokeAt === null || stamp > revokeAt);
+    if (candidates.length === 0) return null;
+    return candidates.reduce((latest, stamp) => (stamp > latest ? stamp : latest));
   }
 
   rotateDevice(
@@ -1420,6 +1571,41 @@ export class Store {
     return rows.map((row) => this.hydrateActivity(row));
   }
 
+  listOwnerActivities(filter: {
+    status: OwnerActivityStatusFilter;
+    limit: number;
+    cursor: string | null;
+  }): { activities: Activity[]; next_cursor: string | null } {
+    const clauses: string[] = [];
+    const params: Array<string | number> = [];
+    if (filter.status !== "all") {
+      clauses.push("status = ?");
+      params.push(filter.status);
+    }
+    if (filter.cursor !== null) {
+      const cursor = decodeOwnerCursor(filter.cursor);
+      clauses.push("(created_at < ? OR (created_at = ? AND id < ?))");
+      params.push(cursor.created_at, cursor.created_at, cursor.id);
+    }
+    const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
+    const rows = this.database
+      .prepare(
+        `SELECT * FROM activities ${where} ORDER BY created_at DESC, id DESC LIMIT ?`,
+      )
+      .all(...params, filter.limit + 1) as ActivityRow[];
+    const hasMore = rows.length > filter.limit;
+    const page = hasMore ? rows.slice(0, filter.limit) : rows;
+    const activities = page.map((row) => this.hydrateActivity(row));
+    const last = activities[activities.length - 1];
+    return {
+      activities,
+      next_cursor:
+        hasMore && last !== undefined
+          ? encodeOwnerCursor(last.created_at, last.id)
+          : null,
+    };
+  }
+
   updateActivityStatus(
     id: string,
     status: ActivityStatus,
@@ -1510,8 +1696,8 @@ export class Store {
     this.database
       .prepare(
         `INSERT INTO test_inbox
-          (id, correlation_id, activity_id, device_id, text, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+          (id, correlation_id, activity_id, device_id, text, request_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         reply.id,
@@ -1519,8 +1705,18 @@ export class Store {
         reply.activity_id,
         reply.device_id,
         reply.text,
+        reply.request_id,
         reply.created_at,
       );
+  }
+
+  findReplyByRequestId(deviceId: string, requestId: string): ReplyRecord | null {
+    const row = this.database
+      .prepare(
+        "SELECT * FROM test_inbox WHERE device_id = ? AND request_id = ?",
+      )
+      .get(deviceId, requestId) as ReplyRecord | undefined;
+    return row ?? null;
   }
 
   listReplies(): ReplyRecord[] {
@@ -1560,6 +1756,29 @@ export class Store {
     return rows.map((row) => this.hydrateEventEnvelope(row.envelope_json));
   }
 
+  listEventIds(): string[] {
+    const rows = this.database
+      .prepare("SELECT event_id FROM events")
+      .all() as Array<{ event_id: string }>;
+    return rows.map((row) => row.event_id);
+  }
+
+  getEvent(eventId: string): EventEnvelope | null {
+    const row = this.database
+      .prepare("SELECT envelope_json FROM events WHERE event_id = ?")
+      .get(eventId) as { envelope_json: string } | undefined;
+    return row === undefined ? null : this.hydrateEventEnvelope(row.envelope_json);
+  }
+
+  ping(): boolean {
+    try {
+      this.database.prepare("SELECT 1").get();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   getContext(): ContextState {
     const row = this.database
       .prepare("SELECT context, updated_at FROM context_state WHERE singleton = 1")
@@ -1577,6 +1796,125 @@ export class Store {
       )
       .run(context, updatedAt);
     return this.getContext();
+  }
+
+  upsertQuotaWindows(rows: QuotaWindowRow[]): void {
+    if (rows.length === 0) return;
+    const upsert = this.database.prepare(
+      `INSERT INTO quota_windows
+        (provider, account, window_key, label, title, window_minutes, used_percent,
+         resets_at, reset_description, confidence, sampled_at, received_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (provider, account, window_key) DO UPDATE SET
+        label = excluded.label,
+        title = excluded.title,
+        window_minutes = excluded.window_minutes,
+        used_percent = excluded.used_percent,
+        resets_at = excluded.resets_at,
+        reset_description = excluded.reset_description,
+        confidence = excluded.confidence,
+        sampled_at = excluded.sampled_at,
+        received_at = excluded.received_at
+       WHERE julianday(excluded.sampled_at) >= julianday(quota_windows.sampled_at)
+          OR julianday(quota_windows.sampled_at) IS NULL`,
+    );
+    const transaction = this.database.transaction(() => {
+      for (const row of rows) {
+        upsert.run(
+          row.provider,
+          row.account,
+          row.window_key,
+          row.label,
+          row.title,
+          row.window_minutes,
+          row.used_percent,
+          row.resets_at,
+          row.reset_description,
+          row.confidence,
+          row.sampled_at,
+          row.received_at,
+        );
+      }
+    });
+    transaction();
+  }
+
+  listQuotaWindows(): QuotaWindowRow[] {
+    return this.database
+      .prepare(
+        `SELECT provider, account, window_key, label, title, window_minutes, used_percent,
+                resets_at, reset_description, confidence, sampled_at, received_at
+         FROM quota_windows`,
+      )
+      .all() as QuotaWindowRow[];
+  }
+
+  setQuotaSamplerConfigured(configured: boolean): void {
+    this.database
+      .prepare(
+        `INSERT INTO quota_sampler_state (id, configured)
+         VALUES (1, ?)
+         ON CONFLICT (id) DO UPDATE SET configured = excluded.configured`,
+      )
+      .run(configured ? 1 : 0);
+  }
+
+  recordQuotaAttempt(attemptedAt: string): void {
+    this.database
+      .prepare(
+        `INSERT INTO quota_sampler_state (id, configured, last_attempt_at)
+         VALUES (1, 0, ?)
+         ON CONFLICT (id) DO UPDATE SET last_attempt_at = excluded.last_attempt_at`,
+      )
+      .run(attemptedAt);
+  }
+
+  recordQuotaSuccess(succeededAt: string): void {
+    this.database
+      .prepare(
+        `INSERT INTO quota_sampler_state (id, configured, last_attempt_at, last_success_at, last_error)
+         VALUES (1, 0, ?, ?, NULL)
+         ON CONFLICT (id) DO UPDATE SET
+          last_attempt_at = excluded.last_attempt_at,
+          last_success_at = excluded.last_success_at,
+          last_error = NULL`,
+      )
+      .run(succeededAt, succeededAt);
+  }
+
+  recordQuotaFailure(failedAt: string, error: string): void {
+    this.database
+      .prepare(
+        `INSERT INTO quota_sampler_state (id, configured, last_attempt_at, last_error)
+         VALUES (1, 0, ?, ?)
+         ON CONFLICT (id) DO UPDATE SET
+          last_attempt_at = excluded.last_attempt_at,
+          last_error = excluded.last_error`,
+      )
+      .run(failedAt, error);
+  }
+
+  quotaSamplerState(): QuotaSamplerState {
+    const row = this.database
+      .prepare(
+        `SELECT configured, last_attempt_at, last_success_at, last_error
+         FROM quota_sampler_state WHERE id = 1`,
+      )
+      .get() as QuotaSamplerStateRow | undefined;
+    if (row === undefined) {
+      return {
+        configured: false,
+        last_attempt_at: null,
+        last_success_at: null,
+        last_error: null,
+      };
+    }
+    return {
+      configured: row.configured === 1,
+      last_attempt_at: row.last_attempt_at,
+      last_success_at: row.last_success_at,
+      last_error: row.last_error,
+    };
   }
 
   private hydrateEventEnvelope(envelopeJson: string): EventEnvelope {

@@ -1,3 +1,10 @@
+import { createServer as createTlsServer, type Server as TlsServer } from 'node:https';
+import { deviceTlsOptions, deviceHttpAllowed, deviceSocketAllowed } from './device-ingress.js';
+import { NativePush, providerPushSender, type PushSender, type PushProvider } from "./native-push.js";
+import { ConsistentSync, SyncReset } from "./sync.js";
+import { UsageFacts, usageKey, aindleUsageInput } from "./usage-facts.js";
+import { SourceObservations, observationInput } from "./source-observations.js";
+import { QueryAuthorization, parseQueryGrant } from "./authorization.js";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
@@ -8,12 +15,22 @@ import {
 } from "node:http";
 import type { AddressInfo } from "node:net";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
-import { ActivityService, type CreateActivityInput } from "./activity-service.js";
+import { ActivityService, type CreateActivityInput, type ReplyEventResult } from "./activity-service.js";
 import { projectActivityTo10, projectEventTo10 } from "./contracts.js";
 import { NtfyAdapter } from "./adapters/ntfy.js";
 import { verifyCallback, type CallbackChannel } from "./callbacks.js";
 import type { GatewayConfig } from "./config.js";
 import { EventJournal, type EventJournalHooks } from "./events.js";
+import { activityForPresentation, eventForPresentation } from "./presentation.js";
+import {
+  ownerActivityStatusFilters,
+  type OwnerActivityStatusFilter,
+} from "./store.js";
+import {
+  deviceCanReceive as deviceRecordCanReceive,
+  deviceEndpointId,
+  presentationAllowsPublish,
+} from "./visibility.js";
 import {
   PrivateCreationTracker,
   assertPersistentRuntimePaths,
@@ -21,7 +38,9 @@ import {
 import { ClientError } from "./client-error.js";
 import { redactErrorMessage } from "./redact.js";
 import { ProviderRegistry } from "./providers.js";
+import { QuotaSampler, buildProjection, type QuotaProjection } from "./quota.js";
 import { RoutingService } from "./routing.js";
+import { transcribePcm } from "./stt.js";
 import {
   createPairingCode,
   hashToken,
@@ -84,6 +103,7 @@ interface ClientSession {
   authenticated: boolean;
   deviceId?: string;
   tokenHash?: string;
+  authorizationFingerprint?: string;
   pendingCode?: string;
   protocol_version?: ProtocolVersion;
   capabilities?: CapabilityName[];
@@ -95,6 +115,28 @@ interface ErrorBody {
   code?: string;
   requested?: unknown;
   supported?: unknown;
+}
+
+const AUDIO_SESSION_TTL_MS = 120_000;
+const AUDIO_SWEEP_INTERVAL_MS = 30_000;
+const AUDIO_MAX_TOTAL_BYTES = 1024 * 1024;
+const AUDIO_MAX_CHUNK_DATA_CHARS = 32_768;
+const AUDIO_MAX_TEXT_LENGTH = 4_000;
+
+interface AudioSession {
+  deviceId: string;
+  tokenHash: string;
+  authorizationFingerprint: string;
+  activityId?: string;
+  requestId?: string;
+  submit: boolean;
+  sampleRate: number;
+  channels: number;
+  durationMs: number;
+  chunks: Buffer[];
+  nextSeq: number;
+  totalBytes: number;
+  createdAtMs: number;
 }
 
 type ProtocolBoundResponse = ServerResponse & {
@@ -111,7 +153,7 @@ class HttpError extends Error {
   }
 }
 
-type SocketAuthCode = "auth_failed" | "device_revoked";
+type SocketAuthCode = "auth_failed" | "device_revoked" | "authorization_changed";
 type SocketNegotiationCode =
   | "unsupported_protocol_version"
   | "unsupported_capability"
@@ -120,6 +162,7 @@ type SocketNegotiationCode =
   | "capability_version_mismatch";
 
 const SOCKET_AUTH = {
+  authorization_changed: { code: "authorization_changed", error: "设备可见范围已变化，请重新同步", closeCode: 4409 },
   auth_failed: {
     code: "auth_failed",
     error: "设备认证失败",
@@ -131,6 +174,9 @@ const SOCKET_AUTH = {
     closeCode: 4403,
   },
 } as const;
+
+// 慢客户端断连阈值：ws 发送缓冲超过该值即关闭连接（重连后走快照同步）
+const MAX_SOCKET_BUFFER_BYTES = 8 * 1024 * 1024;
 
 class SocketAuthError extends Error {
   readonly code: SocketAuthCode;
@@ -254,7 +300,7 @@ function projectLegacyPublicDevice(
     label: record.label,
     role: record.role,
     target: record.target,
-    scopes: record.scopes,
+    scopes: record.scopes.filter((scope) => scope !== "quota:view"),
     approved_at: record.approved_at,
     revoked_at: record.revoked_at,
   };
@@ -303,38 +349,6 @@ function projectRoutingEventTo10(value: unknown): unknown {
   return next;
 }
 
-function deviceEndpointId(deviceId: string): string {
-  return `device:${deviceId}`;
-}
-
-const SUMMARY_BODY = "有更新";
-
-function activityForPresentation(
-  activity: Activity,
-  presentation: PresentationCap,
-): Activity {
-  if (presentation === "full") return activity;
-  return { ...activity, body: SUMMARY_BODY };
-}
-
-function eventForPresentation(
-  event: EventEnvelope,
-  presentation: PresentationCap,
-): EventEnvelope {
-  if (presentation === "full" || event.payload.kind !== "inline") return event;
-  const data = event.payload.data;
-  if (!isPlainRecord(data) || !Object.prototype.hasOwnProperty.call(data, "body")) {
-    return event;
-  }
-  return {
-    ...event,
-    payload: {
-      ...event.payload,
-      data: { ...data, body: SUMMARY_BODY },
-    },
-  };
-}
-
 function gatewayStartFailure(
   error: unknown,
   cleanupErrors: readonly unknown[],
@@ -353,6 +367,10 @@ function gatewayStartFailure(
 
 
 export class Gateway {
+  private syncInternal: ConsistentSync | null = null;
+  private usageInternal: UsageFacts | null = null;
+  private observationsInternal: SourceObservations | null = null;
+  private authorizationInternal: QueryAuthorization | null = null;
   private storeInternal: Store | null = null;
   private activitiesInternal: ActivityService | null = null;
   private routingInternal: RoutingService | null = null;
@@ -360,6 +378,8 @@ export class Gateway {
 
   private readonly providers: ProviderRegistry;
   private readonly server: Server;
+  private readonly deviceServer: TlsServer | null;
+  private readonly deviceSockets = new WeakSet<WebSocket>();
   private readonly sockets = new WebSocketServer({
     noServer: true,
     maxPayload: 32 * 1024,
@@ -369,6 +389,11 @@ export class Gateway {
   private readonly afterListen?: () => Promise<void> | void;
   private readonly afterStore?: () => Promise<void> | void;
   private readonly journalHooks: EventJournalHooks;
+  private quotaSampler: QuotaSampler | null = null;
+  private nativePush: NativePush | null = null;
+  private readonly pushSender: PushSender;
+  private readonly audioSessions = new Map<string, AudioSession>();
+  private audioSweepTimer: NodeJS.Timeout | null = null;
   private started = false;
   private ready = false;
 
@@ -376,6 +401,7 @@ export class Gateway {
     private readonly config: GatewayConfig,
     dependencies: {
       fetch?: typeof fetch;
+      pushSender?: PushSender;
       afterListen?: () => Promise<void> | void;
       afterStore?: () => Promise<void> | void;
       journalHooks?: EventJournalHooks;
@@ -395,12 +421,26 @@ export class Gateway {
       this.afterStore = dependencies.afterStore;
     }
     this.journalHooks = dependencies.journalHooks ?? {};
+    this.pushSender = dependencies.pushSender ?? providerPushSender(config.nativePush ?? {}, dependencies.fetch ?? fetch);
     this.ntfy =
       config.ntfy === null
         ? null
         : new NtfyAdapter(config.ntfy, dependencies.fetch ?? fetch);
     this.server = createServer((request, response) => {
       void this.handleHttp(request, response);
+    });
+    this.deviceServer = config.deviceIngress ? createTlsServer(deviceTlsOptions(config.deviceIngress, config.host), (request, response) => {
+      if (!deviceHttpAllowed(request.method ?? 'GET', request.url ?? '/')) { this.sendJson(response, 404, { error: '设备入口不支持此请求' }); return; }
+      try { this.requireDevice(request, 'activity:view'); }
+      catch { this.sendJson(response, 401, { error: '设备认证失败' }); return; }
+      void this.handleHttp(request, response);
+    }) : null;
+    this.deviceServer?.on('upgrade', (request, socket, head) => {
+      if (!this.ready || request.url !== '/ws') { socket.destroy(); return; }
+      this.sockets.handleUpgrade(request, socket, head, (webSocket) => {
+        this.deviceSockets.add(webSocket);
+        this.sockets.emit('connection', webSocket, request);
+      });
     });
     this.server.on("upgrade", (request, socket, head) => {
       if (!this.ready) {
@@ -427,6 +467,16 @@ export class Gateway {
 
   get activities(): ActivityService {
     return this.requireServices().activities;
+  }
+
+  get authorization(): QueryAuthorization {
+    if (this.authorizationInternal === null) throw new Error("网关尚未就绪");
+    return this.authorizationInternal;
+  }
+
+  get observations(): SourceObservations {
+    if (this.observationsInternal === null) throw new Error("网关尚未就绪");
+    return this.observationsInternal;
   }
 
   get routing(): RoutingService {
@@ -463,6 +513,7 @@ export class Gateway {
     });
     const store = new Store(this.config.databasePath, tracker, {
       deferInitializationCommit: true,
+      providerInventoryPath: this.config.providerInventoryPath,
     });
     this.storeInternal = store;
     try {
@@ -479,6 +530,16 @@ export class Gateway {
       journal.reconcileJsonl();
       this.activitiesInternal = new ActivityService(store, journal, this.providers);
       this.routingInternal = new RoutingService(store, journal, this.providers);
+      this.authorizationInternal = new QueryAuthorization(store, this.routingInternal);
+      this.observationsInternal = new SourceObservations(store, this.authorizationInternal);
+      this.usageInternal = new UsageFacts(store);
+      this.usageInternal.importLegacy(store.listQuotaWindows());
+      this.syncInternal = new ConsistentSync(store, this.authorizationInternal, this.observationsInternal, this.usageInternal);
+      this.nativePush = new NativePush(store, this.authorizationInternal,
+        Object.keys(this.config.nativePush ?? {}) as PushProvider[], this.pushSender,
+        (deviceId, activity) => this.ready && this.isDeviceEligible(this.store.getDevice(deviceId)!, activity) &&
+          presentationAllowsPublish(this.presentationForDevice(activity, deviceId)) &&
+          this.routing.nativePushAllowed(activity, this.store.getDevice(deviceId)!));
       store.commitInitialization();
     } catch (error) {
       this.storeInternal = null;
@@ -501,6 +562,10 @@ export class Gateway {
   }
 
   private async unbindListener(): Promise<void> {
+    if (this.deviceServer?.listening) {
+      this.deviceServer.closeAllConnections();
+      await new Promise<void>((resolve, reject) => this.deviceServer!.close(error => error ? reject(error) : resolve()));
+    }
     if (!this.server.listening) return;
     await new Promise<void>((resolveClose, reject) => {
       this.server.close((error) => {
@@ -518,6 +583,15 @@ export class Gateway {
       return this.address();
     }
     await this.bindListener();
+    try {
+      if (this.deviceServer && this.config.deviceIngress) {
+        await new Promise<void>((resolve, reject) => {
+          const onError = (error: Error) => reject(error);
+          this.deviceServer!.once('error', onError);
+          this.deviceServer!.listen(this.config.deviceIngress!.port, this.config.deviceIngress!.host, () => { this.deviceServer!.off('error', onError); resolve(); });
+        });
+      }
+    } catch (error) { await this.unbindListener(); throw error; }
     let tracker: PrivateCreationTracker | null = null;
     try {
       if (this.afterListen !== undefined) {
@@ -525,12 +599,17 @@ export class Gateway {
       }
       tracker = new PrivateCreationTracker();
       await this.initializePersistence(tracker);
+      this.startQuotaSampler();
+      this.startAudioSweep();
       this.ready = true;
       this.started = true;
     } catch (error) {
       this.ready = false;
       this.started = false;
       const cleanupErrors: unknown[] = [];
+      await this.quotaSampler?.stop();
+      this.quotaSampler = null;
+      this.stopAudioSweep();
       try {
         this.storeInternal?.close();
       } catch {
@@ -566,6 +645,11 @@ export class Gateway {
 
   async stop(): Promise<void> {
     this.ready = false;
+    await this.quotaSampler?.stop();
+    this.quotaSampler = null;
+    await this.nativePush?.stop();
+    this.nativePush = null;
+    this.stopAudioSweep();
     for (const socket of this.sessions.keys()) {
       socket.close(1001, "gateway stopping");
     }
@@ -577,6 +661,12 @@ export class Gateway {
     this.activitiesInternal = null;
     this.routingInternal = null;
     this.journal = null;
+  }
+
+  deviceAddress(): GatewayAddress | null {
+    const address = this.deviceServer?.address();
+    if (!address || typeof address === 'string') return null;
+    const host = address.address; return { host, port: address.port, url: `https://${host.includes(':') ? `[${host}]` : host}:${address.port}` };
   }
 
   address(): GatewayAddress {
@@ -605,7 +695,64 @@ export class Gateway {
       const url = new URL(request.url ?? "/", "http://localhost");
 
       if (method === "GET" && url.pathname === "/health") {
+        // 静态存活之外探测 SQLite 可用性；DB 不可用时按未就绪处理
+        if (this.storeInternal?.ping() !== true) {
+          throw new HttpError(503, "存储不可用");
+        }
         this.sendJson(response, 200, { status: "ok", version: "1.0.0" });
+        return;
+      }
+
+      if (url.pathname === "/v2/device/push") {
+        const device = this.requireDevice(request, "activity:view");
+        if (method === "POST") {
+          const input = await this.readJson(request);
+          this.nativePush!.register(this.requireDevice(request, "activity:view").id, input);
+        }
+        else if (method === "DELETE") this.nativePush!.remove(device.id);
+        else if (method !== "GET") throw new HttpError(405, "方法不支持");
+        this.sendJson(response, 200, this.nativePush!.status(device.id));
+        return;
+      }
+      if (method === "GET" && ["/v2/sync/snapshot", "/v2/sync/delta"].includes(url.pathname)) {
+        const device = this.requireDevice(request, "activity:view");
+        const limit = url.searchParams.has("limit") ? Number(url.searchParams.get("limit")) : 50;
+        const result = url.pathname.endsWith("snapshot")
+          ? this.syncInternal!.snapshot(device.id, limit, url.searchParams.get("page") ?? undefined)
+          : this.syncInternal!.delta(device.id, url.searchParams.get("cursor") ?? "", limit);
+        response.statusCode = 200;
+        response.setHeader("Content-Type", "application/json; charset=utf-8");
+        response.setHeader("Octoooo-Protocol-Version", "1.2.0");
+        response.end(JSON.stringify(result));
+        return;
+      }
+      if (method === "POST" && url.pathname === "/v2/aindle/usage") {
+        this.requireStaticToken(request, this.config.sourceToken);
+        const fact = aindleUsageInput(await this.readJson(request));
+        this.usageInternal!.ingest(fact);
+        this.sendJson(response, 200, { accepted: true });
+        return;
+      }
+      if (method === "GET" && ["/v2/usage", "/v2/owner/usage"].includes(url.pathname)) {
+        let deviceId: string | undefined;
+        if (url.pathname.includes("/owner/")) this.requireStaticToken(request, this.config.ownerToken);
+        else deviceId = this.requireDevice(request, "quota:view").id;
+        const facts = deviceId === undefined ? this.usageInternal!.list() : this.usageInternal!.forDevice(deviceId, this.authorization).map((item) => item.value);
+        this.sendJson(response, 200, { facts, health: deviceId === undefined ? this.usageInternal!.healthStatus() : [] });
+        return;
+      }
+
+      if (url.pathname === "/v2/source-observations" && method === "POST") {
+        this.requireStaticToken(request, this.config.sourceToken);
+        const result = this.observations.ingest(observationInput(await this.readJson(request)));
+        this.sendJson(response, result.changed ? 201 : 200, result);
+        return;
+      }
+      if (method === "GET" && ["/v2/source-observations", "/v2/owner/source-observations"].includes(url.pathname)) {
+        let deviceId: string | undefined;
+        if (url.pathname.includes("/owner/")) this.requireStaticToken(request, this.config.ownerToken);
+        else deviceId = this.requireDevice(request, "activity:view").id;
+        this.sendJson(response, 200, { observations: this.observations.list(deviceId), ...(deviceId === undefined ? { health: this.observations.health() } : {}) });
         return;
       }
 
@@ -671,11 +818,13 @@ export class Gateway {
         }
         const result = this.activities.create(input);
         const routing = this.routing.decide(result.activity);
+        this.authorization.captureLegacy();
         let delivered = this.broadcastActivity(
           result.activity,
           result.event,
           routing.targets,
         );
+        await this.nativePush?.publish(result.activity, result.event.event_id);
         const warnings: string[] = [];
         const ntfyEndpoint = "channel:ntfy-mobile";
         if (this.ntfy !== null && routing.targets.includes(ntfyEndpoint)) {
@@ -771,6 +920,9 @@ export class Gateway {
         const body = this.requireObject(await this.readJson(request));
         this.assertOnlyKeys(body, ["context"]);
         const result = this.routing.setContext(this.parseContext(body.context));
+        for (const [socket, session] of this.sessions) {
+          if (session.authenticated) this.sendSocket(socket, { type: "notification.policy.changed" });
+        }
         this.sendJson(response, 200, {
           context: result.state,
           event_id: result.event.event_id,
@@ -825,12 +977,13 @@ export class Gateway {
             hashToken(token),
             approvedAt,
           );
+          this.authorization.rebind(created.id);
           if (ownerProfile === null) return created;
           return this.applyOwnerProfileOverride(created.id, ownerProfile);
         });
         const device = approved;
         const event = this.requireServices().journal.append({
-          schemaVersion: "1.0.0",
+          schemaVersion: "1.1.0",
           correlationId: randomUUID(),
           type: "pairing.approved",
           source: { id: "owner", kind: "owner" },
@@ -971,11 +1124,39 @@ export class Gateway {
         return;
       }
 
+      const grantMatch = url.pathname.match(/^\/v1\/owner\/devices\/([^/]+)\/query-grant$/);
+      if (grantMatch !== null && (method === "PUT" || method === "GET")) {
+        this.requireStaticToken(request, this.config.ownerToken);
+        const id = decodeURIComponent(grantMatch[1]!);
+        if (method === "PUT") {
+          const before = this.authorization.description(id);
+          const grant = parseQueryGrant(await this.readJson(request));
+          const current = this.authorization.description(id);
+          if (before.binding_id !== current.binding_id || before.generation !== current.generation) throw new HttpError(409, "授权已变化，请刷新后重试");
+          this.authorization.replace(id, grant);
+          this.invalidateDeviceSessions(id, "设备认证已失效");
+        }
+        response.setHeader("Cache-Control", "no-store");
+        this.sendJson(response, 200, { authorization: this.authorization.description(id) });
+        return;
+      }
+      const bridgeMatch = url.pathname.match(/^\/v1\/owner\/devices\/([^/]+)\/parent$/);
+      if (bridgeMatch !== null && method === "PUT") {
+        this.requireStaticToken(request, this.config.ownerToken);
+        const body = this.requireObject(await this.readJson(request));
+        this.assertOnlyKeys(body, ["parent_id"]);
+        const id = decodeURIComponent(bridgeMatch[1]!);
+        this.authorization.bindChild(id, this.requireText(body.parent_id, "parent_id", 256));
+        this.invalidateDeviceSessions(id, "设备认证已失效");
+        this.sendJson(response, 200, { authorization: this.authorization.description(id) });
+        return;
+      }
+
       if (method === "GET" && url.pathname === "/v1/activities") {
         const device = this.requireDevice(request, "activity:view");
         const scope = url.searchParams.get("scope");
         if (scope === null) {
-          const activities = this.syncDevice(device.id);
+          const activities = this.listDeviceInbox(device.id);
           this.sendJson(response, 200, { activities });
           return;
         }
@@ -997,12 +1178,15 @@ export class Gateway {
         if (activityId === undefined) {
           throw new HttpError(400, "Activity id 缺失");
         }
+        this.requireDeviceActivity(device, activityId);
         const result = this.activities.markRead(activityId, device.id);
-        this.broadcastForActivity(result.activity, {
-          type: "activity.updated",
-          activity: result.activity,
-          event: result.event,
-        });
+        if (result.changed) {
+          this.broadcastForActivity(result.activity, {
+            type: "activity.updated",
+            activity: result.activity,
+            event: result.event,
+          });
+        }
         this.sendJson(response, 200, this.deviceFacingActivityEvent(device.id, result));
         return;
       }
@@ -1016,12 +1200,15 @@ export class Gateway {
         if (activityId === undefined) {
           throw new HttpError(400, "Activity id 缺失");
         }
+        this.requireDeviceActivity(device, activityId);
         const result = this.activities.dismiss(activityId, device.id);
-        this.broadcastForActivity(result.activity, {
-          type: "activity.updated",
-          activity: result.activity,
-          event: result.event,
-        });
+        if (result.changed) {
+          this.broadcastForActivity(result.activity, {
+            type: "activity.updated",
+            activity: result.activity,
+            event: result.event,
+          });
+        }
         this.sendJson(response, 200, this.deviceFacingActivityEvent(device.id, result));
         return;
       }
@@ -1029,9 +1216,12 @@ export class Gateway {
       if (method === "POST" && url.pathname === "/v1/replies") {
         const device = this.requireDevice(request, "reply:create");
         const body = this.requireObject(await this.readJson(request));
-        this.assertOnlyKeys(body, ["text", "activity_id"]);
+        this.assertOnlyKeys(body, ["text", "activity_id", "request_id"]);
         const text = this.requireText(body.text, "text", 4_000);
         const activityId = this.optionalUuid(body.activity_id, "activity_id");
+        const requestId = this.optionalUuid(body.request_id, "request_id");
+        this.requireDevice(request, "reply:create");
+        if (activityId !== undefined) this.requireDeviceActivity(device, activityId);
         const correlationId =
           activityId === undefined
             ? randomUUID()
@@ -1041,6 +1231,7 @@ export class Gateway {
           deviceId: device.id,
           text,
           ...(activityId === undefined ? {} : { activityId }),
+          ...(requestId === undefined ? {} : { requestId }),
         });
         this.sendJson(response, 202, {
           reply: result.reply,
@@ -1050,9 +1241,52 @@ export class Gateway {
         return;
       }
 
+      if (method === "GET" && url.pathname === "/v1/quota") {
+        response.setHeader("Cache-Control", "no-store");
+        let deviceId: string | undefined;
+        if (typeof request.headers["x-octo-device-id"] === "string") {
+          deviceId = this.requireDevice(request, "quota:view").id;
+        } else {
+          this.requireStaticToken(request, this.config.ownerToken);
+        }
+        this.sendJson(response, 200, { quota: deviceId === undefined ? this.quotaProjection() : this.quotaForDevice(deviceId) });
+        return;
+      }
+
       if (method === "GET" && url.pathname === "/v1/test-inbox") {
         this.requireStaticToken(request, this.config.ownerToken);
         this.sendJson(response, 200, { replies: this.activities.listReplies() });
+        return;
+      }
+
+      if (method === "GET" && url.pathname === "/v1/owner/activities") {
+        this.requireStaticToken(request, this.config.ownerToken);
+        this.preferOwnerProtocol(request, response);
+        const status = this.parseOwnerStatus(url.searchParams.get("status"));
+        const limit = this.parseOwnerLimit(url.searchParams.get("limit"));
+        const cursorParam = url.searchParams.get("cursor");
+        const cursor =
+          cursorParam === null || cursorParam.length === 0 ? null : cursorParam;
+        const result = this.activities.listOwner({ status, limit, cursor });
+        this.sendJson(response, 200, result);
+        return;
+      }
+
+      const ownerDetailMatch = url.pathname.match(
+        /^\/v1\/owner\/activities\/([0-9a-f-]{36})$/,
+      );
+      if (method === "GET" && ownerDetailMatch !== null) {
+        this.requireStaticToken(request, this.config.ownerToken);
+        this.preferOwnerProtocol(request, response);
+        const activityId = ownerDetailMatch[1];
+        if (activityId === undefined) {
+          throw new HttpError(400, "Activity id 缺失");
+        }
+        const activity = this.activities.get(activityId);
+        if (activity === null) {
+          throw new HttpError(404, "Activity 不存在");
+        }
+        this.sendJson(response, 200, { activity });
         return;
       }
 
@@ -1114,6 +1348,7 @@ export class Gateway {
       }
       const message = this.requireObject(parsed);
       const type = this.requireText(message.type, "type", 64);
+      if (this.deviceSockets.has(socket) && !deviceSocketAllowed(type)) throw new HttpError(403, '设备入口仅支持查询与读态');
       const session = this.sessions.get(socket);
       if (session === undefined) {
         socket.close(1011, "session missing");
@@ -1139,7 +1374,9 @@ export class Gateway {
       if (
         device === null ||
         session.tokenHash === undefined ||
-        device.token_hash !== session.tokenHash
+        device.token_hash !== session.tokenHash ||
+        !this.authorization.active(device.id) ||
+        session.authorizationFingerprint !== this.authorization.fingerprint(device.id)
       ) {
         throw new SocketAuthError("auth_failed");
       }
@@ -1147,29 +1384,37 @@ export class Gateway {
       if (type === "activity.read") {
         this.requireScope(device, "activity:read");
         const activityId = this.requireUuid(message.activity_id, "activity_id");
+        this.requireDeviceActivity(device, activityId);
         const result = this.activities.markRead(activityId, device.id);
-        this.broadcastForActivity(result.activity, {
-          type: "activity.updated",
-          activity: result.activity,
-          event: result.event,
-        });
+        if (result.changed) {
+          this.broadcastForActivity(result.activity, {
+            type: "activity.updated",
+            activity: result.activity,
+            event: result.event,
+          });
+        }
         return;
       }
       if (type === "activity.dismiss") {
         this.requireScope(device, "activity:read");
         const activityId = this.requireUuid(message.activity_id, "activity_id");
+        this.requireDeviceActivity(device, activityId);
         const result = this.activities.dismiss(activityId, device.id);
-        this.broadcastForActivity(result.activity, {
-          type: "activity.updated",
-          activity: result.activity,
-          event: result.event,
-        });
+        if (result.changed) {
+          this.broadcastForActivity(result.activity, {
+            type: "activity.updated",
+            activity: result.activity,
+            event: result.event,
+          });
+        }
         return;
       }
       if (type === "reply.submit") {
         this.requireScope(device, "reply:create");
         const text = this.requireText(message.text, "text", 4_000);
         const activityId = this.optionalUuid(message.activity_id, "activity_id");
+        const requestId = this.optionalUuid(message.request_id, "request_id");
+        if (activityId !== undefined) this.requireDeviceActivity(device, activityId);
         const correlationId =
           activityId === undefined
             ? randomUUID()
@@ -1179,13 +1424,30 @@ export class Gateway {
           deviceId: device.id,
           text,
           ...(activityId === undefined ? {} : { activityId }),
+          ...(requestId === undefined ? {} : { requestId }),
         });
         this.sendSocket(socket, {
           type: "reply.accepted",
+          request_id: result.reply.request_id,
           reply: result.reply,
           event: result.event,
           destination: "test-inbox",
         });
+        return;
+      }
+      if (type === "audio.begin") {
+        this.requireScope(device, "reply:create");
+        this.handleAudioBegin(device, message);
+        return;
+      }
+      if (type === "audio.chunk") {
+        this.requireScope(device, "reply:create");
+        this.handleAudioChunk(socket, device, message);
+        return;
+      }
+      if (type === "audio.end") {
+        this.requireScope(device, "reply:create");
+        this.handleAudioEnd(socket, device, message);
         return;
       }
       if (type === "ping") {
@@ -1218,6 +1480,7 @@ export class Gateway {
   private typedClientError(
     error: unknown,
   ): { status: number; message: string; payload: Record<string, unknown> } | null {
+    if (error instanceof SyncReset) return { status: 409, message: error.message, payload: { code: "resync_required", reason: error.reason } };
     if (error instanceof HttpError) {
       return { status: error.status, message: error.message, payload: error.payload };
     }
@@ -1408,6 +1671,7 @@ export class Gateway {
     session.authenticated = true;
     session.deviceId = deviceId;
     session.tokenHash = current.token_hash;
+    session.authorizationFingerprint = this.authorization.fingerprint(current.id);
     session.protocol_version = selected.protocol;
     session.capabilities = selected.capabilities;
     delete session.pendingCode;
@@ -1442,6 +1706,9 @@ export class Gateway {
       activities: this.syncDevice(current.id),
       server_time: new Date().toISOString(),
     });
+    if (current.scopes.includes("quota:view")) {
+      this.sendSocket(socket, { type: "quota.sync", quota: this.quotaProjection() });
+    }
   }
 
   private notifyPairingApproved(code: string, device: Device, token: string): void {
@@ -1467,20 +1734,27 @@ export class Gateway {
     }
   }
 
-  private presentationForDevice(
-    activity: Activity,
-    deviceId: string,
-  ): PresentationCap | null {
-    const explanation = this.routing.why(activity);
-    if (explanation === null) return null;
-    const endpoint = deviceEndpointId(deviceId);
-    if (!explanation.targets.includes(endpoint)) return null;
-    return explanation.presentation_by_target[endpoint] ?? "full";
+  private isDeviceEligible(device: Device, activity: Activity): boolean {
+    return this.authorization.cap(device.id, activity) !== null;
+  }
+
+  private presentationForDevice(activity: Activity, deviceId: string): PresentationCap | null {
+    return this.authorization.cap(deviceId, activity);
   }
 
   private projectActivityForDevice(activity: Activity, deviceId: string): Activity {
-    const presentation = this.presentationForDevice(activity, deviceId) ?? "summary";
-    return activityForPresentation(activity, presentation);
+    const projected = this.authorization.project(deviceId, activity);
+    if (projected === null) throw new HttpError(403, "事项不在设备授权范围内");
+    return projected;
+  }
+
+  private requireDeviceActivity(device: Device, activityId: string): Activity {
+    const activity = this.activities.get(activityId);
+    if (activity === null) throw new ClientError("Activity 不存在");
+    if (this.authorization.cap(device.id, activity) === null) {
+      throw new HttpError(403, "事项不在设备授权范围内");
+    }
+    return activity;
   }
 
   private projectEventForDevice(
@@ -1489,16 +1763,23 @@ export class Gateway {
     deviceId: string,
   ): EventEnvelope {
     const presentation = this.presentationForDevice(activity, deviceId) ?? "summary";
-    return eventForPresentation(event, presentation);
+    const device = this.store.getDevice(deviceId);
+    if (device?.form_factor === "wearable" || this.authorization.description(deviceId).parent_id !== null) {
+      return eventForPresentation(event, "summary", { ...activity, sensitivity: "high" });
+    }
+    return eventForPresentation(event, presentation, activity);
   }
 
   private deviceFacingActivityEvent(
     deviceId: string,
-    result: { activity: Activity; event: EventEnvelope },
-  ): { activity: Activity; event: EventEnvelope } {
+    result: { activity: Activity; event: EventEnvelope | null },
+  ): { activity: Activity; event: EventEnvelope | null } {
     return {
       activity: this.projectActivityForDevice(result.activity, deviceId),
-      event: this.projectEventForDevice(result.event, result.activity, deviceId),
+      event:
+        result.event === null
+          ? null
+          : this.projectEventForDevice(result.event, result.activity, deviceId),
     };
   }
 
@@ -1526,38 +1807,54 @@ export class Gateway {
     return next;
   }
 
-  private syncDevice(deviceId: string): Activity[] {
-    if (!this.deviceCanReceive(deviceId)) {
+  private projectEligibleActivities(
+    deviceId: string,
+    options: { history: boolean; publishOnly: boolean },
+  ): Activity[] {
+    this.authorization.ensure(deviceId);
+    this.authorization.captureLegacy(deviceId);
+    const device = this.store.getDevice(deviceId);
+    if (device === null || !deviceRecordCanReceive(device)) {
       return [];
     }
-    const endpoint = deviceEndpointId(deviceId);
-    return this.activities
-      .list()
-      .filter((activity) => {
-        const explanation = this.routing.why(activity);
-        return explanation !== null && explanation.targets.includes(endpoint);
-      })
-      .map((activity) => {
+    const projected: Activity[] = [];
+    for (const activity of this.activities.list(options.history)) {
+      if (!this.isDeviceEligible(device, activity)) continue;
+      const presentation = this.presentationForDevice(activity, deviceId);
+      if (options.publishOnly && !presentationAllowsPublish(presentation)) continue;
+      let current = activity;
+      if (!options.history) {
         const delivery = activity.deliveries.find(
           (item) => item.surface_id === deviceId,
         );
-        const current =
-          delivery?.status === "delivered" || delivery?.status === "acknowledged"
-            ? activity
-            : this.activities.recordDelivery(activity.id, deviceId).activity;
-        return this.projectActivityForDevice(current, deviceId);
-      });
+        if (delivery?.status !== "delivered" && delivery?.status !== "acknowledged") {
+          current = this.activities.recordDelivery(activity.id, deviceId).activity;
+        }
+      }
+      projected.push(this.projectActivityForDevice(current, deviceId));
+    }
+    return projected;
+  }
+
+  private listDeviceInbox(deviceId: string): Activity[] {
+    return this.projectEligibleActivities(deviceId, {
+      history: false,
+      publishOnly: false,
+    });
+  }
+
+  private syncDevice(deviceId: string): Activity[] {
+    return this.projectEligibleActivities(deviceId, {
+      history: false,
+      publishOnly: this.authorization.description(deviceId).mode === "legacy",
+    });
   }
 
   private historyForDevice(deviceId: string): Activity[] {
-    if (!this.deviceCanReceive(deviceId)) {
-      return [];
-    }
-    const endpoint = deviceEndpointId(deviceId);
-    return this.activities.list(true).filter((activity) => {
-      const explanation = this.routing.why(activity);
-      return explanation !== null && explanation.targets.includes(endpoint);
-    }).map((activity) => this.projectActivityForDevice(activity, deviceId));
+    return this.projectEligibleActivities(deviceId, {
+      history: true,
+      publishOnly: false,
+    });
   }
 
   private broadcastActivity(
@@ -1575,26 +1872,29 @@ export class Gateway {
       ) {
         continue;
       }
-      if (!targets.includes(deviceEndpointId(session.deviceId))) {
+      const device = this.store.getDevice(session.deviceId);
+      if (device === null || !deviceRecordCanReceive(device)) {
         continue;
       }
-      const device = this.store.getDevice(session.deviceId);
       if (
-        device === null ||
-        device.revoked_at !== null ||
-        !device.scopes.includes("activity:view")
+        !this.isDeviceEligible(device, current) ||
+        !targets.includes(deviceEndpointId(device.id))
       ) {
+        continue;
+      }
+      const presentation =
+        this.presentationForDevice(current, device.id) ?? "summary";
+      if (!presentationAllowsPublish(presentation)) {
         continue;
       }
       if (!deliveredDevices.has(device.id)) {
         current = this.activities.recordDelivery(activity.id, device.id).activity;
         deliveredDevices.add(device.id);
       }
-      const presentation = this.presentationForDevice(current, device.id) ?? "full";
       this.sendSocket(socket, {
         type: "activity.created",
         activity: activityForPresentation(current, presentation),
-        event: eventForPresentation(event, presentation),
+        event: eventForPresentation(event, presentation, current),
       });
     }
     return current;
@@ -1602,11 +1902,7 @@ export class Gateway {
 
   private deviceCanReceive(deviceId: string): boolean {
     const device = this.store.getDevice(deviceId);
-    return (
-      device !== null &&
-      device.revoked_at === null &&
-      device.scopes.includes("activity:view")
-    );
+    return device !== null && deviceRecordCanReceive(device);
   }
 
   private persistJournal(envelope: EventEnvelope): void {
@@ -1624,17 +1920,25 @@ export class Gateway {
   }
 
   private invalidateDeviceSessions(deviceId: string, reason: string): void {
+    for (const [audioId, audio] of this.audioSessions) {
+      if (!this.audioSessionAuthorized(audio)) this.audioSessions.delete(audioId);
+    }
     const failure = new SocketAuthError(
       reason === SOCKET_AUTH.auth_failed.error ? "auth_failed" : "device_revoked",
     );
     for (const [socket, session] of this.sessions) {
-      if (session.deviceId !== deviceId) {
+      if (session.deviceId !== deviceId && (session.deviceId === undefined ||
+          (this.authorization.active(session.deviceId) &&
+           session.authorizationFingerprint === this.authorization.fingerprint(session.deviceId)))) {
         continue;
       }
+      const current = session.deviceId === undefined ? null : this.store.getDevice(session.deviceId);
+      const changeOnly = current !== null && current.revoked_at === null &&
+        current.token_hash === session.tokenHash && this.authorization.active(current.id);
       session.authenticated = false;
       delete session.deviceId;
       delete session.tokenHash;
-      this.rejectSocketAuth(socket, failure);
+      this.rejectSocketAuth(socket, changeOnly ? new SocketAuthError("authorization_changed") : failure);
     }
   }
 
@@ -1658,8 +1962,307 @@ export class Gateway {
     }
   }
 
-  private broadcastForActivity(activity: Activity, message: unknown): void {
-    const targets = this.routing.why(activity)?.targets ?? [];
+  get quota(): QuotaSampler | null {
+    return this.quotaSampler;
+  }
+
+  private startQuotaSampler(): void {
+    const config = this.config.quota ?? {
+      command: null,
+      intervalMs: 300_000,
+      timeoutMs: 90_000,
+      staleMs: 900_000,
+    };
+    // 未配置采样命令时也创建 sampler，projection 才能如实报告 configured:false
+    const sampler = new QuotaSampler({
+      config,
+      store: this.store,
+      onUpdate: () => {
+        this.broadcastQuotaUpdate();
+      },
+    });
+    this.quotaSampler = sampler;
+    sampler.start();
+  }
+
+  private quotaProjection(): QuotaProjection {
+    const config = this.config.quota;
+    return buildProjection(this.store, new Date(), {
+      staleMs: config?.staleMs ?? 900_000,
+      intervalMs: config?.intervalMs ?? 300_000,
+    });
+  }
+
+  private quotaForDevice(deviceId: string): QuotaProjection {
+    const projection = this.quotaProjection();
+    const device = this.store.getDevice(deviceId)!;
+    const restricted = device.presentation_cap !== "full" || device.auth_class !== "strong" ||
+      device.occasion !== "work" || device.form_factor === "wearable" || this.authorization.description(deviceId).parent_id !== null;
+    return { ...projection, accounts: projection.accounts.flatMap((account) => {
+      const windows = account.windows.filter((window) => this.authorization.quotaAllowed(deviceId,
+        usageKey({ provider: account.provider, account: account.account, window: window.key, metric: "used_percent" })));
+      if (windows.length === 0) return [];
+      if (!restricted) return [{ ...account, windows }];
+      return [{ provider: account.provider, account: hashToken(`${account.provider}:${account.account}`), label: "用量账号",
+        windows: windows.map((window) => ({ ...window, title: null, reset_description: null, confidence: null })) }];
+    }) };
+  }
+
+  private startAudioSweep(): void {
+    if (this.audioSweepTimer !== null) return;
+    this.audioSweepTimer = setInterval(() => {
+      const now = Date.now();
+      for (const [audioId, session] of this.audioSessions) {
+        if (now - session.createdAtMs > AUDIO_SESSION_TTL_MS) {
+          this.audioSessions.delete(audioId);
+        }
+      }
+    }, AUDIO_SWEEP_INTERVAL_MS);
+    this.audioSweepTimer.unref();
+  }
+
+  private stopAudioSweep(): void {
+    if (this.audioSweepTimer !== null) {
+      clearInterval(this.audioSweepTimer);
+      this.audioSweepTimer = null;
+    }
+    this.audioSessions.clear();
+  }
+
+  private handleAudioBegin(device: Device, message: Record<string, unknown>): void {
+    this.assertOnlyKeys(message, [
+      "type",
+      "audio_id",
+      "activity_id",
+      "codec",
+      "sample_rate",
+      "channels",
+      "duration_ms",
+      "request_id",
+      "submit",
+    ]);
+    const audioId = this.requireUuid(message.audio_id, "audio_id");
+    const activityId = this.optionalUuid(message.activity_id, "activity_id");
+    const requestId = this.optionalUuid(message.request_id, "request_id");
+    if (message.submit !== undefined && typeof message.submit !== "boolean") {
+      throw new HttpError(400, "submit 必须是布尔值");
+    }
+    const submit = message.submit ?? true;
+    if (this.requireText(message.codec, "codec", 32) !== "pcm-s16le") {
+      throw new HttpError(400, "codec 必须是 pcm-s16le");
+    }
+    const sampleRate = this.requireInteger(message.sample_rate, "sample_rate", 8_000, 48_000);
+    const channels = this.requireInteger(message.channels, "channels", 1, 2);
+    const durationMs = this.requireInteger(message.duration_ms, "duration_ms", 1, 30_000);
+    if (activityId !== undefined) {
+      this.requireDeviceActivity(device, activityId);
+    }
+    const occupied = this.audioSessions.get(audioId);
+    if (occupied !== undefined && occupied.deviceId !== device.id) throw new HttpError(409, "音频会话标识已占用");
+    // 每台设备同时只允许一个进行中的语音会话：新的 begin 丢弃旧会话
+    for (const [existingId, existing] of this.audioSessions) {
+      if (existing.deviceId === device.id) {
+        this.audioSessions.delete(existingId);
+      }
+    }
+    this.audioSessions.set(audioId, {
+      deviceId: device.id,
+      tokenHash: device.token_hash,
+      authorizationFingerprint: this.authorization.fingerprint(device.id),
+      ...(activityId === undefined ? {} : { activityId }),
+      ...(requestId === undefined ? {} : { requestId }),
+      submit,
+      sampleRate,
+      channels,
+      durationMs,
+      chunks: [],
+      nextSeq: 0,
+      totalBytes: 0,
+      createdAtMs: Date.now(),
+    });
+  }
+
+  private audioSessionAuthorized(session: AudioSession): boolean {
+    const current = this.store.getDevice(session.deviceId);
+    if (current === null || current.revoked_at !== null || current.token_hash !== session.tokenHash ||
+        !current.scopes.includes("reply:create") || !this.authorization.active(current.id) ||
+        this.authorization.fingerprint(current.id) !== session.authorizationFingerprint) return false;
+    if (session.activityId === undefined) return true;
+    const activity = this.store.getActivity(session.activityId);
+    return activity !== null && this.authorization.cap(current.id, activity) !== null;
+  }
+
+  private activeAudioSession(audioId: string, deviceId: string): AudioSession | null {
+    const session = this.audioSessions.get(audioId);
+    if (session === undefined || session.deviceId !== deviceId) return null;
+    if (Date.now() - session.createdAtMs > AUDIO_SESSION_TTL_MS || !this.audioSessionAuthorized(session)) {
+      this.audioSessions.delete(audioId);
+      return null;
+    }
+    return session;
+  }
+
+  private failAudio(socket: WebSocket, audioId: string, error: string): void {
+    if (this.audioSessions.get(audioId)?.deviceId === this.sessions.get(socket)?.deviceId) this.audioSessions.delete(audioId);
+    this.sendSocket(socket, {
+      type: "audio.result",
+      audio_id: audioId,
+      status: "failed",
+      error,
+    });
+  }
+
+  private handleAudioChunk(
+    socket: WebSocket,
+    device: Device,
+    message: Record<string, unknown>,
+  ): void {
+    this.assertOnlyKeys(message, ["type", "audio_id", "seq", "data"]);
+    const audioId = this.requireUuid(message.audio_id, "audio_id");
+    const session = this.activeAudioSession(audioId, device.id);
+    if (session === null) {
+      this.failAudio(socket, audioId, "音频会话不存在或已过期");
+      return;
+    }
+    const seq = message.seq;
+    if (typeof seq !== "number" || !Number.isInteger(seq) || seq < 0) {
+      this.failAudio(socket, audioId, "seq 必须是非负整数");
+      return;
+    }
+    if (seq !== session.nextSeq) {
+      this.failAudio(socket, audioId, "音频分片序号不连续");
+      return;
+    }
+    const data = message.data;
+    if (
+      typeof data !== "string" ||
+      data.length === 0 ||
+      data.length > AUDIO_MAX_CHUNK_DATA_CHARS ||
+      data.length % 4 !== 0 ||
+      !/^[A-Za-z0-9+/]*={0,2}$/.test(data)
+    ) {
+      this.failAudio(socket, audioId, "data 必须是不超过 32768 字符的 base64");
+      return;
+    }
+    const decoded = Buffer.from(data, "base64");
+    if (session.totalBytes + decoded.length > AUDIO_MAX_TOTAL_BYTES) {
+      this.failAudio(socket, audioId, "音频总大小超过 1 MiB");
+      return;
+    }
+    session.chunks.push(decoded);
+    session.nextSeq += 1;
+    session.totalBytes += decoded.length;
+  }
+
+  private handleAudioEnd(
+    socket: WebSocket,
+    device: Device,
+    message: Record<string, unknown>,
+  ): void {
+    this.assertOnlyKeys(message, ["type", "audio_id"]);
+    const audioId = this.requireUuid(message.audio_id, "audio_id");
+    const session = this.activeAudioSession(audioId, device.id);
+    if (session === null) {
+      this.failAudio(socket, audioId, "音频会话不存在或已过期");
+      return;
+    }
+    this.audioSessions.delete(audioId);
+    if (session.chunks.length === 0) {
+      this.failAudio(socket, audioId, "无音频数据");
+      return;
+    }
+    const pcm = Buffer.concat(session.chunks);
+    session.chunks.length = 0;
+    this.sendSocket(socket, { type: "audio.accepted", audio_id: audioId, bytes: pcm.length });
+    void this.finishAudio(socket, device, session, audioId, pcm).catch((error: unknown) => {
+      this.logInternalError(error);
+    });
+  }
+
+  private async finishAudio(
+    socket: WebSocket,
+    device: Device,
+    session: AudioSession,
+    audioId: string,
+    pcm: Buffer,
+  ): Promise<void> {
+    if (!this.audioSessionAuthorized(session)) return;
+    const stt = this.config.stt;
+    if (stt === undefined || stt.command === null) {
+      // 未配置 STT：音频直接丢弃，不写任何存储
+      this.sendSocket(socket, { type: "audio.result", audio_id: audioId, status: "unconfigured" });
+      return;
+    }
+    let text: string;
+    try {
+      text = await transcribePcm(stt, pcm, {
+        sampleRate: session.sampleRate,
+        channels: session.channels,
+      });
+    } catch (error) {
+      this.logInternalError(error);
+      this.failAudio(socket, audioId, "语音识别失败");
+      return;
+    }
+    const current = this.store.getDevice(device.id);
+    if (!this.ready || current === null || current.token_hash !== device.token_hash ||
+        !this.authorization.active(device.id) ||
+        !this.audioSessionAuthorized(session) ||
+        !current.scopes.includes("reply:create")) return;
+    if (session.activityId !== undefined) this.requireDeviceActivity(current, session.activityId);
+    if (text.length > AUDIO_MAX_TEXT_LENGTH) {
+      this.failAudio(socket, audioId, "识别结果超过 4000 字符");
+      return;
+    }
+    if (!session.submit) {
+      // 草稿模式：识别文本只回给设备形成可编辑草稿，不写 test-inbox；
+      // 发送由用户确认后走 reply.submit 同一边界
+      this.sendSocket(socket, {
+        type: "audio.result",
+        audio_id: audioId,
+        status: "recognized",
+        text,
+        ...(session.requestId === undefined ? {} : { request_id: session.requestId }),
+      });
+      return;
+    }
+    let result: ReplyEventResult;
+    try {
+      const correlationId =
+        session.activityId === undefined
+          ? randomUUID()
+          : this.requireActivity(session.activityId).correlation_id;
+      result = this.activities.recordReply({
+        correlationId,
+        deviceId: device.id,
+        text,
+        ...(session.activityId === undefined ? {} : { activityId: session.activityId }),
+        ...(session.requestId === undefined ? {} : { requestId: session.requestId }),
+      });
+    } catch (error) {
+      const client = this.typedClientError(error);
+      this.failAudio(socket, audioId, client?.message ?? "回发写入失败");
+      return;
+    }
+    this.sendSocket(socket, {
+      type: "audio.result",
+      audio_id: audioId,
+      status: "recognized",
+      text,
+      request_id: result.reply.request_id,
+    });
+    this.sendSocket(socket, {
+      type: "reply.accepted",
+      request_id: result.reply.request_id,
+      reply: result.reply,
+      event: result.event,
+      destination: "test-inbox",
+    });
+  }
+
+  private broadcastQuotaUpdate(): void {
+    if (!this.ready) return;
+    let quota: QuotaProjection | null = null;
     for (const [socket, session] of this.sessions) {
       if (
         socket.readyState !== WebSocket.OPEN ||
@@ -1668,10 +2271,33 @@ export class Gateway {
       ) {
         continue;
       }
+      const device = this.store.getDevice(session.deviceId);
       if (
-        !this.deviceCanReceive(session.deviceId) ||
-        !targets.includes(deviceEndpointId(session.deviceId))
+        device === null ||
+        device.revoked_at !== null ||
+        !device.scopes.includes("quota:view")
       ) {
+        continue;
+      }
+      quota ??= this.quotaProjection();
+      this.sendSocket(socket, { type: "quota.updated", quota });
+    }
+  }
+
+  private broadcastForActivity(activity: Activity, message: unknown): void {
+    for (const [socket, session] of this.sessions) {
+      if (
+        socket.readyState !== WebSocket.OPEN ||
+        !session.authenticated ||
+        session.deviceId === undefined
+      ) {
+        continue;
+      }
+      const device = this.store.getDevice(session.deviceId);
+      if (device === null || !this.isDeviceEligible(device, activity)) {
+        continue;
+      }
+      if (!presentationAllowsPublish(this.presentationForDevice(activity, device.id))) {
         continue;
       }
       this.sendSocket(
@@ -1698,7 +2324,8 @@ export class Gateway {
     if (
       device === null ||
       device.revoked_at !== null ||
-      !tokenMatchesHash(token, device.token_hash)
+      !tokenMatchesHash(token, device.token_hash) ||
+      !this.authorization.active(deviceId)
     ) {
       throw new HttpError(401, "设备认证失败");
     }
@@ -1714,7 +2341,7 @@ export class Gateway {
 
   private assertRoleScopes(role: DeviceRole, scopes: DeviceScope[]): void {
     const allowed: Record<DeviceRole, ReadonlySet<DeviceScope>> = {
-      surface: new Set(["activity:view", "activity:read", "reply:create"]),
+      surface: new Set(["activity:view", "activity:read", "reply:create", "quota:view"]),
       source: new Set(["event:create"]),
       observer: new Set(["activity:view"]),
     };
@@ -1745,6 +2372,39 @@ export class Gateway {
       throw new HttpError(400, "context 必须是 home、away 或 dnd");
     }
     return value as ContextMode;
+  }
+
+  private parseOwnerStatus(value: string | null): OwnerActivityStatusFilter {
+    if (value === null || value.length === 0) return "unread";
+    if (
+      (ownerActivityStatusFilters as readonly string[]).includes(value)
+    ) {
+      return value as OwnerActivityStatusFilter;
+    }
+    throw new HttpError(400, "status 必须是 unread、read、dismissed 或 all");
+  }
+
+  private preferOwnerProtocol(request: IncomingMessage, response: ServerResponse): void {
+    const headerRaw = headerText(request.headers["octoooo-protocol-version"]);
+    const acceptVersion = firstVersionedMedia(headerText(request.headers.accept) ?? "");
+    if (
+      (headerRaw === undefined || headerRaw.trim().length === 0) &&
+      acceptVersion === undefined
+    ) {
+      (response as ProtocolBoundResponse).octooooProtocol = "1.1.0";
+    }
+  }
+
+  private parseOwnerLimit(value: string | null): number {
+    if (value === null || value.length === 0) return 50;
+    if (!/^[0-9]+$/.test(value)) {
+      throw new HttpError(400, "limit 必须是 1-100 的整数");
+    }
+    const limit = Number.parseInt(value, 10);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      throw new HttpError(400, "limit 必须是 1-100 的整数");
+    }
+    return limit;
   }
 
   private requireActivity(id: string): Activity {
@@ -1829,6 +2489,13 @@ export class Gateway {
     return value;
   }
 
+  private requireInteger(value: unknown, name: string, min: number, max: number): number {
+    if (typeof value !== "number" || !Number.isInteger(value) || value < min || value > max) {
+      throw new HttpError(400, `${name} 必须是 ${min}-${max} 的整数`);
+    }
+    return value;
+  }
+
   private requireDeviceId(value: unknown): string {
     const deviceId = this.requireText(value, "device_id", 63);
     if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(deviceId)) {
@@ -1871,7 +2538,9 @@ export class Gateway {
     }
     const next: Record<string, unknown> = {};
     for (const [key, item] of Object.entries(record)) {
-      if (key === "activity") {
+      if (key === "scopes" && Array.isArray(item)) {
+        next[key] = item.filter((scope) => scope !== "quota:view");
+      } else if (key === "activity") {
         next[key] = projectActivityTo10(item);
       } else if (key === "event") {
         next[key] = projectEventTo10(projectRoutingEventTo10(item));
@@ -1897,15 +2566,46 @@ export class Gateway {
   }
 
   private sendSocket(socket: WebSocket, message: unknown): void {
-    if (socket.readyState === WebSocket.OPEN) {
-      const session = this.sessions.get(socket);
-      const protocol = session?.protocol_version ?? "1.0.0";
-      socket.send(
-        JSON.stringify(
-          protocol === "1.1.0" ? message : this.projectOutbound(message),
-        ),
-      );
+    if (socket.readyState !== WebSocket.OPEN) return;
+    if (socket.bufferedAmount > MAX_SOCKET_BUFFER_BYTES) {
+      // 慢客户端：断连让其重连后走快照同步，避免 ws 发送缓冲无界堆积拖垮网关内存
+      socket.close(1013, "slow_consumer");
+      return;
     }
+    const session = this.sessions.get(socket);
+    if (session?.authenticated === true && session.deviceId !== undefined) {
+      const device = this.store.getDevice(session.deviceId);
+      if (device === null || device.revoked_at !== null || device.token_hash !== session.tokenHash ||
+          !this.authorization.active(device.id) ||
+          session.authorizationFingerprint !== this.authorization.fingerprint(device.id)) {
+        session.authenticated = false;
+        this.rejectSocketAuth(socket, new SocketAuthError("device_revoked"));
+        return;
+      }
+      if (isPlainRecord(message)) {
+        if (typeof message.type === "string" && message.type.startsWith("quota.")) {
+          if (!device.scopes.includes("quota:view")) return;
+          message = { ...message, quota: this.quotaForDevice(device.id) };
+        } else if (isPlainRecord(message.activity)) {
+          const current = this.activities.get(String(message.activity.id));
+          if (current === null || this.authorization.cap(device.id, current) === null) return;
+          message = this.projectSocketMessageForDevice({ ...message, activity: current }, device.id);
+        } else if (Array.isArray(message.activities)) {
+          message = { ...message, activities: message.activities.flatMap((item) => {
+            if (!isPlainRecord(item)) return [];
+            const current = this.activities.get(String(item.id));
+            const projected = current === null ? null : this.authorization.project(device.id, current);
+            return projected === null ? [] : [projected];
+          }) };
+        }
+      }
+    }
+    const protocol = session?.protocol_version ?? "1.0.0";
+    socket.send(
+      JSON.stringify(
+        protocol === "1.1.0" ? message : this.projectOutbound(message),
+      ),
+    );
   }
 
   private staticFile(
@@ -2036,7 +2736,8 @@ export class Gateway {
     if (
       device === null ||
       device.revoked_at !== null ||
-      !tokenMatchesHash(token, device.token_hash)
+      !tokenMatchesHash(token, device.token_hash) ||
+      !this.authorization.active(deviceId)
     ) {
       return null;
     }

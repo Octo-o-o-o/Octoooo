@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -6,7 +6,6 @@ import {
   firefox,
   webkit,
   type Browser,
-  type BrowserContext,
   type BrowserType,
   type Page,
 } from "playwright";
@@ -64,7 +63,7 @@ async function waitFor<T>(
   throw new Error(`等待 ${label} 超时`);
 }
 
-async function approvePairing(baseUrl: string, code: string): Promise<string> {
+async function approvePairing(baseUrl: string, code: string, quotaAccess = false): Promise<string> {
   const response = await fetch(`${baseUrl}/v1/pairings/${code}/approve`, {
     method: "POST",
     headers: {
@@ -73,7 +72,7 @@ async function approvePairing(baseUrl: string, code: string): Promise<string> {
     },
     body: JSON.stringify({
       role: "surface",
-      scopes: ["activity:view", "activity:read", "reply:create"],
+      scopes: ["activity:view", "activity:read", "reply:create", ...(quotaAccess ? ["quota:view"] : [])],
       target: "web-surface",
     }),
   });
@@ -86,17 +85,14 @@ async function approvePairing(baseUrl: string, code: string): Promise<string> {
 async function postActivity(
   baseUrl: string,
   title: string,
-  fields?: { sensitivity?: "low" | "high" },
+  fields: { sensitivity?: "low" | "high" } = { sensitivity: "low" },
 ): Promise<void> {
   const headers: Record<string, string> = {
     Authorization: `Bearer ${sourceToken}`,
     "Content-Type": "application/json",
+    "Octoooo-Protocol-Version": "1.1.0",
   };
-  const body: Record<string, unknown> = { title, body: `${title} 正文` };
-  if (fields !== undefined) {
-    headers["Octoooo-Protocol-Version"] = "1.1.0";
-    Object.assign(body, fields);
-  }
+  const body: Record<string, unknown> = { title, body: `${title} 正文`, ...fields };
   const response = await fetch(`${baseUrl}/v1/events`, {
     method: "POST",
     headers,
@@ -105,12 +101,12 @@ async function postActivity(
   if (response.status !== 201) throw new Error("投递失败");
 }
 
-async function pairPage(page: Page, baseUrl: string): Promise<void> {
+async function pairPage(page: Page, baseUrl: string, quotaAccess = false): Promise<void> {
   const code = await waitFor("配对码", async () => {
     const text = await page.locator("#pairing-code").textContent();
     return text !== null && /^[0-9]{6}$/.test(text) ? text : null;
   });
-  const token = await approvePairing(baseUrl, code);
+  const token = await approvePairing(baseUrl, code, quotaAccess);
   extraSecrets.push(token);
   await waitFor("已连接", async () =>
     (await page.locator("#connection").textContent()) === "已连接" ? true : null,
@@ -131,7 +127,6 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
   let browser: Browser;
   const gateways: Gateway[] = [];
   const directories: string[] = [];
-  const contexts: BrowserContext[] = [];
 
   beforeAll(async () => {
     expect(engineLabel).not.toMatch(/Safari|iPad/);
@@ -155,7 +150,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     try {
       await runBrowserCleanup(
         [
-          ...contexts.splice(0).map((context) => () => context.close()),
+          ...browser.contexts().map((context) => () => context.close()),
           ...gateways.splice(0).map((gateway) => () => gateway.stop()),
           ...directories.splice(0).map((directory) => () => {
             rmSync(directory, { recursive: true, force: true });
@@ -176,6 +171,153 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     const address = await gateway.start();
     return { gateway, baseUrl: address.url };
   }
+
+  it.each([
+    ["scope", "loaded"], ["scope", "success"], ["scope", "error"],
+    ["rebind", "loaded"], ["rebind", "success"], ["rebind", "error"],
+    ["reconnect", "success"], ["reconnect", "error"],
+  ])("history %s rejects %s from the previous device epoch", async (change, result) => {
+    const { baseUrl } = await startGateway();
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    await context.addInitScript(`(() => {
+      const Original = window.WebSocket;
+      window.WebSocket = class extends Original {
+        constructor(...args) {
+          super(...args);
+          (window.__r6Sockets ||= []).push(this);
+          this.addEventListener("close", () => { window.__r6Disconnects = (window.__r6Disconnects || 0) + 1; });
+        }
+      };
+    })()`);
+    const page = await context.newPage();
+    let release = () => {};
+    try {
+      await page.goto(baseUrl); await pairPage(page, baseUrl);
+      await postActivity(baseUrl, "HISTORY_PRIVATE_FIXTURE");
+      await waitFor("合成事项出现", async () => (await page.locator(".activity h3").allTextContents()).includes("HISTORY_PRIVATE_FIXTURE"));
+      await page.locator("article.activity button.primary").click();
+      await waitFor("已读移出列表", async () => (await page.locator(".activity h3").count()) === 0);
+      await page.locator('[data-nav="history"]').click();
+      await waitFor("历史内容加载", async () => (await page.locator("#history-list").innerText()).includes("HISTORY_PRIVATE_FIXTURE"));
+      if (result !== "loaded") {
+        let captured = false;
+        const held = new Promise<void>((resolve) => { release = resolve; });
+        await page.route((url) => url.pathname === "/v1/activities" && url.searchParams.get("scope") === "history", async (route) => {
+          const response = await route.fetch(); captured = true;
+          await held;
+          if (result === "error") await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "HISTORY_PRIVATE_FIXTURE" }) });
+          else await route.fulfill({ response });
+        });
+        await page.locator('[data-nav="inbox"]').click();
+        await page.locator('[data-nav="history"]').click();
+        await waitFor("旧历史请求已挂起", async () => captured);
+      }
+      const previousEpoch = await page.evaluate("window.__r6Disconnects || 0") as number;
+      const id = await page.locator("#device-id").textContent();
+      if (change === "scope") {
+        const response = await fetch(`${baseUrl}/v1/owner/devices/${id}/query-grant`, {
+          method: "PUT", headers: { Authorization: `Bearer ${ownerToken}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ source_ids: [], activity_ids: [], source_keys: [], include_history: false }),
+        });
+        expect(response.status).toBe(200);
+      } else if (change === "rebind") {
+        const response = await fetch(`${baseUrl}/v1/devices/${id}/revoke`, { method: "POST", headers: { Authorization: `Bearer ${ownerToken}` } });
+        expect(response.status).toBe(200);
+      } else {
+        await page.evaluate("window.__r6Sockets[window.__r6Sockets.length - 1].close()");
+      }
+      await waitFor("设备 epoch 失效", async () => (await page.evaluate("window.__r6Disconnects || 0") as number) > previousEpoch);
+      expect(await page.locator("#history-list").textContent()).not.toContain("HISTORY_PRIVATE_FIXTURE");
+      if (change === "rebind") {
+        await waitFor("撤销后新配对", async () => (await page.locator("#connection").textContent()) === "等待 owner 批准");
+        await pairPage(page, baseUrl);
+      } else {
+        await waitFor("新连接认证", async () => (await page.locator("#connection").textContent()) === "已连接");
+      }
+      if (result !== "loaded") {
+        const delivered = page.waitForResponse((response) => new URL(response.url()).searchParams.get("scope") === "history");
+        release(); await delivered;
+        await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+      }
+      expect(await page.locator("#history-list").textContent()).not.toContain("HISTORY_PRIVATE_FIXTURE");
+    } finally {
+      release(); await page.unrouteAll({ behavior: "wait" }); await context.close();
+    }
+  });
+
+  it.each(["index.html", "investor.html"])("概念演示 %s 关闭事项不改变源任务计数", async (filename) => {
+    const page = await browser.newPage();
+    try {
+      await page.setContent(readFileSync(join("web/design-demos/approved-demo", filename), "utf8"));
+      if (filename === "investor.html") await page.locator('[data-action="present-close"]').click();
+      expect(await page.evaluate("[running(), waiting(), unread()]")).toEqual([3, 1, 2]);
+      await page.locator('[data-action="open-task"][data-id="t3"]').first().click();
+      await page.locator('[data-action="dismiss-task"][data-id="t3"]').click();
+      await page.locator('[data-action="open-task"][data-id="t1"]').first().click();
+      await page.locator('[data-action="dismiss-task"][data-id="t1"]').click();
+      expect(await page.evaluate("[running(), waiting(), unread()]")).toEqual([3, 1, 1]);
+      expect(await page.locator(".stat-card").first().innerText()).toContain("3");
+    } finally { await page.close(); }
+  });
+
+  it("真实用量页按账号窗口展示 unknown/过期/>100，DND 仍可查询，撤销清屏", async () => {
+    const { gateway, baseUrl } = await startGateway();
+    gateway.store.setQuotaSamplerConfigured(true);
+    const now = new Date().toISOString();
+    gateway.store.upsertQuotaWindows([
+      { provider: "codex", account: "demo-account", window_key: "primary", label: "Codex", title: null,
+        window_minutes: 300, used_percent: 132, resets_at: null, reset_description: null, confidence: "exact",
+        sampled_at: "2026-01-01T00:00:00.000Z", received_at: now },
+      { provider: "claude", account: "demo-other", window_key: "primary", label: "Claude", title: null,
+        window_minutes: null, used_percent: null, resets_at: null, reset_description: null, confidence: null,
+        sampled_at: now, received_at: now },
+    ]);
+    const page = await openPage(browser, baseUrl);
+    try {
+      await pairPage(page, baseUrl, true);
+      await page.locator('[data-nav="usage"]').click();
+      await waitFor("用量卡片", async () => (await page.locator(".quota-account").count()) === 2);
+      const text = await page.locator("#view-usage").innerText();
+      expect(text).toContain("已用 132%");
+      expect(text).toContain("用量未知");
+      expect(text).toContain("历史采样");
+      expect(text).toContain("重置时间未知");
+      expect(text).not.toContain("剩余 0%");
+      const response = await fetch(`${baseUrl}/v1/context`, {
+        method: "POST", headers: { Authorization: `Bearer ${ownerToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ context: "dnd" }),
+      });
+      expect(response.status).toBe(200);
+      await page.locator("#usage-refresh").click();
+      await waitFor("DND 用量仍可见", async () => (await page.locator(".quota-account").count()) === 2);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => { document.documentElement.dataset.skin = "daylight"; });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      mkdirSync("test-results", { recursive: true });
+      await page.screenshot({ path: `test-results/knowledge-usage-${engine}.png`, fullPage: true });
+      const persisted = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
+      expect(persisted).not.toContain("demo-account");
+      const deviceId = await page.evaluate(() => localStorage.getItem("octoooo.deviceId"));
+      const devicesResponse = await fetch(`${baseUrl}/v1/devices`, { headers: { Authorization: `Bearer ${ownerToken}` } });
+      const devices = await devicesResponse.json() as { devices: Array<{ id: string }> };
+      const id = deviceId ?? devices.devices[0]?.id;
+      const revoked = await fetch(`${baseUrl}/v1/devices/${id}/revoke`, { method: "POST", headers: { Authorization: `Bearer ${ownerToken}` } });
+      expect(revoked.status).toBe(200);
+      await waitFor("撤销后清除用量", async () => (await page.locator(".quota-account").count()) === 0);
+      expect(await page.locator("body").textContent()).not.toContain("demo-account");
+    } finally { await page.close(); }
+  });
+
+  it("旧设备未授权用量时显示权限说明，不静默扩权", async () => {
+    const { baseUrl } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    try {
+      await pairPage(page, baseUrl);
+      await page.locator('[data-nav="usage"]').click();
+      await waitFor("用量权限说明", async () => (await page.locator("#usage-status").textContent())?.includes("未获用量查看权限"));
+      expect(await page.locator(".quota-account").count()).toBe(0);
+    } finally { await page.close(); }
+  });
 
   it("视图导航、仪表盘组件与皮肤默认态", async () => {
     const { baseUrl } = await startGateway();
@@ -231,8 +373,8 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     const page = await openPage(browser, baseUrl);
     try {
       await pairPage(page, baseUrl);
-      await postActivity(baseUrl, "ui-dismiss-a");
-      await postActivity(baseUrl, "ui-dismiss-b");
+      await postActivity(baseUrl, "ui-dismiss-a", { sensitivity: "low" });
+      await postActivity(baseUrl, "ui-dismiss-b", { sensitivity: "low" });
       await waitFor("两条可见", async () =>
         (await page.locator(".activity h3").allTextContents()).length === 2
           ? true
@@ -269,7 +411,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     const page = await openPage(browser, baseUrl);
     try {
       await pairPage(page, baseUrl);
-      await postActivity(baseUrl, "ui-reply-card");
+      await postActivity(baseUrl, "ui-reply-card", { sensitivity: "low" });
       await waitFor("卡片可见", async () =>
         (await page.locator(".activity h3").textContent()) === "ui-reply-card"
           ? true
@@ -363,6 +505,9 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       const targetSelect = page.locator("#pairings-list select.pair-target").first();
       expect(await targetSelect.inputValue()).toBe("web-surface");
       await targetSelect.selectOption("mac-notification");
+      const quotaChoice = page.locator("#pairings-list .quota-permission input").first();
+      expect(await quotaChoice.isChecked()).toBe(false);
+      await quotaChoice.check();
       await page.locator("#pairings-list button", { hasText: "批准" }).first().click();
       await waitFor("新设备已连接", async () =>
         (await contextPage.locator("#connection").textContent()) === "已连接"
@@ -376,6 +521,11 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
           : null,
       );
       expect(await page.locator("#pairings-list .row").count()).toBe(0);
+      expect(await page.locator("#devices-list").innerText()).toContain("quota:view");
+      await contextPage.locator('[data-nav="usage"]').click();
+      await waitFor("owner 明确授予用量权限", async () =>
+        (await contextPage.locator("#usage-status").textContent())?.includes("网关未配置用量采样"),
+      );
     } catch (error) {
       const diagnostic = await pageText(page).catch(() => "无法读取页面");
       throw browserSmokeFailure(error, diagnostic, allSecrets(), "owner 流程失败");
@@ -433,7 +583,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     try {
       await pairPage(page, baseUrl);
       await page.locator('.nav-btn[data-nav="settings"]').click();
-      for (const skin of ["paper", "phosphor", "console"] as const) {
+      for (const skin of ["paper", "phosphor", "daylight", "console"] as const) {
         await page.locator(`.skin-card[data-skin="${skin}"]`).click();
         expect(await page.evaluate(() => document.documentElement.dataset.skin)).toBe(
           skin,
@@ -459,6 +609,62 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     }
   });
 
+  it("⌘K 搜索事项与页面并支持键盘操作", async () => {
+    const { baseUrl } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    try {
+      await pairPage(page, baseUrl);
+      await postActivity(baseUrl, "ui-palette-target", { sensitivity: "low" });
+      await postActivity(baseUrl, "ui-palette-other", { sensitivity: "low" });
+      await waitFor("收件箱两条", async () =>
+        (await page.locator(".activity h3").allTextContents()).length === 2
+          ? true
+          : null,
+      );
+
+      await page.keyboard.press("Control+k");
+      await waitFor("搜索浮层打开", async () =>
+        (await page.locator("#palette").isVisible()) ? true : null,
+      );
+      // 空查询列出四个可跳转页面
+      expect(await page.locator("#palette-results .palette-item .label").allTextContents()).toEqual(["收件箱", "仪表盘", "用量", "历史", "设置"]);
+
+      await page.locator("#palette-input").fill("palette-target");
+      await waitFor("匹配到目标事项", async () =>
+        (
+          await page.locator("#palette-results .palette-item .label").allTextContents()
+        ).includes("ui-palette-target")
+          ? true
+          : null,
+      );
+      const labels = await page
+        .locator("#palette-results .palette-item .label")
+        .allTextContents();
+      expect(labels).not.toContain("ui-palette-other");
+
+      await page.keyboard.press("Enter");
+      await waitFor("打开详情", async () =>
+        (await page.locator("#detail").isVisible()) ? true : null,
+      );
+      expect(await page.locator("#detail-title").textContent()).toBe(
+        "ui-palette-target",
+      );
+
+      await page.keyboard.press("Escape");
+      expect(await page.locator("#detail").isVisible()).toBe(false);
+
+      await page.keyboard.press("Control+k");
+      await page.locator("#palette-input").fill("历史");
+      await page.keyboard.press("Enter");
+      await waitFor("跳转历史页", async () =>
+        (await page.locator("#view-history").isVisible()) ? true : null,
+      );
+    } catch (error) {
+      const diagnostic = await pageText(page).catch(() => "无法读取页面");
+      throw browserSmokeFailure(error, diagnostic, allSecrets(), "⌘K 搜索失败");
+    }
+  });
+
   it("移动形态：底部导航、触摸目标与触摸已读", async () => {
     const { baseUrl } = await startGateway();
     const context = await browser.newContext({
@@ -466,12 +672,11 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       isMobile: true,
       hasTouch: true,
     });
-    contexts.push(context);
     const page = await context.newPage();
     try {
       await page.goto(baseUrl, { waitUntil: "load" });
       await pairPage(page, baseUrl);
-      await postActivity(baseUrl, "ui-mobile");
+      await postActivity(baseUrl, "ui-mobile", { sensitivity: "low" });
       await waitFor("移动收显", async () =>
         (await page.locator(".activity h3").textContent()) === "ui-mobile" ? true : null,
       );
@@ -502,7 +707,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     const { baseUrl } = await startGateway();
     const page = await openPage(browser, baseUrl);
     try {
-      await pairPage(page, baseUrl);
+      await pairPage(page, baseUrl, true);
 
       const manifest = await fetch(`${baseUrl}/manifest.webmanifest`);
       expect(manifest.status).toBe(200);
@@ -521,11 +726,32 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
         (await page.locator("#connection").textContent()) === "已连接" ? true : null,
       );
 
+      const resources = ["/v1/quota", "/v2/usage", "/v2/source-observations", "/v2/sync/snapshot?limit=1"];
+      const statuses = await page.evaluate(async ({ paths, token }) => Promise.all(paths.map(async (path) => {
+        const response = await fetch(path, { headers: { Authorization: `Bearer ${token}`, "X-Octo-Device-Id": localStorage.getItem("octoooo.deviceId") ?? "" } });
+        await response.text(); return response.status;
+      })), { paths: resources, token: extraSecrets.at(-1)! });
+      expect(statuses).toEqual([200, 200, 200, 200]);
+      await page.waitForTimeout(100);
+      const cachePaths = await page.evaluate(async () => {
+        const paths: string[] = [];
+        for (const key of await caches.keys()) {
+          for (const request of await (await caches.open(key)).keys()) paths.push(new URL(request.url).pathname);
+        }
+        return paths;
+      });
+      expect(cachePaths.some((path) => /^\/v[12]\//.test(path))).toBe(false);
+
       // Playwright WebKit 在 setOffline(true) 下执行导航/reload 会抛
       // "WebKit encountered an internal error"（自动化层限制，非产品行为）；
       // 离线外壳断言在 Chromium/Firefox 执行，WebKit 只验证 manifest/SW/激活。
       if (engine !== "webkit") {
         await page.context().setOffline(true);
+        const offlineResources = await page.evaluate(async (paths) => Promise.all(paths.map(async (path) => {
+          try { return (await fetch(path, { headers: { Authorization: "Bearer changed-device-token" } })).ok; }
+          catch { return false; }
+        })), resources);
+        expect(offlineResources).toEqual([false, false, false, false]);
         await page.reload({ waitUntil: "load" });
         await waitFor("离线壳渲染", async () => {
           const conn = await page.locator("#connection").textContent();
@@ -541,6 +767,36 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       await page.context().setOffline(false).catch(() => {});
       const diagnostic = await pageText(page).catch(() => "无法读取页面");
       throw browserSmokeFailure(error, diagnostic, allSecrets(), "PWA 离线失败");
+    }
+  });
+
+  it(`CORE ${engineLabel} 1.1 来源字段与旧端隐藏`, async () => {
+    const { baseUrl } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    try {
+      await pairPage(page, baseUrl);
+      await postActivity(baseUrl, "core-ui-source", { sensitivity: "low" });
+      await waitFor("来源事项", async () =>
+        (await page.locator(".activity h3").allTextContents()).includes("core-ui-source")
+          ? true
+          : null,
+      );
+      await page.locator(".activity h3", { hasText: "core-ui-source" }).click();
+      expect(await page.locator("#detail").isVisible()).toBe(true);
+      const meta = await page.locator("#detail-meta").innerText();
+      expect(meta).toContain("webhook");
+      expect(meta).toContain("紧急度");
+      expect(meta).toContain("敏感度");
+      const shotDir = join(process.cwd(), "test-results/core-daily");
+      mkdirSync(shotDir, { recursive: true });
+      await page.screenshot({
+        path: join(shotDir, `${engine}-ui-source.png`),
+        fullPage: true,
+      });
+      await page.locator("#detail-close").click();
+    } catch (error) {
+      const diagnostic = await pageText(page).catch(() => "无法读取页面");
+      throw browserSmokeFailure(error, diagnostic, allSecrets(), "CORE 1.1 来源展示失败");
     }
   });
 });

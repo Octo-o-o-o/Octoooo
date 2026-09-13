@@ -289,6 +289,7 @@ export async function createBackup(
   assertRuntimeEnvFile(envFile);
   const databasePath = resolve(cwd, env.OCTO_DB_PATH ?? "data/octoooo.sqlite");
   const eventLogPath = resolve(cwd, env.OCTO_EVENT_LOG ?? "logs/events.jsonl");
+  const providerInventoryPath = resolve(cwd, env.OCTO_DEVICES_PATH ?? "devices.yaml");
   const backupRoot = resolve(cwd, env.OCTO_BACKUP_DIR ?? "backups");
   const retention = Number.parseInt(env.OCTO_BACKUP_KEEP ?? "14", 10);
   if (!Number.isInteger(retention) || retention < 1 || retention > 365) {
@@ -298,6 +299,7 @@ export async function createBackup(
   assertPersistentPathCollisions({
     databasePath,
     eventLogPath,
+    providerInventoryPath,
     envFile,
     backupRoot,
   });
@@ -320,6 +322,7 @@ export async function createBackup(
   assertPersistentPathCollisions({
     databasePath,
     eventLogPath,
+    providerInventoryPath,
     envFile,
     backupRoot,
     backupDirectory: destination,
@@ -373,7 +376,8 @@ export async function createBackup(
       "events.jsonl": fileEvidence(eventBackup),
     };
     for (const relative of ROLLBACK_CANONICAL_FILES) {
-      const source = resolve(cwd, relative);
+      const source =
+        relative === "devices.yaml" ? providerInventoryPath : resolve(cwd, relative);
       const copied = join(partial, relative);
       assertSafeChild(partial, copied);
       inspectPersistentPath(source);
@@ -450,16 +454,63 @@ export async function createBackup(
   }
 }
 
+/** Prepare an offline restore without trusting credentials from a rollbackable backup. */
+export function prepareRestore(directory: string, destination: string): {
+  status: "prepared"; directory: string; revoked_devices: number;
+} {
+  verifyBackup(directory);
+  const output = resolve(destination);
+  if (output === resolve(directory) || output.startsWith(`${resolve(directory)}/`)) {
+    throw new Error("恢复目标不能位于原备份内");
+  }
+  inspectPersistentPath(output);
+  if (inspectPersistentPath(output).exists) throw new Error("恢复目标必须是尚不存在的新目录");
+  const tracker = new PrivateCreationTracker();
+  let revokedDevices = 0;
+  try {
+    ensurePrivateDirectory(output, tracker);
+    const copied = join(output, "octoooo.sqlite");
+    writePrivateFileExclusive(copied, readRegularFileBuffer(join(resolve(directory), "octoooo.sqlite")));
+    const database = new Database(copied, { fileMustExist: true });
+    try {
+      database.pragma("journal_mode = DELETE");
+      database.transaction(() => {
+        revokedDevices = database.prepare("UPDATE devices SET revoked_at = ?, token_hash = lower(hex(randomblob(32)))")
+          .run(new Date().toISOString()).changes;
+        for (const table of ["pairings", "legacy_object_grants", "query_authorizations",
+          "sync_snapshots", "sync_cursors", "sync_timed_projections", "native_push_registrations"]) {
+          if (database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table)) {
+            database.exec(`DELETE FROM ${table}`);
+          }
+        }
+      })();
+      if (database.pragma("integrity_check", { simple: true }) !== "ok") throw new Error("恢复副本完整性检查失败");
+    } finally { database.close(); }
+    finalizeNewPrivateFile(copied);
+    const snapshot = readRegularFileBuffer(copied);
+    writePrivateFileExclusive(join(output, "events.jsonl"), readRegularFileBuffer(join(resolve(directory), "events.jsonl")));
+    writePrivateFileExclusive(join(output, "restore.json"), JSON.stringify({
+      created_at: new Date().toISOString(), revoked_devices: revokedDevices,
+      requires_pairing: true, database_sha256: sha256(snapshot),
+    }, null, 2) + "\n");
+    return { status: "prepared", directory: output, revoked_devices: revokedDevices };
+  } catch (error) {
+    rethrowAfterOwnedCleanup(tracker, error, "恢复副本准备失败");
+  }
+}
+
 async function main(): Promise<void> {
   applyRuntimeEnv();
-  const [command = "create", path] = process.argv.slice(2);
+  const [command = "create", path, destination] = process.argv.slice(2);
   const result =
     command === "create"
       ? await createBackup()
       : command === "verify" && path !== undefined
         ? verifyBackup(path)
-        : (() => {
-            throw new Error("用法: pnpm backup [create] | pnpm backup verify <backup-directory>");
+        : command === "prepare-restore" && path !== undefined && destination !== undefined
+          ? prepareRestore(path, destination)
+          : (() => {
+            throw new Error("用法: pnpm backup [create] | pnpm backup verify <backup-directory> | pnpm backup prepare-restore <backup-directory> <new-directory>");
           })();
   process.stdout.write(`${JSON.stringify(result)}\n`);
 }

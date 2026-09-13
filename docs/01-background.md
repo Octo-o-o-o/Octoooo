@@ -90,9 +90,8 @@ PARA 式结构（Inbox / Projects / Runs / Archive），其中已有多个既有
   一切设计与实施决策在两者冲突时选前者。上线很晚是可接受的结果，标准松动不是。
 - **完整工程标准建设**：契约先行、评审把关、验收凭真实设备上肉眼可见的行为，不因单人项目而降标。
 - **节奏**：不设日历排期，推进窗口由 owner 掌握；文档与会话不设 deadline、不催办。
-- 当前阶段（Spike 阶段）与流程分级见 [05-open-questions-and-next.md](05-open-questions-and-next.md) §0。
-  现行软件收口入口是 [10-no-tab5-readiness-IMPL-PROMPT.md](10-no-tab5-readiness-IMPL-PROMPT.md)；
-  既有 Agent × 双移动端的产品规划是 [11-existing-agent-terminals-plan.md](11-existing-agent-terminals-plan.md)，不自动承接代码实施。
+- 当前状态见 [文档索引](README.md) 与 [主线整合记录](review/2026-09-13-main-reconciliation.md)。
+  [05-open-questions-and-next.md](05-open-questions-and-next.md) 保存决策与阶段时间线；docs/10 的软件出口已关闭，docs/11 是历史产品规划，不能作为重复实施入口。
 
 ## 7. 项目名
 

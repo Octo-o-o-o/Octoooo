@@ -297,7 +297,7 @@ function summarizeConfig(config, spec, idfVersion) {
     expectConfig(config, "ESP_HOSTED_HOST_FEAT_RPC", true);
     expectConfig(config, "ESP_HOSTED_HOST_FEAT_RPC_EXT_V2", true);
     expectConfig(config, "ESP_HOSTED_HOST_FEAT_WIFI", true);
-    expectConfig(config, "ESP_HOSTED_SDIO_RESET_ACTIVE_HIGH", true);
+    expectConfig(config, "ESP_HOSTED_SDIO_RESET_ACTIVE_LOW", true);
     return {
       profile: spec.profile,
       board: "tab5-p4-c6",
@@ -307,7 +307,7 @@ function summarizeConfig(config, spec, idfVersion) {
       bluetooth: false,
       reset: {
         gpio: config.ESP_HOSTED_HOST_RESET_GPIO,
-        active_high: true,
+        active_high: false,
       },
       sdio: {
         slot: config.ESP_HOSTED_HOST_SDIO_SLOT,

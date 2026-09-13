@@ -66,4 +66,11 @@ menu "Octoooo Tab5 Configuration"
             or the gateway protocol, which keep UTC timestamps; the detail
             view still shows the raw ISO 8601 UTC string.
 
+    config OCTO_NTP_SERVER
+        string "NTP server for the standby clock"
+        default "pool.ntp.org"
+        help
+            Only drives the standby page clock. If the network cannot reach
+            it, the clock stays hidden and every other feature is unaffected.
+
 endmenu

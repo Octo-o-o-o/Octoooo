@@ -6,7 +6,8 @@ import {
 } from "./contracts.js";
 import type { EventJournal } from "./events.js";
 import type { ProviderRegistry } from "./providers.js";
-import type { Store } from "./store.js";
+import { redactErrorMessage } from "./redact.js";
+import type { OwnerActivityStatusFilter, Store } from "./store.js";
 import type {
   Activity,
   ActivityAction,
@@ -30,12 +31,20 @@ export interface CreateActivityInput {
   actions?: ActivityAction[];
 }
 
-export type ActivityChangedResult = {
+export type ActivityCreatedResult = {
   changed: true;
   activity: Activity;
   event: EventEnvelope;
   deliveryStatus?: DeliveryStatus;
 };
+
+export type ActivityChangedResult =
+  | ActivityCreatedResult
+  | {
+      changed: false;
+      activity: Activity;
+      event: null;
+    };
 
 export type DeliveryAckResult =
   | {
@@ -53,10 +62,17 @@ export type DeliveryAckResult =
 
 export type ActivityEventResult = ActivityChangedResult | DeliveryAckResult;
 
-export interface ReplyEventResult {
-  reply: ReplyRecord;
-  event: EventEnvelope;
-}
+export type ReplyEventResult =
+  | {
+      changed: true;
+      reply: ReplyRecord;
+      event: EventEnvelope;
+    }
+  | {
+      changed: false;
+      reply: ReplyRecord;
+      event: null;
+    };
 
 export class ActivityService {
   constructor(
@@ -65,7 +81,7 @@ export class ActivityService {
     private readonly providers: ProviderRegistry,
   ) {}
 
-  create(input: CreateActivityInput): ActivityChangedResult {
+  create(input: CreateActivityInput): ActivityCreatedResult {
     const now = new Date().toISOString();
     const drafted: Record<string, unknown> = {
       schema_version: "1.1.0",
@@ -251,17 +267,28 @@ export class ActivityService {
     activityId?: string;
     deviceId: string;
     text: string;
+    requestId?: string;
   }): ReplyEventResult {
+    if (input.requestId !== undefined) {
+      const existing = this.store.findReplyByRequestId(input.deviceId, input.requestId);
+      if (existing !== null) {
+        if (existing.text !== input.text) {
+          throw new ClientError("同一 request_id 已绑定不同的回发文本", 409);
+        }
+        // 幂等重放：返回既有 reply，不新增行也不新增事件
+        return { changed: false, reply: existing, event: null };
+      }
+    }
     const reply: ReplyRecord = {
       id: randomUUID(),
       correlation_id: input.correlationId,
       activity_id: input.activityId ?? null,
       device_id: input.deviceId,
       text: input.text,
+      request_id: input.requestId ?? null,
       created_at: new Date().toISOString(),
     };
-    this.store.recordReply(reply);
-    const event = this.journal.append({
+    const event = this.journal.prepare({
       schemaVersion: "1.0.0",
       correlationId: reply.correlation_id,
       type: "reply.received",
@@ -284,7 +311,31 @@ export class ActivityService {
       },
       occurredAt: reply.created_at,
     });
-    return { reply, event };
+    this.store.runInTransaction(() => {
+      this.store.recordReply(reply);
+      this.store.appendEvent(event);
+    });
+    this.journal.afterSqliteCommit(event);
+    try {
+      this.journal.writeJsonl(event);
+    } catch (error) {
+      process.stderr.write(
+        `${JSON.stringify({
+          level: "error",
+          event: "journal.jsonl",
+          message: redactErrorMessage(error, "JSONL 导出失败"),
+        })}\n`,
+      );
+    }
+    return { changed: true, reply, event };
+  }
+
+  listOwner(filter: {
+    status: OwnerActivityStatusFilter;
+    limit: number;
+    cursor: string | null;
+  }): { activities: Activity[]; next_cursor: string | null } {
+    return this.store.listOwnerActivities(filter);
   }
 
   listReplies(): ReplyRecord[] {
@@ -298,6 +349,10 @@ export class ActivityService {
   ): ActivityChangedResult {
     const now = new Date().toISOString();
     const current = this.requireActivity(id);
+    if (current.status === status) {
+      // 幂等：重复 read/dismiss 不再产生事件、广播或时间戳变化
+      return { changed: false, activity: current, event: null };
+    }
     const envelope = this.journal.prepare({
       schemaVersion: "1.1.0",
       correlationId: current.correlation_id,

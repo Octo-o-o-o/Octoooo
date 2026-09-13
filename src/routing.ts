@@ -8,6 +8,7 @@ import type {
   AuthClass,
   ContextMode,
   ContextState,
+  Device,
   DeviceTarget,
   EndpointId,
   EventEnvelope,
@@ -108,6 +109,11 @@ const channelCap: Record<Candidate["target"], PresentationCap> = {
   "ntfy-mobile": "summary",
   "activity-inbox": "silent",
 };
+
+export function presentationCapForChannel(channel: string): PresentationCap | null {
+  if (!Object.prototype.hasOwnProperty.call(channelCap, channel)) return null;
+  return channelCap[channel as Candidate["target"]];
+}
 
 const deviceBackedChannels = new Set<Candidate["target"]>([
   "web-surface",
@@ -503,6 +509,10 @@ function actionPolicyMap(value: unknown): Record<string, ActionPolicy> {
 }
 
 export class RoutingService {
+  // routing.decided 事件不可变：why() 首次计算后按 activity_id 缓存，
+  // 消除 sync/广播/历史路径的重复事件重放与 ajv 校验
+  private readonly explanationCache = new Map<string, RoutingExplanation | null>();
+
   constructor(
     private readonly store: Store,
     private readonly journal: EventJournal,
@@ -511,6 +521,12 @@ export class RoutingService {
 
   getContext(): ContextState {
     return this.store.getContext();
+  }
+
+  nativePushAllowed(activity: Activity, device: Device): boolean {
+    return this.getContext().context === "away" && device.revoked_at === null &&
+      device.scopes.includes("activity:view") && ["mobile", "tablet"].includes(device.form_factor) &&
+      device.presentation_cap !== "silent" && activity.presentation_request !== "silent";
   }
 
   setContext(context: ContextMode): { state: ContextState; event: EventEnvelope } {
@@ -574,6 +590,8 @@ export class RoutingService {
   }
 
   why(activity: Activity): RoutingExplanation | null {
+    const cached = this.explanationCache.get(activity.id);
+    if (cached !== undefined) return cached;
     const event = this.store
       .listEvents(activity.correlation_id)
       .reverse()
@@ -583,7 +601,10 @@ export class RoutingService {
           candidate.subject.kind === "activity" &&
           candidate.subject.id === activity.id,
       );
-    if (event === undefined || event.payload.kind !== "inline") return null;
+    if (event === undefined || event.payload.kind !== "inline") {
+      this.explanationCache.set(activity.id, null);
+      return null;
+    }
     const data = event.payload.data;
     if (
       !isRecord(data) ||
@@ -592,9 +613,10 @@ export class RoutingService {
       !Array.isArray(data.targets) ||
       !Array.isArray(data.reasons)
     ) {
+      this.explanationCache.set(activity.id, null);
       return null;
     }
-    return {
+    const explanation: RoutingExplanation = {
       activity_id: activity.id,
       correlation_id: activity.correlation_id,
       channels: stringArray(data.channels),
@@ -604,5 +626,7 @@ export class RoutingService {
       reasons: stringArray(data.reasons),
       decided_at: event.occurred_at,
     };
+    this.explanationCache.set(activity.id, explanation);
+    return explanation;
   }
 }

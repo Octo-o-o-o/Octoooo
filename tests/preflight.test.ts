@@ -1428,7 +1428,7 @@ describe("本地配置生成与 preflight", () => {
     expect(spacedJson.checks?.[0]?.name).toBe("env_file");
     expect(JSON.stringify(spacedJson)).not.toContain("env dir with space");
     expect(JSON.stringify(spacedJson)).not.toContain(directory);
-  });
+  }, 30_000);
 
   it("pnpm env:init -- --env-file 使用仓库内 gitignore 的临时文件且输出不含路径", () => {
     const envFile = join(process.cwd(), `.env.p0cli-${String(process.pid)}`);

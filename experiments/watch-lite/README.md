@@ -12,6 +12,7 @@ Aindle `aindle.snapshot.v2` → 最小演示投影 + 原生 watchOS App / Widget
 - 引用与许可：`AINDLE-REFERENCE.md`
 
 额度百分比只在合成证据同时给出方向、实际窗口、源采样时间时显示。
+若证据显式指定 `windowKey`，它必须匹配窗口身份，不能把已标为 5h 的唯一窗口改读成 7d。未指定 key 的旧单窗口输入按独立来源证据的实际时长显示（例如合成 minute-window 的 90m），不把上游通用标签当作真实时长；多窗口仍须唯一匹配。
 缺少证据时显示未知，**不会把 unknown 变成 0**。`generatedAt` 不能冒充源新鲜度。
 
 ## 原生

@@ -140,6 +140,7 @@ export const deviceScopes = [
   "activity:read",
   "reply:create",
   "event:create",
+  "quota:view",
 ] as const;
 export type DeviceScope = (typeof deviceScopes)[number];
 
@@ -237,5 +238,6 @@ export interface ReplyRecord {
   activity_id: string | null;
   device_id: string;
   text: string;
+  request_id: string | null;
   created_at: string;
 }

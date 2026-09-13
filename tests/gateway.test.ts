@@ -321,6 +321,153 @@ describe("HTTP + WebSocket 网关", () => {
     expect(unauthorized.status).toBe(401);
   });
 
+  it("WS reply.submit 幂等：同 request_id 只入一条且 reply.accepted 回显 request_id", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-gateway-reply-idem-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+
+    const socket = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(socket);
+    const inbox = new SocketInbox(socket);
+    await inbox.next("hello");
+    socket.send(
+      JSON.stringify({ type: "pair.request", device_id: "web-idem", label: "幂等" }),
+    );
+    const challenge = await inbox.next("pairing.required");
+    const approvalResponse = await approvePairing(
+      address.url,
+      String(challenge.code),
+      config.ownerToken,
+    );
+    expect(approvalResponse.status).toBe(200);
+    const approval = (await approvalResponse.json()) as {
+      token: string;
+      device_id: string;
+    };
+    await inbox.next("pairing.approved");
+    socket.send(
+      JSON.stringify({
+        type: "auth",
+        device_id: approval.device_id,
+        token: approval.token,
+      }),
+    );
+    await inbox.next("auth.ok");
+    await inbox.next("sync");
+
+    const requestId = randomUUID();
+    const submit = (text: string) =>
+      socket.send(
+        JSON.stringify({ type: "reply.submit", text, request_id: requestId }),
+      );
+
+    submit("幂等回发");
+    const first = await inbox.next("reply.accepted");
+    expect(first.request_id).toBe(requestId);
+    expect(first.reply).toMatchObject({ request_id: requestId, text: "幂等回发" });
+    const replyId = (first.reply as { id: string }).id;
+
+    submit("幂等回发");
+    const replay = await inbox.next("reply.accepted");
+    expect(replay.request_id).toBe(requestId);
+    expect(replay.reply).toMatchObject({ id: replyId });
+    expect(replay.event).toBeNull();
+
+    submit("同键不同文");
+    expect(await inbox.next("error")).toMatchObject({
+      error: expect.stringContaining("request_id"),
+    });
+
+    const testInboxResponse = await fetch(`${address.url}/v1/test-inbox`, {
+      headers: { Authorization: `Bearer ${config.ownerToken}` },
+    });
+    expect(testInboxResponse.status).toBe(200);
+    const inboxBody = (await testInboxResponse.json()) as {
+      replies: Array<{ request_id: string | null; text: string }>;
+    };
+    expect(inboxBody.replies).toHaveLength(1);
+    expect(inboxBody.replies[0]).toMatchObject({
+      request_id: requestId,
+      text: "幂等回发",
+    });
+  });
+
+  it("REST /v1/replies 幂等：同 request_id 返回原 reply，同键不同文 409", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-gateway-rest-idem-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+
+    const socket = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(socket);
+    const inbox = new SocketInbox(socket);
+    await inbox.next("hello");
+    socket.send(
+      JSON.stringify({ type: "pair.request", device_id: "web-rest-idem", label: "REST 幂等" }),
+    );
+    const challenge = await inbox.next("pairing.required");
+    const approvalResponse = await approvePairing(
+      address.url,
+      String(challenge.code),
+      config.ownerToken,
+    );
+    const approval = (await approvalResponse.json()) as {
+      token: string;
+      device_id: string;
+    };
+
+    const requestId = randomUUID();
+    const postReply = (text: string, key: string | undefined) =>
+      fetch(`${address.url}/v1/replies`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${approval.token}`,
+          "x-octo-device-id": approval.device_id,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          text,
+          ...(key === undefined ? {} : { request_id: key }),
+        }),
+      });
+
+    const firstResponse = await postReply("REST 幂等回发", requestId);
+    expect(firstResponse.status).toBe(202);
+    const firstBody = (await firstResponse.json()) as {
+      reply: { id: string; request_id: string | null };
+    };
+    expect(firstBody.reply.request_id).toBe(requestId);
+
+    const replayResponse = await postReply("REST 幂等回发", requestId);
+    expect(replayResponse.status).toBe(202);
+    const replayBody = (await replayResponse.json()) as {
+      reply: { id: string };
+      event: unknown;
+    };
+    expect(replayBody.reply.id).toBe(firstBody.reply.id);
+    expect(replayBody.event).toBeNull();
+
+    const conflictResponse = await postReply("REST 同键不同文", requestId);
+    expect(conflictResponse.status).toBe(409);
+    expect(await conflictResponse.json()).toMatchObject({
+      error: expect.stringContaining("request_id"),
+    });
+
+    const invalidResponse = await postReply("request_id 非 UUID", "not-a-uuid");
+    expect(invalidResponse.status).toBe(400);
+
+    const testInboxResponse = await fetch(`${address.url}/v1/test-inbox`, {
+      headers: { Authorization: `Bearer ${config.ownerToken}` },
+    });
+    const inboxBody = (await testInboxResponse.json()) as { replies: unknown[] };
+    expect(inboxBody.replies).toHaveLength(1);
+  });
+
   it("历史/dismiss/待批准配对列表端点按认证与 scope 收敛", async () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-gateway-history-"));
     directories.push(directory);
@@ -736,6 +883,11 @@ describe("HTTP + WebSocket 网关", () => {
       "dismissed",
       new Date().toISOString(),
     );
+    const objectGrant = await fetch(`${address.url}/v1/owner/devices/${approval.device_id}/query-grant`, {
+      method: "PUT", headers: { Authorization: `Bearer ${config.ownerToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ source_ids: [], activity_ids: [created.activity.id], source_keys: [], include_history: false }),
+    });
+    expect(objectGrant.status).toBe(200);
     const dismissed = await fetch(
       `${address.url}/v1/activities/${created.activity.id}/read`,
       {
@@ -2764,8 +2916,10 @@ describe("HTTP + WebSocket 网关", () => {
         headers: {
           Authorization: `Bearer ${config.sourceToken}`,
           "Content-Type": "application/json",
+          "Octoooo-Protocol-Version": "1.1.0",
         },
-        body: JSON.stringify({ title, body: title }),
+        // 低敏感性保证 summary 档保留真实 title，本用例聚焦按 target 路由
+        body: JSON.stringify({ title, body: title, sensitivity: "low" }),
       });
       expect(response.status).toBe(201);
     }
@@ -3031,8 +3185,13 @@ describe("HTTP + WebSocket 网关", () => {
       "device:web-wk-full": "summary",
     });
 
-    expect(JSON.stringify(await weakCreated)).not.toContain(secretBody);
-    expect(JSON.stringify(await strongCreated)).toContain(secretBody);
+    const weakFrame = JSON.stringify(await weakCreated);
+    const strongFrame = JSON.stringify(await strongCreated);
+    expect(weakFrame).not.toContain(secretBody);
+    expect(weakFrame).not.toContain(title);
+    expect(weakFrame).toContain("有更新");
+    expect(strongFrame).toContain(secretBody);
+    expect(strongFrame).toContain(title);
 
     async function listFor(
       deviceId: string,
@@ -3051,12 +3210,12 @@ describe("HTTP + WebSocket 网关", () => {
       return response.json();
     }
 
-    expect(JSON.stringify(await listFor("web-wk-full", weak.token))).not.toContain(
-      secretBody,
-    );
-    expect(JSON.stringify(await listFor("web-st-work", strong.token))).toContain(
-      secretBody,
-    );
+    const weakList = JSON.stringify(await listFor("web-wk-full", weak.token));
+    const strongList = JSON.stringify(await listFor("web-st-work", strong.token));
+    expect(weakList).not.toContain(secretBody);
+    expect(weakList).not.toContain(title);
+    expect(strongList).toContain(secretBody);
+    expect(strongList).toContain(title);
     expect(
       JSON.stringify(await listFor("web-wk-full", weak.token, "history")),
     ).not.toContain(secretBody);
@@ -3075,6 +3234,7 @@ describe("HTTP + WebSocket 网关", () => {
     await resyncInbox.next("auth.ok");
     const synced = await resyncInbox.next("sync");
     expect(JSON.stringify(synced)).not.toContain(secretBody);
+    expect(JSON.stringify(synced)).not.toContain(title);
 
     const weakUpdated = resyncInbox.next("activity.updated");
     const strongUpdated = strong.inbox.next("activity.updated");
@@ -3096,7 +3256,118 @@ describe("HTTP + WebSocket 网关", () => {
     expect(gateway.activities.get(created.activity.id)?.body).toBe(secretBody);
   });
 
-  it("非目标设备 read/dismiss 的 200 不得泄漏正文，目标 full 设备仍保留", async () => {
+  it("high 敏感性在 summary 设备上经 broadcast/列表/history 不泄漏 title/body/action 标签", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-s5-high-redact-"));
+    directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config);
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const secretTitle = "UNIQUE-SECRET-TITLE-HIGH";
+    const secretBody = "UNIQUE-SECRET-BODY-HIGH";
+    const secretLabel = "UNIQUE-SECRET-LABEL-HIGH";
+    const weak = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-wk-redact",
+      "web-surface",
+      { auth_class: "weak", presentation_cap: "full", occasion: "mixed" },
+    );
+    const strong = await pairAuthenticated(
+      address.url,
+      config.ownerToken,
+      "web-st-redact",
+      "web-surface",
+      { auth_class: "strong", presentation_cap: "full", occasion: "work" },
+    );
+
+    const weakCreated = weak.inbox.next("activity.created");
+    const strongCreated = strong.inbox.next("activity.created");
+    const posted = await fetch(`${address.url}/v1/events`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.sourceToken}`,
+        "Content-Type": "application/json",
+        "Octoooo-Protocol-Version": "1.1.0",
+      },
+      body: JSON.stringify({
+        title: secretTitle,
+        body: secretBody,
+        sensitivity: "high",
+        presentation_request: "full",
+        actions: [{ id: "approve", label: secretLabel, kind: "choice" }],
+      }),
+    });
+    expect(posted.status).toBe(201);
+    const created = (await posted.json()) as {
+      activity: { id: string };
+      routing: { presentation_by_target: Record<string, string> };
+    };
+    expect(created.routing.presentation_by_target).toEqual({
+      "device:web-st-redact": "full",
+      "device:web-wk-redact": "summary",
+    });
+
+    const weakFrame = await weakCreated;
+    const weakActivity = weakFrame.activity as {
+      title: string;
+      body: string;
+      actions?: unknown[];
+    };
+    expect(weakActivity.title).toBe("有敏感事项");
+    expect(weakActivity.body).toBe("有更新");
+    // 1.0 会话出站会整体剥离 actions 字段，1.1 会话则投影为空数组
+    expect(weakActivity.actions ?? []).toEqual([]);
+    const weakFrameText = JSON.stringify(weakFrame);
+    expect(weakFrameText).not.toContain(secretTitle);
+    expect(weakFrameText).not.toContain(secretBody);
+    expect(weakFrameText).not.toContain(secretLabel);
+
+    const strongFrameText = JSON.stringify(await strongCreated);
+    expect(strongFrameText).toContain(secretTitle);
+    expect(strongFrameText).toContain(secretBody);
+    // strong 设备为 1.0 会话，出站本就不含 actions 字段；full 档 actions 由下方 1.1 列表断言覆盖
+
+    async function listFor(
+      deviceId: string,
+      token: string,
+      scope?: "history",
+    ): Promise<unknown> {
+      const query = scope === undefined ? "" : "?scope=history";
+      const response = await fetch(`${address.url}/v1/activities${query}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "x-octo-device-id": deviceId,
+          "Octoooo-Protocol-Version": "1.1.0",
+        },
+      });
+      expect(response.status).toBe(200);
+      return response.json();
+    }
+
+    const weakList = JSON.stringify(await listFor("web-wk-redact", weak.token));
+    expect(weakList).not.toContain(secretTitle);
+    expect(weakList).not.toContain(secretBody);
+    expect(weakList).not.toContain(secretLabel);
+    expect(weakList).toContain("有敏感事项");
+    const weakHistory = JSON.stringify(
+      await listFor("web-wk-redact", weak.token, "history"),
+    );
+    expect(weakHistory).not.toContain(secretTitle);
+    expect(weakHistory).not.toContain(secretBody);
+    expect(weakHistory).not.toContain(secretLabel);
+
+    const strongList = JSON.stringify(await listFor("web-st-redact", strong.token));
+    expect(strongList).toContain(secretTitle);
+    expect(strongList).toContain(secretLabel);
+
+    const stored = gateway.activities.get(created.activity.id);
+    expect(stored?.title).toBe(secretTitle);
+    expect(stored?.body).toBe(secretBody);
+    expect(stored?.actions).toHaveLength(1);
+  });
+
+  it("未授权设备 read/dismiss 拒绝且不泄漏正文，目标 full 设备仍保留", async () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-s5-nontarget-read-"));
     directories.push(directory);
     const config = isolatedConfig(directory);
@@ -3152,10 +3423,9 @@ describe("HTTP + WebSocket 网关", () => {
         },
       },
     );
-    expect(readResponse.status).toBe(200);
+    expect(readResponse.status).toBe(403);
     const readBody = await readResponse.json();
     expect(JSON.stringify(readBody)).not.toContain(secretBody);
-    expect((readBody as { activity: { body: string } }).activity.body).toBe("有更新");
     expect(gateway.activities.get(silentCreated.activity.id)?.body).toBe(secretBody);
 
     const silentDismissPost = await fetch(`${address.url}/v1/events`, {
@@ -3187,7 +3457,7 @@ describe("HTTP + WebSocket 网关", () => {
         },
       },
     );
-    expect(dismissResponse.status).toBe(200);
+    expect(dismissResponse.status).toBe(403);
     expect(JSON.stringify(await dismissResponse.json())).not.toContain(secretBody);
     expect(gateway.activities.get(silentDismissed.activity.id)?.body).toBe(secretBody);
 
@@ -3422,6 +3692,11 @@ describe("HTTP + WebSocket 网关", () => {
       body: "dismiss-out",
       sourceId: "webhook",
     });
+    const granted = await fetch(`${address.url}/v1/owner/devices/web-legacy-out/query-grant`, {
+      method: "PUT", headers: { Authorization: `Bearer ${config.ownerToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ source_ids: [], activity_ids: [created2.activity.id], source_keys: [], include_history: false }),
+    });
+    expect(granted.status).toBe(200);
     const dismissResponse = await fetch(
       `${address.url}/v1/activities/${created2.activity.id}/dismiss`,
       {
@@ -3744,7 +4019,7 @@ describe("HTTP + WebSocket 网关", () => {
     expect(list11.status).toBe(200);
     const list11Body = (await list11.json()) as { activities: Array<Record<string, unknown>> };
     const listedHttp = list11Body.activities.find((item) => item.id === created.activity.id);
-    expectExactB7Fields(listedHttp);
+    expect(listedHttp).toMatchObject({ ...b7Fields, actions: [] });
 
     const list10 = await fetch(`${address.url}/v1/activities`, {
       headers: {

@@ -1,12 +1,14 @@
 # 02 · 设备与 AI 服务清单（v0 起始盘点）
 
+> **2026-09-13 状态说明**：以下库存、到货与接入断言保留原盘点日期。当前软件与实体证据分见 [文档索引](README.md)、[平台边界](profiles/r6-surfaces.md) 和 [固件入口](../firmware/README.md)；不能按旧“未到货/未接入”重新判断现状。
+
 > **地位（2026-08-28 评审修订）**：本文各表是**人读盘点投影**，不是 schema 实例——
 > 运行时 Provider 契约以 `docs/contracts/` 与 `devices.yaml` 为准；`integration_reliability`
 > 已在机读清单启用。本文不因契约定稿而改写成已接入清单。
 > 字段模型刻意薄（见 §1）：等真实需要时再向 GPT 方案的六维模型演进，不预先建满。
 > `TBD` = owner 待补充，不做猜测。每格取值的证据档位默认为 `owner-declared`（口述盘点），
 > 例外标注 `planned`（尚未到位/未验证）；`observed`（实测）档位待实机观察后升级。
-> **当前阶段（2026-08-31）**：软件收口执行入口是 [10-no-tab5-readiness-IMPL-PROMPT.md](10-no-tab5-readiness-IMPL-PROMPT.md)。
+> **历史盘点（2026-08-31，不代表当前接入状态）**：软件收口执行入口是 [10-no-tab5-readiness-IMPL-PROMPT.md](10-no-tab5-readiness-IMPL-PROMPT.md)。
 > 已接入 Surface 只有 Web、Mac 通知、ntfy（receiver-only）与 Tab5 通用固件构建；Watch / Apple TV /
 > 音箱 / 其他 ESP32 / 云 AI 服务均未接入，不宣称自动互通。编译或历史门禁不等于这些设备端到端交付。
 > 既有 Agent × iOS/Android 同期终端是产品规划（[11-existing-agent-terminals-plan.md](11-existing-agent-terminals-plan.md)），

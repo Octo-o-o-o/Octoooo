@@ -737,8 +737,10 @@ describe("规则路由与 Decision Ledger", () => {
       title?: string;
       message?: string;
     };
-    expect(ntfyBody.title).toBe("away fixture");
+    // 默认 sensitivity=high：summary 通道（ntfy）标题与正文均被遮蔽，只传达"有敏感事项"
+    expect(ntfyBody.title).toBe("有敏感事项");
     expect(ntfyBody.message).toBeUndefined();
+    expect(JSON.stringify(ntfyBody)).not.toContain("away fixture");
     expect(JSON.stringify(ntfyBody)).not.toContain("away fixture body-full");
 
     await setContext("dnd");

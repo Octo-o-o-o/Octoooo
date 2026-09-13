@@ -9,6 +9,7 @@ import { applyRuntimeEnv } from "../runtime-env.js";
 import { assertStrongSecret } from "../security.js";
 import type { Activity } from "../types.js";
 import { MacNotifier } from "./mac-notifier.js";
+import { MacNotificationSession } from "./mac-notification-session.js";
 
 export function derivedMacDeviceId(hostname: string): string {
   const digest = createHash("sha256")
@@ -54,6 +55,7 @@ async function main(): Promise<void> {
   let reconnectAttempt = 0;
   let stopping = false;
   let socket: WebSocket | null = null;
+  const notifications = new MacNotificationSession(notifier);
 
   function reportRuntimeError(error: unknown): void {
     process.stderr.write(`${redactErrorMessage(error, "Mac Surface 运行失败")}\n`);
@@ -61,7 +63,8 @@ async function main(): Promise<void> {
 
   async function present(activity: Activity): Promise<void> {
     if (activity.status === "read" || activity.status === "dismissed") return;
-    const result = await notifier.notify(activity);
+    const result = await notifications.present(activity);
+    if (result.backend === "skipped") return;
     process.stdout.write(
       `${JSON.stringify({
         level: "info",
@@ -73,8 +76,11 @@ async function main(): Promise<void> {
   }
 
   function connect(): void {
-    socket = new WebSocket(`${gatewayUrl.replace(/\/$/, "")}/ws`);
-    socket.on("message", (raw) => {
+    if (stopping) return;
+    const connection = new WebSocket(`${gatewayUrl.replace(/\/$/, "")}/ws`);
+    socket = connection;
+    connection.on("message", (raw) => {
+      if (socket !== connection || stopping) return;
       try {
         const message = JSON.parse(raw.toString()) as {
           type: string;
@@ -84,7 +90,7 @@ async function main(): Promise<void> {
           activities?: Activity[];
         };
         if (message.type === "hello") {
-          socket?.send(
+          connection.send(
             JSON.stringify(
               deviceToken === undefined
                 ? { type: "pair.request", device_id: deviceId, label: "Mac 通知" }
@@ -102,39 +108,44 @@ async function main(): Promise<void> {
           );
         } else if (message.type === "pairing.approved" && message.token !== undefined) {
           deviceToken = message.token;
-          socket?.send(
+          connection.send(
             JSON.stringify({ type: "auth", device_id: deviceId, token: deviceToken }),
           );
         } else if (message.type === "auth.ok") {
           reconnectAttempt = 0;
+          notifications.activate();
+        } else if (message.type === "error" && ["authorization_changed", "auth_failed", "device_revoked", "missing_token", "device_not_found"].includes(message.code ?? "")) {
+          void notifications.invalidate().catch(reportRuntimeError);
+          if (message.code !== "authorization_changed") deviceToken = undefined;
+          connection.close();
+        } else if (message.type === "notification.policy.changed") {
+          void notifications.policyChanged().catch(reportRuntimeError);
         } else if (message.type === "sync" && message.activities !== undefined) {
-          for (const activity of message.activities) {
-            void present(activity).catch(reportRuntimeError);
-          }
+          void notifications.synchronize(message.activities).catch(reportRuntimeError);
         } else if (message.type === "activity.created" && message.activity !== undefined) {
           void present(message.activity).catch(reportRuntimeError);
-        } else if (
-          message.type === "activity.updated" &&
-          message.activity !== undefined &&
-          (message.activity.status === "read" || message.activity.status === "dismissed")
-        ) {
-          void notifier.remove(message.activity.id).catch(reportRuntimeError);
+        } else if (message.type === "activity.updated" && message.activity !== undefined) {
+          void notifications.update(message.activity).catch(reportRuntimeError);
         }
       } catch (error) {
         reportRuntimeError(error);
       }
     });
-    socket.on("close", () => {
+    connection.on("close", () => {
+      if (socket !== connection) return;
+      socket = null;
+      void notifications.invalidate().catch(reportRuntimeError);
       if (stopping) return;
       const delay = Math.min(1_000 * 2 ** reconnectAttempt, 10_000);
       reconnectAttempt += 1;
       setTimeout(connect, delay);
     });
-    socket.on("error", () => socket?.close());
+    connection.on("error", () => connection.close());
   }
 
   function stop(): void {
     stopping = true;
+    void notifications.invalidate().catch(reportRuntimeError);
     socket?.close(1000, "stopping");
   }
 

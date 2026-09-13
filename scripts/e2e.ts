@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -78,7 +79,7 @@ async function pairSurface(
       },
       body: JSON.stringify({
         role: "surface",
-        scopes: ["activity:view", "activity:read", "reply:create"],
+        scopes: ["activity:view", "activity:read", "reply:create", "quota:view"],
         target: "web-surface",
       }),
     },
@@ -91,6 +92,11 @@ async function pairSurface(
   );
   await inbox.next("auth.ok");
   await inbox.next("sync");
+  const quotaSync = await inbox.next("quota.sync");
+  const quota = quotaSync.quota as { sampler: { configured: boolean } };
+  if (quota.sampler.configured !== false) {
+    throw new Error("未配置采样命令时 quota.sampler.configured 应为 false");
+  }
   return { inbox, token: approval.token };
 }
 
@@ -139,6 +145,11 @@ async function main(): Promise<void> {
     maxBodyBytes: 32 * 1024,
     callback: null,
     ntfy: null,
+    // 假 STT：固定回显文本，绝不调用真实 whisper；{wav} 参数被忽略
+    stt: {
+      command: `${JSON.stringify(process.execPath)} -e "console.log('e2e 语音回发')" {wav}`,
+      timeoutMs: 30_000,
+    },
   };
   const gateway = new Gateway(config);
   const sockets: WebSocket[] = [];
@@ -157,6 +168,20 @@ async function main(): Promise<void> {
       "e2e-web-second",
       sockets,
     );
+
+    const quotaResponse = await fetch(`${address.url}/v1/quota`, {
+      headers: {
+        Authorization: `Bearer ${first.token}`,
+        "x-octo-device-id": "e2e-web-first",
+      },
+    });
+    if (quotaResponse.status !== 200) throw new Error("GET /v1/quota 失败");
+    const quotaBody = (await quotaResponse.json()) as {
+      quota: { sampler: { configured: boolean }; accounts: unknown[] };
+    };
+    if (quotaBody.quota.sampler.configured !== false) {
+      throw new Error("GET /v1/quota 未如实报告 sampler 未配置");
+    }
 
     const firstVisible = first.inbox.next("activity.created");
     const secondVisible = second.inbox.next("activity.created");
@@ -188,6 +213,39 @@ async function main(): Promise<void> {
     ).json()) as { replies: Array<{ text: string }> };
     if (replies.replies[0]?.text !== "只进测试收件箱") {
       throw new Error("回程未到测试收件箱");
+    }
+
+    // 语音输入回路：audio.begin/chunk/end → 假 STT 识别 → 同一 test-inbox 回程
+    const audioId = randomUUID();
+    first.inbox.socket.send(
+      JSON.stringify({
+        type: "audio.begin",
+        audio_id: audioId,
+        codec: "pcm-s16le",
+        sample_rate: 16_000,
+        channels: 1,
+        duration_ms: 1_000,
+        request_id: randomUUID(),
+      }),
+    );
+    first.inbox.socket.send(
+      JSON.stringify({
+        type: "audio.chunk",
+        audio_id: audioId,
+        seq: 0,
+        data: Buffer.alloc(3_200).toString("base64"),
+      }),
+    );
+    first.inbox.socket.send(JSON.stringify({ type: "audio.end", audio_id: audioId }));
+    const audioAccepted = await first.inbox.next("audio.accepted");
+    if (audioAccepted.bytes !== 3_200) throw new Error("audio.accepted 字节数不符");
+    const audioResult = await first.inbox.next("audio.result");
+    if (audioResult.status !== "recognized" || audioResult.text !== "e2e 语音回发") {
+      throw new Error("语音回发未被识别");
+    }
+    const audioReply = await first.inbox.next("reply.accepted");
+    if (audioReply.destination !== "test-inbox") {
+      throw new Error("语音回发未进入 test-inbox");
     }
 
     const firstRead = first.inbox.next("activity.updated");
@@ -321,7 +379,7 @@ async function main(): Promise<void> {
         },
         body: JSON.stringify({
           role: "surface",
-          scopes: ["activity:view", "activity:read", "reply:create"],
+          scopes: ["activity:view", "activity:read", "reply:create", "quota:view"],
           target: "web-surface",
         }),
       },
@@ -349,6 +407,9 @@ async function main(): Promise<void> {
         offline_reconnect_converged: true,
         history_statuses: Object.fromEntries(historyStatuses),
         pending_pairings_listed: true,
+        quota_sync_received: true,
+        quota_rest_ok: true,
+        audio_recognized: true,
         activity_id: activity.id,
         reply_side_effect_allowed: false,
       })}\n`,

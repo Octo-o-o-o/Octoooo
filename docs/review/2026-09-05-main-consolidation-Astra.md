@@ -33,7 +33,7 @@
 主工作区原 dirty 只这两份 Astra 文件，已纳入该提交。`baseline.json` 同时记录
 `old_worktree_clean: true`、`stash_empty: true`。
 
-当前隔离 clone 分支 `codex/main-consolidation-20260905` 与 `feat/contract-1.1.0`
+本轮提交前，隔离 clone 分支 `codex/main-consolidation-20260905` 与 `feat/contract-1.1.0`
 同为 `5d34376ab5c55ea217d0f0ec5524974e17e6a665`。docs/21、22 的 r3 已在该父提交保存，
 本轮只读保留。
 

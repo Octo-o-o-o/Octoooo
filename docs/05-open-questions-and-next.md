@@ -3,6 +3,12 @@
 > 地位：本项目的**调度与决策记录**。§1 决策状态表是全仓唯一的裁定状态源；
 > 待决问题每条附 Claude 推荐；路线（§3）是草案，定稿前不排产。2026-08-28。
 
+## 当前增量（2026-09-13）
+
+本节是下方时间线之后的最新状态。1.1 契约与 W0 已提交；CORE 修复和 r6 的对象授权、观察/用量事实、一致同步、设备 TLS/推送服务及 Tab5 分页已并入当前 main 工作树。Passport 已有独立固件与历史实机记录，不再处于“Tab5 未到货”的项目阶段。主线整合/审查/发布状态以 [本轮记录](review/2026-09-13-main-reconciliation.md) 为准。
+
+r6 的跨项目原生端与弱屏软件实现不等于本仓包含了这些客户端源码；现行合同见 [1.2.0 增量](contracts/1.2.0/README.md)，跨仓边界见 [平台表](profiles/r6-surfaces.md)。GT3 暂缓；真实来源、生产签名/推送、实体安装、恢复与七天验收未完成。下方旧“未实施/未派发”按其标注日期保留，禁止据此重新施工已吸收部分。
+
 ## 0. 当前阶段与流程分级（owner 2026-08-28 裁定）
 
 > **范围修订（owner 2026-08-28 晚）**：owner 裁定不再按 Spike→M0→M1 分段设闸，
@@ -108,7 +114,7 @@
 | # | 状态 | 阻塞关系 |
 |---|---|---|
 | Q1 连接层策略 | **已执行：A 自建薄网关**（owner 2026-08-28 完整实施指令；未来仍可演进） | 已实现；esp-openclaw-node 未使用，Tab5 走裸 ESP-IDF WS client |
-| Q2 首屏场景 | **已执行：Web surface 先行、Tab5 为并列 adapter**（同上依据） | Web/Mac/ntfy 已端到端；Tab5 构建通过、实机待到货 |
+| Q2 首屏场景 | **已执行：Web surface 先行、Tab5 为并列 adapter**（同上依据） | Web/Mac/ntfy 有历史链路证据；Tab5 已有固件、分页与渲染验证，实体证据按 firmware/README.md 分开记录 |
 | Q3 宿主与技术栈 | **已执行：TS/Node + SQLite + ESP-IDF/C，交付 Mac mini 部署包**（同上依据） | 部署包已实现；目标 Mac mini 注册待 owner 选择窗口 |
 | Q4 开源与许可 | **待决** | 仅阻塞公开发布，不阻塞开发（可开源卫生标准已即时生效） |
 | Q5 SayDo 边界 ADR | **缓议**（owner 2026-08-28） | M1 后重开；期间 Octoooo 单方自律（03 R2）。2026-08-31：SayDo 为可选来源/执行端，仍不完成本 ADR |
@@ -116,7 +122,7 @@
 | Q7 既有 Agent × 双移动端 | **已裁定**（owner 2026-08-31：先有满意的原 Agent；iOS 与 Android 均为第一期；不自建 reasoning loop） | 不阻塞 docs/10 收口；T0 前不授权新产品代码。canonical：[11](11-existing-agent-terminals-plan.md) |
 | Q8 手表优先 | **已裁定**（owner 2026-09-01：手表为最优先注意力面提前实施；Apple Watch S9 先行实测，安卓系手表逐家验证；v1 = 通知镜像面 + v1.5 轻输入面【腕上语音速记走现有 `/v1/replies`、裁决按钮一律 draft】，均零手表端代码） | 不阻塞 docs/10/11 既有阶段；canonical：[16](16-watch-surface-plan.md) |
 | Q9 接入 E1 前置三问 | **待决**（2026-09-02 从 docs/15 §9 升格：①伪造网关防护形态【fp 校验 / PAKE / 强制 wss】；②自动批默认 role/target/scope 档位及与呈现档位联动；③`octoooo://join` URI 规范实体化） | **阻塞 docs/15 E1 施工合同**；不阻塞 E0/手表 spike |
-| Q10 个人多端外网试用 | **两批视觉方向已认可，完整实施交接已定稿**（owner 2026-09-09：任务＋用量常驻；原14目标＋Q10兼容；已有设备优先） | [多端计划r5](plan/2026-09-09-personal-multi-surface-integration-plan.md)与[IMPL-PROMPT](plan/2026-09-09-personal-multi-surface-integration-plan-IMPL-PROMPT.md)：新会话明确采用后实施。本会话只交接，产品未实施；Q7延续、Q8历史不改、Q9仍阻塞E1 |
+| Q10 个人多端外网试用 | **两批视觉方向已认可，r6 软件实现已整合**（owner 2026-09-09：任务＋用量常驻；原14目标＋Q10兼容；已有设备优先） | [多端计划 r6](plan/2026-09-09-personal-multi-surface-integration-plan.md)及[平台边界](profiles/r6-surfaces.md)：主仓软件已整合，原生端源码分属其他项目。GT3 暂缓；真实来源、签名/推送、实体安装和七天验收仍待完成。Q7 延续、Q8 历史不改、Q9 仍限制 E1 |
 
 **方案引用（2026-09-05，不改上表裁定）**：[docs/21](21-daily-use-convergence-plan-Astra.md) /
 [docs/22](22-daily-use-convergence-IMPL-PROMPT-Astra.md) 为 r3 日用闭环与 Watch Lite 方案及施工合同，

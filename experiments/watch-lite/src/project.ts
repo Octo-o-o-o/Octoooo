@@ -254,7 +254,7 @@ function bindWindow(sub: ParsedSubscription, evidence: ParsedEvidence): ParsedWi
     const keyed = sub.windows.filter((item) => item.key === wanted);
     if (keyed.length > 0) return uniqueWindowSample(keyed);
   }
-  if (sub.windows.length === 1) return uniqueWindowSample(sub.windows);
+  if (sub.windows.length === 1 && (!evidence.windowKey || sub.windows[0]?.key === null)) return uniqueWindowSample(sub.windows);
   return null;
 }
 

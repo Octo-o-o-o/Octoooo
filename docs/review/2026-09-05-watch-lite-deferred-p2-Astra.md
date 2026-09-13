@@ -35,3 +35,8 @@ Canonical 路径保持 `2026-09-05`；repair-1 至 repair-6 与本次唯一 fina
 ## 实施会话自记（非正式 P2，供 supervisor 决定是否纳入 sweep）
 
 无新增。repair-8 无新增 P2。repair-9 无新增 P2。repair-10 无新增 P2。repair-11 无新增 P2。repair-12 无新增 P2。repair-13 无新增 P2。repair-14 无新增 P2。native-ui、真机、完整六项门禁、独立复审仍属合同内待 supervisor 的 required gate / 后置范围，不是本 ledger 的新增 P2 条目。
+
+
+## 2026-09-13 主线核对增量
+
+本次用户授权逐项修复历史不足：P2-002 增加日历合法性判断并覆盖闰年/世纪年、二月溢出与24时负例；P2-003 的“上次有效”文字取消三行截断，保留垂直自适应。新验收见主线核对记录；不改写2026-09-06的历史sweep次数或独立结论。

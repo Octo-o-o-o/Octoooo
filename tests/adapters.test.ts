@@ -7,6 +7,8 @@ import {
   derivedMacDeviceId,
   resolveMacDeviceId,
 } from "../src/adapters/mac-surface.js";
+import { r6Gateway, owner as r6Owner, source as r6Source } from "./helpers/r6-gateway.js";
+import { MacNotificationSession } from "../src/adapters/mac-notification-session.js";
 import { NtfyAdapter } from "../src/adapters/ntfy.js";
 import {
   MacNotifier,
@@ -15,6 +17,7 @@ import {
 import { verifyCallback } from "../src/callbacks.js";
 import type { GatewayConfig } from "../src/config.js";
 import { Gateway } from "../src/gateway.js";
+import { SENSITIVE_SUMMARY_TITLE } from "../src/presentation.js";
 import type { Activity } from "../src/types.js";
 
 const activity: Activity = {
@@ -26,7 +29,7 @@ const activity: Activity = {
   body: "不可信文本 ' ; $(touch never)",
   source: { id: "webhook", kind: "source" },
   urgency: "normal",
-  sensitivity: "high",
+  sensitivity: "low",
   presentation_request: "full",
   actions: [],
   status: "unread",
@@ -35,6 +38,15 @@ const activity: Activity = {
   read_at: null,
   dismissed_at: null,
   deliveries: [],
+};
+
+const sensitiveActivity: Activity = {
+  ...activity,
+  id: randomUUID(),
+  title: "敏感标题-SECRET-TITLE",
+  body: "敏感正文-SECRET-BODY",
+  sensitivity: "high",
+  actions: [{ id: "approve", label: "批准转账-SECRET-LABEL", kind: "choice" }],
 };
 
 describe("surface adapters", () => {
@@ -231,9 +243,11 @@ describe("surface adapters", () => {
       message?: string;
       actions: Array<{ action: string; label: string }>;
     };
+    // low 标题允许公开；high 的固定标题在下一场景独立验证。
     expect(summary.title).toBe(activity.title);
     expect(summary.message).toBeUndefined();
     expect(JSON.stringify(summary)).not.toContain(activity.body);
+    expect(JSON.stringify(summary)).toContain(activity.title);
     expect(summary.actions).toEqual([
       expect.objectContaining({ action: "http", label: "确认收到" }),
     ]);
@@ -274,10 +288,116 @@ describe("surface adapters", () => {
       expect.arrayContaining(["-title", activity.title, "-message", activity.title]),
     );
     expect(calls[0]?.args.includes(activity.body)).toBe(false);
+    expect(calls[0]?.args.includes(activity.title)).toBe(true);
 
     await notifier.notify(activity, "full");
     expect(calls[1]?.args).toEqual(
       expect.arrayContaining(["-title", activity.title, "-message", activity.body]),
+    );
+  });
+
+  it("summary 档遇 high 敏感性：ntfy/mac 不泄漏 title/body/action 标签，full 档不变", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ id: "ntfy-message" }), { status: 200 }),
+    );
+    const ntfy = new NtfyAdapter(
+      {
+        serverUrl: "https://ntfy.sh",
+        topic: "private-test-topic",
+        callbackBaseUrl: "https://gateway.example.invalid",
+        callbackSecret: "callback-secret-0123456789abcdef",
+      },
+      fetchMock,
+    );
+    await ntfy.publish(sensitiveActivity, "summary");
+    const summary = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
+      title: string;
+      message?: string;
+    };
+    expect(summary.title).toBe(SENSITIVE_SUMMARY_TITLE);
+    expect(summary.message).toBeUndefined();
+    const summaryText = JSON.stringify(summary);
+    expect(summaryText).not.toContain(sensitiveActivity.title);
+    expect(summaryText).not.toContain(sensitiveActivity.body);
+    expect(summaryText).not.toContain(sensitiveActivity.actions[0]?.label ?? "");
+
+    await ntfy.publish(sensitiveActivity, "full");
+    const full = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)) as {
+      title: string;
+      message: string;
+    };
+    expect(full.title).toBe(sensitiveActivity.title);
+    expect(full.message).toBe(sensitiveActivity.body);
+
+    const calls: Array<{ command: string; args: string[] }> = [];
+    const runner: CommandRunner = {
+      run: vi.fn(async (command: string, args: string[]) => {
+        calls.push({ command, args });
+      }),
+    };
+    const notifier = new MacNotifier(
+      {
+        callbackBaseUrl: "https://gateway.example.invalid",
+        callbackSecret: "callback-secret-0123456789abcdef",
+        terminalNotifierCommand: "terminal-notifier",
+      },
+      runner,
+    );
+    await notifier.notify(sensitiveActivity, "summary");
+    const argsText = calls[0]?.args.join(" ") ?? "";
+    expect(argsText).not.toContain(sensitiveActivity.title);
+    expect(argsText).not.toContain(sensitiveActivity.body);
+    expect(argsText).not.toContain(sensitiveActivity.actions[0]?.label ?? "");
+    expect(calls[0]?.args).toEqual(
+      expect.arrayContaining(["-title", SENSITIVE_SUMMARY_TITLE]),
+    );
+
+    await notifier.notify(sensitiveActivity, "full");
+    expect(calls[1]?.args).toEqual(
+      expect.arrayContaining([
+        "-title",
+        sensitiveActivity.title,
+        "-message",
+        sensitiveActivity.body,
+      ]),
+    );
+  });
+
+  it("NtfyAdapter 构造时校验配置，非法字段抛出中文错误", () => {
+    const valid = {
+      serverUrl: "https://ntfy.sh",
+      topic: "private-test-topic",
+      callbackBaseUrl: "https://gateway.example.invalid",
+      callbackSecret: "callback-secret-0123456789abcdef",
+    };
+    expect(() => new NtfyAdapter(valid)).not.toThrow();
+    expect(() => new NtfyAdapter({ ...valid, serverUrl: "not-a-url" })).toThrow(
+      /serverUrl/,
+    );
+    expect(() => new NtfyAdapter({ ...valid, serverUrl: "ftp://ntfy.sh" })).toThrow(
+      /serverUrl/,
+    );
+    expect(() => new NtfyAdapter({ ...valid, topic: "" })).toThrow(/topic/);
+    expect(() => new NtfyAdapter({ ...valid, topic: "   " })).toThrow(/topic/);
+    expect(
+      () => new NtfyAdapter({ ...valid, callbackBaseUrl: "not-a-url" }),
+    ).toThrow(/callbackBaseUrl/);
+    expect(() => new NtfyAdapter({ ...valid, callbackSecret: "" })).toThrow(
+      /callbackSecret/,
+    );
+  });
+
+  it("MacNotifier 构造时校验配置，非法字段抛出中文错误", () => {
+    const valid = {
+      callbackBaseUrl: "https://gateway.example.invalid",
+      callbackSecret: "callback-secret-0123456789abcdef",
+    };
+    expect(() => new MacNotifier(valid)).not.toThrow();
+    expect(() => new MacNotifier({ ...valid, callbackBaseUrl: "not-a-url" })).toThrow(
+      /callbackBaseUrl/,
+    );
+    expect(() => new MacNotifier({ ...valid, callbackSecret: "" })).toThrow(
+      /callbackSecret/,
     );
   });
 
@@ -359,5 +479,77 @@ describe("surface adapters", () => {
         }),
       ],
     });
+  });
+});
+
+describe("Mac notification authorization during asynchronous sends", () => {
+  it("DND authorized query sync never sends notifications; routed live events still do", async () => {
+    const f = await r6Gateway(); const calls: string[][] = [];
+    const session = new MacNotificationSession(new MacNotifier({ callbackBaseUrl: "http://127.0.0.1:9999", callbackSecret: "synthetic-routing-secret" }, {
+      run: async (_command, args) => { calls.push(args); },
+    }));
+    try {
+      let phone = await f.pair("mac-routing", ["activity:view"], undefined, "mac-notification");
+      expect((await f.request("/v1/context", r6Owner, "POST", { context: "dnd" })).status).toBe(200);
+      const response = await f.request("/v1/events", r6Source, "POST", { title: "DND fixture", body: "body", sensitivity: "low" });
+      const created = await response.json() as { activity: Activity; routing: { targets: string[] } };
+      expect(created.routing.targets).not.toContain(`device:${phone.id}`);
+      expect((await f.request(`/v1/owner/devices/${phone.id}/query-grant`, r6Owner, "PUT", {
+        source_ids: ["webhook"], activity_ids: [], source_keys: [], include_history: true,
+      })).status).toBe(200);
+      phone = await f.reconnect(phone.id, phone.token); session.activate();
+      expect((phone.sync.activities as Activity[]).some((item) => item.id === created.activity.id)).toBe(true);
+      await session.synchronize(phone.sync.activities as Activity[]); expect(calls).toEqual([]);
+      expect((await f.request("/v1/context", r6Owner, "POST", { context: "home" })).status).toBe(200);
+      expect((await f.request("/v1/events", r6Source, "POST", { title: "Routed fixture", body: "body", sensitivity: "low" })).status).toBe(201);
+      await phone.inbox.next("notification.policy.changed");
+      await session.policyChanged();
+      const routed = await phone.inbox.next("activity.created");
+      await session.present(routed.activity as Activity);
+      expect(calls.filter((args) => args.includes("-title"))).toHaveLength(1);
+      await session.synchronize([]);
+      expect(calls.filter((args) => args.includes("-title"))).toHaveLength(1);
+      expect(calls.some((args) => args.includes("-remove"))).toBe(true);
+    } finally { await session.invalidate(); await f.close(); }
+  });
+  function pendingNotification() {
+    const calls: Array<{ command: string; args: string[]; signal?: AbortSignal }> = [];
+    let rejectFirst: (error: Error) => void = () => { throw new Error("notification did not start"); };
+    const notifier = new MacNotifier({ callbackBaseUrl: "http://127.0.0.1:9999", callbackSecret: "synthetic-notification-secret" }, {
+      run(command, args, signal) {
+        calls.push({ command, args, ...(signal === undefined ? {} : { signal }) });
+        if (calls.length === 1) return new Promise<void>((_resolve, reject) => { rejectFirst = reject; });
+        return Promise.resolve();
+      },
+    });
+    return { calls, session: new MacNotificationSession(notifier), fail: () => rejectFirst(new Error("synthetic delayed failure")) };
+  }
+  it("invalidating the connection identity cancels pending notification and suppresses fallback", async () => {
+    const f = pendingNotification(); f.session.activate(); const pending = f.session.present(activity);
+    await f.session.invalidate(); f.session.activate();
+    f.fail(); expect(await pending).toMatchObject({ backend: "skipped" });
+    expect(f.calls[0]!.signal?.aborted).toBe(true);
+    expect(f.calls.some((call) => call.command === "/usr/bin/osascript")).toBe(false);
+    expect(f.calls.some((call) => call.args.includes("-remove"))).toBe(true);
+  });
+  it("a notification policy change cancels an in-flight send while retaining the device session", async () => {
+    const f = pendingNotification(); f.session.activate(); const pending = f.session.present(activity);
+    await f.session.policyChanged(); f.fail();
+    expect(await pending).toMatchObject({ backend: "skipped" });
+    expect(f.calls.some((call) => call.command === "/usr/bin/osascript")).toBe(false);
+    expect(await f.session.present(activity)).toMatchObject({ backend: "terminal-notifier" });
+  });
+  it("a changed projection is recomputed immediately before fallback", async () => {
+    const f = pendingNotification(); f.session.activate(); const pending = f.session.present(activity);
+    await f.session.update({ ...activity, sensitivity: "high" }); f.fail();
+    expect(await pending).toMatchObject({ backend: "osascript" });
+    const fallback = f.calls.find((call) => call.command === "/usr/bin/osascript")!;
+    expect(fallback.args).toContain(SENSITIVE_SUMMARY_TITLE); expect(fallback.args).not.toContain(activity.title);
+  });
+  it("read/dismiss suppresses pending fallback without another notification", async () => {
+    const f = pendingNotification(); f.session.activate(); const pending = f.session.present(activity);
+    await f.session.update({ ...activity, status: "read" }); f.fail();
+    expect(await pending).toMatchObject({ backend: "skipped" });
+    expect(f.calls.some((call) => call.command === "/usr/bin/osascript")).toBe(false);
   });
 });

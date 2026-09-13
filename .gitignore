@@ -22,6 +22,11 @@ blob-report/
 playwright/.cache/
 .playwright-browsers/
 .pnpm-store/
+artifacts/
+.playwright-mcp/
+__pycache__/
+*.pyc
+/build/
 
 # ESP-IDF 本地生成物（依赖版本由 dependencies.lock 固定）
 firmware/**/build*/

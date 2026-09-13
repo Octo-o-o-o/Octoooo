@@ -5,6 +5,7 @@ import {
   fchmodSync,
   fstatSync,
   fsyncSync,
+  ftruncateSync,
   lstatSync,
   mkdirSync,
   openSync,
@@ -858,6 +859,13 @@ export type PrivateWriteSync = (
   length: number,
 ) => number;
 
+export type PrivateFtruncateSync = (fd: number, size: number) => void;
+
+export interface PrivateAppendOptions {
+  writeSync?: PrivateWriteSync;
+  ftruncateSync?: PrivateFtruncateSync;
+}
+
 function writeFully(
   fd: number,
   buffer: Buffer,
@@ -877,7 +885,11 @@ function writeFully(
   }
 }
 
-export function appendPrivateFile(path: string, data: string): void {
+export function appendPrivateFile(
+  path: string,
+  data: string,
+  options: PrivateAppendOptions = {},
+): void {
   const abs = resolve(path);
   assertSafeWritableFile(abs);
   const fd = wrapFs("持久化文件不安全", () => openSync(abs, APPEND_NOFOLLOW_FLAGS));
@@ -886,8 +898,53 @@ export function appendPrivateFile(path: string, data: string): void {
     if (!stats.isFile() || fileMode(stats) !== PRIVATE_FILE_MODE || stats.nlink !== 1) {
       throw new Error("持久化文件不安全");
     }
+    const originalSize = stats.size;
     const buffer = Buffer.from(data, "utf8");
-    writeFully(fd, buffer, 0, buffer.length);
+    const write =
+      options.writeSync === undefined
+        ? (file: number, value: NodeJS.ArrayBufferView, offset: number, length: number) =>
+            writeSync(file, value, offset, length)
+        : options.writeSync;
+    const truncate = options.ftruncateSync ?? ftruncateSync;
+    try {
+      writeFully(fd, buffer, 0, buffer.length, write);
+    } catch (error) {
+      let truncateError: unknown;
+      try {
+        wrapFs("持久化文件不安全", () => truncate(fd, originalSize));
+      } catch (caught) {
+        truncateError = caught;
+      }
+      if (truncateError !== undefined) {
+        throw new AggregateError([error, truncateError], "持久化文件不安全", {
+          cause: error,
+        });
+      }
+      throw error;
+    }
+  } finally {
+    closeSync(fd);
+  }
+}
+
+export function truncatePrivateFile(path: string, size: number): void {
+  if (!Number.isInteger(size) || size < 0) {
+    throw new Error("持久化文件不安全");
+  }
+  const abs = resolve(path);
+  assertSafeWritableFile(abs);
+  const fd = wrapFs("持久化文件不安全", () =>
+    openSync(abs, constants.O_WRONLY | constants.O_NOFOLLOW),
+  );
+  try {
+    const stats = wrapFs("持久化文件不安全", () => fstatSync(fd));
+    if (!stats.isFile() || fileMode(stats) !== PRIVATE_FILE_MODE || stats.nlink !== 1) {
+      throw new Error("持久化文件不安全");
+    }
+    if (size > stats.size) {
+      throw new Error("持久化文件不安全");
+    }
+    wrapFs("持久化文件不安全", () => ftruncateSync(fd, size));
   } finally {
     closeSync(fd);
   }

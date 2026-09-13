@@ -485,6 +485,155 @@ describe("网关核心持久化", () => {
     store.close();
   });
 
+  it("appendEvent 失败时看不到 reply 行（同一事务回滚）", () => {
+    const store = new Store(databasePath);
+    const service = activityService(store, logPath);
+    const spy = vi.spyOn(store, "appendEvent").mockImplementation(() => {
+      throw new Error("injected-append-event");
+    });
+    try {
+      expect(() =>
+        service.recordReply({
+          correlationId: randomUUID(),
+          deviceId: "web-test",
+          text: "双写失败应整体回滚",
+          requestId: randomUUID(),
+        }),
+      ).toThrow("injected-append-event");
+      expect(service.listReplies()).toHaveLength(0);
+      expect(store.listEvents()).toHaveLength(0);
+    } finally {
+      spy.mockRestore();
+      store.close();
+    }
+  });
+
+  it("同 (device_id, request_id) 重复提交返回原 reply 且无新事件", () => {
+    const store = new Store(databasePath);
+    const service = activityService(store, logPath);
+    const requestId = randomUUID();
+    const first = service.recordReply({
+      correlationId: randomUUID(),
+      deviceId: "web-test",
+      text: "幂等回发",
+      requestId,
+    });
+    if (!first.changed) throw new Error("首次提交应产生变更");
+    const eventCount = store.listEvents().length;
+
+    const second = service.recordReply({
+      correlationId: randomUUID(),
+      deviceId: "web-test",
+      text: "幂等回发",
+      requestId,
+    });
+    expect(second.changed).toBe(false);
+    expect(second.event).toBeNull();
+    expect(second.reply).toEqual(first.reply);
+    expect(service.listReplies()).toHaveLength(1);
+    expect(store.listEvents().length).toBe(eventCount);
+    store.close();
+  });
+
+  it("同 request_id 不同文本返回 409 冲突且不新增行", () => {
+    const store = new Store(databasePath);
+    const service = activityService(store, logPath);
+    const requestId = randomUUID();
+    service.recordReply({
+      correlationId: randomUUID(),
+      deviceId: "web-test",
+      text: "原文本",
+      requestId,
+    });
+    let thrown: unknown;
+    try {
+      service.recordReply({
+        correlationId: randomUUID(),
+        deviceId: "web-test",
+        text: "被改写的文本",
+        requestId,
+      });
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(ClientError);
+    expect((thrown as ClientError).status).toBe(409);
+    expect((thrown as ClientError).message).toContain("request_id");
+    expect(service.listReplies()).toHaveLength(1);
+    expect(
+      store.listEvents().filter((event) => event.type === "reply.received"),
+    ).toHaveLength(1);
+    store.close();
+  });
+
+  it("不同设备可复用同一 request_id，无 request_id 时不去重", () => {
+    const store = new Store(databasePath);
+    const service = activityService(store, logPath);
+    const requestId = randomUUID();
+    service.recordReply({
+      correlationId: randomUUID(),
+      deviceId: "web-a",
+      text: "同文",
+      requestId,
+    });
+    const other = service.recordReply({
+      correlationId: randomUUID(),
+      deviceId: "web-b",
+      text: "同文",
+      requestId,
+    });
+    expect(other.changed).toBe(true);
+    service.recordReply({
+      correlationId: randomUUID(),
+      deviceId: "web-a",
+      text: "同文",
+    });
+    service.recordReply({
+      correlationId: randomUUID(),
+      deviceId: "web-a",
+      text: "同文",
+    });
+    expect(service.listReplies()).toHaveLength(4);
+    store.close();
+  });
+
+  it("旧 test_inbox（无 request_id 列）迁移后补列、建唯一索引且保留旧行", () => {
+    writeLegacy10(databasePath);
+    const legacyId = randomUUID();
+    const raw = new Database(databasePath);
+    raw
+      .prepare(
+        `INSERT INTO test_inbox (id, correlation_id, activity_id, device_id, text, created_at)
+         VALUES (?, ?, NULL, ?, ?, ?)`,
+      )
+      .run(legacyId, randomUUID(), "web-legacy", "旧行", new Date().toISOString());
+    raw.close();
+    chmodSync(databasePath, 0o600);
+
+    const store = new Store(databasePath);
+    expect(tableColumnNames(databasePath, "test_inbox")).toContain("request_id");
+    const verify = new Database(databasePath, { fileMustExist: true });
+    try {
+      const index = verify
+        .prepare(
+          "SELECT name, [unique] AS unique_flag FROM pragma_index_list('test_inbox') WHERE name = 'test_inbox_device_request'",
+        )
+        .get() as { name: string; unique_flag: number } | undefined;
+      expect(index?.unique_flag).toBe(1);
+    } finally {
+      verify.close();
+    }
+    const replies = store.listReplies();
+    expect(replies).toHaveLength(1);
+    expect(replies[0]).toMatchObject({
+      id: legacyId,
+      device_id: "web-legacy",
+      text: "旧行",
+      request_id: null,
+    });
+    store.close();
+  });
+
   function approveSurface(
     store: Store,
     deviceId: string,
@@ -1224,6 +1373,7 @@ describe("网关核心持久化", () => {
     service.recordDelivery(created.activity.id, "mac-notification");
     const read = service.markRead(created.activity.id, "web-test");
     expect(read.changed).toBe(true);
+    if (!read.changed) throw new Error("read 应产生变更");
     expect(read.event.schema_version).toBe("1.1.0");
     expect(read.event.type).toBe("activity.read");
     expect(validateContractAtVersion("event-envelope", "1.1.0", read.event).valid).toBe(true);
@@ -1243,6 +1393,7 @@ describe("网关核心持久化", () => {
     service.recordDelivery(created2.activity.id, "mac-notification", "pending");
     const dismissed = service.dismiss(created2.activity.id, "web-test");
     expect(dismissed.changed).toBe(true);
+    if (!dismissed.changed) throw new Error("dismiss 应产生变更");
     expect(dismissed.event.schema_version).toBe("1.1.0");
     expect(dismissed.event.type).toBe("activity.dismissed");
     expect(validateContractAtVersion("event-envelope", "1.1.0", dismissed.event).valid).toBe(true);
@@ -1386,6 +1537,7 @@ describe("网关核心持久化", () => {
       sourceId: "webhook",
     });
     const read = service.markRead(created.activity.id, "web-test");
+    if (!read.changed) throw new Error("read 应产生变更");
     expect(read.event.schema_version).toBe("1.1.0");
     store.appendEvent(loadContractFixture("1.0.0/event-activity-acknowledged.json"));
     store.appendEvent(loadContractFixture("1.0.0/event-routing-decided.json"));

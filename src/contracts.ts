@@ -11,6 +11,7 @@ export const contractNames = [
   "provider-inventory",
   "activity",
   "event-envelope",
+  "quota",
 ] as const;
 
 export type ContractName = (typeof contractNames)[number];
@@ -24,6 +25,9 @@ const schemaLoadOrder = [
   "event-envelope",
   "provider-inventory",
 ] as const satisfies readonly ContractName[];
+
+// quota 只有 1.1.0，无 1.0.0 历史 schema
+const schema11Only = ["quota"] as const satisfies readonly ContractName[];
 
 const require = createRequire(import.meta.url);
 const addFormats = require("ajv-formats") as FormatsPlugin;
@@ -45,6 +49,9 @@ for (const version of contractVersions) {
   for (const name of schemaLoadOrder) {
     ajv.addSchema(loadSchema(name, version));
   }
+}
+for (const name of schema11Only) {
+  ajv.addSchema(loadSchema(name, "1.1.0"));
 }
 
 function validatorFor(name: ContractName, version: ContractVersion): ValidateFunction {
@@ -257,7 +264,10 @@ export function validateContractAtVersion(
   version: ContractVersion,
   value: unknown,
 ): ContractValidationResult {
-  if (!isContractVersion(version)) {
+  if (
+    !isContractVersion(version) ||
+    ((schema11Only as readonly string[]).includes(name) && version !== "1.1.0")
+  ) {
     return unknownVersionResult(version);
   }
   return schemaResult(name, version, value);
@@ -367,6 +377,9 @@ export function projectEventTo10(value: unknown): unknown {
   const payload = isRecord(next.payload) ? { ...next.payload } : null;
   if (payload === null || payload.kind !== "inline") return next;
   const data = payload.data;
+  if (isRecord(data) && Array.isArray(data.scopes)) {
+    payload.data = { ...data, scopes: data.scopes.filter((scope) => scope !== "quota:view") };
+  }
   if (next.type === "activity.created" || next.type === "activity.updated") {
     payload.data = projectActivityTo10(data);
   } else if (

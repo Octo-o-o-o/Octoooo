@@ -1,5 +1,8 @@
 # Octoooo 日用闭环与轻量手表入口实施 Prompt · Astra
 
+> 2026-09-13 状态索引：本文件保留 r3 历史方案/交接。W0 已于 `0f3dace` 提交，CORE 修复已并入本次 main 候选；后续 r6 实施见 [当前文档入口](README.md)。旧“未实施”或默认入口不作为重复施工依据；真实设备与来源验收仍须分别证明。
+
+
 > 用途：用户在新的 Codex 会话明确要求执行本文件后，启动监督交付。本文件的生成不代表施工、commit、部署或真实数据清理已经获得授权或已经完成。
 > 方案：[21-daily-use-convergence-plan-Astra.md](/Users/wangyixiao/WorkSpace/Octoooo/docs/21-daily-use-convergence-plan-Astra.md)。正文中的验收 ID 是未来实施目标，不是通过证据。
 > 修订 r3：加入 Watch Lite 和 Aindle 复用路线。**新的执行任务默认只做 W0 只读原型；只有用户明确选择 CORE，才做 S0→S1→S2→S4。两者不自动串行，W1/W2/W3 和 S3 都不是默认预接受阶段。** 已运行的 r1/r2 cycle 先对账，不追改 frozen acceptance、不删旧 RED、不清零预算。

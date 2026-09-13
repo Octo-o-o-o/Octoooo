@@ -44,6 +44,7 @@
   }
 
   function activate(id, push) {
+    if (window.OCTO_SURFACE_GATE) id = window.OCTO_SURFACE_GATE(id);
     els.forEach(function (e) {
       e.classList.toggle("active", e.dataset.scene === id);
     });

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -6,6 +6,7 @@ import { parse as parseYaml } from "yaml";
 import {
   contractNames,
   normalizeActivity11,
+  projectEventTo10,
   validateActivityAgainstInventory,
   validateContract,
   validateContractAtVersion,
@@ -13,6 +14,33 @@ import {
 
 const now = new Date().toISOString();
 const eventCorrelationId = randomUUID();
+
+describe("frozen 1.0 contract and current quota scopes", () => {
+  it.each([
+    ["activity", "d25ed012c7ef32ab6a8e9abc7163f5c3de7fcd1871c2ca082cd5f83e2a5d90fc"],
+    ["event-envelope", "9c6771bbb8b18712f2c97857ae9959ab5ada532872be509a330c7a0c9c508a77"],
+    ["provider-inventory", "07c4c801be4559880295763a8043d580b3dcec106cc232724ca6936369113279"],
+  ])("%s preserves the frozen bytes", (name, expected) => {
+    const bytes = readFileSync(join(process.cwd(), `docs/contracts/history/${name}.1.0.0.schema.json`));
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(expected);
+  });
+  it("quota:view is a current scope, projected out for the frozen 1.0 event", () => {
+    const event = {
+      schema_version: "1.1.0", event_id: randomUUID(), correlation_id: randomUUID(), type: "pairing.approved", occurred_at: now,
+      source: { id: "owner", kind: "owner" }, subject: { kind: "device", id: "quota-phone" },
+      security: { source_trust: "owner", action_risk: "L2", side_effect_allowed: true },
+      payload: { kind: "inline", payload_version: "1.0.0", content_type: "application/json", data: {
+        device_id: "quota-phone", role: "surface", target: "web-surface", scopes: ["activity:view", "quota:view"], approved_by: "owner",
+      } },
+    };
+    expect(validateContractAtVersion("event-envelope", "1.1.0", event).valid).toBe(true);
+    expect(validateContractAtVersion("event-envelope", "1.0.0", { ...event, schema_version: "1.0.0" }).valid).toBe(false);
+    const projected = projectEventTo10(event);
+    expect(validateContractAtVersion("event-envelope", "1.0.0", projected).valid).toBe(true);
+    expect(JSON.stringify(projected)).not.toContain("quota:view");
+    expect(event.payload.data.scopes).toContain("quota:view");
+  });
+});
 
 const validContracts = {
   "provider-inventory": {
@@ -85,6 +113,50 @@ const validContracts = {
         deliveries: [],
       },
     },
+  },
+  quota: {
+    schema_version: "1.1.0",
+    generated_at: now,
+    sampler: {
+      configured: true,
+      interval_ms: 300_000,
+      last_attempt_at: now,
+      last_success_at: now,
+      last_error: null,
+    },
+    accounts: [
+      {
+        provider: "codex",
+        account: "x@y.z",
+        label: "codex · plus",
+        windows: [
+          {
+            key: "primary",
+            title: null,
+            window_minutes: 300,
+            used_percent: 100,
+            resets_at: "2026-09-18T00:46:47Z",
+            reset_description: "tomorrow, 1:01 AM",
+            confidence: "exact",
+            sampled_at: now,
+            received_at: now,
+            stale: false,
+          },
+          {
+            key: "extra:codex-base-model-inference",
+            title: "gpt-reserve",
+            window_minutes: 10080,
+            used_percent: 15,
+            resets_at: null,
+            reset_description: null,
+            confidence: "exact",
+            sampled_at: now,
+            received_at: now,
+            stale: true,
+          },
+        ],
+      },
+    ],
   },
 } satisfies Record<(typeof contractNames)[number], unknown>;
 

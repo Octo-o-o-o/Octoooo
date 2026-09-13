@@ -6,6 +6,8 @@
 （包装未变）。它们在首次公开 release 前仍可修订；公开发布后，同一版本只允许勘误，
 不兼容变更必须提升版本。
 
+1.2.0 来源、用量、授权与分页同步增量见 [独立合同](1.2.0/README.md)。它不把旧 WS 握手闭集扩展为 1.2.0；旧设备输出同样经过当前对象授权。
+
 ## 合规校验要求
 
 契约合规不是“任意 JSON Schema validator 返回 true”，而是同时满足：
@@ -31,7 +33,8 @@ pnpm test:contracts
 
 ## 加载规则
 
-- canonical 1.1.0：`docs/contracts/{activity,event-envelope,provider-inventory}.schema.json`。
+- canonical 1.1.0：`docs/contracts/{activity,event-envelope,provider-inventory}.schema.json`；
+  `docs/contracts/quota.schema.json` 只有 1.1.0（无 1.0.0 历史版，配额投影为 1.1 新增资源）。
 - 历史 1.0.0：`docs/contracts/history/{activity,event-envelope,provider-inventory}.1.0.0.schema.json`。
 - `src/contracts.ts` 同时加载两版；Activity 必须在 event-envelope 之前（`$ref` `$id`）。
 - `ProviderRegistry.fromFile` 解析 YAML 后走 `validateContract("provider-inventory")`：按 inventory 自身 `schema_version` 选择对应校验器，校验失败则拒绝加载。合法历史 1.0 inventory 可被 reference validator 读取；Registry 不拿 canonical const 做比较。
@@ -90,6 +93,58 @@ JSON 进入：
   下投影为 Provider id 列表（复制 `channels`）。
 - `routing.decided` 信封：`schema_version="1.0.0"`；payload 只保留 `activity_id` / `targets` /
   `reasons`，其中 `targets` 取自 `channels`。
+
+## 配额投影（quota）
+
+网关可选地用 `OCTO_QUOTA_COMMAND`（CodexBar CLI）周期采样 provider 用量，聚合为配额投影
+（schema `urn:octoooo:schema:quota:1.1.0`）。相关协议面：
+
+- scope：`quota:view`（surface role 可持有；只在配对批准时写入，旧 token 需 revoke 后重新配对）。
+- WS 下行：`auth.ok` + `sync` 之后，若设备持 `quota:view`，服务端发 `{type:"quota.sync", quota:<projection>}`；
+  每次采样成功向仍已认证且持该 scope 的会话广播其对象授权范围内的投影 `{type:"quota.updated", quota:<projection>}`。
+  无该 scope 的会话不收任何 quota 帧；无 client→server 的 quota 消息类型。
+- REST：`GET /v1/quota` → `{quota:<projection>}`；设备 Bearer token + `x-octo-device-id` 需持
+  `quota:view`（缺失 → 403），或 owner token。未配置采样命令时照常 200，projection 的
+  `sampler.configured=false`。
+- projection 的 `used_percent` 为来源原值（可超过 100，null 表示未知），采样失败保留历史窗口行；
+  `stale` 由采样超时、未来样本及窗口已重置但未重新采样共同判定；重置不把用量归零。projection 不带 `protocol_version`
+  协商维度：1.0 会话同样原样接收（quota 键不在 1.0 下投影剥离列表内）。
+
+## 语音输入（audio.*）
+
+Surface 可经 WS 上传短语音，由可选的外部 STT 命令（`OCTO_STT_COMMAND`）识别为文本回发。
+三条 client→gateway 消息均要求已认证且持 `reply:create` scope（与 `reply.submit` 相同）：
+
+```json
+{"type":"audio.begin","audio_id":"<uuid>","activity_id":"<uuid, 可选>","codec":"pcm-s16le","sample_rate":16000,"channels":1,"duration_ms":12345,"request_id":"<uuid, 可选>","submit":true}
+{"type":"audio.chunk","audio_id":"<uuid>","seq":0,"data":"<base64>"}
+{"type":"audio.end","audio_id":"<uuid>"}
+```
+
+- 参数闭集与范围：`codec` 恒为 `pcm-s16le`；`sample_rate` ∈ [8000, 48000] 整数；
+  `channels` ∈ {1, 2}；`duration_ms` ∈ [1, 30000]；`submit` 为可选布尔（默认 `true`），
+  各消息字段 allowlist 之外一律 400 error 帧。`activity_id` 若提供必须存在且在当前设备对象授权内；授权在 STT 完成后再次复核。
+- `submit:false` 为草稿模式：识别文本只随 `audio.result` 回给设备形成可编辑草稿，不写
+  test-inbox、不发 `reply.accepted`；是否发送由用户在设备上确认后走 `reply.submit` 同一边界。
+- 资源上限：WS 单帧 maxPayload 32KB（每块 `data` ≤ 32768 base64 字符，帧体含 JSON 开销须自行
+  留余量）；解码后累计 ≤ 1 MiB；`seq` 必须从 0 连续递增；每台设备同时只有一个进行中的会话
+  （新 `audio.begin` 丢弃旧会话）；会话 120s 过期（访问时惰性清理 + 定时清扫，网关停止时全部中止）。
+  违反任一限制 → `{type:"audio.result","audio_id":"...","status":"failed","error":"..."}` 并清除会话；
+  begin 参数本身非法走既有 `{type:"error"}` 帧。
+- gateway→client 时序：`audio.end` 校验与组装通过后先发
+  `{type:"audio.accepted","audio_id":"...","bytes":N}`，在原设备绑定和授权仍有效时发送终态 `audio.result`；撤销、换绑、scope 收缩或网关停止时丢弃迟到结果，不向失效设备承诺终态：
+  - `status:"unconfigured"`：未配置 STT 命令，音频丢弃，不写任何存储；
+  - `status:"recognized"`：带 `text` 与 `request_id`；`submit:true`（默认）时随后紧跟一条与
+    `reply.submit` 响应完全同形的 `reply.accepted`（`destination:"test-inbox"`），
+    `submit:false` 时不写存储、不发 `reply.accepted`（草稿模式）；
+  - `status:"failed"`：解码 / 组装 / STT 执行 / 空识别结果 / `recordReply` ClientError
+    （如 request_id 已绑定不同文本的 409）均归一到此，`error` 带可读原因。
+- `submit:true` 时识别文本复用 `ActivityService.recordReply` 原路径：同一 `reply.received` 信封
+  （schema_version `1.0.0`、`source.kind:"surface"`、`source_trust=untrusted`、`action_risk=L0`、
+  `side_effect_allowed=false`、`destination="test-inbox"`），`(device_id, request_id)` 幂等语义
+  与 `reply.submit` 一致（同文本重放 `event:null`；不同文本 409 转 `failed`）。
+- 音频只驻留内存；WAV 只写入 OS 临时目录（`mkdtemp octo-stt-*`，0600），识别结束无论成败即删，
+  永不落库、永不写入仓库。
 
 ## 安全边界
 

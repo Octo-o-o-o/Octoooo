@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:sync-item:1.2.0",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "activity"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "value": {
+          "$ref": "urn:octoooo:schema:activity:1.1.0"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "value"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "value": {
+          "$ref": "urn:octoooo:schema:source-observation:1.2.0"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "value"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "usage"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "value": {
+          "$ref": "urn:octoooo:schema:usage-view:1.2.0"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "value"
+      ]
+    }
+  ]
+}

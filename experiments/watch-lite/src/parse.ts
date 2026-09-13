@@ -4,12 +4,20 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** 与 Aindle `z.string().datetime({ offset: true })` 等价：`YYYY-MM-DDTHH:mm:ss`，可选 1–9 位小数，必须带 `Z` 或 `±HH:mm`。匹配则原样返回，否则 null。 */
+/** 严格带时区日期时间；同时验证日历日期，避免 Date.parse 将越界日期归一化。 */
 const STRICT_ISO_OFFSET_DATETIME =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
 
 export function parseIso(value: unknown): string | null {
   if (typeof value !== "string" || !STRICT_ISO_OFFSET_DATETIME.test(value)) return null;
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(5, 7));
+  const day = Number(value.slice(8, 10));
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > days[month - 1]! ||
+      Number(value.slice(11, 13)) > 23 || Number(value.slice(14, 16)) > 59 ||
+      Number(value.slice(17, 19)) > 59) return null;
   const ms = Date.parse(value);
   return Number.isFinite(ms) ? value : null;
 }

@@ -93,8 +93,14 @@ function applyEink(enabled) {
 
 /* ---------- 状态 ---------- */
 
+const HELLO_CAPABILITIES = ["device_profile", "presentation_tiers"];
+const HELLO_AUTHENTICATION = ["pair.request", "auth"];
+
 const state = {
   activities: new Map(),
+  quota: null,
+  quotaError: "",
+  quotaRequest: 0,
   authed: false,
   lastError: "",
   reconnectAttempt: 0,
@@ -104,6 +110,11 @@ const state = {
   view: "inbox",
   pendingView: null,
   pairingExpiry: 0,
+  protocol: "1.0.0",
+  capabilities: [],
+  deviceScopes: [],
+  helloRejected: false,
+  inboxScope: "device",
   owner: {
     unlocked: false,
     token: "",
@@ -111,11 +122,31 @@ const state = {
     devices: [],
     pairings: [],
     replies: [],
+    activities: new Map(),
+    nextCursor: null,
+    listError: "",
+    identityEpoch: 0,
+    listGen: 0,
+    detailGen: 0,
+    writeSeq: 0,
+    actionSeqById: new Map(),
+    appliedSeqById: new Map(),
+    abort: null,
   },
+};
+
+const inboxDraftsByScope = {
+  device: new Map(),
+  owner: new Map(),
 };
 
 function deviceId() {
   return loadOrCreateDeviceId(localStorage, globalThis.crypto);
+}
+
+function protocolHeaders() {
+  if (state.protocol !== "1.1.0") return {};
+  return { "Octoooo-Protocol-Version": "1.1.0" };
 }
 
 function deviceHeaders() {
@@ -123,15 +154,171 @@ function deviceHeaders() {
   return {
     Authorization: `Bearer ${token ?? ""}`,
     "X-Octo-Device-Id": deviceId(),
+    ...protocolHeaders(),
   };
 }
 
+function deviceRequestIdentity() {
+  return { epoch: state.deviceEpoch || 0, token: localStorage.getItem(storageKeys.token), id: deviceId() };
+}
+
+function deviceRequestCurrent(identity) {
+  return state.authed && identity.epoch === (state.deviceEpoch || 0) &&
+    identity.token === localStorage.getItem(storageKeys.token) && identity.id === deviceId();
+}
+
 function ownerHeaders() {
-  return { Authorization: `Bearer ${state.owner.token}` };
+  return { Authorization: `Bearer ${state.owner.token}`, ...protocolHeaders() };
+}
+
+function stringList(value) {
+  return Array.isArray(value) && value.every((item) => typeof item === "string") ? value : null;
+}
+
+function selectSharedProtocol(message) {
+  if (message == null || typeof message !== "object") {
+    return { ok: false, reason: "hello 不是对象" };
+  }
+  const auth = stringList(message.authentication);
+  if (auth === null || !HELLO_AUTHENTICATION.every((name) => auth.includes(name))) {
+    return { ok: false, reason: "hello authentication 不受支持" };
+  }
+  const advertised = message.protocol_version;
+  if (advertised === "1.1.0") {
+    const caps = stringList(message.capabilities);
+    if (caps === null) return { ok: false, reason: "hello capabilities 缺失或无效" };
+    if (caps.some((name) => !HELLO_CAPABILITIES.includes(name))) {
+      return { ok: false, reason: "hello 含未知 capability" };
+    }
+    if (message.activity_schema !== "1.1.0" || message.event_schema !== "1.1.0") {
+      return { ok: false, reason: "hello schema 与 1.1.0 不一致" };
+    }
+    return {
+      ok: true,
+      protocol: "1.1.0",
+      capabilities: HELLO_CAPABILITIES.filter((name) => caps.includes(name)),
+    };
+  }
+  if (advertised === "1.0.0") {
+    if (Object.prototype.hasOwnProperty.call(message, "capabilities")) {
+      const caps = stringList(message.capabilities);
+      if (caps === null || caps.length > 0) {
+        return { ok: false, reason: "1.0 hello capabilities 不一致" };
+      }
+    }
+    if (
+      Object.prototype.hasOwnProperty.call(message, "activity_schema") &&
+      message.activity_schema !== "1.0.0"
+    ) {
+      return { ok: false, reason: "1.0 hello schema 不一致" };
+    }
+    if (
+      Object.prototype.hasOwnProperty.call(message, "event_schema") &&
+      message.event_schema !== "1.0.0"
+    ) {
+      return { ok: false, reason: "1.0 hello schema 不一致" };
+    }
+    return { ok: true, protocol: "1.0.0", capabilities: [] };
+  }
+  return { ok: false, reason: "hello 协议不受支持" };
+}
+
+function deviceHasScope(scope) {
+  // 缓存 scopes：临时断线可编辑草稿；无 scope / 撤销后保持 disabled。
+  return state.deviceScopes.includes(scope);
+}
+
+function deviceConnectionLive() {
+  return Boolean(state.authed && state.socket?.readyState === WebSocket.OPEN);
+}
+
+function syncComposerAccess() {
+  const canReply = deviceHasScope("reply:create");
+  const noActTitle = "当前设备无权操作，仅可查阅";
+  const input = $("#composer-input");
+  const submit = $("#composer-form button[type=submit]");
+  if (input) input.disabled = !canReply;
+  if (submit) {
+    submit.disabled = !canReply;
+    submit.title = canReply ? "" : noActTitle;
+  }
+}
+
+// Owner 异步不变量（有限代次，互不顶替）：
+// identityEpoch：解锁/锁定/401/换 token → 丢弃全部特权结果。
+// listGen：列表请求顺序；旧列表响应不得覆盖新列表。
+// writeSeq + actionSeqById：每 activity 动作回读顺序；同 id 旧动作响应不得覆盖较新，其它 id 互不影响。
+// writeSeq + appliedSeqById：已写入列表/详情的请求序号。写入方：
+//   初始 openDetail GET、动作 readback、分页/reset 列表、WS 触发的列表刷新。
+//   同 id 旧响应不得倒退较新结果。openDetail 取 writeSeq 但不写 actionSeqById，
+//   因此动作失败不会让初始读永远失效；若旧响应被舍弃，则呈现已应用的权威记录。
+// detailGen：仅当前详情选择与身份；关闭/切换可阻止覆盖详情，不得取消列表回读。
+function ownerIdentityCurrent(epoch, token) {
+  return (
+    epoch === state.owner.identityEpoch &&
+    state.owner.unlocked &&
+    state.owner.token === token &&
+    token.length > 0
+  );
+}
+
+function ownerListCurrent(listGen, epoch, token) {
+  return ownerIdentityCurrent(epoch, token) && listGen === state.owner.listGen;
+}
+
+function ownerDetailCurrent(detailGen, epoch, token) {
+  return ownerIdentityCurrent(epoch, token) && detailGen === state.owner.detailGen;
+}
+
+function ownerActionCurrent(id, seq, epoch, token) {
+  return ownerIdentityCurrent(epoch, token) && state.owner.actionSeqById.get(id) === seq;
+}
+
+function presentOwnerDetailIfCurrent(activity, detailGen, epoch, token, openId) {
+  if (
+    activity == null ||
+    typeof activity !== "object" ||
+    typeof activity.id !== "string" ||
+    !ownerDetailCurrent(detailGen, epoch, token) ||
+    openId !== activity.id ||
+    detailOpenId !== activity.id
+  ) {
+    return;
+  }
+  fillDetail(activity);
+}
+
+function applyOwnerFetchedActivity(activity, seq, options) {
+  const epoch = options.epoch;
+  const token = options.token;
+  const fillDetailIfCurrent = Boolean(options.fillDetailIfCurrent);
+  const detailGen = options.detailGen;
+  const openId = options.openId;
+  if (!ownerIdentityCurrent(epoch, token)) return false;
+  if (activity == null || typeof activity !== "object" || typeof activity.id !== "string") {
+    return false;
+  }
+  const id = activity.id;
+  const applied = state.owner.appliedSeqById.get(id) ?? 0;
+  if (applied <= seq) {
+    state.owner.appliedSeqById.set(id, seq);
+    state.owner.activities.set(id, activity);
+    if (state.inboxScope === "owner") renderInbox();
+    if (fillDetailIfCurrent) presentOwnerDetailIfCurrent(activity, detailGen, epoch, token, openId);
+    return true;
+  }
+  if (fillDetailIfCurrent) {
+    const current = state.owner.activities.get(id);
+    if (current) presentOwnerDetailIfCurrent(current, detailGen, epoch, token, openId);
+  }
+  return false;
 }
 
 async function fetchJson(url, options = {}, headers = {}) {
-  const response = await fetch(url, { ...options, headers });
+  const response = await fetch(url, {
+    ...options,
+    headers: { ...(options.headers ?? {}), ...headers },
+  });
   if (!response.ok) {
     let message = `HTTP ${String(response.status)}`;
     try {
@@ -140,9 +327,24 @@ async function fetchJson(url, options = {}, headers = {}) {
     } catch {
       // 保留 HTTP 状态
     }
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
   }
   return response.json();
+}
+
+function isOwnerUnauthorized(error) {
+  return Boolean(error) && error.status === 401;
+}
+
+async function ownerFetchJson(url, options = {}) {
+  try {
+    return await fetchJson(url, options, ownerHeaders());
+  } catch (error) {
+    if (isOwnerUnauthorized(error)) lockOwner();
+    throw error;
+  }
 }
 
 /* ---------- WebSocket 连接层 ---------- */
@@ -177,36 +379,81 @@ function reportUnsent() {
   setLastError(unsentMessage);
 }
 
+/* request_id → 提交中的回发；收到匹配的 reply.accepted 才清空输入，
+   断线/服务端报错时恢复可重试状态（文本始终保留到确认为止）。 */
+const pendingReplies = new Map();
+
+function submitReply({ input, button, activityId }) {
+  const text = input.value;
+  if (!text) return;
+  const requestId = crypto.randomUUID();
+  const message = { type: "reply.submit", text, request_id: requestId };
+  if (activityId) message.activity_id = activityId;
+  if (!send(message)) {
+    reportUnsent();
+    return;
+  }
+  pendingReplies.set(requestId, { input, button });
+  if (button) button.disabled = true;
+}
+
+function confirmReply(requestId) {
+  const pending = typeof requestId === "string" ? pendingReplies.get(requestId) : undefined;
+  if (pending === undefined) return;
+  pendingReplies.delete(requestId);
+  pending.input.value = "";
+  if (pending.button) pending.button.disabled = false;
+}
+
+function failPendingReplies() {
+  if (pendingReplies.size === 0) return;
+  for (const pending of pendingReplies.values()) {
+    if (pending.button) pending.button.disabled = false;
+  }
+  pendingReplies.clear();
+  toast("回发未确认，请重试", "bad");
+}
+
 function pairLabel() {
   const stored = localStorage.getItem(prefKeys.deviceLabel);
   if (stored) return stored.slice(0, 80);
   return navigator.userAgent.slice(0, 80);
 }
 
-function helloDeclaresUpgrade(message) {
-  return (
-    Array.isArray(message.capabilities) &&
-    typeof message.activity_schema === "string" &&
-    typeof message.event_schema === "string"
-  );
-}
-
 function requestPairing() {
-  send({
+  const message = {
     type: "pair.request",
     device_id: deviceId(),
     label: pairLabel(),
-  });
+  };
+  if (state.protocol === "1.1.0") {
+    message.protocol_version = "1.1.0";
+    message.capabilities = state.capabilities;
+  }
+  send(message);
 }
 
 function sendAuth(token) {
-  send({ type: "auth", device_id: deviceId(), token });
+  const message = { type: "auth", device_id: deviceId(), token };
+  if (state.protocol === "1.1.0") {
+    message.protocol_version = "1.1.0";
+    message.capabilities = state.capabilities;
+  }
+  send(message);
 }
 
 function handleSocketMessage(message) {
   if (message.type === "hello") {
-    // 本轮合法降级：即使 hello 已升版也只发 1.0 pair/auth 键，不发 profile。
-    void helloDeclaresUpgrade(message);
+    const selected = selectSharedProtocol(message);
+    if (!selected.ok) {
+      state.helloRejected = true;
+      setConnection("协议不受支持", "offline");
+      setLastError(selected.reason);
+      return;
+    }
+    state.helloRejected = false;
+    state.protocol = selected.protocol;
+    state.capabilities = selected.capabilities;
     const token = localStorage.getItem(storageKeys.token);
     if (token) {
       sendAuth(token);
@@ -234,6 +481,12 @@ function handleSocketMessage(message) {
   if (message.type === "auth.ok") {
     state.reconnectAttempt = 0;
     state.authed = true;
+    const device = message.device;
+    state.deviceScopes =
+      device != null && typeof device === "object" && Array.isArray(device.scopes)
+        ? device.scopes.filter((scope) => typeof scope === "string")
+        : [];
+    syncComposerAccess();
     $("#pairing").hidden = true;
     setConnection("已连接", "online");
     setLastError("");
@@ -244,11 +497,16 @@ function handleSocketMessage(message) {
     }
     return;
   }
+  if (["sync", "quota.sync", "quota.updated", "activity.created", "activity.updated", "activity.delivery.updated"].includes(message.type) && !state.authed) return;
   if (message.type === "sync") {
     state.activities = new Map(
       message.activities.map((activity) => [activity.id, activity]),
     );
     renderInbox();
+    return;
+  }
+  if (message.type === "quota.sync" || message.type === "quota.updated") {
+    acceptQuota(message.quota);
     return;
   }
   if (
@@ -260,20 +518,34 @@ function handleSocketMessage(message) {
     return;
   }
   if (message.type === "reply.accepted") {
+    confirmReply(message.request_id ?? message.reply?.request_id);
     toast("已回发到无工具测试端", "ok");
     return;
   }
   if (message.type === "error") {
+    failPendingReplies();
     setConnection(message.error, "offline");
     setLastError(message.error);
-    if (message.code === "auth_failed" || message.code === "device_revoked") {
+    if (["auth_failed", "device_revoked", "authorization_changed"].includes(message.code)) {
+      state.deviceEpoch = (state.deviceEpoch || 0) + 1;
+      state.activities.clear();
+      state.historyRequest = (state.historyRequest || 0) + 1;
+      $("#history-list").replaceChildren();
+      inboxDraftsByScope.device.clear();
+      closeDetail();
+      stopDesk();
+      renderInbox();
       state.authed = false;
-      localStorage.removeItem(storageKeys.token);
+      state.deviceScopes = [];
+      if (message.code !== "authorization_changed") localStorage.removeItem(storageKeys.token);
+      clearQuota("设备授权已失效，请重新配对");
+      syncComposerAccess();
     }
+    // 认证失败不降协议重试绕过；下一轮 hello 再协商。
   }
 }
 
-function upsertActivity(activity) {
+function applyDeviceActivityUpdate(activity) {
   if (activity == null || typeof activity !== "object") return;
   const id = activity.id;
   const status = activity.status;
@@ -283,8 +555,86 @@ function upsertActivity(activity) {
   } else {
     state.activities.set(id, activity);
   }
+}
+
+function upsertActivity(activity) {
+  applyDeviceActivityUpdate(activity);
+  if (state.inboxScope === "owner" && state.owner.unlocked) {
+    void loadOwnerActivities({ reset: true });
+    return;
+  }
   renderInbox();
   if (state.view === "desk") deskRefreshDynamic();
+}
+
+function activityActionPath(action) {
+  return action === "dismiss" ? "dismiss" : "read";
+}
+
+async function refreshOwnerActivity(id) {
+  if (!state.owner.unlocked) return;
+  const seq = ++state.owner.writeSeq;
+  state.owner.actionSeqById.set(id, seq);
+  const epoch = state.owner.identityEpoch;
+  const token = state.owner.token;
+  const openId = detailOpenId;
+  const detailGen = state.owner.detailGen;
+  try {
+    const data = await ownerFetchJson(`/v1/owner/activities/${id}`);
+    if (!ownerActionCurrent(id, seq, epoch, token)) return;
+    applyOwnerFetchedActivity(data.activity, seq, {
+      epoch,
+      token,
+      fillDetailIfCurrent: true,
+      detailGen,
+      openId,
+    });
+  } catch (error) {
+    if (!ownerActionCurrent(id, seq, epoch, token)) return;
+    toast(`状态回读失败：${error instanceof Error ? error.message : "未知"}`, "bad");
+    if (state.inboxScope === "owner") renderInbox();
+    const current = state.owner.activities.get(id);
+    if (current) presentOwnerDetailIfCurrent(current, detailGen, epoch, token, openId);
+  }
+}
+
+async function submitActivityAction(activityId, action) {
+  // 断线只清 authed、保留 scopes；撤销才清空 scopes。无权限静默，断线须提示未发送。
+  if (!deviceHasScope("activity:read")) return;
+  if (!deviceConnectionLive()) {
+    reportUnsent();
+    return;
+  }
+  try {
+    const epoch = state.deviceEpoch || 0;
+    const result = await fetchJson(
+      `/v1/activities/${activityId}/${activityActionPath(action)}`,
+      { method: "POST" },
+      deviceHeaders(),
+    );
+    if (!state.authed || (state.deviceEpoch || 0) !== epoch) return;
+    const projected =
+      result && typeof result === "object" && result.activity && typeof result.activity === "object"
+        ? result.activity
+        : null;
+    if (projected) applyDeviceActivityUpdate(projected);
+    else {
+      applyDeviceActivityUpdate({
+        id: activityId,
+        status: action === "dismiss" ? "dismissed" : "read",
+      });
+    }
+    if (state.inboxScope !== "owner") {
+      renderInbox();
+      if (state.view === "desk") deskRefreshDynamic();
+      if (detailOpenId === activityId) closeDetail();
+    }
+    if (state.owner.unlocked) await refreshOwnerActivity(activityId);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "未知";
+    toast(`操作失败：${message}`, "bad");
+    setLastError(message);
+  }
 }
 
 function connect() {
@@ -294,6 +644,7 @@ function connect() {
   state.socket = socket;
   setConnection("连接中", "offline");
   socket.addEventListener("message", (event) => {
+    if (state.socket !== socket) return;
     try {
       handleSocketMessage(JSON.parse(event.data));
     } catch {
@@ -305,8 +656,12 @@ function connect() {
     state.pingTimer = setInterval(() => send({ type: "ping" }), 25_000);
   });
   socket.addEventListener("close", (event) => {
+    if (state.socket !== socket) return;
+    state.deviceEpoch = (state.deviceEpoch || 0) + 1;
     state.authed = false;
+    clearQuota("连接已断开，重连后重新读取用量");
     clearInterval(state.pingTimer);
+    failPendingReplies();
     if (state.stopped) return;
     const reason =
       typeof event.reason === "string" && event.reason.length > 0 ? event.reason : "";
@@ -324,7 +679,7 @@ function connect() {
 
 /* ---------- 路由 ---------- */
 
-const views = ["inbox", "desk", "history", "replies", "devices", "settings", "pairing"];
+const views = ["inbox", "desk", "usage", "history", "replies", "devices", "settings", "pairing"];
 
 function showView(name) {
   if (!state.authed && name !== "pairing") {
@@ -343,6 +698,7 @@ function showView(name) {
     btn.classList.toggle("on", btn.dataset.nav === name);
   });
   if (name === "history") void renderHistory();
+  if (name === "usage") void refreshQuota();
   if (name === "desk") startDesk();
   else stopDesk();
   if (name === "replies") void renderReplies();
@@ -360,59 +716,138 @@ function routeFromHash() {
 
 /* ---------- 收件箱 ---------- */
 
-function inboxReplyDrafts() {
-  const drafts = new Map();
+function collectInboxDrafts(scope) {
+  const drafts = new Map(inboxDraftsByScope[scope] ?? []);
   for (const article of document.querySelectorAll("#activities article.activity")) {
+    if (article.dataset.inboxScope !== scope) continue;
     const id = article.dataset.activityId;
     const input = article.querySelector("form.reply input");
     if (typeof id === "string" && id.length > 0 && input && typeof input.value === "string") {
       drafts.set(id, input.value);
     }
   }
+  inboxDraftsByScope[scope] = drafts;
   return drafts;
 }
 
-function renderInbox() {
-  const drafts = inboxReplyDrafts();
-  const list = [...state.activities.values()].sort((a, b) =>
+function rememberInboxDrafts() {
+  collectInboxDrafts(state.inboxScope);
+}
+
+function inboxActivities() {
+  if (state.inboxScope === "owner") {
+    return [...state.owner.activities.values()].sort((a, b) =>
+      b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id),
+    );
+  }
+  return [...state.activities.values()].sort((a, b) =>
     b.created_at.localeCompare(a.created_at),
   );
+}
+
+function updateInboxScopeUI() {
+  const deviceBtn = $("#inbox-scope-device");
+  const ownerBtn = $("#inbox-scope-owner");
+  if (deviceBtn) deviceBtn.classList.toggle("on", state.inboxScope === "device");
+  if (ownerBtn) ownerBtn.classList.toggle("on", state.inboxScope === "owner");
+  const title = $("#inbox-title");
+  if (title) title.textContent = state.inboxScope === "owner" ? "全部事项" : "未读事项";
+}
+
+function renderInbox() {
+  updateInboxScopeUI();
+  const drafts = collectInboxDrafts(state.inboxScope);
+  const list = inboxActivities();
   const container = $("#activities");
   container.replaceChildren(
     ...list.map((activity) => activityCard(activity, drafts.get(activity.id) ?? "")),
   );
   $("#count").textContent = String(list.length);
-  $("#empty").hidden = list.length > 0;
+  const empty = $("#empty");
+  const emptyTitle = $("#empty-title");
+  const emptyCopy = $("#empty-copy");
+  if (state.inboxScope === "owner") {
+    if (emptyTitle) emptyTitle.textContent = "没有可查阅事项";
+    if (emptyCopy) emptyCopy.textContent = "dnd、无目标、失败投递和历史均可在此找回。";
+  } else {
+    if (emptyTitle) emptyTitle.textContent = "没有未读事项";
+    if (emptyCopy) emptyCopy.textContent = "来自任何设备的消息会实时出现在这里。";
+  }
+  empty.hidden = list.length > 0 || Boolean(state.owner.listError);
+  const status = $("#owner-inbox-status");
+  if (status) {
+    if (state.inboxScope === "owner" && state.owner.listError) {
+      status.hidden = false;
+      status.textContent = state.owner.listError;
+    } else {
+      status.hidden = true;
+      status.textContent = "";
+    }
+  }
+  const more = $("#owner-more");
+  if (more) {
+    more.hidden = state.inboxScope !== "owner" || state.owner.nextCursor === null;
+  }
   const badge = $("#nav-inbox-count");
-  badge.hidden = list.length === 0;
-  badge.textContent = String(list.length);
-  document.title = list.length > 0 ? `Octoooo (${String(list.length)})` : "Octoooo";
+  const deviceCount = state.activities.size;
+  badge.hidden = deviceCount === 0;
+  badge.textContent = String(deviceCount);
+  document.title = deviceCount > 0 ? `Octoooo (${String(deviceCount)})` : "Octoooo";
 }
 
 function activityCard(activity, replyDraft = "") {
+  const ownerList = state.inboxScope === "owner";
   const article = el("article", "activity");
   article.dataset.activityId = activity.id;
+  article.dataset.inboxScope = ownerList ? "owner" : "device";
+  if (ownerList && typeof activity.status === "string") {
+    article.dataset.activityStatus = activity.status;
+  }
 
   const head = el("div", "activity-head");
-  head.append(el("span", "unread-dot"));
+  if (ownerList) {
+    head.append(el("span", "badge", activity.status ?? ""));
+  } else {
+    head.append(el("span", "unread-dot"));
+  }
   const title = el("h3", "", activity.title);
   title.addEventListener("click", () => openDetail(activity.id));
   head.append(title, el("time", "", fmtRelative(activity.created_at)));
 
   const body = el("p", "activity-body", activity.body);
+  const marks = el("div", "activity-marks");
+  if (ownerList) {
+    const deliveries = Array.isArray(activity.deliveries) ? activity.deliveries : [];
+    const failed = deliveries.filter((item) => item.status === "failed");
+    for (const delivery of failed) {
+      marks.append(el("span", "badge bad", `${delivery.surface_id}: failed`));
+    }
+  }
 
   const foot = el("div", "activity-foot");
+  const canRead = deviceHasScope("activity:read");
+  const canReply = deviceHasScope("reply:create");
+  const noActTitle = "当前设备无权操作，仅可查阅";
   const readButton = el("button", "btn small primary", "标为已读");
   readButton.type = "button";
-  readButton.addEventListener("click", () => {
-    if (!send({ type: "activity.read", activity_id: activity.id })) reportUnsent();
-  });
+  if (!canRead) {
+    readButton.disabled = true;
+    readButton.title = noActTitle;
+  } else {
+    readButton.addEventListener("click", () => {
+      void submitActivityAction(activity.id, "read");
+    });
+  }
   const dismissButton = el("button", "btn small danger", "关闭");
   dismissButton.type = "button";
-  dismissButton.title = "不再显示此事项";
-  dismissButton.addEventListener("click", () => {
-    if (!send({ type: "activity.dismiss", activity_id: activity.id })) reportUnsent();
-  });
+  dismissButton.title = canRead ? "不再显示此事项" : noActTitle;
+  if (!canRead) {
+    dismissButton.disabled = true;
+  } else {
+    dismissButton.addEventListener("click", () => {
+      void submitActivityAction(activity.id, "dismiss");
+    });
+  }
 
   const reply = el("form", "reply");
   const input = document.createElement("input");
@@ -423,19 +858,21 @@ function activityCard(activity, replyDraft = "") {
   input.value = replyDraft;
   const submit = el("button", "btn small", "回发");
   submit.type = "submit";
+  if (!canReply) {
+    input.disabled = true;
+    submit.disabled = true;
+    submit.title = noActTitle;
+  }
   reply.append(input, submit);
   reply.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (!input.value) return;
-    if (!send({ type: "reply.submit", activity_id: activity.id, text: input.value })) {
-      reportUnsent();
-      return;
-    }
-    input.value = "";
+    submitReply({ input, button: submit, activityId: activity.id });
   });
 
   foot.append(readButton, dismissButton, reply);
-  article.append(head, body, foot);
+  article.append(head, body);
+  if (ownerList && marks.childNodes.length > 0) article.append(marks);
+  article.append(foot);
   return article;
 }
 
@@ -443,10 +880,12 @@ function activityCard(activity, replyDraft = "") {
 
 let detailOpenId = "";
 
-function openDetail(id) {
-  const activity = state.activities.get(id);
-  if (!activity) return;
-  detailOpenId = id;
+function fillDetail(activity) {
+  detailOpenId = activity.id;
+  const overlay = $("#detail");
+  if (overlay) {
+    overlay.dataset.activityStatus = typeof activity.status === "string" ? activity.status : "";
+  }
   $("#detail-title").textContent = activity.title;
   $("#detail-time").textContent = `${fmtFull(activity.created_at)} · Activity ${activity.id.slice(0, 8)}…`;
   $("#detail-body").textContent = activity.body;
@@ -456,6 +895,7 @@ function openDetail(id) {
   const ddId = el("dd", "", activity.correlation_id);
   const dtStatus = el("dt", "", "状态");
   const ddStatus = el("dd", "", activity.status);
+  ddStatus.id = "detail-status";
   meta.append(dtId, ddId, dtStatus, ddStatus);
   const source = activity.source;
   if (
@@ -466,10 +906,70 @@ function openDetail(id) {
   ) {
     meta.append(el("dt", "", "来源"), el("dd", "", source.id));
   }
+  if (typeof activity.urgency === "string" && activity.urgency.length > 0) {
+    meta.append(el("dt", "", "紧急度"), el("dd", "", activity.urgency));
+  }
+  if (typeof activity.sensitivity === "string" && activity.sensitivity.length > 0) {
+    meta.append(el("dt", "", "敏感度"), el("dd", "", activity.sensitivity));
+  }
   renderDeliveries(activity);
+  const canRead = deviceHasScope("activity:read");
+  const canReply = deviceHasScope("reply:create");
+  const noActTitle = "当前设备无权操作，仅可查阅";
+  const readBtn = $("#detail-read");
+  const dismissBtn = $("#detail-dismiss");
+  if (readBtn) {
+    readBtn.disabled = !canRead;
+    readBtn.title = canRead ? "" : noActTitle;
+  }
+  if (dismissBtn) {
+    dismissBtn.disabled = !canRead;
+    dismissBtn.title = canRead ? "" : noActTitle;
+  }
+  const replyInput = $("#detail-reply-input");
+  const replySubmit = $("#detail-reply-form button[type=submit]");
+  if (replyInput) replyInput.disabled = !canReply;
+  if (replySubmit) {
+    replySubmit.disabled = !canReply;
+    replySubmit.title = canReply ? "" : noActTitle;
+  }
   $("#detail-why").hidden = !state.owner.unlocked;
   $("#detail-why-box").hidden = true;
   $("#detail").hidden = false;
+}
+
+function openDetail(id) {
+  state.owner.detailGen += 1;
+  if (state.inboxScope === "owner" && state.owner.unlocked) {
+    const seq = ++state.owner.writeSeq;
+    const detailGen = state.owner.detailGen;
+    const epoch = state.owner.identityEpoch;
+    const token = state.owner.token;
+    detailOpenId = id;
+    void ownerFetchJson(`/v1/owner/activities/${id}`)
+      .then((data) => {
+        applyOwnerFetchedActivity(data.activity, seq, {
+          epoch,
+          token,
+          fillDetailIfCurrent: true,
+          detailGen,
+          openId: id,
+        });
+      })
+      .catch((error) => {
+        if (!ownerDetailCurrent(detailGen, epoch, token) || detailOpenId !== id) return;
+        const current = state.owner.activities.get(id);
+        if (current) {
+          fillDetail(current);
+          return;
+        }
+        toast(`详情不可用：${error instanceof Error ? error.message : "未知"}`, "bad");
+      });
+    return;
+  }
+  const activity = state.activities.get(id);
+  if (!activity) return;
+  fillDetail(activity);
 }
 
 function renderDeliveries(activity) {
@@ -493,8 +993,214 @@ function renderDeliveries(activity) {
 }
 
 function closeDetail() {
+  state.owner.detailGen += 1;
   detailOpenId = "";
-  $("#detail").hidden = true;
+  const title = $("#detail-title");
+  if (title) title.textContent = "";
+  const time = $("#detail-time");
+  if (time) time.textContent = "";
+  const body = $("#detail-body");
+  if (body) body.textContent = "";
+  const meta = $("#detail-meta");
+  if (meta) meta.replaceChildren();
+  const deliveries = $("#detail-deliveries");
+  if (deliveries) deliveries.replaceChildren();
+  const whyBox = $("#detail-why-box");
+  if (whyBox) {
+    whyBox.replaceChildren();
+    whyBox.hidden = true;
+  }
+  const why = $("#detail-why");
+  if (why) why.hidden = true;
+  const replyInput = $("#detail-reply-input");
+  if (replyInput) {
+    replyInput.value = "";
+    replyInput.disabled = false;
+  }
+  const replySubmit = $("#detail-reply-form button[type=submit]");
+  if (replySubmit) {
+    replySubmit.disabled = false;
+    replySubmit.title = "";
+  }
+  const overlay = $("#detail");
+  if (overlay) {
+    overlay.hidden = true;
+    delete overlay.dataset.activityStatus;
+  }
+  const readBtn = $("#detail-read");
+  const dismissBtn = $("#detail-dismiss");
+  if (readBtn) {
+    readBtn.disabled = false;
+    readBtn.title = "";
+  }
+  if (dismissBtn) {
+    dismissBtn.disabled = false;
+    dismissBtn.title = "";
+  }
+}
+
+function clearContextPrivilegedDom() {
+  const chip = $("#context-chip");
+  if (chip) {
+    chip.replaceChildren();
+    chip.textContent = "";
+    chip.hidden = true;
+    delete chip.dataset.context;
+  }
+  document.querySelectorAll("#context-seg button").forEach((button) => {
+    button.classList.remove("on");
+  });
+}
+
+function clearOwnerDom() {
+  const replies = $("#replies-list");
+  if (replies) replies.replaceChildren();
+  const devices = $("#devices-list");
+  if (devices) devices.replaceChildren();
+  const pairings = $("#pairings-list");
+  if (pairings) pairings.replaceChildren();
+  const pending = $("#pending-approvals");
+  if (pending) {
+    pending.hidden = true;
+    pending.replaceChildren();
+  }
+  const desk = $("#desk-grid");
+  if (desk) desk.replaceChildren();
+  const status = $("#owner-inbox-status");
+  if (status) {
+    status.hidden = true;
+    status.textContent = "";
+  }
+  const more = $("#owner-more");
+  if (more) more.hidden = true;
+  document.querySelectorAll("#activities article.activity[data-inbox-scope='owner']").forEach((article) => {
+    article.replaceChildren();
+    delete article.dataset.activityStatus;
+  });
+  clearContextPrivilegedDom();
+}
+
+function ownerPrivilegedSnapshot() {
+  return {
+    unlocked: state.owner.unlocked,
+    hasToken: Boolean(state.owner.token),
+    activityCount: state.owner.activities.size,
+    replyCount: state.owner.replies.length,
+    deviceCount: state.owner.devices.length,
+    pairingCount: state.owner.pairings.length,
+    context: state.owner.context,
+    listError: state.owner.listError,
+    inboxScope: state.inboxScope,
+    ownerDraftCount: inboxDraftsByScope.owner.size,
+    detailId: detailOpenId,
+    detailBody: $("#detail-body")?.textContent ?? "",
+    detailTitle: $("#detail-title")?.textContent ?? "",
+    repliesText: $("#replies-list")?.textContent ?? "",
+    devicesText: $("#devices-list")?.textContent ?? "",
+    pairingsText: $("#pairings-list")?.textContent ?? "",
+    pendingText: $("#pending-approvals")?.textContent ?? "",
+    deskText: $("#desk-grid")?.textContent ?? "",
+    contextChipText: $("#context-chip")?.textContent ?? "",
+    contextChipAttr: $("#context-chip")?.dataset.context ?? "",
+    contextSegOn: [...document.querySelectorAll("#context-seg button.on")].map(
+      (button) => button.dataset.context ?? "",
+    ),
+    activityDrafts: [...document.querySelectorAll("#activities article.activity")].map((article) => ({
+      id: article.dataset.activityId ?? "",
+      scope: article.dataset.inboxScope ?? "",
+      status: article.dataset.activityStatus ?? "",
+      draft: article.querySelector("form.reply input")?.value ?? "",
+    })),
+  };
+}
+
+if (typeof window !== "undefined") {
+  window.__octoOwnerSnapshot = ownerPrivilegedSnapshot;
+}
+
+/* ---------- ⌘K 全局搜索 ---------- */
+
+const PALETTE_PAGES = [
+  { view: "inbox", label: "收件箱" },
+  { view: "desk", label: "仪表盘" },
+  { view: "usage", label: "用量" },
+  { view: "history", label: "历史" },
+  { view: "settings", label: "设置" },
+];
+
+let paletteIndex = 0;
+let paletteItems = [];
+
+function paletteOpen() {
+  return !$("#palette").hidden;
+}
+
+function openPalette() {
+  $("#palette").hidden = false;
+  const input = $("#palette-input");
+  input.value = "";
+  renderPalette("");
+  input.focus();
+}
+
+function closePalette() {
+  $("#palette").hidden = true;
+}
+
+function renderPalette(query) {
+  const q = query.trim().toLowerCase();
+  const items = [];
+  for (const page of PALETTE_PAGES) {
+    if (!q || page.label.toLowerCase().includes(q)) {
+      items.push({ kind: "页面", label: page.label, view: page.view });
+    }
+  }
+  if (q) {
+    const matches = [...state.activities.values()]
+      .filter((activity) =>
+        `${activity.title}\n${activity.body}`.toLowerCase().includes(q),
+      )
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, 8);
+    for (const activity of matches) {
+      items.push({ kind: "事项", label: activity.title, activityId: activity.id });
+    }
+  }
+  paletteItems = items;
+  paletteIndex = 0;
+  const results = $("#palette-results");
+  results.replaceChildren();
+  if (items.length === 0) {
+    results.append(el("p", "palette-empty", "没有匹配的事项或页面"));
+    return;
+  }
+  items.forEach((item, index) => {
+    const button = el("button", "palette-item");
+    button.type = "button";
+    button.setAttribute("role", "option");
+    button.append(el("span", "kind", item.kind), el("span", "label", item.label));
+    button.classList.toggle("on", index === paletteIndex);
+    button.addEventListener("click", () => activatePaletteItem(item));
+    results.append(button);
+  });
+}
+
+function movePalette(delta) {
+  if (paletteItems.length === 0) return;
+  paletteIndex = (paletteIndex + delta + paletteItems.length) % paletteItems.length;
+  document.querySelectorAll("#palette-results .palette-item").forEach((node, index) => {
+    node.classList.toggle("on", index === paletteIndex);
+  });
+}
+
+function activatePaletteItem(item) {
+  closePalette();
+  if (item.activityId) {
+    if (state.view !== "inbox") showView("inbox");
+    openDetail(item.activityId);
+  } else if (item.view) {
+    showView(item.view);
+  }
 }
 
 /* ---------- 仪表盘（Desk）与 Widget 系统 ---------- */
@@ -581,11 +1287,13 @@ const WIDGETS = [
     desc: "今日收到/已读/关闭统计",
     interval: 60_000,
     async render(body) {
+      const identity = deviceRequestIdentity();
       let received = 0;
       let read = 0;
       let dismissed = 0;
       try {
         const data = await fetchJson("/v1/activities?scope=history", {}, deviceHeaders());
+        if (!deviceRequestCurrent(identity) || !body.isConnected) return;
         const today = new Date().toDateString();
         for (const activity of data.activities) {
           if (new Date(activity.created_at).toDateString() === today) {
@@ -595,6 +1303,7 @@ const WIDGETS = [
           }
         }
       } catch {
+        if (!deviceRequestCurrent(identity) || !body.isConnected) return;
         body.replaceChildren(el("div", "widget-sub", "历史接口不可用（未配对？）"));
         return;
       }
@@ -660,6 +1369,8 @@ function startDesk() {
 function stopDesk() {
   for (const timer of deskTimers) clearInterval(timer);
   deskTimers = [];
+  const grid = $("#desk-grid");
+  if (grid) grid.replaceChildren();
 }
 
 function deskRefreshDynamic() {
@@ -701,17 +1412,115 @@ function renderWidgetToggles() {
   container.append(wrap);
 }
 
+/* ---------- 账号用量（只保存当前连接内的投影） ---------- */
+
+function clearQuota(message) {
+  state.quotaRequest += 1;
+  state.quota = null;
+  state.quotaError = message;
+  renderQuota();
+}
+
+function acceptQuota(quota) {
+  if (!state.authed) return;
+  if (state.quota && Date.parse(quota.generated_at) < Date.parse(state.quota.generated_at)) return;
+  state.quota = quota;
+  state.quotaError = "";
+  renderQuota();
+}
+
+function renderQuota() {
+  const container = $("#usage-accounts");
+  container.replaceChildren();
+  $("#usage-refresh").disabled = !state.authed;
+  const status = $("#usage-status");
+  if (state.quotaError) {
+    status.textContent = state.quotaError;
+    return;
+  }
+  const quota = state.quota;
+  if (!quota) {
+    status.textContent = "尚未读取用量";
+    return;
+  }
+  const sampler = quota.sampler;
+  status.textContent = [
+    sampler.configured ? `网关每 ${Math.round(sampler.interval_ms / 60_000)} 分钟采样` : "网关未配置用量采样",
+    sampler.last_success_at ? `最近取得有效窗口：${fmtFull(sampler.last_success_at)}` : "尚无成功采样",
+    sampler.last_error,
+  ].filter(Boolean).join(" · ");
+  if (quota.accounts.length === 0) {
+    container.append(el("p", "section-note", "暂无用量数据；未知不代表零用量或可用余额。"));
+  }
+  for (const account of quota.accounts) {
+    const card = el("article", "setcard quota-account");
+    card.append(el("h3", "", account.label), el("p", "section-note", `${account.provider} · ${account.account}`));
+    for (const window of account.windows) {
+      const row = el("div", "quota-window");
+      const name = window.title || ({ primary: "主要窗口", secondary: "第二窗口", tertiary: "第三窗口" }[window.key] ?? window.key);
+      row.append(el("b", "", name));
+      const known = typeof window.used_percent === "number" && Number.isFinite(window.used_percent);
+      row.append(el("strong", "quota-value", known ? `已用 ${window.used_percent}%` : "用量未知"));
+      if (window.stale || !sampler.configured) row.append(el("span", "badge", "历史采样 · 不代表当前可用额度"));
+      const metadata = el("div", "section-note quota-metadata");
+      for (const text of [
+        window.window_minutes === null ? "窗口时长未知" : `${window.window_minutes} 分钟窗口`,
+        `来源采样：${fmtFull(window.sampled_at)}`,
+        `网关接收：${fmtFull(window.received_at)}`,
+        window.resets_at ? `重置时间：${fmtFull(window.resets_at)}` : "重置时间未知",
+        `可信度：${window.confidence ?? "未知"}`,
+      ]) metadata.append(el("div", "", text));
+      row.append(metadata);
+      card.append(row);
+    }
+    container.append(card);
+  }
+}
+
+async function refreshQuota() {
+  if (!state.authed) {
+    clearQuota("连接后才能读取用量");
+    return;
+  }
+  const request = ++state.quotaRequest;
+  try {
+    const response = await fetch("/v1/quota", { headers: deviceHeaders(), cache: "no-store" });
+    if (request !== state.quotaRequest || !state.authed) return;
+    if (!response.ok) {
+      clearQuota(response.status === 403
+        ? "此设备未获用量查看权限。由 owner 重新批准 quota:view 后可查看。"
+        : "用量暂不可用，请检查连接或设备授权后重试。");
+      return;
+    }
+    const data = await response.json();
+    if (request === state.quotaRequest && state.authed) acceptQuota(data.quota);
+  } catch {
+    if (request === state.quotaRequest) clearQuota("无法读取用量，请检查连接后重试。");
+  }
+}
+
+$("#usage-refresh").addEventListener("click", () => void refreshQuota());
+setInterval(() => {
+  if (state.view === "usage" && state.authed && !document.hidden) void refreshQuota();
+}, 60_000);
+
 /* ---------- 历史 ---------- */
 
 async function renderHistory() {
   const container = $("#history-list");
   container.replaceChildren(el("p", "section-note", "加载中…"));
+  const identity = deviceRequestIdentity();
+  const request = state.historyRequest = (state.historyRequest || 0) + 1;
+  const current = () => deviceRequestCurrent(identity) && request === state.historyRequest;
+  if (!state.authed) { container.replaceChildren(); return; }
   let activities;
   try {
     const data = await fetchJson("/v1/activities?scope=history", {}, deviceHeaders());
-    // 端点返回该设备路由内的全部状态（仪表盘「今日动态」需要计数未读）；历史视图只呈现已读 / 已关闭。
+    if (!current()) return;
+    // 历史只呈现当前设备授权范围内的已读 / 已关闭事项。
     activities = data.activities.filter((activity) => activity.status !== "unread");
   } catch (error) {
+    if (!current()) return;
     container.replaceChildren(
       el("p", "section-note", `历史不可用：${error instanceof Error ? error.message : "未知错误"}`),
     );
@@ -749,17 +1558,22 @@ async function renderHistory() {
 /* ---------- owner：回发记录 / 设备 / 配对 / context ---------- */
 
 async function renderReplies() {
+  const epoch = state.owner.identityEpoch;
+  const token = state.owner.token;
   const container = $("#replies-list");
   container.replaceChildren(el("p", "section-note", "加载中…"));
   try {
-    const data = await fetchJson("/v1/test-inbox", {}, ownerHeaders());
+    const data = await ownerFetchJson("/v1/test-inbox");
+    if (!ownerIdentityCurrent(epoch, token)) return;
     state.owner.replies = data.replies;
   } catch (error) {
+    if (!ownerIdentityCurrent(epoch, token)) return;
     container.replaceChildren(
       el("p", "section-note", `加载失败：${error instanceof Error ? error.message : "未知"}`),
     );
     return;
   }
+  if (!ownerIdentityCurrent(epoch, token)) return;
   container.replaceChildren();
   if (state.owner.replies.length === 0) {
     container.append(el("p", "section-note", "test-inbox 为空。"));
@@ -781,23 +1595,28 @@ async function renderReplies() {
 }
 
 async function renderDevices() {
+  const epoch = state.owner.identityEpoch;
+  const token = state.owner.token;
   const devicesContainer = $("#devices-list");
   const pairingsContainer = $("#pairings-list");
   devicesContainer.replaceChildren(el("p", "section-note", "加载中…"));
   pairingsContainer.replaceChildren();
   try {
     const [devicesData, pairingsData] = await Promise.all([
-      fetchJson("/v1/devices", {}, ownerHeaders()),
-      fetchJson("/v1/pairings", {}, ownerHeaders()),
+      ownerFetchJson("/v1/devices"),
+      ownerFetchJson("/v1/pairings"),
     ]);
+    if (!ownerIdentityCurrent(epoch, token)) return;
     state.owner.devices = devicesData.devices;
     state.owner.pairings = pairingsData.pairings;
   } catch (error) {
+    if (!ownerIdentityCurrent(epoch, token)) return;
     devicesContainer.replaceChildren(
       el("p", "section-note", `加载失败：${error instanceof Error ? error.message : "未知"}`),
     );
     return;
   }
+  if (!ownerIdentityCurrent(epoch, token)) return;
   devicesContainer.replaceChildren();
   if (state.owner.devices.length === 0) {
     devicesContainer.append(el("p", "section-note", "尚无已配对设备。"));
@@ -819,12 +1638,13 @@ async function renderDevices() {
     );
     const meta = el("div", "meta");
     const target = pairingTargetSelect();
+    const quotaAccess = quotaPermissionChoice();
     const approve = el("button", "btn small primary", "批准");
     approve.type = "button";
     approve.addEventListener("click", () => {
-      void approvePairingCode(pairing.code, approve, target.value);
+      void approvePairingCode(pairing.code, approve, target.value, quotaAccess.input.checked);
     });
-    meta.append(el("time", "", fmtRelative(pairing.requested_at)), target, approve);
+    meta.append(el("time", "", fmtRelative(pairing.requested_at)), target, quotaAccess.label, approve);
     row.append(text, meta);
     pairingsContainer.append(row);
   }
@@ -863,11 +1683,7 @@ function deviceCard(device) {
 async function rotateDevice(device, card) {
   if (!confirm(`确定轮换「${device.label}」的 token？旧 token 立即失效。`)) return;
   try {
-    const data = await fetchJson(
-      `/v1/devices/${device.id}/rotate`,
-      { method: "POST" },
-      ownerHeaders(),
-    );
+    const data = await ownerFetchJson(`/v1/devices/${device.id}/rotate`, { method: "POST" });
     const reveal = el("div", "token-reveal");
     reveal.append(el("p", "", "新 token 只显示这一次，请立即保存到该设备的本地配置："));
     reveal.append(el("code", "", data.token));
@@ -884,7 +1700,7 @@ async function rotateDevice(device, card) {
 async function revokeDevice(device) {
   if (!confirm(`确定撤销「${device.label}」？该设备会立即掉线并需要重新配对。`)) return;
   try {
-    await fetchJson(`/v1/devices/${device.id}/revoke`, { method: "POST" }, ownerHeaders());
+    await ownerFetchJson(`/v1/devices/${device.id}/revoke`, { method: "POST" });
     toast("已撤销", "ok");
     await renderDevices();
   } catch (error) {
@@ -906,7 +1722,15 @@ function pairingTargetSelect() {
   return select;
 }
 
-async function approvePairingCode(code, button, target = "web-surface") {
+function quotaPermissionChoice() {
+  const label = el("label", "quota-permission");
+  const input = el("input");
+  input.type = "checkbox";
+  label.append(input, document.createTextNode("允许查看账号用量"));
+  return { label, input };
+}
+
+async function approvePairingCode(code, button, target = "web-surface", quotaAccess = false) {
   button.disabled = true;
   try {
     await fetchJson(
@@ -916,7 +1740,7 @@ async function approvePairingCode(code, button, target = "web-surface") {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           role: "surface",
-          scopes: ["activity:view", "activity:read", "reply:create"],
+          scopes: ["activity:view", "activity:read", "reply:create", ...(quotaAccess ? ["quota:view"] : [])],
           target: pairingTargets.includes(target) ? target : "web-surface",
         }),
       },
@@ -941,12 +1765,13 @@ function renderPendingApprovals() {
       text.append(el("b", "", pairing.label || pairing.device_id));
       text.append(el("p", "", pairing.device_id));
       const target = pairingTargetSelect();
+      const quotaAccess = quotaPermissionChoice();
       const approve = el("button", "btn small primary", "批准");
       approve.type = "button";
       approve.addEventListener("click", () => {
-        void approvePairingCode(pairing.code, approve, target.value);
+        void approvePairingCode(pairing.code, approve, target.value, quotaAccess.input.checked);
       });
-      row.append(text, target, approve);
+      row.append(text, target, quotaAccess.label, approve);
       box.append(row);
     }
   } else {
@@ -957,44 +1782,57 @@ function renderPendingApprovals() {
 
 async function refreshContext() {
   if (!state.owner.unlocked) return;
+  const epoch = state.owner.identityEpoch;
+  const token = state.owner.token;
   try {
-    const data = await fetchJson("/v1/context", {}, ownerHeaders());
+    const data = await ownerFetchJson("/v1/context");
+    if (!ownerIdentityCurrent(epoch, token)) return;
     state.owner.context = data.context;
   } catch {
+    if (!ownerIdentityCurrent(epoch, token)) return;
     state.owner.context = "";
   }
+  if (!ownerIdentityCurrent(epoch, token)) return;
   updateContextUI();
 }
 
 function updateContextUI() {
   document.querySelectorAll("#context-seg button").forEach((button) => {
-    button.classList.toggle("on", button.dataset.context === state.owner.context);
+    const on =
+      state.owner.unlocked &&
+      Boolean(state.owner.context) &&
+      button.dataset.context === state.owner.context;
+    button.classList.toggle("on", on);
   });
   const chip = $("#context-chip");
+  if (!chip) return;
+  chip.replaceChildren();
+  delete chip.dataset.context;
   if (state.owner.unlocked && state.owner.context) {
     chip.hidden = false;
-    chip.replaceChildren();
+    chip.dataset.context = state.owner.context;
     chip.append(document.createTextNode("context "), el("b", "", state.owner.context));
   } else {
     chip.hidden = true;
+    chip.textContent = "";
   }
 }
 
 async function setContext(context) {
+  const epoch = state.owner.identityEpoch;
+  const token = state.owner.token;
   try {
-    await fetchJson(
-      "/v1/context",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ context }),
-      },
-      ownerHeaders(),
-    );
+    await ownerFetchJson("/v1/context", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ context }),
+    });
+    if (!ownerIdentityCurrent(epoch, token)) return;
     state.owner.context = context;
     updateContextUI();
     toast(`context 已切换为 ${context}`, "ok");
   } catch (error) {
+    if (!ownerIdentityCurrent(epoch, token)) return;
     toast(`切换失败：${error instanceof Error ? error.message : "未知"}`, "bad");
   }
 }
@@ -1009,29 +1847,129 @@ function updateOwnerUI() {
   if (state.view === "pairing") renderPendingApprovals();
 }
 
-async function unlockOwner(token) {
-  state.owner.token = token;
+function clearOwnerPrivilegedState() {
+  state.owner.identityEpoch += 1;
+  if (state.owner.abort) {
+    state.owner.abort.abort();
+    state.owner.abort = null;
+  }
+  state.owner.activities = new Map();
+  state.owner.actionSeqById = new Map();
+  state.owner.appliedSeqById = new Map();
+  state.owner.nextCursor = null;
+  state.owner.listError = "";
+  state.owner.replies = [];
+  state.owner.devices = [];
+  state.owner.pairings = [];
+  state.owner.context = "";
+}
+
+async function loadOwnerActivities({ reset = true } = {}) {
+  if (!state.owner.unlocked) return;
+  const seq = ++state.owner.writeSeq;
+  state.owner.listGen = seq;
+  const epoch = state.owner.identityEpoch;
+  const token = state.owner.token;
+  if (state.owner.abort) state.owner.abort.abort();
+  const abort = new AbortController();
+  state.owner.abort = abort;
+  const params = new URLSearchParams({ status: "all", limit: "50" });
+  if (!reset && state.owner.nextCursor) params.set("cursor", state.owner.nextCursor);
   try {
-    await fetchJson("/v1/context", {}, ownerHeaders());
+    const data = await ownerFetchJson(`/v1/owner/activities?${params.toString()}`, {
+      signal: abort.signal,
+    });
+    if (!ownerListCurrent(seq, epoch, token)) return;
+    const incoming = Array.isArray(data.activities) ? data.activities : [];
+    const existing = state.owner.activities;
+    const next = new Map();
+    if (!reset) {
+      for (const [id, activity] of existing) next.set(id, activity);
+    } else {
+      for (const [id, activity] of existing) {
+        if ((state.owner.appliedSeqById.get(id) ?? 0) > seq) next.set(id, activity);
+      }
+    }
+    for (const activity of incoming) {
+      if (activity && typeof activity.id === "string") {
+        if ((state.owner.appliedSeqById.get(activity.id) ?? 0) > seq) continue;
+        next.set(activity.id, activity);
+        state.owner.appliedSeqById.set(activity.id, seq);
+      }
+    }
+    state.owner.activities = next;
+    state.owner.nextCursor = typeof data.next_cursor === "string" ? data.next_cursor : null;
+    state.owner.listError = "";
   } catch (error) {
-    state.owner.token = "";
-    toast(`解锁失败：${error instanceof Error ? error.message : "未知"}`, "bad");
+    if (abort.signal.aborted || !ownerListCurrent(seq, epoch, token)) return;
+    state.owner.listError = `加载失败：${error instanceof Error ? error.message : "未知"}`;
+  }
+  if (!ownerListCurrent(seq, epoch, token)) return;
+  renderInbox();
+}
+
+async function setInboxScope(scope) {
+  rememberInboxDrafts();
+  if (scope === "owner") {
+    if (!state.owner.unlocked) {
+      toast("全部事项需要先解锁 owner", "bad");
+      showView("settings");
+      return;
+    }
+    state.inboxScope = "owner";
+    renderInbox();
+    await loadOwnerActivities({ reset: true });
     return;
   }
+  state.inboxScope = "device";
+  renderInbox();
+}
+
+async function unlockOwner(token) {
+  rememberInboxDrafts();
+  inboxDraftsByScope.owner = new Map();
+  clearOwnerPrivilegedState();
+  closeDetail();
+  stopDesk();
+  clearOwnerDom();
+  state.owner.token = token;
+  const epoch = state.owner.identityEpoch;
+  try {
+    await ownerFetchJson("/v1/context");
+  } catch (error) {
+    if (epoch === state.owner.identityEpoch) {
+      state.owner.token = "";
+      state.owner.unlocked = false;
+    }
+    toast(`解锁失败：${error instanceof Error ? error.message : "未知"}`, "bad");
+    if (state.view === "desk") startDesk();
+    return;
+  }
+  if (epoch !== state.owner.identityEpoch || state.owner.token !== token) return;
   state.owner.unlocked = true;
   sessionStorage.setItem(ownerSessionKey, token);
   updateOwnerUI();
   await refreshContext();
+  if (epoch !== state.owner.identityEpoch) return;
+  if (state.view === "desk") startDesk();
   toast("管理面已解锁（仅本会话）", "ok");
 }
 
 function lockOwner() {
+  rememberInboxDrafts();
+  inboxDraftsByScope.owner = new Map();
+  clearOwnerPrivilegedState();
   state.owner.unlocked = false;
   state.owner.token = "";
-  state.owner.context = "";
   sessionStorage.removeItem(ownerSessionKey);
+  if (state.inboxScope === "owner") state.inboxScope = "device";
+  closeDetail();
+  stopDesk();
+  clearOwnerDom();
   updateOwnerUI();
-  if (state.view === "replies" || state.view === "devices") showView("inbox");
+  renderInbox();
+  if (state.view === "desk") startDesk();
+  else if (state.view === "replies" || state.view === "devices") showView("inbox");
 }
 
 /* ---------- 设置 ---------- */
@@ -1105,13 +2043,10 @@ function bindEvents() {
 
   $("#composer-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    const input = $("#composer-input");
-    if (!input.value) return;
-    if (!send({ type: "reply.submit", text: input.value })) {
-      reportUnsent();
-      return;
-    }
-    input.value = "";
+    submitReply({
+      input: $("#composer-input"),
+      button: $("#composer-form button[type=submit]"),
+    });
   });
 
   $("#reset-identity").addEventListener("click", resetIdentity);
@@ -1125,6 +2060,14 @@ function bindEvents() {
     void unlockOwner(token);
   });
   $("#owner-lock").addEventListener("click", lockOwner);
+  document.querySelectorAll("#inbox-scope-seg button").forEach((button) => {
+    button.addEventListener("click", () => {
+      void setInboxScope(button.dataset.inboxScope);
+    });
+  });
+  $("#owner-more").addEventListener("click", () => {
+    void loadOwnerActivities({ reset: false });
+  });
   document.querySelectorAll("#context-seg button").forEach((button) => {
     button.addEventListener("click", () => void setContext(button.dataset.context));
   });
@@ -1136,43 +2079,70 @@ function bindEvents() {
   $("#detail").addEventListener("click", (event) => {
     if (event.target === $("#detail")) closeDetail();
   });
-  $("#detail-read").addEventListener("click", () => {
-    if (detailOpenId && !send({ type: "activity.read", activity_id: detailOpenId })) {
-      reportUnsent();
+
+  $("#palette-input").addEventListener("input", (event) => {
+    renderPalette(event.currentTarget.value);
+  });
+  $("#palette-input").addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      movePalette(1);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      movePalette(-1);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      const item = paletteItems[paletteIndex];
+      if (item) activatePaletteItem(item);
+    }
+  });
+  $("#palette").addEventListener("click", (event) => {
+    if (event.target === $("#palette")) closePalette();
+  });
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (paletteOpen()) closePalette();
+      else openPalette();
       return;
     }
-    closeDetail();
+    if (event.key === "Escape") {
+      if (paletteOpen()) closePalette();
+      else if (detailOpenId) closeDetail();
+    }
+  });
+  $("#detail-read").addEventListener("click", () => {
+    if (!detailOpenId) return;
+    void submitActivityAction(detailOpenId, "read");
   });
   $("#detail-dismiss").addEventListener("click", () => {
-    if (detailOpenId && !send({ type: "activity.dismiss", activity_id: detailOpenId })) {
-      reportUnsent();
-      return;
-    }
-    closeDetail();
+    if (!detailOpenId) return;
+    void submitActivityAction(detailOpenId, "dismiss");
   });
   $("#detail-copy-id").addEventListener("click", (event) => {
-    const activity = state.activities.get(detailOpenId);
+    const activity = state.inboxScope === "owner" && state.owner.unlocked
+      ? state.owner.activities.get(detailOpenId)
+      : state.activities.get(detailOpenId);
     if (activity) void copyText(activity.correlation_id, event.currentTarget);
   });
   $("#detail-reply-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    const input = $("#detail-reply-input");
-    if (!input.value || !detailOpenId) return;
-    if (!send({ type: "reply.submit", activity_id: detailOpenId, text: input.value })) {
-      reportUnsent();
-      return;
-    }
-    input.value = "";
+    if (!detailOpenId) return;
+    submitReply({
+      input: $("#detail-reply-input"),
+      button: $("#detail-reply-form button[type=submit]"),
+      activityId: detailOpenId,
+    });
   });
   $("#detail-why-btn").addEventListener("click", async () => {
     const box = $("#detail-why-box");
     if (!detailOpenId) return;
+    const epoch = state.owner.identityEpoch;
+    const token = state.owner.token;
+    const openId = detailOpenId;
     try {
-      const why = await fetchJson(
-        `/v1/activities/${detailOpenId}/why`,
-        {},
-        ownerHeaders(),
-      );
+      const why = await ownerFetchJson(`/v1/activities/${openId}/why`);
+      if (!ownerIdentityCurrent(epoch, token) || detailOpenId !== openId) return;
       box.replaceChildren();
       const heading = el("h4", "", "为什么推给我 · DECISION LEDGER");
       const list = document.createElement("ul");
@@ -1189,6 +2159,7 @@ function bindEvents() {
       box.append(heading, list);
       box.hidden = false;
     } catch (error) {
+      if (!ownerIdentityCurrent(epoch, token) || detailOpenId !== openId) return;
       toast(`解释不可用：${error instanceof Error ? error.message : "未知"}`, "bad");
     }
   });
@@ -1239,6 +2210,7 @@ function boot() {
   renderSettings();
   updateOwnerUI();
   renderInbox();
+  syncComposerAccess();
   routeFromHash();
   void refreshContext();
   connect();

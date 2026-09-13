@@ -1,12 +1,7 @@
 # 08 · 完整织网 v1 运行手册
 
 > 本手册使用公开占位符，不记录 owner 的真实 topic、token、IP、tailnet 域名或本机绝对路径。
-> 截止 2026-08-28，launchd 部署包已生成并通过静态验证，但尚未在本机或 Mac mini 注册；真实
-> 部署时机仍由 owner 决定。当前执行入口是 [docs/10](10-no-tab5-readiness-IMPL-PROMPT.md)；
-> 本轮不自动做 launchd 安装/kill/重启、Tailscale 变更、真实 ntfy 或硬件刷写。
-> 既有 Agent × iOS/Android 产品规划见 [11-existing-agent-terminals-plan.md](11-existing-agent-terminals-plan.md)。
-> 该规划里的探测、Host Bridge、原生构建与上架命令均为拟新增，**尚未存在**，不得当作本手册已可运行步骤；
-> 本手册也不授权读真实 Agent 会话或安装 hook。
+> 当前软件状态与历史门禁分别见 [文档入口](README.md) 和 [主线核对](review/2026-09-13-main-reconciliation.md)。docs/10 是历史阶段，不能作为重复施工入口。r6 对象授权/分页与设备入口配置见 [合同](contracts/1.2.0/README.md) 和 [平台说明](profiles/r6-surfaces.md)。原生客户端源码分属相应项目；真实部署、来源、通知与实体设备的历史/未验边界分别记录，本手册不代替相应授权与验收。
 
 ## 1. 安全边界
 
@@ -134,11 +129,34 @@ curl --fail --silent http://127.0.0.1:8787/health
 pnpm exec tsx src/cli.ts pair approve <code> \
   --target web-surface \
   --role surface \
-  --scopes activity:view,activity:read,reply:create
+  --scopes activity:view,activity:read,reply:create,quota:view
 ```
 
 未批准连接会在配对窗口过期后关闭。浏览器 token 只存于该浏览器的 localStorage。
 `devices revoke` 后，已打开的 Web 页会丢掉旧 token 并回到等待新配对码；不要把旧 token 写回浏览器。
+
+### 配额/用量投影（可选）
+
+`.env` 设置 `OCTO_QUOTA_COMMAND`（CodexBar CLI 完整命令行）后，网关按
+`OCTO_QUOTA_INTERVAL_MS`（默认 300000，下限 60000）周期采样，单次超时 `OCTO_QUOTA_TIMEOUT_MS`
+（默认 90000），超过 `OCTO_QUOTA_STALE_MS`（默认 max(3×interval, 900000)）未更新的窗口在投影里
+标 `stale:true`。采样失败只更新 sampler 状态、保留历史窗口；`used_percent` 原样透传不钳制。
+持有 `quota:view` 的 Surface 认证后收 `quota.sync`，采样成功时收 `quota.updated`；
+`GET /v1/quota` 接受设备 token + `quota:view` 或 owner token。未配置命令时这些接口照常工作，
+projection 如实报告 `sampler.configured:false`。
+
+旧设备 token 不含 `quota:view`：不会收到 quota 数据（REST 403），不会崩溃。升级走再批准——
+owner `devices revoke` 后重新配对（Tab5 先擦 NVS 再配对）；scope 扩张必须留下 owner 确认的
+pairing 事件，不做静默迁移。
+
+### 语音输入 STT（可选）
+
+`.env` 设置 `OCTO_STT_COMMAND`（命令行模板，必须含 `{wav}` 占位符）后，持 `reply:create`
+的 Surface 可经 WS `audio.begin/chunk/end` 上传 pcm-s16le 语音；网关包成临时 WAV 执行识别，
+stdout 文本按与 `reply.submit` 相同的路径进 `test-inbox`。`OCTO_STT_TIMEOUT_MS` 默认 60000。
+未配置时 `audio.result` 报告 `unconfigured`，音频直接丢弃。音频只驻留内存，WAV 只写
+`$TMPDIR/octo-stt-*`（0600）且识别后即删；上限：单帧 32KB、累计 1 MiB、会话 120s。
+回程边界不变：只进 `test-inbox`，`side_effect_allowed=false`。
 
 ### Web Surface 界面（2026-09-01 重设计）
 
@@ -395,26 +413,29 @@ Tab5 的 NVS 恢复另见固件说明。
 
 1. `pnpm launchd stop`，确认 gateway 已退出；
 2. 创建本地救援目录，并把当前数据库、WAL、SHM 与 JSONL **移动**进去保留回滚能力；
-3. 把同一备份组的两个文件先复制到 `.restore` 临时名，再原子改名到目标；
-4. 启动服务并复核完整性、健康检查和 Activity 状态。
+3. 用 `pnpm backup prepare-restore` 生成净化副本：撤销全部恢复设备、替换旧 token hash，清除配对 challenge、对象授权、sync 快照/cursor 和推送注册；
+4. 把净化副本的两个文件先复制到 `.restore` 临时名，再原子改名到目标；
+5. 启动服务并复核完整性、健康检查和 Activity 状态；所有设备必须由 owner 重新配对与授权。
 
 示例：
 
 ```sh
-pnpm backup verify <backup-directory>
+pnpm backup prepare-restore <backup-directory> <new-prepared-directory>
 recovery_dir=$(mktemp -d "$PWD/data/pre-restore.XXXXXX")
 mv data/octoooo.sqlite "$recovery_dir/octoooo.sqlite"
 test ! -e data/octoooo.sqlite-wal || mv data/octoooo.sqlite-wal "$recovery_dir/octoooo.sqlite-wal"
 test ! -e data/octoooo.sqlite-shm || mv data/octoooo.sqlite-shm "$recovery_dir/octoooo.sqlite-shm"
 test ! -e logs/events.jsonl || mv logs/events.jsonl "$recovery_dir/events.jsonl"
-install -m 600 <backup-directory>/octoooo.sqlite data/octoooo.sqlite.restore
-install -m 600 <backup-directory>/events.jsonl logs/events.jsonl.restore
+install -m 600 <new-prepared-directory>/octoooo.sqlite data/octoooo.sqlite.restore
+install -m 600 <new-prepared-directory>/events.jsonl logs/events.jsonl.restore
 mv data/octoooo.sqlite.restore data/octoooo.sqlite
 mv logs/events.jsonl.restore logs/events.jsonl
 pnpm launchd start
 curl --fail --silent http://127.0.0.1:8787/health   # 按 .env 的 OCTO_URL 替换
 sqlite3 data/octoooo.sqlite 'PRAGMA integrity_check;'
 ```
+
+禁止直接启动旧备份数据库：备份内的撤销水位也会回滚，不能保证撤销后设备保持失效。原备份不被改写；`restore.json` 记录净化副本的 SHA256。JSONL 作为历史审计保留，不用于恢复授权。
 
 `recovery_dir` 是回滚副本，不会被脚本自动删除。若恢复失败，保持 gateway 停止，按相反方向移回
 该目录中的原文件，再启动并核验；不要在服务运行时混用不同备份组的 DB/WAL/JSONL。
@@ -568,3 +589,7 @@ context 切到 `away`/`dnd` 后再 `send`，home 的 Web **不应**出现这条�
 
 Tab5 属于独立 ESP-IDF 工程，P4 Stage 1、P4 Stage 2 与配套 C6 的构建命令及证据见
 [`docs/review/tab5-evidence.md`](review/tab5-evidence.md)。硬件到货后还必须补照片、串口与触摸证据。
+
+## r6 多设备候选
+
+设备入口、推送、共享语义、逐设备安装/恢复与实机待验矩阵见 [r6 surfaces](profiles/r6-surfaces.md)。候选软件结果与实际已安装版本分别报告；禁止把旧固件历史当成本候选实机证据。

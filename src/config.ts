@@ -1,3 +1,5 @@
+import { deviceIngressConfig, type DeviceIngressConfig } from './device-ingress.js';
+import { nativePushConfig, type NativePushConfig } from "./native-push.js";
 import { resolve } from "node:path";
 import {
   canonicalListenHost,
@@ -22,6 +24,75 @@ export interface GatewayConfig {
   maxBodyBytes: number;
   callback: CallbackConfig | null;
   ntfy: NtfyConfig | null;
+  nativePush?: NativePushConfig;
+  deviceIngress?: DeviceIngressConfig;
+  quota?: QuotaConfig;
+  stt?: SttConfig;
+}
+
+export interface QuotaConfig {
+  command: string | null;
+  intervalMs: number;
+  timeoutMs: number;
+  staleMs: number;
+}
+
+const QUOTA_DEFAULT_INTERVAL_MS = 300_000;
+const QUOTA_MIN_INTERVAL_MS = 60_000;
+const QUOTA_DEFAULT_TIMEOUT_MS = 90_000;
+const QUOTA_MIN_STALE_MS = 900_000;
+
+function parsePositiveMs(
+  env: NodeJS.ProcessEnv,
+  name: string,
+  fallback: number,
+): number {
+  const raw = env[name];
+  if (raw === undefined || raw.trim().length === 0) return fallback;
+  if (!/^[0-9]+$/.test(raw.trim())) {
+    throw new Error(`${name} 无效`);
+  }
+  return Number.parseInt(raw.trim(), 10);
+}
+
+export function parseQuotaConfig(env: NodeJS.ProcessEnv): QuotaConfig {
+  const rawCommand = env.OCTO_QUOTA_COMMAND;
+  const command =
+    rawCommand !== undefined && rawCommand.trim().length > 0 ? rawCommand : null;
+  const intervalMs = Math.max(
+    QUOTA_MIN_INTERVAL_MS,
+    parsePositiveMs(env, "OCTO_QUOTA_INTERVAL_MS", QUOTA_DEFAULT_INTERVAL_MS),
+  );
+  const timeoutMs = parsePositiveMs(
+    env,
+    "OCTO_QUOTA_TIMEOUT_MS",
+    QUOTA_DEFAULT_TIMEOUT_MS,
+  );
+  const staleMs = parsePositiveMs(
+    env,
+    "OCTO_QUOTA_STALE_MS",
+    Math.max(3 * intervalMs, QUOTA_MIN_STALE_MS),
+  );
+  return { command, intervalMs, timeoutMs, staleMs };
+}
+
+export interface SttConfig {
+  command: string | null;
+  timeoutMs: number;
+}
+
+const STT_DEFAULT_TIMEOUT_MS = 60_000;
+
+export function parseSttConfig(env: NodeJS.ProcessEnv): SttConfig {
+  const rawCommand = env.OCTO_STT_COMMAND;
+  const command =
+    rawCommand !== undefined && rawCommand.trim().length > 0 ? rawCommand : null;
+  const timeoutMs = parsePositiveMs(
+    env,
+    "OCTO_STT_TIMEOUT_MS",
+    STT_DEFAULT_TIMEOUT_MS,
+  );
+  return { command, timeoutMs };
 }
 
 export interface CallbackConfig {
@@ -202,5 +273,9 @@ export function loadConfig(
     maxBodyBytes: 32 * 1024,
     callback,
     ntfy: optionalNtfyConfig(env, callback),
+    nativePush: nativePushConfig(env),
+    ...(deviceIngressConfig(env) ? { deviceIngress: deviceIngressConfig(env)! } : {}),
+    quota: parseQuotaConfig(env),
+    stt: parseSttConfig(env),
   };
 }

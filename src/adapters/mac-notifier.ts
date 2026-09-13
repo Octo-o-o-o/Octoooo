@@ -1,15 +1,17 @@
 import { spawn } from "node:child_process";
 import { signedCallbackUrl } from "../callbacks.js";
+import { notificationForPresentation } from "../presentation.js";
 import type { Activity, PresentationCap } from "../types.js";
+import { presentationAllowsPublish } from "../visibility.js";
 
 export interface CommandRunner {
-  run(command: string, args: string[]): Promise<void>;
+  run(command: string, args: string[], signal?: AbortSignal): Promise<void>;
 }
 
 const systemRunner: CommandRunner = {
-  run: (command, args) =>
+  run: (command, args, signal) =>
     new Promise<void>((resolve, reject) => {
-      const child = spawn(command, args, { stdio: "ignore" });
+      const child = spawn(command, args, { stdio: "ignore", ...(signal === undefined ? {} : { signal }) });
       child.once("error", reject);
       child.once("exit", (code) => {
         if (code === 0) resolve();
@@ -29,10 +31,22 @@ export interface MacNotificationResult {
   interactive: boolean;
 }
 
-const SUMMARY_FALLBACK = "有更新";
-
-function summaryText(activity: Activity): string {
-  return activity.title.length > 0 ? activity.title : SUMMARY_FALLBACK;
+function assertConfig(config: MacNotifierConfig): void {
+  let parsed: URL;
+  try {
+    parsed = new URL(config.callbackBaseUrl);
+  } catch {
+    throw new Error("mac-notifier 配置无效：callbackBaseUrl 不是合法 URL");
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("mac-notifier 配置无效：callbackBaseUrl 必须是 http/https URL");
+  }
+  if (
+    typeof config.callbackSecret !== "string" ||
+    config.callbackSecret.length === 0
+  ) {
+    throw new Error("mac-notifier 配置无效：callbackSecret 不能为空");
+  }
 }
 
 function shellQuote(value: string): string {
@@ -43,7 +57,9 @@ export class MacNotifier {
   constructor(
     private readonly config: MacNotifierConfig,
     private readonly runner: CommandRunner = systemRunner,
-  ) {}
+  ) {
+    assertConfig(config);
+  }
 
   callbackUrl(activityId: string): string {
     return signedCallbackUrl(
@@ -57,13 +73,20 @@ export class MacNotifier {
   async notify(
     activity: Activity,
     presentation: PresentationCap = "summary",
+    current: () => Activity | null = () => activity,
+    signal?: AbortSignal,
   ): Promise<MacNotificationResult> {
-    if (presentation === "silent") {
+    if (!presentationAllowsPublish(presentation)) {
       return { backend: "skipped", interactive: false };
     }
-    const title =
-      presentation === "full" ? activity.title : summaryText(activity);
-    const message = presentation === "full" ? activity.body : title;
+    const projection = () => {
+      const value = signal?.aborted ? null : current();
+      if (value === null || value.status === "read" || value.status === "dismissed") return null;
+      const projected = notificationForPresentation(value, presentation);
+      return { title: projected.title, message: presentation === "full" ? projected.body : projected.title };
+    };
+    const initial = projection();
+    if (initial === null) return { backend: "skipped", interactive: false };
     const callbackUrl = this.callbackUrl(activity.id);
     const terminalNotifier =
       this.config.terminalNotifierCommand ?? "terminal-notifier";
@@ -72,16 +95,18 @@ export class MacNotifier {
     try {
       await this.runner.run(terminalNotifier, [
         "-title",
-        title,
+        initial.title,
         "-message",
-        message,
+        initial.message,
         "-group",
         `octoooo-${activity.id}`,
         "-execute",
         callbackCommand,
-      ]);
+      ], signal);
       return { backend: "terminal-notifier", interactive: true };
     } catch {
+      const fallback = projection();
+      if (fallback === null) return { backend: "skipped", interactive: false };
       await this.runner.run("/usr/bin/osascript", [
         "-e",
         "on run argv",
@@ -90,9 +115,9 @@ export class MacNotifier {
         "-e",
         "end run",
         "--",
-        title,
-        message,
-      ]);
+        fallback.title,
+        fallback.message,
+      ], signal);
       return { backend: "osascript", interactive: false };
     }
   }

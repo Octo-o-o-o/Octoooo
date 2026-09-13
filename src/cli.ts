@@ -114,13 +114,13 @@ export async function runCli(
         !deviceTargets.includes(target as DeviceTarget)
       ) {
         throw new Error(
-          "用法: octo pair approve <code> --target web-surface|mac-notification [--role surface] [--scopes activity:view,activity:read,reply:create]",
+          "用法: octo pair approve <code> --target web-surface|mac-notification [--role surface] [--scopes activity:view,activity:read,reply:create,quota:view]",
         );
       }
       const role = option(args, "--role") ?? "surface";
       const scopes = (
         option(args, "--scopes") ??
-        "activity:view,activity:read,reply:create"
+        "activity:view,activity:read,reply:create,quota:view"
       ).split(",");
       const value = await requestJson(
         fetchImpl,

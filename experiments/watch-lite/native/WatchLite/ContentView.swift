@@ -76,7 +76,7 @@ struct ContentView: View {
         Text("上次有效 \(display.lastValidLine)")
           .font(.caption)
           .foregroundStyle(.secondary)
-          .lineLimit(3)
+          .fixedSize(horizontal: false, vertical: true)
       } else {
         Text("未知")
           .font(.title3)

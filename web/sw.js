@@ -1,5 +1,5 @@
 /* Octoooo 应用壳 Service Worker：缓存外壳、API 永远走网络。 */
-const CACHE_NAME = "octoooo-shell-v1";
+const CACHE_NAME = "octoooo-shell-v4";
 
 const SHELL = [
   "/",
@@ -30,7 +30,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter((key) => key.startsWith("octoooo-shell-") && key !== CACHE_NAME)
             .map((key) => caches.delete(key)),
         ),
       )
@@ -43,10 +43,8 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  // API 与健康检查永远网络优先，绝不缓存
-  if (url.pathname.startsWith("/v1/") || url.pathname === "/health") return;
-  // WebSocket upgrade 不经过 fetch
-  if (url.pathname === "/ws") return;
+  // Only the fixed public application shell may enter Cache Storage.
+  if (!SHELL.includes(url.pathname) || url.search || request.headers.has("Authorization")) return;
 
   event.respondWith(
     fetch(request)

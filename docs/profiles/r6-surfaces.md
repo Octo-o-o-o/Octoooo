@@ -1,0 +1,40 @@
+# r6 多设备运行与验收边界
+
+本文件描述本次隔离候选；不把原仓库中旧安装记录当作 r6 实机通过。正式实现交接仍是 `docs/plan/2026-09-09-personal-multi-surface-integration-plan-IMPL-PROMPT.md`。所有真实来源、证书、设备、网络启用须完成 C2；本文件不自动授权安装。
+
+## 共享语义与平台边界
+
+| Surface | 身份 / 输入 | 呈现与交互 | 构建与恢复边界 |
+|---|---|---|---|
+| iPhone / iPad | SwiftUI，共用 SurfaceStore；每个安装独立 Keychain device token | 三页用量/事项/来源，显式 read/dismiss；后台停止缓存，前台恢复授权；APNs 手动启用 | AI_Monitor 候选 `scripts/verify-surfaces.py --platform apple`；模拟器临时签名不是实体设备签名 |
+| Android 手机/平板/BOOX | Compose，Keystore 加密独立 token；Android 12+ | 窗口适配、手动 E-Ink 刷新；read/dismiss；FCM 需 Google Play 服务 | `--platform android`；没有 GMS 的设备保留原生查询，不能报告 FCM 可用 |
+| HarmonyOS 手机/平板 | ArkUI，HUKS 加密 token；Native PushKit | read/dismiss；系统权限后手动启用推送，通知只触发重新同步 | `--platform harmony`；当前 unsigned HAP 仅自有模拟器验证；真实签名与项目权限待 C2 |
+| Apple Watch | 独立受限 Keychain 身份，SwiftUI | 只读、summary 上限，不能 read/dismiss/reply；手机通知镜像不代表表端独立投递 | `--platform watches` 的 watchOS；实体手表伴机与镜像另验 |
+| Wear OS | 独立受限 Keystore 身份，Compose | 只读、授权分页；手机通知镜像 | `--platform watches` 的 Wear；真实 GMS/伴机设置另验 |
+| 华为 GT3 | HarmonyOS 伴机 + 独立 weak child grant，官方 Wear Engine 通道 | Lite 协议摘要、分页、租约失效清屏，无已读/回复能力 | JS/Python/ArkTS 协议测试；官方 Lite SDK、签名、实体安装尚未完成，不称为可安装表端制品 |
+| Aindle / Kindle | 新的 Octoooo 输出服务，凭独立 weak token 拉 Core 已授权快照 | `/eink.html`、`/dash.png`、`/projection.json`；完整分页，静态有效期明确，不能回写 | Aindle 候选 `npm run check`；现有 8787 不公开、不替换；Oasis 保留旧安装和恢复物 |
+| Q10 | 受限 projection，`Q10_OCTOOOO_BINDING_FILE` 中保存准确 HTTPS URL/device_id/token，0600 | 文本三页、事项 offset 分页；未知不归零，过期拒绝；无读态操作 | `python3 -m unittest discover -s ai-terminal -p test_q10_monitor.py`；真机 QNX、CA 和 curl TLS 能力须单验 |
+| 微雪 1.75C | 可信宿主 bridge 消费受限 projection，每板独立身份 | 466×466 圆屏、分页，保留 PTT/音频/USB 恢复，r6 投影不成为真审批 | `mini/gate-full.sh`；不把旧 voice/hook 权限扩展到 r6；板级、语音和刷机分别验 |
+| Tab5 | ESP32-P4/C6 独立配对 token；相同 r6 SnapshotPage 元数据 | 每页最多 16 条，显式下一页/首页/历史；来源与用量观察卡，60 秒租约到期清屏 | `firmware/tab5` 的 IDF 构建、C parser test 与真实 LVGL 离屏渲染；保留音频/SD；Wi-Fi/NVS/原固件先备份后经 C2 刷写 |
+
+共享的是 Activity、SourceObservation、UsageFact、对象授权、呈现上限、分页一致性与过期语义；不共享各板驱动、字体坐标、OS 密钥库或 SDK。缓存水位只有完整快照/完整增量成功后前进。通知、ACK、页面打开、手机到手表镜像均不自动 read，也不改变来源任务状态。
+
+## 设备入口与通知
+
+`OCTO_DEVICE_TLS_ENABLED` 默认未启用。显式提供 host/port/证书/私钥后，Core 增加独立 HTTPS/WSS 监听；同时要求 owner/Agent 原 HTTP 监听仍在 loopback。无 TLS 降级、无 reverse proxy 信任头绕过。HTTP 仅提供设备同步/用量/来源/历史、read/dismiss 与 push 登记，首先验证设备身份；WS 只允许 pair.request/auth/read/dismiss/ping。owner/source token 即使访问允许路径也不能使用设备入口。配对批准和 grant 修改仍由本机主人入口执行。reply/audio/事件写入/owner 控制面均不在公网入口白名单。
+
+APNs、FCM、Harmony 推送密钥只有显式 ENABLED 才读取；通知固定为“有更新，打开应用查看”，没有事项内容、来源路径、动作参数。每次发送前重查当前设备、对象范围、绑定 fingerprint、呈现上限和通知策略；attempt 持久化去重，重启中断记 unknown，不补发历史。provider accepted 只证明提供商接收，不证明手机显示或手表镜像。
+
+Aindle 新输出服务使用 `AINDLE_OCTOOOO_CORE=https://<设备入口>`，仅监听 loopback 8792。旧 8787 仍为内部数据服务，不能暴露。弱屏的独立 TLS 输出监听已实现，默认关闭，C2 选择证书与域名后才启用；配置和恢复说明位于 Aindle 候选 `docs/r6-output.md`。实测 PNG 使用 `AINDLE_CHROME` 指定 Chromium headless shell，系统 Google Chrome 的首次测试超时，不能据此声称默认 Chrome 已通过。
+
+## 安装前与恢复
+
+1. 固定所有候选的 HEAD + diff 指纹，保留旧制品、SHA256、安装版本与配置/NVS；只记录标识与路径，不把密钥或私有记录写入证据。
+2. 按独立逻辑设备申请配对，主人选择准确来源/用量账户和呈现上限；手表与弱屏不沿用手机 full grant。验证撤销和重连后清屏，再启用任何推送。
+3. Apple 明确 Team/bundle/entitlements/profile/APNs 环境；Android 明确包名、签名证书与公开 Firebase app 参数；Harmony 明确 AGC 项目、签名 profile、Push 权限/category；GT3 官方 Lite 工具链单列。不得以模拟器可安装代替上述条件。
+4. 固件先确认 USB 序列号、板型、原 flash 分区/NVS 与恢复命令；仅对用户选定的准确设备操作。不得覆盖既有 Agent hook、P240 服务或其他板卡配置。
+5. 恢复时停用本次新增的推送登记/TLS监听/常驻项，撤销本次 device grants；恢复保存的原制品与配置。只有本次确实创建且可归属的临时状态可清理，原服务、会话和来源历史保留。
+
+## 实机与七天记录
+
+软件门禁和独立验收通过后才能进入 C2。每设备记录：制品 hash、实际设备/OS、安装与恢复、前后台/进程终止/重启、授权变化、离线过期、三轮内外网切换、通知组 100 事件到达率/P95/重复、拒绝权限/勿扰组结果。手机到腕上的 P95 ≤10 秒及正常组 ≥99% 是目标，不是本次软件测试测得的结果。七天记录须有真实开始/结束时间与逐日故障修复；未开始时明确 pending，不预填通过。

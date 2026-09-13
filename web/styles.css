@@ -120,6 +120,35 @@ html[data-skin="phosphor"] body::after {
   );
 }
 
+/* ---------- 皮肤 4 · 霁蓝（已认可浅色基线，对齐 design-demos/approved-demo 设计 token） ---------- */
+html[data-skin="daylight"] {
+  color-scheme: light;
+  --bg: #f5f7fa;
+  --bg-grad: radial-gradient(circle at 15% 0%, #4268ee0d 0, transparent 34rem),
+    linear-gradient(160deg, #f7f9fc 0%, #f5f7fa 70%);
+  --panel: #ffffff;
+  --panel-2: #fafbfc;
+  --border: #e9edf3;
+  --border-strong: #d8dfe9;
+  --text: #172135;
+  --muted: #536078;
+  --faint: #7d8797;
+  --accent: #4268ee;
+  --accent-contrast: #ffffff;
+  --accent-soft: #eef2ff;
+  --ok: #21967a;
+  --warn: #bb7e25;
+  --bad: #c55f69;
+  --ok-soft: #eaf6f0;
+  --warn-soft: #fff5e7;
+  --bad-soft: #fceff1;
+  --shadow: 0 5px 25px rgba(36, 52, 89, 0.025), 0 1px 3px rgba(36, 52, 89, 0.02);
+  --glow: none;
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-l: 20px;
+}
+
 /* ---------- e-ink / 低功耗叠加层（最高优先级） ---------- */
 html[data-eink="true"] {
   color-scheme: light;
@@ -589,6 +618,13 @@ html[data-skin="paper"] .badge {
   box-shadow: var(--glow) var(--accent);
 }
 
+.activity-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
 .activity-body {
   margin: 8px 0 0;
   color: var(--muted);
@@ -951,7 +987,7 @@ html[data-skin="paper"] .reply input {
 /* 皮肤选择 */
 .skin-picker {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   width: 100%;
 }
@@ -989,6 +1025,10 @@ html[data-skin="paper"] .reply input {
 
 .skin-card .swatch.phosphor {
   background: linear-gradient(135deg, #020805 55%, #57ff9a 55%);
+}
+
+.skin-card .swatch.daylight {
+  background: linear-gradient(135deg, #f5f7fa 55%, #4268ee 55%);
 }
 
 .skin-card .name {
@@ -1219,6 +1259,87 @@ html[data-skin="paper"] .reply input {
   flex-wrap: wrap;
 }
 
+/* ---------- ⌘K 搜索浮层 ---------- */
+.palette {
+  align-items: flex-start;
+  padding-top: 12vh;
+}
+
+.palette-card {
+  width: min(560px, calc(100% - 24px));
+  border-radius: var(--radius-l);
+  padding: 14px;
+}
+
+.palette-input {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  padding: 12px 14px;
+  outline: none;
+}
+
+.palette-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.palette-results {
+  margin-top: 10px;
+  max-height: 46vh;
+  overflow: auto;
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.palette-item .kind {
+  flex: none;
+  font-size: 0.72rem;
+  color: var(--faint);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.palette-item .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-item.on {
+  background: var(--accent-soft);
+}
+
+.palette-empty {
+  color: var(--faint);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 18px 0 10px;
+}
+
+.palette-hint {
+  margin: 10px 4px 2px;
+  color: var(--faint);
+  font-size: 0.72rem;
+}
+
 /* ---------- 空态 / toast ---------- */
 .empty {
   margin: 60px 0;
@@ -1296,6 +1417,12 @@ html[data-skin="paper"] .reply input {
 .seg button.on {
   background: var(--accent);
   color: var(--accent-contrast);
+}
+
+.inbox-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 16px;
 }
 
 /* ---------- 旋转Token提示 ---------- */
@@ -1446,3 +1573,10 @@ html[data-skin="paper"] .reply input {
     animation: none !important;
   }
 }
+/* 账号窗口保持原始值，不用进度条暗示未知余额。 */
+.quota-account { min-width: 0; overflow-wrap: anywhere; }
+.quota-account > .section-note { padding: 0 18px; }
+.quota-window { border-top: 1px solid var(--border); padding: 16px 18px; }
+.quota-metadata { margin-top: 10px; line-height: 1.7; }
+.quota-value { display: block; font-size: 1.6rem; margin: 8px 0; }
+.quota-permission { display: flex; align-items: center; gap: 6px; font-size: .85rem; }

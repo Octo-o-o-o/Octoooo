@@ -38,6 +38,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
             <span>仪表盘</span>
           </button>
+          <button class="nav-btn" data-nav="usage" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>
+            <span>用量</span>
+          </button>
           <button class="nav-btn" data-nav="history" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 3"/></svg>
             <span>历史</span>
@@ -63,12 +67,20 @@
               <h2 id="inbox-title">未读事项</h2>
               <span id="count" class="count-pill">0</span>
               <span class="grow"></span>
+              <span class="seg" id="inbox-scope-seg" role="group" aria-label="收件箱范围">
+                <button id="inbox-scope-device" data-inbox-scope="device" type="button" class="on">本设备</button>
+                <button id="inbox-scope-owner" data-inbox-scope="owner" type="button">全部</button>
+              </span>
               <span id="context-chip" class="chip" hidden></span>
             </div>
             <div id="activities" class="activities" aria-live="polite"></div>
+            <div id="owner-inbox-status" class="section-note" hidden></div>
             <div id="empty" class="empty" hidden>
-              <b>没有未读事项</b>
-              来自任何设备的消息会实时出现在这里。
+              <b id="empty-title">没有未读事项</b>
+              <span id="empty-copy">来自任何设备的消息会实时出现在这里。</span>
+            </div>
+            <div class="inbox-more-wrap">
+              <button id="owner-more" class="btn small" type="button" hidden>更多</button>
             </div>
             <div class="composer">
               <p class="composer-label">独立回发 · 只进入无工具测试端（test-inbox）</p>
@@ -86,6 +98,17 @@
               <span class="sub">常亮扫视 · 在设置中自定义组件</span>
             </div>
             <div id="desk-grid" class="desk-grid"></div>
+          </section>
+
+          <section class="view" id="view-usage" aria-labelledby="usage-title" hidden>
+            <div class="view-head">
+              <h2 id="usage-title">账号用量</h2>
+              <span class="grow"></span>
+              <button id="usage-refresh" class="btn small" type="button">刷新视图</button>
+            </div>
+            <p class="section-note">各账号、各窗口分别展示，不相加。刷新视图读取网关最近一次采样。</p>
+            <p id="usage-status" class="section-note" role="status">尚未读取</p>
+            <div id="usage-accounts" class="grid2"></div>
           </section>
 
           <!-- 历史 -->
@@ -139,6 +162,9 @@
                     </button>
                     <button class="skin-card" data-skin="phosphor" type="button" role="radio">
                       <span class="swatch phosphor" aria-hidden="true"></span><span class="name">磷光终端</span>
+                    </button>
+                    <button class="skin-card" data-skin="daylight" type="button" role="radio">
+                      <span class="swatch daylight" aria-hidden="true"></span><span class="name">霁蓝</span>
                     </button>
                   </div>
                 </div>
@@ -244,6 +270,15 @@
             <button class="btn" id="detail-dismiss" type="button">关闭（不再显示）</button>
             <button class="btn ghost" id="detail-copy-id" type="button">复制 correlation_id</button>
           </div>
+        </div>
+      </div>
+
+      <!-- ⌘K 搜索浮层 -->
+      <div id="palette" class="overlay palette" role="dialog" aria-modal="true" aria-label="搜索" hidden>
+        <div class="overlay-card palette-card">
+          <input id="palette-input" class="palette-input" type="text" maxlength="200" placeholder="搜索事项，或输入页面名跳转…" aria-label="搜索事项或页面" />
+          <div id="palette-results" class="palette-results" role="listbox"></div>
+          <p class="palette-hint">↑↓ 选择 · Enter 打开 · Esc 关闭</p>
         </div>
       </div>
 

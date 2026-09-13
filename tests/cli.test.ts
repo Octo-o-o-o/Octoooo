@@ -250,7 +250,7 @@ describe("octo CLI", () => {
     }
   });
 
-  it("pair approve 默认只授予 Surface 最小 scopes", async () => {
+  it("pair approve 默认授予 Surface 默认 scopes（含 quota:view）", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       new Response(JSON.stringify({ device_id: "web-test", token: "issued" }), {
         status: 200,
@@ -270,7 +270,7 @@ describe("octo CLI", () => {
       expect.objectContaining({
         body: JSON.stringify({
           role: "surface",
-          scopes: ["activity:view", "activity:read", "reply:create"],
+          scopes: ["activity:view", "activity:read", "reply:create", "quota:view"],
           target: "web-surface",
         }),
       }),

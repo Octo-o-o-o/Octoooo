@@ -1,0 +1,166 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { Store } from "../src/store.js";
+import { QueryAuthorization } from "../src/authorization.js";
+import { SourceObservations, sourceIdentityKey } from "../src/source-observations.js";
+import { CodexObserver, codexThreadObservation } from "../src/adapters/codex-observer.js";
+import { observeClaudeHook, observeCodexTask } from "../src/adapters/source-ingestion.js";
+import { ClaudeExportAdapter, claudeHookObservation } from "../src/adapters/claude-observer.js";
+import { UsageFacts } from "../src/usage-facts.js";
+import type { RoutingService } from "../src/routing.js";
+const stores: Store[] = [];
+afterEach(() => { for (const store of stores.splice(0)) store.close(); });
+const identity = { source_id: "codex", instance_id: "host-install-1", host_id: "mac-1" };
+const time = "2026-09-12T12:00:00.000Z";
+function fixture() {
+  const store = new Store(":memory:"); stores.push(store);
+  const authorization = new QueryAuthorization(store, { why: () => null } as unknown as RoutingService);
+  return { store, source: new SourceObservations(store, authorization) };
+}
+describe("read-only sources", () => {
+  it("Codex uses native identity, distinguishes notLoaded from completion and strips nested content", () => {
+    const result = codexThreadObservation(identity, { thread: { id: "thread-1", name: "same name",
+      preview: "secret-preview", path: "/secret/path", turns: [{ text: "secret-turn" }], status: { type: "notLoaded" } } }, time);
+    expect(result.status).toBe("unknown"); expect(result.reason).toBe("not_loaded");
+    expect(JSON.stringify(result)).not.toContain("secret");
+    expect(sourceIdentityKey(result, result.native_id)).not.toBe(sourceIdentityKey({ ...result, host_id: "mac-2" }, result.native_id));
+    const active = codexThreadObservation(identity, { thread: { id: "thread-1", status: { type: "active", activeFlags: ["waitingOnApproval"] } } }, time);
+    expect(active.status).toBe("needs_attention");
+  });
+  it("Claude hooks never read transcript paths or echo tool/error payloads", () => {
+    const value = claudeHookObservation({ ...identity, source_id: "claude-code" }, { session_id: "session-1", hook_event_name: "StopFailure",
+      last_assistant_message: "secret-error", transcript_path: "/secret/file", tool_input: { token: "secret" } }, time, "event-1");
+    expect(value.status).toBe("failed"); expect(JSON.stringify(value)).not.toContain("secret");
+    expect(() => claudeHookObservation(identity, { session_id: "s", hook_event_name: "MadeUp" }, time, "e")).toThrow();
+  });
+  it("duplicates and late arrivals preserve source state, fresh reads do not renew old observations", () => {
+    const { store, source } = fixture();
+    const newer = codexThreadObservation(identity, { thread: { id: "t", status: { type: "idle" } } }, time);
+    expect(source.ingest(newer, time).changed).toBe(true);
+    expect(source.ingest(newer, "2026-09-12T12:01:00.000Z").changed).toBe(false);
+    const late = codexThreadObservation(identity, { thread: { id: "t", status: { type: "active" } } }, "2026-09-12T11:59:00.000Z");
+    expect(source.ingest(late, time).changed).toBe(false);
+    expect(source.list(undefined, Date.parse(time))[0]?.status).toBe("idle");
+    expect(source.list(undefined, Date.parse(time) - 1)[0]?.availability).toBe("stale");
+    const restored = new SourceObservations(store, new QueryAuthorization(store, { why: () => null } as unknown as RoutingService));
+    expect(restored.list(undefined, Date.parse(time) + 600000)[0]?.availability).toBe("stale");
+    expect(restored.list("unbound", Date.parse(time))).toEqual([]);
+    expect(() => source.ingest({ ...newer, status: "failed" }, time)).toThrow(/冲突/);
+  });
+  it("Codex requests never start/resume turns, stop closes transport and blocks late data", async () => {
+    const calls: unknown[] = []; let release: ((v: unknown) => void) | undefined; let closed = false;
+    const observer = new CodexObserver(identity, { request: (method, params) => { calls.push([method, params]); return new Promise((resolve) => { release = resolve; }); }, close: () => { closed = true; } });
+    const pending = observer.read("t"); observer.stop(); release!({ thread: { id: "t", status: { type: "idle" } } });
+    await expect(pending).rejects.toThrow(); expect(closed).toBe(true);
+    expect(calls).toEqual([["thread/read", { threadId: "t", includeTurns: false }]]);
+  });
+  it("late, duplicate and invalid hooks cannot overwrite newer instance health, and task failure stays local", () => {
+    const { source } = fixture(); const id = { ...identity, source_id: "claude-code" };
+    const at = (seconds: number) => new Date(Date.parse(time) + seconds * 1000).toISOString();
+    const hook = (event: string, session = "main") => ({ session_id: session, hook_event_name: event });
+    expect(observeClaudeHook(source, id, hook("PreToolUse"), time, "new")).toBe(true);
+    const before = source.list(undefined, Date.parse(time)); const health = source.health();
+    expect(observeClaudeHook(source, id, hook("StopFailure"), at(-10), "old")).toBe(true);
+    expect(observeClaudeHook(source, id, hook("StopFailure"), at(-10), "old")).toBe(true);
+    expect(observeClaudeHook(source, id, hook("Unsupported"), at(-5), "invalid-old")).toBe(false);
+    expect(observeClaudeHook(source, id, hook("Unsupported"), "invalid", "invalid-time")).toBe(false);
+    expect(source.list(undefined, Date.parse(time))).toEqual(before); expect(source.health()).toEqual(health);
+    expect(observeClaudeHook(source, id, hook("StopFailure", "second"), at(1), "other-task")).toBe(true);
+    expect(source.list(undefined, Date.parse(at(1))).find((value) => value.native_id === "main")).toMatchObject({ status: "running", availability: "healthy" });
+    expect(source.list(undefined, Date.parse(at(1))).find((value) => value.native_id === "second")).toMatchObject({ status: "failed", availability: "healthy", reason: "source_failure" });
+    expect(observeClaudeHook(source, id, hook("Unsupported"), at(2), "invalid-new")).toBe(false);
+    expect(source.health()[0]).toMatchObject({ status: "partial_failure", updated_at: at(2) });
+    observeClaudeHook(source, id, hook("PreToolUse"), time, "new");
+    expect(source.health()[0]?.status).toBe("partial_failure");
+    expect(observeClaudeHook(source, id, hook("PreToolUse"), at(3), "recovery")).toBe(true);
+    expect(source.health()[0]).toMatchObject({ status: "healthy", updated_at: at(3) });
+  });
+  it("health ordering survives service reconstruction and late observer completion cannot replace a newer health result", async () => {
+    const { store, source } = fixture();
+    source.setHealth(identity, "authentication_failed", time);
+    source.setHealth(identity, "healthy", "2026-09-12T11:59:59.000Z");
+    source.setHealth(identity, "healthy", time);
+    const restored = new SourceObservations(store, new QueryAuthorization(store, { why: () => null } as unknown as RoutingService));
+    expect(restored.health()[0]).toMatchObject({ status: "authentication_failed", updated_at: time });
+    let reject: (error: Error) => void = () => { throw new Error("read not started"); };
+    const observer = new CodexObserver(identity, { request: () => new Promise((_resolve, fail) => { reject = fail; }), close() {} });
+    const pending = observeCodexTask(source, identity, observer, "thread");
+    const newer = new Date(Date.now() + 1).toISOString(); source.setHealth(identity, "healthy", newer);
+    reject(new Error("synthetic delayed transport failure")); expect(await pending).toBe(false);
+    expect(source.health()[0]).toMatchObject({ status: "healthy", updated_at: newer });
+  });
+  it.each(["success", "failure"] as const)("a superseded Codex %s response cannot overwrite a newer same-thread fact or health", async (late) => {
+    const { source } = fixture();
+    const reads: Array<{ resolve: (value: unknown) => void; reject: (error: Error) => void }> = [];
+    const observer = new CodexObserver(identity, { request: () => new Promise((resolve, reject) => { reads.push({ resolve, reject }); }), close() {} });
+    const old = observeCodexTask(source, identity, observer, "thread");
+    const newer = observeCodexTask(source, identity, observer, "thread");
+    reads[1]!.resolve({ thread: { id: "thread", status: { type: "idle" } } });
+    expect(await newer).toBe(true); const current = source.list(); const health = source.health();
+    if (late === "success") reads[0]!.resolve({ thread: { id: "thread", status: { type: "active" } } });
+    else reads[0]!.reject(new Error("synthetic old failure"));
+    expect(await old).toBe(false); expect(source.list()).toEqual(current); expect(source.health()).toEqual(health);
+    expect(current[0]?.status).toBe("idle"); observer.stop();
+  });
+  it("different Codex threads can complete independently and observation time is the request start", async () => {
+    const { source } = fixture();
+    const reads = new Map<string, (value: unknown) => void>();
+    const observer = new CodexObserver(identity, { request: (_method, params) => new Promise((resolve) => { reads.set(params.threadId, resolve); }), close() {} });
+    const before = Date.now(); const first = observeCodexTask(source, identity, observer, "one");
+    const afterStart = Date.now(); const second = observeCodexTask(source, identity, observer, "two");
+    reads.get("two")!({ thread: { id: "two", status: { type: "idle" } } }); expect(await second).toBe(true);
+    reads.get("one")!({ thread: { id: "one", status: { type: "active" } } }); expect(await first).toBe(true);
+    expect(source.list()).toHaveLength(2);
+    const one = source.list().find((value) => value.native_id === "one")!;
+    expect(one.status).toBe("running"); expect(Date.parse(one.source_observed_at)).toBeGreaterThanOrEqual(before);
+    expect(Date.parse(one.source_observed_at)).toBeLessThanOrEqual(afterStart); observer.stop();
+  });
+  it("stopping an observer leaves no late observation or health mutation", async () => {
+    const { source } = fixture(); let closed = false;
+    const observer = new CodexObserver(identity, { request: () => new Promise(() => {}), close: () => { closed = true; } });
+    const pending = observeCodexTask(source, identity, observer, "thread"); observer.stop();
+    expect(await pending).toBe(false); expect(closed).toBe(true);
+    expect(source.health()).toEqual([]); expect(source.list()).toEqual([]);
+  });
+  it("usage deduplicates by account/window/metric, preserves provenance and marks conflicts", () => {
+    const { store } = fixture(); const facts = new UsageFacts(store);
+    const row = { provider: "codex", account: "account-1", window: "weekly", metric: "used_percent" as const,
+      observer: "codexbar-cli", observed_at: time, received_at: time, value: 35, resets_at: null, window_minutes: 10080 };
+    facts.ingest(row);
+    expect(() => facts.ingest({ ...row, observed_at: "2026-09-13T12:00:00.000Z" })).toThrow(/未来/);
+    expect(() => facts.ingest({ ...row, value: 36 })).toThrow(/冲突/);
+    expect(facts.list(Date.parse(time) - 1)[0]?.stale).toBe(true);
+    facts.ingest({ ...row, observer: "provider-api", value: 40 });
+    expect(facts.list(Date.parse(time))).toMatchObject([{ value: 40, conflict: true, observers: ["codexbar-cli", "provider-api"] }]);
+    facts.ingest({ ...row, observed_at: "2026-09-12T11:59:00.000Z", value: 90 });
+    facts.health("codexbar-cli", "authentication_failed");
+    expect(facts.list(Date.parse(time))[0]?.value).toBe(40);
+    expect(facts.healthStatus()[0]?.status).toBe("authentication_failed");
+    const restored = new UsageFacts(store); expect(restored.list(Date.parse(time))).toHaveLength(1);
+  });
+});
+
+describe("duplicate r6 implementation migrations", () => {
+  it("Claude exports preserve final per-session identity, strip text, never infer live running, and stop", () => {
+    const adapter = new ClaudeExportAdapter(); const who = { ...identity, source_id: "claude-code" };
+    const rows = [{type:"system",session_id:"s",cwd:"SECRET"},{type:"assistant",session_id:"s",message:"SECRET"},{type:"result",session_id:"s",is_error:false,result:"SECRET"}];
+    const exportText = rows.map(row => JSON.stringify(row)).join("\n");
+    const observations = adapter.read(exportText, who, time, "capture-1");
+    expect(observations).toHaveLength(1); expect(observations[0]?.status).toBe("completed");
+    expect(JSON.stringify(observations)).not.toContain("SECRET");
+    expect(adapter.read(JSON.stringify(rows[1]),who,time,"capture-2")[0]?.status).toBe("unknown");
+    expect(adapter.read(JSON.stringify({...rows[2],is_error:true}),who,time,"capture-3")[0]?.status).toBe("failed");
+    const { source } = fixture(); expect(source.ingest(observations[0]!,time).changed).toBe(true);
+    expect(source.ingest(adapter.read(exportText,who,time,"capture-1")[0]!,time).changed).toBe(false);
+    expect(() => adapter.read("x".repeat(4*1024*1024+1),who,time,"capture")).toThrow();
+    expect(() => adapter.read('{"type":"result"}',who,time,"capture")).toThrow();
+    adapter.stop();expect(() => adapter.read(exportText,who,time,"capture-1")).toThrow(/停止/);
+  });
+  it("crossing reset marks retained usage stale and prefers a fresh post-reset observation", () => {
+    const {store} = fixture();const usage = new UsageFacts(store);const observed = Date.parse(time);
+    const fact = {provider:"Codex",account:"a",window:"5h",metric:"used_percent" as const,observer:"provider-api",observed_at:time,received_at:time,value:42,resets_at:new Date(observed+1000).toISOString(),window_minutes:300};
+    usage.ingest(fact); expect(usage.list(observed+999)[0]).toMatchObject({value:42,stale:false});
+    expect(usage.list(observed+1000)[0]).toMatchObject({value:42,stale:true});
+    const fresh = new Date(observed+2000).toISOString();usage.ingest({...fact,observer:"fixture",observed_at:fresh,received_at:fresh,value:3});
+    expect(usage.list(observed+2000)[0]).toMatchObject({value:3,stale:false});
+  });
+});
