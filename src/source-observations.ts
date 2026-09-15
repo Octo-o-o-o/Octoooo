@@ -30,6 +30,10 @@ export function sourceIdentityKey(value: SourceIdentity, nativeId: string): stri
 export function sourceInstanceKey(value: SourceIdentity): string {
   return sourceIdentityKey(value, "");
 }
+/** 观测新鲜期：等待处理通常持续较久且 hook 没有心跳，放宽到 30 分钟；其余状态 5 分钟。 */
+export function sourceFreshMs(status: SourceStatus): number {
+  return status === "needs_attention" ? 30 * 60_000 : 5 * 60_000;
+}
 export function identityText(value: unknown): string {
   if (typeof value !== "string" || !/^[A-Za-z0-9_.:-]{1,256}$/.test(value)) throw new ClientError("来源身份无效");
   return value;
@@ -72,9 +76,11 @@ export class SourceObservations {
     const observed = new Date(observedAt).toISOString();
     const key = sourceIdentityKey(identity, "");
     this.store.runInTransaction(() => {
+      const prior = this.store.database.prepare("SELECT status FROM source_health WHERE identity_key=?").get(key) as { status: SourceHealth } | undefined;
       const updated = this.store.database.prepare("INSERT INTO source_health VALUES (?,?,?,?) ON CONFLICT(identity_key) DO UPDATE SET status=excluded.status,updated_at=excluded.updated_at WHERE excluded.updated_at > source_health.updated_at")
         .run(key, JSON.stringify(identity), status, observed);
-      if (updated.changes === 0) return;
+      // 只推进水位（状态不变）时投影不变，不写同步变更；否则每次 hook 都会为该来源全部任务追加增量。
+      if (updated.changes === 0 || (prior?.status ?? "healthy") === status) return;
       const syncExists = this.store.database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sync_changes'").get();
       if (syncExists) {
         const rows = this.store.database.prepare("SELECT source_key,data_json FROM source_observations WHERE observation_id IN (SELECT observation_id FROM source_current)").all() as Array<{ source_key: string; data_json: string }>;
@@ -129,7 +135,7 @@ export class SourceObservations {
         value.availability = health.status;
         value.reason = ({ unconfigured: "not_configured", authentication_failed: "auth_failed", partial_failure: "partial", unreachable: "unreachable", stale: "expired", healthy: null })[health.status];
       }
-      if ((now < Date.parse(value.source_observed_at) || now - Date.parse(value.source_observed_at) > 300000) && value.availability === "healthy") {
+      if ((now < Date.parse(value.source_observed_at) || now - Date.parse(value.source_observed_at) > sourceFreshMs(value.status)) && value.availability === "healthy") {
         value.availability = "stale"; value.reason = "expired";
       }
       if (deviceId !== undefined) {

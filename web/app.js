@@ -1565,7 +1565,7 @@ const SOURCE_STATUS_BADGE = {
   unknown: "",
 };
 const SOURCE_REASON_LABEL = {
-  expired: "观测超过 5 分钟未更新",
+  expired: "观测超过有效期未更新",
   unreachable: "来源不可达",
   auth_failed: "来源认证失败",
   not_configured: "来源未配置",
@@ -1582,7 +1582,10 @@ function sourceTaskState(observation) {
       key: "unconfirmed",
       label: "无法确认",
       badge: "warn",
-      note: `最后一次观测为“${SOURCE_STATUS_LABEL[status]}”，${SOURCE_REASON_LABEL[observation.reason] ?? "来源状态不可用"}`,
+      // 新鲜期与网关一致：等待处理 30 分钟，其余 5 分钟。
+      note: `最后一次观测为“${SOURCE_STATUS_LABEL[status]}”，${observation.reason === "expired"
+        ? `观测超过 ${status === "needs_attention" ? 30 : 5} 分钟未更新`
+        : SOURCE_REASON_LABEL[observation.reason] ?? "来源状态不可用"}`,
     };
   }
   return {

@@ -110,7 +110,7 @@ TLS 设备入口（`OCTO_DEVICE_TLS_ENABLED`）的 WS 白名单不包含 `audio.
 | 意图 | 数据 | 说明 |
 |---|---|---|
 | `tasks.in_progress` | 来源任务观测 `status=running` 且 `availability=healthy` | 最后一次为 running 但观测过期的单列为“无法确认”，不计入进行中 |
-| `tasks.needs_attention` | `status=needs_attention` | 需要在电脑上的对应会话处理；设备端只读 |
+| `tasks.needs_attention` | `status=needs_attention` 且 `availability=healthy` | 需要在电脑上的对应会话处理；设备端只读。新鲜期 30 分钟（其余状态 5 分钟，2026-09-15），过期同样单列“无法确认” |
 | `tasks.history` | `completed`、`failed`、`idle`，按观测时间倒序 | — |
 | `tasks.overview` | 以上计数 | — |
 | `activities.unread` | 设备对象授权内 `status=unread` 的 Activity | 事项不是任务，回复中明确区分 |

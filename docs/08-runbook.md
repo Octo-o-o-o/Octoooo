@@ -119,6 +119,22 @@ curl --fail --silent http://127.0.0.1:8787/health
 
 停止前台进程用 `Ctrl-C`；网关处理 `SIGINT`/`SIGTERM` 后关闭 WebSocket 与 SQLite。
 
+### 常驻前台进程与端点对齐（未注册 launchd 时）
+
+未按 §8 注册 launchd 的主机，正式网关以 nohup 前台进程常驻：
+
+```sh
+nohup env DOTENV_CONFIG_PATH=<正式 env 文件> node --import tsx src/index.ts >> logs/<名称>.log 2>&1 &
+```
+
+每次启动写同名 `logs/<名称>.session.json`（pid、cwd、config、log、previous_pid、started_at、reason），重启时据此核对 PID，
+先 `kill -TERM <pid>` 并确认端口释放再启动。Agent hook（`octo observe …`）必须指向同一个 env 文件。
+
+默认端口被其他服务占用时，网关改用明确的局域网 IP 与空闲端口。此时仓库默认 `.env` 的 `OCTO_HOST`、`OCTO_PORT`、
+`OCTO_URL` 必须与正式 env 文件一致：CLI 不带 `DOTENV_CONFIG_PATH` 时读默认 `.env`，端点不一致会打到占用该端口的
+其他服务并得到 `bad-request`。只修改这三项并事先备份；不要把一份 env 文件整体覆盖到另一份。重启前按 §7 备份；
+当已有 14 组备份时，为不触发保留轮换可临时设置独立的 `OCTO_BACKUP_DIR`。
+
 ## 4. 配对、投递与查询
 
 ### Web Surface
@@ -291,6 +307,23 @@ JSON 响应里的 device token 只出现这一次；把它写入该 Mac 本地 `
 只在 `.env` 同时配置 ntfy topic、callback base URL 与 callback secret 时启用。手机点击只把
 `ntfy-mobile` delivery 记为 `acknowledged`，不会把 Activity 改为 `read`。topic 和 token 不应进入
 Git；测试完成后按需轮换测试 topic。
+
+#### 签名回调的 HTTPS 入口
+
+`OCTO_CALLBACK_BASE_URL` 必须是手机可达的 HTTPS 地址；`127.0.0.1` 只适合本机测试。不要把网关的
+HTTP 监听直接暴露到公网，而是在本机起只放行签名回调的代理，再由 owner 控制的 HTTPS 入口指向它：
+
+```sh
+nohup node scripts/callback-proxy.mjs <代理端口> http://<网关监听地址>:<端口> >> logs/callback-proxy.log 2>&1 &
+tailscale funnel --bg --https=<独立端口> http://127.0.0.1:<代理端口>
+```
+
+代理只监听 `127.0.0.1`，只转发 `POST`/`OPTIONS /v1/callbacks/ntfy/<activity-id>/<signature>`（无查询串），
+其余一律 404，签名仍由网关校验。Funnel 使用独立端口，不改已有 serve 配置。备份正式 env 文件后只改
+`OCTO_CALLBACK_BASE_URL=https://<入口域名>:<独立端口>` 并重启网关。启用后经该 HTTPS 地址逐一确认
+`/v1/owner/*`、`/v1/devices`、`/v1/test-inbox`、`/v2/owner/*`、`POST /v1/events`、`POST /v2/source-observations`、
+设备 read/dismiss 与 mac 回调均为 404，伪造签名的 ntfy 回调为 401，并保存输出。回退：
+`tailscale funnel --https=<独立端口> off`、停代理、还原 env 备份并重启。
 
 ### Tab5
 

@@ -801,6 +801,11 @@ export class Gateway {
       if (url.pathname === "/v2/source-observations" && method === "POST") {
         this.requireStaticToken(request, this.config.sourceToken);
         const { previous, ...result } = this.observations.ingest(observationInput(await this.readJson(request)));
+        // 与 adapter 入库同一口径：成为当前事实的上报证明该来源实例可达；重复与迟到观测不推进健康水位。
+        if (result.changed) {
+          const { source_id, instance_id, host_id } = result.observation;
+          this.observations.setHealth({ source_id, instance_id, host_id }, "healthy", result.observation.source_observed_at);
+        }
         const attention = await this.bridgeAttention(result.changed, result.observation, previous);
         this.sendJson(response, result.changed ? 201 : 200, { ...result, ...(attention === null ? {} : { attention }) });
         return;

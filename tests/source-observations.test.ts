@@ -164,3 +164,36 @@ describe("duplicate r6 implementation migrations", () => {
     expect(usage.list(observed+2000)[0]).toMatchObject({value:3,stale:false});
   });
 });
+describe("source observation freshness", () => {
+  it("needs_attention stays countable for 30 minutes, other states expire after 5 minutes", () => {
+    const { source } = fixture();
+    const base = Date.parse(time);
+    const waiting = codexThreadObservation(identity, { thread: { id: "waiting", status: { type: "active", activeFlags: ["waitingOnApproval"] } } }, time);
+    const running = codexThreadObservation(identity, { thread: { id: "running", status: { type: "active", activeFlags: [] } } }, time);
+    source.ingest(waiting, time); source.ingest(running, time);
+    const at = (minutes: number) => new Map(source.list(undefined, base + minutes * 60_000).map((value) => [value.native_id, value]));
+    expect(at(10).get("waiting")).toMatchObject({ status: "needs_attention", availability: "healthy", reason: null });
+    expect(at(10).get("running")).toMatchObject({ status: "running", availability: "stale", reason: "expired" });
+    expect(at(30).get("waiting")?.availability).toBe("healthy");
+    expect(at(31).get("waiting")).toMatchObject({ status: "needs_attention", availability: "stale", reason: "expired" });
+  });
+});
+describe("source health sync changes", () => {
+  it("advancing the healthy watermark writes no sync change; only a projected status change does", () => {
+    const { store, source } = fixture();
+    store.database.exec("CREATE TABLE IF NOT EXISTS sync_changes (sequence INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, id TEXT NOT NULL, operation TEXT NOT NULL)");
+    const changes = () => (store.database.prepare("SELECT count(*) AS n FROM sync_changes").get() as { n: number }).n;
+    const at = (ms: number) => new Date(Date.parse(time) + ms).toISOString();
+    source.ingest(codexThreadObservation(identity, { thread: { id: "a", status: { type: "idle" } } }, time), time);
+    source.ingest(codexThreadObservation(identity, { thread: { id: "b", status: { type: "idle" } } }, time), time);
+    source.setHealth(identity, "healthy", at(1)); source.setHealth(identity, "healthy", at(2));
+    expect(changes()).toBe(0);
+    expect(source.health()[0]).toMatchObject({ status: "healthy", updated_at: at(2) });
+    source.setHealth(identity, "unreachable", at(3));
+    expect(changes()).toBe(2);
+    source.setHealth(identity, "unreachable", at(4)); source.setHealth(identity, "healthy", at(1));
+    expect(changes()).toBe(2);
+    source.setHealth(identity, "healthy", at(5));
+    expect(changes()).toBe(4);
+  });
+});

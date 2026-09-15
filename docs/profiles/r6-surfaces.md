@@ -35,6 +35,27 @@ Aindle 新输出服务使用 `AINDLE_OCTOOOO_CORE=https://<设备入口>`，仅�
 4. 固件先确认 USB 序列号、板型、原 flash 分区/NVS 与恢复命令；仅对用户选定的准确设备操作。不得覆盖既有 Agent hook、P240 服务或其他板卡配置。
 5. 恢复时停用本次新增的推送登记/TLS监听/常驻项，撤销本次 device grants；恢复保存的原制品与配置。只有本次确实创建且可归属的临时状态可清理，原服务、会话和来源历史保留。
 
+## r7 设备矩阵（2026-09-15 实测）
+
+证据级别分开记录：软件门禁、owner 自有模拟器、真机。模拟器与编译成功不代表真机。
+
+| Surface | 软件 / 模拟器 | 真机 | 未完成 |
+|---|---|---|---|
+| Web | 主仓完整门禁通过 | 新 Web 身份配对（含 `quota:view`）与显式 grant；详情不自动读、显式已读跨端收敛、dnd 主动打开可见、来源任务页“进行中/等待处理/无法确认”、用量页真实账号窗口与历史标记 | — |
+| Tab5 | 既有固件构建 | 在线、显式 grant；已读收敛与 dnd 主动打开由 owner 目视确认 | 本轮未刷写 |
+| AI Passport | 既有固件构建 | 在线、显式 grant；已读收敛由 owner 目视确认 | 本轮未刷写 |
+| iPhone（AI_Monitor Apple） | Apple 模拟器门禁 PASS | 签名 Debug 制品已安装并启动（iOS 27.0） | App 只接受 HTTPS Core；局域网 HTTP 不能配对，需先决定 HTTPS 设备入口 |
+| Apple Watch（Series 10） | watchOS 模拟器 PASS | 未被 Xcode 发现（配对手机为另一台 iPhone，疑本机代理 TUN 影响局域网发现） | 开发者模式、安装、独立受限身份 |
+| Android 手机/平板/Android 12 大字体 | 模拟器 PASS | 未做 | — |
+| Wear OS | 模拟器 PASS | 未做 | — |
+| HarmonyOS 手机/平板 | owner 自有 DevEco 模拟器实例 PASS（unsigned HAP，合同 5/5） | 未做 | 签名 HAP |
+| GT3 | 暂缓 | 暂缓 | 官方 Lite SDK/签名 |
+| Aindle Oasis/Scribe | `npm run check` 通过 | 未做 | 真实投影需 HTTPS 设备入口 |
+| Q10 | 单测 44/44 | 未做 | — |
+| 微雪 1.75C | `mini/gate-full.sh` 通过（排除旧构建缓存的副本） | 未做 | — |
+
+签名回调入口：ntfy 回调经 owner 控制的 HTTPS 入口到本机只放行签名回调的代理（`scripts/callback-proxy.mjs`），owner/source/test-inbox/设备路由经该入口均 404。设备 TLS 入口（`OCTO_DEVICE_TLS_ENABLED`）未启用：它要求 owner 监听只绑 loopback，会切断 Tab5/Passport 现有局域网连接，取舍待 owner 决定。
+
 ## 实机与七天记录
 
 软件门禁和独立验收通过后才能进入 C2。每设备记录：制品 hash、实际设备/OS、安装与恢复、前后台/进程终止/重启、授权变化、离线过期、三轮内外网切换、通知组 100 事件到达率/P95/重复、拒绝权限/勿扰组结果。手机到腕上的 P95 ≤10 秒及正常组 ≥99% 是目标，不是本次软件测试测得的结果。七天记录须有真实开始/结束时间与逐日故障修复；未开始时明确 pending，不预填通过。
