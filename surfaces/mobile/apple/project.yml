@@ -1,0 +1,78 @@
+name: OctooooSurfaces
+options:
+  bundleIdPrefix: org.octoooo.r6
+  deploymentTarget:
+    iOS: '17.0'
+    watchOS: '10.0'
+packages:
+  OctoCore:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    CODE_SIGNING_ALLOWED: NO
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_CFBundleDisplayName: Octoooo
+    SWIFT_STRICT_CONCURRENCY: complete
+targets:
+  Octoooo:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: OctoCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.octoooo.r6.apple
+        CODE_SIGN_ENTITLEMENTS: App/Octoooo.entitlements
+        OCTOOOO_APNS_ENVIRONMENT: development
+        TARGETED_DEVICE_FAMILY: '1,2'
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: 'UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: 'UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking: YES
+  OctooooWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: App
+        excludes: [OctooooApp.swift]
+      - Watch
+    dependencies:
+      - package: OctoCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.octoooo.r6.watch
+        SDKROOT: watchos
+        INFOPLIST_KEY_WKWatchOnly: YES
+  OctooooUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Octoooo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.octoooo.r6.uitests
+  OctooooWatchUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources: [WatchUITests]
+    dependencies:
+      - target: OctooooWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.octoooo.r6.watchuitests
+schemes:
+  Octoooo:
+    build:
+      targets:
+        Octoooo: all
+    test:
+      targets: [OctooooUITests]
+  OctooooWatch:
+    build:
+      targets:
+        OctooooWatch: all
+    test:
+      targets: [OctooooWatchUITests]

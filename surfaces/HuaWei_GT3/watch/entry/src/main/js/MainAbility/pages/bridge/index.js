@@ -1,0 +1,24 @@
+import { requestPage } from '../../common/bridge.js';
+export default {
+  data: { status: '只读桥接 · 未连接', pageLabel: '', rows: [], page: 0, pages: 1, detail: '', expiry: 0 },
+  onShow() { this.load(0); },
+  onHide() { if (this.expiry) clearTimeout(this.expiry); this.rows = []; this.detail = ''; },
+  load(index) {
+    var self = this;
+    requestPage(index, function (value) {
+      self.page = value.page; self.pages = value.pages;
+      self.pageLabel = String(value.page + 1) + '/' + String(value.pages) + ' · 共 ' + String(value.total) + ' 项';
+      self.rows = value.rows; self.detail = '';
+      self.status = value.connected ? '桥接只读 · 收包不等于已读' : '宿主已断开，内容已清除';
+      if (self.expiry) clearTimeout(self.expiry);
+      self.expiry = setTimeout(function () { self.rows = []; self.detail = ''; self.status = '连接已过期，请刷新'; }, Math.max(0, value.expires_at - Date.now()));
+    }, function (reason) { self.rows = []; self.detail = ''; self.status = reason; });
+  },
+  next() { if (this.page + 1 < this.pages) this.load(this.page + 1); },
+  previous() { if (this.page > 0) this.load(this.page - 1); },
+  refresh() { this.load(0); },
+  open(index) {
+    var row = this.rows[index]; if (!row) return;
+    this.detail = row.title + (row.value === null ? '' : ' · 已用 ' + String(row.value) + '%') + '\n采集时间：' + (row.observed_at || '未知') + '\n请在手机查看和处理';
+  }
+};

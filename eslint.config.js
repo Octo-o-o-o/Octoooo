@@ -7,6 +7,7 @@ export default tseslint.config(
       "dist/**",
       "coverage/**",
       "firmware/**",
+      "surfaces/**",
       "experiments/ipad2-monitor/public/**",
       ".playwright-browsers/**",
       ".pnpm-store/**",

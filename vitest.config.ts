@@ -14,6 +14,7 @@ export default defineConfig({
       ...configDefaults.exclude,
       "**/dist/**",
       ".claude/worktrees/**",
+      "surfaces/**",
       ...(requestedBrowser ? [] : ["tests/browser.test.ts"]),
     ],
     testTimeout: requestedBrowser ? 60_000 : 10_000,

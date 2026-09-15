@@ -44,3 +44,13 @@ firmware/**/sdkconfig.old
 docs/plan/octoooo-watch-lite/derived-data/
 experiments/watch-lite/native/WatchLite.xcodeproj/xcuserdata/
 experiments/watch-lite/native/WatchLite.xcodeproj/project.xcworkspace/xcuserdata/
+
+# surfaces/：原 AI_Monitor r6 原生候选并入；制品与构建产物不入库
+surfaces/artifacts
+surfaces/**/.build/
+surfaces/**/build/
+surfaces/**/.gradle/
+surfaces/**/.hvigor/
+surfaces/**/oh_modules/
+surfaces/**/xcuserdata/
+surfaces/**/local.properties

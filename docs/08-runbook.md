@@ -327,7 +327,7 @@ tailscale funnel --bg --https=<独立端口> http://127.0.0.1:<代理端口>
 
 #### 设备入口中继（原生 App 需要 HTTPS 时）
 
-原生 App（如 AI_Monitor Apple）只接受 `https` 网关地址。网关自带的设备 TLS 入口要求 owner 监听只绑 loopback，
+原生 App（如 `surfaces/mobile/apple`）只接受 `https` 网关地址。网关自带的设备 TLS 入口要求 owner 监听只绑 loopback，
 会切断仍走局域网 HTTP 的 Tab5/Passport；此时改用本机设备入口中继，同一 HTTPS 入口同时承载设备与签名回调：
 
 ```sh
@@ -663,3 +663,5 @@ Tab5 属于独立 ESP-IDF 工程，P4 Stage 1、P4 Stage 2 与配套 C6 的构�
 ## r6 多设备候选
 
 设备入口、推送、共享语义、逐设备安装/恢复与实机待验矩阵见 [r6 surfaces](profiles/r6-surfaces.md)。候选软件结果与实际已安装版本分别报告；禁止把旧固件历史当成本候选实机证据。
+
+原生 Apple / Android / HarmonyOS / 手表工程自 2026-09-15 起位于主仓 [surfaces/](../surfaces/README.md)（原 `~/WorkSpace/AI_Monitor-r6-20260912-01a095b3`），入口 `bash surfaces/scripts/verify-surfaces.sh --platform <apple|android|harmony|watches> --mode mock`；制品目录仍在原候选位置，经 `surfaces/artifacts` 符号链接访问，不入库。
