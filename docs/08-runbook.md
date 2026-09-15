@@ -325,6 +325,22 @@ tailscale funnel --bg --https=<独立端口> http://127.0.0.1:<代理端口>
 设备 read/dismiss 与 mac 回调均为 404，伪造签名的 ntfy 回调为 401，并保存输出。回退：
 `tailscale funnel --https=<独立端口> off`、停代理、还原 env 备份并重启。
 
+#### 设备入口中继（原生 App 需要 HTTPS 时）
+
+原生 App（如 AI_Monitor Apple）只接受 `https` 网关地址。网关自带的设备 TLS 入口要求 owner 监听只绑 loopback，
+会切断仍走局域网 HTTP 的 Tab5/Passport；此时改用本机设备入口中继，同一 HTTPS 入口同时承载设备与签名回调：
+
+```sh
+nohup node --import tsx src/device-relay.ts <中继端口> http://<网关监听地址>:<端口> >> logs/device-relay.log 2>&1 &
+tailscale funnel --bg --https=<独立端口> http://127.0.0.1:<中继端口>
+```
+
+中继只监听 `127.0.0.1`，HTTP 只转发设备入口白名单（与 `OCTO_DEVICE_TLS_ENABLED` 入口相同：同步快照/增量、用量、来源观测、
+事项列表与 read/dismiss、推送登记）和 ntfy 签名回调；WebSocket 只接 `/ws`，客户端文本帧与二进制帧都按 JSON 解析，
+只放行 `pair.request`、`auth`、`activity.read`、`activity.dismiss`、`ping`，其余回 error 帧不转发。鉴权仍由网关完成，
+配对批准与 grant 修改仍只在本机 owner 入口执行。启用后经 HTTPS 地址复测 owner/source/test-inbox/事件写入/配对批准均为 404、
+无凭据设备路由为 401、WS 助手与音频消息被拒，并保存输出。回退：停中继（回调仍需时改回 `scripts/callback-proxy.mjs`）。
+
 ### Tab5
 
 构建、配对、P4/C6 刷写与实机验收见

@@ -44,7 +44,7 @@ Aindle 新输出服务使用 `AINDLE_OCTOOOO_CORE=https://<设备入口>`，仅�
 | Web | 主仓完整门禁通过 | 新 Web 身份配对（含 `quota:view`）与显式 grant；详情不自动读、显式已读跨端收敛、dnd 主动打开可见、来源任务页“进行中/等待处理/无法确认”、用量页真实账号窗口与历史标记 | — |
 | Tab5 | 既有固件构建 | 在线、显式 grant；已读收敛与 dnd 主动打开由 owner 目视确认 | 本轮未刷写 |
 | AI Passport | 既有固件构建 | 在线、显式 grant；已读收敛由 owner 目视确认 | 本轮未刷写 |
-| iPhone（AI_Monitor Apple） | Apple 模拟器门禁 PASS | 签名 Debug 制品已安装并启动（iOS 27.0） | App 只接受 HTTPS Core；局域网 HTTP 不能配对，需先决定 HTTPS 设备入口 |
+| iPhone（AI_Monitor Apple） | Apple 模拟器门禁 PASS | 签名 Debug 制品已安装（iOS 27.0）；经 HTTPS 设备入口中继配对为独立设备（无回发 scope）并显式 grant；事项、来源任务、用量三页由 owner 目视确认正常 | 撤销后清屏、重新配对已验；APNs 未启用 |
 | Apple Watch（Series 10） | watchOS 模拟器 PASS | 未被 Xcode 发现（配对手机为另一台 iPhone，疑本机代理 TUN 影响局域网发现） | 开发者模式、安装、独立受限身份 |
 | Android 手机/平板/Android 12 大字体 | 模拟器 PASS | 未做 | — |
 | Wear OS | 模拟器 PASS | 未做 | — |
@@ -54,7 +54,7 @@ Aindle 新输出服务使用 `AINDLE_OCTOOOO_CORE=https://<设备入口>`，仅�
 | Q10 | 单测 44/44 | 未做 | — |
 | 微雪 1.75C | `mini/gate-full.sh` 通过（排除旧构建缓存的副本） | 未做 | — |
 
-签名回调入口：ntfy 回调经 owner 控制的 HTTPS 入口到本机只放行签名回调的代理（`scripts/callback-proxy.mjs`），owner/source/test-inbox/设备路由经该入口均 404。设备 TLS 入口（`OCTO_DEVICE_TLS_ENABLED`）未启用：它要求 owner 监听只绑 loopback，会切断 Tab5/Passport 现有局域网连接，取舍待 owner 决定。
+HTTPS 入口：owner 控制的 HTTPS 入口指向本机设备入口中继（`src/device-relay.ts`），只转发与设备 TLS 入口相同的设备 HTTP 白名单、ntfy 签名回调，以及 `pair.request`/`auth`/`activity.read`/`activity.dismiss`/`ping` 这几类 WebSocket 消息（文本帧与二进制帧都解析）；经该入口访问 owner/source/test-inbox/事件写入/配对批准均 404，助手与音频消息被拒。网关自带的设备 TLS 入口（`OCTO_DEVICE_TLS_ENABLED`）未启用：它要求 owner 监听只绑 loopback，会切断 Tab5/Passport 现有局域网连接。只需回调时可用 `scripts/callback-proxy.mjs`。
 
 ## 实机与七天记录
 
