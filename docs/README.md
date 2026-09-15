@@ -15,6 +15,7 @@
 | [多端边界](profiles/r6-surfaces.md) | 各项目客户端、TLS、推送与 C2 未验事项 |
 | [固件](../firmware/README.md) | Tab5 与 Passport 独立构建及历史真机记录 |
 | [个人多端方案](plan/2026-09-09-personal-multi-surface-integration-plan.md) | r6 产品方向与范围；源码状态以当前核对为准 |
+| [r7 真实闭环方案](plan/2026-09-15-real-loop-r7-plan.md) · [交接 prompt](plan/2026-09-15-real-loop-r7-plan-IMPL-PROMPT.md) | 从软件全绿到真实来源/设备/通知/恢复/七天日用；当前线上状态、D1–D11 完成定义、两个检查点 |
 | [P240 可行性](P240_FEASIBILITY.md) | 音频、按键实测与尚不支持的功能 |
 
 `00-inputs/` 是参考输入；`review/` 是带日期的历史证据与新审查；`device-surface-kit/` 和 `image2code/` 是合成设计材料。设计图不能证明原生实现、物理设备或真实来源完成。旧报告中的控制面绝对路径和 ignored artifact 只在当时本机有效，源码仓库不公开私有证据或凭据。
