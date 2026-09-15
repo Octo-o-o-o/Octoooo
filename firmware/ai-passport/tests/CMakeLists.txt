@@ -4,8 +4,9 @@ set(LV_BUILD_CONF_PATH "${CMAKE_CURRENT_LIST_DIR}/lv_conf.h" CACHE PATH "" FORCE
 set(CONFIG_LV_BUILD_DEMOS OFF CACHE BOOL "" FORCE)
 set(CONFIG_LV_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory(../managed_components/lvgl__lvgl lvgl)
-add_executable(ui_check ui_check.c ../main/lv_font_passport_16.c ../main/lv_font_passport_small.c ../main/passport_badge_image.c)
-target_include_directories(ui_check PRIVATE include ../../tab5/main ../components/bsp/include)
+add_executable(ui_check ui_check.c ../main/lv_font_passport_16.c ../main/lv_font_passport_small.c ../main/passport_badge_image.c ../main/passport_qr_images.c)
+target_include_directories(ui_check PRIVATE include ../../tab5/main ../../shared/octo_assistant ../components/bsp/include)
 target_link_libraries(ui_check PRIVATE lvgl m)
+target_compile_definitions(ui_check PRIVATE OCTO_QUOTA_MAX_ACCOUNTS=8)
 
 target_compile_options(ui_check PRIVATE -UNDEBUG)

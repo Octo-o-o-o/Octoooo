@@ -25,7 +25,10 @@ typedef enum {
 #define OCTO_UI_FREE_REPLY_MAX 240
 
 /* 网关用量投影的固定容量快照：网络层解析 cJSON 填充，UI 加锁拷贝后整表重建卡片。 */
+/* 小内存设备可在编译时下调账号容量（AI Passport 为 8），默认 16。 */
+#ifndef OCTO_QUOTA_MAX_ACCOUNTS
 #define OCTO_QUOTA_MAX_ACCOUNTS 16
+#endif
 #define OCTO_QUOTA_MAX_WINDOWS 6
 
 typedef struct {
@@ -87,6 +90,7 @@ void octo_ui_show_empty(void);
 void octo_ui_show_feedback(const char *message);
 void octo_ui_restore_action(octo_ui_action_t action, const char *status);
 void octo_ui_quota_update(const octo_quota_snapshot_t *snap);
+void octo_ui_quota_forbidden(void);
 void octo_ui_voice_event(octo_ui_voice_event_t event, const char *text);
 
 void octo_ui_show_history_page(const octo_ui_activity_summary_t *items, size_t count);

@@ -139,3 +139,39 @@ describe("consistent sync", () => {
     expect(cache.acceptDelta(epoch, all.cursor!, delta)).toBe(false); expect(cache.list()).toEqual([]);
   });
 });
+describe("sync change-log retention", () => {
+  const count = (f: ReturnType<typeof fixture>) => (f.store.database.prepare("SELECT count(*) AS n FROM sync_changes").get() as { n: number }).n;
+  const reason = (fn: () => unknown): string => { try { fn(); return "none"; } catch (error) { return (error as { reason?: string }).reason ?? "other"; } };
+  it("prunes only below the lowest live delta cursor or snapshot watermark, so no live cursor ever sees a gap", () => {
+    const f = fixture(); const start = Date.now(); const at = (ms: number) => new Date(start + ms).toISOString();
+    f.activity(); f.activity(); expect(count(f)).toBeGreaterThan(0);
+    const phone = f.sync.snapshot("phone", 50, undefined, at(0));
+    expect(phone.complete).toBe(true); expect(count(f)).toBe(0);
+    const later = [f.activity(), f.activity()]; expect(count(f)).toBe(2);
+    const partial = f.sync.snapshot("other", 1, undefined, at(1000));
+    expect(partial.complete).toBe(false); expect(count(f)).toBe(2);
+    const delta = f.sync.delta("phone", phone.cursor!, 50, at(2000));
+    expect(delta.changes.map((change) => change.id).sort()).toEqual(later.map((activity) => activity.id).sort());
+    expect(count(f)).toBe(2);
+    let rest = partial;
+    while (!rest.complete) rest = f.sync.snapshot("other", 1, rest.next_page!, at(3000));
+    expect(rest.watermark).toBe(partial.watermark); expect(rest.total).toBe(4);
+    // "other" snapshotted after the later activities, so its delta is empty; "phone" still replays them from its old cursor.
+    expect(f.sync.delta("other", rest.cursor!, 50, at(4000)).changes).toEqual([]);
+    expect(count(f)).toBe(2);
+    expect(f.sync.delta("phone", phone.cursor!, 50, at(5000)).changes).toHaveLength(2);
+    expect(reason(() => f.sync.delta("phone", phone.cursor!, 50, at(6000)))).toBe("none");
+  });
+  it("after every cursor expires the log is emptied and a stale cursor is rejected as expired, not as a gap", () => {
+    const f = fixture(); const start = Date.now(); const at = (ms: number) => new Date(start + ms).toISOString();
+    f.activity(); const phone = f.sync.snapshot("phone", 50, undefined, at(0)); f.activity(); f.activity();
+    expect(count(f)).toBe(2);
+    const week = 8 * 24 * 60 * 60 * 1000;
+    const fresh = f.sync.snapshot("other", 50, undefined, at(week));
+    expect(fresh.complete).toBe(true); expect(count(f)).toBe(0);
+    expect(reason(() => f.sync.delta("phone", phone.cursor!, 50, at(week + 1000)))).toMatch(/^(expired|cursor_invalid)$/u);
+    f.activity();
+    expect(f.sync.delta("other", fresh.cursor!, 50, at(week + 2000)).changes).toHaveLength(1);
+    expect(reason(() => f.sync.delta("other", fresh.cursor!, 50, at(week + 3000)))).toBe("none");
+  });
+});

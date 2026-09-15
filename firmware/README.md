@@ -4,7 +4,7 @@
 
 | 设备 | 固件入口 | 当前边界 |
 |---|---|---|
-| M5Stack Tab5 | [tab5](tab5/README.md) | ESP32-P4 + C6，横屏触摸、语音及 SD 媒体；实机历史见该目录 |
+| M5Stack Tab5 | [tab5](tab5/README.md) | ESP32-P4 + C6，横屏触摸、语音及 SD 媒体；真机抓屏见该目录「真机抓屏」；实机历史见该目录 |
 | FoloToy AI Passport | [ai-passport](ai-passport/README.md) | ESP32-C3，240×320、三个按键；2026-09-12 已刷入、配对及真实用量同步；修正版物理体验待验 |
 | Waveshare ESP32-S3-Touch-AMOLED-1.75C | 现有外部 Round Agent Monitor 仓库 | 以下为整合评估，本次未迁移或刷写微雪 |
 

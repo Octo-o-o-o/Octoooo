@@ -5,3 +5,4 @@ dependencies:
   espressif/esp_hosted: "3.0.6"
   espressif/esp_wifi_remote: "1.6.4"
   espressif/esp_websocket_client: "1.8.0"
+  espressif/usb_host_hid: "^1.0.1"

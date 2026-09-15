@@ -82,6 +82,7 @@ JSON 进入：
 所选为 `1.0.0` 时 `capabilities` 必须省略或 `[]`，非空 → 关闭，`code=capability_version_mismatch`，不写库。
 未知 / 不在闭集的 `protocol_version` → 关闭（close `4406`），`code=unsupported_protocol_version`，不写 Device / pairings。
 `auth.ok` 在所选为 `1.1.0` 时回显 `protocol_version` / `capabilities` / `activity_schema` / `event_schema`。
+`auth.ok` 与随后的 `sync` 都带 UTC ISO8601 `server_time`，设备可用来校待机钟。
 
 ### 1.1 对 1.0 消费者下投影
 
@@ -113,7 +114,8 @@ JSON 进入：
 ## 语音输入（audio.*）
 
 Surface 可经 WS 上传短语音，由可选的外部 STT 命令（`OCTO_STT_COMMAND`）识别为文本回发。
-三条 client→gateway 消息均要求已认证且持 `reply:create` scope（与 `reply.submit` 相同）：
+本节描述不带 `conversation_id` 的回复草稿/提交模式；设备语音助手（能力协商、`audio.cancel`、失败 `code`、助手查询与确认）以 [voice-assistant.md](voice-assistant.md) 为准，两者共用下列上传限制。
+client→gateway 音频消息均要求已认证且持 `reply:create` scope（与 `reply.submit` 相同）：
 
 ```json
 {"type":"audio.begin","audio_id":"<uuid>","activity_id":"<uuid, 可选>","codec":"pcm-s16le","sample_rate":16000,"channels":1,"duration_ms":12345,"request_id":"<uuid, 可选>","submit":true}
@@ -129,8 +131,9 @@ Surface 可经 WS 上传短语音，由可选的外部 STT 命令（`OCTO_STT_CO
 - 资源上限：WS 单帧 maxPayload 32KB（每块 `data` ≤ 32768 base64 字符，帧体含 JSON 开销须自行
   留余量）；解码后累计 ≤ 1 MiB；`seq` 必须从 0 连续递增；每台设备同时只有一个进行中的会话
   （新 `audio.begin` 丢弃旧会话）；会话 120s 过期（访问时惰性清理 + 定时清扫，网关停止时全部中止）。
-  违反任一限制 → `{type:"audio.result","audio_id":"...","status":"failed","error":"..."}` 并清除会话；
-  begin 参数本身非法走既有 `{type:"error"}` 帧。
+  违反任一限制 → `{type:"audio.result","audio_id":"...","status":"failed","error":"...","code":"..."}` 并清除会话；
+  begin 参数本身非法走既有 `{type:"error"}` 帧。两块间隔超过 15s 视为会话过期；短于 300ms 或静音（峰值 <300 且 RMS <50）
+  的音频不调用 STT，分别以 `too_short`、`silent` 失败；实际时长超过 begin 声明 500ms 以上为 `too_long`。
 - gateway→client 时序：`audio.end` 校验与组装通过后先发
   `{type:"audio.accepted","audio_id":"...","bytes":N}`，在原设备绑定和授权仍有效时发送终态 `audio.result`；撤销、换绑、scope 收缩或网关停止时丢弃迟到结果，不向失效设备承诺终态：
   - `status:"unconfigured"`：未配置 STT 命令，音频丢弃，不写任何存储；
@@ -138,7 +141,8 @@ Surface 可经 WS 上传短语音，由可选的外部 STT 命令（`OCTO_STT_CO
     `reply.submit` 响应完全同形的 `reply.accepted`（`destination:"test-inbox"`），
     `submit:false` 时不写存储、不发 `reply.accepted`（草稿模式）；
   - `status:"failed"`：解码 / 组装 / STT 执行 / 空识别结果 / `recordReply` ClientError
-    （如 request_id 已绑定不同文本的 409）均归一到此，`error` 带可读原因。
+    （如 request_id 已绑定不同文本的 409）均归一到此，`error` 带可读原因，`code` 带机器可判定原因（码表见 voice-assistant.md）。
+  - `status:"cancelled"`：设备发送 `audio.cancel`，或同设备新的 begin 中止了仍在识别的助手音频。
 - `submit:true` 时识别文本复用 `ActivityService.recordReply` 原路径：同一 `reply.received` 信封
   （schema_version `1.0.0`、`source.kind:"surface"`、`source_trust=untrusted`、`action_risk=L0`、
   `side_effect_allowed=false`、`destination="test-inbox"`），`(device_id, request_id)` 幂等语义

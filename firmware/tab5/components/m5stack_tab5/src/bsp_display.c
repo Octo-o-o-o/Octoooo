@@ -563,7 +563,7 @@ lv_display_t *bsp_display_start(void)
 #endif
         .flags = {
             .buff_dma = true,
-            .buff_spiram = false,
+            .buff_spiram = true,
             .sw_rotate = true,
         }
     };

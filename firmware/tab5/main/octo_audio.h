@@ -14,9 +14,15 @@ typedef void (*octo_audio_done_cb_t)(const uint8_t *pcm, size_t len, uint32_t du
                                      esp_err_t err, void *ctx);
 
 esp_err_t octo_audio_init(void);
+/* 回复草稿录音：绑定当前事项。 */
 esp_err_t octo_audio_start(const char *activity_id);
+/* 语音助手录音：不绑定事项，录完后上传到助手会话。 */
+esp_err_t octo_audio_start_assistant(void);
 void octo_audio_stop(void);
+/* 取消：停止采集且不触发上传回调。 */
+void octo_audio_cancel(void);
 bool octo_audio_is_recording(void);
+bool octo_audio_is_assistant(void);
 
 /* 缓冲区在下一次 octo_audio_start 之前保持有效，上传路径直接读取。 */
 const uint8_t *octo_audio_last_buffer(void);

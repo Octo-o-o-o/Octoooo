@@ -1580,3 +1580,13 @@ html[data-skin="paper"] .reply input {
 .quota-metadata { margin-top: 10px; line-height: 1.7; }
 .quota-value { display: block; font-size: 1.6rem; margin: 8px 0; }
 .quota-permission { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
+
+/* ---------- 来源任务 ---------- */
+.source-stats { display: flex; gap: 22px; flex-wrap: wrap; margin: 0 0 16px; }
+.source-stats .widget-stat b { display: block; font: 700 1.8rem var(--font-mono); }
+.source-stats .widget-stat span { color: var(--faint); font-size: .78rem; }
+.source-task { min-width: 0; overflow-wrap: anywhere; }
+.source-task-head { display: flex; align-items: center; gap: 10px; padding: 13px 18px 0; }
+.source-task-head h3 { margin: 0; font-size: 1rem; flex: 1 1 auto; min-width: 0; }
+.source-task > .section-note { padding: 6px 18px 0; }
+.source-task-metadata { padding: 0 18px 16px; line-height: 1.7; }

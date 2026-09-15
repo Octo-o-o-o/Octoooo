@@ -70,7 +70,25 @@ menu "Octoooo Tab5 Configuration"
         string "NTP server for the standby clock"
         default "pool.ntp.org"
         help
-            Only drives the standby page clock. If the network cannot reach
-            it, the clock stays hidden and every other feature is unaffected.
+            Supplementary SNTP source for the standby clock. The device also
+            applies gateway server_time and extra NTP fallbacks. If none of
+            those work, the lock screen shows 对时中 and every other feature
+            is unaffected.
+
+    config OCTO_WEATHER_LAT
+        string "Lock-screen weather latitude"
+        default "31.23"
+        help
+            Open-Meteo coordinate for the lock-screen weather line. Default
+            is Shanghai. Change it locally in sdkconfig; do not commit a
+            personal location.
+
+    config OCTO_WEATHER_LON
+        string "Lock-screen weather longitude"
+        default "121.47"
+        help
+            Open-Meteo coordinate for the lock-screen weather line. Default
+            is Shanghai. Change it locally in sdkconfig; do not commit a
+            personal location.
 
 endmenu

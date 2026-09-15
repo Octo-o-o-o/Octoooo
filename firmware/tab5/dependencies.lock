@@ -413,6 +413,30 @@ dependencies:
     - esp32h4
     - linux
     version: 1.5.0
+  espressif/usb_host_hid:
+    component_hash: 74b9c84cd2921a5e987f504c1713ca7819f7e8be80565e5253e9e9c7e07ab881
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    - name: espressif/usb
+      registry_url: https://components.espressif.com
+      require: public
+      rules:
+      - if: idf_version >=6.0
+      - if: target not in ["linux"]
+      version: ^1.0.0
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    targets:
+    - esp32s2
+    - esp32s3
+    - esp32p4
+    - esp32h4
+    - esp32s31
+    - linux
+    version: 1.2.1
   espressif/usb_host_uvc:
     component_hash: f20c4e4dea50536e2e29daaf589b5f5984402284c155867daef27d6b64869f78
     dependencies:
@@ -477,7 +501,8 @@ direct_dependencies:
 - espressif/esp_wifi_remote
 - espressif/m5stack_tab5
 - espressif/usb
+- espressif/usb_host_hid
 - idf
-manifest_hash: c60c3a87bf3038d5d92800cf89339c6002abeb930e6eb1d2d9f0bf062853e868
+manifest_hash: ebefdf492850b37f1c86b12f1c76bd710af11e97b9465f1dec224ee773851d61
 target: esp32p4
 version: 2.0.0

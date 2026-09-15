@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/time.h>
+#include <time.h>
 
 #ifndef OCTO_NATIVE_WIFI
 #include "bsp/esp-bsp.h"
@@ -23,6 +25,7 @@
 #include "esp_hosted.h"
 #include "esp_io_expander.h"
 #endif
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_netif.h"
 #include "esp_random.h"
@@ -30,6 +33,8 @@
 #include "esp_websocket_client.h"
 #include "esp_wifi.h"
 #include "mbedtls/base64.h"
+#include "octo_assistant_client.h"
+#include "octo_assistant_ui.h"
 #include "octo_audio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
@@ -49,6 +54,8 @@
 #define OCTO_AUDIO_CHUNK_RAW (18 * 1024)
 #define OCTO_AUDIO_BASE64_CAPACITY (24 * 1024 + 8)
 #define OCTO_AUDIO_BYTES_PER_MS 32
+/* 助手上传分块：2880 字节 PCM → 3840 字符 base64，整帧低于 WS 客户端 4096 字节缓冲。 */
+#define OCTO_ASSISTANT_CHUNK_BYTES 2880
 
 typedef struct {
     bool used;
@@ -58,10 +65,21 @@ typedef struct {
     char *body;
 } octo_activity_t;
 
+typedef enum {
+    ASSISTANT_COMMAND_NONE,
+    ASSISTANT_COMMAND_UPLOAD,
+    ASSISTANT_COMMAND_CONFIRM_ACCEPT,
+    ASSISTANT_COMMAND_CONFIRM_REJECT,
+    ASSISTANT_COMMAND_CANCEL,
+    ASSISTANT_COMMAND_STATUS,
+    ASSISTANT_COMMAND_NEW_CONVERSATION,
+} assistant_command_t;
+
 typedef struct {
     octo_ui_action_t action;
     char activity_id[37];
     char text[OCTO_UI_FREE_REPLY_MAX + 1];
+    uint8_t assistant_command;
 } octo_action_message_t;
 
 static const char *TAG = "octo_network";
@@ -89,6 +107,19 @@ static octo_activity_t s_activities[OCTO_ACTIVITY_CAPACITY];
  * 到设备输入框，不直接落 test-inbox。 */
 static bool s_audio_pending;
 static char s_audio_base64[OCTO_AUDIO_BASE64_CAPACITY];
+/* 当前草稿上传的 audio_id：旧请求迟到的 accepted/result 不得覆盖新录音或输入框。 */
+static char s_audio_id[37];
+
+/* 语音助手（不依赖选中事项）：协议状态由 s_assistant_mutex 保护，发送帧只归动作任务使用。
+ * 锁序：projection → assistant → 显示锁。录完整段后分块上传。 */
+static SemaphoreHandle_t s_assistant_mutex;
+static oac_client_t s_assistant;
+static oac_event_t s_assistant_event;
+static char s_assistant_frame[4096];
+
+static void assistant_disconnected(void);
+static void assistant_request_status(void);
+static void assistant_handle_message(const cJSON *message);
 
 static bool starts_with(const char *value, const char *prefix)
 {
@@ -137,6 +168,58 @@ static const char *json_string(const cJSON *object, const char *key)
     return cJSON_IsString(value) && value->valuestring != NULL ? value->valuestring : NULL;
 }
 
+/* 与 octo_ui.c 相同的网关 UTC ISO8601：YYYY-MM-DDTHH:MM:SS[.sss]Z。 */
+static bool parse_iso8601_utc(const char *text, time_t *out)
+{
+    if (text == NULL || strlen(text) < 19 || text[4] != '-' || text[7] != '-' ||
+        text[10] != 'T' || text[13] != ':' || text[16] != ':') {
+        return false;
+    }
+    int digits[14];
+    const int positions[14] = { 0, 1, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18 };
+    for (size_t index = 0; index < 14; ++index) {
+        const unsigned char current = (unsigned char)text[positions[index]];
+        if (!isdigit(current)) {
+            return false;
+        }
+        digits[index] = current - '0';
+    }
+    const int year = digits[0] * 1000 + digits[1] * 100 + digits[2] * 10 + digits[3];
+    const int month = digits[4] * 10 + digits[5];
+    const int day = digits[6] * 10 + digits[7];
+    const int hour = digits[8] * 10 + digits[9];
+    const int minute = digits[10] * 10 + digits[11];
+    const int second = digits[12] * 10 + digits[13];
+    if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 ||
+        second > 60) {
+        return false;
+    }
+    const int adjusted_year = month <= 2 ? year - 1 : year;
+    const int era = (adjusted_year >= 0 ? adjusted_year : adjusted_year - 399) / 400;
+    const unsigned yoe = (unsigned)(adjusted_year - era * 400);
+    const unsigned doy =
+        (153 * (unsigned)(month + (month > 2 ? -3 : 9)) + 2) / 5 + (unsigned)day - 1;
+    const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    const long days = (long)era * 146097 + (long)doe - 719468;
+    *out = (time_t)(days * 86400 + hour * 3600 + minute * 60 + second);
+    return true;
+}
+
+/* 待机钟只认 2026-01-01 之后的时间；网关 server_time 可在 SNTP 不可达时校时。 */
+static void apply_server_time(const char *iso)
+{
+    time_t parsed = 0;
+    if (!parse_iso8601_utc(iso, &parsed) || parsed < 1767225600) {
+        return;
+    }
+    const struct timeval tv = { .tv_sec = parsed, .tv_usec = 0 };
+    if (settimeofday(&tv, NULL) != 0) {
+        ESP_LOGW(TAG, "settimeofday failed");
+        return;
+    }
+    ESP_LOGI(TAG, "clock from gateway %s", iso);
+}
+
 static void new_uuid_v4(char out[37])
 {
     uint8_t bytes[16];
@@ -158,22 +241,105 @@ static void copy_json_string(char *dest, size_t dest_size, const cJSON *object, 
     }
 }
 
-/* A usage card represents one fact on the current authenticated snapshot page. */
-static void parse_page_quota(const cJSON *items, octo_quota_snapshot_t *snap)
+/* quota.sync / quota.updated 的投影体解析进定长快照。 */
+static void parse_quota(const cJSON *quota, octo_quota_snapshot_t *snap)
+{
+    memset(snap, 0, sizeof(*snap));
+    copy_json_string(snap->generated_at, sizeof(snap->generated_at), quota, "generated_at");
+    const cJSON *sampler = cJSON_GetObjectItemCaseSensitive(quota, "sampler");
+    if (cJSON_IsObject(sampler)) {
+        snap->sampler_configured =
+            cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(sampler, "configured"));
+        const cJSON *interval_ms = cJSON_GetObjectItemCaseSensitive(sampler, "interval_ms");
+        if (cJSON_IsNumber(interval_ms) && interval_ms->valuedouble > 0) {
+            snap->sampler_interval_ms = (uint32_t)interval_ms->valuedouble;
+        }
+        copy_json_string(snap->sampler_last_success_at, sizeof(snap->sampler_last_success_at),
+                         sampler, "last_success_at");
+        copy_json_string(snap->sampler_last_error, sizeof(snap->sampler_last_error), sampler,
+                         "last_error");
+    }
+    const cJSON *accounts = cJSON_GetObjectItemCaseSensitive(quota, "accounts");
+    const cJSON *account;
+    cJSON_ArrayForEach(account, accounts) {
+        if (snap->account_count >= OCTO_QUOTA_MAX_ACCOUNTS || !cJSON_IsObject(account)) {
+            continue;
+        }
+        octo_quota_account_t *out = &snap->accounts[snap->account_count];
+        copy_json_string(out->provider, sizeof(out->provider), account, "provider");
+        copy_json_string(out->account, sizeof(out->account), account, "account");
+        copy_json_string(out->label, sizeof(out->label), account, "label");
+        const cJSON *windows = cJSON_GetObjectItemCaseSensitive(account, "windows");
+        const cJSON *window;
+        cJSON_ArrayForEach(window, windows) {
+            if (out->window_count >= OCTO_QUOTA_MAX_WINDOWS || !cJSON_IsObject(window)) {
+                continue;
+            }
+            octo_quota_window_t *slot = &out->windows[out->window_count];
+            copy_json_string(slot->key, sizeof(slot->key), window, "key");
+            copy_json_string(slot->title, sizeof(slot->title), window, "title");
+            copy_json_string(slot->resets_at, sizeof(slot->resets_at), window, "resets_at");
+            copy_json_string(slot->reset_description, sizeof(slot->reset_description), window,
+                             "reset_description");
+            copy_json_string(slot->sampled_at, sizeof(slot->sampled_at), window, "sampled_at");
+            const cJSON *window_minutes =
+                cJSON_GetObjectItemCaseSensitive(window, "window_minutes");
+            if (cJSON_IsNumber(window_minutes)) {
+                slot->window_minutes = (int)window_minutes->valuedouble;
+            }
+            const cJSON *used_percent =
+                cJSON_GetObjectItemCaseSensitive(window, "used_percent");
+            if (cJSON_IsNumber(used_percent)) {
+                slot->used_percent = (float)used_percent->valuedouble;
+                slot->has_value = true;
+            }
+            slot->stale = cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(window, "stale"));
+            ++out->window_count;
+        }
+        ++snap->account_count;
+    }
+}
+
+/* 分页里的 usage 事实只作补充；首页 16 条通常全是事项，不能覆盖 quota.sync。 */
+static bool parse_page_quota(const cJSON *items, octo_quota_snapshot_t *snap)
 {
     memset(snap, 0, sizeof(*snap));
     const cJSON *item;
     cJSON_ArrayForEach(item, items) {
         const char *kind = json_string(item, "kind");
-        if (!kind || strcmp(kind, "usage") != 0) continue;
+        if (!kind || strcmp(kind, "usage") != 0) {
+            continue;
+        }
         const cJSON *fact = cJSON_GetObjectItemCaseSensitive(item, "value");
-        if (!cJSON_IsObject(fact) || snap->account_count >= OCTO_QUOTA_MAX_ACCOUNTS) continue;
-        octo_quota_account_t *out = &snap->accounts[snap->account_count++];
-        copy_json_string(out->provider, sizeof(out->provider), fact, "provider");
-        copy_json_string(out->account, sizeof(out->account), fact, "account");
-        copy_json_string(out->label, sizeof(out->label), fact, "provider");
-        out->window_count = 1;
-        octo_quota_window_t *slot = &out->windows[0];
+        if (!cJSON_IsObject(fact)) {
+            continue;
+        }
+        const char *provider = json_string(fact, "provider");
+        const char *account = json_string(fact, "account");
+        if (provider == NULL || account == NULL) {
+            continue;
+        }
+        octo_quota_account_t *out = NULL;
+        for (size_t index = 0; index < snap->account_count; ++index) {
+            if (strcmp(snap->accounts[index].provider, provider) == 0 &&
+                strcmp(snap->accounts[index].account, account) == 0) {
+                out = &snap->accounts[index];
+                break;
+            }
+        }
+        if (out == NULL) {
+            if (snap->account_count >= OCTO_QUOTA_MAX_ACCOUNTS) {
+                continue;
+            }
+            out = &snap->accounts[snap->account_count++];
+            strlcpy(out->provider, provider, sizeof(out->provider));
+            strlcpy(out->account, account, sizeof(out->account));
+            copy_json_string(out->label, sizeof(out->label), fact, "provider");
+        }
+        if (out->window_count >= OCTO_QUOTA_MAX_WINDOWS) {
+            continue;
+        }
+        octo_quota_window_t *slot = &out->windows[out->window_count++];
         copy_json_string(slot->key, sizeof(slot->key), fact, "window");
         copy_json_string(slot->title, sizeof(slot->title), fact, "window");
         copy_json_string(slot->sampled_at, sizeof(slot->sampled_at), fact, "observed_at");
@@ -181,13 +347,20 @@ static void parse_page_quota(const cJSON *items, octo_quota_snapshot_t *snap)
         const cJSON *value = cJSON_GetObjectItemCaseSensitive(fact, "value");
         if (cJSON_IsNumber(value) && isfinite(value->valuedouble) && value->valuedouble >= 0) {
             slot->used_percent = (float)value->valuedouble;
-            slot->has_value = isfinite(slot->used_percent);
+            slot->has_value = true;
         }
-        slot->stale = cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(fact, "stale")) || !slot->sampled_at[0];
+        slot->stale = cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(fact, "stale")) ||
+                      slot->sampled_at[0] == '\0';
         const cJSON *minutes = cJSON_GetObjectItemCaseSensitive(fact, "window_minutes");
-        if (cJSON_IsNumber(minutes) && minutes->valuedouble > 0 && minutes->valuedouble <= INT32_MAX)
+        if (cJSON_IsNumber(minutes) && minutes->valuedouble > 0 &&
+            minutes->valuedouble <= INT32_MAX) {
             slot->window_minutes = (int)minutes->valuedouble;
+        }
     }
+    if (snap->account_count > 0) {
+        snap->sampler_configured = true;
+    }
+    return snap->account_count > 0;
 }
 
 static esp_err_t initialize_nvs(void)
@@ -400,6 +573,18 @@ static bool upsert_activity(const cJSON *activity)
     return true;
 }
 
+static esp_err_t send_text(const char *text, size_t length, TickType_t timeout)
+{
+    esp_err_t result = ESP_ERR_INVALID_STATE;
+    if (s_websocket != NULL && esp_websocket_client_is_connected(s_websocket) &&
+        xSemaphoreTake(s_send_mutex, timeout) == pdTRUE) {
+        const int sent = esp_websocket_client_send_text(s_websocket, text, (int)length, timeout);
+        xSemaphoreGive(s_send_mutex);
+        result = sent >= 0 ? ESP_OK : ESP_FAIL;
+    }
+    return result;
+}
+
 static esp_err_t send_json(cJSON *message)
 {
     if (message == NULL) {
@@ -410,15 +595,7 @@ static esp_err_t send_json(cJSON *message)
     if (encoded == NULL) {
         return ESP_ERR_NO_MEM;
     }
-
-    esp_err_t result = ESP_ERR_INVALID_STATE;
-    if (s_websocket != NULL && esp_websocket_client_is_connected(s_websocket) &&
-        xSemaphoreTake(s_send_mutex, pdMS_TO_TICKS(2000)) == pdTRUE) {
-        const int sent = esp_websocket_client_send_text(
-            s_websocket, encoded, strlen(encoded), pdMS_TO_TICKS(2000));
-        xSemaphoreGive(s_send_mutex);
-        result = sent >= 0 ? ESP_OK : ESP_FAIL;
-    }
+    const esp_err_t result = send_text(encoded, strlen(encoded), pdMS_TO_TICKS(2000));
     cJSON_free(encoded);
     return result;
 }
@@ -464,8 +641,17 @@ static void clear_projection_locked(bool disconnected)
     memset(&s_page, 0, sizeof(s_page));
     octo_ui_observations_update(NULL, 0);
     octo_ui_show_list(NULL, 0);
-    static const octo_quota_snapshot_t empty_quota;
-    octo_ui_quota_update(&empty_quota);
+    /* 快照过期/重认证只清事项页，不把已到的用量投影打成空卡。 */
+    if (disconnected) {
+        static const octo_quota_snapshot_t empty_quota;
+        octo_ui_quota_update(&empty_quota);
+        s_audio_id[0] = '\0';
+        if (s_audio_pending) {
+            s_audio_pending = false;
+            octo_ui_voice_event(OCTO_UI_VOICE_FAILED, "连接已中断，请重试");
+        }
+        assistant_disconnected();
+    }
 }
 
 static void invalidate_projection(bool disconnected)
@@ -473,6 +659,102 @@ static void invalidate_projection(bool disconnected)
     xSemaphoreTake(s_projection_mutex, portMAX_DELAY);
     clear_projection_locked(disconnected);
     xSemaphoreGive(s_projection_mutex);
+}
+
+static void fetch_quota(void)
+{
+    xSemaphoreTake(s_projection_mutex, portMAX_DELAY);
+    const unsigned epoch = s_projection_epoch;
+    const bool authenticated = s_authenticated;
+    xSemaphoreGive(s_projection_mutex);
+    if (!authenticated || s_device_token[0] == '\0') {
+        return;
+    }
+    const char *authority = strstr(CONFIG_OCTO_GATEWAY_WS_URL, "://");
+    if (authority == NULL) {
+        return;
+    }
+    authority += 3;
+    const size_t length = strcspn(authority, "/");
+    if (length == 0 || length > 255) {
+        return;
+    }
+    char url[512];
+    snprintf(url, sizeof(url), "%s%.*s/v1/quota",
+             starts_with(CONFIG_OCTO_GATEWAY_WS_URL, "wss:") ? "https://" : "http://",
+             (int)length, authority);
+    const esp_http_client_config_t config = {
+        .url = url,
+        .method = HTTP_METHOD_GET,
+        .timeout_ms = 15000,
+        .disable_auto_redirect = true,
+        .crt_bundle_attach = esp_crt_bundle_attach,
+    };
+    esp_http_client_handle_t client = esp_http_client_init(&config);
+    char bearer[OCTO_TOKEN_CAPACITY + 8];
+    snprintf(bearer, sizeof(bearer), "Bearer %s", s_device_token);
+    bool ok = client != NULL;
+    int status = 0;
+    char *body = NULL;
+    size_t used = 0;
+    if (ok) {
+        esp_http_client_set_header(client, "Authorization", bearer);
+        esp_http_client_set_header(client, "x-octo-device-id", CONFIG_OCTO_DEVICE_ID);
+        esp_http_client_set_header(client, "Octoooo-Protocol-Version", "1.1.0");
+        ok = esp_http_client_open(client, 0) == ESP_OK;
+    }
+    if (ok) {
+        const int64_t content_length = esp_http_client_fetch_headers(client);
+        status = esp_http_client_get_status_code(client);
+        ok = status == 200 && content_length <= 64 * 1024;
+    }
+    if (ok) {
+        char chunk[1024];
+        for (;;) {
+            const int got = esp_http_client_read(client, chunk, sizeof(chunk));
+            if (got < 0) {
+                ok = false;
+                break;
+            }
+            if (got == 0) {
+                ok = esp_http_client_is_complete_data_received(client);
+                break;
+            }
+            if (used + (size_t)got > 64 * 1024) {
+                ok = false;
+                break;
+            }
+            char *grown = realloc(body, used + (size_t)got + 1);
+            if (grown == NULL) {
+                ok = false;
+                break;
+            }
+            body = grown;
+            memcpy(body + used, chunk, (size_t)got);
+            used += (size_t)got;
+            body[used] = '\0';
+        }
+    }
+    if (client != NULL) {
+        esp_http_client_cleanup(client);
+    }
+    memset(bearer, 0, sizeof(bearer));
+    if (status == 403) {
+        octo_ui_quota_forbidden();
+        free(body);
+        return;
+    }
+    cJSON *json = ok && body != NULL ? cJSON_Parse(body) : NULL;
+    free(body);
+    const cJSON *quota = cJSON_IsObject(json) ? cJSON_GetObjectItemCaseSensitive(json, "quota") : NULL;
+    xSemaphoreTake(s_projection_mutex, portMAX_DELAY);
+    if (epoch == s_projection_epoch && s_authenticated && cJSON_IsObject(quota)) {
+        static octo_quota_snapshot_t snapshot;
+        parse_quota(quota, &snapshot);
+        octo_ui_quota_update(&snapshot);
+    }
+    xSemaphoreGive(s_projection_mutex);
+    cJSON_Delete(json);
 }
 
 static void fetch_snapshot_page(bool next)
@@ -553,8 +835,9 @@ static void fetch_snapshot_page(bool next)
         s_projection_has_lease = true;
         s_projection_fetched = xTaskGetTickCount();
         static octo_quota_snapshot_t quota_page;
-        parse_page_quota(cJSON_GetObjectItemCaseSensitive(json, "items"), &quota_page);
-        octo_ui_quota_update(&quota_page);
+        if (parse_page_quota(cJSON_GetObjectItemCaseSensitive(json, "items"), &quota_page)) {
+            octo_ui_quota_update(&quota_page);
+        }
         static octo_ui_activity_summary_t summaries[OCTO_ACTIVITY_CAPACITY];
         const size_t count = collect_summaries(summaries);
         octo_ui_show_history_page(summaries, count);
@@ -590,6 +873,7 @@ static void fetch_snapshot_page(bool next)
     }
     xSemaphoreGive(s_projection_mutex);
     cJSON_Delete(json);
+    fetch_quota();
 }
 
 static void handle_server_error(const cJSON *message)
@@ -606,7 +890,19 @@ static void handle_server_error(const cJSON *message)
     /* 语音上传等待应答期间的 error（如旧网关的「未知 WS 消息类型」）视为语音通道失败。 */
     if (s_audio_pending) {
         s_audio_pending = false;
+        s_audio_id[0] = '\0';
         octo_ui_voice_event(OCTO_UI_VOICE_FAILED, error);
+    }
+    /* error 帧没有关联标识，只在助手请求等待中时归到当前轮（含旧网关不认识 assistant.*）。 */
+    xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
+    if (oac_handle_error(&s_assistant, error, &s_assistant_event)) {
+        octo_assistant_ui_event(&s_assistant_event, &s_assistant.status);
+    }
+    xSemaphoreGive(s_assistant_mutex);
+    if (strcmp(error, "设备已配对，请使用已有 token 认证") == 0 && s_device_token[0] != '\0') {
+        octo_ui_set_status("正在认证", false);
+        send_authentication();
+        return;
     }
     if (strcmp(error, "设备认证失败") == 0) {
         invalidate_projection(true);
@@ -633,6 +929,10 @@ static void handle_message(const char *payload)
         cJSON_Delete(message);
         return;
     }
+    const char *server_time = json_string(message, "server_time");
+    if (server_time != NULL) {
+        apply_server_time(server_time);
+    }
 
     if (strcmp(type, "hello") == 0) {
         send_authentication();
@@ -657,6 +957,7 @@ static void handle_message(const char *payload)
         xSemaphoreGive(s_projection_mutex);
         octo_ui_set_status("已安全连接 · 正在读取分页快照", true);
         octo_network_submit_action(OCTO_UI_ACTION_PAGE_FIRST, NULL, NULL);
+        assistant_request_status();
     } else if (strcmp(type, "sync") == 0) {
         /* Full legacy sync may exceed 16 entries; the authenticated HTTP page is authoritative. */
     } else if (strcmp(type, "activity.created") == 0 ||
@@ -666,19 +967,33 @@ static void handle_message(const char *payload)
     } else if (strcmp(type, "reply.accepted") == 0) {
         octo_ui_show_feedback("回发已进入无工具测试端");
     } else if (strcmp(type, "quota.sync") == 0 || strcmp(type, "quota.updated") == 0) {
-        octo_network_submit_action(OCTO_UI_ACTION_PAGE_FIRST, NULL, NULL);
-    } else if (strcmp(type, "audio.accepted") == 0) {
-        s_audio_pending = false;
-        octo_ui_voice_event(OCTO_UI_VOICE_RECOGNIZING, NULL);
-    } else if (strcmp(type, "audio.result") == 0) {
-        s_audio_pending = false;
-        const char *status = json_string(message, "status");
-        if (status != NULL && strcmp(status, "recognized") == 0) {
-            octo_ui_voice_event(OCTO_UI_VOICE_RECOGNIZED, json_string(message, "text"));
-        } else if (status != NULL && strcmp(status, "unconfigured") == 0) {
-            octo_ui_voice_event(OCTO_UI_VOICE_UNCONFIGURED, NULL);
-        } else {
-            octo_ui_voice_event(OCTO_UI_VOICE_FAILED, json_string(message, "error"));
+        const cJSON *quota = cJSON_GetObjectItemCaseSensitive(message, "quota");
+        if (cJSON_IsObject(quota)) {
+            static octo_quota_snapshot_t snapshot;
+            parse_quota(quota, &snapshot);
+            octo_ui_quota_update(&snapshot);
+        }
+    } else if (starts_with(type, "audio.") || starts_with(type, "assistant.")) {
+        const char *audio_id = json_string(message, "audio_id");
+        const bool draft = starts_with(type, "audio.") && s_audio_id[0] != '\0' && audio_id != NULL &&
+                           strcmp(audio_id, s_audio_id) == 0;
+        if (draft && strcmp(type, "audio.accepted") == 0) {
+            s_audio_pending = false;
+            octo_ui_voice_event(OCTO_UI_VOICE_RECOGNIZING, NULL);
+        } else if (draft && strcmp(type, "audio.result") == 0) {
+            s_audio_pending = false;
+            s_audio_id[0] = '\0';
+            const char *status = json_string(message, "status");
+            if (status != NULL && strcmp(status, "recognized") == 0) {
+                octo_ui_voice_event(OCTO_UI_VOICE_RECOGNIZED, json_string(message, "text"));
+            } else if (status != NULL && strcmp(status, "unconfigured") == 0) {
+                octo_ui_voice_event(OCTO_UI_VOICE_UNCONFIGURED, NULL);
+            } else {
+                octo_ui_voice_event(OCTO_UI_VOICE_FAILED, json_string(message, "error"));
+            }
+        } else if (!draft) {
+            /* 非当前草稿的音频消息交给助手适配器：属于当前助手轮次才生效，否则按迟到丢弃。 */
+            assistant_handle_message(message);
         }
     } else if (strcmp(type, "error") == 0) {
         handle_server_error(message);
@@ -731,6 +1046,7 @@ static void websocket_event_handler(void *handler_args, esp_event_base_t base, i
         octo_ui_set_status("正在认证", false);
         break;
     case WEBSOCKET_EVENT_DISCONNECTED:
+    case WEBSOCKET_EVENT_CLOSED: /* 正常关闭握手只发 CLOSED */
         invalidate_projection(true);
         octo_ui_set_status("网关断开，正在重连", false);
         break;
@@ -748,8 +1064,15 @@ static void websocket_event_handler(void *handler_args, esp_event_base_t base, i
 
 static bool s_sntp_started;
 
-/* 待机页时钟的时间来源：拿到 IP 后启动一次 SNTP 轮询（默认每小时校准）。
- * 网络不可达外网时校时失败只影响时钟显示，UI 其余功能不依赖它。 */
+static void sntp_synced(struct timeval *tv)
+{
+    if (tv != NULL) {
+        ESP_LOGI(TAG, "SNTP synced %lld", (long long)tv->tv_sec);
+    }
+}
+
+/* 待机钟优先用网关 server_time；SNTP 作补充。pool.ntp.org 在国内常失败，
+ * 且 lwIP 默认一小时才重试，所以额外挂国内 NTP。 */
 static void start_sntp_once(void)
 {
     if (s_sntp_started) {
@@ -758,6 +1081,13 @@ static void start_sntp_once(void)
     s_sntp_started = true;
     esp_sntp_setoperatingmode(SNTP_OPMODE_POLL);
     esp_sntp_setservername(0, CONFIG_OCTO_NTP_SERVER);
+#if CONFIG_LWIP_SNTP_MAX_SERVERS >= 2
+    esp_sntp_setservername(1, "ntp.aliyun.com");
+#endif
+#if CONFIG_LWIP_SNTP_MAX_SERVERS >= 3
+    esp_sntp_setservername(2, "ntp.tencent.com");
+#endif
+    esp_sntp_set_time_sync_notification_cb(sntp_synced);
     esp_sntp_init();
 }
 
@@ -859,11 +1189,15 @@ static esp_err_t start_wifi(void)
 
 #ifndef OCTO_NATIVE_WIFI
     ESP_RETURN_ON_ERROR(prepare_c6_coprocessor(), TAG, "Could not bring up the factory C6");
+    ESP_LOGI(TAG, "DMA free=%u largest=%u internal_dma=%u/%u before hosted",
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_DMA),
+             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA),
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL),
+             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
     if (esp_hosted_init() != 0 || esp_hosted_connect_to_slave() != 0) {
         ESP_LOGE(TAG, "Could not establish the ESP-Hosted link to the C6");
         return ESP_FAIL;
     }
-
 #endif
     wifi_init_config_t wifi_init = WIFI_INIT_CONFIG_DEFAULT();
     ESP_RETURN_ON_ERROR(esp_wifi_init(&wifi_init), TAG, "Wi-Fi init failed");
@@ -901,6 +1235,8 @@ static esp_err_t start_websocket(void)
         .buffer_size = 4096,
         .network_timeout_ms = 10000,
         .reconnect_timeout_ms = 2000,
+        /* 默认 false：网关正常关闭（如重启）后客户端任务退出，永不重连 */
+        .enable_close_reconnect = true,
         .crt_bundle_attach = secure ? esp_crt_bundle_attach : NULL,
     };
     s_websocket = esp_websocket_client_init(&config);
@@ -926,6 +1262,193 @@ static void fail_action(octo_ui_action_t action, const char *status)
     octo_ui_set_status(status, false);
 }
 
+/* 调用方持有 s_assistant_mutex。 */
+static void assistant_fail_locked(const char *code, const char *text)
+{
+    s_assistant.phase = OAC_PHASE_FAILED;
+    memset(&s_assistant_event, 0, sizeof(s_assistant_event));
+    s_assistant_event.kind = OAC_EVENT_FAILED;
+    s_assistant_event.phase = OAC_PHASE_FAILED;
+    strlcpy(s_assistant_event.code, code, sizeof(s_assistant_event.code));
+    strlcpy(s_assistant_event.text, text, sizeof(s_assistant_event.text));
+    octo_assistant_ui_event(&s_assistant_event, &s_assistant.status);
+}
+
+static void assistant_local_failure(const char *text)
+{
+    xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
+    assistant_fail_locked("local", text);
+    xSemaphoreGive(s_assistant_mutex);
+}
+
+static void assistant_disconnected(void)
+{
+    if (s_assistant_mutex == NULL) return;
+    xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
+    if (oac_handle_disconnect(&s_assistant, &s_assistant_event)) {
+        octo_assistant_ui_event(&s_assistant_event, &s_assistant.status);
+    }
+    xSemaphoreGive(s_assistant_mutex);
+}
+
+static void assistant_request_status(void)
+{
+    char request_id[37];
+    char frame[320];
+    new_uuid_v4(request_id);
+    xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
+    const int length = oac_build_status(&s_assistant, frame, sizeof(frame), request_id, OCTO_AUDIO_MAX_DURATION_MS, false);
+    xSemaphoreGive(s_assistant_mutex);
+    if (length < 0 || send_text(frame, (size_t)length, pdMS_TO_TICKS(2000)) != ESP_OK) {
+        ESP_LOGW(TAG, "Assistant status request not sent");
+    }
+}
+
+static void assistant_handle_message(const cJSON *message)
+{
+    xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
+    if (oac_handle_message(&s_assistant, message, &s_assistant_event)) {
+        ESP_LOGI(TAG, "Assistant event=%d phase=%s code=%s", s_assistant_event.kind,
+                 oac_phase_name(s_assistant.phase), s_assistant_event.code);
+        octo_assistant_ui_event(&s_assistant_event, &s_assistant.status);
+    }
+    xSemaphoreGive(s_assistant_mutex);
+}
+
+static esp_err_t assistant_send(int length)
+{
+    return length < 0 ? ESP_ERR_INVALID_STATE
+                      : send_text(s_assistant_frame, (size_t)length, pdMS_TO_TICKS(2000));
+}
+
+/* 录完分块上传：begin 声明实际时长；任一帧发送失败即通知网关丢弃本段并提示重试。 */
+static void assistant_upload(void)
+{
+    const uint8_t *pcm = octo_audio_last_buffer();
+    const size_t length = octo_audio_last_len();
+    if (!s_authenticated) {
+        assistant_local_failure("网关未连接，语音未发送");
+        return;
+    }
+    if (pcm == NULL || length == 0) {
+        assistant_local_failure("录音为空，请重试");
+        return;
+    }
+    char conversation_id[37], turn_id[37], audio_id[37];
+    new_uuid_v4(turn_id);
+    new_uuid_v4(audio_id);
+    xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
+    if (s_assistant.conversation_id[0] == '\0') {
+        new_uuid_v4(conversation_id);
+        oac_new_conversation(&s_assistant, conversation_id);
+    }
+    oac_begin_voice_turn(&s_assistant, turn_id, audio_id);
+    int frame = oac_build_audio_begin(&s_assistant, s_assistant_frame, sizeof(s_assistant_frame), 16000, 1,
+                                      (uint32_t)(length / OCTO_AUDIO_BYTES_PER_MS) + 1);
+    xSemaphoreGive(s_assistant_mutex);
+    bool ok = assistant_send(frame) == ESP_OK;
+    size_t offset = 0;
+    unsigned chunks = 0;
+    while (ok && offset < length) {
+        const size_t chunk = length - offset < OCTO_ASSISTANT_CHUNK_BYTES ? length - offset : OCTO_ASSISTANT_CHUNK_BYTES;
+        xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
+        frame = oac_build_audio_chunk(&s_assistant, s_assistant_frame, sizeof(s_assistant_frame), pcm + offset, chunk);
+        xSemaphoreGive(s_assistant_mutex);
+        if (frame < 0) {
+            /* 网关已判本轮失败或用户已取消，对应事件已送达界面。 */
+            return;
+        }
+        ok = assistant_send(frame) == ESP_OK;
+        offset += chunk;
+        ++chunks;
+    }
+    if (ok) {
+        xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
+        frame = oac_build_audio_end(&s_assistant, s_assistant_frame, sizeof(s_assistant_frame));
+        xSemaphoreGive(s_assistant_mutex);
+        if (frame < 0) return;
+        ok = assistant_send(frame) == ESP_OK;
+    }
+    if (!ok) {
+        xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
+        const int cancel = oac_build_audio_cancel(&s_assistant, s_assistant_frame, sizeof(s_assistant_frame));
+        if (s_assistant.phase == OAC_PHASE_CAPTURING || s_assistant.phase == OAC_PHASE_UPLOADED) {
+            assistant_fail_locked("send_failed", "语音上传发送失败，请重试");
+        }
+        xSemaphoreGive(s_assistant_mutex);
+        if (cancel > 0) (void)assistant_send(cancel);
+        return;
+    }
+    ESP_LOGI(TAG, "Assistant audio sent: %u bytes in %u chunks", (unsigned)length, chunks);
+}
+
+static void assistant_command(uint8_t command)
+{
+    if (command == ASSISTANT_COMMAND_UPLOAD) {
+        assistant_upload();
+        return;
+    }
+    if (command == ASSISTANT_COMMAND_STATUS) {
+        if (s_authenticated) assistant_request_status();
+        return;
+    }
+    static char cancel_audio[160];
+    int length = -1;
+    int audio_cancel = -1;
+    xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
+    if (command == ASSISTANT_COMMAND_CANCEL || command == ASSISTANT_COMMAND_NEW_CONVERSATION) {
+        if (oac_phase_waiting(s_assistant.phase) && s_assistant.audio_id[0] != '\0') {
+            audio_cancel = oac_build_audio_cancel(&s_assistant, cancel_audio, sizeof(cancel_audio));
+        }
+        if (s_assistant.phase != OAC_PHASE_IDLE && s_assistant.phase != OAC_PHASE_DONE &&
+            s_assistant.phase != OAC_PHASE_FAILED && s_assistant.phase != OAC_PHASE_CANCELLED) {
+            length = oac_build_cancel(&s_assistant, s_assistant_frame, sizeof(s_assistant_frame));
+        }
+        if (command == ASSISTANT_COMMAND_NEW_CONVERSATION) oac_end_conversation(&s_assistant);
+        else oac_abandon_turn(&s_assistant);
+    } else {
+        length = oac_build_confirm(&s_assistant, s_assistant_frame, sizeof(s_assistant_frame),
+                                   command == ASSISTANT_COMMAND_CONFIRM_ACCEPT);
+    }
+    xSemaphoreGive(s_assistant_mutex);
+    if (audio_cancel > 0) (void)send_text(cancel_audio, (size_t)audio_cancel, pdMS_TO_TICKS(2000));
+    if (length < 0) return;
+    const bool confirming = command == ASSISTANT_COMMAND_CONFIRM_ACCEPT || command == ASSISTANT_COMMAND_CONFIRM_REJECT;
+    if (assistant_send(length) != ESP_OK && confirming) {
+        xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
+        if (s_assistant.phase == OAC_PHASE_EXECUTING) assistant_fail_locked("send_failed", "选择没有发出，未执行任何操作");
+        xSemaphoreGive(s_assistant_mutex);
+    }
+}
+
+static void assistant_enqueue(assistant_command_t command)
+{
+    octo_action_message_t message = { .action = OCTO_UI_ACTION_BACK, .assistant_command = (uint8_t)command };
+    if (s_action_queue == NULL || xQueueSend(s_action_queue, &message, 0) != pdTRUE) {
+        ESP_LOGW(TAG, "Assistant command %d not queued", command);
+    }
+}
+
+void octo_network_assistant_request_status(void)
+{
+    assistant_enqueue(ASSISTANT_COMMAND_STATUS);
+}
+
+void octo_network_assistant_new_conversation(void)
+{
+    assistant_enqueue(ASSISTANT_COMMAND_NEW_CONVERSATION);
+}
+
+void octo_network_assistant_cancel(void)
+{
+    assistant_enqueue(ASSISTANT_COMMAND_CANCEL);
+}
+
+void octo_network_assistant_confirm(bool accept)
+{
+    assistant_enqueue(accept ? ASSISTANT_COMMAND_CONFIRM_ACCEPT : ASSISTANT_COMMAND_CONFIRM_REJECT);
+}
+
 /* 发送 audio.begin → audio.chunk ×N → audio.end；任一帧失败即进入可重试的失败态。
  * 草稿模式（submit:false）：识别文本只回投设备输入框，不直接落 test-inbox。 */
 static void upload_audio(const char *activity_id)
@@ -942,6 +1465,7 @@ static void upload_audio(const char *activity_id)
 
     char audio_id[37];
     new_uuid_v4(audio_id);
+    strlcpy(s_audio_id, audio_id, sizeof(s_audio_id));
 
     bool ok = false;
     cJSON *begin = new_message("audio.begin");
@@ -1003,8 +1527,16 @@ static void audio_done_cb(const uint8_t *pcm, size_t len, uint32_t duration_ms, 
                           void *ctx)
 {
     (void)pcm;
-    (void)duration_ms;
     (void)ctx;
+    if (octo_audio_is_assistant()) {
+        if (err != ESP_OK || len == 0) {
+            assistant_local_failure(err != ESP_OK ? "录音失败，请重试" : "录音为空，请重试");
+            return;
+        }
+        ESP_LOGI(TAG, "Assistant recording ready: %u bytes, %lu ms", (unsigned)len, (unsigned long)duration_ms);
+        assistant_enqueue(ASSISTANT_COMMAND_UPLOAD);
+        return;
+    }
     if (err != ESP_OK) {
         octo_ui_voice_event(OCTO_UI_VOICE_FAILED, "录音失败，请重试");
         return;
@@ -1037,6 +1569,10 @@ static void action_task(void *argument)
             fetch_snapshot_page(false);
         }
         if (xQueueReceive(s_action_queue, &action, pdMS_TO_TICKS(1000)) != pdTRUE) continue;
+        if (action.assistant_command != ASSISTANT_COMMAND_NONE) {
+            assistant_command(action.assistant_command);
+            continue;
+        }
 
         if (action.action == OCTO_UI_ACTION_PAGE_FIRST || action.action == OCTO_UI_ACTION_PAGE_NEXT || action.action == OCTO_UI_ACTION_HISTORY) {
             if (action.action == OCTO_UI_ACTION_HISTORY) s_history_mode = !s_history_mode;
@@ -1176,9 +1712,11 @@ esp_err_t octo_network_start(void)
     s_action_queue = xQueueCreate(OCTO_ACTION_QUEUE_LENGTH, sizeof(octo_action_message_t));
     s_send_mutex = xSemaphoreCreateMutex();
     s_projection_mutex = xSemaphoreCreateMutex();
-    if (s_action_queue == NULL || s_send_mutex == NULL || s_projection_mutex == NULL) {
+    s_assistant_mutex = xSemaphoreCreateMutex();
+    if (s_action_queue == NULL || s_send_mutex == NULL || s_projection_mutex == NULL || s_assistant_mutex == NULL) {
         return ESP_ERR_NO_MEM;
     }
+    oac_init(&s_assistant);
     octo_audio_set_done_cb(audio_done_cb, NULL);
 
     ESP_RETURN_ON_ERROR(initialize_nvs(), TAG, "NVS initialization failed");
@@ -1186,7 +1724,9 @@ esp_err_t octo_network_start(void)
     ESP_RETURN_ON_ERROR(start_wifi(), TAG, "Wi-Fi connection failed");
     ESP_RETURN_ON_ERROR(start_websocket(), TAG, "WebSocket startup failed");
 
-    if (xTaskCreate(action_task, "octo_actions", 6144, NULL, 5, NULL) != pdPASS) {
+    /* 快照页在本任务内完成 HTTP 读取、cJSON 解析与来源/用量行格式化（url/bearer/chunk/octo_page_t 同在栈上）；
+     * 6144 在授权含来源条目时于 snprintf 处栈保护故障，真机每约 13 秒复位一次。 */
+    if (xTaskCreate(action_task, "octo_actions", 12288, NULL, 5, NULL) != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
     return ESP_OK;

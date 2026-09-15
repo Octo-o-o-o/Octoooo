@@ -8,15 +8,15 @@
 |---|---|---|
 |GET/PUT `/v1/owner/devices/:id/query-grant`|owner；完整替换四字段 grant，不是追加|`authorization.ts`、`query-authorization.test.ts`|
 |PUT `/v1/owner/devices/:id/parent`|owner；`parent_id` 指定已绑定父设备|独立子身份、只读 scope 子集、父绑定撤销或替换后失效|
-|POST `/v2/source-observations`|source token；`{changed,observation}`；新当前事实 201，重复/旧观测 200|严格 input schema、持久 journal、乱序不覆盖|
-|GET `/v2/source-observations`|device `activity:view`＋source key grant；`{observations}`|弱端通用标题；只查已授权 source identity|
+|POST `/v2/source-observations`|source token；`{changed,observation[,attention]}`；新当前事实 201，重复/旧观测 200|严格 input schema、持久 journal、乱序不覆盖。注意力桥接（2026-09-15）：当前事实从非 `needs_attention`（或首次出现）变为 `needs_attention` 时，创建恰好一条 `urgency:high`、`sensitivity:low`、`source.id=webhook` 的 Activity 并走既有路由/通知路径，响应带 `attention.activity_id`；重复、乱序（`changed:false`）或持续 `needs_attention` 不再创建；离开后再次进入视为新问题再创建一条。事项标题为通用“<来源> 任务等待你处理”，线程名与主机只在正文（summary 呈现不携带）。事项 read/dismiss 不改变来源观测；观测入库与事项创建不在同一事务，二者之间崩溃只会漏一条事项，不会重复。|
+|GET `/v2/source-observations`|device `activity:view`＋source key grant；`{observations,granted}`|弱端通用标题；只查已授权 source identity；`granted:false` 表示该设备没有任何来源 key 授权，空列表不等于没有任务（2026-09-15 增补，与语音助手 `task_sources` 口径一致）|
 |GET `/v2/owner/source-observations`|owner；增加 `health`|健康状态与最后事实分离|
 |GET `/v2/usage`|device `quota:view`＋account/window key grant；`{facts,health:[]}`|弱端账号散列；旧 `/v1/quota` 对 explicit grant 同样过滤；legacy 兼容例外见下文|
 |GET `/v2/owner/usage`|owner；`{facts,health}`|按账号/窗口/metric 去重，不相加百分比|
 |GET `/v2/sync/snapshot?limit=50[&page=…]`|device `activity:view`；`snapshot-page`|SQLite 一致事务固定投影集合与 watermark|
 |GET `/v2/sync/delta?cursor=…[&limit=50]`|同上；`delta-page`|持久变更序列、授权过滤、remove 与显式重新同步|
 
-Grant 精确格式：`{source_ids:string[], activity_ids:string[], source_keys:string[], include_history:boolean}`。每数组最多 128 项；拒绝未知字段、空身份、空白和通配符，去重排序。`source_ids` 授权 Activity 来源；`activity_ids` 精确授权 Activity；`source_keys` 授权归一化来源身份或用量 key。显示名称不参与任何身份匹配。`include_history:false` 的来源继承从本次授权的单调 Activity 创建序号开始，删除不会复用序号。
+Grant 精确格式：`{source_ids:string[], activity_ids:string[], source_keys:string[], include_history:boolean}`。每数组最多 128 项；拒绝未知字段、空身份、空白和通配符，去重排序。`source_ids` 授权 Activity 来源；`activity_ids` 精确授权 Activity；`source_keys` 授权归一化来源身份或用量 key。显示名称不参与任何身份匹配。来源任务可用单任务 key（`[source_id, instance_id, host_id, native_id]` 的 SHA-256），或来源身份 key（同一数组但 `native_id` 为空串），后者覆盖该来源之后出现的任务；子设备仍需父设备同样允许（2026-09-14 实现对齐，此前只匹配单任务 key）。`include_history:false` 的来源继承从本次授权的单调 Activity 创建序号开始，删除不会复用序号。
 
 旧 `/v1/quota` 的独立 legacy 设备保留历史兼容行为：具有 `quota:view` 即可读取旧用量投影，不按 explicit source/account key 过滤。需要精确账号限制时，owner 必须显式设置 query grant；不能把 legacy 配对等同最小对象授权。`/v2/usage` 仍按事实的 source/window grant 过滤。
 
@@ -45,7 +45,7 @@ python3 scripts/r6-isolated.py pnpm exec tsx scripts/replay-source-fixture.ts te
 
 快照物化授权后的 activity/source/usage 投影，在同一事务中固定 watermark。snapshot/page token 15 分钟有效，delta cursor 7 天有效，均绑定 device、binding、generation、scope/profile/父绑定指纹。页面新增/删除不改变旧快照集合；完整全量后 delta 收敛。敏感度或对象来源在分页期间变化时拒绝旧投影。
 
-增量默认 50 项，范围 1–200；超过 10,000 个待追变更、序号缺口、过期、跨设备、旧授权返回 409 `resync_required`。remove 只携带该 cursor 之前见过的对象 ID，未授权 ID 不以 tombstone 泄露。source/usage 投影摘要在同一事务持久化比较；请求时发现时间推进造成过期或优先观测切换，也写入增量序列。重复读取未变化的投影不增加序列，重启保持该比较状态。它是当前状态收敛流，不是每个历史事件的完整重放。变更日志当前未实现自动保留期裁剪，后续运维不能直接删除后假装无缺口。
+增量默认 50 项，范围 1–200；超过 10,000 个待追变更、序号缺口、过期、跨设备、旧授权返回 409 `resync_required`。remove 只携带该 cursor 之前见过的对象 ID，未授权 ID 不以 tombstone 泄露。source/usage 投影摘要在同一事务持久化比较；请求时发现时间推进造成过期或优先观测切换，也写入增量序列。重复读取未变化的投影不增加序列，重启保持该比较状态。它是当前状态收敛流，不是每个历史事件的完整重放。变更日志自 2026-09-15 起在每次 snapshot/delta 请求时自动裁剪：先删除已过期的快照与 cursor，再删除序号不超过“最旧未过期 delta cursor 位置与最旧未过期快照水位”中最小值的变更；没有任何存活 cursor/快照时清空到当前水位。序号由 `sqlite_sequence` 单调保持，裁剪不会让存活 cursor 出现缺口；已过期 cursor 本来就以 `expired`/`cursor_invalid` 拒绝并要求全量重取。因此日志最多保留 7 天（cursor 有效期）的变更，运维不需要也不应手工删除该表。
 
 `sync-cache.ts` 在 staging 收完全量前不提交 cursor；中断、错序、重复页或旧 epoch 不覆盖当前缓存。新授权清旧缓存。旧 Web 收到 `authorization_changed` 清投影/详情/草稿并保留有效 token 重连；真正 revoke/auth failure 清 token。旧 socket 和迟到动作响应不能恢复旧投影。Mac 通知客户端在授权/连接失效时取消待处理子进程并清理可移除通知，每次 fallback 前重新取当前允许投影；查询 sync 只同步/清理通知缓存，只有已路由的 activity.created 可创建通知，context 切换的 notification.policy.changed 取消待处理通知；已由系统呈现的 osascript 通知无法保证撤回，不能把取消称为系统通知撤回证明。r6 原生消费者已在 AI_Monitor 等对应项目实现各自平台缓存与生命周期处理；不是复用此 TypeScript reducer，也不代表真实来源/设备已验收。
 

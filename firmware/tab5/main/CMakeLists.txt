@@ -16,14 +16,21 @@ if(CONFIG_OCTO_UI_STAGE_FULL)
         "octo_bgm.c"
         "octo_chime.c"
         "octo_photos.c"
+        "octo_theme.c"
+        "octo_weather.c"
+        "octo_assistant_ui.c"
+        "octo_shot.c"
+        "octo_keys.c"
+        "../../shared/octo_assistant/octo_assistant_client.c"
         "lv_font_octo_ui_22.c"
         "lv_font_octo_pair_56.c"
+        "lv_font_octo_pair_140.c"
     )
 endif()
 
 idf_component_register(
     SRCS ${octoooo_sources}
-    INCLUDE_DIRS "."
+    INCLUDE_DIRS "." "../../shared/octo_assistant"
     PRIV_REQUIRES
         esp_event
         esp_netif
@@ -38,4 +45,7 @@ idf_component_register(
         fatfs
         sdmmc
         esp_driver_jpeg
+        esp_driver_i2c
+        usb
+        usb_host_hid
 )

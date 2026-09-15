@@ -3,7 +3,8 @@ import { deviceTlsOptions, deviceHttpAllowed, deviceSocketAllowed } from './devi
 import { NativePush, providerPushSender, type PushSender, type PushProvider } from "./native-push.js";
 import { ConsistentSync, SyncReset } from "./sync.js";
 import { UsageFacts, usageKey, aindleUsageInput } from "./usage-facts.js";
-import { SourceObservations, observationInput } from "./source-observations.js";
+import { SourceObservations, observationInput, type SourceObservation, type SourceStatus } from "./source-observations.js";
+import { classifyIntent, type LlmIntentOutcome } from "./assistant-llm.js";
 import { QueryAuthorization, parseQueryGrant } from "./authorization.js";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -40,7 +41,8 @@ import { redactErrorMessage } from "./redact.js";
 import { ProviderRegistry } from "./providers.js";
 import { QuotaSampler, buildProjection, type QuotaProjection } from "./quota.js";
 import { RoutingService } from "./routing.js";
-import { transcribePcm } from "./stt.js";
+import { SttError, describeSttCommand, transcribeWithFallback, type SttEngine } from "./stt.js";
+import { ASSISTANT_MAX_TEXT_BYTES, ASSISTANT_PROTOCOL, AssistantService, type AssistantDevice } from "./assistant.js";
 import {
   createPairingCode,
   hashToken,
@@ -122,6 +124,16 @@ const AUDIO_SWEEP_INTERVAL_MS = 30_000;
 const AUDIO_MAX_TOTAL_BYTES = 1024 * 1024;
 const AUDIO_MAX_CHUNK_DATA_CHARS = 32_768;
 const AUDIO_MAX_TEXT_LENGTH = 4_000;
+// 流式上传两次分片之间的最长静默；缓冲上传同样适用
+const AUDIO_IDLE_TIMEOUT_MS = 15_000;
+const AUDIO_MIN_DURATION_MS = 300;
+const AUDIO_MAX_DURATION_MS = 30_000;
+const AUDIO_DURATION_SLACK_MS = 500;
+const AUDIO_MAX_CHUNK_BYTES = 24_000;
+const AUDIO_MAX_CONCURRENT_STT = 2;
+// 峰值与均方根同时低于阈值才判静音，避免把静音交给 STT 产生幻觉转写
+const AUDIO_SILENCE_PEAK = 300;
+const AUDIO_SILENCE_RMS = 50;
 
 interface AudioSession {
   deviceId: string;
@@ -129,6 +141,8 @@ interface AudioSession {
   authorizationFingerprint: string;
   activityId?: string;
   requestId?: string;
+  conversationId?: string;
+  turnId?: string;
   submit: boolean;
   sampleRate: number;
   channels: number;
@@ -137,6 +151,29 @@ interface AudioSession {
   nextSeq: number;
   totalBytes: number;
   createdAtMs: number;
+  lastActivityMs: number;
+}
+
+interface SttInflight {
+  audioId: string;
+  controller: AbortController;
+  socket: WebSocket;
+  conversationId?: string;
+  turnId?: string;
+}
+
+function pcmIsSilent(pcm: Buffer): boolean {
+  const samples = Math.floor(pcm.length / 2);
+  if (samples === 0) return true;
+  let peak = 0;
+  let squares = 0;
+  for (let index = 0; index < samples; index += 1) {
+    const value = pcm.readInt16LE(index * 2);
+    const magnitude = Math.abs(value);
+    if (magnitude > peak) peak = magnitude;
+    squares += value * value;
+  }
+  return peak < AUDIO_SILENCE_PEAK && Math.sqrt(squares / samples) < AUDIO_SILENCE_RMS;
 }
 
 type ProtocolBoundResponse = ServerResponse & {
@@ -370,6 +407,7 @@ export class Gateway {
   private syncInternal: ConsistentSync | null = null;
   private usageInternal: UsageFacts | null = null;
   private observationsInternal: SourceObservations | null = null;
+  private readonly llmTurnTimes = new Map<string, number[]>();
   private authorizationInternal: QueryAuthorization | null = null;
   private storeInternal: Store | null = null;
   private activitiesInternal: ActivityService | null = null;
@@ -393,6 +431,11 @@ export class Gateway {
   private nativePush: NativePush | null = null;
   private readonly pushSender: PushSender;
   private readonly audioSessions = new Map<string, AudioSession>();
+  private readonly sttInflight = new Map<string, SttInflight>();
+  private readonly sttStats: { last_success_at: string | null; last_failure_at: string | null; last_failure_code: string | null } = {
+    last_success_at: null, last_failure_at: null, last_failure_code: null,
+  };
+  private assistantInternal: AssistantService | null = null;
   private audioSweepTimer: NodeJS.Timeout | null = null;
   private started = false;
   private ready = false;
@@ -532,6 +575,19 @@ export class Gateway {
       this.routingInternal = new RoutingService(store, journal, this.providers);
       this.authorizationInternal = new QueryAuthorization(store, this.routingInternal);
       this.observationsInternal = new SourceObservations(store, this.authorizationInternal);
+      this.assistantInternal = new AssistantService({
+        unreadActivities: (deviceId) => this.assistantUnread(deviceId),
+        activityForDevice: (deviceId, activityId) => {
+          const activity = this.activities.get(activityId);
+          return activity === null ? null : this.authorization.project(deviceId, activity);
+        },
+        sourceTasks: (deviceId) => {
+          const granted = this.sourceTasksGranted(deviceId);
+          return { granted, observations: granted ? this.observations.list(deviceId) : [] };
+        },
+        executeActivityAction: (deviceId, action, activityId) => this.executeAssistantAction(deviceId, action, activityId),
+        now: () => Date.now(),
+      });
       this.usageInternal = new UsageFacts(store);
       this.usageInternal.importLegacy(store.listQuotaWindows());
       this.syncInternal = new ConsistentSync(store, this.authorizationInternal, this.observationsInternal, this.usageInternal);
@@ -744,15 +800,17 @@ export class Gateway {
 
       if (url.pathname === "/v2/source-observations" && method === "POST") {
         this.requireStaticToken(request, this.config.sourceToken);
-        const result = this.observations.ingest(observationInput(await this.readJson(request)));
-        this.sendJson(response, result.changed ? 201 : 200, result);
+        const { previous, ...result } = this.observations.ingest(observationInput(await this.readJson(request)));
+        const attention = await this.bridgeAttention(result.changed, result.observation, previous);
+        this.sendJson(response, result.changed ? 201 : 200, { ...result, ...(attention === null ? {} : { attention }) });
         return;
       }
       if (method === "GET" && ["/v2/source-observations", "/v2/owner/source-observations"].includes(url.pathname)) {
         let deviceId: string | undefined;
         if (url.pathname.includes("/owner/")) this.requireStaticToken(request, this.config.ownerToken);
         else deviceId = this.requireDevice(request, "activity:view").id;
-        this.sendJson(response, 200, { observations: this.observations.list(deviceId), ...(deviceId === undefined ? { health: this.observations.health() } : {}) });
+        this.sendJson(response, 200, { observations: this.observations.list(deviceId),
+          ...(deviceId === undefined ? { health: this.observations.health() } : { granted: this.sourceTasksGranted(deviceId) }) });
         return;
       }
 
@@ -816,35 +874,7 @@ export class Gateway {
             input.actions = this.parseActivityActions(body.actions);
           }
         }
-        const result = this.activities.create(input);
-        const routing = this.routing.decide(result.activity);
-        this.authorization.captureLegacy();
-        let delivered = this.broadcastActivity(
-          result.activity,
-          result.event,
-          routing.targets,
-        );
-        await this.nativePush?.publish(result.activity, result.event.event_id);
-        const warnings: string[] = [];
-        const ntfyEndpoint = "channel:ntfy-mobile";
-        if (this.ntfy !== null && routing.targets.includes(ntfyEndpoint)) {
-          const presentation =
-            routing.presentation_by_target[ntfyEndpoint] ?? "summary";
-          try {
-            await this.ntfy.publish(delivered, presentation);
-            delivered = this.activities.recordDelivery(
-              delivered.id,
-              "ntfy-mobile",
-            ).activity;
-          } catch (error) {
-            delivered = this.activities.recordDelivery(
-              delivered.id,
-              "ntfy-mobile",
-              "failed",
-            ).activity;
-            warnings.push(this.sanitizeGatewayText(error, "ntfy 发布失败"));
-          }
-        }
+        const { delivered, result, routing, warnings } = await this.createAndDeliver(input);
         this.sendJson(response, 201, {
           activity: delivered,
           event: result.event,
@@ -1253,6 +1283,22 @@ export class Gateway {
         return;
       }
 
+      if (method === "GET" && url.pathname === "/v1/assistant/status") {
+        if (typeof request.headers["x-octo-device-id"] === "string") {
+          const device = this.requireDevice(request, "activity:view");
+          this.sendJson(response, 200, this.assistantStatusBody(device));
+          return;
+        }
+        this.requireStaticToken(request, this.config.ownerToken);
+        this.sendJson(response, 200, {
+          protocol: ASSISTANT_PROTOCOL,
+          intent: this.config.assistantLlm ? "llm" : "rules",
+          stt: { ...describeSttCommand(this.config.stt ?? { command: null, timeoutMs: 0 }), ...this.sttStats, inflight: this.sttInflight.size },
+          audio_sessions: this.audioSessions.size,
+        });
+        return;
+      }
+
       if (method === "GET" && url.pathname === "/v1/test-inbox") {
         this.requireStaticToken(request, this.config.ownerToken);
         this.sendJson(response, 200, { replies: this.activities.listReplies() });
@@ -1448,6 +1494,29 @@ export class Gateway {
       if (type === "audio.end") {
         this.requireScope(device, "reply:create");
         this.handleAudioEnd(socket, device, message);
+        return;
+      }
+      if (type === "audio.cancel") {
+        this.requireScope(device, "reply:create");
+        this.handleAudioCancel(socket, device, message);
+        return;
+      }
+      if (type === "assistant.status") {
+        this.handleAssistantStatus(socket, device, message);
+        return;
+      }
+      if (type === "assistant.turn") {
+        this.requireScope(device, "activity:view");
+        this.handleAssistantTurn(socket, device, message);
+        return;
+      }
+      if (type === "assistant.confirm") {
+        this.requireScope(device, "activity:view");
+        this.handleAssistantConfirm(socket, device, message);
+        return;
+      }
+      if (type === "assistant.cancel") {
+        this.handleAssistantCancel(socket, device, message);
         return;
       }
       if (type === "ping") {
@@ -1678,6 +1747,7 @@ export class Gateway {
     clearTimeout(session.authTimer);
     const authOk: Record<string, unknown> = {
       type: "auth.ok",
+      server_time: new Date().toISOString(),
       device: {
         id: current.id,
         label: current.label,
@@ -1857,6 +1927,54 @@ export class Gateway {
     });
   }
 
+  /** Shared create → route → broadcast → push → ntfy path for every newly created Activity. */
+  private async createAndDeliver(input: CreateActivityInput): Promise<{
+    delivered: Activity; result: ReturnType<ActivityService["create"]>; routing: ReturnType<RoutingService["decide"]>; warnings: string[];
+  }> {
+    const result = this.activities.create(input);
+    const routing = this.routing.decide(result.activity);
+    this.authorization.captureLegacy();
+    let delivered = this.broadcastActivity(result.activity, result.event, routing.targets);
+    await this.nativePush?.publish(result.activity, result.event.event_id);
+    const warnings: string[] = [];
+    const ntfyEndpoint = "channel:ntfy-mobile";
+    if (this.ntfy !== null && routing.targets.includes(ntfyEndpoint)) {
+      const presentation = routing.presentation_by_target[ntfyEndpoint] ?? "summary";
+      try {
+        await this.ntfy.publish(delivered, presentation);
+        delivered = this.activities.recordDelivery(delivered.id, "ntfy-mobile").activity;
+      } catch (error) {
+        delivered = this.activities.recordDelivery(delivered.id, "ntfy-mobile", "failed").activity;
+        warnings.push(this.sanitizeGatewayText(error, "ntfy 发布失败"));
+      }
+    }
+    return { delivered, result, routing, warnings };
+  }
+
+  /**
+   * Source attention bridge: a task entering needs_attention (from any other status, or first seen) becomes exactly one
+   * Activity that follows the normal routing/notification path. Repeated or out-of-order observations (`changed=false`)
+   * and a task that stays in needs_attention never create a second one; leaving and re-entering does, because that is a
+   * new question. Activity read/dismiss never touches the source observation; the observation title lives in the body so
+   * summary presentations only reveal the generic title.
+   */
+  private async bridgeAttention(changed: boolean, observation: SourceObservation, previous: SourceStatus | null): Promise<{ activity_id: string } | null> {
+    if (!changed || observation.status !== "needs_attention" || previous === "needs_attention") return null;
+    const labels: Record<string, string> = { codex: "Codex", "claude-code": "Claude Code", cursor: "Cursor" };
+    const label = labels[observation.source_id] ?? observation.source_id;
+    const { delivered } = await this.createAndDeliver({
+      title: `${label} 任务等待你处理`,
+      body: [observation.title, `来源 ${observation.source_id} · 主机 ${observation.host_id} · 会话 ${observation.native_id}`,
+        `请回到原工具处理；来源观测时间 ${observation.source_observed_at}。标记已读或关闭只改变这条事项，不影响原任务。`].join("\n"),
+      sourceId: "webhook",
+      urgency: "high",
+      // Title is generic by construction; the thread name only travels in the body, which summary presentations drop.
+      sensitivity: "low",
+    });
+    this.logVoice({ event: "source.attention_bridged", activity_id: delivered.id, source_id: observation.source_id });
+    return { activity_id: delivered.id };
+  }
+
   private broadcastActivity(
     activity: Activity,
     event: EventEnvelope,
@@ -2013,10 +2131,11 @@ export class Gateway {
     this.audioSweepTimer = setInterval(() => {
       const now = Date.now();
       for (const [audioId, session] of this.audioSessions) {
-        if (now - session.createdAtMs > AUDIO_SESSION_TTL_MS) {
+        if (now - session.createdAtMs > AUDIO_SESSION_TTL_MS || now - session.lastActivityMs > AUDIO_IDLE_TIMEOUT_MS) {
           this.audioSessions.delete(audioId);
         }
       }
+      this.assistantInternal?.sweep();
     }, AUDIO_SWEEP_INTERVAL_MS);
     this.audioSweepTimer.unref();
   }
@@ -2027,6 +2146,229 @@ export class Gateway {
       this.audioSweepTimer = null;
     }
     this.audioSessions.clear();
+    for (const inflight of this.sttInflight.values()) inflight.controller.abort();
+    this.sttInflight.clear();
+    this.assistantInternal?.clear();
+  }
+
+  private get assistant(): AssistantService {
+    if (this.assistantInternal === null) throw new Error("网关尚未就绪");
+    return this.assistantInternal;
+  }
+
+  private assistantDevice(device: Device): AssistantDevice {
+    return { id: device.id, tokenHash: device.token_hash, fingerprint: this.authorization.fingerprint(device.id), scopes: device.scopes };
+  }
+
+  private sourceTasksGranted(deviceId: string): boolean {
+    const description = this.authorization.description(deviceId);
+    return description.mode === "explicit" && description.grant.source_keys.length > 0;
+  }
+
+  /** 与 WS sync 相同的可见性规则，但不记录投递，查询本身不产生副作用。 */
+  private assistantUnread(deviceId: string): Activity[] {
+    const device = this.store.getDevice(deviceId);
+    if (device === null || !deviceRecordCanReceive(device)) return [];
+    const legacy = this.authorization.description(deviceId).mode === "legacy";
+    return this.activities.list(false).flatMap((activity) => {
+      if (activity.status !== "unread") return [];
+      const cap = this.authorization.cap(deviceId, activity);
+      if (cap === null || (legacy && !presentationAllowsPublish(cap))) return [];
+      const projected = this.authorization.project(deviceId, activity);
+      return projected === null ? [] : [projected];
+    });
+  }
+
+  private executeAssistantAction(deviceId: string, action: "activity.read" | "activity.dismiss", activityId: string): { changed: boolean; activity: Activity } {
+    const device = this.store.getDevice(deviceId);
+    if (device === null || device.revoked_at !== null || !this.authorization.active(deviceId)) {
+      throw new HttpError(401, "设备认证失败");
+    }
+    this.requireScope(device, "activity:read");
+    this.requireDeviceActivity(device, activityId);
+    const result = action === "activity.read"
+      ? this.activities.markRead(activityId, device.id)
+      : this.activities.dismiss(activityId, device.id);
+    if (result.changed) {
+      this.broadcastForActivity(result.activity, { type: "activity.updated", activity: result.activity, event: result.event });
+    }
+    this.logVoice({ event: "voice.action", device_id: device.id, action, changed: result.changed });
+    return { changed: result.changed, activity: result.activity };
+  }
+
+  private logVoice(entry: Record<string, unknown>): void {
+    // 只记录阶段、标识与计数；转写文本、音频与凭据不进日志
+    process.stdout.write(`${JSON.stringify({ level: "info", ...entry })}\n`);
+  }
+
+  private audioCompatibility(audio: unknown): Record<string, unknown> {
+    const declared = this.requireObject(audio);
+    this.assertOnlyKeys(declared, ["codecs", "sample_rates", "channels", "streaming", "max_duration_ms"]);
+    const list = (value: unknown, name: string): unknown[] => {
+      if (!Array.isArray(value) || value.length === 0 || value.length > 8) throw new HttpError(400, `audio.${name} 必须是 1-8 项数组`);
+      return value;
+    };
+    const codecs = list(declared.codecs, "codecs");
+    const rates = list(declared.sample_rates, "sample_rates").filter((rate): rate is number =>
+      typeof rate === "number" && Number.isInteger(rate) && rate >= 8_000 && rate <= 48_000);
+    const channels = list(declared.channels, "channels").filter((count): count is number => count === 1 || count === 2);
+    if (declared.streaming !== undefined && typeof declared.streaming !== "boolean") throw new HttpError(400, "audio.streaming 必须是布尔值");
+    if (declared.max_duration_ms !== undefined) this.requireInteger(declared.max_duration_ms, "audio.max_duration_ms", 1, 600_000);
+    const reason = !codecs.includes("pcm-s16le") ? "codec" : rates.length === 0 ? "sample_rate" : channels.length === 0 ? "channels" : null;
+    if (reason !== null) return { compatible: false, reason };
+    return {
+      compatible: true,
+      selected: {
+        codec: "pcm-s16le",
+        sample_rate: rates.includes(16_000) ? 16_000 : rates[0],
+        channels: channels.includes(1) ? 1 : 2,
+        max_duration_ms: Math.min(AUDIO_MAX_DURATION_MS, typeof declared.max_duration_ms === "number" ? declared.max_duration_ms : AUDIO_MAX_DURATION_MS),
+      },
+    };
+  }
+
+  private assistantStatusBody(device: Device, audio?: unknown): Record<string, unknown> {
+    const configured = this.config.stt !== undefined && this.config.stt.command !== null;
+    return {
+      protocol: ASSISTANT_PROTOCOL,
+      service: {
+        stt: { state: configured ? "configured" : "unconfigured", ...this.sttStats },
+        assistant: { state: "ready", max_reply_bytes: ASSISTANT_MAX_TEXT_BYTES, intent: this.config.assistantLlm ? "llm" : "rules" },
+      },
+      permissions: {
+        voice_input: device.scopes.includes("reply:create"),
+        assistant_query: device.scopes.includes("activity:view"),
+        activity_actions: device.scopes.includes("activity:read"),
+        task_sources: this.sourceTasksGranted(device.id) ? "granted" : "not_granted",
+      },
+      audio: {
+        ...(audio === undefined ? {} : this.audioCompatibility(audio)),
+        codec: "pcm-s16le",
+        sample_rate_range: [8_000, 48_000],
+        channels: [1, 2],
+        modes: ["buffered", "streaming"],
+        min_duration_ms: AUDIO_MIN_DURATION_MS,
+        max_duration_ms: AUDIO_MAX_DURATION_MS,
+        max_chunk_bytes: AUDIO_MAX_CHUNK_BYTES,
+        max_total_bytes: AUDIO_MAX_TOTAL_BYTES,
+        session_ttl_ms: AUDIO_SESSION_TTL_MS,
+        idle_timeout_ms: AUDIO_IDLE_TIMEOUT_MS,
+      },
+    };
+  }
+
+  private handleAssistantStatus(socket: WebSocket, device: Device, message: Record<string, unknown>): void {
+    this.assertOnlyKeys(message, ["type", "request_id", "audio"]);
+    const requestId = this.optionalUuid(message.request_id, "request_id");
+    this.sendSocket(socket, {
+      type: "assistant.status",
+      ...(requestId === undefined ? {} : { request_id: requestId }),
+      ...this.assistantStatusBody(device, message.audio),
+    });
+  }
+
+  private async sendAssistantReply(socket: WebSocket, device: Device, input: { conversationId: string; turnId: string; text: string }): Promise<void> {
+    const llm = await this.understandUtterance(device.id, input.text);
+    // 等待模型期间设备可能断线、撤销、换绑或收缩 scope：只回复仍有效的原会话
+    const current = this.store.getDevice(device.id);
+    if (!this.ready || current === null || current.token_hash !== device.token_hash || current.revoked_at !== null ||
+        !this.authorization.active(device.id) || !current.scopes.includes("activity:view") ||
+        socket.readyState !== WebSocket.OPEN || this.sessions.get(socket)?.deviceId !== device.id) return;
+    const reply = this.assistant.turn(this.assistantDevice(current), { ...input, ...(llm?.intent ? { intent: llm.intent } : {}) });
+    this.sendSocket(socket, reply);
+    this.logVoice({
+      event: "voice.turn", device_id: device.id, conversation_id: input.conversationId, turn_id: input.turnId,
+      intent: reply.intent, status: reply.status, ...(reply.error === undefined ? {} : { code: reply.error.code }),
+      ...(reply.replayed === undefined ? {} : { replayed: true }),
+      intent_source: llm === null ? "rules" : llm.intent !== null && llm.intent.kind !== "unknown" ? "llm" : "rules_fallback",
+      ...(llm === null ? {} : { llm_reason: llm.reason, llm_ms: llm.ms, ...(llm.reason === "http_error" ? { llm_status: llm.status } : {}) }),
+    });
+  }
+
+  /** 配置了意图模型时先请模型理解；每台设备每分钟最多 20 次，超出直接用规则。 */
+  private async understandUtterance(deviceId: string, text: string): Promise<LlmIntentOutcome | null> {
+    const config = this.config.assistantLlm;
+    if (config === undefined || config === null) return null;
+    const now = Date.now();
+    const recent = (this.llmTurnTimes.get(deviceId) ?? []).filter((at) => now - at < 60_000);
+    if (recent.length >= 20) {
+      this.llmTurnTimes.set(deviceId, recent);
+      return null;
+    }
+    recent.push(now);
+    this.llmTurnTimes.set(deviceId, recent);
+    return classifyIntent(config, text);
+  }
+
+  private handleAssistantTurn(socket: WebSocket, device: Device, message: Record<string, unknown>): void {
+    this.assertOnlyKeys(message, ["type", "conversation_id", "turn_id", "text"]);
+    const conversationId = this.requireUuid(message.conversation_id, "conversation_id");
+    const turnId = this.requireUuid(message.turn_id, "turn_id");
+    const text = this.requireText(message.text, "text", AUDIO_MAX_TEXT_LENGTH);
+    void this.sendAssistantReply(socket, device, { conversationId, turnId, text }).catch((error: unknown) => this.logInternalError(error));
+  }
+
+  private handleAssistantConfirm(socket: WebSocket, device: Device, message: Record<string, unknown>): void {
+    this.assertOnlyKeys(message, ["type", "conversation_id", "turn_id", "confirmation_id", "option"]);
+    const conversationId = this.requireUuid(message.conversation_id, "conversation_id");
+    const turnId = this.requireUuid(message.turn_id, "turn_id");
+    const confirmationId = this.requireUuid(message.confirmation_id, "confirmation_id");
+    if (message.option !== "confirm" && message.option !== "cancel") throw new HttpError(400, "option 必须是 confirm 或 cancel");
+    const result = this.assistant.confirm(this.assistantDevice(device), { conversationId, turnId, confirmationId, option: message.option });
+    this.sendSocket(socket, result);
+    this.logVoice({
+      event: "voice.confirm", device_id: device.id, conversation_id: conversationId, turn_id: turnId, option: message.option,
+      status: result.status, ...(result.code === undefined ? {} : { code: result.code }), ...(result.duplicate === undefined ? {} : { duplicate: true }),
+    });
+  }
+
+  private handleAssistantCancel(socket: WebSocket, device: Device, message: Record<string, unknown>): void {
+    this.assertOnlyKeys(message, ["type", "conversation_id", "turn_id"]);
+    const conversationId = this.requireUuid(message.conversation_id, "conversation_id");
+    const turnId = this.optionalUuid(message.turn_id, "turn_id");
+    const matches = (item: { conversationId?: string; turnId?: string }) =>
+      item.conversationId === conversationId && (turnId === undefined || item.turnId === turnId);
+    for (const [audioId, session] of this.audioSessions) {
+      if (session.deviceId !== device.id || !matches(session)) continue;
+      this.audioSessions.delete(audioId);
+      this.sendSocket(socket, { type: "audio.result", audio_id: audioId, status: "cancelled", code: "cancelled" });
+    }
+    const inflight = this.sttInflight.get(device.id);
+    if (inflight !== undefined && matches(inflight)) {
+      this.sttInflight.delete(device.id);
+      inflight.controller.abort();
+      this.sendSocket(socket, { type: "audio.result", audio_id: inflight.audioId, status: "cancelled", code: "cancelled" });
+    }
+    this.sendSocket(socket, this.assistant.cancel(this.assistantDevice(device), { conversationId, ...(turnId === undefined ? {} : { turnId }) }));
+  }
+
+  private handleAudioCancel(socket: WebSocket, device: Device, message: Record<string, unknown>): void {
+    this.assertOnlyKeys(message, ["type", "audio_id"]);
+    const audioId = this.requireUuid(message.audio_id, "audio_id");
+    let existed = false;
+    const session = this.audioSessions.get(audioId);
+    if (session !== undefined && session.deviceId === device.id) {
+      this.audioSessions.delete(audioId);
+      existed = true;
+    }
+    const inflight = this.sttInflight.get(device.id);
+    if (inflight !== undefined && inflight.audioId === audioId) {
+      this.sttInflight.delete(device.id);
+      inflight.controller.abort();
+      existed = true;
+    }
+    this.sendSocket(socket, { type: "audio.result", audio_id: audioId, status: "cancelled", code: existed ? "cancelled" : "not_found" });
+  }
+
+  /** 同设备新 begin 中止仍在识别的旧音频；助手模式的旧音频收到 superseded 终态。 */
+  private supersedeInflight(deviceId: string): void {
+    const inflight = this.sttInflight.get(deviceId);
+    if (inflight === undefined) return;
+    this.sttInflight.delete(deviceId);
+    inflight.controller.abort();
+    if (inflight.turnId !== undefined) {
+      this.sendSocket(inflight.socket, { type: "audio.result", audio_id: inflight.audioId, status: "cancelled", code: "superseded" });
+    }
   }
 
   private handleAudioBegin(device: Device, message: Record<string, unknown>): void {
@@ -2040,14 +2382,26 @@ export class Gateway {
       "duration_ms",
       "request_id",
       "submit",
+      "conversation_id",
+      "turn_id",
     ]);
     const audioId = this.requireUuid(message.audio_id, "audio_id");
     const activityId = this.optionalUuid(message.activity_id, "activity_id");
     const requestId = this.optionalUuid(message.request_id, "request_id");
+    const conversationId = this.optionalUuid(message.conversation_id, "conversation_id");
+    const turnId = this.optionalUuid(message.turn_id, "turn_id");
     if (message.submit !== undefined && typeof message.submit !== "boolean") {
       throw new HttpError(400, "submit 必须是布尔值");
     }
-    const submit = message.submit ?? true;
+    const assistantMode = conversationId !== undefined || turnId !== undefined;
+    if (assistantMode && (conversationId === undefined || turnId === undefined)) {
+      throw new HttpError(400, "conversation_id 与 turn_id 必须同时提供");
+    }
+    if (assistantMode && (message.submit === true || activityId !== undefined || requestId !== undefined)) {
+      throw new HttpError(400, "助手语音不能携带 submit:true、activity_id 或 request_id");
+    }
+    if (assistantMode) this.requireScope(device, "activity:view");
+    const submit = assistantMode ? false : message.submit ?? true;
     if (this.requireText(message.codec, "codec", 32) !== "pcm-s16le") {
       throw new HttpError(400, "codec 必须是 pcm-s16le");
     }
@@ -2065,12 +2419,15 @@ export class Gateway {
         this.audioSessions.delete(existingId);
       }
     }
+    this.supersedeInflight(device.id);
+    const now = Date.now();
     this.audioSessions.set(audioId, {
       deviceId: device.id,
       tokenHash: device.token_hash,
       authorizationFingerprint: this.authorization.fingerprint(device.id),
       ...(activityId === undefined ? {} : { activityId }),
       ...(requestId === undefined ? {} : { requestId }),
+      ...(conversationId !== undefined && turnId !== undefined ? { conversationId, turnId } : {}),
       submit,
       sampleRate,
       channels,
@@ -2078,7 +2435,8 @@ export class Gateway {
       chunks: [],
       nextSeq: 0,
       totalBytes: 0,
-      createdAtMs: Date.now(),
+      createdAtMs: now,
+      lastActivityMs: now,
     });
   }
 
@@ -2095,20 +2453,23 @@ export class Gateway {
   private activeAudioSession(audioId: string, deviceId: string): AudioSession | null {
     const session = this.audioSessions.get(audioId);
     if (session === undefined || session.deviceId !== deviceId) return null;
-    if (Date.now() - session.createdAtMs > AUDIO_SESSION_TTL_MS || !this.audioSessionAuthorized(session)) {
+    const now = Date.now();
+    if (now - session.createdAtMs > AUDIO_SESSION_TTL_MS || now - session.lastActivityMs > AUDIO_IDLE_TIMEOUT_MS ||
+        !this.audioSessionAuthorized(session)) {
       this.audioSessions.delete(audioId);
       return null;
     }
     return session;
   }
 
-  private failAudio(socket: WebSocket, audioId: string, error: string): void {
+  private failAudio(socket: WebSocket, audioId: string, error: string, code?: string): void {
     if (this.audioSessions.get(audioId)?.deviceId === this.sessions.get(socket)?.deviceId) this.audioSessions.delete(audioId);
     this.sendSocket(socket, {
       type: "audio.result",
       audio_id: audioId,
       status: "failed",
       error,
+      ...(code === undefined ? {} : { code }),
     });
   }
 
@@ -2121,16 +2482,16 @@ export class Gateway {
     const audioId = this.requireUuid(message.audio_id, "audio_id");
     const session = this.activeAudioSession(audioId, device.id);
     if (session === null) {
-      this.failAudio(socket, audioId, "音频会话不存在或已过期");
+      this.failAudio(socket, audioId, "音频会话不存在或已过期", "session_missing");
       return;
     }
     const seq = message.seq;
     if (typeof seq !== "number" || !Number.isInteger(seq) || seq < 0) {
-      this.failAudio(socket, audioId, "seq 必须是非负整数");
+      this.failAudio(socket, audioId, "seq 必须是非负整数", "invalid_chunk");
       return;
     }
     if (seq !== session.nextSeq) {
-      this.failAudio(socket, audioId, "音频分片序号不连续");
+      this.failAudio(socket, audioId, "音频分片序号不连续", "sequence_gap");
       return;
     }
     const data = message.data;
@@ -2141,17 +2502,18 @@ export class Gateway {
       data.length % 4 !== 0 ||
       !/^[A-Za-z0-9+/]*={0,2}$/.test(data)
     ) {
-      this.failAudio(socket, audioId, "data 必须是不超过 32768 字符的 base64");
+      this.failAudio(socket, audioId, "data 必须是不超过 32768 字符的 base64", "invalid_chunk");
       return;
     }
     const decoded = Buffer.from(data, "base64");
     if (session.totalBytes + decoded.length > AUDIO_MAX_TOTAL_BYTES) {
-      this.failAudio(socket, audioId, "音频总大小超过 1 MiB");
+      this.failAudio(socket, audioId, "音频总大小超过 1 MiB", "too_large");
       return;
     }
     session.chunks.push(decoded);
     session.nextSeq += 1;
     session.totalBytes += decoded.length;
+    session.lastActivityMs = Date.now();
   }
 
   private handleAudioEnd(
@@ -2163,17 +2525,22 @@ export class Gateway {
     const audioId = this.requireUuid(message.audio_id, "audio_id");
     const session = this.activeAudioSession(audioId, device.id);
     if (session === null) {
-      this.failAudio(socket, audioId, "音频会话不存在或已过期");
+      this.failAudio(socket, audioId, "音频会话不存在或已过期", "session_missing");
       return;
     }
     this.audioSessions.delete(audioId);
     if (session.chunks.length === 0) {
-      this.failAudio(socket, audioId, "无音频数据");
+      this.failAudio(socket, audioId, "无音频数据", "no_audio");
       return;
     }
     const pcm = Buffer.concat(session.chunks);
     session.chunks.length = 0;
-    this.sendSocket(socket, { type: "audio.accepted", audio_id: audioId, bytes: pcm.length });
+    this.sendSocket(socket, {
+      type: "audio.accepted",
+      audio_id: audioId,
+      bytes: pcm.length,
+      ...(session.turnId === undefined ? {} : { conversation_id: session.conversationId, turn_id: session.turnId }),
+    });
     void this.finishAudio(socket, device, session, audioId, pcm).catch((error: unknown) => {
       this.logInternalError(error);
     });
@@ -2187,23 +2554,80 @@ export class Gateway {
     pcm: Buffer,
   ): Promise<void> {
     if (!this.audioSessionAuthorized(session)) return;
+    const bytesPerMs = (session.sampleRate * session.channels * 2) / 1000;
+    const durationMs = Math.round(pcm.length / bytesPerMs);
+    const mode = session.turnId !== undefined ? "assistant" : session.submit ? "submit" : "draft";
+    let sttEngine: SttEngine | null = null;
+    let sttPrimaryCode: string | null = null;
+    const log = (status: string, code?: string, sttMs?: number): void => this.logVoice({
+      event: "voice.audio", device_id: device.id, audio_id: audioId, mode, bytes: pcm.length, duration_ms: durationMs, status,
+      ...(code === undefined ? {} : { code }), ...(sttMs === undefined ? {} : { stt_ms: sttMs }),
+      ...(sttEngine === null ? {} : { stt_engine: sttEngine }), ...(sttPrimaryCode === null ? {} : { stt_primary_code: sttPrimaryCode }),
+    });
+    const fail = (error: string, code: string, sttMs?: number): void => {
+      this.failAudio(socket, audioId, error, code);
+      log("failed", code, sttMs);
+    };
     const stt = this.config.stt;
     if (stt === undefined || stt.command === null) {
       // 未配置 STT：音频直接丢弃，不写任何存储
       this.sendSocket(socket, { type: "audio.result", audio_id: audioId, status: "unconfigured" });
+      log("unconfigured");
       return;
     }
+    if (pcm.length % (session.channels * 2) !== 0) return fail("PCM 字节数与声道/位深不匹配", "invalid_audio");
+    if (durationMs < AUDIO_MIN_DURATION_MS) return fail("录音过短，请按住说完整一句话", "too_short");
+    if (durationMs > Math.min(session.durationMs, AUDIO_MAX_DURATION_MS) + AUDIO_DURATION_SLACK_MS) {
+      return fail("录音超过声明的最长时长", "too_long");
+    }
+    if (pcmIsSilent(pcm)) return fail("没有听到声音，请靠近麦克风再说一次", "silent");
+    if (this.sttInflight.size >= AUDIO_MAX_CONCURRENT_STT) return fail("识别服务繁忙，请稍后重试", "stt_busy");
+    const inflight: SttInflight = {
+      audioId, controller: new AbortController(), socket,
+      ...(session.turnId === undefined ? {} : { conversationId: session.conversationId, turnId: session.turnId }),
+    };
+    this.sttInflight.set(device.id, inflight);
+    const sttStarted = Date.now();
     let text: string;
     try {
-      text = await transcribePcm(stt, pcm, {
+      const transcript = await transcribeWithFallback(stt, pcm, {
         sampleRate: session.sampleRate,
         channels: session.channels,
+        signal: inflight.controller.signal,
       });
+      text = transcript.text;
+      sttEngine = transcript.engine;
+      if (transcript.primaryError !== null) {
+        // 已由兜底命令识别成功，主命令的失败仍记内部错误，便于发现云端不可用
+        sttPrimaryCode = transcript.primaryError.code;
+        this.logInternalError(transcript.primaryError);
+      }
     } catch (error) {
-      this.logInternalError(error);
-      this.failAudio(socket, audioId, "语音识别失败");
+      const current = this.sttInflight.get(device.id) === inflight;
+      if (current) this.sttInflight.delete(device.id);
+      const code = error instanceof SttError ? error.code : "stt_failed";
+      if (error instanceof SttError) {
+        sttEngine = error.engine;
+        sttPrimaryCode = error.primaryCode;
+      }
+      if (!current || code === "stt_cancelled") {
+        log("cancelled", "cancelled");
+        return;
+      }
+      this.sttStats.last_failure_at = new Date().toISOString();
+      this.sttStats.last_failure_code = code;
+      if (code !== "empty_transcript") this.logInternalError(error);
+      if (!this.audioSessionAuthorized(session)) return;
+      const message = code === "stt_timeout" ? "语音识别超时" : code === "empty_transcript" ? "没有识别出清晰的语音，请靠近再说一次" : "语音识别失败";
+      return fail(message, code, Date.now() - sttStarted);
+    }
+    const sttMs = Date.now() - sttStarted;
+    if (this.sttInflight.get(device.id) !== inflight) {
+      log("cancelled", "cancelled", sttMs);
       return;
     }
+    this.sttInflight.delete(device.id);
+    this.sttStats.last_success_at = new Date().toISOString();
     const current = this.store.getDevice(device.id);
     if (!this.ready || current === null || current.token_hash !== device.token_hash ||
         !this.authorization.active(device.id) ||
@@ -2211,7 +2635,20 @@ export class Gateway {
         !current.scopes.includes("reply:create")) return;
     if (session.activityId !== undefined) this.requireDeviceActivity(current, session.activityId);
     if (text.length > AUDIO_MAX_TEXT_LENGTH) {
-      this.failAudio(socket, audioId, "识别结果超过 4000 字符");
+      return fail("识别结果超过 4000 字符", "transcript_too_long", sttMs);
+    }
+    if (session.conversationId !== undefined && session.turnId !== undefined) {
+      this.sendSocket(socket, {
+        type: "audio.result",
+        audio_id: audioId,
+        status: "recognized",
+        text,
+        conversation_id: session.conversationId,
+        turn_id: session.turnId,
+      });
+      log("recognized", undefined, sttMs);
+      void this.sendAssistantReply(socket, current, { conversationId: session.conversationId, turnId: session.turnId, text })
+        .catch((error: unknown) => this.logInternalError(error));
       return;
     }
     if (!session.submit) {
@@ -2224,6 +2661,7 @@ export class Gateway {
         text,
         ...(session.requestId === undefined ? {} : { request_id: session.requestId }),
       });
+      log("recognized", undefined, sttMs);
       return;
     }
     let result: ReplyEventResult;
@@ -2241,9 +2679,9 @@ export class Gateway {
       });
     } catch (error) {
       const client = this.typedClientError(error);
-      this.failAudio(socket, audioId, client?.message ?? "回发写入失败");
-      return;
+      return fail(client?.message ?? "回发写入失败", "reply_rejected", sttMs);
     }
+    log("recognized", undefined, sttMs);
     this.sendSocket(socket, {
       type: "audio.result",
       audio_id: audioId,

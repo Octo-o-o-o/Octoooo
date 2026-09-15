@@ -29,6 +29,7 @@ describe("Tab5 循环屏保", () => {
     expect(photosC).toMatch(/ESP_ERR_NOT_FOUND/);
     expect(photosH).toMatch(/octo_photos_available/);
     expect(uiC).toMatch(/octo_photos_available\s*\(\s*\)/);
+    expect(uiC).toMatch(/octo_theme_photos\s*\(\s*\)/);
     expect(uiC).toMatch(/OCTO_AMBIENT_IDLE_SEC/);
     expect(uiC).toMatch(/show_screensaver/);
     expect(uiC).toMatch(/hide_screensaver/);

@@ -266,10 +266,15 @@ describe("HTTP + WebSocket 网关", () => {
         token: approval.token,
       }),
     );
-    expect(await inbox.next("auth.ok")).toMatchObject({
+    const authOk = await inbox.next("auth.ok");
+    expect(authOk).toMatchObject({
       device: { id: "web-test", role: "surface", target: "web-surface" },
     });
-    expect(await inbox.next("sync")).toMatchObject({ activities: [] });
+    expect(authOk.server_time).toEqual(expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.+\dZ$/));
+    expect(await inbox.next("sync")).toMatchObject({
+      activities: [],
+      server_time: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.+\dZ$/),
+    });
 
     const createdMessage = inbox.next("activity.created");
     const createResponse = await fetch(`${address.url}/v1/events`, {

@@ -21,11 +21,11 @@ export class Inbox {
     });
   }
 }
-export async function r6Gateway(stt?: GatewayConfig["stt"], push: { config?: NativePushConfig; sender?: PushSender; ingress?: GatewayConfig["deviceIngress"] } = {}) {
+export async function r6Gateway(stt?: GatewayConfig["stt"], push: { config?: NativePushConfig; sender?: PushSender; ingress?: GatewayConfig["deviceIngress"]; llm?: GatewayConfig["assistantLlm"] } = {}) {
   const directory = mkdtempSync(join(tmpdir(), "octoooo-r6-contract-"));
   const gateway = new Gateway({ host: "127.0.0.1", port: 0, databasePath: join(directory, "state.sqlite"), eventLogPath: join(directory, "events.jsonl"),
     providerInventoryPath: join(process.cwd(), "devices.yaml"), sourceToken: source, ownerToken: owner,
-    pairingTtlMs: 60000, maxBodyBytes: 32768, callback: null, ntfy: null, ...(push.ingress ? { deviceIngress: push.ingress } : {}), ...(stt === undefined ? {} : { stt }), ...(push.config === undefined ? {} : { nativePush: push.config }) }, push.sender === undefined ? {} : { pushSender: push.sender });
+    pairingTtlMs: 60000, maxBodyBytes: 32768, callback: null, ntfy: null, ...(push.ingress ? { deviceIngress: push.ingress } : {}), ...(push.llm ? { assistantLlm: push.llm } : {}), ...(stt === undefined ? {} : { stt }), ...(push.config === undefined ? {} : { nativePush: push.config }) }, push.sender === undefined ? {} : { pushSender: push.sender });
   const address = await gateway.start(); const sockets: WebSocket[] = [];
   async function request(path: string, token: string, method = "GET", body?: unknown, deviceId?: string) {
     return fetch(`${address.url}${path}`, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json",

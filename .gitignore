@@ -27,6 +27,7 @@ artifacts/
 __pycache__/
 *.pyc
 /build/
+/build-device/
 
 # ESP-IDF 本地生成物（依赖版本由 dependencies.lock 固定）
 firmware/**/build*/

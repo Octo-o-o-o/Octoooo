@@ -88,12 +88,21 @@ function echoTextSttCommand(text: string): string {
   return fakeSttCommand(`console.log(${JSON.stringify(text)})`) + " {wav}";
 }
 
+// 非静音合成音（440Hz）：网关会拒绝过短或静音音频，这些用例测的是协议与幂等而非识别质量
+function tonePcm(bytes: number): Buffer {
+  const pcm = Buffer.alloc(bytes - (bytes % 2));
+  for (let index = 0; index < pcm.length / 2; index += 1) {
+    pcm.writeInt16LE(Math.round(8_000 * Math.sin((index / 16_000) * 2 * Math.PI * 440)), index * 2);
+  }
+  return pcm;
+}
+
 function pcmChunk(bytes: number, seq: number): string {
   return JSON.stringify({
     type: "audio.chunk",
     audio_id: "",
     seq,
-    data: Buffer.alloc(bytes).toString("base64"),
+    data: tonePcm(bytes).toString("base64"),
   });
 }
 
@@ -203,12 +212,12 @@ describe("语音输入 audio.*", () => {
     const { socket, inbox } = await pairDevice(url, ownerToken, "audio-happy");
     const requestId = randomUUID();
     const audioId = sendBegin(socket, { request_id: requestId });
-    sendChunk(socket, audioId, 0, 3_200);
-    sendChunk(socket, audioId, 1, 1_600);
+    sendChunk(socket, audioId, 0, 9_600);
+    sendChunk(socket, audioId, 1, 4_800);
     socket.send(JSON.stringify({ type: "audio.end", audio_id: audioId }));
 
     const accepted = await inbox.next("audio.accepted");
-    expect(accepted).toMatchObject({ audio_id: audioId, bytes: 4_800 });
+    expect(accepted).toMatchObject({ audio_id: audioId, bytes: 14_400 });
     const result = await inbox.next("audio.result");
     expect(result).toMatchObject({
       audio_id: audioId,
@@ -264,7 +273,7 @@ describe("语音输入 audio.*", () => {
     const requestId = randomUUID();
 
     const firstId = sendBegin(socket, { request_id: requestId });
-    sendChunk(socket, firstId, 0, 1_600);
+    sendChunk(socket, firstId, 0, 16_000);
     socket.send(JSON.stringify({ type: "audio.end", audio_id: firstId }));
     await inbox.next("audio.accepted");
     expect(await inbox.next("audio.result")).toMatchObject({ status: "recognized", text: "第一版文本" });
@@ -274,7 +283,7 @@ describe("语音输入 audio.*", () => {
 
     // 同 request_id + 同文本：幂等重放，event 为 null，不新增行
     const secondId = sendBegin(socket, { request_id: requestId });
-    sendChunk(socket, secondId, 0, 1_600);
+    sendChunk(socket, secondId, 0, 16_000);
     socket.send(JSON.stringify({ type: "audio.end", audio_id: secondId }));
     await inbox.next("audio.accepted");
     expect(await inbox.next("audio.result")).toMatchObject({ status: "recognized", text: "第一版文本" });
@@ -286,7 +295,7 @@ describe("语音输入 audio.*", () => {
     // 同 request_id + 不同文本：识别照常完成，recordReply 409 转为 failed
     writeFileSync(textFile, "第二版文本", "utf8");
     const thirdId = sendBegin(socket, { request_id: requestId });
-    sendChunk(socket, thirdId, 0, 1_600);
+    sendChunk(socket, thirdId, 0, 16_000);
     socket.send(JSON.stringify({ type: "audio.end", audio_id: thirdId }));
     await inbox.next("audio.accepted");
     const conflict = await inbox.next("audio.result");
@@ -368,10 +377,10 @@ describe("语音输入 audio.*", () => {
     });
     const { socket, inbox } = await pairDevice(url, ownerToken, "audio-draft");
     const audioId = sendBegin(socket, { submit: false });
-    sendChunk(socket, audioId, 0, 1_600);
+    sendChunk(socket, audioId, 0, 16_000);
     socket.send(JSON.stringify({ type: "audio.end", audio_id: audioId }));
 
-    expect(await inbox.next("audio.accepted")).toMatchObject({ audio_id: audioId, bytes: 1_600 });
+    expect(await inbox.next("audio.accepted")).toMatchObject({ audio_id: audioId, bytes: 16_000 });
     const result = await inbox.next("audio.result");
     expect(result).toMatchObject({
       audio_id: audioId,
@@ -410,7 +419,7 @@ describe("语音输入 audio.*", () => {
     const { url, ownerToken } = await boot({ stt: { command, timeoutMs: 30_000 } });
     const { socket, inbox } = await pairDevice(url, ownerToken, "audio-hygiene");
     const audioId = sendBegin(socket);
-    sendChunk(socket, audioId, 0, 3_200);
+    sendChunk(socket, audioId, 0, 16_000);
     socket.send(JSON.stringify({ type: "audio.end", audio_id: audioId }));
 
     expect(await inbox.next("audio.accepted")).toMatchObject({ audio_id: audioId });

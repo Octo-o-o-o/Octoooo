@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { QueryAuthorization, parseQueryGrant } from "../src/authorization.js";
+import { sourceIdentityKey, sourceInstanceKey } from "../src/source-observations.js";
 import { Store } from "../src/store.js";
 import type { RoutingService } from "../src/routing.js";
 import type { Activity, DeviceScope } from "../src/types.js";
@@ -72,6 +73,21 @@ describe("r6 query authorization", () => {
     expect(f.authorization.active("watch")).toBe(false);
     f.pair("phone"); expect(f.authorization.active("watch")).toBe(false);
     expect(() => f.authorization.fingerprint("watch")).toThrow(); expect(fingerprint).toHaveLength(64);
+  });
+  it("source identity keys authorize every task of that instance, including later tasks; per-key checks and parents stay exact", () => {
+    const f = fixture(); f.pair("phone"); f.pair("watch");
+    const identity = { source_id: "claude-code", instance_id: "default", host_id: "mac" };
+    const otherHost = { ...identity, host_id: "other-mac" };
+    const later = sourceIdentityKey(identity, "session-created-after-grant");
+    f.authorization.replace("phone", parseQueryGrant({ source_ids: [], activity_ids: [], source_keys: [sourceInstanceKey(identity)], include_history: false }));
+    expect(f.authorization.sourceObservationAllowed("phone", [later, sourceInstanceKey(identity)])).toBe(true);
+    expect(f.authorization.sourceObservationAllowed("phone", [sourceIdentityKey(otherHost, "session-created-after-grant"), sourceInstanceKey(otherHost)])).toBe(false);
+    expect(f.authorization.sourceAllowed("phone", later)).toBe(false);
+    f.authorization.replace("watch", parseQueryGrant({ source_ids: [], activity_ids: [], source_keys: [later], include_history: false }));
+    f.authorization.bindChild("watch", "phone");
+    expect(f.authorization.sourceObservationAllowed("watch", [later, sourceInstanceKey(identity)])).toBe(true);
+    f.authorization.replace("phone", parseQueryGrant({ source_ids: [], activity_ids: [], source_keys: [], include_history: false }));
+    expect(f.authorization.sourceObservationAllowed("watch", [later, sourceInstanceKey(identity)])).toBe(false);
   });
   it("rejects child write scopes, circular parents and wildcard grants", () => {
     const f = fixture(); f.pair("parent"); f.pair("writer", ["activity:view", "activity:read"]);

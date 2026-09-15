@@ -89,6 +89,14 @@ export class ConsistentSync {
   private prune(now: string): void {
     this.store.database.prepare("DELETE FROM sync_snapshots WHERE expires_at<=?").run(now);
     this.store.database.prepare("DELETE FROM sync_cursors WHERE expires_at<=?").run(now);
+    // Retention: a change is only needed by live delta cursors (sequence > position) and by live snapshots
+    // (their delta cursor starts at the watermark). Everything at or below the lowest such point can go.
+    // sqlite_sequence keeps the watermark monotonic, so a pruned log never turns into a silent gap:
+    // a cursor that outlived its rows is already expired and is rejected above as "expired".
+    const floor = this.store.database.prepare(`SELECT min(n) AS n FROM (
+      SELECT min(position) AS n FROM sync_cursors WHERE kind='delta'
+      UNION ALL SELECT min(watermark) AS n FROM sync_snapshots)`).get() as { n: number | null };
+    this.store.database.prepare("DELETE FROM sync_changes WHERE sequence<=?").run(floor.n ?? this.watermark());
   }
   private token(deviceId: string, fingerprint: string, kind: "snapshot" | "delta", position: number, expires: string, snapshot: string | null = null, visible: string[] = []): string {
     const token = randomUUID();

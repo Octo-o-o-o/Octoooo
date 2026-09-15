@@ -56,8 +56,11 @@ describe("audio is bound to the begin identity", () => {
     const f = await r6Gateway({ command: `${JSON.stringify(process.execPath)} ${JSON.stringify(script)} {wav}`, timeoutMs: 6000 });
     try {
       const phone = await f.pair("audio-inflight"); const audioId = randomUUID();
-      phone.socket.send(JSON.stringify({ type: "audio.begin", audio_id: audioId, codec: "pcm-s16le", sample_rate: 16000, channels: 1, duration_ms: 100, submit: true }));
-      phone.socket.send(JSON.stringify({ type: "audio.chunk", audio_id: audioId, seq: 0, data: "AAAAAA==" }));
+      // 识别前网关会拒绝过短/静音音频，竞态用例需要真正进入 STT 子进程
+      const tone = Buffer.alloc(16_000);
+      for (let index = 0; index < 8_000; index += 1) tone.writeInt16LE(Math.round(8_000 * Math.sin((index / 16_000) * 2 * Math.PI * 440)), index * 2);
+      phone.socket.send(JSON.stringify({ type: "audio.begin", audio_id: audioId, codec: "pcm-s16le", sample_rate: 16000, channels: 1, duration_ms: 1000, submit: true }));
+      phone.socket.send(JSON.stringify({ type: "audio.chunk", audio_id: audioId, seq: 0, data: tone.toString("base64") }));
       phone.socket.send(JSON.stringify({ type: "audio.end", audio_id: audioId }));
       await phone.inbox.next("audio.accepted");
       await expect.poll(() => existsSync(started)).toBe(true);

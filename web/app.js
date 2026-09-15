@@ -101,6 +101,11 @@ const state = {
   quota: null,
   quotaError: "",
   quotaRequest: 0,
+  sources: null,
+  sourcesGranted: false,
+  sourcesError: "",
+  sourcesRequest: 0,
+  sourcesPending: false,
   authed: false,
   lastError: "",
   reconnectAttempt: 0,
@@ -490,6 +495,10 @@ function handleSocketMessage(message) {
     $("#pairing").hidden = true;
     setConnection("已连接", "online");
     setLastError("");
+    // 来源任务没有 WS 推送帧；重新认证后按当前视图重新读取，并解除断线时的禁用状态。
+    state.sourcesError = "";
+    renderSources();
+    if (state.view === "sources") void refreshSources();
     if (state.view === "pairing") {
       const next = state.pendingView;
       state.pendingView = null;
@@ -539,6 +548,7 @@ function handleSocketMessage(message) {
       state.deviceScopes = [];
       if (message.code !== "authorization_changed") localStorage.removeItem(storageKeys.token);
       clearQuota("设备授权已失效，请重新配对");
+      clearSources("设备授权已失效，请重新配对");
       syncComposerAccess();
     }
     // 认证失败不降协议重试绕过；下一轮 hello 再协商。
@@ -679,7 +689,7 @@ function connect() {
 
 /* ---------- 路由 ---------- */
 
-const views = ["inbox", "desk", "usage", "history", "replies", "devices", "settings", "pairing"];
+const views = ["inbox", "desk", "sources", "usage", "history", "replies", "devices", "settings", "pairing"];
 
 function showView(name) {
   if (!state.authed && name !== "pairing") {
@@ -698,6 +708,7 @@ function showView(name) {
     btn.classList.toggle("on", btn.dataset.nav === name);
   });
   if (name === "history") void renderHistory();
+  if (name === "sources") void refreshSources();
   if (name === "usage") void refreshQuota();
   if (name === "desk") startDesk();
   else stopDesk();
@@ -1123,6 +1134,7 @@ if (typeof window !== "undefined") {
 const PALETTE_PAGES = [
   { view: "inbox", label: "收件箱" },
   { view: "desk", label: "仪表盘" },
+  { view: "sources", label: "来源任务" },
   { view: "usage", label: "用量" },
   { view: "history", label: "历史" },
   { view: "settings", label: "设置" },
@@ -1255,6 +1267,36 @@ const WIDGETS = [
         latest.append(el("li", "", activity.title));
       }
       body.append(latest);
+    },
+  },
+  {
+    id: "sources",
+    name: "来源任务",
+    desc: "进行中 / 等待处理 / 无法确认",
+    interval: 0,
+    render(body) {
+      body.replaceChildren();
+      if (state.sources === null) {
+        body.append(el("div", "widget-sub", state.sourcesError || "尚未读取来源任务"));
+        if (!state.sourcesError && state.authed && !state.sourcesPending) void refreshSources();
+        return;
+      }
+      if (!state.sourcesGranted) {
+        body.append(el("div", "widget-sub", "此设备未获来源任务授权；未授权不代表没有任务"));
+        return;
+      }
+      if (state.sources.length === 0) {
+        body.append(el("div", "widget-sub", "来源尚未上报，现在无法确认"));
+        return;
+      }
+      const counts = sourceTaskCounts(state.sources);
+      const grid = el("div", "widget-stats");
+      grid.append(
+        statBox(String(counts.running), "进行中"),
+        statBox(String(counts.needs_attention), "等待处理"),
+        statBox(String(counts.unconfirmed), "无法确认"),
+      );
+      body.append(grid);
     },
   },
   {
@@ -1502,6 +1544,175 @@ async function refreshQuota() {
 $("#usage-refresh").addEventListener("click", () => void refreshQuota());
 setInterval(() => {
   if (state.view === "usage" && state.authed && !document.hidden) void refreshQuota();
+}, 60_000);
+
+/* ---------- 来源任务（只读观测投影，只保存当前连接内的数据） ---------- */
+
+const SOURCE_STATUS_LABEL = {
+  running: "进行中",
+  needs_attention: "等待处理",
+  idle: "空闲",
+  completed: "已完成",
+  failed: "失败",
+  unknown: "未知",
+};
+const SOURCE_STATUS_BADGE = {
+  running: "acc",
+  needs_attention: "warn",
+  idle: "",
+  completed: "ok",
+  failed: "bad",
+  unknown: "",
+};
+const SOURCE_REASON_LABEL = {
+  expired: "观测超过 5 分钟未更新",
+  unreachable: "来源不可达",
+  auth_failed: "来源认证失败",
+  not_configured: "来源未配置",
+  partial: "来源部分失败",
+  source_failure: "来源报告失败",
+};
+
+// 与语音助手查询口径一致：只有 availability=healthy 的观测才按 status 计数；
+// 过期或失联的观测单列为“无法确认”，不计入进行中，也不推断为已停止。
+function sourceTaskState(observation) {
+  const status = SOURCE_STATUS_LABEL[observation.status] ? observation.status : "unknown";
+  if (observation.availability !== "healthy") {
+    return {
+      key: "unconfirmed",
+      label: "无法确认",
+      badge: "warn",
+      note: `最后一次观测为“${SOURCE_STATUS_LABEL[status]}”，${SOURCE_REASON_LABEL[observation.reason] ?? "来源状态不可用"}`,
+    };
+  }
+  return {
+    key: status,
+    label: SOURCE_STATUS_LABEL[status],
+    badge: SOURCE_STATUS_BADGE[status],
+    note: status === "failed" && observation.reason ? SOURCE_REASON_LABEL[observation.reason] ?? "" : "",
+  };
+}
+
+function sourceTaskCounts(observations) {
+  const counts = { running: 0, needs_attention: 0, unconfirmed: 0, other: 0 };
+  for (const observation of observations) {
+    const key = sourceTaskState(observation).key;
+    if (key in counts) counts[key] += 1;
+    else counts.other += 1;
+  }
+  return counts;
+}
+
+const SOURCE_ORDER = { needs_attention: 0, running: 1, unconfirmed: 2, failed: 3, idle: 4, completed: 5, unknown: 6 };
+
+function sortedSourceTasks(observations) {
+  return [...observations].sort((a, b) => {
+    const rank = (SOURCE_ORDER[sourceTaskState(a).key] ?? 9) - (SOURCE_ORDER[sourceTaskState(b).key] ?? 9);
+    return rank !== 0 ? rank : b.source_observed_at.localeCompare(a.source_observed_at);
+  });
+}
+
+function clearSources(message) {
+  state.sourcesRequest += 1;
+  state.sources = null;
+  state.sourcesGranted = false;
+  state.sourcesError = message;
+  renderSources();
+  deskRefreshDynamic();
+}
+
+function acceptSources(data) {
+  if (!state.authed) return;
+  state.sources = Array.isArray(data.observations) ? data.observations : [];
+  state.sourcesGranted = data.granted === true;
+  state.sourcesError = "";
+  renderSources();
+  deskRefreshDynamic();
+}
+
+function sourceTaskCard(observation) {
+  const view = sourceTaskState(observation);
+  const card = el("article", `setcard source-task source-task-${view.key}`);
+  const head = el("div", "source-task-head");
+  head.append(el("h3", "", observation.title));
+  const badge = el("span", `badge ${view.badge}`.trim());
+  badge.append(el("i"), document.createTextNode(view.label));
+  head.append(badge);
+  card.append(head);
+  card.append(el("p", "section-note", `${observation.source_id} · ${observation.host_id}`));
+  const metadata = el("div", "section-note source-task-metadata");
+  for (const text of [
+    view.note,
+    `来源观测：${fmtFull(observation.source_observed_at)}`,
+    `网关接收：${fmtFull(observation.received_at)}`,
+  ]) if (text) metadata.append(el("div", "", text));
+  card.append(metadata);
+  return card;
+}
+
+function renderSources() {
+  const container = $("#sources-list");
+  const stats = $("#sources-stats");
+  container.replaceChildren();
+  stats.replaceChildren();
+  stats.hidden = true;
+  $("#sources-refresh").disabled = !state.authed;
+  const status = $("#sources-status");
+  if (state.sourcesError) {
+    status.textContent = state.sourcesError;
+    return;
+  }
+  if (state.sources === null) {
+    status.textContent = "尚未读取来源任务";
+    return;
+  }
+  if (!state.sourcesGranted) {
+    status.textContent = "此设备未获来源任务授权。由 owner 用 octo devices query-grant 授权来源身份 key 后可查看；未授权不代表没有任务。";
+    return;
+  }
+  if (state.sources.length === 0) {
+    status.textContent = "已授权的来源尚未上报任何任务观测，现在无法确认是否有任务在运行。";
+    return;
+  }
+  const counts = sourceTaskCounts(state.sources);
+  status.textContent = `共 ${state.sources.length} 条来源任务观测 · 计数只依据来源状态，不受已读或关闭事项影响`;
+  stats.hidden = false;
+  stats.append(
+    statBox(String(counts.running), "进行中"),
+    statBox(String(counts.needs_attention), "等待处理"),
+    statBox(String(counts.unconfirmed), "无法确认"),
+  );
+  for (const observation of sortedSourceTasks(state.sources)) container.append(sourceTaskCard(observation));
+}
+
+async function refreshSources() {
+  if (!state.authed) {
+    clearSources("连接后才能读取来源任务");
+    return;
+  }
+  const request = ++state.sourcesRequest;
+  state.sourcesPending = true;
+  try {
+    const response = await fetch("/v2/source-observations", { headers: deviceHeaders(), cache: "no-store" });
+    if (request !== state.sourcesRequest || !state.authed) return;
+    if (!response.ok) {
+      clearSources(response.status === 403
+        ? "此设备缺少 activity:view 权限，无法读取来源任务。"
+        : "来源任务暂不可用，请检查连接或设备授权后重试。");
+      return;
+    }
+    const data = await response.json();
+    if (request === state.sourcesRequest && state.authed) acceptSources(data);
+  } catch {
+    if (request === state.sourcesRequest) clearSources("无法读取来源任务，请检查连接后重试。");
+  } finally {
+    if (request === state.sourcesRequest) state.sourcesPending = false;
+  }
+}
+
+$("#sources-refresh").addEventListener("click", () => void refreshSources());
+setInterval(() => {
+  if (state.view === "sources" && state.authed && !document.hidden) void refreshSources();
 }, 60_000);
 
 /* ---------- 历史 ---------- */

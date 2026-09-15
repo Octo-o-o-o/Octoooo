@@ -12,6 +12,8 @@ import {
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { GatewayConfig } from "../src/config.js";
 import { Gateway } from "../src/gateway.js";
+import { codexThreadObservation } from "../src/adapters/codex-observer.js";
+import { sourceIdentityKey } from "../src/source-observations.js";
 import {
   browserEngineLabel,
   browserLaunchFailure,
@@ -316,6 +318,85 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       await page.locator('[data-nav="usage"]').click();
       await waitFor("用量权限说明", async () => (await page.locator("#usage-status").textContent())?.includes("未获用量查看权限"));
       expect(await page.locator(".quota-account").count()).toBe(0);
+    } finally { await page.close(); }
+  });
+
+  it("来源任务页只按来源状态计数：未授权说明、进行中/等待处理/无法确认、撤销清屏", { timeout: 40_000 }, async () => {
+    const { gateway, baseUrl } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    try {
+      await pairPage(page, baseUrl);
+      await page.locator('[data-nav="sources"]').click();
+      await waitFor("未授权说明", async () => (await page.locator("#sources-status").textContent())?.includes("未获来源任务授权"));
+      expect(await page.locator(".source-task").count()).toBe(0);
+
+      const identity = { source_id: "codex", instance_id: "ui-install", host_id: "ui-host" };
+      const now = Date.now();
+      const thread = (id: string, status: Record<string, unknown>, observedAt: number) =>
+        codexThreadObservation(identity, { thread: { id, name: `ui-secret-${id}`, status } }, new Date(observedAt).toISOString());
+      for (const observation of [
+        thread("running-thread", { type: "active", activeFlags: [] }, now),
+        thread("waiting-thread", { type: "active", activeFlags: ["waitingOnApproval"] }, now),
+        thread("stale-thread", { type: "active", activeFlags: [] }, now - 10 * 60_000),
+      ]) {
+        const response = await fetch(`${baseUrl}/v2/source-observations`, {
+          method: "POST", headers: { Authorization: `Bearer ${sourceToken}`, "Content-Type": "application/json" }, body: JSON.stringify(observation),
+        });
+        expect(response.status).toBe(201);
+      }
+      const deviceId = await page.evaluate(() => localStorage.getItem("octoooo.deviceId"));
+      const granted = await fetch(`${baseUrl}/v1/owner/devices/${deviceId}/query-grant`, {
+        method: "PUT", headers: { Authorization: `Bearer ${ownerToken}`, "Content-Type": "application/json" },
+        // 显式 grant 会替换配对时的路由授权：保留 webhook 事项来源，再加来源身份 key。
+        body: JSON.stringify({ source_ids: ["webhook"], activity_ids: [], source_keys: [sourceIdentityKey(identity, "")], include_history: true }),
+      });
+      expect(granted.status).toBe(200);
+      // 授权变更会让网关关闭旧 socket；先等到旧连接掉线，再等重连，避免在旧连接上误判“已连接”。
+      try {
+        await waitFor("授权变更断线", async () => (await page.locator("#connection").textContent()) !== "已连接" ? true : null, 5_000);
+      } catch { /* 断线瞬间可能已被重连覆盖，直接等重连 */ }
+      await waitFor("授权变更后重连", async () => (await page.locator("#connection").textContent()) === "已连接" ? true : null, 20_000);
+      await page.locator("#sources-refresh").click();
+      await waitFor("来源任务卡片", async () => (await page.locator(".source-task").count()) === 3);
+      const text = await page.locator("#view-sources").innerText();
+      expect(text).toContain("进行中");
+      expect(text).toContain("等待处理");
+      expect(text).toContain("无法确认");
+      expect(text).toContain("观测超过 5 分钟未更新");
+      expect(text).toContain("计数只依据来源状态");
+      expect(await page.locator("#sources-stats .widget-stat b").allTextContents()).toEqual(["1", "1", "1"]);
+      // 排序：等待处理 → 进行中 → 无法确认；默认 surface 设备是弱认证，服务端只投影通用标题，私有线程名不到浏览器。
+      expect(await page.locator(".source-task .badge").allTextContents()).toEqual(["等待处理", "进行中", "无法确认"]);
+      expect(await page.locator(".source-task h3").allTextContents()).toEqual(["来源任务", "来源任务", "来源任务"]);
+      expect(text).not.toContain("ui-secret");
+
+      // 等待处理的来源任务已由注意力桥接生成一条事项；再加一条 webhook 事项。事项与任务是两种对象，事项数不影响来源计数。
+      await postActivity(baseUrl, "ui-source-activity");
+      await page.locator('[data-nav="inbox"]').click();
+      await waitFor("收件箱事项", async () => {
+        const titles = await page.locator(".activity h3").allTextContents();
+        return titles.length === 2 && titles.includes("Codex 任务等待你处理") && titles.includes("ui-source-activity") ? true : null;
+      }, 20_000);
+      await page.locator('[data-nav="sources"]').click();
+      await waitFor("来源任务仍为 3", async () => (await page.locator(".source-task").count()) === 3);
+      expect(await page.locator("#sources-stats .widget-stat b").allTextContents()).toEqual(["1", "1", "1"]);
+
+      await page.locator('[data-nav="desk"]').click();
+      await waitFor("仪表盘来源组件", async () => (await page.locator(".desk-widget-sources").innerText()).includes("等待处理") ? true : null);
+
+      await page.locator('[data-nav="sources"]').click();
+      await page.setViewportSize({ width: 390, height: 844 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      mkdirSync("test-results", { recursive: true });
+      await page.screenshot({ path: `test-results/knowledge-sources-${engine}.png`, fullPage: true });
+      const persisted = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
+      expect(persisted).not.toContain("ui-secret");
+
+      const revoked = await fetch(`${baseUrl}/v1/devices/${deviceId}/revoke`, { method: "POST", headers: { Authorization: `Bearer ${ownerToken}` } });
+      expect(revoked.status).toBe(200);
+      await waitFor("撤销后清除来源任务", async () => (await page.locator(".source-task").count()) === 0);
+      expect(await page.locator("body").textContent()).not.toContain("ui-secret");
+      expect(gateway.observations.list().length).toBe(3);
     } finally { await page.close(); }
   });
 
@@ -627,7 +708,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
         (await page.locator("#palette").isVisible()) ? true : null,
       );
       // 空查询列出四个可跳转页面
-      expect(await page.locator("#palette-results .palette-item .label").allTextContents()).toEqual(["收件箱", "仪表盘", "用量", "历史", "设置"]);
+      expect(await page.locator("#palette-results .palette-item .label").allTextContents()).toEqual(["收件箱", "仪表盘", "来源任务", "用量", "历史", "设置"]);
 
       await page.locator("#palette-input").fill("palette-target");
       await waitFor("匹配到目标事项", async () =>

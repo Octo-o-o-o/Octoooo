@@ -158,6 +158,27 @@ stdout 文本按与 `reply.submit` 相同的路径进 `test-inbox`。`OCTO_STT_T
 `$TMPDIR/octo-stt-*`（0600）且识别后即删；上限：单帧 32KB、累计 1 MiB、会话 120s。
 回程边界不变：只进 `test-inbox`，`side_effect_allowed=false`。
 
+设备语音助手（带 `conversation_id` 的音频或 `assistant.turn`）复用同一识别配置，但识别文本进入助手查询，
+不写 `test-inbox`；契约见 [voice-assistant.md](contracts/voice-assistant.md)，接入与验收见
+[设备接入指南](profiles/voice-assistant-onboarding.md)。本机可用 whisper.cpp：
+
+```dotenv
+OCTO_STT_COMMAND=/opt/homebrew/bin/whisper-cli -m /path/to/ggml-base.bin -l zh -nt -np --prompt 以下是普通话的句子，使用简体中文。 -f {wav}
+OCTO_STT_TIMEOUT_MS=30000
+```
+
+修改后重启网关，再核对：
+
+```sh
+DOTENV_CONFIG_PATH=.env pnpm exec tsx src/cli.ts voice doctor --wav sample.wav
+DOTENV_CONFIG_PATH=.env pnpm exec tsx src/cli.ts voice status
+```
+
+`voice doctor` 只输出可执行文件名、占位符与实测结果，`--show-text` 才显示识别文字；`voice status`
+读取运行中网关的最近识别成败。网关日志 `voice.audio` / `voice.turn` / `voice.confirm` 只含阶段、标识、字节数、
+耗时与错误码，不含音频或转写。“进行中的任务”来自来源任务观测，设备需要 owner 设置含来源身份 key 的 query grant
+才能看到（`octo sources list` 查 key，`octo devices query-grant` 先预览再 `--apply`）；未授权或来源未上报时助手如实说明，不回退为未读事项。
+
 ### Web Surface 界面（2026-09-01 重设计）
 
 浏览器打开 `$OCTO_URL/` 后是单页应用，视图：收件箱（未读/已读/关闭/回发）、仪表盘

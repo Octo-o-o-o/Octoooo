@@ -5,9 +5,12 @@
 | 入口 | 用途 |
 |---|---|
 | [主线整合与双向核对](review/2026-09-13-main-reconciliation.md) | 当前核对范围、缺陷裁决、门禁、review 和发布状态 |
+| [资料包对照（09-12）](review/2026-09-12-knowledge-pack-reconciliation.md) · [r6 后复核（09-15）](review/2026-09-15-knowledge-pack-followup.md) | ChatGPT 资料包 24 环节与 Demo 的逐项裁决；09-15 记录 r6 之后仍成立的缺口、本次实施与未采纳项 |
 | [决策与时间线](05-open-questions-and-next.md) | 已定方向及后续修订，以最新日期为准 |
 | [运行手册](08-runbook.md) | 本机启动、配对、授权、备份与恢复 |
 | [核心协议](contracts/README.md) | 1.0/1.1 兼容和语音/用量边界 |
+| [设备语音助手契约](contracts/voice-assistant.md) | 能力协商、audio 上传与终态、助手查询、确认执行、迟到与隐私 |
+| [语音助手设备接入](profiles/voice-assistant-onboarding.md) | 新设备适配接口、参考实现、诊断与分层验收清单 |
 | [r6 增量协议](contracts/1.2.0/README.md) | 1.2 资源、对象授权、快照和增量 |
 | [多端边界](profiles/r6-surfaces.md) | 各项目客户端、TLS、推送与 C2 未验事项 |
 | [固件](../firmware/README.md) | Tab5 与 Passport 独立构建及历史真机记录 |

@@ -13,6 +13,7 @@
 #include "esp_codec_dev.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_random.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
 #include "freertos/semphr.h"
@@ -22,9 +23,13 @@
 
 #define OCTO_BGM_CHUNK 4096
 #define OCTO_BGM_IDLE_BIT BIT0
+#define OCTO_BGM_LEAD_THRESH 2000
+#define OCTO_BGM_LEAD_KEEP_MS 250
+#define OCTO_BGM_LEAD_MAX_MS 20000
 #define OCTO_BGM_NVS_NAMESPACE "octoooo"
 #define OCTO_BGM_NVS_FOLDER "bgm_folder"
 #define OCTO_BGM_NVS_VOLUME "bgm_vol"
+#define OCTO_BGM_NVS_SHUFFLE "bgm_shuffle"
 
 static const char *TAG = "octo_bgm";
 
@@ -48,6 +53,8 @@ static bool s_hold;
 static bool s_output_open;
 static bool s_reload_tracks;
 static bool s_started;
+static bool s_filter_all = true;
+static bool s_shuffle;
 static char s_status[48] = "正在查找音乐";
 
 static void lock_state(void)
@@ -149,10 +156,13 @@ static void persist_prefs(void)
     if (nvs_open(OCTO_BGM_NVS_NAMESPACE, NVS_READWRITE, &handle) != ESP_OK) {
         return;
     }
-    if (s_folder_count > 0) {
+    if (s_filter_all || s_folder_count == 0) {
+        (void)nvs_set_str(handle, OCTO_BGM_NVS_FOLDER, OCTO_BGM_FILTER_ALL);
+    } else {
         (void)nvs_set_str(handle, OCTO_BGM_NVS_FOLDER, s_folders[s_folder_index]);
     }
     (void)nvs_set_u8(handle, OCTO_BGM_NVS_VOLUME, (uint8_t)s_volume);
+    (void)nvs_set_u8(handle, OCTO_BGM_NVS_SHUFFLE, s_shuffle ? 1 : 0);
     (void)nvs_commit(handle);
     nvs_close(handle);
 }
@@ -173,6 +183,10 @@ static void load_prefs(char *folder_out, size_t folder_size)
     if (nvs_get_u8(handle, OCTO_BGM_NVS_VOLUME, &volume) == ESP_OK &&
         volume <= OCTO_BGM_VOLUME_MAX) {
         s_volume = volume;
+    }
+    uint8_t shuffle = 0;
+    if (nvs_get_u8(handle, OCTO_BGM_NVS_SHUFFLE, &shuffle) == ESP_OK) {
+        s_shuffle = shuffle != 0;
     }
     nvs_close(handle);
 }
@@ -258,6 +272,69 @@ static void load_tracks_locked(void)
     s_track_count = scan_wavs(s_folders[s_folder_index], s_tracks, OCTO_BGM_TRACK_MAX);
 }
 
+static size_t random_below(size_t count)
+{
+    if (count <= 1) {
+        return 0;
+    }
+    return (size_t)(esp_random() % (uint32_t)count);
+}
+
+static size_t random_other(size_t count, size_t avoid)
+{
+    if (count <= 1) {
+        return 0;
+    }
+    size_t next = random_below(count);
+    if (next == avoid) {
+        next = (next + 1) % count;
+    }
+    return next;
+}
+
+static void pick_random_locked(size_t avoid_folder, size_t avoid_track)
+{
+    if (s_filter_all && s_folder_count > 1) {
+        const size_t start = s_folder_index;
+        size_t tries = s_folder_count;
+        do {
+            s_folder_index = random_below(s_folder_count);
+            load_tracks_locked();
+            tries -= 1;
+        } while (s_track_count == 0 && tries > 0);
+        if (s_track_count == 0) {
+            s_folder_index = start;
+            load_tracks_locked();
+        }
+        if (s_track_count == 0) {
+            return;
+        }
+        if (s_folder_index == avoid_folder && s_track_count > 1) {
+            s_track_index = random_other(s_track_count, avoid_track);
+        } else {
+            s_track_index = random_below(s_track_count);
+        }
+        return;
+    }
+    s_track_index = random_other(s_track_count, s_track_index);
+}
+
+static void skip_empty_folders_locked(void)
+{
+    if (!s_filter_all || s_folder_count == 0) {
+        return;
+    }
+    const size_t start = s_folder_index;
+    while (s_track_count == 0) {
+        s_folder_index = (s_folder_index + 1) % s_folder_count;
+        s_track_count = scan_wavs(s_folders[s_folder_index], s_tracks, OCTO_BGM_TRACK_MAX);
+        s_track_index = 0;
+        if (s_folder_index == start) {
+            break;
+        }
+    }
+}
+
 static bool ensure_mounted(void)
 {
     if (s_mounted) {
@@ -286,21 +363,30 @@ static bool scan_library_locked(void)
     }
     s_folder_count = scan_named_dirs(OCTO_BGM_ROOT, s_folders, OCTO_BGM_FOLDER_MAX);
     s_folder_index = 0;
+    s_filter_all = preferred[0] == '\0' || strcmp(preferred, OCTO_BGM_FILTER_ALL) == 0;
     if (s_folder_count == 0) {
         set_status_locked("没有音乐文件夹");
         return false;
     }
-    for (size_t index = 0; index < s_folder_count; ++index) {
-        if (preferred[0] != '\0' && strcmp(s_folders[index], preferred) == 0) {
-            s_folder_index = index;
-            break;
+    if (!s_filter_all) {
+        bool found = false;
+        for (size_t index = 0; index < s_folder_count; ++index) {
+            if (strcmp(s_folders[index], preferred) == 0) {
+                s_folder_index = index;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            s_filter_all = true;
         }
     }
     load_tracks_locked();
+    skip_empty_folders_locked();
     if (s_track_count == 0) {
         set_status_locked("文件夹为空");
     } else {
-        set_status_locked("循环播放");
+        set_status_locked(s_filter_all ? "全部循环" : "循环播放");
     }
     return s_track_count > 0;
 }
@@ -366,46 +452,181 @@ static void mark_idle(bool idle)
     }
 }
 
-static bool play_track(const char *folder, const char *track)
+typedef enum {
+    OCTO_BGM_PLAY_DONE = 0,
+    OCTO_BGM_PLAY_FAIL,
+    OCTO_BGM_PLAY_STOP,
+} octo_bgm_play_result_t;
+
+/* 只读 SD 扫片头，跳过外放听不到的过场空白；不写 I2S。最多 20 秒。 */
+static uint32_t skip_lead_silence(FILE *file, uint16_t channels, uint32_t data_bytes)
+{
+    const long start = ftell(file);
+    if (start < 0 || channels == 0 || data_bytes < 2) {
+        return 0;
+    }
+    const uint32_t frame_bytes = (uint32_t)channels * 2u;
+    const uint32_t max_scan = (uint32_t)OCTO_BGM_SAMPLE_RATE * frame_bytes *
+                              (OCTO_BGM_LEAD_MAX_MS / 1000u);
+    const uint32_t keep = ((uint32_t)OCTO_BGM_SAMPLE_RATE * frame_bytes *
+                           OCTO_BGM_LEAD_KEEP_MS) /
+                          1000u;
+    uint32_t scanned = 0;
+    uint32_t found_at = 0;
+    bool found = false;
+
+    while (scanned < data_bytes && scanned < max_scan) {
+        uint32_t remain = data_bytes - scanned;
+        if (remain > max_scan - scanned) {
+            remain = max_scan - scanned;
+        }
+        size_t want = remain < OCTO_BGM_CHUNK ? remain : OCTO_BGM_CHUNK;
+        want -= want % frame_bytes;
+        if (want < frame_bytes) {
+            break;
+        }
+        const size_t got = fread(s_chunk, 1, want, file);
+        if (got < frame_bytes) {
+            break;
+        }
+        const size_t frames = got / frame_bytes;
+        const int16_t *pcm = (const int16_t *)s_chunk;
+        for (size_t index = 0; index < frames; ++index) {
+            int peak = pcm[index * channels];
+            if (peak < 0) {
+                peak = -peak;
+            }
+            if (channels == 2) {
+                int right = pcm[index * channels + 1];
+                if (right < 0) {
+                    right = -right;
+                }
+                if (right > peak) {
+                    peak = right;
+                }
+            }
+            if (peak >= OCTO_BGM_LEAD_THRESH) {
+                found = true;
+                found_at = scanned + (uint32_t)(index * frame_bytes);
+                break;
+            }
+        }
+        scanned += (uint32_t)(frames * frame_bytes);
+        if (found) {
+            break;
+        }
+    }
+
+    uint32_t skip = 0;
+    if (found && found_at > keep) {
+        skip = found_at - keep;
+        skip -= skip % frame_bytes;
+    }
+    if (fseek(file, start + (long)skip, SEEK_SET) != 0) {
+        (void)fseek(file, start, SEEK_SET);
+        return 0;
+    }
+    return skip;
+}
+
+/* data chunk 声明长度经常小于文件里实际 PCM；按声明播会在几秒后被当成播完。 */
+static uint32_t pcm_span(FILE *file, uint32_t declared)
+{
+    const long start = ftell(file);
+    if (start < 0 || fseek(file, 0, SEEK_END) != 0) {
+        return declared;
+    }
+    const long end = ftell(file);
+    if (fseek(file, start, SEEK_SET) != 0 || end < start) {
+        return declared;
+    }
+    const uint32_t available = (uint32_t)(end - start);
+    if (declared == 0 || declared > available) {
+        return available;
+    }
+    if (available > declared + 256) {
+        return available;
+    }
+    return declared;
+}
+
+static octo_bgm_play_result_t play_track(const char *folder, const char *track)
 {
     char path[192];
     join_path3(path, sizeof(path), OCTO_BGM_ROOT, folder, track);
     FILE *file = fopen(path, "rb");
     if (file == NULL) {
         ESP_LOGW(TAG, "Skip missing %s", path);
-        return false;
+        return OCTO_BGM_PLAY_FAIL;
     }
 
     uint16_t channels = 0;
-    uint32_t data_bytes = 0;
-    if (!parse_wav_header(file, &channels, &data_bytes)) {
+    uint32_t declared = 0;
+    if (!parse_wav_header(file, &channels, &declared)) {
         ESP_LOGW(TAG, "Skip unsupported WAV %s", path);
         fclose(file);
-        return false;
+        return OCTO_BGM_PLAY_FAIL;
+    }
+    const uint32_t data_bytes = pcm_span(file, declared);
+    if (data_bytes < 2) {
+        ESP_LOGW(TAG, "Skip empty PCM %s", path);
+        fclose(file);
+        return OCTO_BGM_PLAY_FAIL;
+    }
+    if (declared != data_bytes) {
+        ESP_LOGW(TAG, "WAV size %s declared=%u use=%u", path, (unsigned)declared,
+                 (unsigned)data_bytes);
+    }
+    const uint32_t skipped = skip_lead_silence(file, channels, data_bytes);
+    if (skipped > 0) {
+        const uint32_t frame_bytes = (uint32_t)channels * 2u;
+        ESP_LOGI(TAG, "skip lead %u ms %s",
+                 (unsigned)((skipped / frame_bytes) * 1000u / OCTO_BGM_SAMPLE_RATE), path);
     }
     if (!open_output(channels)) {
         fclose(file);
-        return false;
+        return OCTO_BGM_PLAY_FAIL;
     }
 
+    ESP_LOGI(TAG, "play %s/%s ch=%u bytes=%u skip=%u", folder, track, (unsigned)channels,
+             (unsigned)data_bytes, (unsigned)skipped);
     mark_idle(false);
-    uint32_t remain = data_bytes;
-    bool ok = true;
+    uint32_t remain = data_bytes - skipped;
+    int volume = -1;
+    int io_retries = 0;
+    octo_bgm_play_result_t result = OCTO_BGM_PLAY_DONE;
     while (remain > 0) {
         lock_state();
         const bool stop = !should_run_locked() || s_reload_tracks;
-        const int volume = s_volume;
+        const int next_volume = s_volume;
         unlock_state();
         if (stop) {
+            result = OCTO_BGM_PLAY_STOP;
             break;
         }
-        (void)esp_codec_dev_set_out_vol(s_speaker, volume);
+        if (volume != next_volume) {
+            volume = next_volume;
+            (void)esp_codec_dev_set_out_vol(s_speaker, volume);
+        }
 
         const size_t want = remain < OCTO_BGM_CHUNK ? remain : OCTO_BGM_CHUNK;
         const size_t got = fread(s_chunk, 1, want, file);
         if (got == 0) {
+            if (remain > 256 && io_retries < 5) {
+                ESP_LOGW(TAG, "short read %s remain=%u retry=%d", path, (unsigned)remain,
+                         io_retries);
+                io_retries += 1;
+                clearerr(file);
+                vTaskDelay(pdMS_TO_TICKS(20));
+                continue;
+            }
+            if (remain > 256) {
+                ESP_LOGW(TAG, "short read %s remain=%u, keep track", path, (unsigned)remain);
+                result = OCTO_BGM_PLAY_STOP;
+            }
             break;
         }
+        io_retries = 0;
         remain -= (uint32_t)got;
 
         const uint8_t *out = s_chunk;
@@ -420,13 +641,17 @@ static bool play_track(const char *folder, const char *track)
             }
             out_len = frames * 2;
         }
+        if (out_len < 2) {
+            continue;
+        }
         if (esp_codec_dev_write(s_speaker, (void *)out, (int)out_len) != ESP_CODEC_DEV_OK) {
-            ok = false;
+            ESP_LOGW(TAG, "write fail %s remain=%u", path, (unsigned)remain);
+            result = OCTO_BGM_PLAY_FAIL;
             break;
         }
     }
     fclose(file);
-    return ok;
+    return result;
 }
 
 static void player_task(void *argument)
@@ -445,6 +670,7 @@ static void player_task(void *argument)
         lock_state();
         if (s_reload_tracks) {
             load_tracks_locked();
+            skip_empty_folders_locked();
             s_reload_tracks = false;
             persist_prefs();
         }
@@ -456,7 +682,7 @@ static void player_task(void *argument)
         if (run) {
             strlcpy(folder, s_folders[s_folder_index], sizeof(folder));
             strlcpy(track, s_tracks[s_track_index], sizeof(track));
-            set_status_locked("循环播放");
+            set_status_locked(s_filter_all ? "全部循环" : "循环播放");
         } else if (s_recording) {
             set_status_locked("录音时暂停");
         } else if (s_hold) {
@@ -477,14 +703,29 @@ static void player_task(void *argument)
             continue;
         }
 
-        const bool played = play_track(folder, track);
+        const octo_bgm_play_result_t played = play_track(folder, track);
+        if (played == OCTO_BGM_PLAY_FAIL) {
+            vTaskDelay(pdMS_TO_TICKS(400));
+        }
         lock_state();
         const bool still = should_run_locked() && !s_reload_tracks;
-        if (still && s_track_count > 0) {
-            if (played) {
-                s_track_index = (s_track_index + 1) % s_track_count;
-            } else if (s_track_count > 1) {
-                s_track_index = (s_track_index + 1) % s_track_count;
+        const bool advance = still && s_track_count > 0 && played != OCTO_BGM_PLAY_STOP &&
+                             (played == OCTO_BGM_PLAY_DONE || s_track_count > 1 || s_shuffle ||
+                              s_filter_all);
+        if (advance) {
+            ESP_LOGI(TAG, "next after %s/%s result=%d", folder, track, (int)played);
+            if (s_shuffle) {
+                pick_random_locked(s_folder_index, s_track_index);
+            } else {
+                s_track_index += 1;
+                if (s_track_index >= s_track_count) {
+                    s_track_index = 0;
+                    if (s_filter_all && s_folder_count > 1) {
+                        s_folder_index = (s_folder_index + 1) % s_folder_count;
+                        load_tracks_locked();
+                        skip_empty_folders_locked();
+                    }
+                }
             }
         }
         unlock_state();
@@ -506,6 +747,28 @@ static int clamp_volume(int volume)
     return volume;
 }
 
+esp_err_t octo_bgm_reserve(void)
+{
+    if (s_lock == NULL) {
+        s_lock = xSemaphoreCreateMutex();
+    }
+    if (s_events == NULL) {
+        s_events = xEventGroupCreate();
+        mark_idle(true);
+    }
+    if (s_chunk == NULL) {
+        s_chunk = heap_caps_malloc(OCTO_BGM_CHUNK, MALLOC_CAP_SPIRAM);
+    }
+    if (s_chunk == NULL) {
+        s_chunk = heap_caps_malloc(OCTO_BGM_CHUNK, MALLOC_CAP_DMA);
+    }
+    if (s_lock == NULL || s_events == NULL || s_chunk == NULL) {
+        ESP_LOGE(TAG, "BGM resources unavailable");
+        return ESP_ERR_NO_MEM;
+    }
+    return ESP_OK;
+}
+
 esp_err_t octo_bgm_start(void)
 {
     if (s_started) {
@@ -515,15 +778,8 @@ esp_err_t octo_bgm_start(void)
         ESP_LOGI(TAG, "No music folder, BGM disabled");
         return ESP_ERR_NOT_FOUND;
     }
+    ESP_RETURN_ON_ERROR(octo_bgm_reserve(), TAG, "BGM resources unavailable");
     s_library_present = true;
-    s_lock = xSemaphoreCreateMutex();
-    s_events = xEventGroupCreate();
-    s_chunk = heap_caps_malloc(OCTO_BGM_CHUNK, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
-    if (s_lock == NULL || s_events == NULL || s_chunk == NULL) {
-        ESP_LOGE(TAG, "BGM resources unavailable");
-        return ESP_ERR_NO_MEM;
-    }
-    mark_idle(true);
     s_started = true;
     if (xTaskCreate(player_task, "octo_bgm", 8192, NULL, 6, NULL) != pdPASS) {
         s_started = false;
@@ -579,25 +835,36 @@ void octo_bgm_toggle_play(void)
     unlock_state();
 }
 
+static void cycle_filter_locked(int delta)
+{
+    if (s_folder_count == 0) {
+        return;
+    }
+    const int options = (int)s_folder_count + 1;
+    int current = s_filter_all ? 0 : (int)s_folder_index + 1;
+    current = (current + delta) % options;
+    if (current < 0) {
+        current += options;
+    }
+    s_filter_all = current == 0;
+    if (!s_filter_all) {
+        s_folder_index = (size_t)current - 1;
+    }
+    s_reload_tracks = true;
+    s_track_index = 0;
+}
+
 void octo_bgm_next_folder(void)
 {
     lock_state();
-    if (s_folder_count > 0) {
-        s_folder_index = (s_folder_index + 1) % s_folder_count;
-        s_reload_tracks = true;
-        s_track_index = 0;
-    }
+    cycle_filter_locked(1);
     unlock_state();
 }
 
 void octo_bgm_prev_folder(void)
 {
     lock_state();
-    if (s_folder_count > 0) {
-        s_folder_index = s_folder_index == 0 ? s_folder_count - 1 : s_folder_index - 1;
-        s_reload_tracks = true;
-        s_track_index = 0;
-    }
+    cycle_filter_locked(-1);
     unlock_state();
 }
 
@@ -617,6 +884,14 @@ void octo_bgm_volume_down(void)
     unlock_state();
 }
 
+void octo_bgm_toggle_shuffle(void)
+{
+    lock_state();
+    s_shuffle = !s_shuffle;
+    persist_prefs();
+    unlock_state();
+}
+
 void octo_bgm_get_status(octo_bgm_status_t *out)
 {
     if (out == NULL) {
@@ -627,6 +902,8 @@ void octo_bgm_get_status(octo_bgm_status_t *out)
     out->mounted = s_mounted;
     out->playing = should_run_locked() && s_output_open;
     out->paused = !s_want_play;
+    out->filter_all = s_filter_all;
+    out->shuffle = s_shuffle;
     out->volume = s_volume;
     out->folder_index = s_folder_index;
     out->folder_count = s_folder_count;

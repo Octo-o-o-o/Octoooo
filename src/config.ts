@@ -11,6 +11,7 @@ import {
 import { assertPersistentPathCollisions } from "./private-fs.js";
 import { assertDistinctSecrets, assertStrongSecret } from "./security.js";
 import type { NtfyConfig } from "./adapters/ntfy.js";
+import type { AssistantLlmConfig } from "./assistant-llm.js";
 
 export interface GatewayConfig {
   host: string;
@@ -28,6 +29,7 @@ export interface GatewayConfig {
   deviceIngress?: DeviceIngressConfig;
   quota?: QuotaConfig;
   stt?: SttConfig;
+  assistantLlm?: AssistantLlmConfig | null;
 }
 
 export interface QuotaConfig {
@@ -78,6 +80,8 @@ export function parseQuotaConfig(env: NodeJS.ProcessEnv): QuotaConfig {
 
 export interface SttConfig {
   command: string | null;
+  /** 主命令失败或超时后改用的命令（如本机 whisper），同样必须含 {wav}。 */
+  fallbackCommand?: string | null;
   timeoutMs: number;
 }
 
@@ -87,12 +91,30 @@ export function parseSttConfig(env: NodeJS.ProcessEnv): SttConfig {
   const rawCommand = env.OCTO_STT_COMMAND;
   const command =
     rawCommand !== undefined && rawCommand.trim().length > 0 ? rawCommand : null;
+  const rawFallback = env.OCTO_STT_FALLBACK_COMMAND;
+  const fallbackCommand =
+    rawFallback !== undefined && rawFallback.trim().length > 0 ? rawFallback : null;
   const timeoutMs = parsePositiveMs(
     env,
     "OCTO_STT_TIMEOUT_MS",
     STT_DEFAULT_TIMEOUT_MS,
   );
-  return { command, timeoutMs };
+  return { command, fallbackCommand, timeoutMs };
+}
+
+/** 可选意图模型（OpenAI 兼容接口）；未配置 key 时返回 null，助手只用确定性规则。 */
+export function parseAssistantLlmConfig(env: NodeJS.ProcessEnv): AssistantLlmConfig | null {
+  const apiKey = env.OCTO_ASSISTANT_LLM_API_KEY?.trim();
+  if (apiKey === undefined || apiKey.length === 0) return null;
+  const baseUrl = parseHttpsOrLoopbackUrl(env.OCTO_ASSISTANT_LLM_BASE_URL ?? "https://api.deepseek.com", "OCTO_ASSISTANT_LLM_BASE_URL")
+    .toString().replace(/\/+$/u, "");
+  const model = env.OCTO_ASSISTANT_LLM_MODEL?.trim();
+  return {
+    baseUrl,
+    model: model === undefined || model.length === 0 ? "deepseek-flash" : model,
+    apiKey,
+    timeoutMs: parsePositiveMs(env, "OCTO_ASSISTANT_LLM_TIMEOUT_MS", 5000),
+  };
 }
 
 export interface CallbackConfig {
@@ -277,5 +299,6 @@ export function loadConfig(
     ...(deviceIngressConfig(env) ? { deviceIngress: deviceIngressConfig(env)! } : {}),
     quota: parseQuotaConfig(env),
     stt: parseSttConfig(env),
+    assistantLlm: parseAssistantLlmConfig(env),
   };
 }

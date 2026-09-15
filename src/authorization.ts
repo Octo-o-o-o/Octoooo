@@ -234,11 +234,16 @@ export class QueryAuthorization {
   }
 
   sourceAllowed(id: string, sourceKey: string): boolean {
+    return this.sourceObservationAllowed(id, [sourceKey]);
+  }
+
+  /** 来源任务可由单个任务 key，或归一化来源身份 key（同一 source/instance/host 下全部任务）授权；父设备同样须允许。 */
+  sourceObservationAllowed(id: string, keys: string[]): boolean {
     if (!this.active(id)) return false;
     const row = this.ensure(id);
     const grant = JSON.parse(row.grant_json) as QueryGrant;
-    if (row.mode !== "explicit" || !grant.source_keys.includes(sourceKey)) return false;
-    return row.parent_id === null || this.sourceAllowed(row.parent_id, sourceKey);
+    if (row.mode !== "explicit" || !keys.some((key) => grant.source_keys.includes(key))) return false;
+    return row.parent_id === null || this.sourceObservationAllowed(row.parent_id, keys);
   }
 
   cap(id: string, activity: Activity): PresentationCap | null {

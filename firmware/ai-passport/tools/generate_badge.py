@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image
 
 root = Path(__file__).resolve().parents[1]
-image = Image.open(root / 'assets/kurapika-badge.png').convert('RGB').resize((240, 320), Image.Resampling.LANCZOS)
+image = Image.open(root / 'assets/kurapika-night-sea.png').convert('RGB').resize((240, 320), Image.Resampling.LANCZOS)
 data = bytearray()
 for red, green, blue in image.getdata():
     pixel = (red >> 3) << 11 | (green >> 2) << 5 | blue >> 3

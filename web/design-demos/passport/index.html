@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Passport · UI 方向提案</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0d0f13; color: #e8eaee; min-height: 100vh;
+    font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+    display: flex; flex-direction: column; align-items: center; padding: 64px 24px;
+  }
+  h1 { font-size: 22px; font-weight: 600; letter-spacing: .04em; }
+  .sub { margin-top: 8px; font-size: 13px; color: rgba(232,234,238,.5); }
+  .grid { margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 320px)); gap: 20px; justify-content: center; width: 100%; max-width: 1080px; }
+  a.card {
+    display: block; text-decoration: none; color: inherit;
+    border: 1px solid rgba(255,255,255,.09); border-radius: 16px; padding: 24px;
+    background: rgba(255,255,255,.03); transition: transform .25s cubic-bezier(.22,1,.36,1), border-color .25s;
+  }
+  a.card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,.25); }
+  a.card.featured { border-color: rgba(82,229,234,.45); background: rgba(82,229,234,.05); grid-column: 1 / -1; }
+  a.card.featured:hover { border-color: rgba(82,229,234,.8); }
+  .tag { font-size: 11px; letter-spacing: .14em; color: rgba(232,234,238,.45); text-transform: uppercase; }
+  .name { margin-top: 8px; font-size: 18px; font-weight: 600; }
+  .desc { margin-top: 10px; font-size: 13px; line-height: 1.7; color: rgba(232,234,238,.6); }
+  .swatches { margin-top: 16px; display: flex; gap: 6px; }
+  .swatches i { width: 18px; height: 18px; border-radius: 6px; display: block; }
+  .hint { margin-top: 40px; font-size: 12px; color: rgba(232,234,238,.35); line-height: 1.9; text-align: center; }
+  kbd { background: rgba(255,255,255,.08); border-radius: 4px; padding: 1px 6px; font-size: 11px; font-family: inherit; }
+</style>
+</head>
+<body>
+  <h1>AI Passport · UI 方向提案</h1>
+  <p class="sub">240×320 · 三按键 · Mock 数据演示</p>
+  <div class="grid">
+    <a class="card featured" href="passport-unified.html">
+      <div class="tag">Unified · 推荐</div>
+      <div class="name">多皮肤统一 demo</div>
+      <p class="desc">三套皮肤合为一体：导航末尾新增「设置」屏，支持皮肤切换（夜海星轨 / 晨雾纸感 / 点阵独白）、休眠时间（30s/60s/90s/常亮，真实渐暗息屏模拟）、唤醒音乐开关（WebAudio 琶音），以及「关于」页。设置经 localStorage 持久化。</p>
+      <div class="swatches"><i style="background:#070B12;border:1px solid #333"></i><i style="background:#F4F1EA;border:1px solid #ccc"></i><i style="background:#000;border:1px solid #333"></i><i style="background:#E0332B"></i></div>
+    </a>
+    <a class="card" href="direction-a-night-orbit.html">
+      <div class="tag">Direction A</div>
+      <div class="name">夜海星轨</div>
+      <p class="desc">现有暗夜仪表风的精进版。深空蓝黑底、同心轨道仪弧线错峰扫入、数字平滑计数、语音同心波纹。入场精致，稳定后完全安静。</p>
+      <div class="swatches"><i style="background:#070B12;border:1px solid #333"></i><i style="background:#52E5EA"></i><i style="background:#B69AFF"></i><i style="background:#FFCB70"></i><i style="background:#FF84B5"></i></div>
+    </a>
+    <a class="card" href="direction-b-morning-mist.html">
+      <div class="tag">Direction B</div>
+      <div class="name">晨雾纸感</div>
+      <p class="desc">完全不同的浅色方向。暖纸白底、白色圆角卡片、柔和投影、低饱和来源色、弹簧动效。轻盈亲和，白天佩戴清晰可见。</p>
+      <div class="swatches"><i style="background:#F4F1EA;border:1px solid #ccc"></i><i style="background:#3AA99F"></i><i style="background:#8F83D8"></i><i style="background:#D9A441"></i><i style="background:#E2708F"></i></div>
+    </a>
+    <a class="card" href="direction-c-dot-matrix.html">
+      <div class="tag">Direction C</div>
+      <div class="name">点阵独白</div>
+      <p class="desc">Nothing 风纯黑点阵美学。点阵纹理大字、断续点状圆环、红色扫描线、打字机与闪烁光标。硬切离散步进动效，极客仪器感。</p>
+      <div class="swatches"><i style="background:#000;border:1px solid #333"></i><i style="background:#F2F2F2"></i><i style="background:#E0332B"></i><i style="background:#6E6E6E"></i></div>
+    </a>
+  </div>
+  <p class="hint">
+    每个 demo 内：<kbd>↑</kbd><kbd>↓</kbd> 上/下 · <kbd>Enter</kbd> 确定（按住 = 长按进入语音）· 双击确定 = 操作菜单 · <kbd>Esc</kbd> 返回<br>
+    也可以直接点击设备下方的三个实体按钮（按住 0.6s 以上为长按）
+  </p>
+</body>
+</html>

@@ -5,14 +5,44 @@
 #include <sys/stat.h>
 
 #include "bsp/esp-bsp.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+
+#define OCTO_SD_DMA_BYTES 4096
 
 static const char *TAG = "octo_sd";
 
 static SemaphoreHandle_t s_lock;
 static bool s_mounted;
+static void *s_dma_buf;
+
+/* SD 读未对齐缓冲时会每次 malloc DMA；播音乐会在约 18 秒后 OOM，fread 失败被当成切歌。 */
+static void attach_sd_dma_buffer(void)
+{
+    sdmmc_card_t *card = bsp_sdcard_get_handle();
+    if (card == NULL || card->host.dma_aligned_buffer != NULL) {
+        return;
+    }
+    const size_t sector = card->csd.sector_size != 0 ? card->csd.sector_size : 512;
+    size_t bytes = OCTO_SD_DMA_BYTES;
+    if (bytes < sector) {
+        bytes = sector;
+    }
+    bytes -= bytes % sector;
+    s_dma_buf = heap_caps_aligned_calloc(64, 1, bytes, MALLOC_CAP_DMA);
+    if (s_dma_buf == NULL) {
+        s_dma_buf = heap_caps_calloc(1, bytes, MALLOC_CAP_DMA);
+    }
+    if (s_dma_buf == NULL) {
+        ESP_LOGW(TAG, "SD DMA bounce unavailable");
+        return;
+    }
+    card->host.dma_aligned_buffer = s_dma_buf;
+    card->host.unaligned_multi_block_rw_max_chunk_size = bytes / sector;
+    ESP_LOGI(TAG, "SD DMA bounce %u bytes sector=%u", (unsigned)bytes, (unsigned)sector);
+}
 
 static void lock_state(void)
 {
@@ -102,6 +132,7 @@ esp_err_t octo_sd_mount(void)
     const esp_err_t err = bsp_sdcard_mount();
     if (err == ESP_OK) {
         s_mounted = true;
+        attach_sd_dma_buffer();
         unlock_state();
         ESP_LOGI(TAG, "SD mounted at %s", OCTO_SD_MOUNT_POINT);
         return ESP_OK;
@@ -110,6 +141,7 @@ esp_err_t octo_sd_mount(void)
     /* 二次 mount 会 INVALID_STATE；卡已经挂上时按成功处理。 */
     if (octo_sd_dir_exists(OCTO_SD_MOUNT_POINT)) {
         s_mounted = true;
+        attach_sd_dma_buffer();
         unlock_state();
         ESP_LOGW(TAG, "SD mount returned %s, reuse existing %s", esp_err_to_name(err),
                  OCTO_SD_MOUNT_POINT);

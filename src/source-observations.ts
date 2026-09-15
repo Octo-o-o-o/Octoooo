@@ -26,6 +26,10 @@ export interface SourceIdentity { source_id: string; instance_id: string; host_i
 export function sourceIdentityKey(value: SourceIdentity, nativeId: string): string {
   return createHash("sha256").update(JSON.stringify([value.source_id, value.instance_id, value.host_id, nativeId])).digest("hex");
 }
+/** 归一化来源身份 key：授权它即授权该 source/instance/host 下的全部任务，包括之后新出现的任务。 */
+export function sourceInstanceKey(value: SourceIdentity): string {
+  return sourceIdentityKey(value, "");
+}
 export function identityText(value: unknown): string {
   if (typeof value !== "string" || !/^[A-Za-z0-9_.:-]{1,256}$/.test(value)) throw new ClientError("来源身份无效");
   return value;
@@ -85,7 +89,8 @@ export class SourceObservations {
     const rows = this.store.database.prepare("SELECT * FROM source_health ORDER BY identity_key").all() as Array<{ identity_json: string; status: SourceHealth; updated_at: string }>;
     return rows.map((row) => ({ identity: JSON.parse(row.identity_json) as SourceIdentity, status: row.status, updated_at: row.updated_at }));
   }
-  ingest(input: ObservationInput, now = new Date().toISOString()): { changed: boolean; observation: SourceObservation } {
+  /** `previous` is the status of the observation that was current for this task before this call (null when first seen). */
+  ingest(input: ObservationInput, now = new Date().toISOString()): { changed: boolean; observation: SourceObservation; previous: SourceStatus | null } {
     const value = observationInput(input);
     if (Date.parse(value.source_observed_at) > Date.parse(now) + 300000) throw new ClientError("来源观测时间超前");
     return this.store.runInTransaction(() => {
@@ -95,24 +100,30 @@ export class SourceObservations {
         const prior = JSON.parse(existing.data_json) as SourceObservation;
         const priorInput = Object.fromEntries(Object.entries(prior).filter(([key]) => key !== "received_at"));
         if (JSON.stringify(priorInput) !== JSON.stringify(value)) throw new ClientError("观测标识内容冲突", 409);
-        return { changed: false, observation: prior };
+        return { changed: false, observation: prior, previous: this.currentStatus(key) };
       }
       const observation = { ...value, received_at: now };
+      const previous = this.currentStatus(key);
       this.store.database.prepare("INSERT INTO source_observations VALUES (?,?,?,?,?)")
         .run(value.observation_id, key, value.source_observed_at, now, JSON.stringify(observation));
       const current = this.store.database.prepare(`SELECT o.observed_at,o.observation_id FROM source_current c
         JOIN source_observations o ON c.observation_id=o.observation_id WHERE c.source_key=?`).get(key) as { observed_at: string; observation_id: string } | undefined;
       const changed = !current || value.source_observed_at > current.observed_at;
       if (changed) this.store.database.prepare("INSERT INTO source_current VALUES (?,?) ON CONFLICT(source_key) DO UPDATE SET observation_id=excluded.observation_id").run(key, value.observation_id);
-      return { changed, observation };
+      return { changed, observation, previous };
     });
+  }
+  private currentStatus(key: string): SourceStatus | null {
+    const row = this.store.database.prepare(`SELECT o.data_json FROM source_current c
+      JOIN source_observations o ON c.observation_id=o.observation_id WHERE c.source_key=?`).get(key) as { data_json: string } | undefined;
+    return row === undefined ? null : (JSON.parse(row.data_json) as SourceObservation).status;
   }
   list(deviceId?: string, now = Date.now()): SourceObservation[] {
     const rows = this.store.database.prepare(`SELECT c.source_key,o.data_json FROM source_current c
       JOIN source_observations o ON o.observation_id=c.observation_id ORDER BY c.source_key`).all() as Array<{ source_key: string; data_json: string }>;
     return rows.flatMap((row) => {
-      if (deviceId !== undefined && !this.authorization.sourceAllowed(deviceId, row.source_key)) return [];
       const value = JSON.parse(row.data_json) as SourceObservation;
+      if (deviceId !== undefined && !this.authorization.sourceObservationAllowed(deviceId, [row.source_key, sourceInstanceKey(value)])) return [];
       const health = this.store.database.prepare("SELECT status FROM source_health WHERE identity_key=?").get(sourceIdentityKey(value, "")) as { status: SourceHealth } | undefined;
       if (health && health.status !== "healthy") {
         value.availability = health.status;

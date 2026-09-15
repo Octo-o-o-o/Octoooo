@@ -12,7 +12,7 @@
 
 #define OCTO_BGM_MOUNT_POINT "/sdcard"
 #define OCTO_BGM_ROOT "/sdcard/octoooo/music"
-/* 仅当 SD 上存在 OCTO_BGM_ROOT 时启动播放与用量页音乐条。 */
+/* 仅当 SD 上存在 OCTO_BGM_ROOT 时启动播放与设置页音乐条。 */
 #define OCTO_BGM_NAME_MAX 32
 #define OCTO_BGM_FOLDER_MAX 12
 #define OCTO_BGM_TRACK_MAX 32
@@ -21,11 +21,14 @@
 #define OCTO_BGM_VOLUME_DEFAULT 36
 #define OCTO_BGM_VOLUME_STEP 5
 #define OCTO_BGM_VOLUME_MAX 100
+#define OCTO_BGM_FILTER_ALL "*"
 
 typedef struct {
     bool mounted;
     bool playing;
     bool paused;
+    bool filter_all;
+    bool shuffle;
     int volume;
     size_t folder_index;
     size_t folder_count;
@@ -36,6 +39,7 @@ typedef struct {
     char status[48];
 } octo_bgm_status_t;
 
+esp_err_t octo_bgm_reserve(void);
 esp_err_t octo_bgm_start(void);
 bool octo_bgm_available(void);
 void octo_bgm_on_foreground(bool visible);
@@ -47,4 +51,5 @@ void octo_bgm_next_folder(void);
 void octo_bgm_prev_folder(void);
 void octo_bgm_volume_up(void);
 void octo_bgm_volume_down(void);
+void octo_bgm_toggle_shuffle(void);
 void octo_bgm_get_status(octo_bgm_status_t *out);

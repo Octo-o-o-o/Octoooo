@@ -216,6 +216,11 @@ async function main(): Promise<void> {
     }
 
     // 语音输入回路：audio.begin/chunk/end → 假 STT 识别 → 同一 test-inbox 回程
+    // 网关拦截短于 300ms 或静音的录音，这里发 500ms 的 440Hz 正弦波
+    const tone = Buffer.alloc(16_000);
+    for (let index = 0; index < tone.length / 2; index += 1) {
+      tone.writeInt16LE(Math.round(8_000 * Math.sin((index / 16_000) * 2 * Math.PI * 440)), index * 2);
+    }
     const audioId = randomUUID();
     first.inbox.socket.send(
       JSON.stringify({
@@ -233,12 +238,12 @@ async function main(): Promise<void> {
         type: "audio.chunk",
         audio_id: audioId,
         seq: 0,
-        data: Buffer.alloc(3_200).toString("base64"),
+        data: tone.toString("base64"),
       }),
     );
     first.inbox.socket.send(JSON.stringify({ type: "audio.end", audio_id: audioId }));
     const audioAccepted = await first.inbox.next("audio.accepted");
-    if (audioAccepted.bytes !== 3_200) throw new Error("audio.accepted 字节数不符");
+    if (audioAccepted.bytes !== tone.length) throw new Error("audio.accepted 字节数不符");
     const audioResult = await first.inbox.next("audio.result");
     if (audioResult.status !== "recognized" || audioResult.text !== "e2e 语音回发") {
       throw new Error("语音回发未被识别");

@@ -4,6 +4,7 @@
 #endif
 
 #include <ctype.h>
+#include <stdatomic.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -29,8 +30,10 @@
 #include "esp_sntp.h"
 #include "esp_websocket_client.h"
 #include "esp_wifi.h"
-#include "mbedtls/base64.h"
-#include "octo_audio.h"
+#include "esp_heap_caps.h"
+#include "octo_assistant_client.h"
+#include "octo_sound.h"
+#include "octo_voice.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
 #include "freertos/queue.h"
@@ -45,10 +48,11 @@
 #define OCTO_TOKEN_CAPACITY 257
 #define OCTO_ACTIVITY_CAPACITY 16
 #define OCTO_ACTION_QUEUE_LENGTH 8
-/* 语音上传分片：18 KB 原始 PCM → 24 KB base64，整个 JSON 帧稳在 32 KB 上限内。 */
-#define OCTO_AUDIO_CHUNK_RAW (18 * 1024)
-#define OCTO_AUDIO_BASE64_CAPACITY (24 * 1024 + 8)
-#define OCTO_AUDIO_BYTES_PER_MS 32
+/* 边录边传：每帧 1600 字节 PCM（50 ms）→ 2136 字符 base64，整帧约 2.2 KB，低于 WS 客户端
+ * 4096 字节发送缓冲；小帧降低单次写入占用的 lwIP/Wi-Fi 发送缓冲，不在 C3 堆上分配。 */
+#define OCTO_VOICE_CHUNK_BYTES 1600
+#define OCTO_VOICE_MAX_DURATION_MS 15000
+#define OCTO_VOICE_SEND_TIMEOUT_MS 1000
 
 typedef struct {
     bool used;
@@ -58,10 +62,22 @@ typedef struct {
     char *body;
 } octo_activity_t;
 
+typedef enum {
+    VOICE_COMMAND_NONE,
+    VOICE_COMMAND_START_NEW,
+    VOICE_COMMAND_START_CONTINUE,
+    VOICE_COMMAND_CONFIRM_ACCEPT,
+    VOICE_COMMAND_CONFIRM_REJECT,
+    VOICE_COMMAND_CANCEL,
+    VOICE_COMMAND_STATUS,
+} voice_command_t;
+
 typedef struct {
     octo_ui_action_t action;
     char activity_id[37];
     char text[OCTO_UI_FREE_REPLY_MAX + 1];
+    uint8_t voice_command;
+    uint32_t voice_generation;
 } octo_action_message_t;
 
 static const char *TAG = "octo_network";
@@ -79,10 +95,16 @@ static char *s_ws_payload;
 static size_t s_ws_payload_length;
 static octo_activity_t s_activities[OCTO_ACTIVITY_CAPACITY];
 
-/* 语音上传：audio_id 每次上传重新生成；草稿模式（submit:false）下识别文本只回投
- * 到设备输入框，不直接落 test-inbox。 */
-static bool s_audio_pending;
-static char s_audio_base64[OCTO_AUDIO_BASE64_CAPACITY];
+/* 语音助手：协议状态与事件缓冲为静态有界存储，由 s_voice_mutex 保护；发送帧与 PCM
+ * 缓冲只归动作任务使用。锁序：projection → voice → UI。
+ * UI 的开始/松开/取消只改代次号或入队，避免快速松开丢失、旧取消误伤新一轮。 */
+static SemaphoreHandle_t s_voice_mutex;
+static oac_client_t s_voice;
+static oac_event_t s_voice_event;
+static char s_voice_frame[2400];
+static uint8_t s_voice_pcm[OCTO_VOICE_CHUNK_BYTES];
+static atomic_uint s_voice_generation, s_voice_release_generation, s_voice_cancel_generation, s_voice_stream_generation;
+static uint32_t s_voice_turn_generation;
 
 static bool starts_with(const char *value, const char *prefix)
 {
@@ -300,11 +322,50 @@ static void clear_activities(void)
     }
 }
 
+static void voice_publish(void)
+{
+    octo_ui_assistant_event(&s_voice_event, &s_voice.status);
+}
+
+/* 调用方持有 s_voice_mutex。 */
+static void voice_fail_locked(const char *code, const char *text)
+{
+    s_voice.phase = OAC_PHASE_FAILED;
+    memset(&s_voice_event, 0, sizeof(s_voice_event));
+    s_voice_event.kind = OAC_EVENT_FAILED;
+    s_voice_event.phase = OAC_PHASE_FAILED;
+    strlcpy(s_voice_event.code, code, sizeof(s_voice_event.code));
+    strlcpy(s_voice_event.text, text, sizeof(s_voice_event.text));
+    voice_publish();
+}
+
+static void voice_cancel_stream(void)
+{
+    const unsigned stream = atomic_load(&s_voice_stream_generation);
+    unsigned cancel = atomic_load(&s_voice_cancel_generation);
+    while (cancel < stream && !atomic_compare_exchange_weak(&s_voice_cancel_generation, &cancel, stream)) {
+    }
+}
+
+static void voice_disconnected(void)
+{
+    if (s_voice_mutex == NULL) return;
+    xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+    voice_cancel_stream();
+    if (!oac_handle_disconnect(&s_voice, &s_voice_event)) {
+        memset(&s_voice_event, 0, sizeof(s_voice_event));
+        s_voice_event.kind = OAC_EVENT_STATUS;
+        s_voice_event.phase = s_voice.phase;
+    }
+    voice_publish();
+    xSemaphoreGive(s_voice_mutex);
+}
+
 static void invalidate_projection(void)
 {
     xSemaphoreTakeRecursive(s_projection_mutex, portMAX_DELAY);
     s_authenticated = false;
-    s_audio_pending = false;
+    voice_disconnected();
     clear_activities();
     xQueueReset(s_action_queue);
     octo_ui_invalidate_projection();
@@ -445,6 +506,18 @@ static void upsert_activity(const cJSON *activity)
     render_list();
 }
 
+static esp_err_t send_text(const char *text, size_t length, TickType_t timeout)
+{
+    esp_err_t result = ESP_ERR_INVALID_STATE;
+    if (s_websocket != NULL && esp_websocket_client_is_connected(s_websocket) &&
+        xSemaphoreTake(s_send_mutex, timeout) == pdTRUE) {
+        const int sent = esp_websocket_client_send_text(s_websocket, text, (int)length, timeout);
+        xSemaphoreGive(s_send_mutex);
+        result = sent >= 0 ? ESP_OK : ESP_FAIL;
+    }
+    return result;
+}
+
 static esp_err_t send_json(cJSON *message)
 {
     if (message == NULL) {
@@ -455,17 +528,22 @@ static esp_err_t send_json(cJSON *message)
     if (encoded == NULL) {
         return ESP_ERR_NO_MEM;
     }
-
-    esp_err_t result = ESP_ERR_INVALID_STATE;
-    if (s_websocket != NULL && esp_websocket_client_is_connected(s_websocket) &&
-        xSemaphoreTake(s_send_mutex, pdMS_TO_TICKS(2000)) == pdTRUE) {
-        const int sent = esp_websocket_client_send_text(
-            s_websocket, encoded, strlen(encoded), pdMS_TO_TICKS(2000));
-        xSemaphoreGive(s_send_mutex);
-        result = sent >= 0 ? ESP_OK : ESP_FAIL;
-    }
+    const esp_err_t result = send_text(encoded, strlen(encoded), pdMS_TO_TICKS(2000));
     cJSON_free(encoded);
     return result;
+}
+
+static void voice_request_status(void)
+{
+    char request_id[37];
+    char frame[320];
+    new_uuid_v4(request_id);
+    xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+    const int length = oac_build_status(&s_voice, frame, sizeof(frame), request_id, OCTO_VOICE_MAX_DURATION_MS, true);
+    xSemaphoreGive(s_voice_mutex);
+    if (length < 0 || send_text(frame, (size_t)length, pdMS_TO_TICKS(2000)) != ESP_OK) {
+        ESP_LOGW(TAG, "voice status request not sent");
+    }
 }
 
 static cJSON *new_message(const char *type)
@@ -509,11 +587,14 @@ static void handle_server_error(const cJSON *message)
     if (error == NULL) {
         error = "网关返回未知错误";
     }
-    /* 语音上传等待应答期间的 error（如旧网关的「未知 WS 消息类型」）视为语音通道失败。 */
-    if (s_audio_pending) {
-        s_audio_pending = false;
-        octo_ui_voice_event(OCTO_UI_VOICE_FAILED, error);
+    /* error 帧没有关联标识，只在语音请求等待中时归到当前轮（含旧网关不认识 assistant.*）。 */
+    xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+    if (oac_handle_error(&s_voice, error, &s_voice_event)) {
+        if (s_voice_event.kind == OAC_EVENT_FAILED) voice_cancel_stream();
+        ESP_LOGW(TAG, "voice error event=%d code=%s", s_voice_event.kind, s_voice_event.code);
+        voice_publish();
     }
+    xSemaphoreGive(s_voice_mutex);
     if (strcmp(error, "设备认证失败") == 0) {
         invalidate_projection();
         octo_ui_set_status("认证失效：清除 NVS 后重新配对", false);
@@ -541,7 +622,8 @@ static void handle_message_locked(const char *payload)
     }
 
     if (!s_authenticated && (starts_with(type, "activity.") || starts_with(type, "quota.") ||
-        starts_with(type, "audio.") || !strcmp(type, "sync") || !strcmp(type, "reply.accepted"))) {
+        starts_with(type, "audio.") || starts_with(type, "assistant.") || !strcmp(type, "sync") ||
+        !strcmp(type, "reply.accepted"))) {
         cJSON_Delete(message);
         return;
     }
@@ -566,6 +648,7 @@ static void handle_message_locked(const char *payload)
         invalidate_projection();
         s_authenticated = true;
         octo_ui_set_status("已安全连接", true);
+        voice_request_status();
     } else if (strcmp(type, "sync") == 0) {
         const cJSON *activities = cJSON_GetObjectItemCaseSensitive(message, "activities");
         if (cJSON_IsArray(activities)) {
@@ -598,19 +681,26 @@ static void handle_message_locked(const char *payload)
             parse_quota(quota, &snapshot);
             octo_ui_quota_update(&snapshot);
         }
-    } else if (strcmp(type, "audio.accepted") == 0) {
-        s_audio_pending = false;
-        octo_ui_voice_event(OCTO_UI_VOICE_RECOGNIZING, NULL);
-    } else if (strcmp(type, "audio.result") == 0) {
-        s_audio_pending = false;
-        const char *status = json_string(message, "status");
-        if (status != NULL && strcmp(status, "recognized") == 0) {
-            octo_ui_voice_event(OCTO_UI_VOICE_RECOGNIZED, json_string(message, "text"));
-        } else if (status != NULL && strcmp(status, "unconfigured") == 0) {
-            octo_ui_voice_event(OCTO_UI_VOICE_UNCONFIGURED, NULL);
-        } else {
-            octo_ui_voice_event(OCTO_UI_VOICE_FAILED, json_string(message, "error"));
+    } else if (starts_with(type, "audio.") || starts_with(type, "assistant.")) {
+        xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+        if (oac_handle_message(&s_voice, message, &s_voice_event)) {
+            const oac_event_kind_t kind = s_voice_event.kind;
+            if (kind == OAC_EVENT_FAILED || kind == OAC_EVENT_UNCONFIGURED || kind == OAC_EVENT_CANCELLED) {
+                voice_cancel_stream();
+            }
+            ESP_LOGI(TAG, "voice event=%d phase=%s code=%s bytes=%u", kind, oac_phase_name(s_voice.phase),
+                     s_voice_event.code, (unsigned)strlen(s_voice_event.text));
+#ifdef OCTO_PASSPORT_SELFTEST
+            /* 仅显式诊断构建记录文字，正式版日志不含转写与回复内容。 */
+            if (kind == OAC_EVENT_RECOGNIZED || kind == OAC_EVENT_REPLY || kind == OAC_EVENT_CONFIRM || kind == OAC_EVENT_FAILED) {
+                ESP_LOGI(TAG, "voice text=%s", s_voice_event.text);
+            }
+#endif
+            voice_publish();
+        } else if (s_voice.stale_dropped) {
+            ESP_LOGD(TAG, "voice stale dropped=%lu", (unsigned long)s_voice.stale_dropped);
         }
+        xSemaphoreGive(s_voice_mutex);
     } else if (strcmp(type, "error") == 0) {
         handle_server_error(message);
     }
@@ -670,6 +760,7 @@ static void websocket_event_handler(void *handler_args, esp_event_base_t base, i
         octo_ui_set_status("正在认证", false);
         break;
     case WEBSOCKET_EVENT_DISCONNECTED:
+    case WEBSOCKET_EVENT_CLOSED: /* 正常关闭握手只发 CLOSED */
         invalidate_projection();
         octo_ui_set_status("网关断开，正在重连", false);
         break;
@@ -841,6 +932,8 @@ static esp_err_t start_websocket(void)
         .buffer_size = 4096,
         .network_timeout_ms = 10000,
         .reconnect_timeout_ms = 2000,
+        /* 默认 false：网关正常关闭（如重启）后客户端任务退出，永不重连 */
+        .enable_close_reconnect = true,
         .crt_bundle_attach = secure ? esp_crt_bundle_attach : NULL,
     };
     s_websocket = esp_websocket_client_init(&config);
@@ -865,107 +958,200 @@ static void fail_action(octo_ui_action_t action, const char *status)
         octo_ui_restore_action(action, status);
         return;
     }
-    if (action == OCTO_UI_ACTION_AUDIO_UPLOAD) {
-        octo_ui_voice_event(OCTO_UI_VOICE_FAILED, status);
-        return;
-    }
     octo_ui_set_status(status, false);
 }
 
-/* 发送 audio.begin → audio.chunk ×N → audio.end；任一帧失败即进入可重试的失败态。
- * 草稿模式（submit:false）：识别文本只回投设备输入框，不直接落 test-inbox。 */
-static void upload_audio(const char *activity_id)
+static esp_err_t voice_send(int length)
 {
-    if (octo_audio_is_recording()) {
-        return;
-    }
-    const uint8_t *pcm = octo_audio_last_buffer();
-    const size_t length = octo_audio_last_len();
-    if (pcm == NULL || length == 0) {
-        octo_ui_voice_event(OCTO_UI_VOICE_FAILED, "没有可上传的录音");
-        return;
-    }
+    return length < 0 ? ESP_ERR_INVALID_STATE
+                      : send_text(s_voice_frame, (size_t)length, pdMS_TO_TICKS(OCTO_VOICE_SEND_TIMEOUT_MS));
+}
 
-    char audio_id[37];
+static void voice_log_heap(const char *stage)
+{
+    ESP_LOGI(TAG, "voice %s free=%u largest=%u min=%u", stage, (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
+             (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT));
+}
+
+/* 采集结束或失败后收尾：确认采集任务已停、丢弃残留 PCM，并通知网关丢弃本段音频。 */
+static void voice_stop_capture(bool notify_gateway, const char *code, const char *text)
+{
+    octo_sound_mic_stop();
+    for (int waited = 0; octo_sound_mic_busy() && waited < 50; ++waited) vTaskDelay(pdMS_TO_TICKS(20));
+    while (octo_sound_mic_read(s_voice_pcm, sizeof(s_voice_pcm), 0) > 0) {
+    }
+    xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+    const int length = notify_gateway ? oac_build_audio_cancel(&s_voice, s_voice_frame, sizeof(s_voice_frame)) : -1;
+    const bool still_capturing = s_voice.phase == OAC_PHASE_CAPTURING;
+    if (code != NULL && still_capturing) voice_fail_locked(code, text);
+    xSemaphoreGive(s_voice_mutex);
+    if (length > 0) (void)voice_send(length);
+}
+
+static void voice_stream(uint32_t generation, bool new_conversation)
+{
+    if (atomic_load(&s_voice_cancel_generation) >= generation) return;
+    char conversation_id[37], turn_id[37], audio_id[37];
+    new_uuid_v4(turn_id);
     new_uuid_v4(audio_id);
-
-    bool ok = false;
-    cJSON *begin = new_message("audio.begin");
-    if (begin != NULL) {
-        cJSON_AddStringToObject(begin, "audio_id", audio_id);
-        if (activity_id != NULL && activity_id[0] != '\0') {
-            cJSON_AddStringToObject(begin, "activity_id", activity_id);
-        }
-        cJSON_AddStringToObject(begin, "codec", "pcm-s16le");
-        cJSON_AddNumberToObject(begin, "sample_rate", 16000);
-        cJSON_AddNumberToObject(begin, "channels", 1);
-        cJSON_AddNumberToObject(begin, "duration_ms",
-                                (double)(length / OCTO_AUDIO_BYTES_PER_MS));
-        cJSON_AddFalseToObject(begin, "submit");
-        ok = send_json(begin) == ESP_OK;
+    xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+    const oac_status_t status = s_voice.status;
+    const char *refusal = !s_authenticated ? "网关未连接，暂时不能语音" :
+                          status.received && !status.supported ? "当前网关不支持语音助手" :
+                          status.received && !status.stt_configured ? "语音识别服务未配置" :
+                          status.received && !status.voice_input ? "此设备没有语音输入权限" : NULL;
+    if (refusal != NULL) {
+        voice_fail_locked(!s_authenticated ? "offline" : "unavailable", refusal);
+        xSemaphoreGive(s_voice_mutex);
+        return;
     }
-
-    size_t offset = 0;
-    int seq = 0;
-    while (ok && offset < length) {
-        const size_t chunk = length - offset < OCTO_AUDIO_CHUNK_RAW ? length - offset
-                                                                    : OCTO_AUDIO_CHUNK_RAW;
-        size_t encoded_length = 0;
-        if (mbedtls_base64_encode((unsigned char *)s_audio_base64, sizeof(s_audio_base64),
-                                  &encoded_length, pcm + offset, chunk) != 0) {
-            ok = false;
-            break;
-        }
-        s_audio_base64[encoded_length] = '\0';
-        cJSON *message = new_message("audio.chunk");
-        if (message != NULL) {
-            cJSON_AddStringToObject(message, "audio_id", audio_id);
-            cJSON_AddNumberToObject(message, "seq", seq);
-            cJSON_AddStringToObject(message, "data", s_audio_base64);
-            ok = send_json(message) == ESP_OK;
-        }
-        offset += chunk;
-        ++seq;
+    if (new_conversation || s_voice.conversation_id[0] == '\0') {
+        new_uuid_v4(conversation_id);
+        oac_new_conversation(&s_voice, conversation_id);
     }
-
-    if (ok) {
-        cJSON *end = new_message("audio.end");
-        if (end != NULL) {
-            cJSON_AddStringToObject(end, "audio_id", audio_id);
-            ok = send_json(end) == ESP_OK;
-        }
+    oac_begin_voice_turn(&s_voice, turn_id, audio_id);
+    s_voice_turn_generation = generation;
+    atomic_store(&s_voice_stream_generation, generation);
+    int length = oac_build_audio_begin(&s_voice, s_voice_frame, sizeof(s_voice_frame), 16000, 1, OCTO_VOICE_MAX_DURATION_MS);
+    xSemaphoreGive(s_voice_mutex);
+    if (voice_send(length) != ESP_OK) {
+        xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+        voice_fail_locked("send_failed", "语音没有发出，请检查网络后重试");
+        xSemaphoreGive(s_voice_mutex);
+        return;
     }
+    if (!octo_sound_mic_start_stream()) {
+        voice_stop_capture(true, "mic_busy", "麦克风暂时不可用，请稍后重试");
+        return;
+    }
+    voice_log_heap("stream start");
+    size_t pending = 0;
+    uint32_t chunks = 0;
+    for (;;) {
+        if (atomic_load(&s_voice_cancel_generation) >= generation) {
+            voice_stop_capture(true, NULL, NULL);
+            ESP_LOGI(TAG, "voice stream cancelled chunks=%lu", (unsigned long)chunks);
+            return;
+        }
+        if (octo_sound_mic_overflowed()) {
+            voice_stop_capture(true, "network_slow", "网络太慢，录音已停止，请重试");
+            return;
+        }
+        if (atomic_load(&s_voice_release_generation) >= generation) octo_sound_mic_stop();
+        const bool capturing = octo_sound_mic_busy();
+        const size_t got = octo_sound_mic_read(s_voice_pcm + pending, sizeof(s_voice_pcm) - pending, capturing ? 40 : 0);
+        pending += got;
+        if (pending == sizeof(s_voice_pcm) || (!capturing && got == 0 && pending > 0)) {
+            xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+            length = oac_build_audio_chunk(&s_voice, s_voice_frame, sizeof(s_voice_frame), s_voice_pcm, pending);
+            xSemaphoreGive(s_voice_mutex);
+            if (length < 0) {
+                /* 网关已判本轮失败（事件已发 UI），停止采集即可。 */
+                voice_stop_capture(true, NULL, NULL);
+                return;
+            }
+            if (voice_send(length) != ESP_OK) {
+                voice_stop_capture(true, "send_failed", "网络发送失败，请重试");
+                return;
+            }
+            pending = 0;
+            ++chunks;
+            continue;
+        }
+        if (!capturing && got == 0 && pending == 0) break;
+    }
+    xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+    length = oac_build_audio_end(&s_voice, s_voice_frame, sizeof(s_voice_frame));
+    const uint32_t sent = s_voice.sent_bytes;
+    xSemaphoreGive(s_voice_mutex);
+    if (length < 0) return;
+    if (voice_send(length) != ESP_OK) {
+        xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+        if (s_voice.phase == OAC_PHASE_UPLOADED) voice_fail_locked("send_failed", "录音没有发完，请重试");
+        xSemaphoreGive(s_voice_mutex);
+        return;
+    }
+    ESP_LOGI(TAG, "voice upload end chunks=%lu bytes=%lu captured=%lu", (unsigned long)chunks, (unsigned long)sent,
+             (unsigned long)octo_sound_mic_captured_bytes());
+    voice_log_heap("upload end");
+}
 
-    if (ok) {
-        s_audio_pending = true;
-        ESP_LOGI(TAG, "Audio upload sent: %u bytes in %d chunks", (unsigned int)length, seq);
+static void voice_command(const octo_action_message_t *action)
+{
+    if (action->voice_command == VOICE_COMMAND_START_NEW || action->voice_command == VOICE_COMMAND_START_CONTINUE) {
+        /* 边录边传期间关闭 Wi-Fi 省电：modem sleep 让路由器把 TCP ACK 攒到下个信标（实测最长约 450ms），
+         * 发送阻塞超过 8KB 采集缓冲（约 250ms）就溢出成“网络太慢”。传完立即恢复，照顾电池。 */
+        (void)esp_wifi_set_ps(WIFI_PS_NONE);
+        voice_stream(action->voice_generation, action->voice_command == VOICE_COMMAND_START_NEW);
+        (void)esp_wifi_set_ps(WIFI_PS_MIN_MODEM);
+        return;
+    }
+    if (action->voice_command == VOICE_COMMAND_STATUS) {
+        if (s_authenticated) voice_request_status();
+        return;
+    }
+    xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+    int length = -1, second = -1;
+    static char cancel_audio[160];
+    if (action->voice_command == VOICE_COMMAND_CANCEL) {
+        if (s_voice_turn_generation <= action->voice_generation && s_voice.phase != OAC_PHASE_IDLE) {
+            if (oac_phase_waiting(s_voice.phase) && s_voice.audio_id[0]) {
+                second = oac_build_audio_cancel(&s_voice, cancel_audio, sizeof(cancel_audio));
+            }
+            if (s_voice.phase != OAC_PHASE_DONE && s_voice.phase != OAC_PHASE_FAILED && s_voice.phase != OAC_PHASE_CANCELLED) {
+                length = oac_build_cancel(&s_voice, s_voice_frame, sizeof(s_voice_frame));
+            }
+            oac_abandon_turn(&s_voice);
+        }
     } else {
-        octo_ui_voice_event(OCTO_UI_VOICE_FAILED, "语音上传发送失败，请重试");
+        length = oac_build_confirm(&s_voice, s_voice_frame, sizeof(s_voice_frame),
+                                   action->voice_command == VOICE_COMMAND_CONFIRM_ACCEPT);
+    }
+    xSemaphoreGive(s_voice_mutex);
+    if (second > 0) (void)send_text(cancel_audio, (size_t)second, pdMS_TO_TICKS(OCTO_VOICE_SEND_TIMEOUT_MS));
+    if (length < 0) return;
+    if (voice_send(length) != ESP_OK && action->voice_command != VOICE_COMMAND_CANCEL) {
+        xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+        if (s_voice.phase == OAC_PHASE_EXECUTING) voice_fail_locked("send_failed", "选择没有发出，未执行任何操作");
+        xSemaphoreGive(s_voice_mutex);
     }
 }
 
-/* 录音完成（停止键或 15s 封顶）后在录音任务上下文里触发，进动作队列走统一发送路径。 */
-static void audio_done_cb(const uint8_t *pcm, size_t len, uint32_t duration_ms, esp_err_t err,
-                          void *ctx)
+static bool voice_enqueue(voice_command_t command, uint32_t generation)
 {
-    (void)pcm;
-    (void)duration_ms;
-    (void)ctx;
-    if (err != ESP_OK) {
-        octo_ui_voice_event(OCTO_UI_VOICE_FAILED, "录音失败，请重试");
-        return;
-    }
-    if (len == 0) {
-        octo_ui_voice_event(OCTO_UI_VOICE_FAILED, "录音为空，请重试");
-        return;
-    }
-    const char *activity_id = octo_audio_activity_id();
-    if (strnlen(activity_id, 37) != 36) {
-        octo_ui_voice_event(OCTO_UI_VOICE_FAILED, "请先选择一条事项");
-        return;
-    }
-    octo_ui_voice_event(OCTO_UI_VOICE_UPLOADING, NULL);
-    octo_network_submit_action(OCTO_UI_ACTION_AUDIO_UPLOAD, activity_id, NULL);
+    if (s_action_queue == NULL) return false;
+    octo_action_message_t message = { .action = OCTO_UI_ACTION_BACK, .voice_command = (uint8_t)command,
+                                      .voice_generation = generation };
+    return xQueueSend(s_action_queue, &message, 0) == pdTRUE;
+}
+
+void octo_voice_request_status(void)
+{
+    (void)voice_enqueue(VOICE_COMMAND_STATUS, 0);
+}
+
+bool octo_voice_start(bool new_conversation)
+{
+    const uint32_t generation = atomic_fetch_add(&s_voice_generation, 1) + 1;
+    return voice_enqueue(new_conversation ? VOICE_COMMAND_START_NEW : VOICE_COMMAND_START_CONTINUE, generation);
+}
+
+void octo_voice_release(void)
+{
+    atomic_store(&s_voice_release_generation, atomic_load(&s_voice_generation));
+}
+
+void octo_voice_cancel(void)
+{
+    const uint32_t generation = atomic_load(&s_voice_generation);
+    atomic_store(&s_voice_cancel_generation, generation);
+    (void)voice_enqueue(VOICE_COMMAND_CANCEL, generation);
+}
+
+void octo_voice_confirm(bool accept)
+{
+    (void)voice_enqueue(accept ? VOICE_COMMAND_CONFIRM_ACCEPT : VOICE_COMMAND_CONFIRM_REJECT, 0);
 }
 
 static void action_task(void *argument)
@@ -974,6 +1160,10 @@ static void action_task(void *argument)
     octo_action_message_t action;
     while (true) {
         if (xQueueReceive(s_action_queue, &action, portMAX_DELAY) != pdTRUE) {
+            continue;
+        }
+        if (action.voice_command != VOICE_COMMAND_NONE) {
+            voice_command(&action);
             continue;
         }
 
@@ -1007,15 +1197,7 @@ static void action_task(void *argument)
             continue;
         }
         if (!s_authenticated) {
-            if (action.action == OCTO_UI_ACTION_AUDIO_UPLOAD) {
-                octo_ui_voice_event(OCTO_UI_VOICE_FAILED, "尚未认证，语音未发送");
-            } else {
-                fail_action(action.action, "尚未认证，动作未发送");
-            }
-            continue;
-        }
-        if (action.action == OCTO_UI_ACTION_AUDIO_UPLOAD) {
-            upload_audio(action.activity_id);
+            fail_action(action.action, "尚未认证，动作未发送");
             continue;
         }
 
@@ -1127,10 +1309,11 @@ esp_err_t octo_network_start(void)
     s_action_queue = xQueueCreate(OCTO_ACTION_QUEUE_LENGTH, sizeof(octo_action_message_t));
     s_send_mutex = xSemaphoreCreateMutex();
     s_projection_mutex = xSemaphoreCreateRecursiveMutex();
-    if (s_action_queue == NULL || s_send_mutex == NULL || s_projection_mutex == NULL) {
+    s_voice_mutex = xSemaphoreCreateMutex();
+    if (s_action_queue == NULL || s_send_mutex == NULL || s_projection_mutex == NULL || s_voice_mutex == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    octo_audio_set_done_cb(audio_done_cb, NULL);
+    oac_init(&s_voice);
 
     ESP_RETURN_ON_ERROR(initialize_nvs(), TAG, "NVS initialization failed");
     ESP_RETURN_ON_ERROR(load_device_token(), TAG, "NVS credential read failed");
