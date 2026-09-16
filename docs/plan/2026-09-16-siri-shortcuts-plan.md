@@ -36,7 +36,7 @@
 - A4 撤销 iPhone 设备后，Siri 回答“尚未配对或授权已撤销”，不泄露任何事项内容；重新配对后无需重装即可恢复。
 - A5 锁屏状态下：查询可直接完成；已读/忽略在默认设置下提示解锁，开启放宽后可锁屏完成。
 - A6 全部现有门禁绿：eslint、`tsc --noEmit`、vitest、契约校验（`scripts/verify-r6.py`）、Apple 模拟器门禁；新增测试覆盖 HTTP 助手端点、白名单、`speech` 字段、幂等与限流。
-- A7 混淆测试：同一部 iPhone 同时安装 Anyvia 与 SayDo，分别用“阿尼娅”“隧道”“说到”各念 10 次固定短语，记录 Siri 派发到的 App；“阿尼娅”派发正确率须 100%，“隧道”低于 90% 则移出 Siri 别名。
+- A7 混淆测试：同一部 iPhone 同时安装 Anyvia 与 SayDo，分别用“阿尼娅”“手边”“说到”各念 10 次固定短语，记录 Siri 派发到的 App；“阿尼娅”派发正确率须 100%，“手边”低于 90% 则移出 Siri 别名。（2026-09-16 晚：产品中文名由“隧道”改为“手边”。）
 
 ## 2. 与 iOS App 的关系
 
@@ -159,10 +159,10 @@ Watch 目标引用同一批查询 Intent 源文件（不含副作用 Intent）�
 
 ### 5.4 短语与 App 名
 
-- App 显示名保持英文 `Anyvia`；产品中文名为“隧道”，只用于文案与商店中文名，不改 bundle id、CLI、协议头。
-- Siri 备用名（Info.plist `INAlternativeAppNames`）按 owner 决定登记：**主别名“阿尼娅”**及其两种听写变体“安妮娅”“阿妮亚”；**次别名“隧道”**。四个词都触发同一批短语，识别取并集。
+- App 显示名保持英文 `Anyvia`；产品中文名为“手边”（2026-09-16 晚由“隧道”改定，见 docs/brand/strategy），只用于文案与商店中文名，不改 bundle id、CLI、协议头。
+- Siri 备用名（Info.plist `INAlternativeAppNames`）按 owner 决定登记：**主别名“阿尼娅”**及其两种听写变体“安妮娅”“阿妮亚”；**次别名“手边”**（installd 别名上限 3，实际仅登记前三个，见 review/2026-09-16-siri-execution）。四个词都触发同一批短语，识别取并集。
 - `AppShortcutsProvider` 短语以 `${applicationName}` 占位，中文为主、英文兜底：“问 ${applicationName}”“${applicationName} 播报”“用 ${applicationName} 查看待处理”“让 ${applicationName} 标记已读”。示例文案与设置页提示统一用“阿尼娅”作为称呼，例如“试试对 Siri 说：问阿尼娅有什么待处理”。
-- “隧道”与 owner 另一产品 SayDo 的中文名“说到”读音接近（suì dào / shuō dào）。P2 验收含混淆测试（A7）；若串音，从 Siri 别名中移除“隧道”，产品中文名不受影响。
+- “手边”（shǒu biān）与 owner 另一产品 SayDo 的中文名“说到”（shuō dào）读音差异明显；P2 验收仍含混淆测试（A7）；若串音，从 Siri 别名中移除“手边”，产品中文名不受影响。
 - S8 的组合快捷指令作为兜底：App 内提供一键“添加到快捷指令”的模板（听写文本 → 问 Anyvia → 朗读文本）。
 
 ### 5.5 S7/S10 附加入口
@@ -198,7 +198,7 @@ P0 与 P1 可并行；P1 在 P0 未合入前用桩网关开发。
 | D‑3 | 副作用 Intent 默认是否要求解锁 | 默认要求解锁，App 内开关可放宽 |
 | D‑4 | 单一 Funnel 地址 vs 私网优先双地址 | 先单一地址；P2 测延迟后再定双地址 |
 | D‑5 | Extension 与 App Group 签名所用 Team | 沿用 r7 安装 iPhone 时的 Team |
-| D‑6 | Siri 备用 App 名 | 主别名“阿尼娅”（含变体“安妮娅”“阿妮亚”），次别名“隧道”；产品中文名“隧道”，显示名仍为 Anyvia；含与“说到”的混淆测试 A7 |
+| D‑6 | Siri 备用 App 名 | 主别名“阿尼娅”（含变体“安妮娅”“阿妮亚”），次别名“手边”（未登记，别名上限 3）；产品中文名“手边”（原“隧道”），显示名仍为 Anyvia；含与“说到”的混淆测试 A7 |
 
 以上决定只授权本仓代码、测试、文档与模拟器验证。iPhone/Watch 安装、启用新公网路由、修改网关 `.env` 与重启网关属于实体动作，按 r7 的 CP‑B 规则由 owner 在对应阶段一次性确认。
 

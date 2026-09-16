@@ -4,7 +4,7 @@
 
 ## 任务
 
-按方案实现三段：P0 网关文本助手 HTTP 入口与 `speech` 字段；P1 iOS App Intents Extension、共享 Keychain、App Shortcuts、Watch 查询 Intent、设置分区；P2 实机验收（S1–S4、A1–A5、A7）。P0 与 P1 在本仓完成并通过完整门禁后到检查点 CP‑1 停下；P2 只在 owner 确认实体动作后进行。产品显示名保持 `Anyvia`，Siri 主别名“阿尼娅”（变体“安妮娅”“阿妮亚”），次别名“隧道”。
+按方案实现三段：P0 网关文本助手 HTTP 入口与 `speech` 字段；P1 iOS App Intents Extension、共享 Keychain、App Shortcuts、Watch 查询 Intent、设置分区；P2 实机验收（S1–S4、A1–A5、A7）。P0 与 P1 在本仓完成并通过完整门禁后到检查点 CP‑1 停下；P2 只在 owner 确认实体动作后进行。产品显示名保持 `Anyvia`，Siri 主别名“阿尼娅”（变体“安妮娅”“阿妮亚”），次别名“手边”（产品中文名，2026-09-16 晚由“隧道”改定；installd 别名上限 3，未登记）。
 
 ## 先固定坐标（开工第一步，漂移即更新并标注）
 
@@ -60,7 +60,7 @@
 8. Keychain 项迁移到访问组 `$(AppIdentifierPrefix)org.octoooo.r6.shared`，可访问性 `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`；token 不出现在 `UserDefaults`、App Group 文件、日志或 Intent 返回值中（grep 证明）。
 9. 副作用 Intent（已读/忽略）默认 `authenticationPolicy = .requiresAuthentication`，只有 App 设置开关为真时才 `.alwaysAllowed`；查询 Intent `.alwaysAllowed`；所有 Intent `openAppWhenRun = false`。
 10. Watch 目标只编译查询 Intent，不编译副作用 Intent。
-11. `INAlternativeAppNames` 恰为 `["阿尼娅","安妮娅","阿妮亚","隧道"]`；显示名仍为 `Anyvia`。
+11. `INAlternativeAppNames` 恰为 `["阿尼娅","安妮娅","阿妮亚"]`（原第 4 项“隧道”因 installd 别名上限 3 未登记；产品中文名已改为“手边”）；显示名仍为 `Anyvia`。
 12. 契约 `docs/contracts/voice-assistant.md` §8 有本次增量条目，`tests/contracts.test.ts` 与 `python3 scripts/verify-r6.py` 通过。
 
 ## 阶段授权终点
