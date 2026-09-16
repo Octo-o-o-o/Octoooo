@@ -111,7 +111,7 @@ describe("octo CLI", () => {
     expect(defaultSendTitle("hello\rworld")).toBe("hello");
     expect(defaultSendTitle("hello\r\nworld")).not.toContain("\r");
     expect(defaultSendTitle("hello\rworld")).not.toContain("\r");
-    expect(defaultSendTitle("   ")).toBe("Octoooo 消息");
+    expect(defaultSendTitle("   ")).toBe("Anyvia 消息");
   });
 
   it("send 只使用 OCTO_URL 的 origin 根路径", async () => {

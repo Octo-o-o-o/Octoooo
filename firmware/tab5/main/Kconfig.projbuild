@@ -1,4 +1,4 @@
-menu "Octoooo Tab5 Configuration"
+menu "Anyvia Tab5 Configuration"
 
     choice OCTO_UI_STAGE
         prompt "Firmware acceptance stage"
@@ -25,7 +25,7 @@ menu "Octoooo Tab5 Configuration"
             Kept in the local sdkconfig file. WPA2 or stronger is expected.
 
     config OCTO_GATEWAY_WS_URL
-        string "Octoooo gateway WebSocket URL"
+        string "Anyvia gateway WebSocket URL"
         default ""
         help
             Must be configured explicitly. Use ws:// only on a trusted LAN
@@ -40,7 +40,7 @@ menu "Octoooo Tab5 Configuration"
 
     config OCTO_DEVICE_LABEL
         string "Pairing label"
-        default "Octoooo Tab5"
+        default "Anyvia Tab5"
 
     config OCTO_REPLY_TEXT
         string "Fixed low-risk reply text"

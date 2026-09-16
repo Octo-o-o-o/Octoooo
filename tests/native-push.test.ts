@@ -85,7 +85,7 @@ describe("native notification boundary", () => {
     }) as typeof fetch;
     const sender = providerPushSender({ fcm: { projectId: "fixture", keyFile: fcmFile }, harmony: { projectId: "fixture", keyFile: harmonyFile, category: "MARKETING", testMessage: true } }, transport);
     const row: PushRegistration = { device_id: "fixture", fingerprint: "fixture", provider: "fcm", token: "fixture-token", revision: "fixture" };
-    const notice: PushNotice = { notification_id: "a".repeat(64), type: "octoooo.refresh", title: "Octoooo", body: "有更新，打开应用查看" };
+    const notice: PushNotice = { notification_id: "a".repeat(64), type: "octoooo.refresh", title: "Anyvia", body: "有更新，打开应用查看" };
     try {
       await sender(row, notice, () => allowed, new AbortController().signal);
       await sender({ ...row, provider: "harmony" }, notice, () => allowed, new AbortController().signal);
@@ -93,7 +93,7 @@ describe("native notification boundary", () => {
       const signed = new Headers(calls[2]!.init.headers).get("Authorization")!.slice(7).split(".");
       expect(JSON.parse(Buffer.from(signed[0]!, "base64url").toString()).alg).toBe("PS256");
       expect(verify("sha256", Buffer.from(signed.slice(0, 2).join(".")), { key: publicKey, padding: constants.RSA_PKCS1_PSS_PADDING, saltLength: 32 }, Buffer.from(signed[2]!, "base64url"))).toBe(true);
-      const h = JSON.parse(String(calls[2]!.init.body)); expect(h.payload.notification).toMatchObject({ title: "Octoooo", body: notice.body, foregroundShow: false }); expect(h.pushOptions.ttl).toBe(60);
+      const h = JSON.parse(String(calls[2]!.init.body)); expect(h.payload.notification).toMatchObject({ title: "Anyvia", body: notice.body, foregroundShow: false }); expect(h.pushOptions.ttl).toBe(60);
       allowed = false; expect(await sender(row, notice, () => allowed, new AbortController().signal)).toBe("skipped"); expect(calls).toHaveLength(3);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });

@@ -1837,7 +1837,7 @@ static void create_header(lv_obj_t *screen)
     lv_obj_align(s_brand_box, LV_ALIGN_LEFT_MID, 0, 0);
     make_flex_row(s_brand_box, 12);
     s_brand_ring = make_ring(s_brand_box, 24);
-    s_brand_label = make_label(s_brand_box, "Octoooo", COLOR_INK);
+    s_brand_label = make_label(s_brand_box, "Anyvia", COLOR_INK);
     lv_obj_set_style_text_letter_space(s_brand_label, 1, LV_PART_MAIN);
 
     s_back_button = lv_button_create(header);
@@ -2670,7 +2670,7 @@ static void create_about_page(lv_obj_t *screen)
     lv_obj_add_flag(s_page_about, LV_OBJ_FLAG_HIDDEN);
 
     make_eyebrow(s_page_about, "设备信息", COLOR_FAINT);
-    make_about_kv(s_page_about, "设备", "Octoooo Tab5", NULL);
+    make_about_kv(s_page_about, "设备", "Anyvia Tab5", NULL);
     make_about_kv(s_page_about, "屏幕", "1280x720", NULL);
     make_about_kv(s_page_about, "芯片", "ESP32-P4", NULL);
     make_about_kv(s_page_about, "网关", "未连接", &s_about_gateway);
@@ -3729,7 +3729,7 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t action_handler)
     lv_obj_set_style_text_color(label, lv_color_hex(0x8aa5ff), LV_PART_MAIN);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
     lv_obj_set_style_text_line_space(label, 12, LV_PART_MAIN);
-    lv_label_set_text(label, "Octoooo Tab5\n最小上屏阶段\nESP-IDF 5.5 · 官方 Tab5 BSP");
+    lv_label_set_text(label, "Anyvia Tab5\n最小上屏阶段\nESP-IDF 5.5 · 官方 Tab5 BSP");
     lv_obj_center(label);
 #else
     create_full_ui(screen);

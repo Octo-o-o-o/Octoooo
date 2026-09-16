@@ -803,7 +803,7 @@ function renderInbox() {
   const deviceCount = state.activities.size;
   badge.hidden = deviceCount === 0;
   badge.textContent = String(deviceCount);
-  document.title = deviceCount > 0 ? `Octoooo (${String(deviceCount)})` : "Octoooo";
+  document.title = deviceCount > 0 ? `Anyvia (${String(deviceCount)})` : "Anyvia";
 }
 
 function activityCard(activity, replyDraft = "") {

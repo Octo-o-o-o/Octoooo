@@ -1,4 +1,6 @@
-# Octoooo（工作名）
+# Anyvia（原工作名 Octoooo）
+
+2026-09-16 起产品显示名为 **Anyvia**（via any device：经由任何设备触达你已有的 Agent）。`octo` CLI、`OCTO_*` 环境变量、`Octoooo-Protocol-Version` 协议头、`org.octoooo.*` bundle id 与仓库路径保持不变；带日期的历史文档沿用当时的名字。
 
 **单人尺度的设备 × AI 织网**：让任何设备成为输入口，让输出出现在当下最合适的那块屏上，
 让一条事项在所有设备间共享唯一的权威状态（读没读，只记一次）。

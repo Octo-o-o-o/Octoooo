@@ -95,6 +95,8 @@ PARA 式结构（Inbox / Projects / Runs / Archive），其中已有多个既有
 
 ## 7. 项目名
 
+2026-09-16 定名 **Anyvia**（any + via：无论手边是哪台设备，都能经由它触达自己已有的 Agent）；下文是定名前的工作名记录。
+
 工作名 **Octoooo**（章鱼：一个大脑、许多触手，触手可再生长——与"设备是环境不断增加的感官与手脚"
 的意象一致），与 owner 既有 GitHub org `Octo-o-o-o` 同族。
 GPT 方案 §44"品牌与架构分离"的建议成立："Personal Computing Fabric / 织网"仅作概念描述语，

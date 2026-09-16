@@ -210,7 +210,7 @@ DOTENV_CONFIG_PATH=.env pnpm exec tsx src/cli.ts voice status
 ### 发一条 Activity
 
 ```sh
-pnpm exec tsx src/cli.ts send "hello" --title "Octoooo 测试"
+pnpm exec tsx src/cli.ts send "hello" --title "Anyvia 测试"
 ```
 
 也可直接调用 webhook。下面的 `$OCTO_URL` 与 `$OCTO_SOURCE_TOKEN` 必须已在**当前 shell** 里设置
@@ -221,7 +221,7 @@ token 进入 shell 历史时用上面的 CLI `send`（它自行读取 `.env`）�
 curl --fail --silent --request POST "$OCTO_URL/v1/events" \
   --header "Authorization: Bearer $OCTO_SOURCE_TOKEN" \
   --header 'Content-Type: application/json' \
-  --data '{"title":"Octoooo 测试","body":"hello"}'
+  --data '{"title":"Anyvia 测试","body":"hello"}'
 ```
 
 ### 无工具回程与路由解释

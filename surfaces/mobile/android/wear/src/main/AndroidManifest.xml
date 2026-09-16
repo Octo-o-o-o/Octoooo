@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
  <uses-permission android:name="android.permission.INTERNET" />
  <uses-feature android:name="android.hardware.type.watch"/>
- <application android:theme="@android:style/Theme.DeviceDefault" android:label="Octoooo" android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:icon="@drawable/ic_octoooo" android:usesCleartextTraffic="false">
+ <application android:theme="@android:style/Theme.DeviceDefault" android:label="Anyvia" android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:icon="@drawable/ic_octoooo" android:usesCleartextTraffic="false">
   <meta-data android:name="com.google.android.wearable.standalone" android:value="true"/>
   <activity android:name="org.octoooo.r6.WearActivity" android:taskAffinity="org.octoooo.r6.wear" android:exported="true">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

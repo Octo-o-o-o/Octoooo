@@ -158,7 +158,7 @@ async function readStdin(): Promise<string> {
 
 const DEFAULT_TITLE_LIMIT = 40;
 const DEFAULT_TITLE_END = /[.?!。？！\r\n]/u;
-const DEFAULT_EMPTY_TITLE = "Octoooo 消息";
+const DEFAULT_EMPTY_TITLE = "Anyvia 消息";
 
 export function defaultSendTitle(text: string): string {
   const trimmed = text.trim();

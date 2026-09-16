@@ -95,7 +95,7 @@ struct SurfaceView: View {
     private func detail(_ id: String) -> some View { ActivityDetailView(store:store, id:id) }
     private var sourceContent: some View {
         List {
-            Section { Text("来源拥有任务状态，Octoooo 仅记录事项读态。").font(.footnote).foregroundStyle(.secondary) }
+            Section { Text("来源拥有任务状态，Anyvia 仅记录事项读态。").font(.footnote).foregroundStyle(.secondary) }
             if store.sources.isEmpty { empty("暂无已授权来源", detail:"同名不代表同一来源身份") }
             ForEach(store.sources) { item in
                 VStack(alignment:.leading, spacing:8) { Text(item.value["title"].string ?? "受限来源").font(.headline); Text(sourceLabel(item.value["status"].string)).foregroundStyle(.secondary); Text(item.value["availability"].string ?? "合成观测").font(.caption) }

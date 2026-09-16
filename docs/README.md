@@ -1,4 +1,6 @@
-# Octoooo 文档入口
+# Anyvia 文档入口
+
+> 2026-09-16 显示名由 Octoooo 改为 Anyvia。CLI、环境变量、协议头、bundle id 与目录名未改；历史文档中的 Octoooo 指同一项目。
 
 现行实现与运维从本页进入。带日期的评审、交接和原始输入保留其历史语义，不把旧状态当成当前状态，也不把方案当成已实现功能。
 
@@ -16,6 +18,7 @@
 | [固件](../firmware/README.md) | Tab5 与 Passport 独立构建及历史真机记录 |
 | [个人多端方案](plan/2026-09-09-personal-multi-surface-integration-plan.md) | r6 产品方向与范围；源码状态以当前核对为准 |
 | [r7 真实闭环方案](plan/2026-09-15-real-loop-r7-plan.md) · [交接 prompt](plan/2026-09-15-real-loop-r7-plan-IMPL-PROMPT.md) · [执行记录](review/2026-09-15-r7-execution.md) | 从软件全绿到真实来源/设备/通知/恢复/七天日用；D1–D11 完成定义与 2026-09-15 逐项状态、仍待完成项 |
+| [Siri / 快捷指令接入方案](plan/2026-09-16-siri-shortcuts-plan.md) | 草案：App Intents 扩展复用 iPhone 设备身份，网关加文本助手 HTTP 入口，覆盖局域网/异地/HomePod/Watch；待 owner 决定 D‑1–D‑6 |
 | [P240 可行性](P240_FEASIBILITY.md) | 音频、按键实测与尚不支持的功能 |
 
 `00-inputs/` 是参考输入；`review/` 是带日期的历史证据与新审查；`device-surface-kit/` 和 `image2code/` 是合成设计材料。设计图不能证明原生实现、物理设备或真实来源完成。旧报告中的控制面绝对路径和 ignored artifact 只在当时本机有效，源码仓库不公开私有证据或凭据。

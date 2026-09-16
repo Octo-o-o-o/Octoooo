@@ -12,7 +12,7 @@ export interface NativePushConfig {
   fcm?: { keyFile: string; projectId: string };
   harmony?: { keyFile: string; projectId: string; category: string; testMessage: boolean };
 }
-export interface PushNotice { notification_id: string; type: "octoooo.refresh"; title: "Octoooo"; body: "有更新，打开应用查看" }
+export interface PushNotice { notification_id: string; type: "octoooo.refresh"; title: "Anyvia"; body: "有更新，打开应用查看" }
 export interface PushRegistration { device_id: string; fingerprint: string; provider: PushProvider; token: string; revision: string }
 export type PushSender = (registration: PushRegistration, notice: PushNotice, authorized: () => boolean, signal: AbortSignal) => Promise<"accepted" | "skipped">;
 const providerNames: PushProvider[] = ["apns", "fcm", "harmony"];
@@ -150,7 +150,7 @@ export class NativePush {
       const controller = new AbortController(); this.controllers.add(controller);
       const timer = setTimeout(() => controller.abort(), 15000);
       let state: string;
-      try { state = await this.sender(row, { notification_id: id, type: "octoooo.refresh", title: "Octoooo", body: "有更新，打开应用查看" }, allowed, controller.signal); }
+      try { state = await this.sender(row, { notification_id: id, type: "octoooo.refresh", title: "Anyvia", body: "有更新，打开应用查看" }, allowed, controller.signal); }
       catch { state = controller.signal.aborted ? "unknown" : "failed"; }
       finally { clearTimeout(timer); this.controllers.delete(controller); }
       this.store.database.prepare("UPDATE native_push_attempts SET state=?,updated_at=? WHERE notification_id=?").run(state, new Date().toISOString(), id);

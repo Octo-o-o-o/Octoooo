@@ -53,7 +53,7 @@ class MainActivity:ComponentActivity(){
         try{
             val options=FirebaseOptions.Builder().setApplicationId(BuildConfig.FIREBASE_APP_ID).setProjectId(BuildConfig.FIREBASE_PROJECT_ID).setApiKey(BuildConfig.FIREBASE_API_KEY).setGcmSenderId(BuildConfig.FIREBASE_SENDER_ID).build()
             if(FirebaseApp.getApps(this).isEmpty())FirebaseApp.initializeApp(this,options)
-            getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("octoooo_updates","Octoooo 更新",NotificationManager.IMPORTANCE_DEFAULT))
+            getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("octoooo_updates","Anyvia 更新",NotificationManager.IMPORTANCE_DEFAULT))
             getSharedPreferences("octoooo-push",MODE_PRIVATE).edit().putBoolean("enabled",true).apply()
             FirebaseMessaging.getInstance().isAutoInitEnabled=true
             FirebaseMessaging.getInstance().token.addOnSuccessListener{token->if(expected==pushIntent)client.registerPushToken("fcm",token)}.addOnFailureListener{if(expected==pushIntent)client.pushStatus("FCM 不可用，请核对应用配置和网络")}

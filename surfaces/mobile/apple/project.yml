@@ -12,7 +12,7 @@ settings:
     SWIFT_VERSION: '6.0'
     CODE_SIGNING_ALLOWED: NO
     GENERATE_INFOPLIST_FILE: YES
-    INFOPLIST_KEY_CFBundleDisplayName: Octoooo
+    INFOPLIST_KEY_CFBundleDisplayName: Anyvia
     SWIFT_STRICT_CONCURRENCY: complete
 targets:
   Octoooo:

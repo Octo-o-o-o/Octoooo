@@ -82,7 +82,7 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
             guard let self else { return }
             do {
                 if let existing { try await self.send(["type":"auth", "device_id":existing.deviceID, "token":existing.token, "protocol_version":"1.1.0", "capabilities":["device_profile", "presentation_tiers"]], task:task) }
-                else { try await self.send(["type":"pair.request", "device_id":self.pendingID, "label":self.readonly ? "Octoooo Apple Watch" : "Octoooo Apple", "protocol_version":"1.1.0", "capabilities":["device_profile", "presentation_tiers"], "profile":["form_factor":self.formFactor, "occasion":"mixed", "mobility":"mobile", "presentation_cap":self.readonly ? "summary" : "full", "auth_class":self.readonly ? "weak" : "strong"]], task:task) }
+                else { try await self.send(["type":"pair.request", "device_id":self.pendingID, "label":self.readonly ? "Anyvia Apple Watch" : "Anyvia Apple", "protocol_version":"1.1.0", "capabilities":["device_profile", "presentation_tiers"], "profile":["form_factor":self.formFactor, "occasion":"mixed", "mobility":"mobile", "presentation_cap":self.readonly ? "summary" : "full", "auth_class":self.readonly ? "weak" : "strong"]], task:task) }
                 while !Task.isCancelled {
                     let message = try await task.receive()
                     guard generation == self.session else { return }

@@ -1585,7 +1585,7 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t cb)
     dev_intro_l = label(dev_root, 12, 48, 216);
     lv_obj_set_style_text_font(dev_intro_l, &lv_font_passport_small, 0);
     lv_obj_set_style_text_align(dev_intro_l, LV_TEXT_ALIGN_CENTER, 0);
-    lv_label_set_text(dev_intro_l, "独立开发者 · Personal AI Passport 与 Octoooo 网关的作者。喜欢把 AI 装进看得见摸得着的设备里。");
+    lv_label_set_text(dev_intro_l, "独立开发者 · Personal AI Passport 与 Anyvia 网关的作者。喜欢把 AI 装进看得见摸得着的设备里。");
     dev_qr_label = label(dev_root, 0, 100, 240);
     lv_obj_set_style_text_font(dev_qr_label, &lv_font_passport_small, 0);
     lv_obj_set_style_text_align(dev_qr_label, LV_TEXT_ALIGN_CENTER, 0);
