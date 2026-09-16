@@ -21,7 +21,7 @@
 
 ## 设备入口与通知
 
-`OCTO_DEVICE_TLS_ENABLED` 默认未启用。显式提供 host/port/证书/私钥后，Core 增加独立 HTTPS/WSS 监听；同时要求 owner/Agent 原 HTTP 监听仍在 loopback。无 TLS 降级、无 reverse proxy 信任头绕过。HTTP 仅提供设备同步/用量/来源/历史、read/dismiss 与 push 登记，首先验证设备身份；WS 只允许 pair.request/auth/read/dismiss/ping。owner/source token 即使访问允许路径也不能使用设备入口。配对批准和 grant 修改仍由本机主人入口执行。reply/audio/事件写入/owner 控制面均不在公网入口白名单。
+`OCTO_DEVICE_TLS_ENABLED` 默认未启用。显式提供 host/port/证书/私钥后，Core 增加独立 HTTPS/WSS 监听；同时要求 owner/Agent 原 HTTP 监听仍在 loopback。无 TLS 降级、无 reverse proxy 信任头绕过。HTTP 提供设备同步/用量/来源/历史、read/dismiss、push 登记，以及文本助手 `POST /v1/assistant/turns` 与 `POST /v1/assistant/confirmations`，首先验证设备身份；WS 只允许 pair.request/auth/read/dismiss/ping。owner/source token 即使访问允许路径也不能使用设备入口。配对批准和 grant 修改仍由本机主人入口执行。reply/audio/事件写入/owner 控制面仍不在公网入口白名单。文本助手已放开，音频仍排除。
 
 APNs、FCM、Harmony 推送密钥只有显式 ENABLED 才读取；通知固定为“有更新，打开应用查看”，没有事项内容、来源路径、动作参数。每次发送前重查当前设备、对象范围、绑定 fingerprint、呈现上限和通知策略；attempt 持久化去重，重启中断记 unknown，不补发历史。provider accepted 只证明提供商接收，不证明手机显示或手表镜像。
 
@@ -67,7 +67,7 @@ Aindle 新输出服务使用 `AINDLE_OCTOOOO_CORE=https://<设备入口>`，仅�
 | Q10 | 单测 44/44 | 未做 | — |
 | 微雪 1.75C | `mini/gate-full.sh` 通过（排除旧构建缓存的副本） | 未做 | — |
 
-HTTPS 入口：owner 控制的 HTTPS 入口指向本机设备入口中继（`src/device-relay.ts`），只转发与设备 TLS 入口相同的设备 HTTP 白名单、ntfy 签名回调，以及 `pair.request`/`auth`/`activity.read`/`activity.dismiss`/`ping` 这几类 WebSocket 消息（文本帧与二进制帧都解析）；经该入口访问 owner/source/test-inbox/事件写入/配对批准均 404，助手与音频消息被拒。网关自带的设备 TLS 入口（`OCTO_DEVICE_TLS_ENABLED`）未启用：它要求 owner 监听只绑 loopback，会切断 Tab5/Passport 现有局域网连接。只需回调时可用 `scripts/callback-proxy.mjs`。
+HTTPS 入口：owner 控制的 HTTPS 入口指向本机设备入口中继（`src/device-relay.ts`），只转发与设备 TLS 入口相同的设备 HTTP 白名单（含文本助手 turns/confirmations）、ntfy 签名回调，以及 `pair.request`/`auth`/`activity.read`/`activity.dismiss`/`ping` 这几类 WebSocket 消息（文本帧与二进制帧都解析）；经该入口访问 owner/source/test-inbox/事件写入/配对批准均 404，WS 助手与音频消息仍被拒。网关自带的设备 TLS 入口（`OCTO_DEVICE_TLS_ENABLED`）未启用：它要求 owner 监听只绑 loopback，会切断 Tab5/Passport 现有局域网连接。只需回调时可用 `scripts/callback-proxy.mjs`。
 
 ## 实机与七天记录
 

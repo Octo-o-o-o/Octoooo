@@ -113,7 +113,7 @@ export function parseAssistantLlmConfig(env: NodeJS.ProcessEnv): AssistantLlmCon
     baseUrl,
     model: model === undefined || model.length === 0 ? "deepseek-flash" : model,
     apiKey,
-    timeoutMs: parsePositiveMs(env, "OCTO_ASSISTANT_LLM_TIMEOUT_MS", 5000),
+    timeoutMs: parsePositiveMs(env, "OCTO_ASSISTANT_LLM_TIMEOUT_MS", 2500),
   };
 }
 

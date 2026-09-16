@@ -1,11 +1,17 @@
 import SwiftUI
 import OctoCore
+#if os(iOS)
+import AppIntents
+#endif
 struct SurfaceView: View {
     @ObservedObject var store: SurfaceStore
     @State private var tab = 0
     @State private var settings = false
     @State private var selectedActivity = ""
     @State private var address = ""
+    #if os(iOS)
+    @State private var allowLockScreenActions = AssistantSettings.allowLockScreenActions
+    #endif
     private let blue = Color(red:0.39, green:0.56, blue:1)
     var body: some View {
         Group {
@@ -115,6 +121,17 @@ struct SurfaceView: View {
                     statusLine
                 }
                 #if os(iOS)
+                Section("Siri 与快捷指令") {
+                    Text("App 快捷指令不会出现在「所有快捷指令」的色块里。请点下面的链接，或在快捷指令搜索框输入 Anyvia。对 Siri 说「问 Anyvia」或「Anyvia 播报」。").font(.footnote)
+                    SiriTipView(intent: BriefingIntent())
+                    ShortcutsLink()
+                    Toggle("允许锁屏执行已读和忽略", isOn: $allowLockScreenActions)
+                        .onChange(of: allowLockScreenActions) { _, value in AssistantSettings.setAllowLockScreenActions(value) }
+                        .accessibilityIdentifier("siri-lock-screen-actions")
+                    Text("默认查询可在锁屏完成；已读和忽略需要解锁。HomePod 个人请求会转发到本机，开启上一项后才能口头确认。").font(.footnote)
+                    Link("添加定时播报模板", destination: URL(string: "shortcuts://create-shortcut")!)
+                    Link("添加到快捷指令：听写后提问", destination: URL(string: "shortcuts://create-shortcut")!)
+                }
                 Section("后台提醒") {
                     Text(store.pushStatus).font(.footnote).accessibilityIdentifier("push-status")
                     Button("启用系统提醒") { store.requestNotifications?() }.disabled(store.isMock || !store.connected).accessibilityIdentifier("enable-push")

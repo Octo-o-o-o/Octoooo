@@ -4,6 +4,8 @@
 
 ## 1. 分工
 
+Siri / 快捷指令 / Watch Siri 是文本助手的新接入端，不另做 STT/TTS：App Intents 扩展复用已配对设备身份，经 `POST /v1/assistant/turns` 与 `POST /v1/assistant/confirmations` 走同一会话与 HITL。验收分层与诊断方式沿用本页；口语朗读用回复里的 `speech`，屏幕仍用 `text`。
+
 | 网关负责 | 设备负责 |
 |---|---|
 | 设备认证、scope、对象授权与呈现策略 | 采集音频、控制缓冲与发送节奏 |

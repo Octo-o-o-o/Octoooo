@@ -82,6 +82,22 @@ describe("device relay", () => {
     expect(String((await inbox.next("pairing.required")).code)).toMatch(/^[0-9]{6}$/u);
   });
 
+  it("forwards text assistant HTTP but still rejects WS assistant and audio", async () => {
+    const { gateway, via, socket } = await setup();
+    const phone = await gateway.pair("relay-assistant");
+    const body = { conversation_id: "00000000-0000-4000-8000-000000000001", turn_id: "00000000-0000-4000-8000-000000000002", text: "查看未读事项", channel: "siri" };
+    const turns = await via("/v1/assistant/turns", phone.token, "POST", phone.id, body);
+    expect(turns.status).toBe(200);
+    expect(await turns.json()).toMatchObject({ type: "assistant.reply", speech: expect.any(String) });
+    expect((await via("/v1/assistant/turns", null, "POST", undefined, body)).status).toBe(401);
+    expect((await via("/v1/events", source, "POST", undefined, { title: "nope", body: "nope" })).status).toBe(404);
+    const { ws, inbox } = await socket();
+    ws.send(JSON.stringify({ type: "assistant.turn", conversation_id: "c", turn_id: "t", text: "hi" }));
+    expect((await inbox.next("error")).error).toBe("设备入口仅支持查询与读态");
+    ws.send(JSON.stringify({ type: "audio.begin", audio_id: "a" }));
+    expect((await inbox.next("error")).error).toBe("设备入口仅支持查询与读态");
+  });
+
   it("allows pairing requests through the socket without granting approval", async () => {
     const { socket, via } = await setup();
     const { ws, inbox } = await socket();

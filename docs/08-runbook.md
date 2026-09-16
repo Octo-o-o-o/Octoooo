@@ -336,10 +336,12 @@ tailscale funnel --bg --https=<独立端口> http://127.0.0.1:<中继端口>
 ```
 
 中继只监听 `127.0.0.1`，HTTP 只转发设备入口白名单（与 `OCTO_DEVICE_TLS_ENABLED` 入口相同：同步快照/增量、用量、来源观测、
-事项列表与 read/dismiss、推送登记）和 ntfy 签名回调；WebSocket 只接 `/ws`，客户端文本帧与二进制帧都按 JSON 解析，
+事项列表与 read/dismiss、推送登记、文本助手 `POST /v1/assistant/turns` 与 `POST /v1/assistant/confirmations`）和 ntfy 签名回调；
+WebSocket 只接 `/ws`，客户端文本帧与二进制帧都按 JSON 解析，
 只放行 `pair.request`、`auth`、`activity.read`、`activity.dismiss`、`ping`，其余回 error 帧不转发。鉴权仍由网关完成，
 配对批准与 grant 修改仍只在本机 owner 入口执行。启用后经 HTTPS 地址复测 owner/source/test-inbox/事件写入/配对批准均为 404、
-无凭据设备路由为 401、WS 助手与音频消息被拒，并保存输出。回退：停中继（回调仍需时改回 `scripts/callback-proxy.mjs`）。
+无凭据设备路由为 401、无凭据 `POST /v1/assistant/turns` 为 401、带设备凭据的文本查询为 200 且含 `speech`、
+WS 助手与音频消息被拒，并保存输出。回退：停中继（回调仍需时改回 `scripts/callback-proxy.mjs`）。
 
 ### Tab5
 

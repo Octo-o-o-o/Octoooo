@@ -5,8 +5,8 @@ import { deviceHttpAllowed, deviceSocketAllowed } from "./device-ingress.js";
 
 /**
  * 设备入口中继：由 owner 控制的 HTTPS 入口（如 Tailscale Funnel）指向本机。
- * 只转发设备查询/读态 HTTP 路由与 ntfy 签名回调，WebSocket 只放行设备入口允许的消息类型；
- * owner、source、test-inbox、事件写入、音频与助手均不经此入口。鉴权仍由网关完成。
+ * 只转发设备查询/读态 HTTP 路由、文本助手 turns/confirmations 与 ntfy 签名回调，WebSocket 只放行设备入口允许的消息类型；
+ * owner、source、test-inbox、事件写入与音频仍不经此入口。鉴权仍由网关完成。
  */
 export interface DeviceRelayOptions {
   port: number;

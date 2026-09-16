@@ -1,0 +1,94 @@
+{
+  "sourceLanguage" : "zh-Hans",
+  "strings" : {
+    "问 ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ask ${applicationName}",
+              "问 ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "问 ${applicationName}",
+              "Ask ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "${applicationName} 播报" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} 播报",
+              "用 ${applicationName} 查看待处理"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} 播报",
+              "用 ${applicationName} 查看待处理"
+            ]
+          }
+        }
+      }
+    },
+    "用 ${applicationName} 查看详情" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "用 ${applicationName} 查看详情"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "用 ${applicationName} 查看详情"
+            ]
+          }
+        }
+      }
+    },
+    "让 ${applicationName} 标记已读" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "让 ${applicationName} 标记已读"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "让 ${applicationName} 标记已读"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -43,6 +43,7 @@ import { QuotaSampler, buildProjection, type QuotaProjection } from "./quota.js"
 import { RoutingService } from "./routing.js";
 import { SttError, describeSttCommand, transcribeWithFallback, type SttEngine } from "./stt.js";
 import { ASSISTANT_MAX_TEXT_BYTES, ASSISTANT_PROTOCOL, AssistantService, type AssistantDevice } from "./assistant.js";
+import { assistantIdentityStillValid } from "./assistant-identity.js";
 import {
   createPairingCode,
   hashToken,
@@ -1288,6 +1289,68 @@ export class Gateway {
         return;
       }
 
+      if (method === "POST" && url.pathname === "/v1/assistant/turns") {
+        const device = this.requireAssistantHttpDevice(request);
+        const body = this.requireObject(await this.readJson(request));
+        this.assertOnlyKeys(body, ["conversation_id", "turn_id", "text", "channel"]);
+        const conversationId = this.requireUuid(body.conversation_id, "conversation_id");
+        const turnId = this.requireUuid(body.turn_id, "turn_id");
+        const text = this.requireText(body.text, "text", AUDIO_MAX_TEXT_LENGTH);
+        const channel = this.requireAssistantChannel(body.channel);
+        const llm = await this.understandUtterance(device.id, text);
+        const current = this.store.getDevice(device.id);
+        if (!assistantIdentityStillValid({
+          ready: this.ready, current, expectedTokenHash: device.token_hash,
+          authorizationActive: this.authorization.active(device.id),
+        })) {
+          throw new HttpError(401, "设备认证失败");
+        }
+        const reply = this.assistant.turn(this.assistantDevice(current!), {
+          conversationId, turnId, text, ...(llm?.intent ? { intent: llm.intent } : {}),
+        });
+        this.logVoice({
+          event: "voice.turn", channel, device_id: device.id, conversation_id: conversationId, turn_id: turnId,
+          intent: reply.intent, status: reply.status, ...(reply.error === undefined ? {} : { code: reply.error.code }),
+          ...(reply.replayed === undefined ? {} : { replayed: true }),
+          intent_source: llm === null ? "rules" : llm.intent !== null && llm.intent.kind !== "unknown" ? "llm" : "rules_fallback",
+          ...(llm === null ? {} : { llm_reason: llm.reason, llm_ms: llm.ms, ...(llm.reason === "http_error" ? { llm_status: llm.status } : {}) }),
+        });
+        if (reply.status === "failed" && reply.error?.code === "rate_limited") {
+          throw new HttpError(429, reply.error.message, { error: { code: "rate_limited" } });
+        }
+        this.sendJson(response, 200, reply);
+        return;
+      }
+
+      if (method === "POST" && url.pathname === "/v1/assistant/confirmations") {
+        const device = this.requireAssistantHttpDevice(request);
+        const body = this.requireObject(await this.readJson(request));
+        this.assertOnlyKeys(body, ["conversation_id", "turn_id", "confirmation_id", "option", "channel"]);
+        const conversationId = this.requireUuid(body.conversation_id, "conversation_id");
+        const turnId = this.requireUuid(body.turn_id, "turn_id");
+        const confirmationId = this.requireUuid(body.confirmation_id, "confirmation_id");
+        if (body.option !== "confirm" && body.option !== "cancel") throw new HttpError(400, "option 必须是 confirm 或 cancel");
+        const channel = this.requireAssistantChannel(body.channel);
+        const current = this.store.getDevice(device.id);
+        if (!assistantIdentityStillValid({
+          ready: this.ready, current, expectedTokenHash: device.token_hash,
+          authorizationActive: this.authorization.active(device.id),
+        })) {
+          throw new HttpError(401, "设备认证失败");
+        }
+        const result = this.assistant.confirm(this.assistantDevice(current!), {
+          conversationId, turnId, confirmationId, option: body.option,
+        });
+        this.logVoice({
+          event: "voice.confirm", channel, device_id: device.id, conversation_id: conversationId, turn_id: turnId,
+          option: body.option, status: result.status,
+          ...(result.code === undefined ? {} : { code: result.code }),
+          ...(result.duplicate === undefined ? {} : { duplicate: true }),
+        });
+        this.sendJson(response, 200, result);
+        return;
+      }
+
       if (method === "GET" && url.pathname === "/v1/assistant/status") {
         if (typeof request.headers["x-octo-device-id"] === "string") {
           const device = this.requireDevice(request, "activity:view");
@@ -2197,7 +2260,7 @@ export class Gateway {
     if (result.changed) {
       this.broadcastForActivity(result.activity, { type: "activity.updated", activity: result.activity, event: result.event });
     }
-    this.logVoice({ event: "voice.action", device_id: device.id, action, changed: result.changed });
+    this.logVoice({ event: "voice.action", channel: "device", device_id: device.id, action, changed: result.changed });
     return { changed: result.changed, activity: result.activity };
   }
 
@@ -2276,13 +2339,14 @@ export class Gateway {
     const llm = await this.understandUtterance(device.id, input.text);
     // 等待模型期间设备可能断线、撤销、换绑或收缩 scope：只回复仍有效的原会话
     const current = this.store.getDevice(device.id);
-    if (!this.ready || current === null || current.token_hash !== device.token_hash || current.revoked_at !== null ||
-        !this.authorization.active(device.id) || !current.scopes.includes("activity:view") ||
-        socket.readyState !== WebSocket.OPEN || this.sessions.get(socket)?.deviceId !== device.id) return;
-    const reply = this.assistant.turn(this.assistantDevice(current), { ...input, ...(llm?.intent ? { intent: llm.intent } : {}) });
+    if (!assistantIdentityStillValid({
+      ready: this.ready, current, expectedTokenHash: device.token_hash,
+      authorizationActive: this.authorization.active(device.id),
+    }) || socket.readyState !== WebSocket.OPEN || this.sessions.get(socket)?.deviceId !== device.id) return;
+    const reply = this.assistant.turn(this.assistantDevice(current!), { ...input, ...(llm?.intent ? { intent: llm.intent } : {}) });
     this.sendSocket(socket, reply);
     this.logVoice({
-      event: "voice.turn", device_id: device.id, conversation_id: input.conversationId, turn_id: input.turnId,
+      event: "voice.turn", channel: "device", device_id: device.id, conversation_id: input.conversationId, turn_id: input.turnId,
       intent: reply.intent, status: reply.status, ...(reply.error === undefined ? {} : { code: reply.error.code }),
       ...(reply.replayed === undefined ? {} : { replayed: true }),
       intent_source: llm === null ? "rules" : llm.intent !== null && llm.intent.kind !== "unknown" ? "llm" : "rules_fallback",
@@ -2322,7 +2386,7 @@ export class Gateway {
     const result = this.assistant.confirm(this.assistantDevice(device), { conversationId, turnId, confirmationId, option: message.option });
     this.sendSocket(socket, result);
     this.logVoice({
-      event: "voice.confirm", device_id: device.id, conversation_id: conversationId, turn_id: turnId, option: message.option,
+      event: "voice.confirm", channel: "device", device_id: device.id, conversation_id: conversationId, turn_id: turnId, option: message.option,
       status: result.status, ...(result.code === undefined ? {} : { code: result.code }), ...(result.duplicate === undefined ? {} : { duplicate: true }),
     });
   }
@@ -2565,7 +2629,7 @@ export class Gateway {
     let sttEngine: SttEngine | null = null;
     let sttPrimaryCode: string | null = null;
     const log = (status: string, code?: string, sttMs?: number): void => this.logVoice({
-      event: "voice.audio", device_id: device.id, audio_id: audioId, mode, bytes: pcm.length, duration_ms: durationMs, status,
+      event: "voice.audio", channel: "device", device_id: device.id, audio_id: audioId, mode, bytes: pcm.length, duration_ms: durationMs, status,
       ...(code === undefined ? {} : { code }), ...(sttMs === undefined ? {} : { stt_ms: sttMs }),
       ...(sttEngine === null ? {} : { stt_engine: sttEngine }), ...(sttPrimaryCode === null ? {} : { stt_primary_code: sttPrimaryCode }),
     });
@@ -2755,6 +2819,23 @@ export class Gateway {
     if (token === null || !secretsEqual(token, expected)) {
       throw new HttpError(401, "认证失败");
     }
+  }
+
+  private requireAssistantHttpDevice(request: IncomingMessage): Device {
+    try {
+      return this.requireDevice(request, "activity:view");
+    } catch (error) {
+      if (error instanceof HttpError && error.status === 403) {
+        throw new HttpError(403, "forbidden", { error: { code: "forbidden" } });
+      }
+      throw error;
+    }
+  }
+
+  private requireAssistantChannel(value: unknown): "siri" | "shortcuts" | "watch-siri" | "device" {
+    if (value === undefined) return "device";
+    if (value === "siri" || value === "shortcuts" || value === "watch-siri" || value === "device") return value;
+    throw new HttpError(400, "channel 无效");
   }
 
   private requireDevice(request: IncomingMessage, scope: DeviceScope): Device {

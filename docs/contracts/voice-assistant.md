@@ -37,7 +37,7 @@
 - 旧网关对 `assistant.status` 回 `{"type":"error","error":"未知 WS 消息类型"}`：设备应视为不支持并隐藏或禁用入口，不得显示可用。
 - 同一信息可通过 `GET /v1/assistant/status` 读取：设备 Bearer token + `x-octo-device-id`（需 `activity:view`）返回设备视角；owner token 返回识别命令的可执行文件名、占位符检查、超时与最近成败，不返回命令参数、模型路径或密钥。
 
-TLS 设备入口（`OCTO_DEVICE_TLS_ENABLED`）的 WS 白名单不包含 `audio.*` 与 `assistant.*`。
+TLS 设备入口（`OCTO_DEVICE_TLS_ENABLED`）与设备入口中继共用白名单：HTTP 已放开 `POST /v1/assistant/turns` 与 `POST /v1/assistant/confirmations`；WS 白名单仍不包含 `audio.*` 与 `assistant.*`。
 
 ## 2. 音频上传
 
@@ -88,7 +88,14 @@ TLS 设备入口（`OCTO_DEVICE_TLS_ENABLED`）的 WS 白名单不包含 `audio.
 
 ## 4. 助手轮次
 
-文本入口与识别后的自动轮次使用同一处理：
+文本入口与识别后的自动轮次使用同一处理。WebSocket 仍用 `assistant.turn`；设备入口另提供等价 HTTP：
+
+```
+POST /v1/assistant/turns          {conversation_id, turn_id, text, channel?}
+POST /v1/assistant/confirmations  {conversation_id, turn_id, confirmation_id, option, channel?}
+```
+
+鉴权同其余设备 HTTP：`Authorization: Bearer`、`x-octo-device-id`、`Octoooo-Protocol-Version`。turns 与 confirmations 均需设备身份；无凭据 401，无 `activity:view` 为 403 `forbidden`，owner/source token 不能使用。`channel` 为可选枚举 `siri | shortcuts | watch-siri | device`，缺省 `device`，只进 `voice.*` 日志；非法值 400。turns 超出每设备每分钟 30 次时 HTTP 回 429 且 `error.code = rate_limited`。
 
 ```json
 {"type":"assistant.turn","conversation_id":"<uuid>","turn_id":"<uuid>","text":"请你帮我查看当前正在进行中的任务有哪些。"}
@@ -96,13 +103,15 @@ TLS 设备入口（`OCTO_DEVICE_TLS_ENABLED`）的 WS 白名单不包含 `audio.
 
 ```json
 {"type":"assistant.reply","conversation_id":"…","turn_id":"…","status":"completed","intent":"tasks.in_progress",
- "text":"当前有 1 项任务正在进行：…","scope":{"task_sources":"granted","unread_activities":58,"reporting_sources":["Claude Code"]},
+ "text":"当前有 1 项任务正在进行：…","speech":"当前有 1 项任务进行中：来源任务。",
+ "scope":{"task_sources":"granted","unread_activities":58,"reporting_sources":["Claude Code"]},
  "counts":{"in_progress":1,"in_progress_stale":1,"needs_attention":1,"history":1,"unread":58},
  "items":[{"ref":1,"kind":"task","title":"来源任务","status":"running","source":"claude-code","at":"…"}]}
 ```
 
 - `status` ∈ `completed`、`needs_confirmation`、`failed`、`cancelled`；`failed` 附 `error.code`：`forbidden`、`turn_conflict`、`rate_limited`、`no_context`、`ambiguous_target`、`not_found`、`unsupported_target`。
 - `text` 是已格式化的中文回复，≤ 1500 UTF-8 字节，设备按自身屏幕分页展示，不在设备侧拼业务文案；`items` 供更大屏幕做结构化展示。
+- `speech` 是可选口语化一句，≤ 300 UTF-8 字节：列表类最多念 3 项，余数用“还有 N 项”收尾；详情类念标题与一句状态；确认类念问题本身。旧设备可忽略未知字段。
 - 回复只来自网关实时查询，不含预设列表。
 
 ### 查询口径
@@ -127,7 +136,7 @@ TLS 设备入口（`OCTO_DEVICE_TLS_ENABLED`）的 WS 白名单不包含 `audio.
 
 意图解析是确定性的有限匹配（`src/assistant-intent.ts`），转写与文本均按不可信输入处理，不读取其中的授权声明。无法识别的请求返回帮助说明，不猜测执行。
 
-网关配置 `OCTO_ASSISTANT_LLM_API_KEY` 后，先用意图模型（`src/assistant-llm.ts`，OpenAI 兼容，默认 DeepSeek `deepseek-flash`，关闭思考、JSON 输出、温度 0）把转写归到上表意图并提取序数：输出只接受固定意图与 1–99/-1 序数，其余视为不合规；模型超时、报错、不合规或给出 `unknown` 时回落规则。模型不带工具、不执行动作，确认与执行前授权复核不变；每台设备每分钟最多 20 次模型请求。启用后转写文本会发送到所配置的模型服务。`assistant.status.service.assistant.intent` 为 `llm` 或 `rules`；`voice.turn` 日志记录 `intent_source`（`llm`/`rules`/`rules_fallback`）、`llm_reason`、`llm_ms`，不记原话。
+网关配置 `OCTO_ASSISTANT_LLM_API_KEY` 后，先用意图模型（`src/assistant-llm.ts`，OpenAI 兼容，默认 DeepSeek `deepseek-flash`，关闭思考、JSON 输出、温度 0）把转写归到上表意图并提取序数：输出只接受固定意图与 1–99/-1 序数，其余视为不合规；模型超时（默认 2500 ms，`OCTO_ASSISTANT_LLM_TIMEOUT_MS`）、报错、不合规或给出 `unknown` 时回落规则。模型不带工具、不执行动作，确认与执行前授权复核不变；每台设备每分钟最多 20 次模型请求。启用后转写文本会发送到所配置的模型服务。`assistant.status.service.assistant.intent` 为 `llm` 或 `rules`；`voice.turn` 日志记录 `intent_source`（`llm`/`rules`/`rules_fallback`）、`llm_reason`、`llm_ms` 与 `channel`，不记原话、`speech` 或凭据。HTTP 文本入口在写响应前做与 WS 相同的“设备仍有效”判定。
 
 ## 5. 确认与执行（HITL）
 
@@ -139,7 +148,7 @@ TLS 设备入口（`OCTO_DEVICE_TLS_ENABLED`）的 WS 白名单不包含 `audio.
    "prompt":"要把这条事项标为已读吗？","options":[{"id":"confirm","label":"确认标为已读"},{"id":"cancel","label":"取消"}],
    "expires_at":"…"}}
 {"type":"assistant.confirm","conversation_id":"…","turn_id":"…","confirmation_id":"<uuid>","option":"confirm"}
-{"type":"assistant.action_result","conversation_id":"…","turn_id":"…","confirmation_id":"<uuid>","status":"executed","text":"已标为已读：「…」"}
+{"type":"assistant.action_result","conversation_id":"…","turn_id":"…","confirmation_id":"<uuid>","status":"executed","text":"已标为已读：「…」","speech":"已标为已读：「…」"}
 ```
 
 - `action_result.status`：`executed`、`already_done`（服务端状态已不是未读，未重复修改）、`cancelled`、`expired`（`code`：`expired` 60 s 超时、`superseded` 已开始新一轮、`confirmation_missing`）、`failed`（`code`：`authorization_changed`、`forbidden`、`not_found`、`turn_mismatch`）。
@@ -152,7 +161,7 @@ TLS 设备入口（`OCTO_DEVICE_TLS_ENABLED`）的 WS 白名单不包含 `audio.
 
 - 会话键为 `(device_id, conversation_id)`，不同设备使用相同 `conversation_id` 互不可见。10 分钟无活动过期；每台设备最多 4 个会话、每会话记录 32 轮；token 或授权指纹变化后旧上下文与确认一并作废。
 - `turn_id` 幂等：同文本重放返回原回复并带 `replayed:true`，不同文本返回 `failed/turn_conflict`。录音重试必须生成新的 `turn_id` 与 `audio_id`。
-- 新一轮开始会作废同会话中未完成的确认；每台设备每分钟最多 20 轮。
+- 新一轮开始会作废同会话中未完成的确认；每台设备每分钟最多 30 轮。HTTP turns 超出时回 429 `rate_limited`，WS 仍回 `assistant.reply` `failed/rate_limited`。
 - `assistant.cancel {conversation_id, turn_id?}`：中止该轮仍在上传或识别的音频（发出 `audio.result cancelled`），取消未完成确认，并回 `assistant.reply status:"cancelled"`。
 - 设备侧必须按 `audio_id`、`turn_id`、`confirmation_id` 过滤；退出界面、取消、重录或断线后清除标识，之后到达的旧消息一律丢弃。`firmware/shared/octo_assistant` 的 `oac_handle_message` 实现了该规则。
 - 网关 `error` 帧没有关联标识；设备只在有等待中的请求时把它归到当前轮。
@@ -160,12 +169,13 @@ TLS 设备入口（`OCTO_DEVICE_TLS_ENABLED`）的 WS 白名单不包含 `audio.
 ## 7. 隐私与日志
 
 - 音频只驻留网关内存；临时 WAV 位于 `$TMPDIR/octo-stt-*`（0600），识别结束即删除；不写数据库、不写仓库。
-- 网关日志只记录 `voice.audio`、`voice.turn`、`voice.confirm`、`voice.action` 的阶段、标识、字节数、耗时与错误码，不记录音频、转写、回复文本或凭据。
+- 网关日志只记录 `voice.audio`、`voice.turn`、`voice.confirm`、`voice.action` 的阶段、标识、字节数、耗时、错误码与 `channel`，不记录音频、转写、回复文本、`speech` 或凭据。
 - 设备正式固件同样不记录转写与回复；Passport 仅在显式 `OCTO_PASSPORT_SELFTEST` 诊断构建中打印文字以便验收。
 
 ## 8. 兼容与变更记录
 
-- 新增可选字段与消息均为增量：`audio.begin.conversation_id/turn_id`、`audio.cancel`、`audio.result.code`、`audio.accepted` 的助手模式标识、`assistant.*`、`GET /v1/assistant/status`。
+- 新增可选字段与消息均为增量：`audio.begin.conversation_id/turn_id`、`audio.cancel`、`audio.result.code`、`audio.accepted` 的助手模式标识、`assistant.*`、`GET /v1/assistant/status`、`POST /v1/assistant/turns`、`POST /v1/assistant/confirmations`、`assistant.reply.speech`、`assistant.action_result.speech`。
+- 2026-09-16：设备入口放开文本助手两条 POST（`audio.*` 仍排除）；`speech` 为可选口语字段；turns 限流 30 次/分钟；意图模型默认超时 2500 ms；`voice.*` 日志增加 `channel`。
 - 2026-09-14：`assistant.reply.scope.reporting_sources` 为新增可选字段；`source_keys` 按来源身份 key 匹配（此前实现只匹配单任务 key，新会话永远不在授权内），已有单任务 key 授权行为不变，用量 key 仍精确匹配。
 - 行为收紧：所有模式下短于 300 ms 或静音的音频不再调用 STT，而是 `failed` 并带 `code`；此前会把静音交给识别命令产生幻觉文本。旧固件按普通失败展示 `error`。
 - 同设备新 `audio.begin` 会中止仍在识别的旧音频；助手模式旧音频收到 `cancelled/superseded`，草稿模式保持静默丢弃。

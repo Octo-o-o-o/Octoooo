@@ -9,6 +9,7 @@ import { sourceIdentityKey } from "../src/source-observations.js";
 import { validR6Contract } from "../src/contracts-r6.js";
 
 // Standalone synthetic server. Never imports local-env or connects a provider.
+// 真实 Gateway 已提供 POST /v1/assistant/turns 与 /v1/assistant/confirmations，配对后即可给 App Intents 使用。
 const dir = mkdtempSync(join(tmpdir(), "octoooo-native-mock-"));
 const owner = "native-fixture-owner-0123456789012345";
 const source = "native-fixture-source-0123456789012345";

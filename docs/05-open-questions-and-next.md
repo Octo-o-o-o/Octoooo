@@ -9,6 +9,8 @@
 
 **2026-09-15 r7 增量**：按 [r7 方案](plan/2026-09-15-real-loop-r7-plan.md) 完成运维对齐（网关运行新代码、端点一致、历史测试设备撤销）、三台真实设备显式授权、注意力桥接与 Web 已读/勿扰的真机回放、隔离恢复演练与公网签名回调入口；修复 hook 经 REST 上报时来源健康恒为 unknown，并把 `needs_attention` 新鲜期放宽到 30 分钟。新增本机设备入口中继承载原生 App 的 HTTPS 接入，iPhone 真机完成配对、显示与撤销后清屏；真实 ntfy 100 事件测量完成。Apple Watch、弱屏真实投影与七天日用仍未完成，逐项见 [r7 执行记录](review/2026-09-15-r7-execution.md)。
 
+**2026-09-16 Siri / 快捷指令增量**：按 [Siri 方案](plan/2026-09-16-siri-shortcuts-plan.md) 在网关增加设备鉴权 HTTP 文本助手入口与可选 `speech`，文本助手进入设备入口白名单（音频仍排除）；iOS 增加 App Intents 扩展与共享 Keychain。P0/P1 软件落地，P2 实机验收待 owner 确认实体动作。
+
 **2026-09-15 仓库整合**：原 AI_Monitor r6 候选（Apple / Android / HarmonyOS / Wear / GT3 原生工程与验证脚本）已并入主仓 [surfaces/](../surfaces/README.md)，共享合同改为符号链接指向 `docs/contracts/1.2.0`，12 GB 制品留在原候选目录经符号链接访问；09-09 评估中“现在不移动”的建议自此改为已合并。原 `~/WorkSpace/AI_Monitor`（09-09 GT3 原型）已被 r6 版本完全覆盖，移入 `~/WorkSpace/_archive/`。Aindle / Q10 / 圆屏仍各自独立。
 
 r6 的跨项目原生端与弱屏软件实现中，原生手机/手表部分现已在本仓 `surfaces/`，Aindle / Q10 / 圆屏仍不在本仓；现行合同见 [1.2.0 增量](contracts/1.2.0/README.md)，跨仓边界见 [平台表](profiles/r6-surfaces.md)。GT3 暂缓；真实来源、生产签名/推送、实体安装、恢复与七天验收未完成。下方旧“未实施/未派发”按其标注日期保留，禁止据此重新施工已吸收部分。

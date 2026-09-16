@@ -21,6 +21,20 @@
                ReferencedContainer = "container:OctooooSurfaces.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "78E39EECECBE10DDB3EA155A"
+               BuildableName = "OctooooIntents.appex"
+               BlueprintName = "OctooooIntents"
+               ReferencedContainer = "container:OctooooSurfaces.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
