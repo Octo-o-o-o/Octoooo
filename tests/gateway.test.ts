@@ -681,7 +681,7 @@ describe("HTTP + WebSocket 网关", () => {
     const address = await gateway.start();
 
     const cases: Array<[string, string, string]> = [
-      ["/manifest.webmanifest", "application/manifest+json", "Octoooo Surface"],
+      ["/manifest.webmanifest", "application/manifest+json", "Anyvia Surface"],
       ["/sw.js", "text/javascript", "octoooo-shell"],
       ["/offline.html", "text/html", "离线"],
       ["/favicon.svg", "image/svg", "svg"],

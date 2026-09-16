@@ -1,28 +1,31 @@
 # Anyvia 品牌源文件
 
-- `anyvia-mark.svg`：正稿图标（Ink Black #111111 + Signal Orange #F97316，透明底）。
-- `anyvia-mark-black.svg`：单色黑版。
-- `anyvia-mark-white-on-black.svg`：黑底白版，橙色笔画保留。
+主标是"开放的 A"：一段长笔画，加一段搭上去的短笔画。短笔画为铜色，长笔画随明暗主题取墨色或纸色。2026-09-16 由 owner 定稿，替换此前的 A/V 组合字。
 
-几何（字高 100 单位）：斜笔水平位移 30、水平宽 26（垂直厚度约 24.9）；A 左腿、A/V 共用笔画（橙）、V 右腿三笔等长等角；横杠 y 57–77、厚 20；外接框宽高比 1.29:1；各边留白 12。
-位图资产（App 图标、界面示意、主视觉）由此 SVG 导出或按此重绘，不以生成式位图为源。
+- `anyvia-mark.svg`：正稿（Ink #202320 长笔画 + Copper #B76546 短笔画，透明底）。
+- `anyvia-mark-black.svg`：单色墨版。
+- `anyvia-mark-white-on-black.svg`：墨底纸色版，短笔画用深色主题铜 #D99270。
+
+配色：Paper #F7F5F0、Ink #202320、Copper #B76546（深色主题铜 #D99270）。字体：Inter（英文）、Noto Sans SC（中文），均用系统字体栈，不打包字体文件。
+
+几何（字高 100 单位，viewBox `-12 -12 162.9 124`，外接框宽高比 1.39:1）：
+
+- 长笔画：底边水平 x 0–43.3，两侧斜边斜率约 1.62（与水平夹角 58°），顶部沿斜率 1.81 的斜线切出缺口；顶点圆角半径 10.8，底部圆角 3.5 / 5.4，缺口圆角 3.0。
+- 短笔画：平行四边形，顶边 y 48.2、x 75.3–108.7，底边 y 100、x 103.8–138.9，斜率约 1.8；圆角 2.6 / 3.5 / 2.6 / 4.8。
+- 两笔的几何由 `/2` 设计稿位图拟合而来，与位图逐像素 IoU 0.986。
 
 ## export/
 
-由源 SVG 派生的正方形版本与 PNG（qlmanage 渲染）：
+由源文件派生的正方形版本与 PNG：
 
-- `anyvia-ios-light.svg` / `-1024.png`：iOS App 图标，Paper White 底，图标占宽 62%，无圆角。
-- `anyvia-ios-dark.svg` / `-1024.png`：iOS 深色替代图标，Ink Black 底，白笔画 + 橙共用笔画。
-- `anyvia-watch-mono.svg` / `-1024.png`：Apple Watch 单色白图标，黑底。
-- `anyvia-favicon.svg` 及 512/192/180/32/16 PNG：favicon 与 PWA 图标，图标占宽 86%。
-- `anyvia-android-bg-fg.svg`：Android 自适应图标单层备用；正式前景层直接用 `../anyvia-mark.svg` 放入安全区，背景层为 #FAFAF8 纯色。
+- `anyvia-ios-light.svg` / `-1024.png`：iOS App 图标，Paper 底，图标占宽 62%，无圆角。
+- `anyvia-ios-dark.svg` / `-1024.png`：iOS 深色替代图标，Ink 底。
+- `anyvia-watch-mono.svg` / `-1024.png`：Apple Watch 单色纸色图标，Ink 底。
+- `anyvia-favicon.svg` 及 512 / 192 / 180 / 32 / 16 PNG：favicon 与 PWA 图标，图标占宽 86%。
+- `anyvia-android-bg-fg.svg`：Android 自适应图标单层备用；正式前景层直接用 `../anyvia-mark.svg`，背景层为 Paper 纯色。
 
-## raster/
+同一几何还用于官网 `anyvia-site/assets/`（含 og 图）和网关 Web Surface 的 `web/icons/`。
 
-ChatGPT 生图按本目录 SVG 产出的位图，仅作文档与宣传用途，不作为几何来源：
+## 位图宣传素材
 
-- `anyvia-brand-sheet.png`：品牌规范单页（1672×941）。
-- `anyvia-readme-hero.png`：GitHub README 头图（2172×724）。
-- `anyvia-banners-source.png`：README 头图 + 社交头图拼合原图；`anyvia-social-banner.png` 是从其下半截裁出的社交头图（1619×512）。
-- `anyvia-hero.png`：官网首屏主视觉（1672×941）。
-- `anyvia-ui-boards.png`：五设备界面示意（1672×941）。2026-09-16 入库的是首版，iPhone 底栏含"对话"标签、Mac 通知带系统壁纸；修正版已生成但尚未替换。
+规范单页、README 头图、社交头图、界面示意、官网主视觉等由生图工具按本目录 SVG 产出，放在 `raster/`。2026-09-16 换标后旧的 A/V 版本已移出仓库，新版待重新生成。
