@@ -26,6 +26,13 @@
 
 同一几何还用于官网 `anyvia-site/assets/`（含 og 图）和网关 Web Surface 的 `web/icons/`。
 
+## 规范与策略
+
+- [strategy/2026-09-16-brand-strategy.md](strategy/2026-09-16-brand-strategy.md)：品牌策略完整版，含八张 SVG 图表（竞品坐标、策略—视觉翻译、90 / 180 天路线、SWOT/TOWS、价值阶梯、客群旅程、总览）。
+- [design-translation.md](design-translation.md)：按表面的策略—视觉翻译表、UI 文案规范、口号层级。新界面先填表再动手。
+- [chart-style.md](chart-style.md)：数据图表规范，单一强调色、未知不画成零；示例 [chart-kit.html](chart-kit.html)。
+- [mark-system.html](mark-system.html)：主标三级响应式、单色规则、300ms 到达动画。
+
 ## 位图宣传素材
 
 规范单页、README 头图、社交头图、界面示意、官网主视觉等由生图工具按本目录 SVG 产出，放在 `raster/`。2026-09-16 换标后旧的 A/V 版本已移出仓库，新版待重新生成。
