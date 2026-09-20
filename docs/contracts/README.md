@@ -161,6 +161,10 @@ client→gateway 音频消息均要求已认证且持 `reply:create` scope（与
 - 运行时还必须把 source id 对应到唯一、显式 allowlisted 的 Provider。`POST /v1/events` 由网关写入
   固定 allowlisted id `webhook`；客户端 body 出现 `source` 键 → 400。
 
+### high 在 weak／通知侧的公开投影（2026-09-08 CORE）
+
+`sensitivity=high` 且呈现档为 `summary` 时，weak Surface 与通知通道的最终出站对象使用固定公开标题／正文「有更新」，action label 使用「查看」。权威存储与 owner 详情／`presentation_cap=full` 的授权端保留原文。`low` 不因此降级标题。历史 1.0.0 schema 不改。
+
 ## 实现现状注记（2026-09-05）
 
 案 A 已收窄。下列为当前 1.1 落地行为，不再是「契约与实现的差距」。

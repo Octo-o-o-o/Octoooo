@@ -39,7 +39,7 @@ python3 scripts/r6-isolated.py pnpm exec tsx scripts/replay-source-fixture.ts te
 python3 scripts/r6-isolated.py pnpm exec tsx scripts/replay-source-fixture.ts tests/fixtures/r6/claude-hook.json
 ```
 
-用量主键是 provider/account/window/metric；当前唯一 metric 为 used_percent。先选新鲜来源，再按 provider-api > codexbar-cli > fixture，最后按观测时间选取。不同来源同一时刻冲突会标记 conflict；同一 observer 同一时间的不同事实拒绝 409，保留旧事实。显著未来观测拒绝；当前时间早于观测时标 stale。超过 5 分钟标 stale，reset 时间不把值自动清零，unknown 保留 null，132% 可表达超限。健康接口记录未配置/认证失败/部分失败/不可达；当前 CodexBar CLI 通用错误只能归为不可达，不能凭错误字符串断定认证失败。没有实现 provider-api 的真实账号读取。
+用量主键是 provider/account/window/metric/currency。metric 三类单位分列（2026-09-20 扩展，此前仅 `used_percent`）：`used_percent` 窗口配额已用百分比（数值可超 100，如 132 表达超限；来源报"剩余"时适配器必须先换算为已用再上报，不得把剩余当已用）；`used_tokens` 窗口内已消耗 token 数（整数）；`spent_amount`/`balance_amount` 窗口内已花费金额与剩余余额，`currency` 必填 ISO 4217 三位大写码。`used_percent`/`used_tokens` 的 `currency` 必须为 null。不同 metric、不同币种是不同事实，互不合并；% 不跨账号相加，token/金额不折算成额度。先选新鲜来源，再按 provider-api > codexbar-cli > aindle-snapshot > fixture，最后按观测时间选取。不同来源同一时刻冲突会标记 conflict；同一 observer 同一时间的不同事实拒绝 409，保留旧事实。显著未来观测拒绝；当前时间早于观测时标 stale。超过 5 分钟标 stale，reset 时间不把值自动清零，unknown 保留 null。健康接口记录未配置/认证失败/部分失败/不可达；当前 CodexBar CLI 通用错误只能归为不可达，不能凭错误字符串断定认证失败。没有实现 provider-api 的真实账号读取。`POST /v2/aindle/usage` 的 `currency` 为可选输入字段（缺省 null，兼容旧发送端），其余字段集合不变。
 
 ## 一致同步与缓存
 

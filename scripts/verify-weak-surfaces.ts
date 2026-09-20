@@ -21,7 +21,7 @@ try {
   }
   const observation = { schema_version: "1.2.0" as const, source_id: "codex", instance_id: "fixture", host_id: "fixture-host", native_id: "fixture-thread", source_observed_at: now, observation_id: "fixture-observation", status: "idle" as const, capability: "observe" as const, availability: "healthy" as const, reason: null, title: "合成来源标题" };
   env.gateway.observations.ingest(observation);
-  const usage = { provider: "Codex", account: "fixture-private-account", window: "5h", metric: "used_percent" as const, observed_at: now, value: 132, resets_at: null, window_minutes: 300 };
+  const usage = { provider: "Codex", account: "fixture-private-account", window: "5h", metric: "used_percent" as const, observed_at: now, value: 132, resets_at: null, window_minutes: 300, currency: null };
   assert.equal((await env.request("/v2/aindle/usage", source, "POST", usage)).status, 200);
   const device = await env.pair("eink-fixture", ["activity:view", "quota:view"], { occasion: "life", auth_class: "weak", form_factor: "ambient", presentation_cap: "summary" });
   const grant = { source_ids: [], activity_ids: ids, source_keys: [sourceIdentityKey(observation, observation.native_id), usageKey(usage)], include_history: true };

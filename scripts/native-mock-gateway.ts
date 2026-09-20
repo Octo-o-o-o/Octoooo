@@ -23,7 +23,7 @@ for (let i = 0; i < 51; i++) {
 }
 const observation = {schema_version:"1.2.0" as const,source_id:"codex",instance_id:"native-fixture",host_id:"synthetic-host",native_id:"fixture-thread",source_observed_at:now,observation_id:"native-observation",status:"running" as const,capability:"observe" as const,availability:"healthy" as const,reason:null,title:"原生合成运行任务"};
 gateway.observations.ingest(observation);
-const usage = {provider:"Codex",account:"synthetic-account",window:"5 小时",metric:"used_percent" as const,observer:"fixture",observed_at:now,received_at:now,value:42,resets_at:null,window_minutes:300};
+const usage = {provider:"Codex",account:"synthetic-account",window:"5 小时",metric:"used_percent" as const,observer:"fixture",observed_at:now,received_at:now,value:42,resets_at:null,window_minutes:300,currency:null};
 new UsageFacts(gateway.store).ingest(usage);
 const exportIndex = process.argv.indexOf("--export-golden");
 const exportDir = exportIndex < 0 ? null : resolve(process.argv[exportIndex + 1] ?? "");

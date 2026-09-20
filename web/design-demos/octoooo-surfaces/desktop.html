@@ -256,7 +256,8 @@
     { id: "usage-calm",  t: "用量 · 平静",   d: "一级「用量」入口:大时钟 + 订阅用量,当前无待查看事项", group: "usage" },
     { id: "usage-run",   t: "用量 · 运行中", d: "任务运行不抢走用量页,底部任务条显示 3 项进行中", group: "usage" },
     { id: "usage-attn",  t: "用量 · 需关注", d: "醒目标记 + 查看入口;返回后保留用量上下文", group: "usage" },
-    { id: "usage-stale", t: "用量 · 过期",   d: "保留历史值并标旧,最新状态未知,不自动归零", group: "usage" }
+    { id: "usage-stale", t: "用量 · 过期",   d: "保留历史值并标旧,最新状态未知,不自动归零", group: "usage" },
+    { id: "usage-recovered", t: "用量 · 恢复", d: "重新采集成功后历史值被新观测替换,过期标记消失", group: "usage" }
   ];
 </script>
 
@@ -683,6 +684,8 @@
                       <span class="win">5h 窗口</span>
                     </div>
                     <div class="usage-nums"><span>已用 <b>42%</b></span><span>剩余 <b>58%</b></span></div>
+                    <div class="usage-foot"><span>Token 已用</span><span><b class="tnum">15,300</b></span></div>
+                    <div class="usage-foot"><span>支出 · 余额</span><span><b class="tnum">USD 3.50</b> · <b class="tnum">USD 12.25</b></span></div>
                     <div class="usage-foot"><span>重置 23:00</span><span>采集 21:07</span></div>
                   </div>
                 </div>
@@ -704,7 +707,7 @@
                   </div>
                 </div>
               </div>
-              <div class="fine">「已用」为窗口内已消耗比例 · 无数据显示 — 未知,绝不画 0%</div>
+              <div class="fine">「已用」为窗口内已消耗比例 · Token/金额分列,不并入百分比 · 无数据显示 — 未知,绝不画 0%</div>
             </div>
             <div class="taskbar-strip calm" data-goto="overview">当前无待查看事项</div>
           </main>
@@ -915,6 +918,72 @@
               </div>
             </div>
             <div class="fine" style="text-align:center; flex:none;">越过重置时间未采集成功时显示历史值并标旧,不从本地零点模拟重置</div>
+          </main>
+        </div>
+      </section>
+
+      <!-- 11 用量 · 恢复 -->
+      <section class="scene" data-scene="usage-recovered">
+        <div class="desk">
+          <aside class="side">
+            <div class="logo">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+              <div><div class="wm">Octoooo</div><div class="tg">AI 工作关注器</div></div>
+            </div>
+            <div class="ni" data-goto="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>总览</div>
+            <div class="ni" data-goto="detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>任务</div>
+            <div class="ni on" data-goto="usage-calm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.2"/><path d="M12 12V6.5"/></svg>用量</div>
+            <div class="ni" data-goto="network"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18.5h3"/></svg>设备</div>
+            <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>设置</div>
+            <div class="side-foot"><span class="ok"></span>个人 A · 已连接 21:26</div>
+          </aside>
+          <main class="main usage-main">
+            <div class="u-center">
+              <div class="bigclock">
+                <div class="t">21:26</div>
+                <div class="d">9月9日 星期三 · 采集恢复,历史值已被新观测替换</div>
+              </div>
+              <div class="usage-grid">
+                <div class="usage-card">
+                  <div class="ring-wrap">
+                    <svg width="122" height="122" viewBox="0 0 122 122">
+                      <circle class="ring-bg" cx="61" cy="61" r="50" fill="none" stroke-width="9"/>
+                      <circle class="ring-fg" cx="61" cy="61" r="50" fill="none" stroke-width="9" stroke="var(--accent)" stroke-dasharray="147.7 314.2"/>
+                    </svg>
+                    <div class="ctr ring-ctr"><div class="p">47%</div><div class="u">已用</div></div>
+                  </div>
+                  <div class="uc-right">
+                    <div class="usage-head">
+                      <div class="who"><div><div class="nm">Codex</div><div class="acct">个人 A</div></div></div>
+                      <span class="win">5h 窗口</span>
+                    </div>
+                    <div class="usage-nums"><span>已用 <b>47%</b></span><span>剩余 <b>53%</b></span></div>
+                    <div class="usage-foot"><span>Token 已用</span><span><b class="tnum">16,080</b></span></div>
+                    <div class="usage-foot"><span>支出 · 余额</span><span><b class="tnum">USD 3.74</b> · <b class="tnum">USD 12.01</b></span></div>
+                    <div class="usage-foot"><span>重置 23:00</span><span>采集 21:26</span></div>
+                  </div>
+                </div>
+                <div class="usage-card">
+                  <div class="ring-wrap">
+                    <svg width="122" height="122" viewBox="0 0 122 122">
+                      <circle class="ring-bg" cx="61" cy="61" r="50" fill="none" stroke-width="9"/>
+                      <circle class="ring-fg" cx="61" cy="61" r="50" fill="none" stroke-width="9" stroke="var(--success)" stroke-dasharray="88 314.2"/>
+                    </svg>
+                    <div class="ctr ring-ctr"><div class="p">28%</div><div class="u">已用</div></div>
+                  </div>
+                  <div class="uc-right">
+                    <div class="usage-head">
+                      <div class="who"><div><div class="nm">Claude</div><div class="acct">个人 A</div></div></div>
+                      <span class="win">5h 窗口</span>
+                    </div>
+                    <div class="usage-nums"><span>已用 <b>28%</b></span><span>剩余 <b>72%</b></span></div>
+                    <div class="usage-foot"><span>重置 23:00</span><span>采集 21:26</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="fine">「已用」为窗口内已消耗比例 · Token/金额分列,不并入百分比 · 无数据显示 — 未知,绝不画 0%</div>
+            </div>
+            <div class="taskbar-strip calm" data-goto="overview">当前无待查看事项</div>
           </main>
         </div>
       </section>

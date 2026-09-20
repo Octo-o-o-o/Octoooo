@@ -91,7 +91,8 @@
     { id: "usage-calm",  t: "用量 · 平静", d: "时钟 + 订阅窗口用量,当前无待查看事项", group: "usage" },
     { id: "usage-run",   t: "用量 · 运行中", d: "任务运行不抢走用量页,底部小型任务条共存", group: "usage" },
     { id: "usage-attn",  t: "用量 · 需关注", d: "醒目标记 + 查看入口;返回后保留用量上下文", group: "usage" },
-    { id: "usage-stale", t: "用量 · 过期", d: "保留历史值并标旧,最新状态未知,不自动归零", group: "usage" }
+    { id: "usage-stale", t: "用量 · 过期", d: "保留历史值并标旧,最新状态未知,不自动归零", group: "usage" },
+    { id: "usage-recovered", t: "用量 · 恢复", d: "重新采集成功后历史值被新观测替换,过期标记消失", group: "usage" }
   ];
 </script>
 
@@ -359,6 +360,8 @@
             </div>
             <div class="ubar"><i style="width:42%"></i></div>
             <div class="usage-nums"><span>已用 <b>42%</b></span><span>剩余 <b>58%</b></span></div>
+            <div class="usage-foot"><span>Token 已用</span><span><b class="tnum">15,300</b></span></div>
+            <div class="usage-foot"><span>支出 · 余额</span><span><b class="tnum">USD 3.50</b> · <b class="tnum">USD 12.25</b></span></div>
             <div class="usage-foot"><span>重置 23:00</span><span>采集 21:07</span></div>
           </div>
           <div class="usage-card" style="margin-top:10px;">
@@ -524,6 +527,55 @@
           </div>
           <div style="flex:1"></div>
           <button class="btn btn-ghost">重试获取</button>
+        </div>
+        <div class="tabbar">
+          <div class="tab" data-goto="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>今日</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>事项</div>
+          <div class="tab on" data-goto="usage-calm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.2"/><path d="M12 12V6.5"/></svg>用量</div>
+          <div class="tab" data-goto="offline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18.5h3"/></svg>本机</div>
+        </div>
+      </section>
+
+      <!-- 11 用量 · 恢复 -->
+      <section class="scene" data-scene="usage-recovered">
+        <div class="statusbar"><span class="tnum">21:26</span>
+          <span class="sicons">
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.8"/><rect x="4.3" y="5" width="3" height="6" rx="0.8"/><rect x="8.6" y="2.5" width="3" height="8.5" rx="0.8"/><rect x="12.9" y="0" width="3" height="11" rx="0.8"/></svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0L12.1 4.6a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+          </span>
+        </div>
+        <div class="scr">
+          <div class="appbar"><span class="ttl">用量</span><span class="meta tnum" style="color:var(--success);">采集 21:26 · 已恢复</span></div>
+          <div class="bigclock" style="margin:2px 0 16px;">
+            <div class="t">21:26</div>
+            <div class="d">9月9日 星期三 · 采集恢复,历史值已被新观测替换</div>
+          </div>
+          <div class="usage-card">
+            <div class="usage-head">
+              <div class="who"><div class="src-ic v" style="width:28px;height:28px;font-size:12px;">C</div><div><div class="nm">Codex</div><div class="acct">个人 A</div></div></div>
+              <span class="win">5h 窗口</span>
+            </div>
+            <div class="ubar"><i style="width:47%"></i></div>
+            <div class="usage-nums"><span>已用 <b>47%</b></span><span>剩余 <b>53%</b></span></div>
+            <div class="usage-foot"><span>Token 已用</span><span><b class="tnum">16,080</b></span></div>
+            <div class="usage-foot"><span>支出 · 余额</span><span><b class="tnum">USD 3.74</b> · <b class="tnum">USD 12.01</b></span></div>
+            <div class="usage-foot"><span>重置 23:00</span><span>采集 21:26</span></div>
+          </div>
+          <div class="usage-card" style="margin-top:10px;">
+            <div class="usage-head">
+              <div class="who"><div class="src-ic" style="width:28px;height:28px;font-size:12px;">K</div><div><div class="nm">Kimi</div><div class="acct">个人 A</div></div></div>
+              <span class="win">5h 窗口</span>
+            </div>
+            <div class="ubar unknown"></div>
+            <div class="usage-nums"><span>已用 <b>— 未知</b></span><span>恢复中,仍不显示 0%</span></div>
+            <div class="usage-foot"><span>重置 未知</span><span>等待首次观测</span></div>
+          </div>
+          <div style="flex:1"></div>
+          <div class="task-row" data-goto="today" style="border-style:dashed; background:rgba(255,255,255,0.02);">
+            <div class="mid" style="text-align:center;"><div class="sum" style="font-size:12.5px;">当前无待查看事项</div></div>
+            <span class="fine">›</span>
+          </div>
         </div>
         <div class="tabbar">
           <div class="tab" data-goto="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>今日</div>

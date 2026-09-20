@@ -17,12 +17,29 @@
       "maxLength": 512
     },
     "metric": {
-      "const": "used_percent"
+      "enum": [
+        "used_percent",
+        "used_tokens",
+        "spent_amount",
+        "balance_amount"
+      ]
+    },
+    "currency": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "observer": {
       "enum": [
         "provider-api",
         "codexbar-cli",
+        "aindle-snapshot",
         "fixture"
       ]
     },
@@ -76,6 +93,7 @@
         "enum": [
           "provider-api",
           "codexbar-cli",
+          "aindle-snapshot",
           "fixture"
         ]
       }
@@ -89,6 +107,7 @@
     "account",
     "window",
     "metric",
+    "currency",
     "observer",
     "observed_at",
     "received_at",
@@ -98,5 +117,70 @@
     "conflict",
     "observers",
     "stale"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "metric": {
+            "enum": [
+              "spent_amount",
+              "balance_amount"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "metric": {
+            "enum": [
+              "used_percent",
+              "used_tokens"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "currency": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "metric": {
+            "const": "used_tokens"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
   ]
 }

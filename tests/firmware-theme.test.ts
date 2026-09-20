@@ -69,7 +69,7 @@ describe("Tab5 passport 三套皮肤", () => {
     expect(uiC).toMatch(/OCTO_AMBIENT_IDLE_SEC/);
     expect(uiC).toMatch(/s_wake_chime_pending/);
     expect(uiC).toMatch(/octo_chime_play\s*\(\s*\)/);
-    expect(uiC).toMatch(/Octoooo Tab5/);
+    expect(uiC).toMatch(/Anyvia Tab5/);
     expect(uiC).toMatch(/ESP32-P4/);
   });
 });

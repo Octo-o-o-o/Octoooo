@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { Store } from "../src/store.js";
 import { QueryAuthorization } from "../src/authorization.js";
@@ -5,7 +6,7 @@ import { SourceObservations, sourceIdentityKey } from "../src/source-observation
 import { CodexObserver, codexThreadObservation } from "../src/adapters/codex-observer.js";
 import { observeClaudeHook, observeCodexTask } from "../src/adapters/source-ingestion.js";
 import { ClaudeExportAdapter, claudeHookObservation } from "../src/adapters/claude-observer.js";
-import { UsageFacts } from "../src/usage-facts.js";
+import { UsageFacts, usageKey } from "../src/usage-facts.js";
 import type { RoutingService } from "../src/routing.js";
 const stores: Store[] = [];
 afterEach(() => { for (const store of stores.splice(0)) store.close(); });
@@ -124,7 +125,7 @@ describe("read-only sources", () => {
   it("usage deduplicates by account/window/metric, preserves provenance and marks conflicts", () => {
     const { store } = fixture(); const facts = new UsageFacts(store);
     const row = { provider: "codex", account: "account-1", window: "weekly", metric: "used_percent" as const,
-      observer: "codexbar-cli", observed_at: time, received_at: time, value: 35, resets_at: null, window_minutes: 10080 };
+      observer: "codexbar-cli", observed_at: time, received_at: time, value: 35, resets_at: null, window_minutes: 10080, currency: null };
     facts.ingest(row);
     expect(() => facts.ingest({ ...row, observed_at: "2026-09-13T12:00:00.000Z" })).toThrow(/未来/);
     expect(() => facts.ingest({ ...row, value: 36 })).toThrow(/冲突/);
@@ -157,11 +158,67 @@ describe("duplicate r6 implementation migrations", () => {
   });
   it("crossing reset marks retained usage stale and prefers a fresh post-reset observation", () => {
     const {store} = fixture();const usage = new UsageFacts(store);const observed = Date.parse(time);
-    const fact = {provider:"Codex",account:"a",window:"5h",metric:"used_percent" as const,observer:"provider-api",observed_at:time,received_at:time,value:42,resets_at:new Date(observed+1000).toISOString(),window_minutes:300};
+    const fact = {provider:"Codex",account:"a",window:"5h",metric:"used_percent" as const,observer:"provider-api",observed_at:time,received_at:time,value:42,resets_at:new Date(observed+1000).toISOString(),window_minutes:300,currency:null};
     usage.ingest(fact); expect(usage.list(observed+999)[0]).toMatchObject({value:42,stale:false});
     expect(usage.list(observed+1000)[0]).toMatchObject({value:42,stale:true});
     const fresh = new Date(observed+2000).toISOString();usage.ingest({...fact,observer:"fixture",observed_at:fresh,received_at:fresh,value:3});
     expect(usage.list(observed+2000)[0]).toMatchObject({value:3,stale:false});
+  });
+});
+describe("usage metric units", () => {
+  const base = { provider: "codex", account: "a", window: "5h", observer: "provider-api" as const,
+    observed_at: time, received_at: time, resets_at: null, window_minutes: 300 };
+  it("percent, tokens and amounts stay separate facts on the same account/window", () => {
+    const { store } = fixture(); const facts = new UsageFacts(store);
+    facts.ingest({ ...base, metric: "used_percent", value: 42, currency: null });
+    facts.ingest({ ...base, metric: "used_tokens", value: 15300, currency: null });
+    facts.ingest({ ...base, metric: "spent_amount", value: 3.5, currency: "USD" });
+    facts.ingest({ ...base, metric: "balance_amount", value: 12.25, currency: "USD" });
+    const list = facts.list(Date.parse(time));
+    expect(list).toHaveLength(4);
+    expect(list.map((item) => item.metric).sort()).toEqual(["balance_amount", "spent_amount", "used_percent", "used_tokens"]);
+    expect(usageKey({ ...base, metric: "used_percent", currency: null }))
+      .not.toBe(usageKey({ ...base, metric: "used_tokens", currency: null }));
+    expect(usageKey({ ...base, metric: "spent_amount", currency: "USD" }))
+      .not.toBe(usageKey({ ...base, metric: "spent_amount", currency: "CNY" }));
+  });
+  it("rejects wrong unit shapes: currency rules, fractional tokens, unknown metric", () => {
+    const { store } = fixture(); const facts = new UsageFacts(store);
+    expect(() => facts.ingest({ ...base, metric: "spent_amount", value: 1, currency: null })).toThrow(/无效/);
+    expect(() => facts.ingest({ ...base, metric: "spent_amount", value: 1, currency: "usd" })).toThrow(/无效/);
+    expect(() => facts.ingest({ ...base, metric: "used_percent", value: 42, currency: "USD" })).toThrow(/无效/);
+    expect(() => facts.ingest({ ...base, metric: "used_tokens", value: 42.5, currency: null })).toThrow(/无效/);
+    expect(() => facts.ingest({ ...base, metric: "used_bytes", value: 1, currency: null } as never)).toThrow(/无效/);
+    facts.ingest({ ...base, metric: "used_tokens", value: null, currency: null });
+    expect(facts.list(Date.parse(time))[0]).toMatchObject({ value: null, metric: "used_tokens" });
+  });
+  it("dedup stays per metric and per currency; same-account percent never merges with tokens", () => {
+    const { store } = fixture(); const facts = new UsageFacts(store);
+    facts.ingest({ ...base, metric: "used_percent", value: 42, currency: null });
+    facts.ingest({ ...base, metric: "used_tokens", value: 100, currency: null });
+    expect(facts.list(Date.parse(time))).toHaveLength(2);
+    facts.ingest({ ...base, metric: "spent_amount", value: 1, currency: "USD" });
+    facts.ingest({ ...base, metric: "spent_amount", value: 2, currency: "CNY" });
+    expect(facts.list(Date.parse(time))).toHaveLength(4);
+    const later = "2026-09-12T12:01:00.000Z";
+    facts.ingest({ ...base, metric: "used_tokens", observed_at: later, received_at: later, value: 200, currency: null });
+    const listed = facts.list(Date.parse(later));
+    expect(listed.find((item) => item.metric === "used_tokens")?.value).toBe(200);
+    expect(listed.find((item) => item.metric === "used_percent")?.value).toBe(42);
+    expect(() => facts.ingest({ ...base, metric: "used_tokens", value: 300, currency: "USD" })).toThrow(/无效/);
+  });
+  it("usageKey with null currency keeps the legacy 4-tuple hash", () => {
+    const legacy = createHash("sha256").update(JSON.stringify(["codex", "a", "5h", "used_percent"])).digest("hex");
+    expect(usageKey({ provider: "codex", account: "a", window: "5h", metric: "used_percent", currency: null })).toBe(legacy);
+    expect(usageKey({ provider: "codex", account: "a", window: "5h", metric: "spent_amount", currency: "USD" })).not.toBe(legacy);
+  });
+  it("source observations more than five minutes in the future are rejected", () => {
+    const { source } = fixture();
+    const future = new Date(Date.parse(time) + 400000).toISOString();
+    const observation = codexThreadObservation(identity, { thread: { id: "t-future", name: "n", status: { type: "active", activeFlags: [] } } }, future);
+    expect(() => source.ingest(observation, time)).toThrow(/超前/);
+    const near = new Date(Date.parse(time) + 200000).toISOString();
+    expect(() => source.ingest(codexThreadObservation(identity, { thread: { id: "t-near", name: "n", status: { type: "active", activeFlags: [] } } }, near), time)).not.toThrow();
   });
 });
 describe("source observation freshness", () => {

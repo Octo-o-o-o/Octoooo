@@ -2186,7 +2186,7 @@ export class Gateway {
       device.occasion !== "work" || device.form_factor === "wearable" || this.authorization.description(deviceId).parent_id !== null;
     return { ...projection, accounts: projection.accounts.flatMap((account) => {
       const windows = account.windows.filter((window) => this.authorization.quotaAllowed(deviceId,
-        usageKey({ provider: account.provider, account: account.account, window: window.key, metric: "used_percent" })));
+        usageKey({ provider: account.provider, account: account.account, window: window.key, metric: "used_percent", currency: null })));
       if (windows.length === 0) return [];
       if (!restricted) return [{ ...account, windows }];
       return [{ provider: account.provider, account: hashToken(`${account.provider}:${account.account}`), label: "用量账号",

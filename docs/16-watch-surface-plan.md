@@ -160,20 +160,20 @@ v1.5 承诺「腕上一句话能落进 test-inbox、腕上一次点选能被记�
 
 ## 5. 伴随的最小代码改动（走正常门禁）
 
-- **v1**：ntfy publish 增加 `priority` 字段（现状未设，见
-  [src/adapters/ntfy.ts](../src/adapters/ntfy.ts)）。注意 ntfy 的 priority 语义是
-  **消息紧急度**，不应由 `away` context 代替（2026-09-01 评审）——v1 仅为 T7 对比
-  实验提供配置级开关；正式的按紧急度映射依赖 Activity 属性维度立项（docs/05 §3.1-2）；
+- **v1**：ntfy `priority` 配置开关已由 W-fix-2 交付（`OCTO_NTFY_PRIORITY`，证据
+  [review/w-fix-2-evidence.md](review/w-fix-2-evidence.md)）；真实 ntfy 与腕上触觉仍未验。
+  注意 ntfy 的 priority 语义是**消息紧急度**，不应由 `away` context 代替（2026-09-01 评审）。
+  正式的按紧急度映射依赖 Activity 属性维度（契约 1.1 已有 `urgency`，日用映射仍待实测）；
 - **v1.5a**：零网关代码；交付物是一份快捷指令模板说明 + 一条一次性配对命令
   （文档化，不新增协议面）；
 - **v1.5b**：依赖 Activity actions 契约立项后实施 ntfy 多 action 映射与回调收紧
   （短时效 + 单次有效 + draft 语义），不在本方案单独抢跑；
 - **范围纪律：本方案不给 Activity schema 加任何字段**——priority/敏感度/actions
   全部归「路由与呈现维度」立项（docs/05 §3.1-2），避免 schema 碎片化演进；
-- 已知现状（2026-09-02 外部发现 #7，R4 修正）：`send` 未给 `--title` 时默认取正文
-  前 80 字（[src/cli.ts](../src/cli.ts)），Mac/ntfy 通知会标题正文同串。`--title`
-  本身已存在、HTTP 侧 title 必填——**改默认值是独立的 CLI UX 小修复（docs/05
-  backlog），不依赖维度立项**，此处只记不修；
+- `send` 默认 title：W-fix-2 已改默认取首句／有界 code point（证据
+  [review/w-fix-2-evidence.md](review/w-fix-2-evidence.md)）。2026-09-08 CORE 起，
+  `sensitivity=high` 在 weak／通知侧改用固定公开标题「有更新」，不再把默认 CLI 标题
+  送上弱端；full／owner 详情仍保留原文。
 - ntfy `tags`/`click` 字段（外部发现 #14 补裁决）：T7 只覆盖 priority；tags/click
   是否启用随 T5/T7 实测结果一并评估（docs/05 backlog）。
 

@@ -55,4 +55,35 @@ describe("r6 executable HTTP/WS contract", () => {
     expect((await f.request(`/v1/owner/devices/${phone.id}/query-grant`, owner, "PUT", { source_ids: [], activity_ids: [], source_keys: [], include_history: false })).status).toBe(200);
     expect(await (await f.request("/v1/quota", phone.token, "GET", undefined, phone.id)).json()).toMatchObject({ quota: { accounts: [] } });
   });
+  it("owner usage views for all four metric classes validate against usage-view 1.2.0", async () => {
+    const f = await r6Gateway(); fixtures.push(f);
+    const now = new Date().toISOString();
+    const base = { provider: "codex", account: "fixture", window: "5h", observed_at: now, resets_at: null, window_minutes: 300 };
+    for (const fact of [
+      { ...base, metric: "used_percent", value: 42 },
+      { ...base, metric: "used_tokens", value: 15300 },
+      { ...base, metric: "spent_amount", value: 3.5, currency: "USD" },
+      { ...base, metric: "balance_amount", value: null, currency: "CNY" },
+    ]) {
+      expect((await f.request("/v2/aindle/usage", source, "POST", fact)).status).toBe(200);
+    }
+    const { facts } = await (await f.request("/v2/owner/usage", owner)).json() as { facts: unknown[] };
+    expect(facts).toHaveLength(4);
+    for (const fact of facts) expect(validR6Contract("usage-view", fact)).toBe(true);
+  });
+  it("usage-view schema rejects currency mismatches, fractional tokens and unknown metrics", () => {
+    const stamp = new Date().toISOString();
+    const valid = { provider: "codex", account: "a", window: "5h", metric: "spent_amount", currency: "USD",
+      observer: "provider-api", observed_at: stamp, received_at: stamp, value: 1, resets_at: null,
+      window_minutes: 300, conflict: false, observers: ["provider-api"], stale: false };
+    expect(validR6Contract("usage-view", valid)).toBe(true);
+    expect(validR6Contract("usage-view", { ...valid, currency: null })).toBe(false);
+    expect(validR6Contract("usage-view", { ...valid, currency: "usd" })).toBe(false);
+    expect(validR6Contract("usage-view", { ...valid, metric: "used_percent" })).toBe(false);
+    expect(validR6Contract("usage-view", { ...valid, metric: "used_tokens", currency: null, value: 1.5 })).toBe(false);
+    expect(validR6Contract("usage-view", { ...valid, metric: "used_tokens", currency: null, value: 100 })).toBe(true);
+    expect(validR6Contract("usage-view", { ...valid, metric: "used_percent", currency: null, value: null })).toBe(true);
+    expect(validR6Contract("usage-view", { ...valid, metric: "used_bytes", currency: null })).toBe(false);
+    expect(validR6Contract("usage-view", { ...valid, observer: "codexbar-cli", observers: ["aindle-snapshot", "provider-api"] })).toBe(true);
+  });
 });

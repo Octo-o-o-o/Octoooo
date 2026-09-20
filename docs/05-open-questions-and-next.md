@@ -58,6 +58,16 @@ r6 的跨项目原生端与弱屏软件实现中，原生手机/手表部分现�
   ordinal 3 有效 GREEN 定稿；owner 裁 D1=S1 / D2=A（docs/19 §9）；据此生成的施工合同
   [docs/20](20-contract-upgrade-IMPL-PROMPT.md) 经 S3 c2 有效 GREEN、`validate_handoff.py` valid。
   **契约升版施工本身尚未派发**：三份 schema、`devices.yaml` 与代码仍为 1.0.0。
+- **当前阶段续（2026-09-08）= CORE 日用软件候选施工中，W0 不重做**：
+  owner 已明确选择 docs/21–22 **CORE：S0→S1→S2→S4**。独立 clone
+  `/Users/wangyixiao/WorkSpace/Octoooo-core-daily-20260908`、分支
+  `codex/daily-use-convergence`。实施 readback
+  [2026-09-08-core-daily-readback-Astra.md](review/2026-09-08-core-daily-readback-Astra.md)；
+  独立评审与完整门禁完成前**不得**写成 `SOFTWARE_READY`。不重做 W0、不复开 final sweep；
+  W0 历史证据指针见
+  [2026-09-08-watch-lite-w0-history-archive-Astra.md](review/2026-09-08-watch-lite-w0-history-archive-Astra.md)。
+  T0、真机、实际来源、Tab5 实机、Mac mini launchd 仍分别未验。Q4/Q7/Q8/Q9 不变。
+  O1 运行清单可审阅但人的偏好与精确清理 ID 未确认，不把 O1 写成已可执行。
 - **当前阶段续（2026-09-05）= 契约 1.1.0 已落盘，开发代码可整合，下一入口未派发**：
   升版实施提交 `d492d04b7e8206811ddbe08705dca6dba2f90098`，唯一 final P2 sweep 提交
   `7e02e1ec643f302c1c4b6b256accb2dbbd3cbe4d`；历史 sweep 与仍 deferred 的三项见
@@ -65,11 +75,12 @@ r6 的跨项目原生端与弱屏软件实现中，原生手机/手表部分现�
   不得开第二次 sweep。docs/10 软件出口与 docs/20 施工合同均为历史阶段，其测试与门禁只称历史，
   不宣称是此次整合的新门禁通过。
   [docs/21](21-daily-use-convergence-plan-Astra.md) /
-  [docs/22](22-daily-use-convergence-IMPL-PROMPT-Astra.md) 为 r3 方案与施工合同，**尚未实施**；
-  默认 W0 只读原型，CORE 须明确选择。r3 prompt 原文与策略合同仍有效，本整合轮不实施 W0 或 CORE。
-  整合边界见 [2026-09-05 整合说明](review/2026-09-05-main-consolidation-Astra.md)。
-  真实库测试数据、Mac mini install、实际 ntfy / 设备 / 原 Agent 连接继续未验；
-  CORE 正确性修复与 Watch Lite 均未实施。开发代码可以整合，不等于生产就绪或项目全部完成。
+  [docs/22](22-daily-use-convergence-IMPL-PROMPT-Astra.md) 为 r3 方案与施工合同。
+  本条为 2026-09-05 整合当日记录：当时尚未实施 W0/CORE，默认 W0、CORE 须明确选择。
+  其后 W0 已交付只读原型；2026-09-08 已明确选择 CORE（见上条）。整合边界见
+  [2026-09-05 整合说明](review/2026-09-05-main-consolidation-Astra.md)。
+  真实库测试数据、Mac mini install、实际 ntfy / 设备 / 原 Agent 连接继续未验。
+  开发代码可以整合，不等于生产就绪或项目全部完成。
 - **隔离实验状态（2026-09-05，独立 clone，不改上表裁定）**：Watch Lite W0 只读原型在
   独立 clone / 分支 `codex/watch-lite-prototype` 施工，代码落在
   [`experiments/watch-lite/`](../experiments/watch-lite/README.md)，方案回指
@@ -130,11 +141,11 @@ r6 的跨项目原生端与弱屏软件实现中，原生手机/手表部分现�
 | Q9 接入 E1 前置三问 | **待决**（2026-09-02 从 docs/15 §9 升格：①伪造网关防护形态【fp 校验 / PAKE / 强制 wss】；②自动批默认 role/target/scope 档位及与呈现档位联动；③`octoooo://join` URI 规范实体化） | **阻塞 docs/15 E1 施工合同**；不阻塞 E0/手表 spike |
 | Q10 个人多端外网试用 | **两批视觉方向已认可，r6 软件实现已整合**（owner 2026-09-09：任务＋用量常驻；原14目标＋Q10兼容；已有设备优先） | [多端计划 r6](plan/2026-09-09-personal-multi-surface-integration-plan.md)及[平台边界](profiles/r6-surfaces.md)：主仓软件已整合，原生端源码分属其他项目。GT3 暂缓；真实来源、签名/推送、实体安装和七天验收仍待完成。Q7 延续、Q8 历史不改、Q9 仍限制 E1 |
 
-**方案引用（2026-09-05，不改上表裁定）**：[docs/21](21-daily-use-convergence-plan-Astra.md) /
-[docs/22](22-daily-use-convergence-IMPL-PROMPT-Astra.md) 为 r3 日用闭环与 Watch Lite 方案及施工合同，
-**尚未实施、未授权本整合轮施工**。Q4 仍待决；Q7 双端同期与不自建 loop 不变；Q8 既有 v1 / v1.5
-零手表端代码裁定不变，Watch Lite 是另立实验入口、默认仅 W0 只读原型；Q9 仍待决并继续阻塞 E1。
-W0 不部署整套核心，也不把真实腕上 / 审批 / 上架写成范围内。
+**方案引用（2026-09-08，不改上表裁定）**：[docs/21](21-daily-use-convergence-plan-Astra.md) /
+[docs/22](22-daily-use-convergence-IMPL-PROMPT-Astra.md) 为 r3 日用闭环与 Watch Lite 方案及施工合同。
+W0 只读原型已实现；CORE 已明确选择并在独立 clone 施工，独立评审前不称 `SOFTWARE_READY`。
+Q4 仍待决；Q7 双端同期与不自建 loop 不变；Q8 既有 v1 / v1.5 零手表端代码裁定不变，
+Watch Lite 是另立实验入口；Q9 仍待决并继续阻塞 E1。真实腕上 / 审批 / 上架不在 W0/CORE。
 
 ### Q1 · 连接层策略：怎么"参考"OpenClaw？
 

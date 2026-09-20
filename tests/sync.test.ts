@@ -46,7 +46,7 @@ describe("consistent sync", () => {
       { thread: { id: "clock-thread", status: { type: "idle" } } }, time);
     f.source.ingest(observation, time);
     const usage = { provider: "codex", account: "clock-account", window: "weekly", metric: "used_percent" as const,
-      observer: "provider-api", observed_at: new Date(now - 290000).toISOString(), received_at: time, value: 42, resets_at: null, window_minutes: 10080 };
+      observer: "provider-api", observed_at: new Date(now - 290000).toISOString(), received_at: time, value: 42, resets_at: null, window_minutes: 10080, currency: null };
     f.usage.ingest(usage); f.usage.ingest({ ...usage, observer: "codexbar-cli", observed_at: time, value: 60 });
     f.store.database.prepare("UPDATE devices SET scopes=? WHERE id='phone'").run(JSON.stringify(["activity:view", "quota:view"]));
     f.auth.replace("phone", parseQueryGrant({ source_ids: [], activity_ids: [],
