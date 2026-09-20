@@ -60,4 +60,20 @@ final class SyncCacheTests: XCTestCase {
         let old = SyncItem(kind:"usage", id:"u", value:.object(["value":.number(132), "observed_at":.string("2020-01-01T00:00:00Z"), "resets_at":.string("2020-01-02T00:00:00Z")]))
         XCTAssertEqual(UsageFormatting.label(old), "已用 132%"); XCTAssertTrue(UsageFormatting.stale(old))
     }
+    func testUsageUnitsNeverBecomePercent() {
+        func label(_ metric: String, _ value: Double, _ currency: String? = nil) -> String {
+            var fields: [String: JSONValue] = ["metric": .string(metric), "value": .number(value)]
+            if let currency { fields["currency"] = .string(currency) }
+            return UsageFormatting.label(SyncItem(kind: "usage", id: "units", value: .object(fields)))
+        }
+        XCTAssertEqual(label("used_tokens", 15300), "已用 15300 tokens")
+        XCTAssertEqual(label("spent_amount", 3.25, "USD"), "已花费 USD 3.25")
+        XCTAssertEqual(label("balance_amount", 0, "CNY"), "余额 CNY 0")
+        XCTAssertEqual(label("spent_amount", 0.001, "USD"), "已花费 USD 0.001")
+        XCTAssertEqual(label("used_tokens", 1.5), "未知")
+        XCTAssertEqual(label("spent_amount", 3.25), "未知")
+        XCTAssertEqual(label("balance_amount", 3, "usd"), "未知")
+        XCTAssertEqual(label("future_metric", 3), "未知")
+        XCTAssertEqual(label("used_percent", -.infinity), "未知")
+    }
 }

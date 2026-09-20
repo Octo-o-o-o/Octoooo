@@ -56,7 +56,9 @@ struct SurfaceView: View {
         VStack(alignment:.leading, spacing:16) {
             HStack { Text(item.value["provider"].string ?? "订阅").font(.headline); Spacer(); Text(item.value["window"].string ?? "窗口未知").foregroundStyle(.secondary) }
             Text(UsageFormatting.label(item)).font(.system(size:38, weight:.medium, design:.rounded)).accessibilityIdentifier("usage-value")
-            if let value = item.value["value"].number { ProgressView(value:min(value,100), total:100).tint(blue).accessibilityLabel("已用 \(Int(value)) 百分比") }
+            if (item.value["metric"].string ?? "used_percent") == "used_percent", let value = item.value["value"].number, value.isFinite, value >= 0 {
+                ProgressView(value:min(value,100), total:100).tint(blue).accessibilityLabel(UsageFormatting.label(item))
+            }
             HStack { Text(item.value["account"].string ?? "受限账号"); Spacer(); Text(UsageFormatting.stale(item) ? "旧采样 · 非实时" : "采样有效") }.font(.caption).foregroundStyle(.secondary)
         }.padding(22).background(Color.white.opacity(0.05), in:RoundedRectangle(cornerRadius:20))
     }

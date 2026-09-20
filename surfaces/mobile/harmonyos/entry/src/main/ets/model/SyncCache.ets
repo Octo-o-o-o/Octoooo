@@ -6,6 +6,8 @@ export interface Projection {
   provider?: string;
   account?: string;
   window?: string;
+  metric?: string;
+  currency?: string | null;
   value?: number | null;
   observed_at?: string;
   source_observed_at?: string;
@@ -94,7 +96,16 @@ export class SyncCache {
 }
 export function usageLabel(item: SyncItem): string {
   const value = item.value.value;
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? `已用 ${Math.round(value * 10) / 10}%` : '未知';
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return '未知';
+  const metric = item.value.metric ?? 'used_percent';
+  if (metric === 'used_percent') return `已用 ${Math.round(value * 10) / 10}%`;
+  if (metric === 'used_tokens') return Number.isSafeInteger(value) ? `已用 ${value} tokens` : '未知';
+  if (metric === 'spent_amount' || metric === 'balance_amount') {
+    const currency = item.value.currency;
+    if (typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency)) return '未知';
+    return `${metric === 'spent_amount' ? '已花费' : '余额'} ${currency} ${value}`;
+  }
+  return '未知';
 }
 export function usageStale(item: SyncItem, now: number = Date.now()): boolean {
   const observed = item.value.observed_at === undefined ? NaN : Date.parse(item.value.observed_at);

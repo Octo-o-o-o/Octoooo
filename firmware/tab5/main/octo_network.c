@@ -314,6 +314,11 @@ static bool parse_page_quota(const cJSON *items, octo_quota_snapshot_t *snap)
         if (!cJSON_IsObject(fact)) {
             continue;
         }
+        /* The legacy quota widget has percent-only storage and progress bars. */
+        const char *metric = json_string(fact, "metric");
+        if (metric != NULL && strcmp(metric, "used_percent") != 0) {
+            continue;
+        }
         const char *provider = json_string(fact, "provider");
         const char *account = json_string(fact, "account");
         if (provider == NULL || account == NULL) {

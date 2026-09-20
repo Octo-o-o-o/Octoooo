@@ -88,7 +88,16 @@ object UsageText {
         val n = v.optDouble("value", Double.NaN)
         if (!n.isFinite() || n < 0) return "未知"
         val text = if (n % 1 == 0.0) n.toLong().toString() else String.format(java.util.Locale.ROOT, "%.1f", n)
-        return "已用 $text%"
+        return when (v.optString("metric", "used_percent")) {
+            "used_percent" -> "已用 $text%"
+            "used_tokens" -> if (n % 1 == 0.0 && n <= 9_007_199_254_740_991) "已用 ${n.toLong()} tokens" else "未知"
+            "spent_amount", "balance_amount" -> {
+                val currency = v.optString("currency", "")
+                if (!Regex("^[A-Z]{3}$").matches(currency)) "未知"
+                else "${if (v.getString("metric") == "spent_amount") "已花费" else "余额"} $currency ${java.math.BigDecimal.valueOf(n).stripTrailingZeros().toPlainString()}"
+            }
+            else -> "未知"
+        }
     }
     fun stale(item: SyncItem, now: Instant = Instant.now()): Boolean = try {
         val stamp = Instant.parse(item.value.getString("observed_at"))

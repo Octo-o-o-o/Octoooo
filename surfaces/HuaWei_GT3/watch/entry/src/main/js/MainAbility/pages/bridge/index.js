@@ -19,6 +19,7 @@ export default {
   refresh() { this.load(0); },
   open(index) {
     var row = this.rows[index]; if (!row) return;
-    this.detail = row.title + (row.value === null ? '' : ' · 已用 ' + String(row.value) + '%') + '\n采集时间：' + (row.observed_at || '未知') + '\n请在手机查看和处理';
+    var usage = typeof row.usage_label === 'string' ? row.usage_label : row.value === null ? '' : '已用 ' + String(row.value) + '%';
+    this.detail = row.title + (usage ? ' · ' + usage : '') + '\n采集时间：' + (row.observed_at || '未知') + '\n请在手机查看和处理';
   }
 };

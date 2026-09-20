@@ -78,7 +78,7 @@ struct Index {
               Text(item.value.window ?? '窗口未知').fontSize(14).fontColor('#9da9be')
             }.width('100%')
             Text(usageLabel(item)).fontSize(38).fontColor('#ffffff').width('100%').id('usage-value')
-            if (item.value.value !== null && item.value.value !== undefined) {
+            if ((item.value.metric ?? 'used_percent') === 'used_percent' && item.value.value !== null && item.value.value !== undefined && Number.isFinite(item.value.value) && item.value.value >= 0) {
               Progress({ value: Math.min(100, item.value.value ?? 0), total: 100, type: ProgressType.Linear }).color('#779fff').backgroundColor('#344159').width('100%')
             }
             Text(usageStale(item) ? '旧采样 · 非实时' : '采样有效').fontSize(13).fontColor('#9da9be').width('100%')

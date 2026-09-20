@@ -1,9 +1,11 @@
 # r8 集成完成报告（2026-09-20）
 
+> 复验更正（2026-09-20）：本文原为提交前记录，不能作为最终全绿结论。实际提交为 `b5cc797ad19c56aadd18603c99793c96e3eba1ae`。原始 Harmony results 含第 5 项失败，watches 状态为 PARTIAL；新增单位原先未贯通原生 UI。修复及逐项裁决见 [r8 验收与修复](2026-09-20-r8-acceptance.md)。以下历史结果须结合该文阅读。
+
 ## 坐标
 
 - 候选：`/Users/wangyixiao/WorkSpace/Octoooo-r8-20260920-a17c3e`
-- 分支：`codex/ai-monitor-r8-integration`（未 commit）
+- 分支：`codex/ai-monitor-r8-integration`（本记录随后提交于 `b5cc797`）
 - 基线 HEAD：`f02781fca7889a250bb5bcb68829490a7b3cbfe9`（main = feat/optional-management-console 同点）
 - CORE 历史基线：`96d2605da609d660dc0d2b5539fb0c8c3f61614a`，candidate-14 指纹已复现 `6d719b681a7ff02e56d4536fd05903db3887688e628411b17df341f5d48a0bd3`
 - 原仓 `/Users/wangyixiao/WorkSpace/Octoooo` 保持 dirty 在途状态，未触碰
@@ -47,8 +49,8 @@ Q10 r6 副本：`python3 -m unittest ai-terminal/test_q10_monitor.py` = 0（44/4
 | --- | --- | --- |
 | apple | 5/5 | xcode/swift/lifecycle/core-unit/native-ui |
 | android | 4/4 | gradle/build-lint-unit/phone-pad-ui/12大字 |
-| harmony | 4/4 | push-race/hvigor/default/ohosTest |
-| watches | 5/5 | watchos-ui/wear-build-lint-unit/wear-ui/gt3-protocol/gt3-bridge |
+| harmony | 4 成功 / 1 失败，另 1 未运行 | phone-native-ui-contract 退出 1；pad 项未执行，整平台未通过 |
+| watches | 5 项成功，平台 PARTIAL | GT3 缺官方原生构建；脚本退出 2，不是整平台全 0 |
 
 ## S2 Demo
 
@@ -66,8 +68,8 @@ Q10 r6 副本：`python3 -m unittest ai-terminal/test_q10_monitor.py` = 0（44/4
 4. GT3 官方穿戴 SDK/HAP 构建不可得——仅协议/桥接软件层证据。
 5. 圆屏 voice-health 3 个测试 error——在途工作归属，待其任务收尾。
 6. `artifacts/r6/C1-review-*.json` 历史引用——指向 r6 环境，候选中不存在该目录（历史叙事保留）。
-7. 候选与 Aindle/Q10/圆屏副本均**未 commit、未 push**。
+7. Octoooo 集成已提交 `b5cc797`；Aindle/Q10/圆屏副本不包含在该提交中，其 dirty 工作不可视为已归档交付。
 
 ## 未执行的未授权动作
 
-commit / push / merge / deploy / flash / 购买 / 全局 SDK 或配置变更 / 真实 hook 与权限修改 / 公开 :8787——全部未执行。
+本段为提交前历史边界；此后 Octoooo 候选已 commit/push（`b5cc797`）。merge / deploy / flash / 购买 / 全局 SDK 或配置变更 / 真实 hook 与权限修改 / 公开 :8787 未执行。

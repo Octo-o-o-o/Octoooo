@@ -160,7 +160,7 @@ class MainActivity:ComponentActivity(){
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(item.value.optString("provider","订阅"));Text(item.value.optString("window","窗口未知"))}
                 Text(UsageText.label(item),fontSize=36.sp,modifier=Modifier.testTag("usage-value"))
                 val value=item.value.optDouble("value",Double.NaN)
-                if(value.isFinite())LinearProgressIndicator(progress={value.coerceIn(0.0,100.0).toFloat()/100},modifier=Modifier.fillMaxWidth())
+                if(item.value.optString("metric","used_percent")=="used_percent" && value.isFinite() && value>=0)LinearProgressIndicator(progress={value.coerceIn(0.0,100.0).toFloat()/100},modifier=Modifier.fillMaxWidth())
                 Text(if(UsageText.stale(item))"旧采样 · 非实时"else "采样有效",style=MaterialTheme.typography.labelMedium)
                 Text(item.value.optString("account","受限账号"),style=MaterialTheme.typography.labelSmall)
             }

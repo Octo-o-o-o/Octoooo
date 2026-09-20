@@ -5,6 +5,7 @@ import { r6Gateway, owner, source } from "./helpers/r6-gateway.js";
 import { codexThreadObservation } from "../src/adapters/codex-observer.js";
 import { sourceIdentityKey } from "../src/source-observations.js";
 import type { SnapshotPage } from "../src/sync.js";
+import type { UsageView } from "../src/usage-facts.js";
 const fixtures: Awaited<ReturnType<typeof r6Gateway>>[] = [];
 afterEach(async () => { for (const f of fixtures.splice(0)) await f.close(); });
 describe("r6 executable HTTP/WS contract", () => {
@@ -81,9 +82,36 @@ describe("r6 executable HTTP/WS contract", () => {
     expect(validR6Contract("usage-view", { ...valid, currency: "usd" })).toBe(false);
     expect(validR6Contract("usage-view", { ...valid, metric: "used_percent" })).toBe(false);
     expect(validR6Contract("usage-view", { ...valid, metric: "used_tokens", currency: null, value: 1.5 })).toBe(false);
+    expect(validR6Contract("usage-view", { ...valid, metric: "used_tokens", currency: null, value: Number.MAX_SAFE_INTEGER + 1 })).toBe(false);
     expect(validR6Contract("usage-view", { ...valid, metric: "used_tokens", currency: null, value: 100 })).toBe(true);
     expect(validR6Contract("usage-view", { ...valid, metric: "used_percent", currency: null, value: null })).toBe(true);
     expect(validR6Contract("usage-view", { ...valid, metric: "used_bytes", currency: null })).toBe(false);
     expect(validR6Contract("usage-view", { ...valid, observer: "codexbar-cli", observers: ["aindle-snapshot", "provider-api"] })).toBe(true);
+  });
+  it("all units survive authorized snapshot/delta while currency grants remain isolated", async () => {
+    const f = await r6Gateway(); fixtures.push(f); const phone = await f.pair("units-phone");
+    const observed_at = new Date().toISOString();
+    const base = { provider: "codex", account: "private-account", window: "5h", observed_at, resets_at: null, window_minutes: 300 };
+    for (const entry of [
+      { metric: "used_percent", value: 42 }, { metric: "used_tokens", value: 15300 },
+      { metric: "spent_amount", value: 3.25, currency: "USD" },
+      { metric: "spent_amount", value: 4, currency: "CNY" },
+      { metric: "balance_amount", value: null, currency: "USD" },
+    ]) expect((await f.request("/v2/aindle/usage", source, "POST", { ...base, ...entry })).status).toBe(200);
+    const page = await (await f.request("/v2/sync/snapshot", phone.token, "GET", undefined, phone.id)).json() as SnapshotPage;
+    const usage = page.items.filter((item) => item.kind === "usage");
+    expect(usage).toHaveLength(5); expect(new Set(usage.map((item) => item.id)).size).toBe(5);
+    for (const item of usage) expect(validR6Contract("usage-view", item.value)).toBe(true);
+    expect(JSON.stringify(page)).not.toContain("private-account");
+    const usd = usage.find((item) => (item.value as UsageView).currency === "USD" && (item.value as UsageView).metric === "spent_amount")!;
+    expect((await f.request(`/v1/owner/devices/${phone.id}/query-grant`, owner, "PUT", {
+      source_ids: [], activity_ids: [], source_keys: [usd.id], include_history: false,
+    })).status).toBe(200);
+    const restricted = await (await f.request("/v2/sync/snapshot", phone.token, "GET", undefined, phone.id)).json() as SnapshotPage;
+    expect(restricted.items).toHaveLength(1); expect(restricted.items[0]?.id).toBe(usd.id);
+    expect((await f.request("/v2/aindle/usage", source, "POST", { ...base, observed_at: new Date(Date.parse(observed_at) + 1).toISOString(), metric: "spent_amount", value: 3.5, currency: "USD" })).status).toBe(200);
+    const delta = await (await f.request(`/v2/sync/delta?cursor=${restricted.cursor!}`, phone.token, "GET", undefined, phone.id)).json();
+    expect(delta.changes.length).toBeGreaterThan(0);
+    for (const change of delta.changes) expect(change).toMatchObject({ id: usd.id, value: { metric: "spent_amount", currency: "USD", value: 3.5 } });
   });
 });

@@ -44,4 +44,16 @@ class SyncCacheTest {
         assertEquals("wss://example.org/ws",DeviceEndpoint("https://example.org").socket)
         assertEquals("ws://10.0.2.2:19341/ws",DeviceEndpoint("http://10.0.2.2:19341",true).socket)
     }
+    @Test fun unitsNeverBecomePercent() {
+        fun label(metric: String, value: Double, currency: String? = null): String = UsageText.label(
+            SyncItem("usage", "units", JSONObject().put("metric", metric).put("value", value).put("currency", currency)))
+        assertEquals("已用 15300 tokens", label("used_tokens", 15300.0))
+        assertEquals("已花费 USD 3.25", label("spent_amount", 3.25, "USD"))
+        assertEquals("余额 CNY 0", label("balance_amount", 0.0, "CNY"))
+        assertEquals("已花费 USD 0.001", label("spent_amount", 0.001, "USD"))
+        assertEquals("未知", label("used_tokens", 1.5))
+        assertEquals("未知", label("spent_amount", 3.25))
+        assertEquals("未知", label("balance_amount", 3.0, "usd"))
+        assertEquals("未知", label("future_metric", 3.0))
+    }
 }

@@ -15,8 +15,8 @@
 | --- | --- | --- | --- | --- |
 | apple | `verify-apple-20260919T173623740253Z` | xcode-version, swift-version, apple-clear-lifecycle, core-unit, apple-native-ui | 全 0（5/5） | `41ea68a7…91d76` |
 | android | `verify-android-20260919T174025164107Z` | gradle-version, android-build-lint-unit, phone-pad-ui, android12-largefont-ui | 全 0（4/4） | `5214d23f…777` |
-| harmony | `verify-harmony-20260919T175006352125Z` | harmony-push-lifecycle-race, hvigor-version, harmony-build-default, harmony-build-ohosTest | 全 0（4/4） | `4b405e05…77203` |
-| watches | `verify-watches-20260919T175252745499Z` | watchos-native-ui, wear-build-lint-unit, wear-native-ui, gt3-lite-protocol, gt3-bridge-unit | 全 0（5/5） | `0aedbf1a…bcbfd8` |
+| harmony | `verify-harmony-20260919T175006352125Z` | 前四项成功；harmony-phone-native-ui-contract 失败，pad 未运行 | 平台失败（phone 退出 1） | `4b405e056339894bcf91b7389dafc16b273f07ce4430e102d25a1eca4ec77203` |
+| watches | `verify-watches-20260919T175252745499Z` | watchos-native-ui, wear-build-lint-unit, wear-native-ui, gt3-lite-protocol, gt3-bridge-unit | 单项 5/5；平台 PARTIAL，退出 2 | `0aedbf1a1f403667f5d026d5549003178a184911d5f640677fb5be06b1bcbfd8` |
 
 入口命令（候选根）：
 
@@ -30,5 +30,5 @@ bash surfaces/scripts/verify-surfaces.sh --platform watches --mode mock
 ## 边界与未覆盖项
 
 - GT3 项为协议/桥接软件测试；官方穿戴 SDK 与 HAP 真机构建不可得，**不视为 GT3 真机验收**。
-- harmony 手机/平板 UI 合同检查未出现在本次 results 列表（脚本该平台共 4 项）；如需逐项核对以 results.json 为准。
+- 复验更正：Harmony 脚本共 6 项，results 的第 5 项退出 1。`harmony-boot-20260919T175021Z/emulator.log` 明确实例不存在，`harmony-instances` 目录为空。不是「仅四项」；手机失败导致平板未运行。原始日志和全部 19 个单项日志哈希已重新核对一致。
 - 未执行：真机安装、签名证书、推送通道、七天试用。全部保留为 C2 后未完成项。

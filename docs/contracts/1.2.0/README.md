@@ -51,4 +51,12 @@ python3 scripts/r6-isolated.py pnpm exec tsx scripts/replay-source-fixture.ts te
 
 ## 独立验收入口
 
+### r8 消费端兼容边界（2026-09-20）
+
+不能把四种 metric 全部按百分比显示，也不能给 Token/金额绘制 0–100 的额度条。缺省 metric 的历史客户端 fixture 仍按 `used_percent` 解释；显式未知 metric 显示未知。金额必须带币种，`null` 不显示成 0。
+
+Apple/Android/Harmony 的原生 formatter 已区分四 metric。Harmony→GT3 的 `octoooo.gt3.v1` 行增加可选 `usage_label`；非百分比在旧 `value` 字段中为 null，新客户端优先使用标签，旧客户端不会误显示 `%`。没有因此升级或宣称 GT3 原生构建已通过。
+
+Tab5 旧 quota 控件只接收百分比，不代表已支持其他单位。Q10/圆屏与 Aindle PNG 的现存阻塞见 [r8 验收](../../review/2026-09-20-r8-acceptance.md)。在适配和验证完成前，不向旧百分比消费者开放非百分比 usage key。
+
 `tests/query-authorization.test.ts`、`tests/presentation.test.ts`、`tests/source-observations.test.ts`、`tests/sync.test.ts`、`tests/r6-contract.test.ts` 与已有 CORE/quota/audio/idempotency/browser 测试共同覆盖。独立验收应逐出口核源码和负例，不能只因测试通过批准。前五轮独立 verdict 均为 RED，原始结论见 artifacts/r6/C1-review-1.json 、C1-review-2.json 、C1-review-3.json 、C1-review-4.json 与 C1-review-5.json。第六轮独立 verdict 为 GREEN（artifacts/r6/C1-review-6.json），固定候选见 C1-candidate-6.json；仅放行 S2–S4 依赖施工，不代表全产品或实机通过。
