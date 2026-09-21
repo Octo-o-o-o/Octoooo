@@ -101,6 +101,7 @@ const state = {
   quota: null,
   quotaError: "",
   quotaRequest: 0,
+  tokenFacts: [],
   sources: null,
   sourcesGranted: false,
   sourcesError: "",
@@ -547,8 +548,9 @@ function handleSocketMessage(message) {
       state.authed = false;
       state.deviceScopes = [];
       if (message.code !== "authorization_changed") localStorage.removeItem(storageKeys.token);
-      clearQuota("设备授权已失效，请重新配对");
-      clearSources("设备授权已失效，请重新配对");
+      const note = message.code === "authorization_changed" ? "授权已变化或接入暂停，等待重新同步" : "设备授权已失效，请重新配对";
+      clearQuota(note);
+      clearSources(note);
       syncComposerAccess();
     }
     // 认证失败不降协议重试绕过；下一轮 hello 再协商。
@@ -1064,6 +1066,8 @@ function clearContextPrivilegedDom() {
 }
 
 function clearOwnerDom() {
+  state.owner.management = null;
+  for (const id of ["#managed-sources", "#managed-providers"]) $(id)?.replaceChildren();
   const replies = $("#replies-list");
   if (replies) replies.replaceChildren();
   const devices = $("#devices-list");
@@ -1459,6 +1463,7 @@ function renderWidgetToggles() {
 function clearQuota(message) {
   state.quotaRequest += 1;
   state.quota = null;
+  state.tokenFacts = [];
   state.quotaError = message;
   renderQuota();
 }
@@ -1469,6 +1474,39 @@ function acceptQuota(quota) {
   state.quota = quota;
   state.quotaError = "";
   renderQuota();
+}
+
+function formatUsageValue(metric, value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "用量未知";
+  if (metric === "token_count") {
+    if (value >= 10000) {
+      const wan = value / 10000;
+      const text = wan >= 100 ? String(Math.round(wan)) : wan.toFixed(1).replace(/\.0$/, "");
+      return `${text} 万 token`;
+    }
+    return `${Math.round(value)} token`;
+  }
+  return `已用 ${value}%`;
+}
+
+function tokenWindowName(window) {
+  if (window === "token:24h") return "24 小时";
+  if (window === "token:7d") return "7 天";
+  return window;
+}
+
+function usageProviderName(provider) {
+  return ({
+    dsh: "DeepSeek Harness",
+    codebuddy: "CodeBuddy",
+    workbuddy: "WorkBuddy",
+    opencode: "OpenCode",
+    qwen: "Qwen",
+    qoder: "Qoder",
+    glm: "GLM",
+    zai: "GLM",
+    kimi: "Kimi",
+  })[String(provider || "").toLowerCase()] || provider;
 }
 
 function renderQuota() {
@@ -1517,6 +1555,37 @@ function renderQuota() {
     }
     container.append(card);
   }
+  const subscriptionProviders = new Set(["kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin"]);
+  const tokens = (state.tokenFacts || []).filter((fact) => fact.metric === "token_count" && !subscriptionProviders.has(String(fact.provider || "").toLowerCase()));
+  const groups = new Map();
+  for (const fact of tokens) {
+    const key = `${fact.provider}\0${fact.account}`;
+    const list = groups.get(key) ?? [];
+    list.push(fact);
+    groups.set(key, list);
+  }
+  for (const facts of groups.values()) {
+    const first = facts[0];
+    const card = el("article", "setcard quota-account");
+    const inner = first.account_label && first.account_label.toLowerCase() !== String(first.provider).toLowerCase()
+      ? ` · ${first.account_label}` : "";
+    card.append(el("h3", "", `${usageProviderName(first.provider)}${inner}`), el("p", "section-note", "本机会话 token · 滚动窗口，不是订阅百分比"));
+    for (const fact of facts.sort((a, b) => String(a.window).localeCompare(String(b.window)))) {
+      const row = el("div", "quota-window");
+      row.append(el("b", "", tokenWindowName(fact.window)));
+      row.append(el("strong", "quota-value", formatUsageValue(fact.metric, fact.value)));
+      if (fact.stale) row.append(el("span", "badge", "历史采样 · 不代表当前可用额度"));
+      const metadata = el("div", "section-note quota-metadata");
+      for (const text of [
+        fact.window_minutes == null ? "窗口时长未知" : `${fact.window_minutes} 分钟窗口`,
+        `来源采样：${fmtFull(fact.observed_at)}`,
+        "重置：滚动窗口，无固定重置时刻",
+      ]) metadata.append(el("div", "", text));
+      row.append(metadata);
+      card.append(row);
+    }
+    container.append(card);
+  }
 }
 
 async function refreshQuota() {
@@ -1536,6 +1605,15 @@ async function refreshQuota() {
     }
     const data = await response.json();
     if (request === state.quotaRequest && state.authed) acceptQuota(data.quota);
+    try {
+      const usage = await fetch("/v2/usage", { headers: deviceHeaders(), cache: "no-store" });
+      if (request !== state.quotaRequest || !state.authed) return;
+      if (usage.ok) {
+        const body = await usage.json();
+        state.tokenFacts = Array.isArray(body.facts) ? body.facts.filter((fact) => fact.metric === "token_count") : [];
+        renderQuota();
+      }
+    } catch { /* 订阅窗已展示，本机 token 失败不覆盖 */ }
   } catch {
     if (request === state.quotaRequest) clearQuota("无法读取用量，请检查连接后重试。");
   }
@@ -1653,6 +1731,38 @@ function sourceTaskCard(observation) {
   return card;
 }
 
+function nestSourceTasks(observations) {
+  const keys = new Map(observations.map((item) => [`${item.source_id}:${item.native_id}`, item]));
+  const children = new Map();
+  const nested = new Set();
+  for (const item of observations) {
+    const parentKey = item.parent_native_id ? `${item.source_id}:${item.parent_native_id}` : "";
+    if (!parentKey || !keys.has(parentKey)) continue;
+    nested.add(`${item.source_id}:${item.native_id}`);
+    const list = children.get(parentKey) ?? [];
+    list.push(item);
+    children.set(parentKey, list);
+  }
+  return sortedSourceTasks(observations.filter((item) => !nested.has(`${item.source_id}:${item.native_id}`))).map((parent) => ({
+    parent,
+    children: sortedSourceTasks(children.get(`${parent.source_id}:${parent.native_id}`) ?? []),
+  }));
+}
+
+function sourceTaskGroup(parent, children) {
+  if (children.length === 0) return sourceTaskCard(parent);
+  const wrap = el("details", "source-task-group");
+  const summary = el("summary", "source-task-summary");
+  summary.append(sourceTaskCard(parent));
+  const hint = el("p", "section-note source-task-child-hint", `${children.length} 个子会话`);
+  summary.append(hint);
+  wrap.append(summary);
+  const nest = el("div", "source-task-children");
+  for (const child of children) nest.append(sourceTaskCard(child));
+  wrap.append(nest);
+  return wrap;
+}
+
 function renderSources() {
   const container = $("#sources-list");
   const stats = $("#sources-stats");
@@ -1685,7 +1795,7 @@ function renderSources() {
     statBox(String(counts.needs_attention), "等待处理"),
     statBox(String(counts.unconfirmed), "无法确认"),
   );
-  for (const observation of sortedSourceTasks(state.sources)) container.append(sourceTaskCard(observation));
+  for (const group of nestSourceTasks(state.sources)) container.append(sourceTaskGroup(group.parent, group.children));
 }
 
 async function refreshSources() {
@@ -1817,11 +1927,12 @@ async function renderDevices() {
   pairingsContainer.replaceChildren();
   try {
     const [devicesData, pairingsData] = await Promise.all([
-      ownerFetchJson("/v1/devices"),
+      ownerFetchJson("/v2/owner/management"),
       ownerFetchJson("/v1/pairings"),
     ]);
     if (!ownerIdentityCurrent(epoch, token)) return;
     state.owner.devices = devicesData.devices;
+    state.owner.management = devicesData;
     state.owner.pairings = pairingsData.pairings;
   } catch (error) {
     if (!ownerIdentityCurrent(epoch, token)) return;
@@ -1838,6 +1949,7 @@ async function renderDevices() {
   for (const device of state.owner.devices) {
     devicesContainer.append(deviceCard(device));
   }
+  renderManagedSources(state.owner.management);
   pairingsContainer.replaceChildren();
   if (state.owner.pairings.length === 0) {
     pairingsContainer.append(el("p", "section-note", "没有待批准的配对。"));
@@ -1876,8 +1988,17 @@ function deviceCard(device) {
       `批准于 ${fmtFull(device.approved_at)}${device.revoked_at ? ` · 撤销于 ${fmtFull(device.revoked_at)}` : ""}`,
   );
   card.append(title, info);
+  const status = device.revoked_at ? "已撤销" : !device.enabled ? "已暂停" : !device.active ? "授权受父设备限制" : "已启用";
+  card.append(el("p", "section-note", `${status} · ${device.connected ? "实时连接中" : "无实时连接（不代表设备离线）"}`));
   if (!device.revoked_at) {
     const actions = el("div", "overlay-actions");
+    const toggle = el("button", "btn small", device.enabled ? "暂停接入" : "恢复接入");
+    toggle.type = "button";
+    toggle.addEventListener("click", () => {
+      if (!device.enabled || confirm(`暂停「${device.label}」及依赖它授权的子设备？保留凭据，恢复后可重新连接。`)) {
+        void saveDeviceManagement(device, { enabled: !device.enabled });
+      }
+    });
     const rotate = el("button", "btn small", "轮换 token");
     rotate.type = "button";
     rotate.addEventListener("click", () => {
@@ -1888,10 +2009,104 @@ function deviceCard(device) {
     revoke.addEventListener("click", () => {
       void revokeDevice(device);
     });
-    actions.append(rotate, revoke);
+    actions.append(toggle, rotate, revoke);
     card.append(actions);
+    card.append(devicePermissionEditor(device));
   }
   return card;
+}
+
+async function saveDeviceManagement(device, change) {
+  try {
+    await ownerFetchJson(`/v2/owner/management/device/${encodeURIComponent(device.id)}`, {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...change, binding_id: device.authorization.binding_id, generation: device.authorization.generation }),
+    });
+    toast("已保存，设备将按新授权重新同步", "ok");
+    await renderDevices();
+  } catch (error) { toast(`保存失败：${error.message}`, "bad"); }
+}
+
+function managementCheckbox(parent, labelText, checked) {
+  const label = el("label", "management-choice");
+  const input = el("input"); input.type = "checkbox"; input.checked = checked;
+  label.append(input, document.createTextNode(labelText)); parent.append(label);
+  return input;
+}
+
+function devicePermissionEditor(device) {
+  const details = el("details", "management-permissions");
+  details.append(el("summary", "", "配置权限"));
+  const form = el("form", "management-form");
+  const scopeNames = { "activity:view": "查看事项", "activity:read": "标记已读 / 关闭", "reply:create": "文本回发", "quota:view": "查看账号用量", "event:create": "投递事件" };
+  const allowed = device.role === "surface" ? ["activity:view", "activity:read", "reply:create", "quota:view"] : device.role === "observer" ? ["activity:view"] : ["event:create"];
+  const scopes = new Map(allowed.map((scope) => [scope, managementCheckbox(form, scopeNames[scope], device.scopes.includes(scope))]));
+  const preset = el("button", "btn small", "使用只读权限模板"); preset.type = "button";
+  preset.addEventListener("click", () => { for (const [scope, input] of scopes) input.checked = scope === "activity:view"; });
+  form.append(preset);
+  const auth = device.authorization;
+  form.append(el("p", "section-note", auth.mode === "legacy" ? "当前沿用配对后的默认可见范围。勾选自定义后，仅允许选中的内容；不选则不会改变当前范围。" : "当前使用明确授权。未选中的来源不可查询；用量还需上方查看账号用量权限。"));
+  const customize = managementCheckbox(form, "自定义可见范围", auth.mode === "explicit");
+  const grants = el("fieldset", "management-grants");
+  grants.append(el("legend", "", "允许查看的内容"));
+  const catalog = state.owner.management;
+  const sourceIds = new Map(auth.grant.source_ids.map((id) => [id, `事项来源：${id}`]));
+  sourceIds.set("webhook", "事项来源：webhook");
+  for (const source of catalog.sources) sourceIds.set(source.identity.source_id, `事项来源：${source.identity.source_id}`);
+  const keys = new Map(auth.grant.source_keys.map((key) => [key, `已有授权 key：${key}`]));
+  for (const source of catalog.sources) keys.set(source.key, `任务：${source.identity.source_id} / ${source.identity.host_id} / ${source.identity.instance_id}`);
+  for (const usage of catalog.usage_keys) keys.set(usage.key, `用量：${usage.label}`);
+  const sourceChoices = [...sourceIds].map(([id, label]) => [id, managementCheckbox(grants, label, auth.grant.source_ids.includes(id))]);
+  const keyChoices = [...keys].map(([key, label]) => [key, managementCheckbox(grants, label, auth.grant.source_keys.includes(key))]);
+  const activityChoices = auth.grant.activity_ids.map((id) => [id, managementCheckbox(grants, `单项授权：${id}`, true)]);
+  const history = managementCheckbox(grants, "包括所选事项来源的历史记录", auth.grant.include_history);
+  grants.disabled = !customize.checked;
+  customize.addEventListener("change", () => { grants.disabled = !customize.checked; });
+  if (auth.mode === "explicit") customize.disabled = true;
+  if (auth.parent_id) form.append(el("p", "section-note", `同时受父设备 ${auth.parent_id} 的授权限制。`));
+  form.append(grants);
+  const save = el("button", "btn small primary", "保存权限"); save.type = "submit"; form.append(save);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!confirm(`保存「${device.label}」的权限？旧会话将立即重新同步。`)) return;
+    const selected = (choices) => choices.filter(([, input]) => input.checked).map(([key]) => key);
+    save.disabled = true;
+    await saveDeviceManagement(device, {
+      scopes: selected([...scopes]),
+      ...(customize.checked ? { grant: { source_ids: selected(sourceChoices), source_keys: selected(keyChoices), activity_ids: selected(activityChoices), include_history: history.checked } } : {}),
+    });
+    save.disabled = false;
+  });
+  details.append(form); return details;
+}
+
+function renderManagedSources(catalog) {
+  const sources = $("#managed-sources"); sources.replaceChildren();
+  if (!catalog.sources.length) sources.append(el("p", "section-note", "尚无来源观测；配置中的 AI 不等于已经接入。"));
+  for (const source of catalog.sources) {
+    const { source_id, host_id, instance_id } = source.identity;
+    const card = el("div", "setcard");
+    card.append(el("h4", "", source_id), el("p", "section-note", `${host_id} / ${instance_id}`));
+    const stale = Date.now() - Date.parse(source.updated_at) > 5 * 60_000;
+    card.append(el("p", "section-note", `${source.enabled ? "允许接入" : "已暂停接入"} · 最近健康报告：${source.status}${stale ? "（已过期，当前无法确认）" : ""} · ${fmtFull(source.updated_at)}`));
+    const toggle = el("button", "btn small", source.enabled ? "暂停该来源" : "恢复该来源"); toggle.type = "button";
+    toggle.addEventListener("click", async () => {
+      if (!confirm(`${source.enabled ? "暂停" : "恢复"} ${source_id} 的全部实例接入？不会停止外部 AI 或修改历史。`)) return;
+      try {
+        await ownerFetchJson(`/v2/owner/management/source/${encodeURIComponent(source_id)}`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: !source.enabled }),
+        });
+        await renderDevices();
+      } catch (error) { toast(`保存失败：${error.message}`, "bad"); }
+    });
+    card.append(toggle); sources.append(card);
+  }
+  const providers = $("#managed-providers"); providers.replaceChildren();
+  for (const provider of catalog.providers) {
+    const row = el("div", "row");
+    row.append(el("b", "", provider.id), el("span", "section-note", `${provider.kind} · ${provider.allowlisted ? "配置允许" : "配置未授权"} · ${provider.integration_mode}`));
+    providers.append(row);
+  }
 }
 
 async function rotateDevice(device, card) {

@@ -8,6 +8,7 @@ export type AssistantIntent =
   | { kind: "tasks.needs_attention" }
   | { kind: "tasks.history" }
   | { kind: "tasks.overview" }
+  | { kind: "usage.overview" }
   | { kind: "activities.unread" }
   | { kind: "item.detail"; ordinal: number | null }
   | { kind: "activity.mark_read"; ordinal: number | null }
@@ -25,7 +26,7 @@ const TRADITIONAL: Record<string, string> = {
   時: "时", 這: "这", 裡: "里", 裏: "里", 經: "经", 結: "结", 從: "从", 為: "为", 嗎: "吗",
   沒: "没", 無: "无", 刪: "删", 設: "设", 態: "态", 啟: "启", 動: "动", 顯: "显", 現: "现",
   覽: "览", 絕: "绝", 識: "识", 別: "别", 須: "须", 訊: "讯", 單: "单", 淨: "净", 據: "据",
-  報: "报", 講: "讲", 兩: "两", 與: "与", 屬: "属",
+  報: "报", 講: "讲", 兩: "两", 與: "与", 屬: "属", 額: "额",
 };
 
 const CHINESE_DIGITS: Record<string, number> = {
@@ -54,6 +55,26 @@ export function parseOrdinal(normalized: string): number | null {
   if (token[0] === "十") return 10 + (CHINESE_DIGITS[token[1] ?? ""] ?? 0);
   if (token[1] === "十") return (CHINESE_DIGITS[token[0] ?? ""] ?? 0) * 10;
   return null;
+}
+
+export function parseUsageProvider(text: string): string | undefined {
+  const normalized = normalizeUtterance(text);
+  if (/(claude|克劳德)/u.test(normalized)) return "claude";
+  if (/cursor/u.test(normalized)) return "cursor";
+  if (/openai/u.test(normalized)) return "openai";
+  if (/codex/u.test(normalized)) return "codex";
+  if (/devin/u.test(normalized)) return "devin";
+  if (/grok/u.test(normalized)) return "grok";
+  if (/(glm|智谱|zhipu|\bzai\b|zcode)/u.test(normalized)) return "zai";
+  if (/kimi|月之暗面/u.test(normalized)) return "kimi";
+  if (/(dsh|deepseekharness|deepseek.?harness)/u.test(normalized)) return "dsh";
+  if (/deepseek/u.test(normalized)) return "deepseek";
+  if (/opencode/u.test(normalized)) return "opencode";
+  if (/workbuddy/u.test(normalized)) return "workbuddy";
+  if (/codebuddy/u.test(normalized)) return "codebuddy";
+  if (/qwen|通义/u.test(normalized)) return "qwen";
+  if (/qoder/u.test(normalized)) return "qoder";
+  return undefined;
 }
 
 export function parseIntent(text: string): AssistantIntent {
@@ -85,6 +106,9 @@ export function parseIntent(text: string): AssistantIntent {
   }
   if (/(历史|已完成|完成了|做完|已结束|结束了|失败的|最近完成)/u.test(normalized)) {
     return { kind: "tasks.history" };
+  }
+  if (/(用量|额度|配额|已用比例|订阅窗口|用了多少|还剩多少)/u.test(normalized)) {
+    return { kind: "usage.overview" };
   }
   if (/(未读|新消息|新通知|通知|事项|收件箱)/u.test(normalized)) return { kind: "activities.unread" };
   if (/任务/u.test(normalized)) return { kind: "tasks.overview" };

@@ -7,6 +7,7 @@ enum BriefingTopic: String, AppEnum {
     case unread
     case overview
     case history
+    case usage
     static var typeDisplayRepresentation: TypeDisplayRepresentation { TypeDisplayRepresentation(name: "播报内容") }
     static var caseDisplayRepresentations: [BriefingTopic: DisplayRepresentation] {
         [
@@ -15,6 +16,7 @@ enum BriefingTopic: String, AppEnum {
             .unread: "未读",
             .overview: "概览",
             .history: "历史",
+            .usage: "用量",
         ]
     }
     var utterance: String {
@@ -24,13 +26,14 @@ enum BriefingTopic: String, AppEnum {
         case .unread: return "查看未读事项"
         case .overview: return "任务情况怎么样"
         case .history: return "最近完成的任务"
+        case .usage: return "查看用量"
         }
     }
 }
 
 struct BriefingIntent: AppIntent {
     static var title: LocalizedStringResource { "Anyvia 播报" }
-    static var description: IntentDescription { IntentDescription("用 Anyvia 播报任务或事项") }
+    static var description: IntentDescription { IntentDescription("用 Anyvia 播报任务、事项或用量") }
     static var openAppWhenRun: Bool { false }
     static var authenticationPolicy: IntentAuthenticationPolicy { .alwaysAllowed }
 

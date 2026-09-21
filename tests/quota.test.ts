@@ -66,11 +66,11 @@ class SocketInbox {
   }
 }
 
-function fakeQuotaCommand(directory: string, payload: unknown): string {
+function fakeQuotaCommand(directory: string, payload: unknown, exitCode = 0): string {
   // 采样输出落临时文件，由 node 原样回显，绝不调用真实 CodexBar
   const file = join(directory, `quota-fixture-${Math.random().toString(36).slice(2)}.json`);
   writeFileSync(file, JSON.stringify(payload));
-  return `${JSON.stringify(process.execPath)} -e "process.stdout.write(require('fs').readFileSync(process.argv[1],'utf8'))" ${JSON.stringify(file)}`;
+  return `${JSON.stringify(process.execPath)} -e "process.stdout.write(require('fs').readFileSync(process.argv[1],'utf8'));process.exit(${exitCode})" ${JSON.stringify(file)}`;
 }
 
 function failingQuotaCommand(): string {
@@ -305,6 +305,90 @@ describe("配额采样", () => {
     ).toBe(true);
   });
 
+  it("成功采样替换该来源已消失的账号和窗口，其它来源历史保留", async () => {
+    const store = memoryStore();
+    const firstAt = "2026-09-16T00:00:00.000Z";
+    const first = new QuotaSampler({
+      config: quotaConfig(fakeQuotaCommand(fixtureDirectory(), [
+        {
+          provider: "codex",
+          usage: {
+            identity: { accountID: "old-login" },
+            updatedAt: firstAt,
+            primary: { usedPercent: 10, windowMinutes: 10080 },
+            extraRateWindows: [{ id: "5h", title: "5 小时", window: { usedPercent: 40, windowMinutes: 300 } }],
+          },
+        },
+        {
+          provider: "kimi",
+          usage: {
+            identity: { accountID: "k" },
+            updatedAt: firstAt,
+            primary: { usedPercent: 5, windowMinutes: 300 },
+          },
+        },
+      ])),
+      store,
+    });
+    expect(await first.sampleNow()).toBe(true);
+    expect(store.listQuotaWindows()).toHaveLength(3);
+
+    const later = "2026-09-19T17:34:59.000Z";
+    const second = new QuotaSampler({
+      config: quotaConfig(fakeQuotaCommand(fixtureDirectory(), [
+        {
+          provider: "codex",
+          usage: {
+            identity: { accountID: "current" },
+            updatedAt: later,
+            secondary: { usedPercent: 18, windowMinutes: 10080 },
+          },
+        },
+      ])),
+      store,
+    });
+    expect(await second.sampleNow()).toBe(true);
+    expect(store.listQuotaWindows().map((row) => [row.provider, row.account, row.window_key, row.used_percent]).sort()).toEqual([
+      ["codex", "current", "secondary", 18],
+      ["kimi", "k", "primary", 5],
+    ].sort());
+    const projection = buildProjection(store, new Date(later), { staleMs: 900_000, intervalMs: 300_000 });
+    expect(projection.accounts.map((account) => [account.provider, account.account, account.windows.map((window) => window.key)])).toEqual([
+      ["codex", "current", ["secondary"]],
+      ["kimi", "k", ["primary"]],
+    ]);
+  });
+
+  it("projection 按账号保留各自最新窗口，同来源多账号同时可见", () => {
+    const store = memoryStore();
+    store.upsertQuotaWindows([
+      {
+        provider: "codex", account: "old-login", window_key: "primary", label: "codex", title: null,
+        window_minutes: 10080, used_percent: 10, resets_at: null, reset_description: null, confidence: null,
+        sampled_at: "2026-09-16T00:00:00.000Z", received_at: "2026-09-16T00:00:00.000Z",
+      },
+      {
+        provider: "codex", account: "current", window_key: "secondary", label: "codex", title: null,
+        window_minutes: 10080, used_percent: 18, resets_at: null, reset_description: null, confidence: null,
+        sampled_at: "2026-09-19T17:34:59.000Z", received_at: "2026-09-19T17:34:59.000Z",
+      },
+      {
+        provider: "kimi", account: "k", window_key: "primary", label: "kimi", title: null,
+        window_minutes: 300, used_percent: 4, resets_at: null, reset_description: null, confidence: null,
+        sampled_at: "2026-09-19T17:34:59.000Z", received_at: "2026-09-19T17:34:59.000Z",
+      },
+    ]);
+    const projection = buildProjection(store, new Date("2026-09-19T17:35:00.000Z"), {
+      staleMs: 900_000, intervalMs: 300_000,
+    });
+    expect(projection.accounts.map((account) => [account.provider, account.account])).toEqual([
+      ["codex", "current"],
+      ["codex", "old-login"],
+      ["kimi", "k"],
+    ]);
+    expect(store.listQuotaWindows()).toHaveLength(3);
+  });
+
   it("未配置命令时 projection 如实报告 configured:false", async () => {
     const store = memoryStore();
     const sampler = new QuotaSampler({ config: quotaConfig(null), store });
@@ -318,6 +402,136 @@ describe("配额采样", () => {
     expect(projection.sampler.configured).toBe(false);
     expect(projection.sampler.last_attempt_at).toBeNull();
     expect(projection.accounts).toEqual([]);
+  });
+
+  it("Grok Build CodexBar JSON：邮箱身份与积分窗口进入投影", () => {
+    const store = memoryStore();
+    const now = "2026-09-20T10:06:38.000Z";
+    const result = parseQuotaCliOutput(JSON.stringify([
+      {
+        provider: "grok",
+        source: "grok-cli-proxy",
+        usage: {
+          identity: {
+            accountEmail: "fixture@example.com",
+            accountOrganization: "fixture-team",
+            loginMethod: "SuperGrok Heavy",
+            providerID: "grok",
+          },
+          primary: { usedPercent: 37 },
+          secondary: null,
+          tertiary: null,
+          updatedAt: now,
+        },
+      },
+    ]), now);
+    expect(result.skippedProviders).toBe(0);
+    store.upsertQuotaWindows(result.rows);
+    const projection = buildProjection(store, new Date(now), { staleMs: 900_000, intervalMs: 300_000 });
+    expect(projection.accounts).toEqual([
+      expect.objectContaining({
+        provider: "grok",
+        account: "fixture@example.com",
+        label: "Grok Build · SuperGrok Heavy",
+      }),
+    ]);
+    expect(projection.accounts[0]?.windows.map((window) => [
+      window.key, window.used_percent, window.window_minutes,
+    ])).toEqual([
+      ["primary", 37, null],
+    ]);
+  });
+
+  it("同来源多账号按 loginMethod 拆开，不互相覆盖", () => {
+    const now = "2026-09-21T03:20:00.000Z";
+    const result = parseQuotaCliOutput(JSON.stringify([
+      {
+        provider: "claude",
+        usage: {
+          identity: { providerID: "claude", loginMethod: "Max" },
+          primary: { usedPercent: 10, windowMinutes: 300 },
+          updatedAt: now,
+        },
+      },
+      {
+        provider: "claude",
+        usage: {
+          identity: { providerID: "claude", loginMethod: "Browser 4" },
+          primary: { usedPercent: 40, windowMinutes: 300 },
+          updatedAt: "2026-09-21T03:10:00.000Z",
+        },
+      },
+    ]), now);
+    expect(result.skippedProviders).toBe(0);
+    expect(result.rows.map((row) => [row.account, row.label, row.used_percent]).sort()).toEqual([
+      ["claude/Browser 4", "claude · Browser 4", 40],
+      ["claude/Max", "claude · Max", 10],
+    ].sort());
+  });
+
+  it("GLM CodexBar zai JSON：标签投影为 GLM", () => {
+    const store = memoryStore();
+    const now = "2026-09-20T13:10:00.000Z";
+    const result = parseQuotaCliOutput(JSON.stringify([
+      {
+        provider: "zai",
+        usage: {
+          identity: { accountEmail: "fixture@example.com", providerID: "zai" },
+          primary: { usedPercent: 12, windowMinutes: 10080 },
+          updatedAt: now,
+        },
+      },
+    ]), now);
+    expect(result.skippedProviders).toBe(0);
+    store.upsertQuotaWindows(result.rows);
+    const projection = buildProjection(store, new Date(now), { staleMs: 900_000, intervalMs: 300_000 });
+    expect(projection.accounts).toEqual([
+      expect.objectContaining({ provider: "zai", label: "GLM" }),
+    ]);
+  });
+
+  it("Devin CodexBar JSON：组织身份与日/周窗口进入投影", () => {
+    const store = memoryStore();
+    const now = "2026-09-20T07:45:03.000Z";
+    const result = parseQuotaCliOutput(JSON.stringify([
+      {
+        provider: "devin",
+        source: "web",
+        usage: {
+          identity: { accountOrganization: "fixture-org", providerID: "devin" },
+          primary: {
+            usedPercent: 0,
+            windowMinutes: 1440,
+            resetsAt: "2026-09-20T08:00:00Z",
+            resetDescription: "Daily",
+          },
+          secondary: {
+            usedPercent: 50,
+            windowMinutes: 10080,
+            resetsAt: "2026-09-20T08:00:00Z",
+            resetDescription: "Weekly",
+          },
+          tertiary: null,
+          updatedAt: now,
+        },
+      },
+    ]), now);
+    expect(result.skippedProviders).toBe(0);
+    store.upsertQuotaWindows(result.rows);
+    const projection = buildProjection(store, new Date(now), { staleMs: 900_000, intervalMs: 300_000 });
+    expect(projection.accounts).toEqual([
+      expect.objectContaining({
+        provider: "devin",
+        account: "fixture-org",
+        label: "Devin",
+      }),
+    ]);
+    expect(projection.accounts[0]?.windows.map((window) => [
+      window.key, window.used_percent, window.window_minutes, window.reset_description,
+    ])).toEqual([
+      ["primary", 0, 1440, "Daily"],
+      ["secondary", 50, 10080, "Weekly"],
+    ]);
   });
 
   it("账号复合键无碰撞，旧采样不会覆盖较新窗口", () => {
@@ -355,6 +569,36 @@ describe("配额采样", () => {
     expect(projection.accounts.find((a) => a.provider === "valid")?.windows[0]).toMatchObject({
       used_percent: null, window_minutes: null, resets_at: null,
     });
+  });
+
+  it("命令非零退出但 stdout 仍有有效窗口时入库，失败项只记部分来源", async () => {
+    const store = memoryStore();
+    const now = "2026-09-20T07:58:00.000Z";
+    const sampler = new QuotaSampler({
+      config: quotaConfig(fakeQuotaCommand(fixtureDirectory(), [
+        {
+          provider: "devin",
+          usage: {
+            identity: { accountOrganization: "fixture-org", providerID: "devin" },
+            updatedAt: now,
+            primary: { usedPercent: 0, windowMinutes: 1440, resetDescription: "Daily" },
+            secondary: { usedPercent: 50, windowMinutes: 10080, resetDescription: "Weekly" },
+          },
+        },
+        { provider: "kimi", error: "expired" },
+      ], 1)),
+      store,
+    });
+    expect(await sampler.sampleNow()).toBe(true);
+    const projection = buildProjection(store, new Date(now), { staleMs: 900_000, intervalMs: 300_000 });
+    expect(projection.accounts.map((account) => [account.provider, account.label])).toEqual([
+      ["devin", "Devin"],
+    ]);
+    expect(projection.sampler.last_error).toMatch(/^部分来源不可用（1 项）/);
+    expect(projection.accounts[0]?.windows.map((window) => [window.key, window.used_percent])).toEqual([
+      ["primary", 0],
+      ["secondary", 50],
+    ]);
   });
 
   it("全部来源失败不记录成功；命令 stderr 不进入状态，失败也通知订阅者", async () => {

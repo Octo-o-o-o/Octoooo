@@ -1,5 +1,5 @@
 /* Octoooo 应用壳 Service Worker：缓存外壳、API 永远走网络。 */
-const CACHE_NAME = "octoooo-shell-v6";
+const CACHE_NAME = "octoooo-shell-v7";
 
 const SHELL = [
   "/",

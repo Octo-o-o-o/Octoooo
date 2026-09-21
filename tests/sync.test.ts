@@ -43,7 +43,7 @@ describe("consistent sync", () => {
     const path = join(dir, "state.sqlite"); let f: ReturnType<typeof services> = fixture(path);
     const now = Date.now(); const time = new Date(now).toISOString();
     const observation = codexThreadObservation({ source_id: "codex", instance_id: "fixture", host_id: "fixture-host" },
-      { thread: { id: "clock-thread", status: { type: "idle" } } }, time);
+      { thread: { id: "clock-thread", status: { type: "active", activeFlags: [] } } }, time);
     f.source.ingest(observation, time);
     const usage = { provider: "codex", account: "clock-account", window: "weekly", metric: "used_percent" as const,
       observer: "provider-api", observed_at: new Date(now - 290000).toISOString(), received_at: time, value: 42, resets_at: null, window_minutes: 10080 };

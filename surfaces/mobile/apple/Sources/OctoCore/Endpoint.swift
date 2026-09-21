@@ -24,6 +24,15 @@ public struct DeviceEndpoint: Sendable {
 public enum UsageFormatting {
     public static func label(_ item: SyncItem, now: Date = Date()) -> String {
         guard let value = item.value["value"].number else { return "未知" }
+        if item.value["metric"].string == "token_count" {
+            let n = value.rounded()
+            if n >= 10_000 {
+                let wan = n / 10_000
+                let text = wan >= 100 ? String(Int(wan.rounded())) : String(format: "%.1f", wan).replacingOccurrences(of: ".0", with: "")
+                return "\(text) 万 token"
+            }
+            return "\(Int(n)) token"
+        }
         return "已用 \(value.formatted(.number.precision(.fractionLength(0...1))))%"
     }
     public static func stale(_ item: SyncItem, now: Date = Date()) -> Bool {

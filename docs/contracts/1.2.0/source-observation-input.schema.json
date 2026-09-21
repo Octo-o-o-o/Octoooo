@@ -23,6 +23,10 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9_.:-]{1,256}$"
     },
+    "parent_native_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,256}$"
+    },
     "source_observed_at": {
       "type": "string",
       "format": "date-time"

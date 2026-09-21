@@ -17,6 +17,12 @@ struct AnyviaShortcuts: AppShortcutsProvider {
             systemImageName: "list.bullet"
         )
         AppShortcut(
+            intent: BriefingIntent(topic: .usage),
+            phrases: ["用 \(.applicationName) 查看用量", "\(.applicationName) 用量"],
+            shortTitle: "用量",
+            systemImageName: "chart.bar"
+        )
+        AppShortcut(
             intent: ItemDetailIntent(),
             phrases: ["用 \(.applicationName) 查看详情"],
             shortTitle: "第几条",
@@ -42,6 +48,12 @@ struct AnyviaShortcuts: AppShortcutsProvider {
             phrases: ["\(.applicationName) 播报", "用 \(.applicationName) 查看待处理"],
             shortTitle: "播报",
             systemImageName: "list.bullet"
+        )
+        AppShortcut(
+            intent: BriefingIntent(topic: .usage),
+            phrases: ["用 \(.applicationName) 查看用量", "\(.applicationName) 用量"],
+            shortTitle: "用量",
+            systemImageName: "chart.bar"
         )
         AppShortcut(
             intent: ItemDetailIntent(),

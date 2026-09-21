@@ -148,8 +148,7 @@ describe("进行中任务查询使用真实授权数据", () => {
     ]);
     expect(String(reply.text)).toContain("当前有 1 项任务正在进行");
     expect(String(reply.text)).toContain("观测已过期");
-    // 弱认证设备按既有呈现策略只看到通用标题
-    expect(JSON.stringify(reply)).not.toContain("private task title");
+    expect(String(reply.text)).toContain("private task title");
 
     const attention = await turn(phone, "需要我处理的任务", conversationId);
     expect(attention.reply).toMatchObject({ intent: "tasks.needs_attention", counts: { needs_attention: 1 } });
@@ -199,6 +198,23 @@ describe("进行中任务查询使用真实授权数据", () => {
 });
 
 describe("语音助手音频链路", () => {
+  it("只读设备可走助手音频，不能走回发草稿音频", async () => {
+    const f = await boot(echoStt(QUESTION));
+    const screen = await f.pair("voice-display", ["activity:view", "activity:read", "quota:view"]);
+    const audioId = randomUUID();
+    const conversationId = randomUUID();
+    const turnId = randomUUID();
+    send(screen, { type: "audio.begin", audio_id: audioId, codec: "pcm-s16le", sample_rate: 16000, channels: 1, duration_ms: 15000, conversation_id: conversationId, turn_id: turnId });
+    send(screen, { type: "audio.chunk", audio_id: audioId, seq: 0, data: tone(16000) });
+    send(screen, { type: "audio.end", audio_id: audioId });
+    expect(await screen.inbox.next("audio.accepted")).toMatchObject({ audio_id: audioId, bytes: 16000, conversation_id: conversationId, turn_id: turnId });
+    expect(await screen.inbox.next("audio.result")).toMatchObject({ audio_id: audioId, status: "recognized", text: QUESTION, conversation_id: conversationId, turn_id: turnId });
+    expect(await screen.inbox.next("assistant.reply")).toMatchObject({ conversation_id: conversationId, turn_id: turnId, intent: "tasks.in_progress" });
+    expect(await (await f.request("/v1/test-inbox", owner)).json()).toMatchObject({ replies: [] });
+    send(screen, { type: "audio.begin", audio_id: randomUUID(), codec: "pcm-s16le", sample_rate: 16000, channels: 1, duration_ms: 1000 });
+    expect(String((await screen.inbox.next("error")).error)).toContain("reply:create");
+  });
+
   it("识别文本进入助手而不是 test-inbox，终态按 audio_id/turn_id 关联", async () => {
     const f = await boot(echoStt(QUESTION));
     const phone = await f.pair("voice-happy");

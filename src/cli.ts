@@ -6,6 +6,7 @@ import { hostname } from "node:os";
 import { delimiter, join } from "node:path";
 import { agentHookObservation } from "./adapters/agent-hooks.js";
 import { claudeHookObservation } from "./adapters/claude-observer.js";
+import { defaultSessionRoots, parseSessionScanConfig, scanSessions } from "./adapters/session-scan.js";
 import { parseQueryGrant, type QueryGrant } from "./authorization.js";
 import { ClientError } from "./client-error.js";
 import { parseSttConfig } from "./config.js";
@@ -398,6 +399,30 @@ export async function runCli(
       return ok ? 0 : 1;
     }
 
+    if (command === "observe" && args[1] === "sessions") {
+      const scan = parseSessionScanConfig(env, hostname());
+      const observations = scanSessions({
+        identity: { instance_id: scan.instanceId, host_id: scan.hostId },
+        roots: defaultSessionRoots(scan.home),
+        historyMs: scan.historyMs,
+      });
+      let posted = 0;
+      for (const observation of observations) {
+        await requestJson(fetchImpl, `${baseUrl}/v2/source-observations`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${requireEnv(env, "OCTO_SOURCE_TOKEN")}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(observation),
+          signal: AbortSignal.timeout(5_000),
+        });
+        posted += 1;
+      }
+      io.out(JSON.stringify({ scanned: observations.length, posted, host_id: scan.hostId, instance_id: scan.instanceId }, null, 2));
+      return 0;
+    }
+
     const hookName = command === "observe" ? args[1] ?? "" : "";
     const hookAdapter = Object.hasOwn(HOOK_ADAPTERS, hookName) ? HOOK_ADAPTERS[hookName] : undefined;
     if (hookAdapter !== undefined) {
@@ -497,7 +522,7 @@ export async function runCli(
     }
 
     throw new Error(
-      "命令: octo send | octo pair approve | octo devices list | octo devices revoke | octo devices rotate | octo devices query-grant <id> [--apply] | octo inbox | octo context | octo why | octo voice doctor [--wav 文件] | octo voice status | octo sources list | octo observe claude-hook|codex-hook|cursor-hook [--instance id]",
+      "命令: octo send | octo pair approve | octo devices list | octo devices revoke | octo devices rotate | octo devices query-grant <id> [--apply] | octo inbox | octo context | octo why | octo voice doctor [--wav 文件] | octo voice status | octo sources list | octo observe sessions | octo observe claude-hook|codex-hook|cursor-hook [--instance id]",
     );
   } catch (error) {
     io.error(redactErrorMessage(error, "未知 CLI 错误"));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeUtterance, parseIntent, parseOrdinal } from "../src/assistant-intent.js";
+import { normalizeUtterance, parseIntent, parseOrdinal, parseUsageProvider } from "../src/assistant-intent.js";
 
 describe("助手意图解析（确定性、不可信文本）", () => {
   it.each([
@@ -9,6 +9,10 @@ describe("助手意图解析（确定性、不可信文本）", () => {
     ["需要我处理的任务有哪些", "tasks.needs_attention"],
     ["最近完成的任务", "tasks.history"],
     ["查看未读事项", "activities.unread"],
+    ["查看用量", "usage.overview"],
+    ["Codex 额度怎么样", "usage.overview"],
+    ["還剩多少配額", "usage.overview"],
+    ["用了多少", "usage.overview"],
     ["我有哪些任务", "tasks.overview"],
     ["确认", "confirm.spoken"],
     ["算了", "cancel"],
@@ -48,5 +52,27 @@ describe("助手意图解析（确定性、不可信文本）", () => {
     expect(parseOrdinal(normalizeUtterance("最后一条"))).toBe(-1);
     expect(parseOrdinal(normalizeUtterance("第０条"))).toBeNull();
     expect(normalizeUtterance("１２３ 進行中。")).toBe("123进行中");
+  });
+
+  it("用量话语里的 provider 只作过滤，不改变意图", () => {
+    expect(parseIntent("克劳德用量怎么样").kind).toBe("usage.overview");
+    expect(parseUsageProvider("克劳德用量怎么样")).toBe("claude");
+    expect(parseUsageProvider("Cursor 额度")).toBe("cursor");
+    expect(parseUsageProvider("OpenAI 配额")).toBe("openai");
+    expect(parseUsageProvider("Codex 还剩多少")).toBe("codex");
+    expect(parseUsageProvider("Devin 用量怎么样")).toBe("devin");
+    expect(parseUsageProvider("devin CLI 还剩多少")).toBe("devin");
+    expect(parseUsageProvider("Grok Build 用量怎么样")).toBe("grok");
+    expect(parseUsageProvider("grok 还剩多少")).toBe("grok");
+    expect(parseUsageProvider("GLM 用量怎么样")).toBe("zai");
+    expect(parseUsageProvider("智谱还剩多少")).toBe("zai");
+    expect(parseUsageProvider("Kimi 额度")).toBe("kimi");
+    expect(parseUsageProvider("DeepSeek Harness 用量")).toBe("dsh");
+    expect(parseUsageProvider("DeepSeek 还剩多少")).toBe("deepseek");
+    expect(parseUsageProvider("OpenCode 用量")).toBe("opencode");
+    expect(parseUsageProvider("CodeBuddy 额度")).toBe("codebuddy");
+    expect(parseUsageProvider("Qwen 用量")).toBe("qwen");
+    expect(parseUsageProvider("查看用量")).toBeUndefined();
+    expect(parseIntent("查看未读事项").kind).toBe("activities.unread");
   });
 });

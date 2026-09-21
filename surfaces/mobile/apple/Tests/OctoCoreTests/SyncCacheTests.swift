@@ -59,5 +59,7 @@ final class SyncCacheTests: XCTestCase {
         XCTAssertEqual(UsageFormatting.label(unknown), "未知"); XCTAssertTrue(UsageFormatting.stale(unknown))
         let old = SyncItem(kind:"usage", id:"u", value:.object(["value":.number(132), "observed_at":.string("2020-01-01T00:00:00Z"), "resets_at":.string("2020-01-02T00:00:00Z")]))
         XCTAssertEqual(UsageFormatting.label(old), "已用 132%"); XCTAssertTrue(UsageFormatting.stale(old))
+        let tokens = SyncItem(kind:"usage", id:"t", value:.object(["value":.number(15000), "metric":.string("token_count")]))
+        XCTAssertEqual(UsageFormatting.label(tokens), "1.5 万 token")
     }
 }

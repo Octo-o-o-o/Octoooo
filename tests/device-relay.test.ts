@@ -33,6 +33,7 @@ describe("device relay", () => {
   it("does not expose owner, source, test-inbox, event, assistant or static routes", async () => {
     const { via } = await setup();
     for (const [method, path, token] of [
+      ["GET", "/v2/owner/management", owner], ["PUT", "/v2/owner/management/device/test-device", owner],
       ["GET", "/v1/devices", owner], ["GET", "/v1/owner/activities", owner], ["GET", "/v2/owner/usage", owner], ["GET", "/v1/test-inbox", owner],
       ["POST", "/v1/events", source], ["POST", "/v2/source-observations", source], ["GET", "/v1/assistant/status", owner], ["GET", "/v1/context", owner],
       ["POST", "/v1/pairings/123456/approve", owner], ["GET", "/health", null], ["GET", "/", null], ["GET", "/v2/usage/../owner/usage", owner],

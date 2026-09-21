@@ -68,6 +68,52 @@
         }
       }
     },
+    "用 ${applicationName} 查看用量" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "用 ${applicationName} 查看用量",
+              "${applicationName} 用量"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "用 ${applicationName} 查看用量",
+              "${applicationName} 用量"
+            ]
+          }
+        }
+      }
+    },
+    "${applicationName} 用量" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} 用量",
+              "用 ${applicationName} 查看用量"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} 用量",
+              "用 ${applicationName} 查看用量"
+            ]
+          }
+        }
+      }
+    },
     "让 ${applicationName} 标记已读" : {
       "extractionState" : "manual",
       "localizations" : {

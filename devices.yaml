@@ -143,6 +143,16 @@ providers:
     integration_mode: TBD
     integration_reliability: TBD
     allowlisted: false
+  - id: gm800-smart-display
+    owner: owner
+    kind: ambient
+    always_on: yes
+    input: [touch]
+    output: [screen-medium]
+    compute: none
+    integration_mode: native
+    integration_reliability: unverified
+    allowlisted: false
   - id: apple-watch
     owner: owner
     kind: wearable
@@ -208,6 +218,16 @@ providers:
     kind: ai-service
     always_on: TBD
     input: [cli, api]
+    output: [text]
+    compute: full
+    integration_mode: official-api
+    integration_reliability: unverified
+    allowlisted: false
+  - id: ai-devin
+    owner: owner
+    kind: ai-service
+    always_on: TBD
+    input: [cli]
     output: [text]
     compute: full
     integration_mode: official-api

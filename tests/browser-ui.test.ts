@@ -365,10 +365,12 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       expect(text).toContain("观测超过 5 分钟未更新");
       expect(text).toContain("计数只依据来源状态");
       expect(await page.locator("#sources-stats .widget-stat b").allTextContents()).toEqual(["1", "1", "1"]);
-      // 排序：等待处理 → 进行中 → 无法确认；默认 surface 设备是弱认证，服务端只投影通用标题，私有线程名不到浏览器。
+      // 排序：等待处理 → 进行中 → 无法确认；授权后来源任务显示线程名。
       expect(await page.locator(".source-task .badge").allTextContents()).toEqual(["等待处理", "进行中", "无法确认"]);
-      expect(await page.locator(".source-task h3").allTextContents()).toEqual(["来源任务", "来源任务", "来源任务"]);
-      expect(text).not.toContain("ui-secret");
+      expect(await page.locator(".source-task h3").allTextContents()).toEqual([
+        "ui-secret-waiting-thread", "ui-secret-running-thread", "ui-secret-stale-thread",
+      ]);
+      expect(text).toContain("ui-secret");
 
       // 等待处理的来源任务已由注意力桥接生成一条事项；再加一条 webhook 事项。事项与任务是两种对象，事项数不影响来源计数。
       await postActivity(baseUrl, "ui-source-activity");
@@ -397,6 +399,53 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       await waitFor("撤销后清除来源任务", async () => (await page.locator(".source-task").count()) === 0);
       expect(await page.locator("body").textContent()).not.toContain("ui-secret");
       expect(gateway.observations.list().length).toBe(3);
+    } finally { await page.close(); }
+  });
+
+  it("来源任务子会话默认折叠，点击主会话后展开", { timeout: 40_000 }, async () => {
+    const { baseUrl } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    try {
+      await pairPage(page, baseUrl);
+      const identity = { source_id: "codex", instance_id: "ui-child", host_id: "ui-host" };
+      const now = new Date().toISOString();
+      const row = (native: string, title: string, parent?: string) => ({
+        schema_version: "1.2.0" as const,
+        ...identity,
+        native_id: native,
+        ...(parent ? { parent_native_id: parent } : {}),
+        source_observed_at: now,
+        observation_id: `ui-${native}`,
+        status: "running" as const,
+        capability: "observe" as const,
+        availability: "healthy" as const,
+        reason: null,
+        title,
+      });
+      for (const observation of [row("parent-thread", "主会话 · Octoooo"), row("child-thread", "子会话 · Octoooo", "parent-thread")]) {
+        const response = await fetch(`${baseUrl}/v2/source-observations`, {
+          method: "POST", headers: { Authorization: `Bearer ${sourceToken}`, "Content-Type": "application/json" }, body: JSON.stringify(observation),
+        });
+        expect(response.status).toBe(201);
+      }
+      const deviceId = await page.evaluate(() => localStorage.getItem("octoooo.deviceId"));
+      expect((await fetch(`${baseUrl}/v1/owner/devices/${deviceId}/query-grant`, {
+        method: "PUT", headers: { Authorization: `Bearer ${ownerToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ source_ids: ["webhook"], activity_ids: [], source_keys: [sourceIdentityKey(identity, "")], include_history: true }),
+      })).status).toBe(200);
+      try {
+        await waitFor("授权变更断线", async () => (await page.locator("#connection").textContent()) !== "已连接" ? true : null, 5_000);
+      } catch { /* 断线瞬间可能已被重连覆盖 */ }
+      await waitFor("授权变更后重连", async () => (await page.locator("#connection").textContent()) === "已连接" ? true : null, 20_000);
+      await page.locator('[data-nav="sources"]').click();
+      await page.locator("#sources-refresh").click();
+      await waitFor("主会话卡片", async () => (await page.locator(".source-task-group").count()) === 1 ? true : null);
+      expect(await page.locator(".source-task-group .source-task h3").first().textContent()).toBe("主会话 · Octoooo");
+      expect(await page.locator(".source-task-group .source-task-children .source-task").count()).toBe(1);
+      expect(await page.locator(".source-task-group .source-task-children .source-task").isVisible()).toBe(false);
+      await page.locator(".source-task-summary").click();
+      await waitFor("展开子会话", async () => (await page.locator(".source-task-group .source-task-children .source-task").isVisible()) ? true : null);
+      expect(await page.locator(".source-task-group .source-task-children .source-task h3").textContent()).toBe("子会话 · Octoooo");
     } finally { await page.close(); }
   });
 
@@ -551,6 +600,62 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       const diagnostic = await pageText(page).catch(() => "无法读取页面");
       throw browserSmokeFailure(error, diagnostic, allSecrets(), "详情失败");
     }
+  });
+
+  it("可选管理面支持暂停恢复、来源控制与权限配置，锁定后仍可收消息", async () => {
+    const { baseUrl, gateway } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    await pairPage(page, baseUrl);
+    const companion = await openPage(browser, baseUrl);
+    await pairPage(companion, baseUrl);
+    const device = gateway.store.listDevices()[1]!;
+    const tokenBefore = await companion.evaluate(() => JSON.stringify(localStorage));
+    const observation = codexThreadObservation({ source_id: "codex", instance_id: "console-test", host_id: "test-host" },
+      { thread: { id: "console-thread", name: "测试任务", status: { type: "idle" } } }, new Date().toISOString());
+    gateway.observations.ingest(observation);
+    await page.locator('[data-nav="settings"]').click();
+    await page.locator("#owner-token").fill(ownerToken);
+    await page.locator("#owner-form button[type=submit]").click();
+    await waitFor("管理面解锁", async () => page.locator("#owner-panel").isVisible());
+    await page.locator('[data-nav="devices"]').click();
+    await waitFor("设备卡片", async () => (await page.locator("#devices-list .dev-card").count()) === 2);
+    page.on("dialog", (dialog) => void dialog.accept());
+    const card = page.locator("#devices-list .dev-card").nth(1);
+    await card.getByRole("button", { name: "暂停接入", exact: true }).click();
+    await waitFor("暂停生效", async () => card.getByRole("button", { name: "恢复接入", exact: true }).isVisible());
+    await waitFor("客户端断开", async () => (await companion.locator("#connection").textContent()) !== "已连接");
+    expect(await companion.evaluate(() => JSON.stringify(localStorage))).toBe(tokenBefore);
+    await card.getByRole("button", { name: "恢复接入", exact: true }).click();
+    await waitFor("原身份恢复", async () => (await companion.locator("#connection").textContent()) === "已连接");
+    await card.locator("summary").click();
+    await card.getByRole("button", { name: "使用只读权限模板" }).click();
+    await card.getByLabel("自定义可见范围").check();
+    await card.getByLabel("事项来源：webhook", { exact: true }).check();
+    await card.getByRole("button", { name: "保存权限" }).click();
+    await waitFor("权限落盘", async () => gateway.store.getDevice(device.id)?.scopes.join() === "activity:view");
+    await waitFor("表单刷新", async () => (await card.locator("summary").count()) === 1 && !(await card.locator("details").getAttribute("open")));
+    await card.locator("summary").click();
+    const sources = page.locator("#managed-sources");
+    await sources.getByRole("button", { name: "暂停该来源" }).click();
+    await waitFor("来源暂停", async () => sources.getByRole("button", { name: "恢复该来源" }).isVisible());
+    expect(gateway.authorization.enabled("source", "codex")).toBe(false);
+    await sources.getByRole("button", { name: "恢复该来源" }).click();
+    await waitFor("来源恢复", async () => sources.getByRole("button", { name: "暂停该来源" }).isVisible());
+    await card.locator("summary").click();
+    const evidence = join(process.cwd(), "artifacts", "management-console"); mkdirSync(evidence, { recursive: true });
+    await page.locator("#toast").waitFor({ state: "hidden" });
+    await page.setViewportSize({ width: 1360, height: 1050 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: join(evidence, `${engine}-desktop.png`), fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: join(evidence, `${engine}-mobile.png`), fullPage: true });
+    await page.locator('[data-nav="settings"]').click(); await page.locator("#owner-lock").click();
+    expect(await page.locator("#managed-sources").textContent()).toBe("");
+    await page.locator('[data-nav="inbox"]').click();
+    await postActivity(baseUrl, "Console 锁定后的消息");
+    await waitFor("日常收件箱仍可用", async () => (await page.locator("#activities").textContent())?.includes("Console 锁定后的消息"));
   });
 
   it("owner 解锁后切换 context、查看设备并批准新配对", async () => {

@@ -1,6 +1,8 @@
 import { deviceIngressConfig, type DeviceIngressConfig } from './device-ingress.js';
 import { nativePushConfig, type NativePushConfig } from "./native-push.js";
+import { hostname } from "node:os";
 import { resolve } from "node:path";
+import { parseSessionScanConfig, type SessionScanConfig } from "./adapters/session-scan.js";
 import {
   canonicalListenHost,
   effectiveListenHost,
@@ -28,6 +30,7 @@ export interface GatewayConfig {
   nativePush?: NativePushConfig;
   deviceIngress?: DeviceIngressConfig;
   quota?: QuotaConfig;
+  sessionScan?: SessionScanConfig;
   stt?: SttConfig;
   assistantLlm?: AssistantLlmConfig | null;
 }
@@ -298,6 +301,7 @@ export function loadConfig(
     nativePush: nativePushConfig(env),
     ...(deviceIngressConfig(env) ? { deviceIngress: deviceIngressConfig(env)! } : {}),
     quota: parseQuotaConfig(env),
+    sessionScan: parseSessionScanConfig(env, hostname()),
     stt: parseSttConfig(env),
     assistantLlm: parseAssistantLlmConfig(env),
   };

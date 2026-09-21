@@ -1,4 +1,4 @@
-import { UsageFacts } from "./usage-facts.js";
+import { latestByProviderStamp, UsageFacts } from "./usage-facts.js";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import type { QuotaConfig } from "./config.js";
@@ -9,6 +9,13 @@ const execFileAsync = promisify(execFile);
 const MAX_BUFFER_BYTES = 4 * 1024 * 1024;
 const MAX_TEXT_LENGTH = 512;
 const QUOTA_FAILURE = "配额采样失败：命令执行或来源数据不可用，保留历史窗口";
+
+export function quotaProviderLabel(provider: string): string {
+  if (provider === "devin") return "Devin";
+  if (provider === "grok") return "Grok Build";
+  if (provider === "zai" || provider === "glm") return "GLM";
+  return provider;
+}
 
 export interface QuotaWindowView {
   key: string;
@@ -179,7 +186,15 @@ export function parseQuotaCliOutput(stdout: string, receivedAt: string): QuotaPa
   if (!Array.isArray(parsed)) {
     throw new Error("配额采样输出必须是 JSON 数组");
   }
-  const rows: QuotaWindowRow[] = [];
+  const drafts: Array<{
+    provider: string;
+    account: string;
+    loginMethod: string | null;
+    label: string;
+    confidence: string | null;
+    sampledAt: string;
+    usage: Record<string, unknown>;
+  }> = [];
   let skippedProviders = 0;
   for (const entry of parsed) {
     const record = asRecord(entry);
@@ -191,10 +206,11 @@ export function parseQuotaCliOutput(stdout: string, receivedAt: string): QuotaPa
       continue;
     }
     const identity = asRecord(usage.identity);
-    const accountValue = identity?.accountEmail ?? identity?.accountID ?? identity?.providerID ?? "default";
+    const accountValue = identity?.accountEmail ?? identity?.accountID ?? identity?.accountOrganization ?? identity?.providerID ?? "default";
     const account = identityOrNull(accountValue, MAX_TEXT_LENGTH);
     const loginMethod = textOrNull(identity?.loginMethod);
-    const label = (loginMethod === null ? provider : `${provider} · ${loginMethod}`).slice(0, MAX_TEXT_LENGTH);
+    const display = quotaProviderLabel(provider);
+    const label = (loginMethod === null ? display : `${display} · ${loginMethod}`).slice(0, MAX_TEXT_LENGTH);
     const confidence = textOrNull(usage.dataConfidence)?.slice(0, 64) ?? null;
     const sampledAt = timestampOrNull(usage.updatedAt);
     // 没有来源时间就不能把一次读取伪装成新采样。
@@ -202,21 +218,42 @@ export function parseQuotaCliOutput(stdout: string, receivedAt: string): QuotaPa
       skippedProviders += 1;
       continue;
     }
-    const initialRows = rows.length;
+    drafts.push({ provider, account, loginMethod, label, confidence, sampledAt, usage });
+  }
+  const collisions = new Map<string, number>();
+  for (const draft of drafts) {
+    const key = `${draft.provider}\0${draft.account}`;
+    collisions.set(key, (collisions.get(key) ?? 0) + 1);
+  }
+  const used = new Set<string>();
+  const rows: QuotaWindowRow[] = [];
+  for (const draft of drafts) {
+    let account = draft.account;
+    if ((collisions.get(`${draft.provider}\0${draft.account}`) ?? 0) > 1 && draft.loginMethod) {
+      account = identityOrNull(`${draft.account}/${draft.loginMethod}`, MAX_TEXT_LENGTH) ?? draft.account;
+    }
+    let unique = account;
+    let serial = 2;
+    while (used.has(`${draft.provider}\0${unique}`)) {
+      unique = identityOrNull(`${account}#${serial}`, MAX_TEXT_LENGTH) ?? `${account}#${serial}`;
+      serial += 1;
+    }
+    used.add(`${draft.provider}\0${unique}`);
     const base = {
-      provider,
-      account,
-      label,
-      confidence,
-      sampledAt,
+      provider: draft.provider,
+      account: unique,
+      label: draft.label,
+      confidence: draft.confidence,
+      sampledAt: draft.sampledAt,
       receivedAt,
     };
+    const initialRows = rows.length;
     for (const key of ["primary", "secondary", "tertiary"] as const) {
-      const window = asRecord(usage[key]);
+      const window = asRecord(draft.usage[key]);
       if (window === null) continue;
       rows.push(windowRow(base, key, null, window));
     }
-    const extras = usage.extraRateWindows;
+    const extras = draft.usage.extraRateWindows;
     if (Array.isArray(extras)) {
       for (const extra of extras) {
         const extraRecord = asRecord(extra);
@@ -247,7 +284,11 @@ export function buildProjection(
   options: { staleMs: number; intervalMs: number },
 ): QuotaProjection {
   const state = store.quotaSamplerState();
-  const rows = store.listQuotaWindows();
+  const rows = latestByProviderStamp(
+    store.listQuotaWindows(),
+    (row) => `${row.provider}\0${row.account}`,
+    (row) => row.sampled_at,
+  );
   rows.sort((a, b) => {
     const provider = a.provider.localeCompare(b.provider);
     if (provider !== 0) return provider;
@@ -371,16 +412,30 @@ export class QuotaSampler {
       if (argv.length === 0 || argv[0] === undefined) {
         throw new Error("OCTO_QUOTA_COMMAND 为空");
       }
-      const { stdout } = await execFileAsync(argv[0], argv.slice(1), {
-        timeout: this.config.timeoutMs,
-        maxBuffer: MAX_BUFFER_BYTES,
-        windowsHide: true,
-        signal: controller.signal,
-      });
+      let stdout: string;
+      try {
+        stdout = (await execFileAsync(argv[0], argv.slice(1), {
+          timeout: this.config.timeoutMs,
+          maxBuffer: MAX_BUFFER_BYTES,
+          windowsHide: true,
+          signal: controller.signal,
+        })).stdout;
+      } catch (error) {
+        // CodexBar 在个别 provider 失败时仍可能 exit 1，但 stdout 已是可解析数组
+        if (controller.signal.aborted) return false;
+        const recovered = error !== null && typeof error === "object" && "stdout" in error
+          && typeof error.stdout === "string" ? error.stdout : "";
+        if (recovered.trim().length === 0) throw error;
+        stdout = recovered;
+      }
       if (controller.signal.aborted) return false;
       const { rows, skippedProviders } = parseQuotaCliOutput(stdout, new Date().toISOString());
       if (rows.length === 0) throw new Error("没有有效的配额窗口");
-      this.store.runInTransaction(() => { this.store.upsertQuotaWindows(rows); this.facts.importLegacy(rows); });
+      this.store.runInTransaction(() => {
+        this.store.replaceQuotaWindowsFromSample(rows);
+        this.facts.importLegacy(rows);
+        this.facts.forgetExcept(rows);
+      });
       this.facts.health("codexbar-cli", skippedProviders > 0 ? "partial_failure" : "healthy");
       this.store.recordQuotaSuccess(new Date().toISOString());
       if (skippedProviders > 0) {

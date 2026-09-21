@@ -18,7 +18,7 @@ export type LlmIntentOutcome =
   | { intent: null; reason: "timeout" | "network" | "http_error" | "invalid_output"; ms: number; status?: number };
 
 const KINDS: ReadonlyArray<AssistantIntent["kind"]> = [
-  "tasks.in_progress", "tasks.needs_attention", "tasks.history", "tasks.overview", "activities.unread",
+  "tasks.in_progress", "tasks.needs_attention", "tasks.history", "tasks.overview", "usage.overview", "activities.unread",
   "item.detail", "activity.mark_read", "activity.dismiss", "confirm.spoken", "cancel", "help", "unknown",
 ];
 const ORDINAL_KINDS = new Set<string>(["item.detail", "activity.mark_read", "activity.dismiss"]);
@@ -31,6 +31,7 @@ intent 只能取以下之一：
 - tasks.needs_attention：询问需要我处理、等我确认的任务
 - tasks.history：询问最近完成或结束的任务
 - tasks.overview：笼统询问任务情况
+- usage.overview：询问用量、额度、配额、已用比例、订阅窗口或 token 用量
 - activities.unread：查看未读事项、通知、消息
 - item.detail：查看刚才列表中某一条的详情
 - activity.mark_read：把某条事项标为已读

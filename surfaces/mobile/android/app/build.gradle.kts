@@ -3,6 +3,20 @@ android {
     namespace = "org.octoooo.r6.app"
     compileSdk = 37
     defaultConfig { applicationId = "org.octoooo.r6.android"; minSdk = 26; targetSdk = 37; versionCode = 1; versionName = "0.1-r6"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+    flavorDimensions += "surface"
+    productFlavors {
+        create("companion") {
+            dimension = "surface"
+            isDefault = true
+            applicationId = "org.octoooo.r6.android"
+            buildConfigField("boolean", "SMART_DISPLAY", "false")
+        }
+        create("display") {
+            dimension = "surface"
+            applicationId = "org.octoooo.r6.display"
+            buildConfigField("boolean", "SMART_DISPLAY", "true")
+        }
+    }
     defaultConfig {
         listOf("FIREBASE_APP_ID" to "firebaseAppId", "FIREBASE_PROJECT_ID" to "firebaseProjectId", "FIREBASE_API_KEY" to "firebaseApiKey", "FIREBASE_SENDER_ID" to "firebaseSenderId").forEach { (field, property) ->
             val value = providers.gradleProperty("octoooo.$property").orNull ?: ""

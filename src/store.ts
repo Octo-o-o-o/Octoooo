@@ -1798,6 +1798,26 @@ export class Store {
     return this.getContext();
   }
 
+  replaceQuotaWindowsFromSample(rows: QuotaWindowRow[]): void {
+    if (rows.length === 0) return;
+    const providers = [...new Set(rows.map((row) => row.provider))];
+    const keep = new Set(rows.map((row) => `${row.provider}\0${row.account}\0${row.window_key}`));
+    this.runInTransaction(() => {
+      const stale = this.database.prepare(
+        `SELECT provider, account, window_key FROM quota_windows WHERE provider IN (${providers.map(() => "?").join(",")})`,
+      ).all(...providers) as Array<{ provider: string; account: string; window_key: string }>;
+      const del = this.database.prepare(
+        "DELETE FROM quota_windows WHERE provider=? AND account=? AND window_key=?",
+      );
+      for (const row of stale) {
+        if (!keep.has(`${row.provider}\0${row.account}\0${row.window_key}`)) {
+          del.run(row.provider, row.account, row.window_key);
+        }
+      }
+      this.upsertQuotaWindows(rows);
+    });
+  }
+
   upsertQuotaWindows(rows: QuotaWindowRow[]): void {
     if (rows.length === 0) return;
     const upsert = this.database.prepare(

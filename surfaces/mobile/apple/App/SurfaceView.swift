@@ -56,7 +56,7 @@ struct SurfaceView: View {
         VStack(alignment:.leading, spacing:16) {
             HStack { Text(item.value["provider"].string ?? "订阅").font(.headline); Spacer(); Text(item.value["window"].string ?? "窗口未知").foregroundStyle(.secondary) }
             Text(UsageFormatting.label(item)).font(.system(size:38, weight:.medium, design:.rounded)).accessibilityIdentifier("usage-value")
-            if let value = item.value["value"].number { ProgressView(value:min(value,100), total:100).tint(blue).accessibilityLabel("已用 \(Int(value)) 百分比") }
+            if item.value["metric"].string != "token_count", let value = item.value["value"].number { ProgressView(value:min(value,100), total:100).tint(blue).accessibilityLabel("已用 \(Int(value)) 百分比") }
             HStack { Text(item.value["account"].string ?? "受限账号"); Spacer(); Text(UsageFormatting.stale(item) ? "旧采样 · 非实时" : "采样有效") }.font(.caption).foregroundStyle(.secondary)
         }.padding(22).background(Color.white.opacity(0.05), in:RoundedRectangle(cornerRadius:20))
     }
@@ -122,7 +122,7 @@ struct SurfaceView: View {
                 }
                 #if os(iOS)
                 Section("Siri 与快捷指令") {
-                    Text("App 快捷指令不会出现在「所有快捷指令」的色块里。请点下面的链接，或在快捷指令搜索框输入 Anyvia。对 Siri 说「问 Anyvia」或「Anyvia 播报」。").font(.footnote)
+                    Text("App 快捷指令不会出现在「所有快捷指令」的色块里。请点下面的链接，或在快捷指令搜索框输入 Anyvia。对 Siri 说「问阿尼娅」或「阿尼娅用量」。").font(.footnote)
                     SiriTipView(intent: BriefingIntent())
                     ShortcutsLink()
                     Toggle("允许锁屏执行已读和忽略", isOn: $allowLockScreenActions)

@@ -12,6 +12,7 @@ export interface SourceObservation {
   instance_id: string;
   host_id: string;
   native_id: string;
+  parent_native_id?: string;
   source_observed_at: string;
   received_at: string;
   observation_id: string;
@@ -22,6 +23,9 @@ export interface SourceObservation {
   title: string;
 }
 export type ObservationInput = Omit<SourceObservation, "received_at">;
+export type ObservationTitleResolver = (pending: SourceObservation[]) => Map<string, string>;
+export type ObservationSessionIndex = () => Set<string>;
+const CLAUDE_LIKE_SOURCES = new Set(["claude-code", "kimi", "glm", "dsh", "codebuddy", "workbuddy", "opencode", "qwen", "qoder"]);
 export interface SourceIdentity { source_id: string; instance_id: string; host_id: string }
 export function sourceIdentityKey(value: SourceIdentity, nativeId: string): string {
   return createHash("sha256").update(JSON.stringify([value.source_id, value.instance_id, value.host_id, nativeId])).digest("hex");
@@ -30,9 +34,16 @@ export function sourceIdentityKey(value: SourceIdentity, nativeId: string): stri
 export function sourceInstanceKey(value: SourceIdentity): string {
   return sourceIdentityKey(value, "");
 }
-/** 观测新鲜期：等待处理通常持续较久且 hook 没有心跳，放宽到 30 分钟；其余状态 5 分钟。 */
-export function sourceFreshMs(status: SourceStatus): number {
-  return status === "needs_attention" ? 30 * 60_000 : 5 * 60_000;
+/** 来源任务保留近 3 天；超过窗口后任何状态都不再列出。 */
+export const SOURCE_HISTORY_MS = 3 * 24 * 60 * 60_000;
+/** 观测新鲜期：等待处理 30 分钟；进行中 5 分钟；其余不因年龄标 stale。 */
+export function sourceFreshMs(status: SourceStatus): number | null {
+  if (status === "needs_attention") return 30 * 60_000;
+  if (status === "running") return 5 * 60_000;
+  return null;
+}
+export function genericObservationTitle(title: string): boolean {
+  return /^(来源任务|(Claude Code|Codex|Cursor|Grok|Kimi|GLM|Devin|DeepSeek Harness|CodeBuddy|WorkBuddy|OpenCode|Qwen|Qoder)( 任务| 导出观测)?)$/u.test(title.trim());
 }
 export function identityText(value: unknown): string {
   if (typeof value !== "string" || !/^[A-Za-z0-9_.:-]{1,256}$/.test(value)) throw new ClientError("来源身份无效");
@@ -43,7 +54,7 @@ export function observationInput(value: unknown): ObservationInput {
   if (!validR6Contract("source-observation-input", value)) throw new ClientError("来源观测字段无效");
   const r = value as Record<string, unknown>;
   const keys = ["schema_version", "source_id", "instance_id", "host_id", "native_id", "source_observed_at", "observation_id", "status", "capability", "availability", "reason", "title"];
-  if (Object.keys(r).some((key) => !keys.includes(key)) || r.schema_version !== "1.2.0" || r.capability !== "observe" ||
+  if (Object.keys(r).some((key) => !keys.includes(key) && key !== "parent_native_id") || r.schema_version !== "1.2.0" || r.capability !== "observe" ||
       !["running", "needs_attention", "idle", "completed", "failed", "unknown"].includes(String(r.status)) ||
       !["healthy", "unconfigured", "authentication_failed", "partial_failure", "unreachable", "stale"].includes(String(r.availability)) ||
       typeof r.title !== "string" || r.title.length > 256 ||
@@ -52,11 +63,22 @@ export function observationInput(value: unknown): ObservationInput {
     throw new ClientError("来源观测字段无效");
   }
   for (const key of ["source_id", "instance_id", "host_id", "native_id", "observation_id"]) identityText(r[key]);
-  return { ...Object.fromEntries(keys.map((key) => [key, r[key]])), source_observed_at: new Date(r.source_observed_at).toISOString() } as unknown as ObservationInput;
+  const parent = r.parent_native_id === undefined ? undefined : identityText(r.parent_native_id);
+  if (parent !== undefined && parent === r.native_id) throw new ClientError("来源观测字段无效");
+  return {
+    ...Object.fromEntries(keys.map((key) => [key, r[key]])),
+    source_observed_at: new Date(r.source_observed_at).toISOString(),
+    ...(parent ? { parent_native_id: parent } : {}),
+  } as unknown as ObservationInput;
 }
 
 export class SourceObservations {
-  constructor(private readonly store: Store, private readonly authorization: QueryAuthorization) {
+  constructor(
+    private readonly store: Store,
+    private readonly authorization: QueryAuthorization,
+    private readonly titleResolver?: ObservationTitleResolver,
+    private readonly sessionIndex?: ObservationSessionIndex,
+  ) {
     store.database.exec(`
       CREATE TABLE IF NOT EXISTS source_health (
         identity_key TEXT PRIMARY KEY, identity_json TEXT NOT NULL, status TEXT NOT NULL, updated_at TEXT NOT NULL
@@ -98,26 +120,41 @@ export class SourceObservations {
   /** `previous` is the status of the observation that was current for this task before this call (null when first seen). */
   ingest(input: ObservationInput, now = new Date().toISOString()): { changed: boolean; observation: SourceObservation; previous: SourceStatus | null } {
     const value = observationInput(input);
+    if (!this.authorization.enabled("source", value.source_id)) throw new ClientError("来源接入已暂停", 403);
     if (Date.parse(value.source_observed_at) > Date.parse(now) + 300000) throw new ClientError("来源观测时间超前");
     return this.store.runInTransaction(() => {
       const key = sourceIdentityKey(value, value.native_id);
       const existing = this.store.database.prepare("SELECT data_json FROM source_observations WHERE observation_id=?").get(value.observation_id) as { data_json: string } | undefined;
       if (existing) {
         const prior = JSON.parse(existing.data_json) as SourceObservation;
-        const priorInput = Object.fromEntries(Object.entries(prior).filter(([key]) => key !== "received_at"));
-        if (JSON.stringify(priorInput) !== JSON.stringify(value)) throw new ClientError("观测标识内容冲突", 409);
+        const drop = (row: object) => Object.fromEntries(Object.entries(row).filter(([key]) => key !== "received_at" && key !== "title"));
+        if (JSON.stringify(drop(prior)) !== JSON.stringify(drop(value))) throw new ClientError("观测标识内容冲突", 409);
         return { changed: false, observation: prior, previous: this.currentStatus(key) };
       }
-      const observation = { ...value, received_at: now };
       const previous = this.currentStatus(key);
+      const current = this.store.database.prepare(`SELECT o.observed_at,o.data_json FROM source_current c
+        JOIN source_observations o ON c.observation_id=o.observation_id WHERE c.source_key=?`).get(key) as { observed_at: string; data_json: string } | undefined;
+      const changed = !current || value.source_observed_at >= current.observed_at;
+      let observation = { ...value, received_at: now };
+      if (changed && current) {
+        const prior = JSON.parse(current.data_json) as SourceObservation;
+        if (genericObservationTitle(observation.title) && !genericObservationTitle(prior.title)) {
+          observation = { ...observation, title: prior.title };
+        }
+      }
       this.store.database.prepare("INSERT INTO source_observations VALUES (?,?,?,?,?)")
         .run(value.observation_id, key, value.source_observed_at, now, JSON.stringify(observation));
-      const current = this.store.database.prepare(`SELECT o.observed_at,o.observation_id FROM source_current c
-        JOIN source_observations o ON c.observation_id=o.observation_id WHERE c.source_key=?`).get(key) as { observed_at: string; observation_id: string } | undefined;
-      const changed = !current || value.source_observed_at > current.observed_at;
       if (changed) this.store.database.prepare("INSERT INTO source_current VALUES (?,?) ON CONFLICT(source_key) DO UPDATE SET observation_id=excluded.observation_id").run(key, value.observation_id);
       return { changed, observation, previous };
     });
+  }
+  private namedTitle(sourceKey: string): string | null {
+    const rows = this.store.database.prepare("SELECT data_json FROM source_observations WHERE source_key=? ORDER BY observed_at DESC").all(sourceKey) as Array<{ data_json: string }>;
+    for (const row of rows) {
+      const title = (JSON.parse(row.data_json) as SourceObservation).title;
+      if (!genericObservationTitle(title)) return title;
+    }
+    return null;
   }
   private currentStatus(key: string): SourceStatus | null {
     const row = this.store.database.prepare(`SELECT o.data_json FROM source_current c
@@ -127,23 +164,40 @@ export class SourceObservations {
   list(deviceId?: string, now = Date.now()): SourceObservation[] {
     const rows = this.store.database.prepare(`SELECT c.source_key,o.data_json FROM source_current c
       JOIN source_observations o ON o.observation_id=c.observation_id ORDER BY c.source_key`).all() as Array<{ source_key: string; data_json: string }>;
-    return rows.flatMap((row) => {
+    const projected: SourceObservation[] = [];
+    const generics: SourceObservation[] = [];
+    const knownSessions = this.sessionIndex?.();
+    for (const row of rows) {
       const value = JSON.parse(row.data_json) as SourceObservation;
-      if (deviceId !== undefined && !this.authorization.sourceObservationAllowed(deviceId, [row.source_key, sourceInstanceKey(value)])) return [];
+      if (deviceId !== undefined && !this.authorization.sourceObservationAllowed(deviceId, [row.source_key, sourceInstanceKey(value)])) continue;
+      if (knownSessions && CLAUDE_LIKE_SOURCES.has(value.source_id) && !knownSessions.has(`${value.source_id}:${value.native_id}`)) continue;
       const health = this.store.database.prepare("SELECT status FROM source_health WHERE identity_key=?").get(sourceIdentityKey(value, "")) as { status: SourceHealth } | undefined;
       if (health && health.status !== "healthy") {
         value.availability = health.status;
         value.reason = ({ unconfigured: "not_configured", authentication_failed: "auth_failed", partial_failure: "partial", unreachable: "unreachable", stale: "expired", healthy: null })[health.status];
       }
-      if ((now < Date.parse(value.source_observed_at) || now - Date.parse(value.source_observed_at) > sourceFreshMs(value.status)) && value.availability === "healthy") {
+      const observedAt = Date.parse(value.source_observed_at);
+      const ageMs = now - observedAt;
+      if (Number.isFinite(observedAt) && ageMs > SOURCE_HISTORY_MS) continue;
+      const freshMs = sourceFreshMs(value.status);
+      if (freshMs !== null && (now < observedAt || ageMs > freshMs) && value.availability === "healthy") {
         value.availability = "stale"; value.reason = "expired";
       }
-      if (deviceId !== undefined) {
-        const device = this.store.getDevice(deviceId)!;
-        if (device.presentation_cap !== "full" || device.auth_class !== "strong" || device.occasion !== "work" ||
-            device.form_factor === "wearable" || this.authorization.description(deviceId).parent_id !== null) value.title = "来源任务";
+      if (genericObservationTitle(value.title)) {
+        const named = this.namedTitle(row.source_key);
+        if (named) value.title = named;
+        else generics.push(value);
       }
-      return [value];
-    });
+      projected.push(value);
+    }
+    if (generics.length > 0 && this.titleResolver) {
+      const resolved = this.titleResolver(generics);
+      for (const value of projected) {
+        if (!genericObservationTitle(value.title)) continue;
+        const title = resolved.get(`${value.source_id}:${value.native_id}`);
+        if (title) value.title = title;
+      }
+    }
+    return projected;
   }
 }

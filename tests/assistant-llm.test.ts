@@ -47,6 +47,7 @@ describe("意图模型输出严格校验", () => {
     expect(parseLlmIntent('{"intent":"activity.dismiss","ordinal":-1}')).toEqual({ kind: "activity.dismiss", ordinal: -1 });
     expect(parseLlmIntent('{"intent":"item.detail"}')).toEqual({ kind: "item.detail", ordinal: null });
     expect(parseLlmIntent('{"intent":"tasks.in_progress","ordinal":3}')).toEqual({ kind: "tasks.in_progress" });
+    expect(parseLlmIntent('{"intent":"usage.overview"}')).toEqual({ kind: "usage.overview" });
     expect(parseLlmIntent('{"intent":"delete_everything"}')).toBeNull();
     expect(parseLlmIntent('{"intent":"activity.mark_read","ordinal":0}')).toBeNull();
     expect(parseLlmIntent('{"intent":"activity.mark_read","ordinal":"1"}')).toBeNull();

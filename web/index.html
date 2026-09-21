@@ -112,7 +112,7 @@
               <span class="grow"></span>
               <button id="sources-refresh" class="btn small" type="button">刷新视图</button>
             </div>
-            <p class="section-note">任务状态来自来源上报，不由已读或关闭事项推断；观测过期或来源失联时只显示“无法确认”，不当成已停止。</p>
+            <p class="section-note">任务状态来自本机会话扫描与 hook 上报，不由已读或关闭事项推断。近三天已结束的会话保留为历史任务；进行中超过 5 分钟、等待处理超过 30 分钟未更新时只显示“无法确认”，不当成已停止。</p>
             <p id="sources-status" class="section-note" role="status">尚未读取</p>
             <div id="sources-stats" class="source-stats" hidden></div>
             <div id="sources-list" class="grid2"></div>
@@ -152,7 +152,7 @@
           <!-- 设备（owner） -->
           <section class="view" id="view-devices" aria-labelledby="devices-title" hidden>
             <div class="view-head">
-              <h2 id="devices-title">设备</h2>
+              <h2 id="devices-title">设备与 AI 接入</h2>
               <span class="sub">owner 视图</span>
               <span class="grow"></span>
               <button id="devices-refresh" class="btn small" type="button">刷新</button>
@@ -161,6 +161,13 @@
             <div id="devices-list" class="grid2"></div>
             <h3 class="day-label">待批准配对</h3>
             <div id="pairings-list" class="rows"></div>
+            <h3 class="day-label">AI / 任务来源</h3>
+            <p class="section-note">按实际观测显示。暂停只阻止该来源所有实例的新任务上报，不停止外部 AI，也不暂停独立的用量采样。</p>
+            <div id="managed-sources" class="grid2"></div>
+            <details class="setcard"><summary>配置中的 Provider 清单</summary>
+              <p class="section-note">配置允许不等于已连接；静态 AI 盘点与任务来源分别列示。新增 adapter 与凭据仍按接入手册配置。</p>
+              <div id="managed-providers" class="rows"></div>
+            </details>
           </section>
 
           <!-- 设置 -->

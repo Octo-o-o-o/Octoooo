@@ -30,4 +30,25 @@ describe("assistantIdentityStillValid", () => {
       ready: true, current: { ...current, scopes: ["quota:view"] }, expectedTokenHash: "abc", authorizationActive: true,
     })).toBe(false);
   });
+
+  it("turns 写回允许 activity:view 或 quota:view", () => {
+    expect(assistantIdentityStillValid({
+      ready: true,
+      current: { token_hash: "abc", revoked_at: null, scopes: ["quota:view"] },
+      expectedTokenHash: "abc",
+      authorizationActive: true,
+      requiredScopes: ["activity:view", "quota:view"],
+    })).toBe(true);
+    expect(assistantIdentityStillValid({
+      ready: true, current, expectedTokenHash: "abc", authorizationActive: true,
+      requiredScopes: ["activity:view", "quota:view"],
+    })).toBe(true);
+    expect(assistantIdentityStillValid({
+      ready: true,
+      current: { token_hash: "abc", revoked_at: null, scopes: ["reply:create"] },
+      expectedTokenHash: "abc",
+      authorizationActive: true,
+      requiredScopes: ["activity:view", "quota:view"],
+    })).toBe(false);
+  });
 });

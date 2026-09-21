@@ -225,6 +225,7 @@
 | V-SHOW8 | Show 8 / 10 | 8–10″ 1280×800 | 触+语音 | M | L33 | P2 |
 | V-HUB | Nest Hub / Max | 7″ 1024×600 / 10″ 1280×800 | 触+语音；Hub 无摄 | M | L33 | P2 |
 | V-XIAOI8 | 小爱触屏 8 | 1280×800 | 触+小爱 | M | L33 | P2 |
+| V-GM800 | 国美云 GM800 桌面智慧屏 | 8″ 1280×800@160dpi；DC 插电固定 | 触（语音后置） | M；弱端无批准/回发 | **L49** | P0 |
 | V-SHOW15 | Show 15/21 | 1920×1080 墙挂 | 触 | 弱十英尺 M | L29/L33 | P3 |
 | V-VISION | Vision Pro | 空间窗；~34 PPD 待核 | 眼+手+Siri | 短戴 M | L37 | P4 |
 | V-QUEST | Quest 3 | 2064×2208/眼 | 手柄+手+语音 | M | L37 | P4 |
@@ -258,7 +259,8 @@
 | `cloud-*` | C-CLOUD | L39 | 台数待核 |
 | `ipad-pro` | T-PRO11（一组） | L05 | 13 尺码待核，不双 P0 |
 | `matepad-mini` | T-MATEMINI | L06 | CSS vp 待核；笔未在 02 点名 |
-| `android-tbd` `kind:mobile` | P-AND-POCKET | L08 | **不是** Desk Pad；T-AND-DESK 是规划 P1 |
+| `android-tbd` `kind:mobile` | P-AND-POCKET | L08 | **不是** Desk Pad，也**不是**智慧屏；T-AND-DESK 是规划中的可移动 Pad |
+| `gm800-smart-display` `kind:ambient` | V-GM800 | **L49** | 桌面智慧屏；独立 APK，不要映射进 android-tbd / T-AND-* |
 | `iphone-pocket`（02 规划） | 通用 Pocket，不是 P-MINI | L08 | 13 mini 未持有 |
 | KEY2（仅 00-inputs） | P-KEY2 | L09 | **P3** |
 | `experiments/ipad2-monitor` | T-IPAD2 | L07 | 假数据轮询 |
@@ -276,6 +278,7 @@
 
 | 别并 | 原因 |
 |---|---|
+| GM800 智慧屏与 T-AND-DESK / android-tbd | 固定电器 vs 可移动 Pad/手机；身份是 ambient+fixed，不是 mobile/tablet |
 | 掌机 1280 与旧 13″ 1280 | 距离/握持/输入完全不同 |
 | Ally 1920 CSS 与 24″ 1080p | 一个在手里，一个在桌上 |
 | Mac mini 三态 | 无 UI / 有人外接 / 无人常亮 |

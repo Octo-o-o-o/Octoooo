@@ -3,6 +3,7 @@ import { createServer, type Server } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 import { ASSISTANT_MAX_SPEECH_BYTES, ASSISTANT_TURNS_PER_MINUTE, formatAssistantSpeech } from "../src/assistant.js";
 import { parseAssistantLlmConfig } from "../src/config.js";
+import { usageKey } from "../src/usage-facts.js";
 import { owner, r6Gateway, source } from "./helpers/r6-gateway.js";
 
 type Fixture = Awaited<ReturnType<typeof r6Gateway>>;
@@ -27,13 +28,13 @@ function turnBody(text: string, extras: Record<string, unknown> = {}) {
 }
 
 describe("HTTP 文本助手入口", () => {
-  it("设备鉴权：无凭据 401，无 activity:view 为 403 forbidden，owner/source 不能用", async () => {
+  it("设备鉴权：无凭据 401，仅 reply:create 为 403 forbidden，owner/source 不能用", async () => {
     const f = await boot();
     const phone = await f.pair("http-auth");
-    const viewer = await f.pair("http-viewer");
+    const speaker = await f.pair("http-speaker");
     f.gateway.store.database
       .prepare("UPDATE devices SET scopes=? WHERE id=?")
-      .run(JSON.stringify(["quota:view"]), viewer.id);
+      .run(JSON.stringify(["reply:create"]), speaker.id);
     const body = turnBody("查看未读事项");
     const raw = await fetch(`${f.url}/v1/assistant/turns`, {
       method: "POST",
@@ -41,7 +42,7 @@ describe("HTTP 文本助手入口", () => {
       body: JSON.stringify(body),
     });
     expect(raw.status).toBe(401);
-    const forbidden = await f.request("/v1/assistant/turns", viewer.token, "POST", body, viewer.id);
+    const forbidden = await f.request("/v1/assistant/turns", speaker.token, "POST", body, speaker.id);
     expect(forbidden.status).toBe(403);
     expect(await forbidden.json()).toMatchObject({ error: { code: "forbidden" } });
     expect((await f.request("/v1/assistant/turns", owner, "POST", body, phone.id)).status).toBe(401);
@@ -176,6 +177,118 @@ describe("HTTP 文本助手入口", () => {
     expect(confirmed.status).toBe(200);
     expect(await confirmed.json()).toMatchObject({ status: "executed", speech: expect.stringContaining("已标为已读") });
   });
+
+  it("quota:view 可问用量；仅 activity:view 不能看窗口；quota-only 问未读不泄露事项", async () => {
+    const f = await boot();
+    const quota = await f.pair("http-quota");
+    const tasks = await f.pair("http-tasks", ["activity:view"]);
+    f.gateway.store.database
+      .prepare("UPDATE devices SET scopes=? WHERE id=?")
+      .run(JSON.stringify(["quota:view"]), quota.id);
+    const secretTitle = "机密事项标题-quota-only";
+    expect((await f.request("/v1/events", source, "POST", { title: secretTitle, body: "不应泄露" })).status).toBe(201);
+    const observedAt = new Date().toISOString();
+    const fact = {
+      provider: "codex", account: "private@example.com", window: "5h", metric: "used_percent",
+      observed_at: observedAt, value: 42, resets_at: null, window_minutes: 300,
+    };
+    expect((await f.request("/v2/aindle/usage", source, "POST", fact)).status).toBe(200);
+
+    const usage = await f.request("/v1/assistant/turns", quota.token, "POST", {
+      ...turnBody("查看用量"), channel: "siri",
+    }, quota.id);
+    expect(usage.status).toBe(200);
+    const reply = await usage.json() as { status: string; intent: string; speech?: string; text: string; conversation_id: string };
+    expect(reply).toMatchObject({ status: "completed", intent: "usage.overview" });
+    expect(reply.speech).toContain("已用 42%");
+    expect(reply.text).toContain("已用 42%");
+    expect(reply.speech).not.toContain("private@example.com");
+    expect(reply.text).not.toContain("private@example.com");
+    expect(reply.text).not.toContain(secretTitle);
+
+    const unread = await f.request("/v1/assistant/turns", quota.token, "POST", {
+      conversation_id: reply.conversation_id, turn_id: randomUUID(), text: "查看未读事项",
+    }, quota.id);
+    expect(unread.status).toBe(200);
+    const unreadBody = await unread.json() as { status: string; error?: { code: string }; text: string; speech?: string };
+    expect(unreadBody).toMatchObject({ status: "failed", error: { code: "forbidden" } });
+    expect(JSON.stringify(unreadBody)).not.toContain(secretTitle);
+    expect(JSON.stringify(unreadBody)).not.toContain("不应泄露");
+
+    const noQuota = await f.request("/v1/assistant/turns", tasks.token, "POST", turnBody("查看用量"), tasks.id);
+    expect(noQuota.status).toBe(200);
+    const denied = await noQuota.json() as { status: string; error?: { code: string }; text: string };
+    expect(denied).toMatchObject({ status: "failed", error: { code: "forbidden" } });
+    expect(denied.text).toContain("用量");
+    expect(JSON.stringify(denied)).not.toContain("已用 42");
+    expect(JSON.stringify(denied)).not.toContain("private@example.com");
+  });
+
+  it("legacy 可见全部用量；explicit 只见授权 key；详情可念；对用量 mark_read 失败", async () => {
+    const f = await boot();
+    const phone = await f.pair("http-usage-grant");
+    const now = new Date().toISOString();
+    const visible = {
+      provider: "codex", account: "ok@example.com", window: "5h", metric: "used_percent",
+      observed_at: now, value: 18, resets_at: null, window_minutes: 300,
+    };
+    const hidden = {
+      provider: "claude", account: "hidden@example.com", window: "weekly", metric: "used_percent",
+      observed_at: now, value: 77, resets_at: null, window_minutes: 10_080,
+    };
+    expect((await f.request("/v2/aindle/usage", source, "POST", visible)).status).toBe(200);
+    expect((await f.request("/v2/aindle/usage", source, "POST", hidden)).status).toBe(200);
+
+    const all = await f.request("/v1/assistant/turns", phone.token, "POST", turnBody("查看用量"), phone.id);
+    expect(all.status).toBe(200);
+    const allBody = await all.json() as { text: string; speech?: string };
+    expect(allBody.text).toContain("已用 18%");
+    expect(allBody.text).toContain("已用 77%");
+    expect(allBody.text).not.toContain("ok@example.com");
+    expect(allBody.text).not.toContain("hidden@example.com");
+
+    const key = usageKey({ provider: "codex", account: "ok@example.com", window: "5h", metric: "used_percent" });
+    expect((await f.request(`/v1/owner/devices/${phone.id}/query-grant`, owner, "PUT", {
+      source_ids: [], activity_ids: [], source_keys: [key], include_history: false,
+    })).status).toBe(200);
+
+    const listed = await f.request("/v1/assistant/turns", phone.token, "POST", turnBody("查看用量"), phone.id);
+    expect(listed.status).toBe(200);
+    const body = await listed.json() as { text: string; speech?: string; conversation_id: string };
+    expect(body.text).toContain("已用 18%");
+    expect(body.speech).toContain("已用 18%");
+    expect(body.text).not.toContain("77");
+    expect(body.text).not.toContain("hidden@example.com");
+
+    const detail = await f.request("/v1/assistant/turns", phone.token, "POST", {
+      conversation_id: body.conversation_id, turn_id: randomUUID(), text: "第一条详细说说",
+    }, phone.id);
+    expect(detail.status).toBe(200);
+    const detailBody = await detail.json() as { intent: string; text: string; speech?: string };
+    expect(detailBody.intent).toBe("item.detail");
+    expect(detailBody.text).toContain("Codex");
+    expect(detailBody.text).toContain("5h");
+    expect(detailBody.text).toContain("账号：ok");
+    expect(detailBody.text).not.toContain("受限账号");
+    expect(detailBody.text).not.toContain("ok@example.com");
+    expect(detailBody.speech).toContain("已用 18%");
+    expect(detailBody.speech).not.toContain("ok@example.com");
+
+    const mark = await f.request("/v1/assistant/turns", phone.token, "POST", {
+      conversation_id: body.conversation_id, turn_id: randomUUID(), text: "把第一条标为已读",
+    }, phone.id);
+    expect(mark.status).toBe(200);
+    expect(await mark.json()).toMatchObject({ status: "failed", error: { code: "unsupported_target" } });
+
+    expect((await f.request(`/v1/owner/devices/${phone.id}/query-grant`, owner, "PUT", {
+      source_ids: [], activity_ids: [], source_keys: [], include_history: false,
+    })).status).toBe(200);
+    const empty = await f.request("/v1/assistant/turns", phone.token, "POST", turnBody("Codex 额度怎么样"), phone.id);
+    expect(empty.status).toBe(200);
+    expect(await empty.json()).toMatchObject({
+      status: "completed", intent: "usage.overview", text: "授权范围内暂无用量采样。",
+    });
+  });
 });
 
 describe("speech 格式化与 LLM 默认超时", () => {
@@ -196,6 +309,29 @@ describe("speech 格式化与 LLM 默认超时", () => {
     expect(speech).not.toContain("任务丁");
     expect(speech).toContain("还有 2 项没念");
     expect(Buffer.byteLength(speech)).toBeLessThanOrEqual(ASSISTANT_MAX_SPEECH_BYTES);
+  });
+
+  it("用量列表最多念 3 项，空列表不区分 grant 与无观测", () => {
+    const speech = formatAssistantSpeech({
+      status: "completed", intent: "usage.overview", text: "屏幕长文案",
+      items: [
+        { ref: 1, kind: "usage", title: "Codex 5h 已用 10%", status: "fresh", source: "codex", at: "2026-09-16T00:00:00Z" },
+        { ref: 2, kind: "usage", title: "Claude weekly 已用 20%", status: "fresh", source: "claude", at: "2026-09-16T00:00:00Z" },
+        { ref: 3, kind: "usage", title: "Cursor 5h 已用 30%", status: "stale", source: "cursor", at: "2026-09-16T00:00:00Z" },
+        { ref: 4, kind: "usage", title: "OpenAI 5h 已用 40%", status: "fresh", source: "openai", at: "2026-09-16T00:00:00Z" },
+      ],
+      counts: { usage: 4, usage_stale: 1 },
+    });
+    expect(speech).toContain("Codex 5h");
+    expect(speech).toContain("Cursor 5h");
+    expect(speech).not.toContain("OpenAI");
+    expect(speech).toContain("还有 1 项没念");
+    expect(speech).toContain("其中 1 项是旧采样");
+    expect(Buffer.byteLength(speech)).toBeLessThanOrEqual(ASSISTANT_MAX_SPEECH_BYTES);
+    expect(formatAssistantSpeech({
+      status: "completed", intent: "usage.overview", text: "授权范围内暂无用量采样。",
+      counts: { usage: 0, usage_stale: 0 }, items: [],
+    })).toBe("授权范围内暂无用量采样。");
   });
 
   it("未配置超时变量时默认 2500ms", () => {

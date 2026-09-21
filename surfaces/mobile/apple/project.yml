@@ -15,8 +15,8 @@ settings:
     GENERATE_INFOPLIST_FILE: YES
     INFOPLIST_KEY_CFBundleDisplayName: Anyvia
     SWIFT_STRICT_CONCURRENCY: complete
-    CURRENT_PROJECT_VERSION: 3
-    MARKETING_VERSION: '1.0.2'
+    CURRENT_PROJECT_VERSION: 4
+    MARKETING_VERSION: '1.0.3'
     INFOPLIST_KEY_OctoKeychainAccessGroup: $$(AppIdentifierPrefix)org.octoooo.r6.shared
 targets:
   Octoooo:
@@ -38,8 +38,8 @@ targets:
           - zh-Hans
           - en
         CFBundleSpokenName: 阿尼娅
-        CFBundleShortVersionString: "1.0.2"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "1.0.3"
+        CFBundleVersion: "4"
         INAlternativeAppNames:
           - INAlternativeAppName: 阿尼娅
             INAlternativeAppNamePronunciationHint: a ni ya

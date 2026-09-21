@@ -49,7 +49,7 @@ TLS 设备入口（`OCTO_DEVICE_TLS_ENABLED`）与设备入口中继共用白名
 ```
 
 - `conversation_id` 与 `turn_id` 必须同时出现，出现即为助手模式；助手模式禁止 `submit:true`、`activity_id`、`request_id`。不带这两个字段时保留原草稿/test-inbox 语义（见 [核心协议](README.md#语音输入audio)）。
-- 所有 `audio.*` 需要 `reply:create`；助手模式还需要 `activity:view`。
+- 草稿/提交音频需要 `reply:create`。助手模式（同时带 `conversation_id` 与 `turn_id`）只需 `activity:view` 或 `quota:view`，不因此获得回发。
 
 | 限制 | 值 | 违反时 |
 |---|---|---|
@@ -95,7 +95,7 @@ POST /v1/assistant/turns          {conversation_id, turn_id, text, channel?}
 POST /v1/assistant/confirmations  {conversation_id, turn_id, confirmation_id, option, channel?}
 ```
 
-鉴权同其余设备 HTTP：`Authorization: Bearer`、`x-octo-device-id`、`Octoooo-Protocol-Version`。turns 与 confirmations 均需设备身份；无凭据 401，无 `activity:view` 为 403 `forbidden`，owner/source token 不能使用。`channel` 为可选枚举 `siri | shortcuts | watch-siri | device`，缺省 `device`，只进 `voice.*` 日志；非法值 400。turns 超出每设备每分钟 30 次时 HTTP 回 429 且 `error.code = rate_limited`。
+鉴权同其余设备 HTTP：`Authorization: Bearer`、`x-octo-device-id`、`Octoooo-Protocol-Version`。turns 与 confirmations 均需设备身份；无凭据 401，turns 无 `activity:view` 且无 `quota:view` 为 403 `forbidden`，confirmations 仍要 `activity:view`，owner/source token 不能使用。`channel` 为可选枚举 `siri | shortcuts | watch-siri | device`，缺省 `device`，只进 `voice.*` 日志；非法值 400。turns 超出每设备每分钟 30 次时 HTTP 回 429 且 `error.code = rate_limited`。
 
 ```json
 {"type":"assistant.turn","conversation_id":"<uuid>","turn_id":"<uuid>","text":"请你帮我查看当前正在进行中的任务有哪些。"}
@@ -103,10 +103,10 @@ POST /v1/assistant/confirmations  {conversation_id, turn_id, confirmation_id, op
 
 ```json
 {"type":"assistant.reply","conversation_id":"…","turn_id":"…","status":"completed","intent":"tasks.in_progress",
- "text":"当前有 1 项任务正在进行：…","speech":"当前有 1 项任务进行中：来源任务。",
+ "text":"当前有 1 项任务正在进行：…","speech":"当前有 1 项任务进行中：Inbox scan。",
  "scope":{"task_sources":"granted","unread_activities":58,"reporting_sources":["Claude Code"]},
  "counts":{"in_progress":1,"in_progress_stale":1,"needs_attention":1,"history":1,"unread":58},
- "items":[{"ref":1,"kind":"task","title":"来源任务","status":"running","source":"claude-code","at":"…"}]}
+ "items":[{"ref":1,"kind":"task","title":"Inbox scan · Octoooo","status":"running","source":"claude-code","at":"…"}]}
 ```
 
 - `status` ∈ `completed`、`needs_confirmation`、`failed`、`cancelled`；`failed` 附 `error.code`：`forbidden`、`turn_conflict`、`rate_limited`、`no_context`、`ambiguous_target`、`not_found`、`unsupported_target`。
@@ -119,12 +119,13 @@ POST /v1/assistant/confirmations  {conversation_id, turn_id, confirmation_id, op
 | 意图 | 数据 | 说明 |
 |---|---|---|
 | `tasks.in_progress` | 来源任务观测 `status=running` 且 `availability=healthy` | 最后一次为 running 但观测过期的单列为“无法确认”，不计入进行中 |
-| `tasks.needs_attention` | `status=needs_attention` 且 `availability=healthy` | 需要在电脑上的对应会话处理；设备端只读。新鲜期 30 分钟（其余状态 5 分钟，2026-09-15），过期同样单列“无法确认” |
-| `tasks.history` | `completed`、`failed`、`idle`，按观测时间倒序 | — |
+| `tasks.needs_attention` | `status=needs_attention` 且 `availability=healthy` | 需要在电脑上的对应会话处理；设备端只读。新鲜期 30 分钟（进行中 5 分钟；空闲/未知/已完成/失败不因年龄标过期，2026-09-21），过期同样单列“无法确认” |
+| `tasks.history` | `completed`、`failed`、`idle`，按观测时间倒序 | 任何状态只保留近 3 天 |
 | `tasks.overview` | 以上计数 | — |
+| `usage.overview` | 设备 `quota:view` 且用量 key 授权内的 `used_percent` 与 `token_count` | 只读；百分比说已用%；token 窗说 24 小时/7 天数量；`value=null` 说未知；`stale` 标明旧采样；弱认证账号不念原文。话语中的 Codex/Claude/Cursor/OpenAI/Devin/Grok/DeepSeek/OpenCode/Qwen 只过滤，不放宽授权。空 grant 与无观测说同一句「暂无用量采样」 |
 | `activities.unread` | 设备对象授权内 `status=unread` 的 Activity | 事项不是任务，回复中明确区分 |
 
-范围：只含该设备当前对象授权可见的数据，标题遵循既有呈现策略（弱认证、穿戴、子设备显示通用标题）。查询本身不改变读态或投递状态。回复区分三种情况，不能互相替代：
+范围：只含该设备当前对象授权可见的数据；任务标题保留来源上报的任务名与会话名，hook 通用标题不会覆盖已有的具体名称。查询本身不改变读态或投递状态。回复区分三种情况，不能互相替代：
 
 | 情况 | 回复 | `scope` / `counts` |
 |---|---|---|
@@ -175,6 +176,7 @@ POST /v1/assistant/confirmations  {conversation_id, turn_id, confirmation_id, op
 ## 8. 兼容与变更记录
 
 - 新增可选字段与消息均为增量：`audio.begin.conversation_id/turn_id`、`audio.cancel`、`audio.result.code`、`audio.accepted` 的助手模式标识、`assistant.*`、`GET /v1/assistant/status`、`POST /v1/assistant/turns`、`POST /v1/assistant/confirmations`、`assistant.reply.speech`、`assistant.action_result.speech`。
+- 2026-09-16：新增只读 `usage.overview`；HTTP turns 允许 `activity:view` 或 `quota:view`，确认仍要 `activity:view`；用量查询不改变采样。
 - 2026-09-16：设备入口放开文本助手两条 POST（`audio.*` 仍排除）；`speech` 为可选口语字段；turns 限流 30 次/分钟；意图模型默认超时 2500 ms；`voice.*` 日志增加 `channel`。
 - 2026-09-14：`assistant.reply.scope.reporting_sources` 为新增可选字段；`source_keys` 按来源身份 key 匹配（此前实现只匹配单任务 key，新会话永远不在授权内），已有单任务 key 授权行为不变，用量 key 仍精确匹配。
 - 行为收紧：所有模式下短于 300 ms 或静音的音频不再调用 STT，而是 `failed` 并带 `code`；此前会把静音交给识别命令产生幻觉文本。旧固件按普通失败展示 `error`。

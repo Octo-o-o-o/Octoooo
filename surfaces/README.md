@@ -7,7 +7,7 @@
 | 路径 | 内容 |
 |---|---|
 | `mobile/apple/` | iPhone / iPad / Apple Watch，`OctooooSurfaces.xcodeproj`，Swift 核心 `swift test` |
-| `mobile/android/` | 手机 / 平板 / BOOX / Wear OS，`:core` / `:app` / `:wear` |
+| `mobile/android/` | 手机/平板 companion（`org.octoooo.r6.android`）、智慧屏 display（`org.octoooo.r6.display`）、Wear OS；`:core` / `:app` / `:wear` |
 | `mobile/harmonyos/` | HarmonyOS 手机 / 平板，`entry@default` / `entry@ohosTest` |
 | `mobile/shared/contracts` | **符号链接** → [docs/contracts/1.2.0](../docs/contracts/1.2.0)。合同只在主仓一处维护，不再手工同步 |
 | `mobile/shared/fixtures` | 各平台 golden fixtures（Swift / Gradle 测试按相对路径读取） |

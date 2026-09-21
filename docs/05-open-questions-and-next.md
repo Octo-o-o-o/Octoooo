@@ -5,11 +5,27 @@
 
 ## 当前增量（2026-09-13）
 
+**2026-09-21 GM800 Linux 智慧屏（草案）**：当前 Ubuntu 22.04 根树无图形栈（不是手册里的 LXDE）。Owner 已定：开机只进 Anyvia、不要普通桌面；待机/用量/事项/设置四页加语音；Linux 单独配对，Android 智慧屏不动。推荐独立 Linux 客户端，不复用主人 Web、不走 LVGL/Tab5 外观。全文见 [方案](plan/2026-09-21-gm800-linux-display-proposal.md)。**未实施。**
+
+**2026-09-21 本机任务历史**：来源任务不再只靠 Claude/Codex/Cursor hook。网关默认同机扫描近 3 天会话元数据（Claude Code、Codex、Cursor、Grok、官方 Kimi Code / ZCode，Claude 包装器作回退，以及 DeepSeek Harness、CodeBuddy、WorkBuddy、OpenCode、Qwen、Qoder），写入既有 `source-observations`；事项仍只在进入 `needs_attention` 时桥一条。进行中超过 5 分钟未更新才标过期；空闲/未知/已完成/失败不因年龄标 stale，任何状态超过 3 天不再列出。hook 通用标题不会盖掉会话文件里的任务名。没有本机 jsonl 的 Claude/Kimi/GLM hook 残留不列出。Devin 无本机会话目录，只保留用量。Kimi / GLM 走订阅百分比，不投影本机 token。无订阅百分比的本机 agent（DeepSeek Harness、CodeBuddy、OpenCode、Qwen、Qoder）写滚动 `token:24h` / `token:7d` token 用量，agent 内多模型厂商记在 `account`。同会话子会话写入可选 `parent_native_id`，任务列表挂在主会话下默认折叠。智慧屏事项页可切到「任务」列表。新来源需把身份 key 写入设备 grant。
+
+**2026-09-20 GLM 用量**：用量投影纳入 CodexBar `zai`（标签 GLM）。助手可按 GLM / 智谱 / Z.ai 过滤。智慧屏用量板把 `zai`/`glm` 合成一张 GLM 卡。现网 CodexBar `zai` 仍报无 fetch strategy，因此投影里还没有 GLM 窗口。
+
+**2026-09-20 Grok Build 用量**：用量投影纳入 CodexBar `grok`（积分窗口，标签 Grok Build）。官方 `grok usage` 只报会话；CodexBar `xai` 不启用。助手可按 Grok / Grok Build 过滤。现网 `.env.ai-passport` 已重载，owner `/v1/quota` 已见 Grok Build。
+
+**2026-09-20 Devin 用量**：用量投影纳入 CodexBar `devin`（日/周窗口）。官方 Devin CLI 无账户额度命令；助手可按 Devin 过滤。静态盘点增加 `ai-devin`（未 allowlist）。采样容忍 CodexBar 因个别 provider 失败而 exit 1。现网 `.env.ai-passport` 已重启，owner `/v1/quota` 已见 Devin。
+
+**2026-09-20 可选管理面**：按用户授权在现有 OWNER Web 管理面补齐设备/AI 来源清单、可恢复启停和权限配置，范围与验收见 [方案](plan/2026-09-20-optional-management-console.md)。管理面保持可选，已配对设备无需打开它；来源暂停仅影响新的任务观测接入，不控制外部 Agent。当前为本地候选，不表示现网已升级。
+
 本节是下方时间线之后的最新状态。1.1 契约与 W0 已提交；CORE 修复和 r6 的对象授权、观察/用量事实、一致同步、设备 TLS/推送服务及 Tab5 分页已并入当前 main 工作树。Passport 已有独立固件与历史实机记录，不再处于“Tab5 未到货”的项目阶段。主线整合/审查/发布状态以 [本轮记录](review/2026-09-13-main-reconciliation.md) 为准。
 
 **2026-09-15 r7 增量**：按 [r7 方案](plan/2026-09-15-real-loop-r7-plan.md) 完成运维对齐（网关运行新代码、端点一致、历史测试设备撤销）、三台真实设备显式授权、注意力桥接与 Web 已读/勿扰的真机回放、隔离恢复演练与公网签名回调入口；修复 hook 经 REST 上报时来源健康恒为 unknown，并把 `needs_attention` 新鲜期放宽到 30 分钟。新增本机设备入口中继承载原生 App 的 HTTPS 接入，iPhone 真机完成配对、显示与撤销后清屏；真实 ntfy 100 事件测量完成。Apple Watch、弱屏真实投影与七天日用仍未完成，逐项见 [r7 执行记录](review/2026-09-15-r7-execution.md)。
 
-**2026-09-16 Siri / 快捷指令增量**：按 [Siri 方案](plan/2026-09-16-siri-shortcuts-plan.md) 在网关增加设备鉴权 HTTP 文本助手入口与可选 `speech`，文本助手进入设备入口白名单（音频仍排除）；iOS 增加 App Intents 扩展与共享 Keychain。P0/P1 软件落地，P2 实机验收待 owner 确认实体动作。
+**2026-09-16 Siri / 快捷指令增量**：按 [Siri 方案](plan/2026-09-16-siri-shortcuts-plan.md) 在网关增加设备鉴权 HTTP 文本助手入口与可选 `speech`，文本助手进入设备入口白名单（音频仍排除）；iOS 增加 App Intents 扩展与共享 Keychain。P2 已在 iPhone Air 上跑通事项查询。
+
+**2026-09-19 安卓智慧屏**：国美云 GM800 从普通 Android 设备桶拆出，记为 `gm800-smart-display`（`kind:ambient`，布局 L49）。独立 flavor `display` / 包名 `org.octoooo.r6.display`，配对身份 `ambient` + `fixed` + `weak`，设备 id 前缀 `display-`。局域网 HTTP 仅允许 RFC1918；不接 FCM；BOOT/HOME/常亮只在智慧屏壳。companion 手机/平板壳保持原包名。系统层休眠/旋转/双启动不改。docs/11 的餐桌 Android Pad 规划仍是另一条线。
+
+**2026-09-16 助手用量查询**：按 [用量方案](plan/2026-09-16-assistant-usage-plan.md) 给文本助手增加只读 `usage.overview`，与用量页共用 `quota:view` 和用量 key；不重置额度。
 
 **2026-09-15 仓库整合**：原 AI_Monitor r6 候选（Apple / Android / HarmonyOS / Wear / GT3 原生工程与验证脚本）已并入主仓 [surfaces/](../surfaces/README.md)，共享合同改为符号链接指向 `docs/contracts/1.2.0`，12 GB 制品留在原候选目录经符号链接访问；09-09 评估中“现在不移动”的建议自此改为已合并。原 `~/WorkSpace/AI_Monitor`（09-09 GT3 原型）已被 r6 版本完全覆盖，移入 `~/WorkSpace/_archive/`。Aindle / Q10 / 圆屏仍各自独立。
 

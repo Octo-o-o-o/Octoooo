@@ -12,17 +12,26 @@
       "type": "string",
       "maxLength": 512
     },
+    "account_label": {
+      "type": "string",
+      "maxLength": 512
+    },
     "window": {
       "type": "string",
       "maxLength": 512
     },
     "metric": {
-      "const": "used_percent"
+      "enum": [
+        "used_percent",
+        "token_count"
+      ]
     },
     "observer": {
       "enum": [
         "provider-api",
         "codexbar-cli",
+        "session-scan",
+        "aindle-snapshot",
         "fixture"
       ]
     },
@@ -76,6 +85,8 @@
         "enum": [
           "provider-api",
           "codexbar-cli",
+          "session-scan",
+          "aindle-snapshot",
           "fixture"
         ]
       }

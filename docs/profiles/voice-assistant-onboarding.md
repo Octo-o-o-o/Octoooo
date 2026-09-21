@@ -18,7 +18,7 @@ Siri / 快捷指令 / Watch Siri 是文本助手的新接入端，不另做 STT/
 
 ## 2. 接入步骤
 
-1. **配对与认证**：沿用现有 `pair.request`/`auth`，设备需 `reply:create`（语音）、`activity:view`（查询），需要确认动作时再加 `activity:read`。
+1. **配对与认证**：沿用现有 `pair.request`/`auth`，设备需 `reply:create`（语音）、`activity:view`（任务/事项查询），用量查询再加 `quota:view`，需要确认动作时再加 `activity:read`。
 2. **协商**：每次 `auth.ok` 后发 `assistant.status` 并声明音频能力。按 `service`、`permissions`、`audio` 三个维度决定入口：不支持、未配置或无权限时明确显示原因，不显示可用入口。
 3. **选择采集方式**：
    - 有 PSRAM 或足够 RAM：可录完分块上传（参考 Tab5，15 s × 32 KB/s = 480 KB）。
@@ -95,7 +95,7 @@ DOTENV_CONFIG_PATH=.env pnpm exec tsx src/cli.ts voice doctor --wav sample.wav  
 DOTENV_CONFIG_PATH=.env pnpm exec tsx src/cli.ts voice status                     # 运行中网关的配置与最近成败
 ```
 
-“进行中的任务”只来自来源任务观测。本机 Claude Code 会话可用 hook 转发状态（只上报会话 id 与状态，不读 prompt、工具参数或 transcript；stdout 保持为空）。安装 hook 属于全局配置，由 owner 决定；先 `pnpm build`，避免每次 hook 启动 tsx 的延迟：
+“进行中的任务”只来自来源任务观测。网关默认扫描本机近 3 天会话元数据（Claude Code / Codex / Cursor / Grok / Kimi / GLM；不读 prompt、工具参数或 transcript）。hook 仍用于更及时的进行中/等待处理状态。安装 hook 属于全局配置，由 owner 决定；先 `pnpm build`，避免每次 hook 启动 tsx 的延迟：
 
 ```json
 {"hooks":{
@@ -123,7 +123,7 @@ DOTENV_CONFIG_PATH=.env pnpm exec tsx src/cli.ts devices query-grant <device-id>
 DOTENV_CONFIG_PATH=.env pnpm exec tsx src/cli.ts devices query-grant <device-id> --source-key <identity_key> --apply  # 替换授权，设备重连后生效
 ```
 
-显式授权同时过滤用量：legacy 设备有 `quota:view` 即可看全部用量，替换后只显示 grant 中的用量 key。要继续显示用量，需把每个窗口的 `sha256(JSON.stringify([provider, account, window, "used_percent"]))` 一并写入 `--source-key`；之后新增的账号或窗口要再授权。
+显式授权同时过滤用量：legacy 设备有 `quota:view` 即可看全部用量，替换后只显示 grant 中的用量 key。要继续显示用量，需把每个窗口的 `sha256(JSON.stringify([provider, account, window, metric]))` 一并写入 `--source-key`（订阅窗 metric 为 `used_percent`，本机 token 窗为 `token_count`）；之后新增的账号或窗口要再授权。
 
 | 现象 / code | 阶段 | 排查 |
 |---|---|---|
@@ -137,13 +137,15 @@ DOTENV_CONFIG_PATH=.env pnpm exec tsx src/cli.ts devices query-grant <device-id>
 | `stt_timeout`、`stt_failed`、`empty_transcript` | 识别 | `voice doctor --wav` 复现；网关日志 `voice.audio` 的 `stt_ms` |
 | 回复“没有获授权查看来源任务” | 授权 | `octo sources list` 取 `identity_key`，`octo devices query-grant … --apply` |
 | 回复“授权的来源还没有上报过任务状态” | 来源 | hook 未安装或未触发、`OCTO_SOURCE_TOKEN` 不对、来源身份与授权 key 不一致；`octo sources list` 核对 |
+| 回复“此设备没有查看用量的权限” | 授权 | 设备缺 `quota:view` |
+| 回复“授权范围内暂无用量采样” | 用量 | 尚无观测，或 explicit grant 未写入用量 key；空 grant 与无观测说同一句 |
 | `action_result failed authorization_changed` | 执行 | 设备授权或 token 在确认期间变化，需重新发起 |
 
 ## 7. 验收清单
 
 每一层证明的内容不同，不能互相替代：
 
-- [ ] **协议**：`pnpm exec vitest run tests/voice-assistant.test.ts tests/audio.test.ts tests/r6-audio-binding.test.ts tests/assistant-intent.test.ts tests/firmware-assistant-client.test.ts tests/voice-reference-client.test.ts tests/firmware-voice-assistant.test.ts`。测试替身 STT 只用于自动化。
+- [ ] **协议**：`pnpm exec vitest run tests/voice-assistant.test.ts tests/audio.test.ts tests/r6-audio-binding.test.ts tests/assistant-intent.test.ts tests/assistant-http.test.ts tests/assistant-identity.test.ts tests/firmware-assistant-client.test.ts tests/voice-reference-client.test.ts tests/firmware-voice-assistant.test.ts`。测试替身 STT 只用于自动化。
 - [ ] **服务**：目标网关 `voice doctor --wav` 成功；参考客户端用真实语音 WAV 得到正确转写与回复，并与服务端数据对照。
 - [ ] **界面**：设备主机渲染覆盖各阶段、长回复分页或滚动、确认、失败与不可用状态，文字不越界。
 - [ ] **硬件**：真机麦克风非静音采集、上传完成、识别正确；开麦建立瞬态已丢弃（诊断时抓取一次上传 PCM，开头 100ms 不应接近满幅，分析后删除）；取消、重录、断线与迟到结果；确认与取消的服务端结果；堆/缓冲峰值、连续多轮后资源释放，无 watchdog 或复位；音乐与休眠回归。

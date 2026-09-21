@@ -5,6 +5,9 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.view.WindowManager
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.FirebaseApp
@@ -46,7 +49,14 @@ class MainActivity:ComponentActivity(){
     private lateinit var client:SurfaceClient
     private var pushIntent=0
     private var permissionIntent=-1
+    private var micCallback:((Boolean)->Unit)?=null
     private val notificationPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){allowed->if(permissionIntent==pushIntent){if(allowed)enableFirebase(pushIntent)else client.pushStatus("系统通知权限未允许")}}
+    private val micPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){allowed->micCallback?.invoke(allowed);micCallback=null}
+    private val storagePermission=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){}
+    private fun requestDisplayStorage(){
+        if(Build.VERSION.SDK_INT>=33)storagePermission.launch(arrayOf(Manifest.permission.READ_MEDIA_IMAGES,Manifest.permission.READ_MEDIA_AUDIO))
+        else storagePermission.launch(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE,Manifest.permission.WRITE_EXTERNAL_STORAGE))
+    }
     private fun enableFirebase(expected:Int=pushIntent){
         if(expected!=pushIntent)return
         if(GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(this)!=ConnectionResult.SUCCESS){client.pushStatus("没有可用 Google Play 服务 · 后台提醒未支持");return}
@@ -74,16 +84,32 @@ class MainActivity:ComponentActivity(){
         lifecycleScope.launch{client.disablePush(clearPairing)}
     }
     override fun onStart(){super.onStart();if(::client.isInitialized && !client.state.value.mock && !client.state.value.connected)client.restoreIfPaired()}
-    override fun onStop(){if(::client.isInitialized && !isChangingConfigurations)client.stop();super.onStop()}
+    override fun onStop(){if(::client.isInitialized && !isChangingConfigurations && !BuildConfig.SMART_DISPLAY)client.stop();super.onStop()}
 
     override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);enableEdgeToEdge()
+        val display=BuildConfig.SMART_DISPLAY
+        if(display)window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val model=ViewModelProvider(this,object:ViewModelProvider.Factory{
-            @Suppress("UNCHECKED_CAST") override fun <T:ViewModel> create(modelClass:Class<T>):T=SurfaceModel(SurfaceClient(applicationContext,formFactor=if(resources.configuration.smallestScreenWidthDp>=600)"tablet"else"mobile",allowEmulator=BuildConfig.DEBUG)) as T
+            @Suppress("UNCHECKED_CAST") override fun <T:ViewModel> create(modelClass:Class<T>):T=SurfaceModel(
+                if(display) SurfaceClient(applicationContext,allowEmulator=BuildConfig.DEBUG,identity=SurfaceIdentity.display())
+                else SurfaceClient(applicationContext,formFactor=if(resources.configuration.smallestScreenWidthDp>=600)"tablet"else"mobile",allowEmulator=BuildConfig.DEBUG)
+            ) as T
         })[SurfaceModel::class.java]
         client=model.client
         if(savedInstanceState==null)client.restoreIfPaired()
-        if(getSharedPreferences("octoooo-push",MODE_PRIVATE).getBoolean("enabled",false) && BuildConfig.FIREBASE_APP_ID.isNotEmpty())enableFirebase()
-        setContent{SurfaceApp(model.client,onEnablePush={enablePush()},onDisablePush={disablePush()},onClearPairing={disablePush(true)})}
+        if(!display && getSharedPreferences("octoooo-push",MODE_PRIVATE).getBoolean("enabled",false) && BuildConfig.FIREBASE_APP_ID.isNotEmpty())enableFirebase()
+        if(display)requestDisplayStorage()
+        setContent{
+            if(display) DisplayApp(model.client,onClearPairing={disablePush(true)},onRequestMic={callback->
+                if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)callback(true)
+                else{micCallback=callback;micPermission.launch(Manifest.permission.RECORD_AUDIO)}
+            })
+            else SurfaceApp(model.client,onEnablePush={enablePush()},onDisablePush={disablePush()},onClearPairing={disablePush(true)})
+        }
+        if(display) WindowInsetsControllerCompat(window,window.decorView).apply{
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior=WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
     }
 }
 @OptIn(ExperimentalMaterial3Api::class)
@@ -189,4 +215,4 @@ class MainActivity:ComponentActivity(){
         }
     }
 }
-private fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attention" to "需要查看","idle" to "空闲","completed" to "已完成","failed" to "来源任务失败")[s]?:"未知"
+internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attention" to "需要查看","idle" to "空闲","completed" to "已完成","failed" to "来源任务失败")[s]?:"未知"

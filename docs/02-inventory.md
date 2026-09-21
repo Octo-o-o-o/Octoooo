@@ -52,7 +52,7 @@
 |---|---|---|---|---|---|---|---|
 | `ipad-pro` | iPad Pro | no | touch/keyboard/voice | screen-large/audio | limited | automation（快捷指令/推送）| native app 技术上可行但后台约束高；现阶段主动选择 automation/receiver-only（03 R4）。本轮只要求浏览器访问，不要求装 Node；前台 Web 不承诺后台 push。WebKit 预演不是 Safari 真机。 |
 | `matepad-mini` | MatePad mini | no | touch/voice | screen-medium/audio | limited | bridge/automation | HarmonyOS，生态封闭度 TBD。本轮只要求浏览器访问，不要求装 Node。 |
-| `android-*` | 安卓设备 | mostly | touch/voice | screen-medium/audio | limited | official-api/bridge | 型号 TBD。docs/10 本轮仍只要求浏览器访问。产品规划里餐桌 **Desk** 以一台 Android Pad 为首期目标（见 docs/11）；native 为作者建议待验证，**未接入**。 |
+| `android-*` | 安卓手机/平板桶 | mostly | touch/voice | screen-medium/audio | limited | official-api/bridge | 型号 TBD。只装 companion 壳（`org.octoooo.r6.android`）。**不含**桌面智慧屏；后者见 §4 `gm800-smart-display`。docs/11 规划中的餐桌 Android Pad 仍是另一条可移动 Desk，不要和 GM800 并成一台。 |
 | `iphone-pocket` | iPhone（Pocket 场景） | no | touch/voice | screen-small/audio | limited | native（planned） | **planned**。iPhone 13 mini 只作尺寸/单手举例，不是已持有或已测试声明。首期 iOS 原生终端目标，见 docs/11；持有、OS、账号、签名、推送、组网、最低版本均 TBD。当前未接入。 |
 | `apple-watch` | Apple Watch | mostly（随身） | voice/crown | screen-tiny/haptic | none | receiver-only（推送）| 典型"只收轻通知"面；**当前未接入**，不宣称自动互通。 |
 
@@ -65,7 +65,8 @@
 | `tab5-desk` | M5Stack Tab5 | planned：预期插电常驻（在途，到货后按实测升级） | touch/voice(双麦AEC)/camera/可接键盘 | screen-medium(5" 1280×720)/audio | none(MCU) | **native（planned）**（ESP32-P4 + C6，生态见 04 §2-§3；实机可用性待到货后补证据） | **首个目标 Surface**；项目缘起。通用固件已构建，硬件未到货，不等于实机端到端通过。当前执行入口是 docs/10，不以历史 S0/S1 编号作为进行中的施工阶段。 |
 | `esp32-*` | 其他 ESP32 小设备 | yes | button/sensor | led/small-screen | none | native | 具体清单 TBD；当前未接入。 |
 | `apple-tv` | Apple TV | yes | 遥控/voice | screen-large/audio | none | automation/receiver-only | 家中最大屏；AirPlay 为**候选**输出路径（能力与限制待验证）。**当前未接入**，不宣称自动互通。 |
-| `speaker-*` | 智能音箱 | yes | voice | audio | none | bridge/hack | 品牌 TBD（决定集成上限）。**当前未接入**，不宣称自动互通。 |
+| `speaker-*` | 智能音箱 | yes | voice | audio | none | bridge/hack | 品牌 TBD（决定集成上限）。**当前未接入**，不宣称自动互通。无屏音箱走这里；带屏桌面电器走 `gm800-smart-display`。 |
+| `gm800-smart-display` | 国美云 GM800 安卓智慧屏 | **yes**（插电固定） | touch | screen-medium | none | native | 8″ 1280×800@160dpi，RK3566 GSI。身份 `form_factor=ambient` `mobility=fixed` `auth_class=weak`，独立 APK `org.octoooo.r6.display`。不是 `android-tbd`，也不走 Lock Task / Device Owner。系统休眠/旋转/双启动由设备侧已处理，软件不改。 |
 
 ## 5. AI 服务
 
@@ -73,10 +74,11 @@
 |---|---|---|---|---|
 | `ai-claude` | Claude / Claude Code | CLI(Agent SDK)/API | 主力：复杂推理、编码、长任务 agent | 额度宝贵，需省着路由 |
 | `ai-codex` | Codex | CLI(exec)/API | 对抗评审、第二实现 | owner 既有 CLI 工作流成熟 |
-| `ai-grok` | Grok | CLI/API | 实施/施工 | owner 既有 CLI 工作流成熟 |
+| `ai-devin` | Devin CLI | CLI | 账户日/周额度进入用量投影；任务 hook 仍走外部桥 | 用量经 CodexBar `devin`（web 会话），不是官方 `devin /usage` |
+| `ai-grok` | Grok Build | CLI/API | 账户积分进入用量投影；任务施工仍走官方 `grok` | 用量经 CodexBar `grok`（CLI-proxy），不是官方 `grok usage`，也不是 `xai` |
 | `ai-gpt` | GPT (OpenAI) | App/API | 对话研讨、Realtime 语音 | 本项目方案讨论对象 |
 | `ai-kimi` | Kimi | App/API | TBD | |
-| `ai-glm` | GLM | App/API | TBD | |
+| `ai-glm` | GLM | App/API | 账户额度进入用量投影 | 用量经 CodexBar `zai`（智谱 / Z.ai），标签 GLM；未登录则无窗口 |
 | `ai-deepseek` | DeepSeek | App/API | 高性价比推理 | |
 
 模型观（继承 GPT 方案 §30 并认可）：**所有 AI 都只是 Provider，任何一家都不成为系统本身**。

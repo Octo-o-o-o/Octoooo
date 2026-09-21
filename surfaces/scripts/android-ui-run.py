@@ -47,7 +47,8 @@ for name,avd,port in matrix:
    record([adb,'-s',serial,'shell','settings','put','system','screen_off_timeout','600000'],name+'-fixture-screen-timeout')
    record([adb,'-s',serial,'shell','input','keyevent','KEYCODE_WAKEUP'],name+'-fixture-wake')
    record([adb,'-s',serial,'shell','input','keyevent','KEYCODE_HOME'],name+'-fixture-home')
-  for package,label in [(root/f'mobile/android/{module}/build/outputs/apk/debug/{module}-debug.apk','app'),(root/f'mobile/android/{module}/build/outputs/apk/androidTest/debug/{module}-debug-androidTest.apk','tests')]:
+  apks=[(root/f'mobile/android/{module}/build/outputs/apk/debug/{module}-debug.apk','app'),(root/f'mobile/android/{module}/build/outputs/apk/androidTest/debug/{module}-debug-androidTest.apk','tests')] if wear else [(root/'mobile/android/app/build/outputs/apk/companion/debug/app-companion-debug.apk','app'),(root/'mobile/android/app/build/outputs/apk/androidTest/companion/debug/app-companion-debug-androidTest.apk','tests')]
+  for package,label in apks:
    record([adb,'-s',serial,'install','-r',str(package)],name+'-install-'+label)
   output=record([adb,'-s',serial,'shell','am','instrument','-w',app_id+'.test/androidx.test.runner.AndroidJUnitRunner'],name+'-instrumentation',300)
   if not re.search(rf'OK \({test_count} tests?\)',output) or 'FAILURES!!!' in output or 'INSTRUMENTATION_FAILED' in output:

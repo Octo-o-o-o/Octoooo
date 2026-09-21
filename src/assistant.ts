@@ -1,7 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
-import { parseIntent, type AssistantIntent } from "./assistant-intent.js";
+import { parseIntent, parseUsageProvider, type AssistantIntent } from "./assistant-intent.js";
+import { formatUsageValue, usageWindowLabel } from "./usage-facts.js";
 import type { SourceObservation } from "./source-observations.js";
 import type { Activity, DeviceScope } from "./types.js";
+import type { UsageView } from "./usage-facts.js";
 
 /**
  * 设备助手：把转写/文本请求落到真实数据查询与需要确认的事项动作。
@@ -35,6 +37,8 @@ export interface AssistantDeps {
   activityForDevice(deviceId: string, activityId: string): Activity | null;
   /** 当前设备授权内的来源任务观测；未授权时 granted=false。 */
   sourceTasks(deviceId: string): { granted: boolean; observations: SourceObservation[] };
+  /** 当前设备可见的用量事实；无 quota:view 时 granted=false。 */
+  usageForDevice(deviceId: string): { granted: boolean; facts: Array<{ id: string; value: UsageView }> };
   /** 由网关重新校验 scope/授权后执行，返回是否真的改变了状态。 */
   executeActivityAction(deviceId: string, action: ActivityActionKind, activityId: string): { changed: boolean; activity: Activity };
   now(): number;
@@ -42,7 +46,7 @@ export interface AssistantDeps {
 
 export interface AssistantItem {
   ref: number;
-  kind: "task" | "activity";
+  kind: "task" | "activity" | "usage";
   title: string;
   status: string;
   source: string;
@@ -96,7 +100,7 @@ interface PendingConfirmation {
 }
 
 interface ListRef {
-  kind: "task" | "activity";
+  kind: "task" | "activity" | "usage";
   id: string;
   title: string;
   status: string;
@@ -143,10 +147,10 @@ function joinSpokenTitles(titles: string[]): string {
   return `${titles.slice(0, -1).join("、")}和${titles[titles.length - 1]}`;
 }
 
-function speakList(lead: string, titles: string[], total: number): string {
+function speakList(lead: string, titles: string[], total: number, titleChars = 12): string {
   const spoken = titles.slice(0, SPEECH_LIST_ITEMS);
   const rest = Math.max(0, total - spoken.length);
-  const named = joinSpokenTitles(spoken.map((title) => shortTitle(title, 12)));
+  const named = joinSpokenTitles(spoken.map((title) => shortTitle(title, titleChars)));
   const body = named.length === 0 ? lead : `${lead}${named}`;
   return rest > 0 ? `${body}，还有 ${rest} 项没念。` : `${body}。`;
 }
@@ -181,15 +185,28 @@ export function formatAssistantSpeech(reply: Pick<AssistantReply, "status" | "in
     const unread = reply.counts?.unread ?? 0;
     return truncateUtf8(`来源任务进行中 ${running} 项，等你处理 ${attention} 项，未读事项 ${unread} 条。`, ASSISTANT_MAX_SPEECH_BYTES);
   }
+  if (reply.intent === "usage.overview") {
+    const total = reply.counts?.usage ?? items.length;
+    const stale = reply.counts?.usage_stale ?? 0;
+    if (total === 0) return truncateUtf8("授权范围内暂无用量采样。", ASSISTANT_MAX_SPEECH_BYTES);
+    const spoken = speakList(`当前有 ${total} 项用量：`, titles, total, 22);
+    return truncateUtf8(stale > 0 ? `${spoken.replace(/。$/u, "")}，其中 ${stale} 项是旧采样。` : spoken, ASSISTANT_MAX_SPEECH_BYTES);
+  }
   if (reply.intent === "activities.unread") {
     const total = reply.counts?.unread ?? items.length;
     if (total === 0) return truncateUtf8("现在没有未读事项。", ASSISTANT_MAX_SPEECH_BYTES);
     return truncateUtf8(speakList(`你有 ${total} 条未读事项：`, titles, total), ASSISTANT_MAX_SPEECH_BYTES);
   }
   if (reply.intent === "item.detail") {
-    const firstLine = reply.text.split("\n")[0] ?? reply.text;
-    const statusLine = reply.text.split("\n").find((line) => line.startsWith("状态："));
-    const spoken = statusLine === undefined ? firstLine : `${shortTitle(firstLine, 18)}，${statusLine.slice("状态：".length)}`;
+    const lines = reply.text.split("\n");
+    const firstLine = lines[0] ?? reply.text;
+    const statusLine = lines.find((line) => line.startsWith("状态："));
+    const usageLine = lines.find((line) => line.startsWith("已用") || line === "未知");
+    const spoken = statusLine !== undefined
+      ? `${shortTitle(firstLine, 18)}，${statusLine.slice("状态：".length)}`
+      : usageLine !== undefined
+        ? `${shortTitle(firstLine, 18)}，${usageLine}`
+        : firstLine;
     return truncateUtf8(`${spoken}。`.replace(/。+/u, "。"), ASSISTANT_MAX_SPEECH_BYTES);
   }
   return truncateUtf8(reply.text.split("\n")[0] ?? reply.text, ASSISTANT_MAX_SPEECH_BYTES);
@@ -203,7 +220,54 @@ function sourceLabel(sourceId: string): string {
   if (sourceId === "codex") return "Codex";
   if (sourceId === "claude-code") return "Claude Code";
   if (sourceId === "cursor") return "Cursor";
+  if (sourceId === "devin") return "Devin";
+  if (sourceId === "grok") return "Grok Build";
+  if (sourceId === "kimi") return "Kimi";
+  if (sourceId === "glm") return "GLM";
+  if (sourceId === "dsh") return "DeepSeek Harness";
+  if (sourceId === "codebuddy") return "CodeBuddy";
+  if (sourceId === "workbuddy") return "WorkBuddy";
+  if (sourceId === "opencode") return "OpenCode";
+  if (sourceId === "qwen") return "Qwen";
+  if (sourceId === "qoder") return "Qoder";
   return sourceId;
+}
+
+function usageProviderLabel(provider: string): string {
+  const lower = provider.toLowerCase();
+  if (lower === "codex") return "Codex";
+  if (lower === "claude" || lower === "claude-code") return "Claude";
+  if (lower === "cursor") return "Cursor";
+  if (lower === "openai") return "OpenAI";
+  if (lower === "devin") return "Devin";
+  if (lower === "grok") return "Grok Build";
+  if (lower === "zai" || lower === "glm") return "GLM";
+  if (lower === "kimi") return "Kimi";
+  if (lower === "dsh") return "DeepSeek Harness";
+  if (lower === "codebuddy") return "CodeBuddy";
+  if (lower === "workbuddy") return "WorkBuddy";
+  if (lower === "opencode") return "OpenCode";
+  if (lower === "qwen") return "Qwen";
+  if (lower === "qoder") return "Qoder";
+  return provider;
+}
+
+function usageAccountLabel(account: string, label?: string): string {
+  const named = label?.trim();
+  if (named) return named;
+  return /^[0-9a-f]{64}$/u.test(account) ? "受限账号" : account;
+}
+
+function usageMatchesProvider(fact: UsageView, provider: string): boolean {
+  const needle = provider.toLowerCase();
+  const hay = fact.provider.toLowerCase();
+  const account = fact.account.toLowerCase();
+  const label = (fact.account_label ?? "").toLowerCase();
+  if (needle === "claude") return hay.includes("claude");
+  if (needle === "zai" || needle === "glm") return hay === "zai" || hay === "glm" || hay.includes("glm") || account === "glm" || label === "glm";
+  if (needle === "deepseek") return hay === "deepseek" || hay === "dsh" || account === "deepseek" || label === "deepseek";
+  if (needle === "dsh") return hay === "dsh";
+  return hay === needle || hay.includes(needle) || account === needle || label === needle;
 }
 
 function ago(at: string, nowMs: number): string {
@@ -267,7 +331,7 @@ export class AssistantService {
       livePending ||= !pending.superseded && now <= pending.expiresAtMs;
       pending.superseded = true;
     }
-    if (!device.scopes.includes("activity:view")) {
+    if (!device.scopes.includes("activity:view") && !device.scopes.includes("quota:view")) {
       return this.remember(conversation, input.turnId, textHash,
         this.failed(input, "forbidden", "此设备没有查看权限"));
     }
@@ -416,8 +480,16 @@ export class AssistantService {
       case "tasks.needs_attention":
       case "tasks.history":
       case "tasks.overview":
+        if (!device.scopes.includes("activity:view")) {
+          throw new AssistantError("forbidden", "此设备没有查看权限");
+        }
         return { ...base, ...this.tasksReply(device, conversation, intent.kind, unread.length, now) };
+      case "usage.overview":
+        return { ...base, ...this.usageReply(device, conversation, parseUsageProvider(input.text), now) };
       case "activities.unread": {
+        if (!device.scopes.includes("activity:view")) {
+          throw new AssistantError("forbidden", "此设备没有查看权限");
+        }
         const shown = unread.slice(0, MAX_LIST_ITEMS);
         conversation.lastList = shown.map((item) => ({ kind: "activity", id: item.id, title: item.title, status: item.status, source: item.source.id, at: item.created_at }));
         const text = unread.length === 0
@@ -435,7 +507,16 @@ export class AssistantService {
       case "item.detail": {
         const ref = this.resolve(conversation, intent.ordinal);
         if (ref.kind === "task") {
+          if (!device.scopes.includes("activity:view")) {
+            throw new AssistantError("forbidden", "此设备没有查看权限");
+          }
           return { ...base, status: "completed", text: `${ref.title}\n\n状态：${STATUS_TEXT[ref.status] ?? ref.status}\n来源：${sourceLabel(ref.source)}\n最近观测：${ago(ref.at, now)}` };
+        }
+        if (ref.kind === "usage") {
+          return { ...base, status: "completed", text: this.usageDetail(device, ref.id) };
+        }
+        if (!device.scopes.includes("activity:view")) {
+          throw new AssistantError("forbidden", "此设备没有查看权限");
         }
         const activity = this.deps.activityForDevice(device.id, ref.id);
         if (activity === null || activity.status !== "unread") {
@@ -446,6 +527,9 @@ export class AssistantService {
       case "activity.mark_read":
       case "activity.dismiss": {
         const ref = this.resolve(conversation, intent.ordinal);
+        if (ref.kind === "usage") {
+          throw new AssistantError("unsupported_target", "用量窗口只能查看，不能标为已读或关闭。");
+        }
         if (ref.kind !== "activity") {
           throw new AssistantError("unsupported_target", "来源任务只能在电脑上的对应会话里处理，设备端只能查看。");
         }
@@ -482,17 +566,23 @@ export class AssistantService {
       case "help":
       case "unknown": {
         const heard = intent.kind === "unknown" ? `我没听懂“${shortTitle(input.text, 24)}”。\n` : "";
-        return {
-          ...base, status: "completed",
-          text: `${heard}我可以帮你查看：进行中的任务、需要你处理的任务、最近结束的任务、未读事项；也可以在你确认后把某条事项标为已读或关闭。`,
-        };
+        const canTasks = device.scopes.includes("activity:view");
+        const canUsage = device.scopes.includes("quota:view");
+        const canAct = device.scopes.includes("activity:read");
+        const parts = [
+          canTasks ? "进行中的任务、需要你处理的任务、最近结束的任务、未读事项" : "",
+          canUsage ? "用量和额度" : "",
+        ].filter(Boolean).join("，以及");
+        const action = canAct ? "；也可以在你确认后把某条事项标为已读或关闭" : "";
+        const catalog = parts.length === 0 ? "当前授权范围内没有可查询的内容" : `我可以帮你查看：${parts}${action}`;
+        return { ...base, status: "completed", text: `${heard}${catalog}。` };
       }
     }
   }
 
   private resolve(conversation: Conversation, ordinal: number | null): ListRef {
     const list = conversation.lastList;
-    if (list.length === 0) throw new AssistantError("no_context", "请先让我列出任务或未读事项，再说第几条。");
+    if (list.length === 0) throw new AssistantError("no_context", "请先让我列出任务、用量或未读事项，再说第几条。");
     if (ordinal === null) {
       if (list.length === 1) return list[0]!;
       throw new AssistantError("ambiguous_target", `刚才列出了 ${list.length} 条，请说“第几条”。`);
@@ -582,5 +672,69 @@ export class AssistantService {
       text: `来源任务：进行中 ${running.length} 项${runningStale.length ? `（另有 ${runningStale.length} 项观测过期）` : ""}，等你处理 ${attention.length} 项，已结束 ${finished.length} 项。\n未读事项 ${unreadCount} 条（事项不是任务）。\n${scopeLine}`,
       scope, counts, items: [],
     };
+  }
+
+  private usageReply(device: AssistantDevice, conversation: Conversation, provider: string | undefined, now: number): Omit<AssistantReply, "type" | "conversation_id" | "turn_id" | "intent"> {
+    if (!device.scopes.includes("quota:view")) {
+      conversation.lastList = [];
+      throw new AssistantError("forbidden", "此设备没有查看用量的权限");
+    }
+    const access = this.deps.usageForDevice(device.id);
+    if (!access.granted) {
+      conversation.lastList = [];
+      throw new AssistantError("forbidden", "此设备没有查看用量的权限");
+    }
+    const matched = provider === undefined
+      ? access.facts
+      : access.facts.filter((item) => usageMatchesProvider(item.value, provider));
+    if (matched.length === 0) {
+      conversation.lastList = [];
+      return { status: "completed", text: "授权范围内暂无用量采样。", counts: { usage: 0, usage_stale: 0 }, items: [] };
+    }
+    const shown = matched.slice(0, MAX_LIST_ITEMS);
+    conversation.lastList = shown.map((item) => ({
+      kind: "usage" as const, id: item.id,
+      title: `${usageProviderLabel(item.value.provider)} · ${usageWindowLabel(item.value.window, item.value.window_minutes)}`,
+      status: item.value.value === null ? "unknown" : String(item.value.value),
+      source: item.value.provider, at: item.value.observed_at,
+    }));
+    const items = shown.map((item, index) => ({
+      ref: index + 1, kind: "usage" as const,
+      title: `${usageProviderLabel(item.value.provider)} ${usageWindowLabel(item.value.window, item.value.window_minutes)} ${formatUsageValue(item.value.metric, item.value.value)}`,
+      status: item.value.stale ? "stale" : "fresh", source: item.value.provider, at: item.value.observed_at,
+      ...(item.value.stale ? { stale: true } : {}),
+    }));
+    const lines = shown.map((item, index) => {
+      const stale = item.value.stale ? " · 旧采样" : "";
+      const conflict = item.value.conflict ? " · 采样有冲突" : "";
+      const inner = item.value.account_label && item.value.account_label.toLowerCase() !== item.value.provider.toLowerCase()
+        ? ` · ${item.value.account_label}` : "";
+      return `${index + 1}. ${usageProviderLabel(item.value.provider)}${inner} · ${usageWindowLabel(item.value.window, item.value.window_minutes)} · ${formatUsageValue(item.value.metric, item.value.value)}${stale}${conflict}`;
+    });
+    const staleCount = matched.filter((item) => item.value.stale).length;
+    const more = matched.length > shown.length ? `，先列出 ${shown.length} 条` : "";
+    return {
+      status: "completed",
+      text: [`当前有 ${matched.length} 项用量${more}：`, ...lines].join("\n"),
+      counts: { usage: matched.length, usage_stale: staleCount },
+      items,
+    };
+  }
+
+  private usageDetail(device: AssistantDevice, usageId: string): string {
+    if (!device.scopes.includes("quota:view")) {
+      throw new AssistantError("forbidden", "此设备没有查看用量的权限");
+    }
+    const fact = this.deps.usageForDevice(device.id).facts.find((item) => item.id === usageId);
+    if (fact === undefined) return "这条用量已不在授权范围内。";
+    const value = fact.value;
+    return [
+      `${usageProviderLabel(value.provider)} · ${usageWindowLabel(value.window, value.window_minutes)}`,
+      formatUsageValue(value.metric, value.value),
+      `账号：${usageAccountLabel(value.account, value.account_label)}`,
+      `采样：${ago(value.observed_at, this.deps.now())}`,
+      value.stale ? "旧采样 · 非实时" : "采样有效",
+      value.conflict ? "多个观察源对同一窗口给出了不同数值。" : "",
+    ].filter(Boolean).join("\n");
   }
 }

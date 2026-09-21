@@ -675,5 +675,6 @@ describe("voice-assistant 契约增量", () => {
     expect(text).toContain("POST /v1/assistant/confirmations");
     expect(text).toMatch(/`speech`/);
     expect(text).toContain("每台设备每分钟最多 30 轮");
+    expect(text).toContain("usage.overview");
   });
 });

@@ -1590,3 +1590,19 @@ html[data-skin="paper"] .reply input {
 .source-task-head h3 { margin: 0; font-size: 1rem; flex: 1 1 auto; min-width: 0; }
 .source-task > .section-note { padding: 6px 18px 0; }
 .source-task-metadata { padding: 0 18px 16px; line-height: 1.7; }
+.source-task-group { display: grid; gap: 8px; }
+.source-task-summary { list-style: none; cursor: pointer; }
+.source-task-summary::-webkit-details-marker { display: none; }
+.source-task-child-hint { margin: 0 18px 8px; }
+.source-task-children { display: grid; gap: 8px; margin: 0 0 4px 18px; padding-left: 14px; border-left: 2px solid var(--border); }
+.source-task-group:not([open]) .source-task-child-hint { display: revert; }
+.source-task-group[open] .source-task-child-hint { display: none; }
+.management-permissions { margin-top: 14px; }
+#devices-list { align-items: start; }
+.management-permissions summary { cursor: pointer; }
+.management-form { display: grid; gap: 12px; margin-top: 12px; }
+.management-choice { display: flex; align-items: start; gap: 8px; overflow-wrap: anywhere; font-size: .85rem; }
+.management-choice input { flex: 0 0 auto; margin-top: 3px; }
+.management-grants { min-width: 0; display: grid; gap: 10px; border: 1px solid var(--line); padding: 12px; }
+#managed-sources .setcard { padding: 16px; overflow-wrap: anywhere; }
+#managed-providers .row { flex-wrap: wrap; overflow-wrap: anywhere; }

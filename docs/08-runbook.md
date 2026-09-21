@@ -157,6 +157,12 @@ pnpm exec tsx src/cli.ts pair approve <code> \
 `OCTO_QUOTA_INTERVAL_MS`（默认 300000，下限 60000）周期采样，单次超时 `OCTO_QUOTA_TIMEOUT_MS`
 （默认 90000），超过 `OCTO_QUOTA_STALE_MS`（默认 max(3×interval, 900000)）未更新的窗口在投影里
 标 `stale:true`。采样失败只更新 sampler 状态、保留历史窗口；`used_percent` 原样透传不钳制。
+Devin 账户日/周额度走 CodexBar provider `devin`（Chrome 会话）。官方 `devin /usage` 只报会话消耗，
+不能作为账户采样源；在 CodexBar Settings 启用 Devin 后，下一次采样进入用量投影。
+Grok Build 账户积分走 CodexBar provider `grok`（`grok-cli-proxy` / SuperGrok）。官方 `grok usage`
+只报会话 token/cost；CodexBar `xai` 是另一套开发者预付费，不要当成 Grok Build。
+GLM 账户额度走 CodexBar provider `zai`（智谱 / Z.ai），投影标签为 GLM。CodexBar 未配置 Z.ai
+会话时会报 `No available fetch strategy for zai`，采样跳过该条、不写窗口。
 持有 `quota:view` 的 Surface 认证后收 `quota.sync`，采样成功时收 `quota.updated`；
 `GET /v1/quota` 接受设备 token + `quota:view` 或 owner token。未配置命令时这些接口照常工作，
 projection 如实报告 `sampler.configured:false`。
@@ -192,8 +198,12 @@ DOTENV_CONFIG_PATH=.env pnpm exec tsx src/cli.ts voice status
 
 `voice doctor` 只输出可执行文件名、占位符与实测结果，`--show-text` 才显示识别文字；`voice status`
 读取运行中网关的最近识别成败。网关日志 `voice.audio` / `voice.turn` / `voice.confirm` 只含阶段、标识、字节数、
-耗时与错误码，不含音频或转写。“进行中的任务”来自来源任务观测，设备需要 owner 设置含来源身份 key 的 query grant
+耗时与错误码，不含音频或转写。“进行中的任务”来自来源任务观测（本机会话扫描近 3 天 Claude/Codex/Cursor/Grok/官方 Kimi Code 与 ZCode、DeepSeek Harness、CodeBuddy、WorkBuddy、OpenCode、Qwen、Qoder，
+加上 Claude/Codex/Cursor hook）。设备需要 owner 设置含来源身份 key 的 query grant
 才能看到（`octo sources list` 查 key，`octo devices query-grant` 先预览再 `--apply`）；未授权或来源未上报时助手如实说明，不回退为未读事项。
+新出现的 `dsh` / `opencode` / `codebuddy` / `qwen` 等来源要再写入对应身份 key。手动补扫：`octo observe sessions`。`OCTO_SESSION_SCAN=0` 关闭自动扫描。
+无订阅百分比的本机用量走 `/v2/usage` 的 `token_count`（24 小时 / 7 天），不写入旧 `/v1/quota`。
+用量查询与用量页同一授权：设备需 `quota:view`，显式 grant 还要写入用量 key；空 grant 与尚无采样都说「暂无用量采样」，助手只读、不重置额度。
 
 ### Web Surface 界面（2026-09-01 重设计）
 
@@ -206,6 +216,16 @@ DOTENV_CONFIG_PATH=.env pnpm exec tsx src/cli.ts voice status
 
 界面可安装为主屏应用（PWA）：应用外壳离线可用，但 `/v1/*` 与健康检查永远走网络，
 前台 Web 仍不承诺后台 push，离屏通知继续由 ntfy/Mac 通知通道承担。
+
+#### 可选设备与 AI 管理（2026-09-20 本地候选）
+
+设置 → OWNER 管理面 → 设备，查看已配对设备、实际来源实例与配置清单。配置允许、已配对和实时连接分别显示；没有 WS 连接不证明设备离线，来源健康报告过期也不表示任务已停止。管理面无需打开或解锁，日常消息仍按既有配对默认权限运行。
+
+- **暂停/恢复接入**：设备身份、token 与权限保留，暂停时 HTTP 返回 423，WS 用 `authorization_changed` 清除投影并保留凭据；父端暂停同时阻断依赖它的子设备。恢复后使用原凭据重连。撤销仍要求重新配对；再次批准新配对会清除旧暂停状态。
+- **配置权限**：编辑 role 允许的 scopes，可套用只读模板；自定义范围选择事项来源、任务实例、用量 key 和是否包括历史。默认 legacy 范围只有明确勾选自定义后才被替换；explicit 授权不会自动退回 legacy。父端约束、弱屏呈现上限仍有效。保存收缩权限会失效旧会话/同步游标；旧表单提交返回 409，需刷新。
+- **AI / 任务来源**：从真实观测列出 source/host/instance，按 source_id 暂停该来源的所有实例上报。不停止外部 AI、不删除历史、不停止独立用量采样；静态 `ai-*` Provider 不自动映射成可控制来源。新增 adapter/凭据仍按接入手册配置。
+
+管理接口：owner token 访问 `GET /v2/owner/management`；`PUT /v2/owner/management/device/<id>` 接受 `enabled`、`scopes`、`grant` 的增量，须附清单中的 `binding_id` 和 `generation`；`PUT /v2/owner/management/source/<source-id>` 接受 `{ "enabled": false }` 或 `true`。清单保留完整 owner scopes，不走 legacy 用量字段裁剪；不返回 token/hash。接口不通过公网设备入口开放。开关与审计存于 SQLite，既有备份覆盖它们；Console 不直接改 YAML/env。
 
 ### 发一条 Activity
 
@@ -641,7 +661,8 @@ octo_rehearsal pnpm backup verify <backup-directory>
 | Mac mini | 浏览器打开同一 rehearsal 根路径。launchd 注册不在本轮执行 | 软件可测；真实注册 skipped |
 | Windows | 只需浏览器打开 HTTPS 根路径或可信 LAN 的临时 HTTP | 未做现场证据，skipped |
 | iPad Pro | 只需 Safari 打开入口。Playwright WebKit ≠ 本机 Safari | 未做现场证据，skipped |
-| MatePad / Harmony / Android | 只需浏览器打开入口 | 未做现场证据，skipped |
+| MatePad / Harmony / Android 手机平板 | companion 壳或浏览器打开入口 | 未做现场证据，skipped |
+| GM800 安卓智慧屏 | 只装 `display` flavor（`org.octoooo.r6.display`），不要装 companion 手机/平板 APK；局域网网关 HTTP 仅 RFC1918 | 软件已分身份；真机日用未记为通过 |
 | Tab5 | 固件只构建与核验 manifest，不刷写 | 通用构建有；实机 skipped |
 | Apple Watch / Apple TV / 音箱 / 其他 ESP32 | 未接入 | 明确未接入，skipped |
 
@@ -667,3 +688,5 @@ Tab5 属于独立 ESP-IDF 工程，P4 Stage 1、P4 Stage 2 与配套 C6 的构�
 设备入口、推送、共享语义、逐设备安装/恢复与实机待验矩阵见 [r6 surfaces](profiles/r6-surfaces.md)。候选软件结果与实际已安装版本分别报告；禁止把旧固件历史当成本候选实机证据。
 
 原生 Apple / Android / HarmonyOS / 手表工程自 2026-09-15 起位于主仓 [surfaces/](../surfaces/README.md)（原 `~/WorkSpace/AI_Monitor-r6-20260912-01a095b3`），入口 `bash surfaces/scripts/verify-surfaces.sh --platform <apple|android|harmony|watches> --mode mock`；制品目录仍在原候选位置，经 `surfaces/artifacts` 符号链接访问，不入库。
+
+安卓智慧屏制品是 `:app:assembleDisplayDebug`，包名 `org.octoooo.r6.display`，配对码标签「Anyvia 智慧屏」。主人端批准时按弱面给 `activity:view` / `activity:read` / `quota:view`，不要给 reply 或执行。companion 制品 `:app:assembleCompanionDebug` 仍是手机/平板，不要装到 GM800。

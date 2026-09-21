@@ -7,11 +7,13 @@ export function assistantIdentityStillValid(input: {
   current: { token_hash: string; revoked_at: string | null; scopes: readonly string[] } | null;
   expectedTokenHash: string;
   authorizationActive: boolean;
+  requiredScopes?: readonly string[];
 }): boolean {
+  const required = input.requiredScopes ?? ["activity:view"];
   return input.ready
     && input.current !== null
     && input.current.token_hash === input.expectedTokenHash
     && input.current.revoked_at === null
     && input.authorizationActive
-    && input.current.scopes.includes("activity:view");
+    && required.some((scope) => input.current!.scopes.includes(scope));
 }

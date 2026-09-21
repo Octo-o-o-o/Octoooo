@@ -7,7 +7,8 @@
 | Surface | 身份 / 输入 | 呈现与交互 | 构建与恢复边界 |
 |---|---|---|---|
 | iPhone / iPad | SwiftUI，共用 SurfaceStore；每个安装独立 Keychain device token | 三页用量/事项/来源，显式 read/dismiss；后台停止缓存，前台恢复授权；APNs 手动启用 | 主仓 `surfaces/scripts/verify-surfaces.sh --platform apple`（2026-09-15 前为 AI_Monitor 候选）；模拟器临时签名不是实体设备签名 |
-| Android 手机/平板/BOOX | Compose，Keystore 加密独立 token；Android 12+ | 窗口适配、手动 E-Ink 刷新；read/dismiss；FCM 需 Google Play 服务 | `--platform android`；没有 GMS 的设备保留原生查询，不能报告 FCM 可用 |
+| Android 手机/平板/BOOX | Compose companion flavor，包名 `org.octoooo.r6.android`；Keystore 加密独立 token；Android 12+ | 三页用量/事项/来源；窗口适配、手动 E-Ink 刷新；read/dismiss；FCM 需 Google Play 服务 | `--platform android` 的 companion 制品；没有 GMS 的设备保留原生查询，不能报告 FCM 可用 |
+| 安卓智慧屏（GM800） | 独立 display flavor，包名 `org.octoooo.r6.display`；device id `display-*`；`form_factor=ambient` `mobility=fixed` `auth_class=weak` | 对齐 Tab5：用量/事项/设置；用量细条卡；事项 16 条分页+来源观察只读卡；打开≠已读，屏上无批准/回发；常亮/BOOT/HOME；局域网 HTTP 仅 RFC1918；无 FCM | 与 companion 分开组装 `assembleDisplayDebug`；不改设备休眠/旋转/双启动；无 GMS 属预期 |
 | HarmonyOS 手机/平板 | ArkUI，HUKS 加密 token；Native PushKit | read/dismiss；系统权限后手动启用推送，通知只触发重新同步 | `--platform harmony`；当前 unsigned HAP 仅自有模拟器验证；真实签名与项目权限待 C2 |
 | Apple Watch | 独立受限 Keychain 身份，SwiftUI | 只读、summary 上限，不能 read/dismiss/reply；手机通知镜像不代表表端独立投递 | `--platform watches` 的 watchOS；实体手表伴机与镜像另验 |
 | Wear OS | 独立受限 Keystore 身份，Compose | 只读、授权分页；手机通知镜像 | `--platform watches` 的 Wear；真实 GMS/伴机设置另验 |
@@ -41,7 +42,8 @@ Aindle 新输出服务使用 `AINDLE_OCTOOOO_CORE=https://<设备入口>`，仅�
 |---|---|---|---|
 | iPhone / iPad | Debug `.app`（`UIDeviceFamily` 1,2），Team 5CS6HUB4P2 开发签名 | `verify-surfaces.sh --platform apple` 全 PASS；`xcodebuild -sdk iphoneos` 真机签名构建成功（`artifacts/r6/device-build-check-20260915T152001Z`） | 开发 profile 限 8 台注册设备；无 Distribution/Ad Hoc profile 与 ExportOptions，不能出 TestFlight/App Store IPA；APNs 仅 development 且 Core 未配置 `OCTO_APNS_*` |
 | Apple Watch | Debug `.app`（`org.octoooo.r6.watch`，通配开发 profile） | watchOS 真机签名构建成功；watchOS 模拟器 UI 已 PASS | Series 10 未被 Xcode 发现，未实装 |
-| Android 手机 / 平板 / BOOX | `app-debug.apk`（debug 签名） | `--platform android` 全 PASS（build/lint/unit、phone+pad UI、Android 12 大字体） | 无 release buildType 与签名 keystore，不能出可分发 APK/AAB；Firebase 四个 Gradle 属性默认空，FCM 未接线；无真机 |
+| Android 手机 / 平板 / BOOX | `app-companion-debug.apk`（debug 签名） | `--platform android` 全 PASS（build/lint/unit、phone+pad UI、Android 12 大字体） | 无 release buildType 与签名 keystore，不能出可分发 APK/AAB；Firebase 四个 Gradle 属性默认空，FCM 未接线 |
+| 安卓智慧屏 | `app-display-debug.apk`（`org.octoooo.r6.display`） | 与 companion 同一 Android 软件门禁里组装/lint；身份与 LAN HTTP 有 core 单测 | 真机日用、默认桌面、来源/用量对象授权另记；不宣称 FCM |
 | Wear OS | `wear-debug.apk` | 09-15 早 `--platform watches` PASS | 同上，无 release 签名 |
 | HarmonyOS 手机 / 平板 | `entry-default-unsigned.hap` 与 `entry-ohosTest-unsigned.hap` | 主仓内 hvigor 两个模块 assembleHap 成功；`harmony-push-lifecycle-race` PASS | `build-profile.json5` 已剥离本机 DevEco 调试签名，命令行无签名 HAP；AGC 项目、发布证书/profile、Push 权限未配置；r6 专用模拟器实例 `OctooooR6Harmony{Phone,Pad}01a095b3` 被 09-14 磁盘清理删除，CLI 不接受 6.1.1 Beta1 镜像重建，模拟器合同 UI 步骤阻塞，需在 DevEco 设备管理器手动重建或借用现有 Pura 90 / MatePad Pro 13 |
 | 华为 GT3 | 无可安装 HAP | 协议 node/unittest 通过 | 官方 Lite SDK、签名与伴机工程未提供，按既定暂缓 |
@@ -57,9 +59,10 @@ Aindle 新输出服务使用 `AINDLE_OCTOOOO_CORE=https://<设备入口>`，仅�
 | Web | 主仓完整门禁通过 | 新 Web 身份配对（含 `quota:view`）与显式 grant；详情不自动读、显式已读跨端收敛、dnd 主动打开可见、来源任务页“进行中/等待处理/无法确认”、用量页真实账号窗口与历史标记 | — |
 | Tab5 | 既有固件构建 | 在线、显式 grant；已读收敛与 dnd 主动打开由 owner 目视确认 | 本轮未刷写 |
 | AI Passport | 既有固件构建 | 在线、显式 grant；已读收敛由 owner 目视确认 | 本轮未刷写 |
-| iPhone（`surfaces/mobile/apple`） | Apple 模拟器门禁 PASS | 签名 Debug 制品已安装（iOS 27.0）；经 HTTPS 设备入口中继配对为独立设备（无回发 scope）并显式 grant；事项、来源任务、用量三页由 owner 目视确认正常 | 撤销后清屏、重新配对已验；APNs 未启用 |
+| iPhone（`surfaces/mobile/apple`） | Apple 模拟器门禁 PASS | 签名 Debug 1.0.3 已安装（iOS 27.0）；经 HTTPS 设备入口中继配对为独立设备（无回发 scope）并显式 grant；事项、来源任务、用量三页由 owner 目视确认正常；现网 HTTP 已能问用量，Siri 短语待 owner 解锁打开 App 后自测 | 撤销后清屏、重新配对已验；APNs 未启用 |
 | Apple Watch（Series 10） | watchOS 模拟器 PASS | 未被 Xcode 发现（配对手机为另一台 iPhone，疑本机代理 TUN 影响局域网发现） | 开发者模式、安装、独立受限身份 |
 | Android 手机/平板/Android 12 大字体 | 模拟器 PASS | 未做 | — |
+| 安卓智慧屏（GM800） | display 制品与身份单测 | 设备已在网；独立身份待装 display APK 后重配 | 默认桌面、对象授权、七天日用 |
 | Wear OS | 模拟器 PASS | 未做 | — |
 | HarmonyOS 手机/平板 | owner 自有 DevEco 模拟器实例 PASS（unsigned HAP，合同 5/5） | 未做 | 签名 HAP |
 | GT3 | 暂缓 | 暂缓 | 官方 Lite SDK/签名 |

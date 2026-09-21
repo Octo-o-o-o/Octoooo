@@ -73,6 +73,7 @@
 | L46 | [L46-stream-deck.html](html/L46-stream-deck.html) | 每键小 LCD | 一键一事 | ≠ L35 点阵 ≠ L28 | Stream Deck |
 | L47 | [L47-eink-bar.html](html/L47-eink-bar.html) | 792×272 墨水条 | 静态一句+限额 | ≠ L23 TFT | 5.79″ 电泳条 |
 | L48 | [L48-duo-laptop.html](html/L48-duo-laptop.html) | 上下两块 14″ | 上 M / 下 MAI | ≠ L04 左右 ≠ L40 手机 | Zenbook Duo |
+| L49 | [L49-android-smart-display.html](html/L49-android-smart-display.html) | 桌面智慧屏 1280×800 | 大字扫视；弱端无批准 | ≠ L05 Pad ≠ L33 厨台语音 | GM800 / 带屏音箱 |
 
 ## 2. 复用规则（设计新设备时先走）
 
@@ -98,6 +99,7 @@
 | L46 | 键状态 | draft 预置 | 无自由文本 | 每键 LCD |
 | L47 | 主路径 | 去电脑 | 无 | 秒级闪白 |
 | L48 | 上屏 | 下屏 | 下屏 | 已读同一会话 |
+| L49 | 主路径 | 已读可点；批准去电脑 | 无回发 | 固定电器，不是平板 |
 | L19/L22/L25 | 圆/5″ 扫视 | 1–2 大钮 | PTT | 1.75C 真动作仅 DEMO |
 | L29/L30 | 主路径 | 不推荐 | 语音一句 | 远/驾驶 |
 | L31 | 播报 | 口头确认后仍到强设备 | 主路径 | 无视觉 |
@@ -115,3 +117,4 @@
 | Tab5 固件 | L25 | 列表/详情/配对；产品横 |
 | Watch Lite | L18 | 只读额度/任务，不是通知镜像 |
 | iPad2 实验 | L07 | ES5、15s 快照 |
+| Android 智慧屏 APK | **L49** | `org.octoooo.r6.display`；`form_factor=ambient` `mobility=fixed`；不要装 companion 手机/平板壳 |

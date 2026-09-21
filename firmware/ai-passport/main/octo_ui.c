@@ -425,6 +425,8 @@ static uint32_t account_color(const octo_quota_account_t *a)
     if (strstr(a->provider, "cursor")) return theme->sources[2];
     if (strstr(a->provider, "kimi")) return theme->sources[3];
     if (strstr(a->provider, "gemini") || strstr(a->provider, "Gemini")) return theme->sources[2];
+    if (strstr(a->provider, "devin") || strstr(a->provider, "Devin")) return theme->sources[0];
+    if (strstr(a->provider, "grok") || strstr(a->provider, "Grok")) return theme->sources[2];
     unsigned hash = 0;
     for (const unsigned char *p = (const unsigned char *)a->provider; *p; ++p) hash = hash * 31 + *p;
     return theme->sources[hash % 4];

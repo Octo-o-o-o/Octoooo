@@ -92,6 +92,14 @@ export class QueryAuthorization {
         binding_id TEXT NOT NULL, generation INTEGER NOT NULL,
         operation TEXT NOT NULL, grant_json TEXT NOT NULL, occurred_at TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS management_switches (
+        kind TEXT NOT NULL, id TEXT NOT NULL, enabled INTEGER NOT NULL,
+        PRIMARY KEY(kind,id)
+      );
+      CREATE TABLE IF NOT EXISTS management_audit (
+        sequence INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, id TEXT NOT NULL,
+        change_json TEXT NOT NULL, occurred_at TEXT NOT NULL
+      );
     `);
     for (const device of store.listDevices()) this.ensure(device.id);
   }
@@ -141,6 +149,7 @@ export class QueryAuthorization {
     this.store.database.prepare(`INSERT INTO query_authorizations VALUES (?,?,?,?,'legacy',?,?,NULL,NULL)`)
       .run(id, randomUUID(), device.approved_at, (old?.generation ?? 0) + 1, JSON.stringify(emptyGrant), this.maximumSequence());
     this.audit(this.row(id)!, "pairing-binding");
+    this.store.database.prepare("DELETE FROM management_switches WHERE kind='device' AND id=?").run(id);
   }
 
   captureLegacy(id?: string): void {
@@ -200,13 +209,47 @@ export class QueryAuthorization {
     if (visited.has(id)) return false;
     visited.add(id);
     const device = this.store.getDevice(id);
-    if (device === null || device.revoked_at !== null) return false;
+    if (device === null || device.revoked_at !== null || !this.enabled("device", id)) return false;
     const row = this.ensure(id);
     if (row.parent_id === null) return true;
     const parent = this.row(row.parent_id);
     return parent !== null && parent.binding_id === row.parent_binding_id &&
       device.scopes.every((scope) => ["activity:view", "quota:view"].includes(scope) &&
         this.store.getDevice(row.parent_id!)?.scopes.includes(scope)) && this.active(row.parent_id, visited);
+  }
+
+  enabled(kind: "device" | "source", id: string): boolean {
+    const row = this.store.database.prepare("SELECT enabled FROM management_switches WHERE kind=? AND id=?")
+      .get(kind, id) as { enabled: number } | undefined;
+    return row?.enabled !== 0;
+  }
+
+  suspended(id: string, visited = new Set<string>()): boolean {
+    if (visited.has(id)) return false;
+    visited.add(id);
+    if (!this.enabled("device", id)) return true;
+    const parent = this.row(id)?.parent_id;
+    return parent != null && this.suspended(parent, visited);
+  }
+
+  setEnabled(kind: "device" | "source", id: string, enabled: boolean): void {
+    this.store.runInTransaction(() => {
+      if (kind === "device") {
+        const device = this.store.getDevice(id);
+        if (device === null) throw new ClientError("设备不存在", 404);
+        if (device.revoked_at !== null) throw new ClientError("已撤销设备须重新配对", 409);
+        this.ensure(id);
+        this.store.database.prepare("UPDATE query_authorizations SET generation=generation+1 WHERE device_id=?").run(id);
+      }
+      this.store.database.prepare("INSERT INTO management_switches VALUES (?,?,?) ON CONFLICT(kind,id) DO UPDATE SET enabled=excluded.enabled")
+        .run(kind, id, enabled ? 1 : 0);
+      this.recordManagement(kind, id, { enabled });
+    });
+  }
+
+  recordManagement(kind: "device" | "source", id: string, change: unknown): void {
+    this.store.database.prepare("INSERT INTO management_audit(kind,id,change_json,occurred_at) VALUES (?,?,?,?)")
+      .run(kind, id, JSON.stringify(change), new Date().toISOString());
   }
 
   fingerprint(id: string): string {

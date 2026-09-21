@@ -18,7 +18,7 @@ describe("r6 executable HTTP/WS contract", () => {
     expect((await phone.inbox.next("error")).error).toContain("授权范围");
     phone.socket.send(JSON.stringify({ type: "audio.begin", audio_id: randomUUID(), activity_id: activity.id, codec: "pcm-s16le", sample_rate: 16000, channels: 1, duration_ms: 100, submit: false }));
     expect((await phone.inbox.next("error")).error).toContain("授权范围");
-    const observation = codexThreadObservation({ source_id: "codex", instance_id: "install-1", host_id: "host-1" }, { thread: { id: "thread-1", name: "private source name", status: { type: "active", activeFlags: [] } } }, new Date().toISOString());
+    const observation = codexThreadObservation({ source_id: "codex", instance_id: "install-1", host_id: "host-1" }, { thread: { id: "thread-1", name: "source thread name", status: { type: "active", activeFlags: [] } } }, new Date().toISOString());
     expect((await f.request("/v2/source-observations", source, "POST", observation)).status).toBe(201);
     expect(await (await f.request("/v2/source-observations", phone.token, "GET", undefined, phone.id)).json()).toEqual({ observations: [], granted: false });
     const key = sourceIdentityKey(observation, observation.native_id);
