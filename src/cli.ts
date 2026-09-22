@@ -15,6 +15,8 @@ import { splitCommandLine } from "./quota.js";
 import { redactErrorMessage } from "./redact.js";
 import { applyRuntimeEnv } from "./runtime-env.js";
 import { sourceInstanceKey, type ObservationInput, type SourceIdentity, type SourceObservation } from "./source-observations.js";
+import { composeSurfaceReadGrant } from "./surface-read-grant.js";
+import type { UsageFact } from "./usage-facts.js";
 import { SttError, describeSttCommand, transcribeWithFallback, wavToPcm } from "./stt.js";
 import { contextModes, deviceTargets, type ContextMode, type DeviceTarget } from "./types.js";
 
@@ -183,6 +185,58 @@ export function defaultSendTitle(text: string): string {
     : `${points.slice(0, DEFAULT_TITLE_LIMIT).join("")}…`;
 }
 
+function liveSurfaceGrantEffects(mode: string): string[] {
+  return [
+    "完整替换 grant，不是追加；设备会话会失效并需要重新认证。",
+    "实时授权写入当前来源身份 key、用量 key 与事项来源，并包括历史；锁屏任务、用量页与语音查询共用这一份。",
+    "不授予 reply:create；助手语音查询不依赖回发。",
+    ...(mode === "legacy" ? [
+      "该设备当前是 legacy 路由授权：替换后只能看到 grant 列出的事项来源、任务与用量。",
+    ] : []),
+  ];
+}
+
+async function composeLiveSurfaceGrant(
+  fetchImpl: Fetch,
+  baseUrl: string,
+  headers: { Authorization: string },
+): Promise<QueryGrant> {
+  const sources = await requestJson(fetchImpl, `${baseUrl}/v2/owner/source-observations`, { headers }) as {
+    observations?: SourceObservation[];
+    health?: SourceHealthRow[];
+  };
+  const usage = await requestJson(fetchImpl, `${baseUrl}/v2/owner/usage`, { headers }) as {
+    facts?: Array<Pick<UsageFact, "provider" | "account" | "window" | "metric">>;
+  };
+  const sourceIds: string[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < 5; page += 1) {
+    const query = cursor === null ? "limit=100" : `limit=100&cursor=${encodeURIComponent(cursor)}`;
+    const batch = await requestJson(fetchImpl, `${baseUrl}/v1/owner/activities?${query}`, { headers }) as {
+      activities?: Array<{ source?: { id?: string } }>;
+      next_cursor?: string | null;
+    };
+    for (const activity of batch.activities ?? []) {
+      if (typeof activity.source?.id === "string") sourceIds.push(activity.source.id);
+    }
+    cursor = batch.next_cursor ?? null;
+    if (cursor === null) break;
+  }
+  const grant = composeSurfaceReadGrant({
+    observations: sources.observations ?? [],
+    identities: (sources.health ?? []).map((row) => row.identity),
+    usageFacts: usage.facts ?? [],
+    sourceIds,
+  });
+  if (grant.source_keys.length === 0) {
+    throw new Error("当前没有可写入的来源身份或用量 key，不能把设备切到空的 explicit grant");
+  }
+  if ((usage.facts ?? []).length === 0) {
+    throw new Error("当前没有用量采样；切到 explicit 后用量会消失，先确认用量投影再授权");
+  }
+  return grant;
+}
+
 async function requestJson(
   fetchImpl: Fetch,
   url: string,
@@ -242,27 +296,60 @@ export async function runCli(
         !deviceTargets.includes(target as DeviceTarget)
       ) {
         throw new Error(
-          "用法: octo pair approve <code> --target web-surface|mac-notification [--role surface] [--scopes activity:view,activity:read,reply:create,quota:view]",
+          "用法: octo pair approve <code> --target web-surface|mac-notification [--role surface] [--preset weak-display | --scopes activity:view,activity:read,reply:create,quota:view]",
         );
       }
       const role = option(args, "--role") ?? "surface";
-      const scopes = (
-        option(args, "--scopes") ??
-        "activity:view,activity:read,reply:create,quota:view"
-      ).split(",");
+      const preset = option(args, "--preset");
+      const explicitScopes = option(args, "--scopes");
+      if (preset !== undefined && explicitScopes !== undefined) {
+        throw new Error("pair approve 不能同时使用 --preset 与 --scopes");
+      }
+      const presets: Record<string, string> = {
+        "weak-display": "activity:view,activity:read,quota:view",
+      };
+      if (preset !== undefined && presets[preset] === undefined) {
+        throw new Error("未知 --preset；智慧屏用 weak-display");
+      }
+      const scopes = (explicitScopes ?? presets[preset ?? ""] ?? "activity:view,activity:read,reply:create,quota:view").split(",");
+      const ownerToken = requireEnv(env, "OCTO_OWNER_TOKEN");
       const value = await requestJson(
         fetchImpl,
         `${baseUrl}/v1/pairings/${code}/approve`,
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${requireEnv(env, "OCTO_OWNER_TOKEN")}`,
+            Authorization: `Bearer ${ownerToken}`,
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ role, scopes, target }),
         },
       );
-      io.out(JSON.stringify(value, null, 2));
+      if (preset !== "weak-display" || typeof value !== "object" || value === null || !("device_id" in value) || typeof value.device_id !== "string") {
+        io.out(JSON.stringify(value, null, 2));
+        return 0;
+      }
+      const deviceId = value.device_id;
+      const headers = { Authorization: `Bearer ${ownerToken}` };
+      const grantUrl = `${baseUrl}/v1/owner/devices/${deviceId}/query-grant`;
+      const current = await requestJson(fetchImpl, grantUrl, { headers }) as { authorization: { mode: string; grant: QueryGrant } };
+      const planned = await composeLiveSurfaceGrant(fetchImpl, baseUrl, headers);
+      const result = await requestJson(fetchImpl, grantUrl, {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify(planned),
+      });
+      io.out(JSON.stringify({
+        ...value,
+        grant: {
+          device_id: deviceId,
+          current: current.authorization,
+          planned,
+          applied: true,
+          result,
+          effects: liveSurfaceGrantEffects(current.authorization.mode),
+        },
+      }, null, 2));
       return 0;
     }
 
@@ -473,24 +560,30 @@ export async function runCli(
     if (command === "devices" && args[1] === "query-grant") {
       const deviceId = args[2];
       if (deviceId === undefined || !/^[a-z0-9][a-z0-9-]{1,62}$/.test(deviceId)) {
-        throw new Error("用法: octo devices query-grant <device-id> [--source-key k]... [--source-id s]... [--activity-id a]... [--include-history] [--apply]");
+        throw new Error("用法: octo devices query-grant <device-id> [--live | --source-key k]... [--source-id s]... [--activity-id a]... [--include-history] [--apply]");
       }
       const url = `${baseUrl}/v1/owner/devices/${deviceId}/query-grant`;
       const headers = { Authorization: `Bearer ${requireEnv(env, "OCTO_OWNER_TOKEN")}` };
       const current = await requestJson(fetchImpl, url, { headers }) as { authorization: { mode: string; grant: QueryGrant } };
       const apply = args.includes("--apply");
+      const live = args.includes("--live");
       const lists = { source_ids: options(args, "--source-id"), activity_ids: options(args, "--activity-id"), source_keys: options(args, "--source-key") };
-      if (!apply && Object.values(lists).every((list) => list.length === 0)) {
+      if (live && (args.includes("--include-history") || Object.values(lists).some((list) => list.length > 0))) {
+        throw new Error("query-grant --live 不能同时指定 --source-key / --source-id / --activity-id / --include-history");
+      }
+      if (!apply && !live && Object.values(lists).every((list) => list.length === 0)) {
         io.out(JSON.stringify(current, null, 2));
         return 0;
       }
       // 不带 --apply 只预览；grant 是完整替换，legacy 设备替换后只看到列出的事项来源与事项
-      const planned = parseQueryGrant({ ...lists, include_history: args.includes("--include-history") });
+      const planned = live
+        ? await composeLiveSurfaceGrant(fetchImpl, baseUrl, headers)
+        : parseQueryGrant({ ...lists, include_history: args.includes("--include-history") });
       const preview = {
         device_id: deviceId,
         current: current.authorization,
         planned,
-        effects: [
+        effects: live ? liveSurfaceGrantEffects(current.authorization.mode) : [
           "完整替换 grant，不是追加；设备会话会失效并需要重新认证。",
           ...(current.authorization.mode === "legacy" ? [
             "该设备当前是 legacy 路由授权：替换后只能看到 grant 列出的事项来源与事项。",
@@ -521,8 +614,73 @@ export async function runCli(
       return 0;
     }
 
+    if (command === "agent-projects") {
+      const ownerToken = requireEnv(env, "OCTO_OWNER_TOKEN");
+      const auth = { Authorization: `Bearer ${ownerToken}` };
+      const jsonHeaders = { ...auth, "Content-Type": "application/json" };
+      const sub = args[1];
+      if (sub === "help" || sub === undefined) {
+        io.out([
+          "隔离启用草稿（不要对生产项目或用户现有 Desktop/CLI 实例执行）：",
+          "1. 独立目录启动: codex app-server --listen ws://127.0.0.1:<专用端口>",
+          "2. 登记: octo agent-projects register --name <名> --cwd <绝对路径> --endpoint ws://127.0.0.1:<端口> --exclusive",
+          "3. 授权设备: octo agent-projects grant --device <id> --project <id> --days 7 [--steer]",
+          "4. 精确续问: octo agent-projects adopt --project <id> --native-id <thread> --source-key <任务key> --title <标题>",
+          "5. 未知派发: octo agent-projects unknown ；核对 octo agent-projects reconcile --message <id> --action inspect|apply|bind|abandon [--native-id]",
+          "6. 撤销: octo agent-projects revoke --device <id> --project <id>",
+          "停止时结束该 listen 进程即可；撤权不能撤回已交给原生的执行。apply 只接受原生已证明的轮次，abandon 不会重发或另建替代会话。",
+        ].join("\n"));
+        return 0;
+      }
+      if (sub === "list") {
+        io.out(JSON.stringify(await requestJson(fetchImpl, `${baseUrl}/v2/agent-control/projects`, { headers: auth }), null, 2));
+        return 0;
+      }
+      if (sub === "unknown") {
+        io.out(JSON.stringify(await requestJson(fetchImpl, `${baseUrl}/v2/agent-control/unknown`, { headers: auth }), null, 2));
+        return 0;
+      }
+      if (sub === "register") {
+        const name = option(args, "--name"), cwd = option(args, "--cwd"), endpoint = option(args, "--endpoint");
+        if (!name || !cwd || !endpoint || !args.includes("--exclusive")) throw new Error("用法: octo agent-projects register --name <名> --cwd <路径> --endpoint ws://127.0.0.1:<端口> --exclusive");
+        io.out(JSON.stringify(await requestJson(fetchImpl, `${baseUrl}/v2/agent-control/projects`, {
+          method: "POST", headers: jsonHeaders, body: JSON.stringify({ name, cwd, endpoint, exclusive_runtime: true }),
+        }), null, 2));
+        return 0;
+      }
+      if (sub === "grant" || sub === "revoke") {
+        const device = option(args, "--device"), project = option(args, "--project");
+        if (!device || !project) throw new Error(`用法: octo agent-projects ${sub} --device <id> --project <id>${sub === "grant" ? " --days 7 [--steer]" : ""}`);
+        const days = Number(option(args, "--days") ?? "7");
+        const body = sub === "revoke"
+          ? { device_id: device, project_id: project, revoke: true }
+          : { device_id: device, project_id: project, steer: args.includes("--steer"), expires_at: Date.now() + days * 86400000 };
+        io.out(JSON.stringify(await requestJson(fetchImpl, `${baseUrl}/v2/agent-control/grants`, {
+          method: "POST", headers: jsonHeaders, body: JSON.stringify(body),
+        }), null, 2));
+        return 0;
+      }
+      if (sub === "adopt") {
+        const project = option(args, "--project"), native = option(args, "--native-id"), source = option(args, "--source-key"), title = option(args, "--title");
+        if (!project || !native || !source || !title) throw new Error("用法: octo agent-projects adopt --project <id> --native-id <thread> --source-key <key> --title <标题>");
+        io.out(JSON.stringify(await requestJson(fetchImpl, `${baseUrl}/v2/agent-control/adopt`, {
+          method: "POST", headers: jsonHeaders, body: JSON.stringify({ project_id: project, native_id: native, source_key: source, title }),
+        }), null, 2));
+        return 0;
+      }
+      if (sub === "reconcile") {
+        const message = option(args, "--message"), action = option(args, "--action"), native = option(args, "--native-id");
+        if (!message || !action) throw new Error("用法: octo agent-projects reconcile --message <id> --action inspect|apply|bind|abandon [--native-id]");
+        io.out(JSON.stringify(await requestJson(fetchImpl, `${baseUrl}/v2/agent-control/reconcile`, {
+          method: "POST", headers: jsonHeaders, body: JSON.stringify({ message_id: message, action, ...(native === undefined ? {} : { native_id: native }) }),
+        }), null, 2));
+        return 0;
+      }
+      throw new Error("用法: octo agent-projects help|list|register|grant|revoke|adopt|unknown|reconcile");
+    }
+
     throw new Error(
-      "命令: octo send | octo pair approve | octo devices list | octo devices revoke | octo devices rotate | octo devices query-grant <id> [--apply] | octo inbox | octo context | octo why | octo voice doctor [--wav 文件] | octo voice status | octo sources list | octo observe sessions | octo observe claude-hook|codex-hook|cursor-hook [--instance id]",
+      "命令: octo send | octo pair approve | octo devices list | octo devices revoke | octo devices rotate | octo devices query-grant <id> [--live] [--apply] | octo inbox | octo context | octo why | octo voice doctor [--wav 文件] | octo voice status | octo agent-projects help | octo sources list | octo observe sessions | octo observe claude-hook|codex-hook|cursor-hook [--instance id]",
     );
   } catch (error) {
     io.error(redactErrorMessage(error, "未知 CLI 错误"));

@@ -93,6 +93,6 @@ describe("来源任务接入：octo sources list 与 octo devices query-grant", 
     phone = await f.reconnect(phone.id, phone.token);
     expect(await hook("UserPromptSubmit", "new-session")).toBe(0);
     phone.socket.send(JSON.stringify({ type: "assistant.turn", conversation_id: crypto.randomUUID(), turn_id: crypto.randomUUID(), text: "请你帮我查看当前正在进行中的任务有哪些。" }));
-    expect(await phone.inbox.next("assistant.reply")).toMatchObject({ intent: "tasks.in_progress", counts: { in_progress: 1, history: 1 } });
+    expect(await phone.inbox.next("assistant.reply")).toMatchObject({ intent: "tasks.in_progress", counts: { in_progress: 1, history: 0 } });
   });
 });

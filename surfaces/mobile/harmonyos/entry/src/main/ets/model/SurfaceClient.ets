@@ -42,6 +42,17 @@ export class SurfaceClient {
   private tablet: boolean;
   private readOnly: boolean;
   constructor(changed: (state: SurfaceState) => void, tablet: boolean = false, readOnly: boolean = false) { this.changed = changed; this.tablet = tablet; this.readOnly = readOnly; if (readOnly) this.vault = new CredentialVault('octoooo-gt3-child-binding-v1'); this.mock(); }
+  rememberedEndpoint(): string { try { return this.vault.load()?.endpoint ?? ''; } catch (_) { return ''; } }
+  hasBinding(): boolean { try { return this.vault.load() !== null; } catch (_) { return false; } }
+  private lanHost(host: string): boolean {
+    if (host === 'localhost' || host === '127.0.0.1') return true;
+    const parts = host.split('.');
+    if (parts.length !== 4) return false;
+    const oct = parts.map((part: string): number => Number.parseInt(part, 10));
+    if (oct.some((value: number): boolean => !Number.isInteger(value) || value < 0 || value > 255)) return false;
+    return oct[0] === 10 || oct[0] === 127 || (oct[0] === 172 && oct[1] >= 16 && oct[1] <= 31) ||
+      (oct[0] === 192 && oct[1] === 168) || (oct[0] === 169 && oct[1] === 254);
+  }
   private emit(): void { this.changed(JSON.parse(JSON.stringify(this.state)) as SurfaceState); }
   stop(): void {
     this.generation++; clearInterval(this.timer); this.timer = -1;
@@ -60,7 +71,8 @@ export class SurfaceClient {
     this.state.scopes = this.readOnly ? ['activity:view', 'quota:view'] : ['activity:view', 'activity:read', 'quota:view'];
     const stamp = new Date(Date.now() - (scenario === 'stale' ? 600000 : 0)).toISOString();
     const usage: SyncItem = { kind: 'usage', id: 'fixture-usage', value: { provider: 'Codex', account: '演示账号', window: '5 小时', value: scenario === 'unknown' ? null : 42, observed_at: stamp, stale: scenario === 'stale' } };
-    this.state.items = [usage];
+    const weekly: SyncItem = { kind: 'usage', id: 'fixture-usage-7d', value: { provider: 'Codex', account: '演示账号', window: 'token:7d', window_minutes: 10080, value: scenario === 'unknown' ? null : 42, observed_at: stamp, stale: scenario === 'stale' } };
+    this.state.items = [usage, weekly];
     if (scenario === 'running' || scenario === 'attention') this.state.items.push({ kind: 'source', id: 'fixture-source', value: { title: '合成任务', status: scenario === 'attention' ? 'needs_attention' : 'running' } });
     if (scenario === 'attention') this.state.items.push({ kind: 'activity', id: '00000000-0000-4000-8000-000000000001', value: { title: '设计方案等待查看', body: '合成来源已完成整理，查看后可显式标为已读。', read_at: null, status: 'unread' } });
     this.state.lastSync = new Date().toISOString(); this.emit();
@@ -70,9 +82,10 @@ export class SurfaceClient {
     try {
       const endpoint = new url.URL(text);
       const fixture = DEBUG && endpoint.protocol === 'http:' && endpoint.hostname === '127.0.0.1' && endpoint.port === '19341';
-      if ((!fixture && endpoint.protocol !== 'https:') || endpoint.username.length > 0 || endpoint.password.length > 0 || endpoint.search.length > 0 || endpoint.hash.length > 0 || (endpoint.pathname !== '/' && endpoint.pathname !== '')) throw new Error('Invalid endpoint');
+      const lan = endpoint.protocol === 'http:' && this.lanHost(endpoint.hostname);
+      if ((!fixture && !lan && endpoint.protocol !== 'https:') || endpoint.username.length > 0 || endpoint.password.length > 0 || endpoint.search.length > 0 || endpoint.hash.length > 0 || (endpoint.pathname !== '/' && endpoint.pathname !== '')) throw new Error('Invalid endpoint');
       this.endpoint = endpoint.origin;
-    } catch (_) { this.state.status = '请输入 HTTPS 网关根地址'; this.emit(); return; }
+    } catch (_) { this.state.status = '请输入局域网 HTTP 或 HTTPS 网关根地址'; this.emit(); return; }
     this.credentials = existing; this.pendingId = existing === null ? `harmony-${util.generateRandomUUID(true)}` : existing.deviceId;
     const g = this.generation; const socket = webSocket.createWebSocket(); this.socket = socket;
     this.state.status = existing === null ? '等待主人批准配对' : '正在验证设备授权'; this.emit();
@@ -80,7 +93,7 @@ export class SurfaceClient {
       if (g !== this.generation) return;
       if (existing !== null) this.auth(socket, existing);
       else {
-        const request: PairRequest = { type: 'pair.request', device_id: this.pendingId, label: this.readOnly ? 'Octoooo GT3 child' : 'Octoooo Harmony', protocol_version: '1.1.0', capabilities: ['device_profile', 'presentation_tiers'], profile: { form_factor: this.readOnly ? 'wearable' : (this.tablet ? 'tablet' : 'mobile'), occasion: 'mixed', mobility: 'mobile', presentation_cap: this.readOnly ? 'summary' : 'full', auth_class: this.readOnly ? 'weak' : 'strong' } };
+        const request: PairRequest = { type: 'pair.request', device_id: this.pendingId, label: this.readOnly ? 'Octoooo GT3 child' : (this.tablet ? 'Anyvia MatePad' : 'Anyvia Harmony'), protocol_version: '1.1.0', capabilities: ['device_profile', 'presentation_tiers'], profile: { form_factor: this.readOnly ? 'wearable' : (this.tablet ? 'tablet' : 'mobile'), occasion: 'mixed', mobility: 'mobile', presentation_cap: this.readOnly ? 'summary' : 'full', auth_class: 'weak' } };
         socket.send(JSON.stringify(request)).catch(() => this.lost(g));
       }
     });

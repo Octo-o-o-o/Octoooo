@@ -74,12 +74,34 @@ private fun VoicePhase.label(): String = when (this) {
 }
 
 @Composable
-fun DisplayVoicePane(
+fun DisplayVoicePane(client: SurfaceClient, skin: DisplaySkin, onRequestMic: (((Boolean) -> Unit) -> Unit),
+    onRecordingChange: (Boolean) -> Unit = {}, onClose: () -> Unit = {}, sourceTaskKey: String? = null,
+    launchRecording: Boolean = false, onLaunchConsumed: () -> Unit = {}) {
+    var projectMode by remember(sourceTaskKey) { mutableStateOf(sourceTaskKey != null) }
+    var recording by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            androidx.compose.material3.TextButton(onClick = { projectMode = false }, enabled = !recording && sourceTaskKey == null) { Text("问 Anyvia") }
+            androidx.compose.material3.TextButton(onClick = { projectMode = true }, enabled = !recording) { Text(if (sourceTaskKey == null) "问项目 / 继续会话" else "继续此任务") }
+            androidx.compose.material3.TextButton(onClick = onClose) { Text("关闭") }
+        }
+        Box(Modifier.weight(1f)) {
+            val changed: (Boolean) -> Unit = { recording = it; onRecordingChange(it) }
+            if (projectMode) ProjectVoicePane(client, sourceTaskKey, onRequestMic, changed)
+            else GlobalVoicePane(client, skin, onRequestMic, changed, onClose, launchRecording, onLaunchConsumed)
+        }
+    }
+}
+
+@Composable
+private fun GlobalVoicePane(
     client: SurfaceClient,
     skin: DisplaySkin,
     onRequestMic: (((Boolean) -> Unit) -> Unit),
     onRecordingChange: (Boolean) -> Unit = {},
     onClose: () -> Unit = {},
+    launchRecording: Boolean = false,
+    onLaunchConsumed: () -> Unit = {},
 ) {
     val theme = LocalDisplayPalette.current
     val scope = rememberCoroutineScope()
@@ -190,8 +212,9 @@ fun DisplayVoicePane(
                 val result = client.uploadAssistantAudio(pcm, conversationId, nextTurn) {
                     phase = VoicePhase.Recognizing
                     headline = "正在识别"
-                    support = "网关已收到录音，正在转成文字。"
+                    support = "网关已接受本轮录音，正在上传和识别。"
                 }
+                if (turnId != nextTurn) return@launch
                 when (result.optString("status")) {
                     "recognized" -> {
                         transcript = result.optString("text")
@@ -206,6 +229,7 @@ fun DisplayVoicePane(
                     else -> fail(AssistantMessages.failureText(result))
                 }
             } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException || turnId != nextTurn) return@launch
                 fail(error.message?.ifEmpty { null } ?: "没有完成，请重试。")
             }
         }
@@ -254,9 +278,20 @@ fun DisplayVoicePane(
         }
     }
 
+    LaunchedEffect(launchRecording) {
+        if (!launchRecording) return@LaunchedEffect
+        onLaunchConsumed()
+        when (phase) {
+            VoicePhase.Recording -> stopAndSend()
+            VoicePhase.Uploading, VoicePhase.Recognizing, VoicePhase.Processing, VoicePhase.Executing, VoicePhase.Confirming -> Unit
+            else -> startTalking()
+        }
+    }
+
     fun cancelRound() {
         if (phase == VoicePhase.Recording) recorder.cancel()
         else client.cancelAssistant(conversationId, turnId)
+        turnId = null
         cancelled = true
         applyReady(blocked)
     }
@@ -274,6 +309,7 @@ fun DisplayVoicePane(
                 reply = result.text.ifEmpty { "网关返回了空回复。" }
                 phase = VoicePhase.Reply
             } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException || turnId != currentTurn) return@launch
                 fail(error.message?.ifEmpty { null } ?: "没有完成，请重试。")
             }
         }

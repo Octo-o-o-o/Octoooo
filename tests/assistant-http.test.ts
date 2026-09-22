@@ -28,6 +28,29 @@ function turnBody(text: string, extras: Record<string, unknown> = {}) {
 }
 
 describe("HTTP 文本助手入口", () => {
+  it("项目控制目录需要独立grant，owner接口不接受设备token，撤权即时生效", async () => {
+    const f = await boot(); const phone = await f.pair("project-control-auth");
+    const registration = { name: "test workspace", cwd: process.cwd(), endpoint: "ws://127.0.0.1:19999", exclusive_runtime: true };
+    expect((await f.request("/v2/agent-control/projects", phone.token, "POST", registration, phone.id)).status).toBe(401);
+    const created = await f.request("/v2/agent-control/projects", owner, "POST", registration);
+    expect(created.status).toBe(201); const project = await created.json() as { id: string; workspace: string };
+    const before = await f.request("/v2/agent-input/catalog", phone.token, "GET", undefined, phone.id);
+    expect(await before.json()).toMatchObject({ protocol: "anyvia-agent-input/1", projects: [] });
+    const body = { request_id: randomUUID(), project_id: project.id, workspace_revision: project.workspace, text: "不要修改文件" };
+    expect((await f.request("/v2/agent-input/requests", phone.token, "POST", body, phone.id)).status).toBe(403);
+    const grant = await f.request("/v2/agent-control/grants", owner, "POST", {device_id: phone.id, project_id: project.id, steer: false, expires_at: Date.now()+60000});
+    expect(grant.status).toBe(200);
+    const visible = await f.request("/v2/agent-input/catalog", phone.token, "GET", undefined, phone.id);
+    const catalog = await visible.json() as {projects: Array<Record<string, unknown>>};
+    expect(catalog.projects).toHaveLength(1); expect(catalog.projects[0]).not.toHaveProperty("cwd");
+    expect((await f.request("/v2/agent-input/requests", phone.token, "POST", {...body, cwd:"/"}, phone.id)).status).toBe(400);
+    await f.request("/v2/agent-control/grants", owner, "POST", {device_id:phone.id,project_id:project.id,revoke:true});
+    expect((await f.request("/v2/agent-input/requests", phone.token, "POST", body, phone.id)).status).toBe(403);
+    expect((await f.request("/v2/agent-control/projects", phone.token, "GET", undefined, phone.id)).status).toBe(401);
+    expect((await f.request("/v2/agent-control/unknown", owner, "GET")).status).toBe(200);
+    expect((await f.request("/v2/agent-control/reconcile", owner, "POST", { message_id: randomUUID(), action: "inspect" })).status).toBe(404);
+  });
+
   it("设备鉴权：无凭据 401，仅 reply:create 为 403 forbidden，owner/source 不能用", async () => {
     const f = await boot();
     const phone = await f.pair("http-auth");

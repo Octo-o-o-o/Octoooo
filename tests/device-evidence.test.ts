@@ -356,6 +356,7 @@ describe("跨设备证据 helper", () => {
         "matepad-mini",
         "android-tbd",
         "gm800-smart-display",
+        "gm800-smart-display-linux",
         "tab5-desk",
         "apple-watch",
         "apple-tv",
@@ -380,9 +381,9 @@ describe("跨设备证据 helper", () => {
     expect(ipad?.browser).toBe("safari");
     expect(ipad?.class).toBe("physical");
     const unconnected = template.devices.filter((device) =>
-      ["apple-watch", "apple-tv", "speaker-tbd", "gm800-smart-display"].includes(device.device_id),
+      ["apple-watch", "apple-tv", "speaker-tbd", "gm800-smart-display", "gm800-smart-display-linux"].includes(device.device_id),
     );
-    expect(unconnected).toHaveLength(4);
+    expect(unconnected).toHaveLength(5);
     for (const device of unconnected) {
       expect(device.class).toBe("physical");
       expect(device.kind).toBe("other");

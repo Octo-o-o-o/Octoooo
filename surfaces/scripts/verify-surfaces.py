@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument('--platform', required=True, choices=['apple', 'android', 'harmony', 'watches'])
+parser.add_argument('--platform', required=True, choices=['apple', 'android', 'harmony', 'watches', 'linux'])
 parser.add_argument('--skip-gt3', action='store_true', help='Explicitly defer GT3; never marks its native gate passed')
 parser.add_argument('--mode', choices=['mock'], default='mock')
 args = parser.parse_args()
@@ -51,6 +51,8 @@ elif args.platform == 'android':
     run('android-build-lint-unit', [py, 'scripts/android-build-run.py'])
     run('phone-pad-ui', [py, 'scripts/android-ui-run.py'])
     run('android12-largefont-ui', [py, 'scripts/android-ui-run.py', '--android12', '--large-font'])
+elif args.platform == 'linux':
+    run('linux-display-core', [str(ROOT / 'linux/display/compile-tests.sh')])
 elif args.platform == 'harmony':
     run('harmony-push-lifecycle-race', ['node', 'scripts/verify-harmony-push-race.mjs'])
     hvigor = '/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw'

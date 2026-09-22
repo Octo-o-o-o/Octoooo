@@ -18,7 +18,7 @@
 | Session | 可跨设备继续的交互上下文。当前 **deferred**（docs/05 backlog），不是 v0 已交付的最简实现。docs/11 规划的是外部 AgentSession 投影，不是自建 Session 引擎。 |
 | AgentSession 投影 | 用户选中的原 Agent 会话在本仓的只读/受控镜像（产品、宿主、源端会话 ID、liveness、来源时间、stale）。执行权威在原 Agent。 |
 | Terminal profile | Pocket / Desk 等呈现与输入布局。**不是** DeviceRole（surface/source/observer），也不是 Agent 产品名。 |
-| 安卓智慧屏 | 插电固定、带屏的桌面电器（Nest Hub / 带屏音箱一类），`form_factor=ambient` 且 `mobility=fixed`。仓库 id `gm800-smart-display`，包名 `org.octoooo.r6.display`。**不是** Android 手机、平板或 `android-tbd`。 |
+| 安卓智慧屏 | 插电固定、带屏的桌面电器（Nest Hub / 带屏音箱一类），`form_factor=ambient` 且 `mobility=fixed`。仓库 id `gm800-smart-display`，包名 `org.octoooo.r6.display`。**不是** Android 手机、平板或 `android-tbd`。同机 Ubuntu 面是 `gm800-smart-display-linux`，另配身份，不是这个 APK。 |
 | Host Bridge | 跑在原 Agent 宿主上的薄适配：具名协议接入、事件归一化、受控输入转交。不规划任务、不执行工具、不另造网关。 |
 | observe / official-handoff / resume-idle / live-control / unavailable | 接入能力五档。resume/fork 不得冒充接管活跃原会话；官方接口存在不代表本项目接通。见 docs/11。 |
 | T0–T3 | docs/11 的产品阶段（接入验证 → 只读投影 → 双端交互 → 受控输入）。**不是**当前授权施工闸；当前软件/实体边界见 docs/README.md，docs/10 已是历史。 |

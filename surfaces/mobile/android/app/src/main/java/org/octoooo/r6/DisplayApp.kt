@@ -74,6 +74,12 @@ private const val PAGE_SAVER = 0
 private const val PAGER_COUNT = 4
 private val PageGutter = 56.dp
 
+object DisplayHotkey {
+    private val ticks = kotlinx.coroutines.flow.MutableStateFlow(0)
+    val events: kotlinx.coroutines.flow.StateFlow<Int> = ticks
+    fun tap() { ticks.value += 1 }
+}
+
 private fun pagerPage(tab: Int): Int = tab + 1
 private fun tabOf(page: Int): Int = (page - 1).coerceIn(TAB_USAGE, TAB_SETTINGS)
 private val platformSans = FontFamily(Font(DeviceFontFamilyName("sans-serif")))
@@ -127,6 +133,7 @@ fun DisplayApp(
     var expandedTasks by remember { mutableStateOf(setOf<String>()) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var pairingToSettings by rememberSaveable { mutableStateOf(false) }
+    var voiceTaskKey by rememberSaveable { mutableStateOf<String?>(null) }
     var voiceOpen by rememberSaveable { mutableStateOf(false) }
     var voiceRecording by remember { mutableStateOf(false) }
     var confirmVoiceCancel by remember { mutableStateOf(false) }
@@ -136,6 +143,14 @@ fun DisplayApp(
     var lockDate by remember { mutableStateOf(DisplayTime.nowLockDate()) }
     var weekday by remember { mutableStateOf(DisplayTime.nowWeekday()) }
     val currentTab = tab.coerceIn(TAB_USAGE, TAB_SETTINGS)
+    val hotkey by DisplayHotkey.events.collectAsStateWithLifecycle()
+    var voiceLaunch by remember { mutableStateOf(false) }
+    LaunchedEffect(hotkey) {
+        if (hotkey == 0 || !state.connected) return@LaunchedEffect
+        voiceTaskKey = null
+        voiceOpen = true
+        voiceLaunch = true
+    }
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(initialPage = pagerPage(currentTab), pageCount = { PAGER_COUNT })
     LaunchedEffect(Unit) {
@@ -184,6 +199,7 @@ fun DisplayApp(
             voiceOpen = false
             confirmVoiceCancel = false
             voiceRecording = false
+            voiceTaskKey = null
         }
     }
     val activities = state.items.filter { it.kind == "activity" }
@@ -192,7 +208,7 @@ fun DisplayApp(
     val sources = state.items.filter { it.kind == "source" }.sortedWith(
         compareBy<SyncItem> { sourceRank(it) }.thenByDescending { it.value.optString("source_observed_at") },
     )
-    val taskGroups = nestSourceTasks(sources)
+    val taskGroups = DisplayAmbient.sourceTaskGroups(sources)
     val visibleGroups = when (taskFilter) {
         "attention" -> taskGroups.filter { it.hasStatus("needs_attention") }
         "running" -> taskGroups.filter { it.hasStatus("running") }
@@ -271,10 +287,13 @@ fun DisplayApp(
                     voiceOpen && state.connected -> DisplayVoicePane(
                         client = client,
                         skin = skin,
+                        launchRecording = voiceLaunch,
+                        onLaunchConsumed = { voiceLaunch = false },
+                        sourceTaskKey = voiceTaskKey,
                         onRequestMic = onRequestMic,
                         onRecordingChange = { voiceRecording = it },
                         onClose = {
-                            if (voiceRecording) confirmVoiceCancel = true else voiceOpen = false
+                            if (voiceRecording) confirmVoiceCancel = true else { voiceOpen = false; voiceTaskKey = null }
                         },
                     )
                     pairingScreen -> PairingPane(
@@ -292,7 +311,7 @@ fun DisplayApp(
                         state = state,
                         item = selectedItem,
                         onClose = { selected = null },
-                        onVoice = { voiceOpen = true },
+                        onVoice = { voiceTaskKey = null; voiceOpen = true },
                     )
                     else -> Box(Modifier.fillMaxSize()) {
                         HorizontalPager(
@@ -325,12 +344,14 @@ fun DisplayApp(
                                         lockMinimal = !lockMinimal
                                         LockModeStore.save(context, lockMinimal)
                                     },
+                                    hideBattery = ambient.hideBattery,
                                 )
                                 pagerPage(TAB_INBOX) -> InboxPane(
                                     unread = unread,
                                     slice = slice,
                                     sliceGroups = sliceGroups,
                                     expandedTasks = expandedTasks,
+                                    onAskTask = { id -> voiceTaskKey = id; voiceOpen = true },
                                     onToggleTask = { id ->
                                         expandedTasks = if (id in expandedTasks) expandedTasks - id else expandedTasks + id
                                     },
@@ -348,7 +369,7 @@ fun DisplayApp(
                                     onAttention = { showTasks = true; taskFilter = "attention"; page = 0 },
                                     onRunning = { showTasks = true; taskFilter = "running"; page = 0 },
                                     onTasks = { showTasks = true; taskFilter = "all"; page = 0 },
-                                    onVoice = { voiceOpen = true },
+                                    onVoice = { voiceTaskKey = null; voiceOpen = true },
                                 )
                                 pagerPage(TAB_SETTINGS) -> SettingsPane(
                                     state = state,
@@ -373,6 +394,10 @@ fun DisplayApp(
                                         DisplayAmbientStore.save(context, ambient)
                                         if (ambient.wakeChime) DisplayHub.playChime()
                                     },
+                                    onHideBattery = {
+                                        ambient = ambient.copy(hideBattery = !ambient.hideBattery)
+                                        DisplayAmbientStore.save(context, ambient)
+                                    },
                                     onMusicPrev = { DisplayHub.music.prevFolder() },
                                     onMusicNext = { DisplayHub.music.nextFolder() },
                                     onMusicShuffle = { DisplayHub.music.toggleShuffle() },
@@ -393,9 +418,9 @@ fun DisplayApp(
                                     },
                                     onRefresh = { client.refresh() },
                                     clearArmed = clearArmed,
-                                    onVoice = { voiceOpen = true },
+                                    onVoice = { voiceTaskKey = null; voiceOpen = true },
                                 )
-                                else -> UsagePane(usage, state.scopes, onVoice = { voiceOpen = true })
+                                else -> UsagePane(usage, state.scopes, onVoice = { voiceTaskKey = null; voiceOpen = true })
                             }
                         }
                     }
@@ -421,6 +446,7 @@ fun DisplayApp(
                         onClick = {
                             confirmVoiceCancel = false
                             voiceOpen = false
+                            voiceTaskKey = null
                         },
                         modifier = Modifier.testTag("voice-cancel-confirm"),
                     ) { Text("取消输入") }
@@ -803,34 +829,6 @@ private fun QuotaBar(fill: Float, color: Color, modifier: Modifier = Modifier) {
     }
 }
 
-private data class TaskGroup(val parent: SyncItem, val children: List<SyncItem>) {
-    fun hasStatus(status: String) =
-        parent.value.optString("status") == status || children.any { it.value.optString("status") == status }
-}
-
-private fun sourceNative(item: SyncItem) = item.value.optString("native_id")
-private fun sourceIdOf(item: SyncItem) =
-    item.value.optString("source_id").ifEmpty { item.value.optString("source") }
-
-private fun nestSourceTasks(sources: List<SyncItem>): List<TaskGroup> {
-    val childIds = mutableSetOf<String>()
-    val children = linkedMapOf<String, MutableList<SyncItem>>()
-    for (item in sources) {
-        val parentNative = item.value.optString("parent_native_id")
-        if (parentNative.isBlank()) continue
-        val parent = sources.firstOrNull { sourceIdOf(it) == sourceIdOf(item) && sourceNative(it) == parentNative } ?: continue
-        children.getOrPut("${sourceIdOf(parent)}:${sourceNative(parent)}") { mutableListOf() }.add(item)
-        childIds.add(item.id)
-    }
-    return sources.filter { it.id !in childIds }.map { parent ->
-        TaskGroup(
-            parent,
-            children["${sourceIdOf(parent)}:${sourceNative(parent)}"].orEmpty()
-                .sortedByDescending { it.value.optString("source_observed_at") },
-        )
-    }
-}
-
 private fun sourceRank(item: SyncItem): Int {
     if (item.value.optString("availability") != "healthy") return 2
     return when (item.value.optString("status")) {
@@ -847,9 +845,10 @@ private fun sourceRank(item: SyncItem): Int {
 private fun InboxPane(
     unread: List<SyncItem>,
     slice: List<SyncItem>,
-    sliceGroups: List<TaskGroup>,
+    sliceGroups: List<DisplayAmbient.SourceTaskGroup>,
     expandedTasks: Set<String>,
     onToggleTask: (String) -> Unit,
+    onAskTask: (String) -> Unit,
     sources: List<SyncItem>,
     history: Boolean,
     showTasks: Boolean,
@@ -905,11 +904,14 @@ private fun InboxPane(
                                     item = group.parent,
                                     childCount = group.children.size,
                                     expanded = expanded,
+                                    observedAt = group.observedAt,
                                     onToggle = if (group.children.isEmpty()) null else ({ onToggleTask(group.parent.id) }),
                                 )
+                                QuietAction("继续提问", onClick = { onAskTask(group.parent.id) })
                                 if (expanded) {
                                     group.children.forEach { child ->
                                         TaskRow(item = child, indent = 28.dp)
+                                        QuietAction("继续此子任务", onClick = { onAskTask(child.id) })
                                     }
                                 }
                             }
@@ -955,6 +957,7 @@ private fun TaskRow(
     item: SyncItem,
     childCount: Int = 0,
     expanded: Boolean = false,
+    observedAt: String? = null,
     onToggle: (() -> Unit)? = null,
     indent: Dp = 0.dp,
 ) {
@@ -963,7 +966,7 @@ private fun TaskRow(
     val parts = rawTitle.split(" · ", limit = 2)
     val taskName = parts[0].ifBlank { "来源任务" }
     val project = parts.getOrNull(1)?.trim().orEmpty()
-    val observed = item.value.optString("source_observed_at").ifEmpty { item.value.optString("received_at") }
+    val observed = observedAt ?: DisplayAmbient.observedAtOf(item)
     val row = Modifier.fillMaxWidth().height(if (indent > 0.dp) 64.dp else 72.dp).padding(start = indent).testTag("source-${item.id}")
     Row(
         if (onToggle != null) row.clickable(onClick = onToggle) else row,
@@ -1129,6 +1132,7 @@ private fun SettingsPane(
     onIdle: () -> Unit,
     onPhotos: () -> Unit,
     onWake: () -> Unit,
+    onHideBattery: () -> Unit,
     onMusicPrev: () -> Unit,
     onMusicNext: () -> Unit,
     onMusicShuffle: () -> Unit,
@@ -1239,9 +1243,11 @@ private fun SettingsPane(
                     photosOn = ambient.photos,
                     photosAvailable = photosAvailable,
                     wakeChime = ambient.wakeChime,
+                    hideBattery = ambient.hideBattery,
                     onIdle = onIdle,
                     onPhotos = onPhotos,
                     onWake = onWake,
+                    onHideBattery = onHideBattery,
                 )
                 Spacer(Modifier.weight(1f))
             }

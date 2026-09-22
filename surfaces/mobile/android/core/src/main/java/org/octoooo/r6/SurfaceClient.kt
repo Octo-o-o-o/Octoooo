@@ -40,6 +40,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     }
     fun close() { stop(); scope.cancel(); http.dispatcher.executorService.shutdown(); http.connectionPool.evictAll() }
     fun stop() {
+        assistant.reset()
         generation++; poller?.cancel(); poller=null; websocket?.cancel(); websocket=null
         http.dispatcher.cancelAll(); cache.invalidate(); refreshing=false
         mutable.value=SurfaceState(status="连接已停止",mock=mutable.value.mock)
@@ -79,6 +80,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     }
     private fun lost(g:Int){
         if(g!=generation)return
+        assistant.reset()
         cache.invalidate();poller?.cancel()
         val bound = vault.load() != null
         mutable.value=mutable.value.copy(items=emptyList(),scopes=emptySet(),connected=false,pairingCode=null,status=if(bound)"连接中断 · 正在重连" else "连接中断 · 内容已清除",lastSync=null)
@@ -176,6 +178,33 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
             check(response.code==200);response.body?.string()?:error("empty response")
         }}
     }
+    fun agentStorageKey(): String = credentials?.let { binding ->
+        java.security.MessageDigest.getInstance("SHA-256").digest("${binding.endpoint}:${binding.deviceId}:${binding.token}".toByteArray()).joinToString("") { "%02x".format(it) }
+    } ?: "unpaired"
+    suspend fun agentRequest(path: String, body: JSONObject? = null): JSONObject {
+        val remote = endpoint ?: error("尚未连接")
+        val binding = credentials ?: error("尚未配对")
+        check(remote.base.scheme == "https" || remote.base.host in listOf("127.0.0.1", "localhost", "10.0.2.2")) { "项目提问需要 HTTPS 设备入口" }
+        val g = generation
+        val builder = Request.Builder().url(remote.url("/v2/agent-input/$path"))
+            .header("Authorization", "Bearer ${binding.token}").header("x-octo-device-id", binding.deviceId)
+            .header("Octoooo-Protocol-Version", "1.1.0")
+        if (body != null) builder.post(RequestBody.create("application/json; charset=utf-8".toMediaType(), body.toString()))
+        val result = withContext(Dispatchers.IO) { http.newCall(builder.build()).execute().use { response ->
+            val raw = JSONObject(response.body?.string() ?: "{}")
+            check(response.code in 200..299) {
+                val detail = raw.optString("error").ifEmpty { raw.optString("message") }
+                val kind = when (response.code) { 403 -> "无项目控制授权"; 409 -> "目标或轮次冲突"; 429 -> "队列已满"; 503 -> "控制实例离线或超时"; else -> "请求未完成（${response.code}）" }
+                "$kind。${detail.ifEmpty { "请刷新核对" }}"
+            }
+            raw
+        } }
+        check(g == generation) { "设备绑定已变化" }
+        return result
+    }
+    suspend fun transcribeProject(pcm: ByteArray, conversation: String, turn: String): JSONObject =
+        assistant.uploadPcm(pcm, conversation, turn, transcriptionOnly = true)
+
     suspend fun assistantStatus(): JSONObject {
         if (mutable.value.mock) return JSONObject()
             .put("permissions", JSONObject().put("assistant_query", true).put("activity_actions", true).put("voice_input", false))

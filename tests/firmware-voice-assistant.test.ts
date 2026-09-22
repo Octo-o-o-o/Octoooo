@@ -75,8 +75,9 @@ describe("Passport 与 Tab5 共用语音助手适配器的接线", () => {
     expect(ui).toMatch(/view != OCTO_VIEW_INPUT && octo_audio_is_recording\(\)\) \{\s*octo_audio_cancel\(\);/);
   });
 
-  it("TLS 设备入口不开放语音与助手消息", () => {
-    for (const type of ["audio.begin", "audio.chunk", "audio.end", "audio.cancel", "assistant.status", "assistant.turn", "assistant.confirm", "assistant.cancel"]) {
+  it("TLS 入口保留旧音频开启限制，仅开放授权项目转写分帧", () => {
+    for (const type of ["agent-input.audio.begin", "audio.chunk", "audio.end", "audio.cancel", "assistant.cancel"]) expect(deviceSocketAllowed(type)).toBe(true);
+    for (const type of ["audio.begin", "assistant.status", "assistant.turn", "assistant.confirm"]) {
       expect(deviceSocketAllowed(type)).toBe(false);
     }
   });

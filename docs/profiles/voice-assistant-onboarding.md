@@ -18,7 +18,7 @@ Siri / 快捷指令 / Watch Siri 是文本助手的新接入端，不另做 STT/
 
 ## 2. 接入步骤
 
-1. **配对与认证**：沿用现有 `pair.request`/`auth`，设备需 `reply:create`（语音）、`activity:view`（任务/事项查询），用量查询再加 `quota:view`，需要确认动作时再加 `activity:read`。
+1. **配对与认证**：沿用现有 `pair.request`/`auth`。助手查询音频（`audio.begin` 带 `conversation_id` 与 `turn_id`）需要 `activity:view` 或 `quota:view`，事项读态确认再加 `activity:read`，用量查询再加 `quota:view`。**不要**为助手语音补 `reply:create`。`reply:create` 只用于旧草稿/回发音频，弱屏日用不得授予。`permissions.voice_input` 按 `reply:create` 计算，不是助手语音总开关。
 2. **协商**：每次 `auth.ok` 后发 `assistant.status` 并声明音频能力。按 `service`、`permissions`、`audio` 三个维度决定入口：不支持、未配置或无权限时明确显示原因，不显示可用入口。
 3. **选择采集方式**：
    - 有 PSRAM 或足够 RAM：可录完分块上传（参考 Tab5，15 s × 32 KB/s = 480 KB）。
@@ -123,7 +123,7 @@ DOTENV_CONFIG_PATH=.env pnpm exec tsx src/cli.ts devices query-grant <device-id>
 DOTENV_CONFIG_PATH=.env pnpm exec tsx src/cli.ts devices query-grant <device-id> --source-key <identity_key> --apply  # 替换授权，设备重连后生效
 ```
 
-显式授权同时过滤用量：legacy 设备有 `quota:view` 即可看全部用量，替换后只显示 grant 中的用量 key。要继续显示用量，需把每个窗口的 `sha256(JSON.stringify([provider, account, window, metric]))` 一并写入 `--source-key`（订阅窗 metric 为 `used_percent`，本机 token 窗为 `token_count`）；之后新增的账号或窗口要再授权。
+显式授权同时过滤用量：legacy 设备有 `quota:view` 即可看全部用量，替换后只显示 grant 中的用量 key。要继续显示用量，需把每个窗口的 `sha256(JSON.stringify([provider, account, window, metric]))` 一并写入 `--source-key`（订阅窗 metric 为 `used_percent`，本机 token 窗为 `token_count`）；之后新增的账号或窗口要再授权。智慧屏不要复制另一台设备的历史 grant，用 `--preset weak-display` 或 `octo devices query-grant <id> --live --apply` 一次写入当前来源身份 key 与用量 key，用量、任务和语音查询共用。
 
 | 现象 / code | 阶段 | 排查 |
 |---|---|---|

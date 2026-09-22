@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		19C3A9617AA271AB9B11BF51 /* SurfaceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F32EBFF37FCF3CE3A663D285 /* SurfaceStore.swift */; };
+		1B7A4D6CA16E875980475B2A /* DisplayMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = A799B504BD9809A2575266A6 /* DisplayMedia.swift */; };
 		1C6BEE06AF312765863CEF04 /* ItemDetailIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D794961184C7E0B59DBBD45 /* ItemDetailIntent.swift */; };
 		1DECFB2C134D9545A86794A2 /* PushDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 076B5434E0C70EB9599723D5 /* PushDelegate.swift */; };
 		30FBAAC4F83892FE37B2346A /* OctooooApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B3BFF962ED1ABAE5F0F92C3 /* OctooooApp.swift */; };
@@ -21,16 +22,22 @@
 		6B4EC4323F9937DD2FF026AA /* MarkReadIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1227B47EFE3F77253D6A2D0 /* MarkReadIntent.swift */; };
 		71C823C7CBE72DEECBE7C514 /* ConversationContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42BAE75190CCE96F933C06A /* ConversationContext.swift */; };
 		71D85180F6B31C3443F8B0BC /* WatchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 418B594D90EBD807D5E88F53 /* WatchUITests.swift */; };
+		7C1A69152F289CE8D185B8BA /* StandbyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 014E8FA169D4D7B54B008D58 /* StandbyView.swift */; };
 		7EAA43198F5229100702DFDF /* SurfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA30A97D14FD84E02FEF09B2 /* SurfaceView.swift */; };
 		7EB0F6ABD6FD433F412789D0 /* AssistantIntentSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A4AD66BAF963827916AEA7 /* AssistantIntentSupport.swift */; };
 		837F63F866B3C99CCE78C39F /* AssistantIntentSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A4AD66BAF963827916AEA7 /* AssistantIntentSupport.swift */; };
 		84110DB988BFBA09ADC3676F /* OctoCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8169BB87710FD636FAD5F0A1 /* OctoCore */; };
+		8A5CD0BC5FA89FBE5F91945F /* LockMedia in Resources */ = {isa = PBXBuildFile; fileRef = 694123829E670697F8D9813D /* LockMedia */; };
 		8AA7069BE19C28C79A952CC9 /* ItemDetailIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D794961184C7E0B59DBBD45 /* ItemDetailIntent.swift */; };
+		8B3A6D8236A75BC8786C63B6 /* ProjectVoiceLiveUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525E9288ADDECFE4F23964AC /* ProjectVoiceLiveUITests.swift */; };
 		91A71814D42FD7DC901F0D34 /* AssistantIntentSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A4AD66BAF963827916AEA7 /* AssistantIntentSupport.swift */; };
 		9496F6A9C4FFA38A70FE37BC /* OctooooIntents.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 51E31AC7A586C56CC9F501EB /* OctooooIntents.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		96FB5DC204DE35A9105B3498 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D8D1F0492EA9DF79A0834FD8 /* Assets.xcassets */; };
+		9B2362557AC02CCC0BC29BB0 /* InboxPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = C45FBACC0B981A99DFEC4A3B /* InboxPane.swift */; };
 		9C8BD354A5451FDBA5FEC887 /* BriefingIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6490BF74E5DC7767A04C4EF5 /* BriefingIntent.swift */; };
 		9D6F768464731AE84BA84578 /* Credentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48289C238D2F94F2CF1BFE26 /* Credentials.swift */; };
 		AF4F45FC4CAA894D1A1847CA /* DismissIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3A20539BCB5CD654ABFDCB /* DismissIntent.swift */; };
+		B2FA00B42F428E431C1F3606 /* VoiceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669646D6864040B1387F0ADB /* VoiceSheet.swift */; };
 		B5291E2922A7A00124C7CF65 /* BriefingIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6490BF74E5DC7767A04C4EF5 /* BriefingIntent.swift */; };
 		B658F1F6FE4885FCE41F76C1 /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A3A1B21121BFFCCFDB26475D /* AppShortcuts.xcstrings */; };
 		B8D56E97898548E16C1500B6 /* PushDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 076B5434E0C70EB9599723D5 /* PushDelegate.swift */; };
@@ -39,12 +46,16 @@
 		C5A305CC883D6FA0AF024286 /* AskAnyviaIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30004B6AB7DB72557F18CCB4 /* AskAnyviaIntent.swift */; };
 		C7444EAA7E5476BCE3888718 /* Credentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48289C238D2F94F2CF1BFE26 /* Credentials.swift */; };
 		C8955BF29B0BF62D0A15E97B /* AskAnyviaIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30004B6AB7DB72557F18CCB4 /* AskAnyviaIntent.swift */; };
+		CD3EE6A5AFDD460F4DE168BB /* SettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD96E78E7428A75C966D7F68 /* SettingsPane.swift */; };
+		CD606ED334CCE971402B645B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D8D1F0492EA9DF79A0834FD8 /* Assets.xcassets */; };
 		D5B88A28DAD69BAB5540C220 /* ConversationContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42BAE75190CCE96F933C06A /* ConversationContext.swift */; };
 		D62C5A102E6360890BF4D7A3 /* DismissIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3A20539BCB5CD654ABFDCB /* DismissIntent.swift */; };
 		E5B2C5286796BD7DC3C7225B /* OctoCore in Frameworks */ = {isa = PBXBuildFile; productRef = 04C09D2F510B3D2179F7429F /* OctoCore */; };
 		E7660728452007A9B3D87686 /* AskAnyviaIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30004B6AB7DB72557F18CCB4 /* AskAnyviaIntent.swift */; };
 		F556A7A466ACF558976C084D /* SurfaceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBEC5B274567844AEC1CCF85 /* SurfaceUITests.swift */; };
 		F87C59A7535936FCB6FF6D17 /* ConversationContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42BAE75190CCE96F933C06A /* ConversationContext.swift */; };
+		FDCFBB79C99F8F17F37A3740 /* SurfaceTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D9E01CD70791CB37C988BD4 /* SurfaceTheme.swift */; };
+		FEC4315926FD800C6795EB21 /* UsagePane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331B61B5A63F9EB031E30916 /* UsagePane.swift */; };
 		FF127D2819E1398AA7E9B48D /* SurfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA30A97D14FD84E02FEF09B2 /* SurfaceView.swift */; };
 /* End PBXBuildFile section */
 
@@ -87,10 +98,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		014E8FA169D4D7B54B008D58 /* StandbyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandbyView.swift; sourceTree = "<group>"; };
 		076B5434E0C70EB9599723D5 /* PushDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushDelegate.swift; sourceTree = "<group>"; };
 		14AF38EFA2B3B45C309D251F /* apple */ = {isa = PBXFileReference; lastKnownFileType = folder; name = apple; path = .; sourceTree = SOURCE_ROOT; };
 		2B3BFF962ED1ABAE5F0F92C3 /* OctooooApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OctooooApp.swift; sourceTree = "<group>"; };
 		30004B6AB7DB72557F18CCB4 /* AskAnyviaIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAnyviaIntent.swift; sourceTree = "<group>"; };
+		331B61B5A63F9EB031E30916 /* UsagePane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsagePane.swift; sourceTree = "<group>"; };
 		33E452D428971ACB35517FF3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3B8B9FDE70AA845F88424E71 /* Octoooo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Octoooo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3ECCE72EF70C6B3F4C73E580 /* OctooooUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OctooooUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -99,16 +112,24 @@
 		4A838D6CD76A9ADF3FE33172 /* OctooooWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OctooooWatch.entitlements; sourceTree = "<group>"; };
 		4B3A20539BCB5CD654ABFDCB /* DismissIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DismissIntent.swift; sourceTree = "<group>"; };
 		51E31AC7A586C56CC9F501EB /* OctooooIntents.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = OctooooIntents.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		525E9288ADDECFE4F23964AC /* ProjectVoiceLiveUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectVoiceLiveUITests.swift; sourceTree = "<group>"; };
 		5AEEAED8827B7BE0F66100C3 /* OctooooIntents.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OctooooIntents.entitlements; sourceTree = "<group>"; };
 		6490BF74E5DC7767A04C4EF5 /* BriefingIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefingIntent.swift; sourceTree = "<group>"; };
+		669646D6864040B1387F0ADB /* VoiceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSheet.swift; sourceTree = "<group>"; };
+		694123829E670697F8D9813D /* LockMedia */ = {isa = PBXFileReference; lastKnownFileType = folder; path = LockMedia; sourceTree = SOURCE_ROOT; };
 		6D794961184C7E0B59DBBD45 /* ItemDetailIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailIntent.swift; sourceTree = "<group>"; };
 		736491B67C15B58C9EDB95AE /* Octoooo.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Octoooo.entitlements; sourceTree = "<group>"; };
+		8D9E01CD70791CB37C988BD4 /* SurfaceTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurfaceTheme.swift; sourceTree = "<group>"; };
 		95D5B7087F4C4965FF43E139 /* OctooooWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OctooooWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A3A1B21121BFFCCFDB26475D /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
 		A42BAE75190CCE96F933C06A /* ConversationContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationContext.swift; sourceTree = "<group>"; };
 		A622FCD3F51B1C07E801506E /* OctooooWatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OctooooWatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A799B504BD9809A2575266A6 /* DisplayMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayMedia.swift; sourceTree = "<group>"; };
 		AB595E704FBBCDAE018B9978 /* OctooooWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OctooooWatch.swift; sourceTree = "<group>"; };
 		B4A4AD66BAF963827916AEA7 /* AssistantIntentSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantIntentSupport.swift; sourceTree = "<group>"; };
+		BD96E78E7428A75C966D7F68 /* SettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPane.swift; sourceTree = "<group>"; };
+		C45FBACC0B981A99DFEC4A3B /* InboxPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxPane.swift; sourceTree = "<group>"; };
+		D8D1F0492EA9DF79A0834FD8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DBEC5B274567844AEC1CCF85 /* SurfaceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurfaceUITests.swift; sourceTree = "<group>"; };
 		EE8D627E16941EAE6C3D6A82 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F1227B47EFE3F77253D6A2D0 /* MarkReadIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkReadIntent.swift; sourceTree = "<group>"; };
@@ -165,6 +186,8 @@
 		32EBBDBD37873A97CBB4822C = {
 			isa = PBXGroup;
 			children = (
+				D8D1F0492EA9DF79A0834FD8 /* Assets.xcassets */,
+				694123829E670697F8D9813D /* LockMedia */,
 				B90FB5CCAED6A69F35214832 /* App */,
 				442B3DC7652BEA9DC90B8824 /* Intents */,
 				F58631DD5E8E9CB1D56EABC5 /* Packages */,
@@ -195,6 +218,7 @@
 		B4047DAB297DA58801555258 /* UITests */ = {
 			isa = PBXGroup;
 			children = (
+				525E9288ADDECFE4F23964AC /* ProjectVoiceLiveUITests.swift */,
 				DBEC5B274567844AEC1CCF85 /* SurfaceUITests.swift */,
 			);
 			path = UITests;
@@ -205,12 +229,19 @@
 			children = (
 				A3A1B21121BFFCCFDB26475D /* AppShortcuts.xcstrings */,
 				48289C238D2F94F2CF1BFE26 /* Credentials.swift */,
+				A799B504BD9809A2575266A6 /* DisplayMedia.swift */,
+				C45FBACC0B981A99DFEC4A3B /* InboxPane.swift */,
 				EE8D627E16941EAE6C3D6A82 /* Info.plist */,
 				736491B67C15B58C9EDB95AE /* Octoooo.entitlements */,
 				2B3BFF962ED1ABAE5F0F92C3 /* OctooooApp.swift */,
 				076B5434E0C70EB9599723D5 /* PushDelegate.swift */,
+				BD96E78E7428A75C966D7F68 /* SettingsPane.swift */,
+				014E8FA169D4D7B54B008D58 /* StandbyView.swift */,
 				F32EBFF37FCF3CE3A663D285 /* SurfaceStore.swift */,
+				8D9E01CD70791CB37C988BD4 /* SurfaceTheme.swift */,
 				FA30A97D14FD84E02FEF09B2 /* SurfaceView.swift */,
+				331B61B5A63F9EB031E30916 /* UsagePane.swift */,
+				669646D6864040B1387F0ADB /* VoiceSheet.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -385,6 +416,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6023A897CEC320198F41C406 /* AppShortcuts.xcstrings in Resources */,
+				96FB5DC204DE35A9105B3498 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -393,6 +425,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				B658F1F6FE4885FCE41F76C1 /* AppShortcuts.xcstrings in Resources */,
+				CD606ED334CCE971402B645B /* Assets.xcassets in Resources */,
+				8A5CD0BC5FA89FBE5F91945F /* LockMedia in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -403,6 +437,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8B3A6D8236A75BC8786C63B6 /* ProjectVoiceLiveUITests.swift in Sources */,
 				F556A7A466ACF558976C084D /* SurfaceUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -418,12 +453,19 @@
 				71C823C7CBE72DEECBE7C514 /* ConversationContext.swift in Sources */,
 				9D6F768464731AE84BA84578 /* Credentials.swift in Sources */,
 				D62C5A102E6360890BF4D7A3 /* DismissIntent.swift in Sources */,
+				1B7A4D6CA16E875980475B2A /* DisplayMedia.swift in Sources */,
+				9B2362557AC02CCC0BC29BB0 /* InboxPane.swift in Sources */,
 				8AA7069BE19C28C79A952CC9 /* ItemDetailIntent.swift in Sources */,
 				43B01AFBEB6486A179D37B68 /* MarkReadIntent.swift in Sources */,
 				30FBAAC4F83892FE37B2346A /* OctooooApp.swift in Sources */,
 				B8D56E97898548E16C1500B6 /* PushDelegate.swift in Sources */,
+				CD3EE6A5AFDD460F4DE168BB /* SettingsPane.swift in Sources */,
+				7C1A69152F289CE8D185B8BA /* StandbyView.swift in Sources */,
 				51B7569145CC5D640D8962D3 /* SurfaceStore.swift in Sources */,
+				FDCFBB79C99F8F17F37A3740 /* SurfaceTheme.swift in Sources */,
 				7EAA43198F5229100702DFDF /* SurfaceView.swift in Sources */,
+				FEC4315926FD800C6795EB21 /* UsagePane.swift in Sources */,
+				B2FA00B42F428E431C1F3606 /* VoiceSheet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -557,7 +599,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGNING_ALLOWED = NO;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 11;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -573,7 +615,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Anyvia;
 				INFOPLIST_KEY_OctoKeychainAccessGroup = "$$(AppIdentifierPrefix)org.octoooo.r6.shared";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.3;
+				MARKETING_VERSION = 1.0.9;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -591,15 +633,22 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/Octoooo.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 11;
 				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking = YES;
+				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.0.9;
 				OCTOOOO_APNS_ENVIRONMENT = development;
 				PRODUCT_BUNDLE_IDENTIFIER = org.octoooo.r6.apple;
 				SDKROOT = iphoneos;
@@ -613,15 +662,22 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/Octoooo.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 11;
 				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking = YES;
+				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.0.9;
 				OCTOOOO_APNS_ENVIRONMENT = development;
 				PRODUCT_BUNDLE_IDENTIFIER = org.octoooo.r6.apple;
 				SDKROOT = iphoneos;
@@ -680,7 +736,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGNING_ALLOWED = NO;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 11;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -702,7 +758,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Anyvia;
 				INFOPLIST_KEY_OctoKeychainAccessGroup = "$$(AppIdentifierPrefix)org.octoooo.r6.shared";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.3;
+				MARKETING_VERSION = 1.0.9;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

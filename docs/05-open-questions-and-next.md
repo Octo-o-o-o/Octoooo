@@ -5,7 +5,7 @@
 
 ## 当前增量（2026-09-13）
 
-**2026-09-21 GM800 Linux 智慧屏（草案）**：当前 Ubuntu 22.04 根树无图形栈（不是手册里的 LXDE）。Owner 已定：开机只进 Anyvia、不要普通桌面；待机/用量/事项/设置四页加语音；Linux 单独配对，Android 智慧屏不动。推荐独立 Linux 客户端，不复用主人 Web、不走 LVGL/Tab5 外观。全文见 [方案](plan/2026-09-21-gm800-linux-display-proposal.md)。**未实施。**
+**2026-09-21 GM800 Linux 智慧屏**：已定稿见 [方案](plan/2026-09-21-gm800-linux-display-plan.md)。方向定为 **`cw270`**（无变换偏 90°，`cw90` 偏 180°）。真机已跑四页壳与独立 `display-*`，未配对。网关可达。空闲 PCM 不是真人声。批准必须 `--preset weak-display`。
 
 **2026-09-21 本机任务历史**：来源任务不再只靠 Claude/Codex/Cursor hook。网关默认同机扫描近 3 天会话元数据（Claude Code、Codex、Cursor、Grok、官方 Kimi Code / ZCode，Claude 包装器作回退，以及 DeepSeek Harness、CodeBuddy、WorkBuddy、OpenCode、Qwen、Qoder），写入既有 `source-observations`；事项仍只在进入 `needs_attention` 时桥一条。进行中超过 5 分钟未更新才标过期；空闲/未知/已完成/失败不因年龄标 stale，任何状态超过 3 天不再列出。hook 通用标题不会盖掉会话文件里的任务名。没有本机 jsonl 的 Claude/Kimi/GLM hook 残留不列出。Devin 无本机会话目录，只保留用量。Kimi / GLM 走订阅百分比，不投影本机 token。无订阅百分比的本机 agent（DeepSeek Harness、CodeBuddy、OpenCode、Qwen、Qoder）写滚动 `token:24h` / `token:7d` token 用量，agent 内多模型厂商记在 `account`。同会话子会话写入可选 `parent_native_id`，任务列表挂在主会话下默认折叠。智慧屏事项页可切到「任务」列表。新来源需把身份 key 写入设备 grant。
 

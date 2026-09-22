@@ -112,6 +112,7 @@ data class DisplayAmbientPrefs(
     val volume: Int = DisplayAmbient.volumeDefault,
     val shuffle: Boolean = false,
     val wantPlay: Boolean = true,
+    val hideBattery: Boolean = false,
 )
 
 object DisplayAmbientStore {
@@ -128,6 +129,7 @@ object DisplayAmbientStore {
             volume = DisplayAmbient.clampVolume(prefs.getInt("bgm_vol", DisplayAmbient.volumeDefault)),
             shuffle = prefs.getBoolean("bgm_shuffle", false),
             wantPlay = prefs.getBoolean("bgm_play", true),
+            hideBattery = prefs.getBoolean("ui_hide_battery", false),
         )
     }
 
@@ -140,6 +142,7 @@ object DisplayAmbientStore {
             .putInt("bgm_vol", DisplayAmbient.clampVolume(value.volume))
             .putBoolean("bgm_shuffle", value.shuffle)
             .putBoolean("bgm_play", value.wantPlay)
+            .putBoolean("ui_hide_battery", value.hideBattery)
             .apply()
     }
 }

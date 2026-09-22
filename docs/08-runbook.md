@@ -663,6 +663,7 @@ octo_rehearsal pnpm backup verify <backup-directory>
 | iPad Pro | 只需 Safari 打开入口。Playwright WebKit ≠ 本机 Safari | 未做现场证据，skipped |
 | MatePad / Harmony / Android 手机平板 | companion 壳或浏览器打开入口 | 未做现场证据，skipped |
 | GM800 安卓智慧屏 | 只装 `display` flavor（`org.octoooo.r6.display`），不要装 companion 手机/平板 APK；局域网网关 HTTP 仅 RFC1918 | 软件已分身份；真机日用未记为通过 |
+| GM800 Linux 智慧屏 | 独立配对；`octo pair approve … --preset weak-display`；不要走 Web 默认批准 | 已配对、四页可翻真实投影；屏上语音已接，等真人说话 |
 | Tab5 | 固件只构建与核验 manifest，不刷写 | 通用构建有；实机 skipped |
 | Apple Watch / Apple TV / 音箱 / 其他 ESP32 | 未接入 | 明确未接入，skipped |
 
@@ -689,4 +690,20 @@ Tab5 属于独立 ESP-IDF 工程，P4 Stage 1、P4 Stage 2 与配套 C6 的构�
 
 原生 Apple / Android / HarmonyOS / 手表工程自 2026-09-15 起位于主仓 [surfaces/](../surfaces/README.md)（原 `~/WorkSpace/AI_Monitor-r6-20260912-01a095b3`），入口 `bash surfaces/scripts/verify-surfaces.sh --platform <apple|android|harmony|watches> --mode mock`；制品目录仍在原候选位置，经 `surfaces/artifacts` 符号链接访问，不入库。
 
-安卓智慧屏制品是 `:app:assembleDisplayDebug`，包名 `org.octoooo.r6.display`，配对码标签「Anyvia 智慧屏」。主人端批准时按弱面给 `activity:view` / `activity:read` / `quota:view`，不要给 reply 或执行。companion 制品 `:app:assembleCompanionDebug` 仍是手机/平板，不要装到 GM800。
+安卓智慧屏制品是 `:app:assembleDisplayDebug`，包名 `org.octoooo.r6.display`，配对码标签「Anyvia 智慧屏」。主人端批准时按弱面给 `activity:view` / `activity:read` / `quota:view`，不要给 reply 或执行。`--preset weak-display` 会接着写入一份**实时** query grant（当前来源身份 key + 用量 key + 事项来源，`include_history`），锁屏任务、用量页和语音查询共用；不要复制另一台智慧屏的历史 activity id / 单任务 key。已配对设备补授权：`octo devices query-grant <id> --live` 预览，`--live --apply` 写入。companion 制品 `:app:assembleCompanionDebug` 仍是手机/平板，不要装到 GM800。
+
+同机 Ubuntu 面是另一台弱屏（库存 `gm800-smart-display-linux`，标签「Anyvia 智慧屏 Linux」）。批准必须显式弱屏范围，不要点 Web 通用批准，也不要用 CLI 默认 scopes（二者都带 `reply:create`）：
+
+```text
+octo pair approve <code> --target web-surface --preset weak-display
+octo devices query-grant <id> --live --apply   # 已配对设备补同一份实时授权
+```
+
+Linux 客户端与真机能力门见 [方案](plan/2026-09-21-gm800-linux-display-plan.md)。2026-09-21 Ubuntu `eth0` 为 `192.168.31.13`，已向本机网关 `192.168.31.132:8788` 取到 HTTP 200。`anyvia` 跑过 `/tmp/fb_probe`（Qt 5.15 LinuxFB），**不是**四页客户端或配对通过。
+
+继续（设备保持 Ubuntu，串口 `/dev/cu.usbmodem114201`）：
+
+1. 看屏：应是红/绿/蓝/浅灰四带，中央「Anyvia LinuxFB」。红带若在物理底，记为相对 fb 倒装。
+2. 对着设备说话后再采 `arecord -D hw:0,0 -f S16_LE -r 16000 -c 4`；空闲 RMS≈33 不算通过。原生是 4 声道，上传前要真实下混。
+3. 点屏做九点（`gslX6801` / `event2`）。Wi-Fi `.ko` 仍缺，继续用网线。
+4. 批准仍必须 `--preset weak-display`。不要装桌面。

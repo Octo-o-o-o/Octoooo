@@ -1,9 +1,10 @@
+import { AgentInput, controlMessageView, controlText } from "./agent-input.js";
 import { createServer as createTlsServer, type Server as TlsServer } from 'node:https';
 import { deviceTlsOptions, deviceHttpAllowed, deviceSocketAllowed } from './device-ingress.js';
 import { NativePush, providerPushSender, type PushSender, type PushProvider } from "./native-push.js";
 import { ConsistentSync, SyncReset } from "./sync.js";
 import { UsageFacts, usageKey, aindleUsageInput } from "./usage-facts.js";
-import { SourceObservations, observationInput, sourceInstanceKey, type SourceObservation, type SourceStatus } from "./source-observations.js";
+import { SourceObservations, observationInput, sourceIdentityKey, sourceInstanceKey, type SourceObservation, type SourceStatus } from "./source-observations.js";
 import { classifyIntent, type LlmIntentOutcome } from "./assistant-llm.js";
 import { QueryAuthorization, parseQueryGrant } from "./authorization.js";
 import { randomUUID } from "node:crypto";
@@ -39,7 +40,6 @@ import {
 import { ClientError } from "./client-error.js";
 import { redactErrorMessage } from "./redact.js";
 import { ProviderRegistry } from "./providers.js";
-import { homedir } from "node:os";
 import { SessionScanner, defaultSessionRoots, knownClaudeLikeKeys, resolveSessionTitles } from "./adapters/session-scan.js";
 import { QuotaSampler, buildProjection, type QuotaProjection } from "./quota.js";
 import { RoutingService } from "./routing.js";
@@ -147,6 +147,7 @@ interface AudioSession {
   conversationId?: string;
   turnId?: string;
   submit: boolean;
+  transcribeOnly?: boolean;
   sampleRate: number;
   channels: number;
   durationMs: number;
@@ -439,6 +440,7 @@ export class Gateway {
   private readonly sttStats: { last_success_at: string | null; last_failure_at: string | null; last_failure_code: string | null } = {
     last_success_at: null, last_failure_at: null, last_failure_code: null,
   };
+  private agentInputInternal: AgentInput | null = null;
   private assistantInternal: AssistantService | null = null;
   private audioSweepTimer: NodeJS.Timeout | null = null;
   private started = false;
@@ -588,6 +590,11 @@ export class Gateway {
           ? () => knownClaudeLikeKeys(defaultSessionRoots(this.config.sessionScan!.home))
           : undefined,
       );
+      this.agentInputInternal = new AgentInput(store.database, (id) => {
+        const device = store.getDevice(id);
+        return device && device.revoked_at === null && this.authorization.active(id)
+          ? `${device.token_hash}:${this.authorization.fingerprint(id)}` : null;
+      });
       this.assistantInternal = new AssistantService({
         unreadActivities: (deviceId) => this.assistantUnread(deviceId),
         activityForDevice: (deviceId, activityId) => {
@@ -722,6 +729,7 @@ export class Gateway {
   }
 
   async stop(): Promise<void> {
+    await this.agentInputInternal?.stop();
     this.ready = false;
     await this.quotaSampler?.stop();
     this.quotaSampler = null;
@@ -1379,6 +1387,54 @@ export class Gateway {
         return;
       }
 
+      if (url.pathname.startsWith("/v2/agent-control/")) {
+        this.requireStaticToken(request, this.config.ownerToken);
+        const service = this.agentInputInternal!;
+        if (method === "GET" && url.pathname === "/v2/agent-control/projects") {
+          this.sendJson(response, 200, { projects: service.ownerProjects() });
+          return;
+        }
+        if (method === "GET" && url.pathname === "/v2/agent-control/unknown") {
+          this.sendJson(response, 200, { messages: service.unknowns() });
+          return;
+        }
+        if (method !== "POST") throw new HttpError(405, "仅支持 POST");
+        const body = await this.readJson(request);
+        if (url.pathname === "/v2/agent-control/projects") this.sendJson(response, 201, service.register(body));
+        else if (url.pathname === "/v2/agent-control/grants") { service.grant(body); this.sendJson(response, 200, { updated: true }); }
+        else if (url.pathname === "/v2/agent-control/adopt") {
+          const binding = this.requireObject(body);
+          const observed = this.observations.list().find((o) => sourceIdentityKey(o, o.native_id) === binding.source_key);
+          if (!observed || observed.source_id !== "codex" || observed.native_id !== binding.native_id) throw new HttpError(409, "来源身份与原生会话不匹配");
+          this.sendJson(response, 201, await service.adopt(body));
+        }
+        else if (url.pathname === "/v2/agent-control/reconcile") this.sendJson(response, 200, await service.reconcile(body));
+        else throw new HttpError(404, "接口不存在");
+        return;
+      }
+      if (url.pathname.startsWith("/v2/agent-input/")) {
+        if (!(request.socket as { encrypted?: boolean }).encrypted && !["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(request.socket.remoteAddress ?? "")) throw new HttpError(403, "项目提问需要设备 TLS 入口");
+        const device = this.requireAssistantHttpDevice(request);
+        const service = this.agentInputInternal!;
+        response.setHeader("Cache-Control", "no-store");
+        if (method === "GET" && url.pathname === "/v2/agent-input/catalog") {
+          this.sendJson(response, 200, { protocol: "anyvia-agent-input/1", projects: service.projects(device.id), sessions: service.sessions(device.id) });
+        } else if (method === "GET" && url.pathname === "/v2/agent-input/queue") {
+          this.sendJson(response, 200, service.messages(device.id, controlText(url.searchParams.get("session_id"))));
+        } else if (method === "GET" && url.pathname === "/v2/agent-input/request") {
+          this.sendJson(response, 200, controlMessageView(service.get(device.id, controlText(url.searchParams.get("request_id")))));
+        } else if (method === "POST" && url.pathname === "/v2/agent-input/requests") {
+          const body = await this.readJson(request);
+          this.requireAssistantHttpDevice(request);
+          this.sendJson(response, 202, controlMessageView(service.submit(device.id, body)));
+        } else if (method === "POST" && url.pathname === "/v2/agent-input/actions") {
+          const body = await this.readJson(request);
+          this.requireAssistantHttpDevice(request);
+          this.sendJson(response, 200, controlMessageView(await service.action(device.id, body)));
+        } else throw new HttpError(404, "接口不存在");
+        return;
+      }
+
       if (method === "POST" && url.pathname === "/v1/assistant/turns") {
         const device = this.requireAssistantHttpDevice(request);
         const body = this.requireObject(await this.readJson(request));
@@ -1640,6 +1696,17 @@ export class Gateway {
         });
         return;
       }
+      if (type === "agent-input.audio.begin") {
+        this.assertOnlyKeys(message, ["type", "audio_id", "codec", "sample_rate", "channels", "duration_ms", "conversation_id", "turn_id"]);
+        this.requireUuid(message.conversation_id, "conversation_id");
+        this.requireUuid(message.turn_id, "turn_id");
+        if (this.agentInputInternal!.projects(device.id).length === 0) throw new HttpError(403, "没有项目提问授权");
+        this.handleAudioBegin(device, { ...message, type: "audio.begin" });
+        const audio = this.audioSessions.get(String(message.audio_id));
+        if (audio) audio.transcribeOnly = true;
+        return;
+      }
+
       if (type === "audio.begin") {
         this.requireAudioBeginScope(device, message);
         this.handleAudioBegin(device, message);
@@ -2327,6 +2394,7 @@ export class Gateway {
       this.assistantInternal?.sweep();
     }, AUDIO_SWEEP_INTERVAL_MS);
     this.audioSweepTimer.unref();
+    this.agentInputInternal?.start();
   }
 
   private stopAudioSweep(): void {
@@ -2842,7 +2910,7 @@ export class Gateway {
         turn_id: session.turnId,
       });
       log("recognized", undefined, sttMs);
-      void this.sendAssistantReply(socket, current, { conversationId: session.conversationId, turnId: session.turnId, text })
+      if (!session.transcribeOnly) void this.sendAssistantReply(socket, current, { conversationId: session.conversationId, turnId: session.turnId, text })
         .catch((error: unknown) => this.logInternalError(error));
       return;
     }

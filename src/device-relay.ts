@@ -5,8 +5,8 @@ import { deviceHttpAllowed, deviceSocketAllowed } from "./device-ingress.js";
 
 /**
  * 设备入口中继：由 owner 控制的 HTTPS 入口（如 Tailscale Funnel）指向本机。
- * 只转发设备查询/读态 HTTP 路由、文本助手 turns/confirmations 与 ntfy 签名回调，WebSocket 只放行设备入口允许的消息类型；
- * owner、source、test-inbox、事件写入与音频仍不经此入口。鉴权仍由网关完成。
+ * 只转发设备查询/读态 HTTP、项目提问 HTTP、文本助手 turns/confirmations、项目转写 WS 与 ntfy 签名回调。
+ * owner/source/test-inbox/事件写入、旧助手 audio.begin 与 owner 控制面仍不经此入口。鉴权仍由网关完成。
  */
 export interface DeviceRelayOptions {
   port: number;
@@ -39,6 +39,11 @@ export function startDeviceRelay({ port, upstream, log = () => {} }: DeviceRelay
       request.resume();
       response.writeHead(404, { "Content-Type": "application/json" }).end('{"error":"设备入口不支持此请求"}');
       log({ kind: "http", method, status: 404 });
+      return;
+    }
+    if (target.split('?')[0] === '/v1/assistant/status' && typeof request.headers['x-octo-device-id'] !== 'string') {
+      request.resume();
+      response.writeHead(401, { 'Content-Type': 'application/json' }).end('{"error":"设备认证失败"}');
       return;
     }
     const forwarded = httpRequest(new URL(target, origin), { method, headers: forwardHeaders(request.headers) }, (upstreamResponse) => {

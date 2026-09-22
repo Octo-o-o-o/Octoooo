@@ -85,11 +85,48 @@ class DisplayAmbientTest {
     }
 
     @Test
+    fun lockTasksKeepChildrenUnderParentAndUseLatestFamilyTime() {
+        val parent = SyncItem("source", "p1", JSONObject()
+            .put("source_id", "cursor")
+            .put("native_id", "cursor-parent")
+            .put("title", "父任务 · Octoooo")
+            .put("status", "completed")
+            .put("source_observed_at", "2026-09-21T01:00:00Z"))
+        val child = SyncItem("source", "c1", JSONObject()
+            .put("source_id", "cursor")
+            .put("native_id", "cursor-child")
+            .put("parent_native_id", "cursor-parent")
+            .put("title", "子任务 · Octoooo")
+            .put("status", "running")
+            .put("source_observed_at", "2026-09-21T03:10:00Z"))
+        val rows = DisplayAmbient.lockTasks(listOf(parent, child))
+        assertEquals(1, rows.size)
+        assertEquals("p1", rows[0].id)
+        assertEquals("父任务", rows[0].name)
+        assertEquals("进行中", rows[0].statusLabel)
+        assertEquals("2026-09-21T03:10:00Z", rows[0].observedAt)
+    }
+
+    @Test
     fun lockClockUsesShanghai() {
         val noon = Instant.parse("2026-09-20T16:10:00Z")
         assertEquals("09-21 周一", DisplayTime.nowDate(noon))
         assertEquals("9月21日", DisplayTime.nowLockDate(noon))
         assertEquals("周一", DisplayTime.nowWeekday(noon))
         assertEquals("00:10", DisplayTime.nowClock(noon))
+    }
+
+    @Test
+    fun lockBatteryTones() {
+        val charging = DisplayAmbient.LockBattery(present = true, percent = 83, charging = true)
+        assertEquals("83% 充电", charging.text)
+        assertEquals("charging", charging.tone)
+        assertTrue(charging.visible)
+        val low = DisplayAmbient.LockBattery(present = true, percent = 12, charging = false)
+        assertEquals("12%", low.text)
+        assertEquals("low", low.tone)
+        assertTrue(low.low)
+        assertFalse(DisplayAmbient.LockBattery.absent.visible)
+        assertEquals("normal", DisplayAmbient.LockBattery(present = true, percent = 64, charging = false).tone)
     }
 }

@@ -41,10 +41,28 @@ function roots(home: string) {
     claudeProjects: [join(home, ".claude", "projects")],
     codexHomes: [join(home, ".codex")],
     cursorHome: join(home, ".cursor"),
+    cursorAppSupport: [join(home, "Library/Application Support/Cursor")],
     grokSessions: [join(home, ".grok", "sessions")],
     kimiProjects: [join(home, ".claude-kimi", "projects")],
     glmProjects: [join(home, ".claude-glm", "projects")],
   };
+}
+
+function writeCursorSearch(home: string, rows: Array<{ id: string; title: string }>): void {
+  const dir = join(home, "Library/Application Support/Cursor/User/globalStorage");
+  mkdirSync(dir, { recursive: true });
+  const db = new Database(join(dir, "conversation-search.db"));
+  db.exec(`CREATE TABLE conversations (
+    fts_rowid INTEGER PRIMARY KEY,
+    source TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    id TEXT NOT NULL,
+    title TEXT,
+    updated_at INTEGER
+  )`);
+  const insert = db.prepare("INSERT INTO conversations(source,scope,id,title,updated_at) VALUES ('local','',?,?,?)");
+  for (const row of rows) insert.run(row.id, row.title, now);
+  db.close();
 }
 
 describe("scanSessions", () => {
@@ -144,6 +162,32 @@ describe("scanSessions", () => {
     expect(resolveSessionTitle({ source_id: "cursor", native_id: "abc" }, roots(home))).toBe("Cursor titled · demo-app");
     expect(resolveSessionTitle({ source_id: "grok", native_id: "proj-sess1" }, roots(home))).toBe("Grok titled · proj");
     expect([...knownClaudeLikeKeys(roots(home))].sort()).toEqual(["claude-code:sess-claude"]);
+  });
+
+  it("reads Cursor conversation-search titles when meta.json has no title", () => {
+    const home = tempDir();
+    const recent = now - 4 * 60_000;
+    writeCursorSearch(home, [
+      { id: "17483bda-ff38-447c-a817-937aeb48eb69", title: "Task list display issues" },
+      { id: "cursor-parent", title: "Named Cursor Chat" },
+    ]);
+    const untitledMeta = join(home, ".cursor", "chats", "workspace", "17483bda-ff38-447c-a817-937aeb48eb69", "meta.json");
+    mkdirSync(join(untitledMeta, ".."), { recursive: true });
+    writeFileSync(untitledMeta, JSON.stringify({ cwd: "/Users/demo/WorkSpace/Octoooo" }));
+    touch(untitledMeta, recent);
+    const cursorParent = join(home, ".cursor", "projects", "demo-app", "agent-transcripts", "cursor-parent");
+    mkdirSync(cursorParent, { recursive: true });
+    writeSession(join(cursorParent, "cursor-parent.jsonl"), [{ role: "assistant" }], recent);
+
+    const observations = scanSessions({ identity, roots: roots(home), now });
+    const byNative = Object.fromEntries(observations.map((item) => [item.native_id, item]));
+    expect(byNative["17483bda-ff38-447c-a817-937aeb48eb69"]).toMatchObject({
+      title: "Task list display issues · Octoooo",
+    });
+    expect(byNative["cursor-parent"]).toMatchObject({ title: "Named Cursor Chat · demo-app" });
+    expect(resolveSessionTitle({ source_id: "cursor", native_id: "17483bda-ff38-447c-a817-937aeb48eb69" }, roots(home)))
+      .toBe("Task list display issues · Octoooo");
+    expect(JSON.stringify(observations)).not.toContain("SECRET");
   });
 
   it("sanitizes native ids and falls back to tool · project when metadata is missing", () => {
@@ -284,6 +328,51 @@ describe("session parent and child recording", () => {
       native_id: "child-1",
       parent_native_id: "parent-1",
       title: "Child Codex · Octoooo",
+    });
+  });
+
+  it("lists parent source_observed_at as the latest of itself and its children", () => {
+    const store = new Store(":memory:");
+    stores.push(store);
+    const source = new SourceObservations(store, new QueryAuthorization(store, { why: () => null } as unknown as RoutingService));
+    const parentAt = "2026-09-21T01:00:00.000Z";
+    const childAt = "2026-09-21T03:10:00.000Z";
+    source.ingest({
+      schema_version: "1.2.0",
+      source_id: "codex",
+      instance_id: "default",
+      host_id: "test-host",
+      native_id: "parent-1",
+      source_observed_at: parentAt,
+      observation_id: "obs-parent-1",
+      status: "completed",
+      capability: "observe",
+      availability: "healthy",
+      reason: null,
+      title: "Parent Codex · Octoooo",
+    }, parentAt);
+    source.ingest({
+      schema_version: "1.2.0",
+      source_id: "codex",
+      instance_id: "default",
+      host_id: "test-host",
+      native_id: "child-1",
+      parent_native_id: "parent-1",
+      source_observed_at: childAt,
+      observation_id: "obs-child-1",
+      status: "running",
+      capability: "observe",
+      availability: "healthy",
+      reason: null,
+      title: "Child Codex · Octoooo",
+    }, childAt);
+    const listed = source.list(undefined, now);
+    expect(listed.find((item) => item.native_id === "parent-1")).toMatchObject({
+      source_observed_at: childAt,
+      status: "completed",
+    });
+    expect(listed.find((item) => item.native_id === "child-1")).toMatchObject({
+      source_observed_at: childAt,
     });
   });
 });

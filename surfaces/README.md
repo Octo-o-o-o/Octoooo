@@ -7,6 +7,7 @@
 | 路径 | 内容 |
 |---|---|
 | `mobile/apple/` | iPhone / iPad / Apple Watch，`OctooooSurfaces.xcodeproj`，Swift 核心 `swift test` |
+| `linux/display/` | GM800 Ubuntu 智慧屏核心（无 Qt 依赖的身份/恢复/同步/语音轮次/触摸映射）；`cmake --build` + `anyvia-display-tests`。2026-09-21 真机已写 fb，不是 Qt 验收 |
 | `mobile/android/` | 手机/平板 companion（`org.octoooo.r6.android`）、智慧屏 display（`org.octoooo.r6.display`）、Wear OS；`:core` / `:app` / `:wear` |
 | `mobile/harmonyos/` | HarmonyOS 手机 / 平板，`entry@default` / `entry@ohosTest` |
 | `mobile/shared/contracts` | **符号链接** → [docs/contracts/1.2.0](../docs/contracts/1.2.0)。合同只在主仓一处维护，不再手工同步 |
@@ -18,6 +19,7 @@
 ## 运行
 
 - 脚本以 `surfaces/` 为根，路径与原候选完全一致；主仓 core 默认取 `surfaces/` 的上级目录，可用 `OCTOOOO_CORE_CANDIDATE` 覆盖。
+- Linux 智慧屏核心：`bash surfaces/scripts/verify-surfaces.sh --platform linux --mode mock`，或 `surfaces/linux/display/compile-tests.sh`。这只证明本机 C++ 单测，不是 GM800 Ubuntu 真机。
 - Android 需要本地 `mobile/android/local.properties`（`sdk.dir=...`，gitignored）。
 - HarmonyOS 首次构建前在 `mobile/harmonyos` 执行 `/Applications/DevEco-Studio.app/Contents/tools/ohpm/bin/ohpm install --all`（`oh_modules/` gitignored；缺它时 `entry@ohosTest` 编译报找不到 `@ohos/hypium`）。`build-profile.json5` 不含签名配置，命令行只产出 `entry-default-unsigned.hap`；DevEco 自动签名会把本机证书路径与加密口令写回该文件，提交前须剥掉。
 - Apple 真机签名构建：`xcodebuild ... -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM=<Team ID>`；工程默认 `CODE_SIGNING_ALLOWED: NO`，Team 与 profile 不入库。

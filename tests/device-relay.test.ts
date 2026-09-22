@@ -35,7 +35,7 @@ describe("device relay", () => {
     for (const [method, path, token] of [
       ["GET", "/v2/owner/management", owner], ["PUT", "/v2/owner/management/device/test-device", owner],
       ["GET", "/v1/devices", owner], ["GET", "/v1/owner/activities", owner], ["GET", "/v2/owner/usage", owner], ["GET", "/v1/test-inbox", owner],
-      ["POST", "/v1/events", source], ["POST", "/v2/source-observations", source], ["GET", "/v1/assistant/status", owner], ["GET", "/v1/context", owner],
+      ["POST", "/v1/events", source], ["POST", "/v2/source-observations", source], ["GET", "/v1/context", owner],
       ["POST", "/v1/pairings/123456/approve", owner], ["GET", "/health", null], ["GET", "/", null], ["GET", "/v2/usage/../owner/usage", owner],
     ] as const) {
       const response = await via(path, token, method);
@@ -47,9 +47,13 @@ describe("device relay", () => {
   it("forwards device queries with device credentials and still rejects owner tokens on device routes", async () => {
     const { gateway, via } = await setup();
     const phone = await gateway.pair("relay-phone");
+    expect((await via("/v1/assistant/status", owner)).status).toBe(401);
+    expect((await via("/v1/assistant/status", phone.token, "GET", phone.id)).status).toBe(200);
     const snapshot = await via("/v2/sync/snapshot?limit=10", phone.token, "GET", phone.id);
     expect(snapshot.status).toBe(200);
     expect((await via("/v2/usage", phone.token, "GET", phone.id)).status).toBe(200);
+    expect((await via("/v2/agent-input/catalog", phone.token, "GET", phone.id)).status).toBe(200);
+    expect((await via("/v2/agent-control/unknown", owner, "GET")).status).toBe(404);
     expect((await via("/v2/sync/snapshot?limit=10", null)).status).toBe(401);
     expect([401, 403]).toContain((await via("/v2/sync/snapshot?limit=10", owner, "GET", phone.id)).status);
     const created = await gateway.request("/v1/events", source, "POST", { title: "relay", body: "relay" });

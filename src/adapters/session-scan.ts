@@ -32,6 +32,7 @@ export interface SessionScanRoots {
   claudeProjects: string[];
   codexHomes: string[];
   cursorHome: string;
+  cursorAppSupport?: string[];
   grokSessions: string[];
   kimiProjects: string[];
   glmProjects: string[];
@@ -79,6 +80,10 @@ export function defaultSessionRoots(home: string): SessionScanRoots {
     claudeProjects: [join(home, ".claude", "projects")],
     codexHomes: [join(home, ".codex")],
     cursorHome: join(home, ".cursor"),
+    cursorAppSupport: [
+      join(home, "Library/Application Support/Cursor"),
+      join(home, ".config/Cursor"),
+    ],
     grokSessions: [join(home, ".grok", "sessions")],
     kimiProjects: [join(home, ".claude-kimi", "projects")],
     glmProjects: [join(home, ".claude-glm", "projects")],
@@ -103,7 +108,7 @@ export function scanSessions(input: ScanSessionsInput): ObservationInput[] {
   found.push(...scanZcode(input.roots.zcodeHomes ?? [], input.identity, now, historyMs));
   found.push(...scanClaudeLike(input.roots.glmProjects, "glm", "GLM", null, input.identity, now, historyMs));
   for (const home of input.roots.codexHomes) found.push(...scanCodex(home, input.identity, now, historyMs));
-  found.push(...scanCursor(input.roots.cursorHome, input.identity, now, historyMs));
+  found.push(...scanCursor(input.roots.cursorHome, input.identity, now, historyMs, input.roots.cursorAppSupport ?? []));
   for (const dir of input.roots.grokSessions) found.push(...scanGrok(dir, input.identity, now, historyMs));
   for (const home of input.roots.dshHomes ?? []) found.push(...scanDsh(home, input.identity, now, historyMs));
   found.push(...scanCodebuddy(input.roots.codebuddyProjects ?? [], input.identity, now, historyMs));
@@ -447,9 +452,11 @@ function scanCursor(
   identity: Pick<SourceIdentity, "instance_id" | "host_id">,
   now: number,
   historyMs: number,
+  appSupport: string[] = [],
 ): ObservationInput[] {
   const out: ObservationInput[] = [];
   const seen = new Set<string>();
+  const names = loadCursorNames(appSupport);
   const transcripts = listCursorTranscripts(join(home, "projects"));
   const parents = new Map<string, string>();
   for (const sess of transcripts) {
@@ -468,7 +475,7 @@ function scanCursor(
       id,
       times.mtime,
       stateFromAge(now - times.mtime, false),
-      namedTitle(meta.title || "", meta.project || id, "Cursor"),
+      namedTitle(names.get(id) || meta.title || "", meta.project || id, "Cursor"),
       now,
       parents.get(id),
     ));
@@ -482,12 +489,32 @@ function scanCursor(
       sess.id,
       times.mtime,
       stateFromAge(now - times.mtime, false),
-      fallbackTitle(sess.parent ? "子会话" : "Cursor", sess.project),
+      namedTitle(names.get(sess.id) || "", sess.project, sess.parent ? "子会话" : "Cursor"),
       now,
       sess.parent,
     ));
   }
   return out;
+}
+
+function loadCursorNames(supports: string[]): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const support of supports) {
+    const db = openReadonlySqlite(join(support, "User/globalStorage/conversation-search.db"));
+    if (!db) continue;
+    try {
+      const rows = db.prepare("SELECT id, title FROM conversations WHERE title IS NOT NULL AND title != ''").all() as Array<{
+        id: string; title: string;
+      }>;
+      for (const row of rows) {
+        const title = clipTitle(row.title);
+        if (!title || promptLikeTitle(title) || map.has(row.id)) continue;
+        map.set(row.id, title);
+      }
+    } catch { /* missing table */ }
+    db.close();
+  }
+  return map;
 }
 
 function listCursorSessionDirs(root: string): string[] {
@@ -951,7 +978,7 @@ export function resolveSessionTitles(
     for (const home of roots.zcodeHomes ?? []) indexSqliteTitles(zcodeDatabasePath(home), "glm", "GLM", glm, put);
   }
   const cursor = wanted.get("cursor");
-  if (cursor) indexCursor(roots.cursorHome, cursor, put);
+  if (cursor) indexCursor(roots.cursorHome, cursor, put, roots.cursorAppSupport ?? []);
   const grok = wanted.get("grok");
   if (grok) {
     for (const root of roots.grokSessions) indexGrok(root, grok, put);
@@ -1078,16 +1105,18 @@ function indexCursor(
   home: string,
   natives: Set<string>,
   put: (sourceId: string, native: string, title: string) => void,
+  appSupport: string[] = [],
 ): void {
+  const names = loadCursorNames(appSupport);
   for (const dir of listCursorSessionDirs(join(home, "chats"))) {
     const id = basename(dir);
     if (!natives.has(id) && !natives.has(nativeId(id))) continue;
     const meta = readCursorMeta(dir);
-    put("cursor", id, namedTitle(meta.title || "", meta.project || id, "Cursor"));
+    put("cursor", id, namedTitle(names.get(id) || meta.title || "", meta.project || id, "Cursor"));
   }
   for (const sess of listCursorTranscripts(join(home, "projects"))) {
     if (!natives.has(sess.id) && !natives.has(nativeId(sess.id))) continue;
-    put("cursor", sess.id, fallbackTitle(sess.parent ? "子会话" : "Cursor", sess.project));
+    put("cursor", sess.id, namedTitle(names.get(sess.id) || "", sess.project, sess.parent ? "子会话" : "Cursor"));
   }
 }
 

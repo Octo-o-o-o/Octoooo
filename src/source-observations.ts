@@ -198,6 +198,26 @@ export class SourceObservations {
         if (title) value.title = title;
       }
     }
+    rollupParentObservedAt(projected);
     return projected;
+  }
+}
+
+function laterIso(left: string, right: string): string {
+  return left > right ? left : right;
+}
+
+function rollupParentObservedAt(items: SourceObservation[]): void {
+  const latest = new Map<string, string>();
+  for (const item of items) {
+    const selfKey = `${item.source_id}:${item.native_id}`;
+    latest.set(selfKey, laterIso(latest.get(selfKey) ?? "", item.source_observed_at));
+    if (!item.parent_native_id) continue;
+    const parentKey = `${item.source_id}:${item.parent_native_id}`;
+    latest.set(parentKey, laterIso(latest.get(parentKey) ?? "", item.source_observed_at));
+  }
+  for (const item of items) {
+    const next = latest.get(`${item.source_id}:${item.native_id}`);
+    if (next && next > item.source_observed_at) item.source_observed_at = next;
   }
 }

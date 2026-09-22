@@ -5,6 +5,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -82,6 +83,13 @@ class MainActivity:ComponentActivity(){
         if(FirebaseApp.getApps(this).isNotEmpty()){FirebaseMessaging.getInstance().isAutoInitEnabled=false;FirebaseMessaging.getInstance().deleteToken()}
         getSystemService(NotificationManager::class.java).cancelAll()
         lifecycleScope.launch{client.disablePush(clearPairing)}
+    }
+    override fun onKeyDown(keyCode:Int,event:KeyEvent):Boolean{
+        if(!BuildConfig.SMART_DISPLAY||event.repeatCount>0)return super.onKeyDown(keyCode,event)
+        if(keyCode==KeyEvent.KEYCODE_F11||keyCode==KeyEvent.KEYCODE_CALL||keyCode==KeyEvent.KEYCODE_VOICE_ASSIST||keyCode==KeyEvent.KEYCODE_HEADSETHOOK){
+            DisplayHotkey.tap();return true
+        }
+        return super.onKeyDown(keyCode,event)
     }
     override fun onStart(){super.onStart();if(::client.isInitialized && !client.state.value.mock && !client.state.value.connected)client.restoreIfPaired()}
     override fun onStop(){if(::client.isInitialized && !isChangingConfigurations && !BuildConfig.SMART_DISPLAY)client.stop();super.onStop()}

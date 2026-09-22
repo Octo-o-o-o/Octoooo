@@ -18,6 +18,9 @@ describe("助手意图解析（确定性、不可信文本）", () => {
     ["算了", "cancel"],
     ["你能做什么", "help"],
     ["今天天气怎么样", "unknown"],
+    ["不要删除第一条", "unknown"],
+    ["先不把第一条标为已读", "unknown"],
+    ["請不要關閉第二條", "unknown"],
     ["", "unknown"],
   ])("%s → %s", (text, kind) => {
     expect(parseIntent(text).kind).toBe(kind);

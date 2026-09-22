@@ -4,6 +4,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { defaultSendTitle, runCli } from "../src/cli.js";
+import { sourceInstanceKey } from "../src/source-observations.js";
+import { usageKey } from "../src/usage-facts.js";
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
 
 function io() {
   return {
@@ -277,6 +286,89 @@ describe("octo CLI", () => {
     );
   });
 
+  it("pair approve --preset weak-display 不授予 reply:create，并写入实时用量/任务授权", async () => {
+    const identity = { source_id: "cursor", instance_id: "default", host_id: "mac" };
+    const fact = { provider: "claude", account: "alice", window: "secondary", metric: "used_percent" as const };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ device_id: "display-test", token: "issued" }))
+      .mockResolvedValueOnce(jsonResponse({ authorization: { mode: "legacy", grant: { source_ids: [], activity_ids: [], source_keys: [], include_history: false } } }))
+      .mockResolvedValueOnce(jsonResponse({ observations: [], health: [{ identity, status: "healthy", updated_at: "2026-09-21T00:00:00.000Z" }] }))
+      .mockResolvedValueOnce(jsonResponse({ facts: [fact] }))
+      .mockResolvedValueOnce(jsonResponse({ activities: [{ source: { id: "webhook" } }], next_cursor: null }))
+      .mockResolvedValueOnce(jsonResponse({ authorization: { mode: "explicit" } }));
+    const output = io();
+    const code = await runCli(
+      ["pair", "approve", "123456", "--target", "web-surface", "--preset", "weak-display"],
+      { OCTO_OWNER_TOKEN: "owner-token" },
+      output,
+      fetchMock,
+    );
+    expect(code).toBe(0);
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "http://127.0.0.1:8787/v1/pairings/123456/approve",
+      expect.objectContaining({
+        body: JSON.stringify({
+          role: "surface",
+          scopes: ["activity:view", "activity:read", "quota:view"],
+          target: "web-surface",
+        }),
+      }),
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      6,
+      "http://127.0.0.1:8787/v1/owner/devices/display-test/query-grant",
+      expect.objectContaining({
+        method: "PUT",
+        body: JSON.stringify({
+          source_ids: ["webhook"],
+          activity_ids: [],
+          source_keys: [sourceInstanceKey(identity), usageKey(fact)].sort(),
+          include_history: true,
+        }),
+      }),
+    );
+    expect(String(output.out.mock.calls[0]?.[0])).toContain("\"applied\": true");
+  });
+
+  it("devices query-grant --live 预览当前来源与用量，不写入", async () => {
+    const identity = { source_id: "codex", instance_id: "default", host_id: "desk" };
+    const fact = { provider: "codex", account: "wyxiao59", window: "secondary", metric: "used_percent" as const };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ authorization: { mode: "legacy", grant: { source_ids: [], activity_ids: [], source_keys: [], include_history: false } } }))
+      .mockResolvedValueOnce(jsonResponse({ observations: [], health: [{ identity, status: "healthy", updated_at: "2026-09-21T00:00:00.000Z" }] }))
+      .mockResolvedValueOnce(jsonResponse({ facts: [fact] }))
+      .mockResolvedValueOnce(jsonResponse({ activities: [], next_cursor: null }));
+    const output = io();
+    expect(
+      await runCli(
+        ["devices", "query-grant", "display-test", "--live"],
+        { OCTO_OWNER_TOKEN: "owner-token" },
+        output,
+        fetchMock,
+      ),
+    ).toBe(0);
+    const body = JSON.parse(String(output.out.mock.calls[0]?.[0])) as { applied: boolean; planned: { source_keys: string[]; include_history: boolean } };
+    expect(body.applied).toBe(false);
+    expect(body.planned.include_history).toBe(true);
+    expect(body.planned.source_keys).toEqual([sourceInstanceKey(identity), usageKey(fact)].sort());
+    expect(fetchMock.mock.calls.some((call) => call[1]?.method === "PUT")).toBe(false);
+  });
+
+  it("pair approve 同时给 --preset 与 --scopes 时拒绝", async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    const output = io();
+    expect(
+      await runCli(
+        ["pair", "approve", "123456", "--target", "web-surface", "--preset", "weak-display", "--scopes", "activity:view"],
+        { OCTO_OWNER_TOKEN: "owner-token" },
+        output,
+        fetchMock,
+      ),
+    ).toBe(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("pair approve 缺少 --target 时拒绝且不发网络请求", async () => {
     const fetchMock = vi.fn<typeof fetch>();
     const output = io();
@@ -446,5 +538,32 @@ describe("octo CLI", () => {
     expect(output.out).toHaveBeenCalledWith(
       expect.stringContaining("偏好：离开时优先随身通知"),
     );
+  });
+
+  it("agent-projects 复用 owner 入口登记和核对未知派发", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ id: "project-1", updated: true }));
+    const output = io();
+    expect(await runCli(
+      ["agent-projects", "register", "--name", "demo", "--cwd", "/tmp/demo", "--endpoint", "ws://127.0.0.1:19999", "--exclusive"],
+      { OCTO_OWNER_TOKEN: "owner-token" },
+      output,
+      fetchMock,
+    )).toBe(0);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://127.0.0.1:8787/v2/agent-control/projects",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ name: "demo", cwd: "/tmp/demo", endpoint: "ws://127.0.0.1:19999", exclusive_runtime: true }),
+      }),
+    );
+    fetchMock.mockResolvedValueOnce(jsonResponse({ messages: [] }));
+    expect(await runCli(["agent-projects", "unknown"], { OCTO_OWNER_TOKEN: "owner-token" }, io(), fetchMock)).toBe(0);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://127.0.0.1:8787/v2/agent-control/unknown",
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: "Bearer owner-token" }) }),
+    );
+    const missing = io();
+    expect(await runCli(["agent-projects", "register", "--name", "demo"], { OCTO_OWNER_TOKEN: "owner-token" }, missing, fetchMock)).toBe(1);
+    expect(missing.error).toHaveBeenCalledWith(expect.stringContaining("--exclusive"));
   });
 });

@@ -1743,10 +1743,11 @@ function nestSourceTasks(observations) {
     list.push(item);
     children.set(parentKey, list);
   }
-  return sortedSourceTasks(observations.filter((item) => !nested.has(`${item.source_id}:${item.native_id}`))).map((parent) => ({
-    parent,
-    children: sortedSourceTasks(children.get(`${parent.source_id}:${parent.native_id}`) ?? []),
-  }));
+  return sortedSourceTasks(observations.filter((item) => !nested.has(`${item.source_id}:${item.native_id}`))).map((parent) => {
+    const kids = sortedSourceTasks(children.get(`${parent.source_id}:${parent.native_id}`) ?? []);
+    const observed = [parent, ...kids].reduce((latest, item) => item.source_observed_at > latest ? item.source_observed_at : latest, parent.source_observed_at);
+    return { parent: observed === parent.source_observed_at ? parent : { ...parent, source_observed_at: observed }, children: kids };
+  });
 }
 
 function sourceTaskGroup(parent, children) {

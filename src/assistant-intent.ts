@@ -77,11 +77,16 @@ export function parseUsageProvider(text: string): string | undefined {
   return undefined;
 }
 
+export function negatesActivityAction(text: string): boolean {
+  return /(不要|别|不想|先不|无需).*(删除|关闭|忽略|标.*读)/u.test(normalizeUtterance(text));
+}
+
 export function parseIntent(text: string): AssistantIntent {
   const normalized = normalizeUtterance(text);
   if (normalized.length === 0) return { kind: "unknown" };
   const ordinal = parseOrdinal(normalized);
   const short = [...normalized].length <= 6;
+  if (negatesActivityAction(text)) return { kind: "unknown" };
 
   if (short && /(取消|算了|不用了|不要了|先不)/u.test(normalized)) return { kind: "cancel" };
   if (short && /^(确认|确定|是的|好的|执行|同意|可以)/u.test(normalized)) return { kind: "confirm.spoken" };

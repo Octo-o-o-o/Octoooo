@@ -153,6 +153,16 @@ providers:
     integration_mode: native
     integration_reliability: unverified
     allowlisted: false
+  - id: gm800-smart-display-linux
+    owner: owner
+    kind: ambient
+    always_on: yes
+    input: [touch]
+    output: [screen-medium]
+    compute: none
+    integration_mode: native
+    integration_reliability: unverified
+    allowlisted: false
   - id: apple-watch
     owner: owner
     kind: wearable

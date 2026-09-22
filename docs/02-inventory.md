@@ -66,7 +66,8 @@
 | `esp32-*` | 其他 ESP32 小设备 | yes | button/sensor | led/small-screen | none | native | 具体清单 TBD；当前未接入。 |
 | `apple-tv` | Apple TV | yes | 遥控/voice | screen-large/audio | none | automation/receiver-only | 家中最大屏；AirPlay 为**候选**输出路径（能力与限制待验证）。**当前未接入**，不宣称自动互通。 |
 | `speaker-*` | 智能音箱 | yes | voice | audio | none | bridge/hack | 品牌 TBD（决定集成上限）。**当前未接入**，不宣称自动互通。无屏音箱走这里；带屏桌面电器走 `gm800-smart-display`。 |
-| `gm800-smart-display` | 国美云 GM800 安卓智慧屏 | **yes**（插电固定） | touch | screen-medium | none | native | 8″ 1280×800@160dpi，RK3566 GSI。身份 `form_factor=ambient` `mobility=fixed` `auth_class=weak`，独立 APK `org.octoooo.r6.display`。不是 `android-tbd`，也不走 Lock Task / Device Owner。系统休眠/旋转/双启动由设备侧已处理，软件不改。 |
+| `gm800-smart-display` | 国美云 GM800 安卓智慧屏 | **yes**（插电固定） | touch | screen-medium | none | native | 8″ 1280×800@160dpi，RK3566 GSI。身份 `form_factor=ambient` `mobility=fixed` `auth_class=weak`，独立 APK `org.octoooo.r6.display`。不是 `android-tbd`，也不走 Lock Task / Device Owner。系统休眠/旋转/双启动由设备侧已处理，软件不改。Linux 半边是另一台弱屏，见 `gm800-smart-display-linux`。 |
+| `gm800-smart-display-linux` | 国美云 GM800 Ubuntu 智慧屏 | **yes**（插电固定） | touch | screen-medium | none | native | 与 Android 同机双系统。Ubuntu 22.04.5 arm64 无桌面；2026-09-21 `eth0` 已上网，Qt LinuxFB 探针已出图，空闲 PCM 已采。独立 `display-*`，标签「Anyvia 智慧屏 Linux」。方案见 [docs/plan/2026-09-21-gm800-linux-display-plan.md](plan/2026-09-21-gm800-linux-display-plan.md)。**能力门未整体通过，客户端未验收。** |
 
 ## 5. AI 服务
 

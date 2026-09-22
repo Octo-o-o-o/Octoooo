@@ -72,6 +72,27 @@ object DisplayAmbient {
     fun joinMeta(vararg parts: String): String =
         parts.map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" · ")
 
+    data class LockBattery(
+        val present: Boolean,
+        val percent: Int,
+        val charging: Boolean,
+        val known: Boolean = present && percent in 0..100,
+    ) {
+        val low: Boolean get() = known && present && !charging && percent <= LOW
+        val visible: Boolean get() = present && known
+        val text: String get() = if (charging) "$percent% 充电" else "$percent%"
+        val tone: String get() = when {
+            charging -> "charging"
+            low -> "low"
+            else -> "normal"
+        }
+
+        companion object {
+            const val LOW = 20
+            val absent = LockBattery(present = false, percent = 0, charging = false, known = false)
+        }
+    }
+
     data class SaverRow(
         val id: String,
         val name: String,
@@ -140,15 +161,51 @@ object DisplayAmbient {
         else -> 3
     }
 
+    fun sourceIdOf(item: SyncItem): String =
+        item.value.optString("source_id").ifEmpty { item.value.optString("source") }
+
+    fun sourceNative(item: SyncItem): String = item.value.optString("native_id")
+
+    fun observedAtOf(item: SyncItem): String =
+        item.value.optString("source_observed_at").ifEmpty { item.value.optString("received_at") }
+
+    data class SourceTaskGroup(val parent: SyncItem, val children: List<SyncItem>) {
+        fun hasStatus(status: String): Boolean =
+            parent.value.optString("status") == status || children.any { it.value.optString("status") == status }
+
+        val observedAt: String
+            get() = (listOf(parent) + children).maxOf { observedAtOf(it) }
+
+        val familyStatus: String
+            get() = (listOf(parent) + children).minBy { lockTaskRank(it.value.optString("status")) }.value.optString("status")
+    }
+
+    fun sourceTaskGroups(items: List<SyncItem>): List<SourceTaskGroup> {
+        val childIds = mutableSetOf<String>()
+        val children = linkedMapOf<String, MutableList<SyncItem>>()
+        for (item in items) {
+            val parentNative = item.value.optString("parent_native_id")
+            if (parentNative.isBlank()) continue
+            val parent = items.firstOrNull { sourceIdOf(it) == sourceIdOf(item) && sourceNative(it) == parentNative } ?: continue
+            children.getOrPut("${sourceIdOf(parent)}:${sourceNative(parent)}") { mutableListOf() }.add(item)
+            childIds.add(item.id)
+        }
+        return items.filter { it.id !in childIds }.map { parent ->
+            SourceTaskGroup(
+                parent,
+                children["${sourceIdOf(parent)}:${sourceNative(parent)}"].orEmpty()
+                    .sortedByDescending { observedAtOf(it) },
+            )
+        }
+    }
+
     fun lockTasks(items: List<SyncItem>, limit: Int = 8): List<LockTask> {
         val wanted = setOf("running", "needs_attention", "completed")
-        return items.mapNotNull { item ->
-            val status = item.value.optString("status")
-            if (status !in wanted) return@mapNotNull null
-            val (name, detail) = lockTaskTitle(item.value.optString("title"))
-            val source = item.value.optString("source_id").ifEmpty { item.value.optString("source") }
-            val observed = item.value.optString("source_observed_at").ifEmpty { item.value.optString("received_at") }
-            LockTask(item.id, source, name, detail, status, observed)
+        return sourceTaskGroups(items).mapNotNull { group ->
+            val family = listOf(group.parent) + group.children
+            if (family.none { it.value.optString("status") in wanted }) return@mapNotNull null
+            val (name, detail) = lockTaskTitle(group.parent.value.optString("title"))
+            LockTask(group.parent.id, sourceIdOf(group.parent), name, detail, group.familyStatus, group.observedAt)
         }.sortedWith(compareBy<LockTask> { lockTaskRank(it.status) }.thenByDescending { it.observedAt }).take(limit)
     }
 }

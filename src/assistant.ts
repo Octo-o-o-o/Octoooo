@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import { parseIntent, parseUsageProvider, type AssistantIntent } from "./assistant-intent.js";
+import { negatesActivityAction, parseIntent, parseUsageProvider, type AssistantIntent } from "./assistant-intent.js";
 import { formatUsageValue, usageWindowLabel } from "./usage-facts.js";
-import type { SourceObservation } from "./source-observations.js";
+import { sourceIdentityKey, type SourceObservation } from "./source-observations.js";
 import type { Activity, DeviceScope } from "./types.js";
 import type { UsageView } from "./usage-facts.js";
 
@@ -156,22 +156,27 @@ function speakList(lead: string, titles: string[], total: number, titleChars = 1
 }
 
 /** 口语化一句，≤ 300 UTF-8 字节；不改变 `text`。 */
-export function formatAssistantSpeech(reply: Pick<AssistantReply, "status" | "intent" | "text" | "items" | "counts" | "confirmation" | "error">): string {
+export function formatAssistantSpeech(reply: Pick<AssistantReply, "status" | "intent" | "text" | "items" | "counts" | "confirmation" | "error" | "scope">): string {
   if (reply.status === "needs_confirmation") {
     return truncateUtf8(reply.confirmation?.prompt ?? reply.text.split("\n")[0] ?? reply.text, ASSISTANT_MAX_SPEECH_BYTES);
   }
   if (reply.status === "failed" || reply.status === "cancelled") {
     return truncateUtf8(reply.error?.message ?? reply.text, ASSISTANT_MAX_SPEECH_BYTES);
   }
+  if (reply.intent?.startsWith("tasks.") && (reply.scope?.task_sources === "not_granted" || reply.counts?.in_progress === undefined)) {
+    return truncateUtf8(reply.text.split("\n")[0] ?? reply.text, ASSISTANT_MAX_SPEECH_BYTES);
+  }
   const items = reply.items ?? [];
   const titles = items.map((item) => item.title);
   if (reply.intent === "tasks.in_progress") {
-    const total = (reply.counts?.in_progress ?? 0) + (reply.counts?.in_progress_stale ?? 0);
-    if (total === 0 && items.length === 0) return truncateUtf8("当前没有确认正在进行中的任务。", ASSISTANT_MAX_SPEECH_BYTES);
-    return truncateUtf8(speakList(`当前有 ${total || items.length} 项任务进行中：`, titles, total || items.length), ASSISTANT_MAX_SPEECH_BYTES);
+    const total = reply.counts?.in_progress ?? 0;
+    const stale = reply.counts?.in_progress_stale ?? 0;
+    const current = total === 0 ? "当前没有确认正在进行中的任务。" : speakList(`确认有 ${total} 项任务进行中：`, items.filter((item) => !item.stale).map((item) => item.title), total);
+    return truncateUtf8(`${current}${stale > 0 ? `另有 ${stale} 项状态已过期，暂时无法确认。` : ""}`, ASSISTANT_MAX_SPEECH_BYTES);
   }
   if (reply.intent === "tasks.needs_attention") {
     const total = reply.counts?.needs_attention ?? items.length;
+    if ((reply.counts?.needs_attention_stale ?? 0) > 0) return truncateUtf8(`确认有 ${total} 项等你处理，另有 ${reply.counts?.needs_attention_stale} 项等待状态已过期。`, ASSISTANT_MAX_SPEECH_BYTES);
     if (total === 0) return truncateUtf8("没有等你处理的任务。", ASSISTANT_MAX_SPEECH_BYTES);
     return truncateUtf8(speakList(`有 ${total} 项任务在等你处理：`, titles, total), ASSISTANT_MAX_SPEECH_BYTES);
   }
@@ -336,7 +341,7 @@ export class AssistantService {
         this.failed(input, "forbidden", "此设备没有查看权限"));
     }
     // 意图模型给出明确意图时采用，否则回落到确定性规则
-    const intent = input.intent !== undefined && input.intent.kind !== "unknown" ? input.intent : parseIntent(input.text);
+    const intent = negatesActivityAction(input.text) ? { kind: "unknown" as const } : input.intent !== undefined && input.intent.kind !== "unknown" ? input.intent : parseIntent(input.text);
     let reply: AssistantReply;
     try {
       reply = this.answer(device, conversation, input, intent, now, livePending);
@@ -485,7 +490,7 @@ export class AssistantService {
         }
         return { ...base, ...this.tasksReply(device, conversation, intent.kind, unread.length, now) };
       case "usage.overview":
-        return { ...base, ...this.usageReply(device, conversation, parseUsageProvider(input.text), now) };
+        return { ...base, ...this.usageReply(device, conversation, parseUsageProvider(input.text)) };
       case "activities.unread": {
         if (!device.scopes.includes("activity:view")) {
           throw new AssistantError("forbidden", "此设备没有查看权限");
@@ -510,7 +515,10 @@ export class AssistantService {
           if (!device.scopes.includes("activity:view")) {
             throw new AssistantError("forbidden", "此设备没有查看权限");
           }
-          return { ...base, status: "completed", text: `${ref.title}\n\n状态：${STATUS_TEXT[ref.status] ?? ref.status}\n来源：${sourceLabel(ref.source)}\n最近观测：${ago(ref.at, now)}` };
+          const current = this.deps.sourceTasks(device.id).observations.find((item) => sourceIdentityKey(item, item.native_id) === ref.id);
+          if (!current) throw new AssistantError("not_found", "这项任务已不在授权范围内，请刷新列表。");
+          const status = current.availability === "healthy" ? STATUS_TEXT[current.status] ?? current.status : "观测过期或来源不可用，当前状态未知";
+          return { ...base, status: "completed", text: `${current.title}\n\n状态：${status}\n来源：${sourceLabel(current.source_id)}\n最近观测：${ago(current.source_observed_at, now)}` };
         }
         if (ref.kind === "usage") {
           return { ...base, status: "completed", text: this.usageDetail(device, ref.id) };
@@ -621,15 +629,16 @@ export class AssistantService {
     const fresh = (item: SourceObservation) => item.availability === "healthy";
     const running = observations.filter((item) => item.status === "running" && fresh(item));
     const runningStale = observations.filter((item) => item.status === "running" && !fresh(item));
-    const attention = observations.filter((item) => item.status === "needs_attention");
-    const finished = observations.filter((item) => ["completed", "failed", "idle"].includes(item.status))
+    const attention = observations.filter((item) => item.status === "needs_attention" && fresh(item));
+    const attentionStale = observations.filter((item) => item.status === "needs_attention" && !fresh(item));
+    const finished = observations.filter((item) => ["completed", "failed"].includes(item.status))
       .sort((a, b) => b.source_observed_at.localeCompare(a.source_observed_at));
-    const counts = { in_progress: running.length, in_progress_stale: runningStale.length, needs_attention: attention.length, history: finished.length, unread: unreadCount };
+    const counts = { in_progress: running.length, in_progress_stale: runningStale.length, needs_attention: attention.length, needs_attention_stale: attentionStale.length, history: finished.length, unread: unreadCount };
     const line = (item: SourceObservation, index: number) =>
       `${index + 1}. ${shortTitle(item.title)} · ${sourceLabel(item.source_id)} · ${ago(item.source_observed_at, now)}`;
     const setList = (items: SourceObservation[]) => {
       conversation.lastList = items.slice(0, MAX_LIST_ITEMS).map((item) => ({
-        kind: "task", id: item.observation_id, title: item.title, status: item.status, source: item.source_id, at: item.source_observed_at,
+        kind: "task", id: sourceIdentityKey(item, item.native_id), title: item.title, status: item.status, source: item.source_id, at: item.source_observed_at,
       }));
       return conversation.lastList.map((item, index): AssistantItem => ({
         ref: index + 1, kind: "task", title: item.title, status: item.status, source: item.source, at: item.at,
@@ -656,7 +665,7 @@ export class AssistantService {
       const text = attention.length === 0
         ? `没有等你处理的任务。\n${scopeLine}`
         : [`有 ${attention.length} 项任务在等你处理，需要在电脑上的对应会话里完成：`, ...attention.slice(0, MAX_LIST_ITEMS).map(line), scopeLine].join("\n");
-      return { status: "completed", text, scope, counts, items };
+      return { status: "completed", text: `${text}${attentionStale.length ? `\n另有 ${attentionStale.length} 项等待状态已过期，当前无法确认。` : ""}`, scope, counts, items };
     }
     if (kind === "tasks.history") {
       const shown = finished.slice(0, 5);
@@ -674,7 +683,7 @@ export class AssistantService {
     };
   }
 
-  private usageReply(device: AssistantDevice, conversation: Conversation, provider: string | undefined, now: number): Omit<AssistantReply, "type" | "conversation_id" | "turn_id" | "intent"> {
+  private usageReply(device: AssistantDevice, conversation: Conversation, provider: string | undefined): Omit<AssistantReply, "type" | "conversation_id" | "turn_id" | "intent"> {
     if (!device.scopes.includes("quota:view")) {
       conversation.lastList = [];
       throw new AssistantError("forbidden", "此设备没有查看用量的权限");

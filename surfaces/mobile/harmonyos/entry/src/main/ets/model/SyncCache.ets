@@ -5,12 +5,20 @@ export interface Projection {
   read_at?: string | null;
   provider?: string;
   account?: string;
+  account_label?: string;
   window?: string;
+  window_minutes?: number;
+  metric?: string;
   value?: number | null;
   observed_at?: string;
   source_observed_at?: string;
+  received_at?: string;
   stale?: boolean;
   availability?: string;
+  source_id?: string;
+  source?: string;
+  native_id?: string;
+  parent_native_id?: string;
 }
 export interface SyncItem { kind: string; id: string; value: Projection; }
 export interface SnapshotPage {

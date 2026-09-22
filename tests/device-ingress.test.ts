@@ -13,8 +13,12 @@ test('device ingress opt-in and exact operation allowlist', () => {
   expect(deviceIngressConfig({ OCTO_DEVICE_TLS_KEY_FILE: '/nonexistent' })).toBeUndefined();
   expect(() => deviceIngressConfig({ OCTO_DEVICE_TLS_ENABLED: 'true' })).toThrow();
   expect(() => deviceTlsOptions({ host: '0.0.0.0', port: 443, keyFile: '', certFile: '' }, '0.0.0.0')).toThrow('loopback');
-  for (const path of ['/v1/events', '/v1/owner/activities', '/v2/owner/usage', '/v1/pairings', '/v1/replies', '/v1/context', '/', '/v2/usage/../owner/usage']) expect(deviceHttpAllowed('GET', path)).toBe(false);
-  for (const type of ['reply.submit', 'audio.begin', 'audio.chunk', 'audio.end', 'owner.auth']) expect(deviceSocketAllowed(type)).toBe(false);
+  for (const path of ['/v1/events', '/v1/owner/activities', '/v2/owner/usage', '/v1/pairings', '/v1/replies', '/v1/context', '/', '/v2/usage/../owner/usage', '/v2/agent-control/unknown', '/v2/agent-control/projects']) expect(deviceHttpAllowed('GET', path)).toBe(false);
+  for (const path of ['/v2/agent-input/catalog', '/v2/agent-input/queue', '/v2/agent-input/request']) expect(deviceHttpAllowed('GET', path)).toBe(true);
+  for (const path of ['/v2/agent-input/requests', '/v2/agent-input/actions']) expect(deviceHttpAllowed('POST', path)).toBe(true);
+  expect(deviceHttpAllowed('POST', '/v2/agent-control/projects')).toBe(false);
+  for (const type of ['reply.submit', 'audio.begin', 'owner.auth']) expect(deviceSocketAllowed(type)).toBe(false);
+  expect(deviceSocketAllowed('agent-input.audio.begin')).toBe(true);
 });
 test('TLS device listener denies owner/source credentials and forbidden WS operations', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'octoooo-tls-fixture-')); cleanup.push(() => rmSync(dir, { recursive: true, force: true }));

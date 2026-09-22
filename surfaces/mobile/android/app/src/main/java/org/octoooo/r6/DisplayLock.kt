@@ -1,7 +1,11 @@
 package org.octoooo.r6
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
+import android.os.BatteryManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -31,6 +35,7 @@ import androidx.compose.material.icons.outlined.LayersClear
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -50,6 +55,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.Font
@@ -178,6 +184,7 @@ fun DisplayLockScreen(
     onOpenTasks: () -> Unit = onDismiss,
     minimal: Boolean = false,
     onToggleMinimal: () -> Unit = {},
+    hideBattery: Boolean = false,
 ) {
     val withPhoto = photosOn && photos.isNotEmpty()
     val baseChrome = lockChrome(skin, withPhoto)
@@ -262,7 +269,16 @@ fun DisplayLockScreen(
                 Modifier.weight(1f).fillMaxHeight(),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                LockTimepiece(clock = clock, date = date, weekday = weekday, weather = weather, chrome = chrome, onClick = onClock)
+                LockTimepiece(
+                    clock = clock,
+                    date = date,
+                    weekday = weekday,
+                    weather = weather,
+                    battery = rememberLockBattery(),
+                    hideBattery = hideBattery,
+                    chrome = chrome,
+                    onClick = onClock,
+                )
                 if (usage.isNotEmpty() && !minimalOn) {
                     LockUsagePanel(usage = usage, chrome = chrome, onDark = chrome.photographic, onClick = onOpenUsage)
                 }
@@ -292,7 +308,58 @@ fun DisplayLockScreen(
 }
 
 @Composable
-private fun LockTimepiece(clock: String, date: String, weekday: String, weather: String, chrome: LockChrome, onClick: () -> Unit) {
+private fun rememberLockBattery(): DisplayAmbient.LockBattery {
+    val context = LocalContext.current
+    var battery by remember { mutableStateOf(readLockBattery(context)) }
+    DisposableEffect(context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context?, intent: Intent?) {
+                battery = parseLockBattery(intent)
+            }
+        }
+        val sticky = context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        battery = parseLockBattery(sticky)
+        onDispose { context.unregisterReceiver(receiver) }
+    }
+    return battery
+}
+
+private fun readLockBattery(context: Context): DisplayAmbient.LockBattery =
+    parseLockBattery(context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
+
+private fun parseLockBattery(intent: Intent?): DisplayAmbient.LockBattery {
+    if (intent == null) return DisplayAmbient.LockBattery.absent.copy(present = true, known = false)
+    val present = intent.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true)
+    if (!present) return DisplayAmbient.LockBattery.absent
+    val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+    val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+    if (level < 0) return DisplayAmbient.LockBattery(present = true, percent = 0, charging = false, known = false)
+    val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
+    val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+    val charging = plugged && (
+        status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+        )
+    return DisplayAmbient.LockBattery(present = true, percent = level * 100 / scale, charging = charging)
+}
+
+private fun lockBatteryColor(battery: DisplayAmbient.LockBattery, chrome: LockChrome): Color = when (battery.tone) {
+    "charging" -> chrome.accent
+    "low" -> Color(0xFFE6A45A)
+    else -> chrome.meta
+}
+
+@Composable
+private fun LockTimepiece(
+    clock: String,
+    date: String,
+    weekday: String,
+    weather: String,
+    battery: DisplayAmbient.LockBattery,
+    hideBattery: Boolean,
+    chrome: LockChrome,
+    onClick: () -> Unit,
+) {
     val parts = clock.split(":")
     val hour = parts.getOrElse(0) { "--" }
     val minute = parts.getOrElse(1) { "--" }
@@ -304,13 +371,26 @@ private fun LockTimepiece(clock: String, date: String, weekday: String, weather:
         ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            DisplayAmbient.joinMeta(airDate(date), weekday),
-            color = chrome.meta,
-            fontSize = 20.sp,
-            letterSpacing = 2.0.sp,
-            fontFamily = lockSans,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                DisplayAmbient.joinMeta(airDate(date), weekday),
+                color = chrome.meta,
+                fontSize = 20.sp,
+                letterSpacing = 2.0.sp,
+                fontFamily = lockSans,
+            )
+            if (battery.visible && !hideBattery) {
+                Text("  ·  ", color = chrome.meta, fontSize = 20.sp, fontFamily = lockSans)
+                Text(
+                    battery.text,
+                    color = lockBatteryColor(battery, chrome),
+                    fontSize = 20.sp,
+                    letterSpacing = 1.2.sp,
+                    fontFamily = lockSans,
+                    modifier = Modifier.testTag("lock-battery"),
+                )
+            }
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 hour,
@@ -798,9 +878,11 @@ fun DisplayAmbientCard(
     photosOn: Boolean,
     photosAvailable: Boolean,
     wakeChime: Boolean,
+    hideBattery: Boolean,
     onIdle: () -> Unit,
     onPhotos: () -> Unit,
     onWake: () -> Unit,
+    onHideBattery: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(palette().radius.dp)).background(palette().card).padding(horizontal = 24.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("锁屏", color = palette().ink, fontSize = 22.sp, fontWeight = FontWeight.Medium, fontFamily = lockSans)
@@ -813,6 +895,7 @@ fun DisplayAmbientCard(
             onClick = onPhotos,
         )
         SettingValueRow("唤醒提示", if (wakeChime) "开" else "关", tag = "settings-wake", onClick = onWake)
+        SettingValueRow("隐藏电量显示", if (hideBattery) "开" else "关", tag = "settings-battery", onClick = onHideBattery)
     }
 }
 

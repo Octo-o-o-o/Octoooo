@@ -261,6 +261,7 @@
 | `matepad-mini` | T-MATEMINI | L06 | CSS vp 待核；笔未在 02 点名 |
 | `android-tbd` `kind:mobile` | P-AND-POCKET | L08 | **不是** Desk Pad，也**不是**智慧屏；T-AND-DESK 是规划中的可移动 Pad |
 | `gm800-smart-display` `kind:ambient` | V-GM800 | **L49** | 桌面智慧屏；独立 APK，不要映射进 android-tbd / T-AND-* |
+| `gm800-smart-display-linux` `kind:ambient` | V-GM800 | **L49** | 同机 Ubuntu 弱屏；独立 `display-*`；2026-09-21 LinuxFB 已出图，能力门未整体过 |
 | `iphone-pocket`（02 规划） | 通用 Pocket，不是 P-MINI | L08 | 13 mini 未持有 |
 | KEY2（仅 00-inputs） | P-KEY2 | L09 | **P3** |
 | `experiments/ipad2-monitor` | T-IPAD2 | L07 | 假数据轮询 |
