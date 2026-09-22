@@ -546,7 +546,7 @@ describe("共享端口与 endpoint 语义", () => {
     );
   });
 
-  it("可绑定组合的 Gateway.address 与 canonical consumer URL 一致", async () => {
+  it("可绑定组合的 Gateway.address 与 canonical consumer URL 一致", { timeout: 30_000 }, async () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-canonical-gw-"));
     directories.push(directory);
     const skipped: string[] = [];

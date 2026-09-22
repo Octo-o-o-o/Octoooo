@@ -35,7 +35,8 @@ export function formatUsageValue(metric: string, value: number | null): string {
   return `已用 ${rounded}%`;
 }
 
-export function usageWindowLabel(window: string, _windowMinutes?: number | null): string {
+export function usageWindowLabel(window: string, windowMinutes?: number | null): string {
+  void windowMinutes;
   if (window === "token:24h") return "24 小时";
   if (window === "token:7d") return "7 天";
   return window;
