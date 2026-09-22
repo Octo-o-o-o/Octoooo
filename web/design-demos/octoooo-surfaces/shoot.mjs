@@ -29,9 +29,10 @@ const PAGES = {
 };
 
 async function main() {
-  const [pageArg, sceneArg, outArg] = process.argv.slice(2);
+  const [pageArg, sceneArg, outArg] = process.argv.slice(2).filter((a) => a !== "--embed");
+  const embed = process.argv.includes("--embed");
   const browser = await chromium.launch();
-  const outDir = path.join(__dirname, "shots");
+  const outDir = path.join(__dirname, embed ? "shots-clean" : "shots");
   fs.mkdirSync(outDir, { recursive: true });
 
   const names = pageArg ? [pageArg] : Object.keys(PAGES);
@@ -46,9 +47,10 @@ async function main() {
       await page.goto(`file://${path.join(__dirname, name + ".html")}`);
       sceneList = await page.evaluate(() => (window.OCTO_SCENES || []).map(s => s.id));
     }
+    if (embed && sceneList.length === 0) sceneList = [""];
     for (const sc of sceneList) {
       if (sceneArg && sc !== sceneArg) continue;
-      const url = `file://${path.join(__dirname, name + ".html")}#${sc}`;
+      const url = `file://${path.join(__dirname, name + ".html")}${embed ? "?embed=1" : ""}#${sc}`;
       await page.goto(url, { waitUntil: "networkidle" });
       await page.waitForTimeout(450);
       const out = outArg || path.join(outDir, `${name}-${sc}.png`);

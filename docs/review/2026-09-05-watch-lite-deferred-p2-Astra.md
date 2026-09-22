@@ -1,7 +1,11 @@
 # Watch Lite W0 · Deferred P2 ledger（唯一）
 
 任务 `octoooo-watch-lite` / 阶段 W0 / cycle `initial-20260905`，最终一次 P2 sweep 在 cycle `owner-recovery-20260906-2`。
-本文件是本任务唯一 P2 ledger。控制面 sweep 记账仍由 supervisor 处理；本实施会话不改 control/state/coverage/gates/sweep 记录。
+本文件是 **Watch Lite W0** 任务唯一 P2 ledger。CORE 日用修复使用另一份
+[2026-09-08-core-daily-deferred-p2-Astra.md](2026-09-08-core-daily-deferred-p2-Astra.md)，
+不重开本任务 final sweep。控制面 sweep 记账仍由当时 supervisor 处理。
+**2026-09-08 有效指针：** 最终回执脱敏副本见任务 `w0-history/` 与
+[W0 档案摘要](2026-09-08-watch-lite-w0-history-archive-Astra.md)。
 Canonical 路径保持 `2026-09-05`；repair-1 至 repair-6 与本次唯一 final P2 sweep 实际操作日期 **2026-09-06**。本任务只做这一次 P2 sweep。
 
 ## 独立评审增量

@@ -7,6 +7,7 @@
 | 入口 | 用途 |
 |---|---|
 | [主线整合与双向核对](review/2026-09-13-main-reconciliation.md) | 当前核对范围、缺陷裁决、门禁、review 和发布状态 |
+| [r8 验收记录（09-20）](review/2026-09-20-r8-acceptance.md) | 历史记录。当时的三类金额单位没有进入现行合同；现行用量是 `used_percent` 与 `token_count`。该轮 Harmony 运行时、弱端和专用屏边界未关闭 |
 | [资料包对照（09-12）](review/2026-09-12-knowledge-pack-reconciliation.md) · [r6 后复核（09-15）](review/2026-09-15-knowledge-pack-followup.md) | ChatGPT 资料包 24 环节与 Demo 的逐项裁决；09-15 记录 r6 之后仍成立的缺口、本次实施与未采纳项 |
 | [决策与时间线](05-open-questions-and-next.md) | 已定方向及后续修订，以最新日期为准 |
 | [运行手册](08-runbook.md) | 本机启动、配对、授权、备份与恢复 |

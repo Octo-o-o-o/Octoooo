@@ -102,7 +102,19 @@ export class SyncCache {
 }
 export function usageLabel(item: SyncItem): string {
   const value = item.value.value;
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? `已用 ${Math.round(value * 10) / 10}%` : '未知';
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return '未知';
+  const metric = item.value.metric ?? 'used_percent';
+  if (metric === 'token_count') {
+    const n = Math.round(value);
+    if (n >= 10000) {
+      const wan = n / 10000;
+      const text = wan >= 100 ? String(Math.round(wan)) : wan.toFixed(1).replace(/\.0$/, '');
+      return `${text} 万 token`;
+    }
+    return `${n} token`;
+  }
+  if (metric === 'used_percent') return `已用 ${Math.round(value * 10) / 10}%`;
+  return '未知';
 }
 export function usageStale(item: SyncItem, now: number = Date.now()): boolean {
   const observed = item.value.observed_at === undefined ? NaN : Date.parse(item.value.observed_at);

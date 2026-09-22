@@ -5,7 +5,10 @@
 > 产品变更**未提交**。本文件是**实施阶段记录**，**不是**独立评审，**不宣称 GREEN**，**不宣称 `PROTOTYPE_READY`**。
 > Canonical 路径保持 `docs/review/2026-09-05-watch-lite-readback-Astra.md`。首次实施落盘日期 2026-09-05；repair-1 至 repair-6 与唯一 final P2 sweep 实际操作日期 **2026-09-06**。不为日期另建第二份 readback。
 > Repair-3 结束后曾 stopped 等待复审；review ordinal 4/5/6 RED 后 owner 授权续修。独立 review-7 已对修前 candidate 判语义 GREEN。本轮为整个任务**唯一** final P2 sweep（cycle `owner-recovery-20260906-2`），**不宣称 GREEN / `PROTOTYPE_READY`**。
-> 最终 review / native UI / 完整六项门禁的收口由 supervisor 写到 [`docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/final-readback.md`](../plan/octoooo-watch-lite/owner-recovery-20260906-2/final-readback.md)（完成门禁后填写）。历史指针 [`docs/plan/octoooo-watch-lite/final-readback.md`](../plan/octoooo-watch-lite/final-readback.md) 仍在。本文不代替那份收口。
+> 最终 review / native UI / 完整六项门禁的收口由 supervisor 写到 [`docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/final-readback.md`](../plan/octoooo-watch-lite/owner-recovery-20260906-2/final-readback.md)（完成门禁后填写）。历史指针 [`docs/plan/octoooo-watch-lite/final-readback.md`](../plan/octoooo-watch-lite/final-readback.md) 在本 checkout 缺失。
+> **2026-09-08 有效指针：** 脱敏最终回执已只读拷贝到任务目录 `w0-history/`，公开摘要见
+> [2026-09-08-watch-lite-w0-history-archive-Astra.md](2026-09-08-watch-lite-w0-history-archive-Astra.md)。
+> 不能把旧 GREEN 当新 CORE 证据。本文不代替那份收口，也不重开 W0。
 
 ## 方法边界
 

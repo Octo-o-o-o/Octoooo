@@ -32,6 +32,10 @@ SayDo 是**可选**来源 / 执行端，不是安装前提，也不是唯一大�
 
 ## 2. 当前代码事实（2026-08-31 回读）
 
+> **2026-09-08 注记（不改下文历史回读）：** 下列对照 HEAD 与「`protocol_version` 为 `1.0.0`」
+> 是 2026-08-31 的实现快照。契约已升至 1.1.0；Web 现按 hello 协商 1.0／1.1。T0 真实连接仍为
+> `NOT_VERIFIED`。CORE 日用修复不授权 T1–T3。
+
 对照 HEAD `7ab4349e538870bae1c116e9d782e125fff55b2d` 的实现，不是愿望：
 
 - 事件类型只有 Activity / 配对 / 设备 / 回程 / 路由 / context，见 [src/types.ts](../src/types.ts) 与 [contracts/event-envelope.schema.json](contracts/event-envelope.schema.json)。没有 `task.*` / `turn.*` / `agent.*`。

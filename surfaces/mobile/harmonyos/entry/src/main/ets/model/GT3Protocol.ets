@@ -1,7 +1,7 @@
 import { SurfaceState } from './SurfaceClient';
-import { SyncItem } from './SyncCache';
+import { SyncItem, usageLabel } from './SyncCache';
 export interface GT3Request { type: string; request_id: string; page: number; snapshot?: string; }
-export interface GT3Row { id: string; kind: string; title: string; value: number | null; observed_at: string | null; }
+export interface GT3Row { id: string; kind: string; title: string; value: number | null; observed_at: string | null; usage_label?: string; }
 export interface GT3Page {
   schema: string; type: string; request_id: string; snapshot: string; page: number; pages: number;
   total: number; rows: GT3Row[]; connected: boolean; expires_at: number;
@@ -17,7 +17,8 @@ export class GT3Protocol {
     const rows: GT3Row[] = state.connected ? state.items.map((item: SyncItem): GT3Row => {
       const usage = item.kind === 'usage';
       return { id: item.id, kind: item.kind, title: usage ? '订阅用量' : (item.kind === 'activity' ? '有事项待查看' : '来源状态'),
-        value: usage && typeof item.value.value === 'number' && Number.isFinite(item.value.value) && item.value.value >= 0 ? item.value.value : null,
+        usage_label: usage ? usageLabel(item) : undefined,
+        value: usage && (item.value.metric ?? 'used_percent') === 'used_percent' && typeof item.value.value === 'number' && Number.isFinite(item.value.value) && item.value.value >= 0 ? item.value.value : null,
         observed_at: usage ? (item.value.observed_at ?? null) : (item.value.source_observed_at ?? null) };
     }) : [];
     const signature = JSON.stringify(rows) + String(state.connected);
@@ -42,7 +43,7 @@ export class GT3Protocol {
     if (this.rows.length === 0) return ['Octoooo', '已连接 · 暂无事项'];
     const first = this.rows[0];
     const extra = this.rows.length > 1 ? ` · 另有${this.rows.length - 1}项` : '';
-    const value = first.value === null ? first.title : `${first.title} ${String(first.value)}%`;
+    const value = first.usage_label !== undefined ? `${first.title} ${first.usage_label}` : first.value === null ? first.title : `${first.title} ${String(first.value)}%`;
     return ['Octoooo', `${value}${extra}`];
   }
 }
