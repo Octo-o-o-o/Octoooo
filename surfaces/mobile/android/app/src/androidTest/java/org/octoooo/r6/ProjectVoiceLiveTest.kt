@@ -42,7 +42,7 @@ class ProjectVoiceLiveTest {
         shot("pairing")
         compose.waitUntil(120000) { compose.onAllNodesWithContentDescription("语音").fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithContentDescription("语音")[0].performClick()
-        compose.onNodeWithText("问项目 / 继续会话").performClick()
+        compose.onNodeWithTag("voice-target").performClick()
         waitText(project, 30000)
         compose.onNodeWithText(project).performClick()
         send("Do not use tools or change files. Remember code TABLET_CONTEXT_7391. First print TABLET_START, then write a detailed 2500-word explanation of FIFO queues. Wait for follow-up instructions while composing.")

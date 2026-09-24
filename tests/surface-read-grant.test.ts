@@ -18,6 +18,7 @@ describe("composeSurfaceReadGrant", () => {
       activity_ids: [],
       source_keys: [sourceInstanceKey(identity), usageKey(fact)].sort(),
       include_history: true,
+      all_capabilities: false,
     });
   });
 

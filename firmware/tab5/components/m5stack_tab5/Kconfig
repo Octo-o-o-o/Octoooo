@@ -63,6 +63,11 @@ menu "Board Support Package (M5Stack Tab5)"
             LEDC channel is used to generate PWM signal that controls display brightness.
             Set LEDC index that should be used.
 
+        config BSP_LVGL_TASK_STACK_SIZE
+            int "LVGL task stack size (bytes)"
+            range 7168 32768
+            default 7168
+
         config BSP_LCD_DRAW_BUF_HEIGHT
         int "LCD framebuf height"
         default 50

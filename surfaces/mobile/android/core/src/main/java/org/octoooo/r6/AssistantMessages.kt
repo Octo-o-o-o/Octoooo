@@ -30,7 +30,27 @@ data class AssistantActionResult(
 data class AssistantConfirmCopy(val question: String, val target: String, val note: String)
 
 object AssistantMessages {
-    fun spoken(speech: String?, text: String): String = speech?.takeIf { it.isNotEmpty() } ?: text
+    fun spoken(speech: String?, text: String): String = utf8Bound(speech?.takeIf { it.isNotEmpty() } ?: text, 300)
+
+    fun utf8Bound(text: String, maxBytes: Int): String {
+        if (text.toByteArray(Charsets.UTF_8).size <= maxBytes) return text
+        val ellipsis = "…"
+        val limit = maxBytes - ellipsis.toByteArray(Charsets.UTF_8).size
+        if (limit <= 0) return ""
+        val out = StringBuilder()
+        var used = 0
+        var index = 0
+        while (index < text.length) {
+            val point = text.codePointAt(index)
+            val size = Character.charCount(point)
+            val bytes = String(Character.toChars(point)).toByteArray(Charsets.UTF_8).size
+            if (used + bytes > limit) break
+            out.appendCodePoint(point)
+            used += bytes
+            index += size
+        }
+        return out.toString() + ellipsis
+    }
 
     fun reply(value: JSONObject): AssistantReply {
         val confirmation = value.optJSONObject("confirmation")

@@ -2,6 +2,7 @@
 
 #include <cstdint>
 
+#include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
@@ -55,15 +56,27 @@ enum class VoiceUi { Idle, Uploading, Recognizing, Processing, Reply, Confirm, F
 
 class GatewaySession : public QObject {
     Q_OBJECT
+    friend class SpeechOutputTest;
 public:
     GatewaySession(SessionIdentity identity, QString creds_file, QObject* parent = nullptr);
+
+    ~GatewaySession() override;
 
     void start(const QString& endpoint);
     void request_pair();
     void clear_pair();
     void refresh();
     void mark_read(const QString& id);
-    void upload_voice(const QByteArray& mono_pcm);
+    void upload_voice(const QByteArray& mono_pcm, bool project = false, const QString& project_id = QString(),
+                      const QString& revision = QString(), const QString& session_id = QString());
+    void refresh_projects();
+    void submit_project(const QString& text, const QString& project_id, const QString& revision, const QString& session_id);
+    void refresh_project_queue(const QString& session_id);
+    const QJsonArray& projects() const { return projects_; }
+    const QJsonArray& project_sessions() const { return project_sessions_; }
+    const QString& project_notice() const { return project_notice_; }
+    const QString& project_queue_text() const { return project_queue_text_; }
+    QString active_project_session() const { return active_project_session_; }
     void cancel_voice();
     void confirm_voice(const QString& option);
     void show_voice_error(const QString& text);
@@ -74,12 +87,18 @@ public:
     QString usage_line() const { return usage_line_; }
     QString inbox_line() const { return inbox_line_; }
     QString task_line() const { return task_line_; }
+    bool is_authenticated() const { return authenticated_; }
     bool paired() const { return !token_.isEmpty(); }
+    QString device_id() const { return identity_.device_id; }
+    QString device_token() const { return token_; }
+    QString conversation_id() const { return conversation_id_; }
+    QString turn_id() const { return turn_id_; }
     bool daily_ok() const { return daily_ok_; }
     bool has_reply() const { return has_reply_; }
     const QVector<UsageRow>& usages() const { return usages_; }
     const QVector<ActivityRow>& activities() const { return activities_; }
     const QVector<ActivityRow>& sources() const { return sources_; }
+    const QJsonObject& consumption() const { return consumption_; }
     QString voice_phase_label() const;
 
     VoiceUi voice_ui() const { return voice_ui_; }
@@ -92,6 +111,10 @@ public:
 
 signals:
     void changed();
+    void speech_assigned(const QJsonObject& cue);
+    void speech_requested(const QString& text, const QString& id);
+    void speech_cancelled();
+    void authenticated();
 
 private slots:
     void on_connected();
@@ -107,7 +130,10 @@ private:
     void fetch_snapshot_page(const QString& page, int index, int epoch);
     void apply_snapshot(const QJsonArray& items);
     void handle_payload(const QByteArray& raw);
-    void schedule_reconnect();
+    void open_connection();
+    void reconnect(const QString& reason);
+    void check_connection();
+    void abort_http();
     void fail_voice(const QString& text);
     void finish_voice_timeout();
     void handle_audio_result(const QJsonObject& object);
@@ -117,7 +143,21 @@ private:
     QString creds_file_;
     QWebSocket socket_;
     QNetworkAccessManager http_;
+    QJsonObject consumption_;
+    QTimer consumption_timer_;
+    bool consumption_pending_ = false;
+    void pull_consumption();
     QTimer voice_timer_;
+    QTimer reconnect_timer_;
+    QTimer health_timer_;
+    QElapsedTimer attempt_clock_;
+    QElapsedTimer ping_clock_;
+    QByteArray pending_ping_;
+    quint64 ping_sequence_ = 0;
+    int retry_ms_ = 1000;
+    bool running_ = false;
+    bool authenticated_ = false;
+    bool handshake_done_ = false;
     QString endpoint_;
     QString token_;
     QString status_ = QStringLiteral("尚未配对");
@@ -147,6 +187,15 @@ private:
     QString audio_id_;
     QString confirmation_id_;
     std::uint64_t voice_generation_ = 0;
+    bool project_voice_ = false;
+    QString pending_project_id_;
+    QString pending_project_revision_;
+    QString pending_project_session_;
+    QJsonArray projects_;
+    QJsonArray project_sessions_;
+    QString project_notice_;
+    QString project_queue_text_;
+    QString active_project_session_;
 };
 
 }  // namespace anyvia::display

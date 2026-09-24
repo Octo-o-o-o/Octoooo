@@ -1,9 +1,11 @@
+#include "../../shared/consumption_widget.h"
 #include "octo_ui.h"
 #include "octo_wait.h"
 #include "octo_power.h"
 #include "octo_sound.h"
 #include "octo_voice.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include "bsp_display.h"
@@ -11,6 +13,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "lvgl.h"
+#include "src/misc/cache/instance/lv_image_cache.h"
 #include "esp_log.h"
 #include "esp_check.h"
 #ifdef ESP_PLATFORM
@@ -22,12 +25,20 @@
 /* The BSP lock protects state; defer network-driven rendering to the LVGL task
  * so formatting and layout never consume the small system-event task stack. */
 typedef enum { QUOTA, QUOTA_DETAIL, ITEMS, DETAIL, ACTIONS, CONFIRM, PAIR, BADGE, VOICE, HISTORY,
-               SETTINGS, ABOUT, ABOUT_DEVICE, ABOUT_DEV } page_t;
+               CONSUMPTION, SETTINGS, ABOUT, ABOUT_DEVICE, ABOUT_DEV, PAGES } page_t;
+
+/* 页面注册表：声明顺序即默认翻页顺序；新增可切换页在枚举与注册表各加一项
+ * 即自动进入设置「页面」并默认展示。DETAIL/VOICE 等子视图不在此列。 */
+typedef struct { page_t page; const char *name; } passport_page_def_t;
+static const passport_page_def_t PAGE_DEFS[] = {
+    { BADGE, "待机" }, { QUOTA, "用量" }, { ITEMS, "事项" }, { CONSUMPTION, "消耗" }, { SETTINGS, "设置" },
+};
+#define PAGE_DEF_COUNT ((unsigned)(sizeof(PAGE_DEFS) / sizeof(PAGE_DEFS[0])))
 
 /* User preferences persist in their own NVS namespace; the factory identity
  * partition and the network token namespace are never touched here. */
-typedef struct { uint8_t skin, sleep, music; } passport_cfg_t;
-static passport_cfg_t cfg = { 0, 0, 1 };
+typedef struct { uint8_t skin, sleep, music; uint8_t page_order[8], page_hidden; } passport_cfg_t;
+static passport_cfg_t cfg = { 0, 0, 1, { 0, 1, 2, 3, 4, 0xFF, 0xFF, 0xFF }, 0 };
 static unsigned cfg_saves;
 static void cfg_save(void);
 #ifdef ESP_PLATFORM
@@ -45,6 +56,9 @@ static void cfg_load(void)
     nvs_get_u8(handle, "skin", &cfg.skin);
     nvs_get_u8(handle, "sleep", &cfg.sleep);
     nvs_get_u8(handle, "music", &cfg.music);
+    size_t order_len = sizeof(cfg.page_order);
+    nvs_get_blob(handle, "pg_order", cfg.page_order, &order_len);
+    nvs_get_u8(handle, "pg_hidden", &cfg.page_hidden);
     nvs_close(handle);
     if (cfg.skin > 2) cfg.skin = 0;
     if (cfg.sleep > 3) cfg.sleep = 0;
@@ -59,6 +73,8 @@ static void cfg_save(void)
     nvs_set_u8(handle, "skin", cfg.skin);
     nvs_set_u8(handle, "sleep", cfg.sleep);
     nvs_set_u8(handle, "music", cfg.music);
+    nvs_set_blob(handle, "pg_order", cfg.page_order, sizeof(cfg.page_order));
+    nvs_set_u8(handle, "pg_hidden", cfg.page_hidden);
     nvs_commit(handle);
     nvs_close(handle);
 }
@@ -66,6 +82,99 @@ static void cfg_save(void)
 static void cfg_load(void) {}
 static void cfg_save(void) { ++cfg_saves; }
 #endif
+
+/* 页面生效顺序 = 已存合法项在前 + 注册表新增项按声明序补尾；写入 out 返回数量。 */
+static size_t pages_effective(uint8_t *out)
+{
+    size_t n = 0;
+    for (unsigned i = 0; i < PAGE_DEF_COUNT && i < sizeof(cfg.page_order); ++i) {
+        const uint8_t id = cfg.page_order[i];
+        if (id >= PAGE_DEF_COUNT) continue;
+        bool dup = false;
+        for (size_t j = 0; j < n; ++j) if (out[j] == id) dup = true;
+        if (!dup) out[n++] = id;
+    }
+    for (uint8_t id = 0; id < PAGE_DEF_COUNT; ++id) {
+        bool seen = false;
+        for (size_t j = 0; j < n; ++j) if (out[j] == id) seen = true;
+        if (!seen) out[n++] = id;
+    }
+    return n;
+}
+
+static int page_def_index(page_t p)
+{
+    for (unsigned i = 0; i < PAGE_DEF_COUNT; ++i) {
+        if (PAGE_DEFS[i].page == p) return (int)i;
+    }
+    return -1;
+}
+
+static bool page_hidden_id(uint8_t id)
+{
+    return PAGE_DEFS[id].page != SETTINGS && (cfg.page_hidden & (1u << id)) != 0;
+}
+
+static bool page_hidden(page_t p)
+{
+    const int id = page_def_index(p);
+    return id >= 0 && page_hidden_id((uint8_t)id);
+}
+
+/* 目标页被反选时回落到第一个可见页；设置页恒可见兜底。 */
+static page_t page_coerce(page_t p)
+{
+    if (!page_hidden(p)) return p;
+    uint8_t order[PAGE_DEF_COUNT];
+    const size_t n = pages_effective(order);
+    for (size_t i = 0; i < n; ++i) {
+        if (!page_hidden_id(order[i])) return PAGE_DEFS[order[i]].page;
+    }
+    return SETTINGS;
+}
+
+/* 沿用户配置顺序找下一个可见页（±1 方向），用于 UP/DOWN 翻页链。 */
+static page_t page_next(page_t current, int dir)
+{
+    uint8_t order[PAGE_DEF_COUNT];
+    const size_t n = pages_effective(order);
+    int cur = -1;
+    const int want = page_def_index(current);
+    for (size_t i = 0; i < n; ++i) {
+        if ((int)order[i] == want) cur = (int)i;
+    }
+    if (cur < 0) return page_coerce(current);
+    for (size_t step = 1; step < n; ++step) {
+        const size_t i = (size_t)((cur + (int)(dir * step) + (int)(n * n)) % (int)n);
+        if (!page_hidden_id(order[i])) return PAGE_DEFS[order[i]].page;
+    }
+    return SETTINGS;
+}
+
+static void page_toggle_hidden(uint8_t id)
+{
+    if (PAGE_DEFS[id].page == SETTINGS) return;
+    cfg.page_hidden ^= (uint8_t)(1u << id);
+    cfg_save();
+}
+
+static void page_move_id(uint8_t id, int delta)
+{
+    uint8_t order[PAGE_DEF_COUNT];
+    const size_t n = pages_effective(order);
+    int from = -1;
+    for (size_t i = 0; i < n; ++i) {
+        if (order[i] == id) from = (int)i;
+    }
+    const int to = from + delta;
+    if (from < 0 || to < 0 || to >= (int)n) return;
+    const uint8_t tmp = order[from];
+    order[from] = order[to];
+    order[to] = tmp;
+    memset(cfg.page_order, 0xFF, sizeof(cfg.page_order));
+    for (size_t i = 0; i < n; ++i) cfg.page_order[i] = order[i];
+    cfg_save();
+}
 
 /* 休眠档位：渐暗 T，息屏 3T；常亮关闭定时。 */
 static uint32_t idle_dim_ms(void)
@@ -165,7 +274,7 @@ static octo_ui_action_handler_t handler;
 LV_FONT_DECLARE(lv_font_passport_16);
 LV_FONT_DECLARE(lv_font_passport_small);
 static lv_obj_t *title_label, *body_label, *status_label, *hint_label, *body_area;
-static lv_obj_t *hero_label, *meter, *caption_label, *menu_rows[5];
+static lv_obj_t *hero_label, *meter, *caption_label, *menu_rows[6];
 static lv_obj_t *overview, *overview_title, *overview_status, *overview_note, *overview_empty;
 static lv_obj_t *core_label, *core_caption, *badge, *badge_name, *badge_clock, *badge_date, *badge_connection;
 extern const lv_image_dsc_t passport_badge_image;
@@ -174,19 +283,23 @@ static const lv_image_dsc_t *const qr_images[] = { &passport_qr_wechat, &passpor
 static const char *const qr_names[] = { "微信", "GitHub", "官网" };
 static const char *const skin_names[] = { "A 夜海星轨", "B 晨雾纸感", "C 点阵独白" };
 static const char *const sleep_names[] = { "45秒", "90秒", "180秒", "常亮" };
-static unsigned settings_row, about_row, qr_index;
+static unsigned settings_row, about_row, qr_index, pages_row;
 static bool confirm_accept = true;
 static lv_obj_t *portrait, *signature, *voice_hint, *badge_next, *badge_card, *badge_avatar, *badge_header;
 static lv_obj_t *badge_bars[5], *dial_track[4], *skin_panel, *confirm_buttons[2], *voice_choices[3];
 static void skin_finish(void);
 static void skin_quota_row(int i, bool selected);
 static void skin_voice_layout(void);
-static lv_obj_t *set_val[5];
+static lv_obj_t *set_val[6];
 static lv_obj_t *dev_root, *dev_name_l, *dev_sub_l, *dev_intro_l, *dev_qr_label, *dev_qr_card, *dev_qr_img, *dev_links, *dev_hint;
 static lv_obj_t *dial_root[4], *dial_arc[4], *dial_name[4], *dial_value[4], *dial_window[4];
 static page_t page = BADGE;
+static octo_glance_t consumption;
+static octo_glance_widget_t consumption_widget;
+static unsigned consumption_mode;
 static char status[192] = "正在连接", pair_code[17], expires[40];
 static bool online, quota_seen, detail_truncated, render_pending;
+static void passport_glance_pick(void *unused) { (void)unused; render_pending = true; }
 static bool authenticated;
 static uint32_t startup_tick, notice_tick;
 static struct {
@@ -222,7 +335,8 @@ static float detail_target;
 static void detail_motion(void);
 static lv_obj_t *voice_root, *voice_title, *voice_note, *voice_body, *voice_footer, *voice_wave;
 /* 语音阶段只由本地按键与网关真实事件推进；等待阶段没有虚构进度。 */
-typedef enum { V_READY, V_LISTEN, V_UPLOAD, V_RECOGNIZE, V_THINK, V_REPLY, V_CHOICE, V_ACTION, V_SHORT, V_FAILED } voice_phase_t;
+typedef enum { V_READY, V_LISTEN, V_UPLOAD, V_RECOGNIZE, V_THINK, V_REPLY, V_CHOICE, V_ACTION, V_SHORT, V_FAILED,
+               V_SEND, V_QUEUED } voice_phase_t;
 static voice_phase_t voice_phase;
 static uint32_t voice_started, voice_page_started, voice_frame;
 static unsigned voice_turn, voice_page, voice_visible, voice_page_count = 1;
@@ -233,6 +347,15 @@ static int voice_volume;
 static page_t voice_return_page=BADGE;
 static char voice_transcript[240], voice_reply[OAC_TEXT_MAX], voice_options[2][OAC_OPTION_LABEL_MAX];
 static oac_status_t voice_status;
+
+/* 项目提问目标：-1 通用助手；0..projects-1 项目；其后为已绑定会话。目录进语音页时拉取。 */
+static octo_agent_project_t agent_projects[OCTO_AGENT_PROJECT_MAX];
+static octo_agent_session_t agent_sessions[OCTO_AGENT_SESSION_MAX];
+static unsigned agent_project_count, agent_session_count;
+static int voice_target = -1;
+static bool agent_pending_live, agent_poll_done;
+static char agent_queue_label[48];
+static uint32_t agent_poll_tick;
 static bool voice_waiting(void);
 static const char *voice_refusal(void);
 static void voice_render(void);
@@ -281,7 +404,7 @@ static void theme_apply(void)
     lv_obj_set_style_border_color(dev_qr_card, lv_color_hex(theme->qr_border), 0);
     lv_obj_set_style_text_color(dev_links, lv_color_hex(theme->dev_links), 0);
     lv_obj_set_style_text_color(dev_hint, lv_color_hex(theme->hint), 0);
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 6; ++i) {
         if(i<4){lv_obj_set_style_arc_color(dial_arc[i], lv_color_hex(theme->arc_track), LV_PART_MAIN);
         lv_obj_set_style_text_color(dial_window[i], lv_color_hex(theme->window), 0);}
         lv_obj_set_style_border_color(menu_rows[i], lv_color_hex(theme->row_border), 0);
@@ -554,7 +677,7 @@ static void render_overview(void)
         uint32_t age = lv_tick_get() - motion_started;
         uint32_t delay = i * 220;
         lv_arc_set_value(dial_arc[i], idle_stage ? value : value * theme_ease(age > delay ? age-delay : 0,1300) / 1000);
-        if (w && w->has_value) snprintf(text, sizeof(text), "%.0f%%", (double)w->used_percent);
+        if (w && w->has_value) snprintf(text, sizeof(text), "%u%%", (unsigned)(w->used_percent + 0.5f));
         else snprintf(text, sizeof(text), "--");
         lv_label_set_text(dial_value[i], text);
         lv_obj_set_style_text_font(dial_value[i], &lv_font_montserrat_20, 0);
@@ -685,7 +808,7 @@ static void render_content(void)
     lv_obj_add_flag(caption_label, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(hero_label, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(meter, LV_OBJ_FLAG_HIDDEN);
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 6; ++i) {
         lv_obj_add_flag(menu_rows[i], LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(set_val[i], LV_OBJ_FLAG_HIDDEN);
     }
@@ -732,7 +855,10 @@ static void render_content(void)
                 char percent[32], window[64], reset[48] = "";
                 if (strlen(w->resets_at) >= 20 && w->resets_at[10] == 'T')
                     snprintf(reset, sizeof(reset), "重置 %.5s %.5s UTC", w->resets_at + 5, w->resets_at + 11);
-                if (w->has_value) snprintf(percent, sizeof(percent), "%.1f%%", (double)w->used_percent);
+                if (w->has_value) {
+                    const unsigned tenths = (unsigned)(w->used_percent * 10.0f + 0.5f);
+                    snprintf(percent, sizeof(percent), "%u.%u%%", tenths / 10, tenths % 10);
+                }
                 else snprintf(percent, sizeof(percent), "--");
                 if (w->window_minutes >= 1440 && w->window_minutes % 1440 == 0)
                     snprintf(window, sizeof(window), "%d 天窗口", w->window_minutes / 1440);
@@ -787,10 +913,10 @@ static void render_content(void)
         }
         lv_label_set_text(hint_label, "上下选择 · 确定继续\n长按返回详情");
     } else if (page == SETTINGS) {
-        static const char *const row_names[] = { "皮肤", "休眠时间", "唤醒音乐", "设备信息", "开发者介绍" };
+        static const char *const row_names[] = { "皮肤", "休眠时间", "唤醒音乐", "页面", "设备信息", "开发者介绍" };
         lv_label_set_text(title_label, "设置");
         lv_obj_add_flag(body_label, LV_OBJ_FLAG_HIDDEN);
-        for (int i = 0; i < 5; ++i) {
+        for (int i = 0; i < 6; ++i) {
             lv_obj_remove_flag(menu_rows[i], LV_OBJ_FLAG_HIDDEN);
             lv_obj_remove_flag(set_val[i], LV_OBJ_FLAG_HIDDEN);
             lv_label_set_text(menu_rows[i], row_names[i]);
@@ -800,6 +926,28 @@ static void render_content(void)
             lv_obj_set_style_text_color(set_val[i], lv_color_hex(i == settings_row ? theme->accent : theme->faint), 0);
         }
         lv_label_set_text(hint_label, "上下选择 · 确定调整\n长按上返回");
+    } else if (page == PAGES) {
+        uint8_t order[PAGE_DEF_COUNT];
+        const size_t n = pages_effective(order);
+        lv_label_set_text(title_label, "页面");
+        lv_obj_add_flag(body_label, LV_OBJ_FLAG_HIDDEN);
+        if (pages_row >= n) pages_row = 0;
+        for (int i = 0; i < 6; ++i) {
+            if ((size_t)i < n) {
+                const uint8_t id = order[i];
+                lv_obj_remove_flag(menu_rows[i], LV_OBJ_FLAG_HIDDEN);
+                lv_obj_remove_flag(set_val[i], LV_OBJ_FLAG_HIDDEN);
+                lv_label_set_text(menu_rows[i], PAGE_DEFS[id].name);
+                lv_label_set_text(set_val[i], PAGE_DEFS[id].page == SETTINGS ? "常驻" :
+                                  page_hidden_id(id) ? "隐藏" : "显示");
+                style_menu_row(i, i == (int)pages_row);
+                lv_obj_set_style_text_color(set_val[i], lv_color_hex(i == (int)pages_row ? theme->accent : theme->faint), 0);
+            } else {
+                lv_obj_add_flag(menu_rows[i], LV_OBJ_FLAG_HIDDEN);
+                lv_obj_add_flag(set_val[i], LV_OBJ_FLAG_HIDDEN);
+            }
+        }
+        lv_label_set_text(hint_label, "确定显隐 · 长按上/下调序\n首行向上返回设置");
     } else if (page == ABOUT) {
         static const char *const row_names[] = { "设备信息", "开发者介绍" };
         lv_label_set_text(title_label, "关于");
@@ -847,6 +995,20 @@ static void render(void)
     skin_reset();
     render_content();
     skin_finish();
+    if(consumption_widget.root) {
+        if(page==CONSUMPTION) {
+            lv_obj_t *hide[]={badge,overview,voice_root,dev_root,title_label,status_label,body_area,skin_panel};
+            for(unsigned i=0;i<sizeof(hide)/sizeof(hide[0]);++i)lv_obj_add_flag(hide[i],LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(consumption_widget.root,LV_OBJ_FLAG_HIDDEN);
+            if(consumption_mode>consumption.count)consumption_mode=0;
+            int pick=consumption_mode==0?-1:(int)consumption_mode-1;
+            octo_glance_source_t view;octo_glance_project(&consumption,pick,&view);
+            octo_glance_widget_render(&consumption_widget,&view,
+                consumption.authorized,consumption.configured,theme->ink,theme->accent,theme->body,theme->arc_track);
+            lv_label_set_text(hint_label,"确定切换来源");
+            lv_obj_remove_flag(hint_label,LV_OBJ_FLAG_HIDDEN);
+        }else lv_obj_add_flag(consumption_widget.root,LV_OBJ_FLAG_HIDDEN);
+    }
 }
 
 static void motion_enter(void)
@@ -910,15 +1072,43 @@ static void detail_motion(void)
     int progress = idle_stage ? 1000 : theme_ease(lv_tick_get() - motion_started, 1800);
     float value = detail_target * progress / 1000.0f;
     char text[32];
-    snprintf(text, sizeof(text), "%.1f%%", (double)value);
+    const unsigned tenths = (unsigned)(value * 10.0f + 0.5f);
+    snprintf(text, sizeof(text), "%u.%u%%", tenths / 10, tenths % 10);
     if (strcmp(lv_label_get_text(hero_label), text)) lv_label_set_text(hero_label, text);
     int bar = value < 0 ? 0 : value > 100 ? 100 : (int)value;
     if (lv_bar_get_value(meter) != bar) lv_bar_set_value(meter, bar, LV_ANIM_OFF);
 }
 
+static int voice_target_total(void)
+{
+    return 1 + (int)agent_project_count + (int)agent_session_count;
+}
+
+static const char *voice_target_name(void)
+{
+    if (voice_target < 0) return "通用助手";
+    if (voice_target < (int)agent_project_count) return agent_projects[voice_target].name;
+    const unsigned index = (unsigned)voice_target - agent_project_count;
+    return index < agent_session_count ? agent_sessions[index].title : "通用助手";
+}
+
+bool octo_voice_project_round(void)
+{
+    return page == VOICE && voice_target >= 0;
+}
+
+static void voice_target_cycle(int delta)
+{
+    const int total = voice_target_total();
+    if (total <= 1) return;
+    int next = voice_target + 1 + delta;
+    voice_target = ((next % total) + total) % total - 1;
+}
+
 static bool voice_waiting(void)
 {
-    return voice_phase == V_UPLOAD || voice_phase == V_RECOGNIZE || voice_phase == V_THINK || voice_phase == V_ACTION;
+    return voice_phase == V_UPLOAD || voice_phase == V_RECOGNIZE || voice_phase == V_THINK ||
+           voice_phase == V_ACTION || voice_phase == V_SEND;
 }
 
 static const char *voice_refusal(void)
@@ -1000,11 +1190,12 @@ static void voice_render(void)
                         voice_phase == V_RECOGNIZE ? "正在识别" : voice_phase == V_THINK ? "正在处理" :
                         voice_phase == V_REPLY ? (voice_result_page ? "操作结果" : "助手回复") :
                         voice_phase == V_CHOICE ? "需要你确认" : voice_phase == V_ACTION ? "正在提交" :
+                        voice_phase == V_SEND ? "正在发送" : voice_phase == V_QUEUED ? "项目已接收" :
                         voice_phase == V_FAILED ? "没有完成" : "语音助手";
     lv_label_set_text(voice_title, title);
     if (voice_phase == V_REPLY && voice_page_count > 1) snprintf(text,sizeof(text),"第 %u 轮 · %u / %u",voice_turn,voice_page+1,voice_page_count);
     else if (voice_phase == V_REPLY || voice_phase == V_THINK) snprintf(text,sizeof(text),"第 %u 轮",voice_turn);
-    else snprintf(text,sizeof(text),"语音助手");
+    else snprintf(text,sizeof(text),"%s",voice_target_name());
     lv_label_set_text(voice_note,text);
     if (voice_phase == V_LISTEN) lv_label_set_text(voice_body,octo_sound_mic_level()==-2 ? "麦克风暂时不可用，\n请松开后重试。" : "我在听，请说。\n\n松开确定后发送。");
     else if (voice_phase == V_UPLOAD) lv_label_set_text(voice_body,"已松开，正在把录音\n发给网关……");
@@ -1014,26 +1205,40 @@ static void voice_render(void)
         snprintf(text,sizeof(text),"你说：%s%s",heard,strlen(voice_transcript)>=sizeof(heard)?"…":"");
         lv_label_set_text(voice_body,text);
     } else if (voice_phase == V_CHOICE) {
-        for(int i=0;i<2;++i){char choice[80];snprintf(choice,sizeof(choice),"%s%s",cfg.skin!=1&&(unsigned)i==voice_choice?"> ":"",voice_options[i]);lv_label_set_text(voice_choices[i],choice);}
+        for(int i=0;i<2;++i){char choice[sizeof(voice_options[i]) + 2];snprintf(choice,sizeof(choice),"%s%.*s",cfg.skin!=1&&(unsigned)i==voice_choice?"> ":"",(int)sizeof(voice_options[i])-1,voice_options[i]);lv_label_set_text(voice_choices[i],choice);}
         lv_label_set_text(voice_body,voice_reply);
     } else if (voice_phase == V_REPLY) {
         voice_page_text(text,sizeof(text));
         lv_label_set_text(voice_body,text);
     } else if (voice_phase == V_ACTION) lv_label_set_text(voice_body,"正在提交你的选择，\n以网关返回的结果为准。");
+    else if (voice_phase == V_SEND) lv_label_set_text(voice_body,"识别完成，正在提交给目标。");
+    else if (voice_phase == V_QUEUED) {
+        snprintf(text,sizeof(text),"你说：%s\n\n%s",voice_transcript,
+                 agent_queue_label[0]?agent_queue_label:"已排队，等待原生轮次");
+        lv_label_set_text(voice_body,text);
+    }
     else if (voice_phase == V_SHORT) lv_label_set_text(voice_body,"刚才按住的时间有点短。\n\n再按住确定说一句话，\n松开后发送。");
     else if (voice_phase == V_FAILED) {
         static const char retry[] = "\n\n按住确定可以再说一次。";
+        static const char resend[] = "\n\n按住确定重试提交。";
         copy_text(text,voice_reply,sizeof(text)-sizeof(retry));
-        strlcat(text,retry,sizeof(text));
+        strlcat(text,agent_pending_live?resend:retry,sizeof(text));
         lv_label_set_text(voice_body,text);
     } else {
         const char *refusal=voice_refusal();
-        lv_label_set_text(voice_body,refusal?refusal:"按住确定，说出你的问题。\n松开后发送。");
+        if (refusal) lv_label_set_text(voice_body,refusal);
+        else if (voice_target>=0) {
+            snprintf(text,sizeof(text),"向 %s 提问：\n按住确定说话，松开后自动提交。",voice_target_name());
+            lv_label_set_text(voice_body,text);
+        }
+        else lv_label_set_text(voice_body,"按住确定，说出你的问题。\n松开后发送。");
     }
     if (voice_phase == V_CHOICE) lv_label_set_text(voice_footer,"上下选择 · 确定提交\n长按确定重说 · 长按上返回");
     else if (voice_phase == V_REPLY) lv_label_set_text(voice_footer,voice_auto ? "自动翻页 · 上下手动翻\n按住确定继续 · 长按上返回" : "已暂停自动 · 长按下恢复\n按住确定继续 · 长按上返回");
     else if (voice_phase == V_LISTEN) lv_label_set_text(voice_footer,"松开确定发送\n长按上键取消并返回");
+    else if (voice_phase == V_QUEUED) lv_label_set_text(voice_footer,"上/下键换目标\n按住确定再问 · 长按上返回");
     else if (voice_waiting()) lv_label_set_text(voice_footer,"请稍候\n长按上键取消并返回");
+    else if (voice_target_total()>1) lv_label_set_text(voice_footer,"上/下键换目标\n按住确定说话 · 长按上返回");
     else lv_label_set_text(voice_footer,"按住确定说话 · 松开发送\n长按上键返回");
 }
 
@@ -1054,6 +1259,7 @@ static void voice_begin(void)
     if (refusal == NULL && !octo_voice_start(voice_new_conversation)) refusal="设备正忙，请稍后再试。";
     if (refusal != NULL) { voice_fail(refusal); ESP_LOGI("passport_ui","voice refused"); return; }
     voice_new_conversation=false;
+    agent_pending_live=false;agent_poll_done=false;agent_poll_tick=0;agent_queue_label[0]=0;
     voice_phase=V_LISTEN;
     voice_render();
     ESP_LOGI("passport_ui","voice listening");
@@ -1072,7 +1278,7 @@ static void voice_finish(void)
 static void voice_exit(void)
 {
     octo_voice_cancel();
-    voice_phase=V_READY;voice_new_conversation=true;page=voice_return_page;render_pending=true;
+    voice_phase=V_READY;voice_new_conversation=true;page=page_coerce(voice_return_page);render_pending=true;
     last_input_tick=lv_tick_get();idle_stage=0;
     arm_wake_music();
     ESP_LOGI("passport_ui","voice exit: cancel pending turn, resume music after 500ms");
@@ -1082,7 +1288,12 @@ static void voice_key(passport_key_t key)
 {
     if (key.event==BSP_BTN_LONG && key.button==BSP_BTN_UP) { voice_exit(); return; }
     if (key.button==BSP_BTN_OK) {
-        if(key.event==BSP_BTN_LONG && voice_phase!=V_LISTEN) voice_begin();
+        /* 提交失败且网络层还握着 pending：长按确定重发同一 request_id，不重新录音。 */
+        if(key.event==BSP_BTN_LONG && voice_phase==V_FAILED && agent_pending_live) {
+            voice_phase=V_SEND;voice_started=lv_tick_get();voice_render();
+            octo_voice_agent_retry();
+        }
+        else if(key.event==BSP_BTN_LONG && voice_phase!=V_LISTEN) voice_begin();
         else if(key.event==BSP_BTN_CLICK && voice_phase==V_CHOICE) {
             octo_voice_confirm(voice_choice==0);
             voice_phase=V_ACTION;voice_started=lv_tick_get();voice_render();
@@ -1090,6 +1301,13 @@ static void voice_key(passport_key_t key)
         else if(key.event==BSP_BTN_RELEASE) voice_finish();
     } else if(voice_phase==V_CHOICE && key.event==BSP_BTN_CLICK) {
         voice_choice=voice_choice?0:1;voice_render();
+    } else if(key.event==BSP_BTN_CLICK &&
+              (voice_phase==V_READY || voice_phase==V_FAILED || voice_phase==V_QUEUED) &&
+              voice_target_total()>1) {
+        /* 空闲/失败/已排队态：上/下键循环切换提问目标（通用助手→项目→会话）。 */
+        voice_target_cycle(key.button==BSP_BTN_DOWN ? 1 : -1);
+        if (voice_phase==V_FAILED) voice_phase=V_READY;
+        voice_render();
     } else if(voice_phase==V_REPLY) {
         if(key.event==BSP_BTN_LONG && key.button==BSP_BTN_DOWN) {
             voice_auto=true;voice_page_started=lv_tick_get();
@@ -1110,6 +1328,11 @@ static void voice_tick(void)
     if(voice_phase==V_LISTEN && age>=15000) voice_finish();
     else if(voice_waiting() && age>=45000) { octo_voice_cancel(); voice_fail("等待网关结果超时，请重试。"); }
     else if(voice_phase==V_SHORT && age>=2200) { voice_phase=V_READY;voice_render(); }
+    /* 已排队的项目问题：页面开着时每 4 秒轮询一次终态；离开页面停止，请求在网关侧继续。 */
+    if (voice_phase==V_QUEUED && !agent_poll_done && now-agent_poll_tick>=4000) {
+        agent_poll_tick=now;
+        octo_voice_agent_queue();
+    }
     if(voice_phase==V_REPLY && !idle_stage) {
         uint32_t reading=now-voice_page_started;
         if(voice_auto && voice_page+1<voice_page_count && reading>=8500) {
@@ -1163,17 +1386,28 @@ static void voice_draw(lv_event_t *event)
 static void settings_key(passport_key_t key)
 {
     if (key.event == BSP_BTN_LONG) {
+        if (page == PAGES) {
+            /* 「页面」里长按上/下 = 该页在导航中上移/下移一位。 */
+            if (key.button != BSP_BTN_UP && key.button != BSP_BTN_DOWN) return;
+            uint8_t order[PAGE_DEF_COUNT];
+            const size_t n = pages_effective(order);
+            if (pages_row < n) {
+                page_move_id(order[pages_row], key.button == BSP_BTN_UP ? -1 : 1);
+                if (key.button == BSP_BTN_UP && pages_row) --pages_row;
+                else if (key.button == BSP_BTN_DOWN && pages_row + 1 < n) ++pages_row;
+            }
+            return;
+        }
         if (key.button != BSP_BTN_UP) return;
-        if (page == SETTINGS) page = BADGE;
-        else page = SETTINGS;
+        page = (page == SETTINGS) ? page_coerce(BADGE) : SETTINGS;
         return;
     }
     if (key.event != BSP_BTN_CLICK) return;
     if (page == SETTINGS) {
         if (key.button == BSP_BTN_UP) {
-            if (settings_row == 0) page = ITEMS; else --settings_row;
+            if (settings_row == 0) page = page_next(SETTINGS, -1); else --settings_row;
         } else if (key.button == BSP_BTN_DOWN) {
-            if (settings_row == 4) page = BADGE; else ++settings_row;
+            if (settings_row == 5) page = page_next(SETTINGS, 1); else ++settings_row;
         } else if (key.button == BSP_BTN_OK) {
             if (settings_row == 0) {
                 cfg.skin = (cfg.skin + 1) % 3;
@@ -1192,9 +1426,22 @@ static void settings_key(passport_key_t key)
                 if (cfg.music) octo_sound_play();
                 else { wake_sound_pending = false; music_idle_armed = false; octo_sound_stop(); }
                 ESP_LOGI("passport_ui", "wake music=%u", cfg.music);
+            } else if (settings_row == 3) {
+                page = PAGES; pages_row = 0;
             } else {
-                page = settings_row==3?ABOUT_DEVICE:ABOUT_DEV; qr_index=0;
+                page = settings_row==4?ABOUT_DEVICE:ABOUT_DEV; qr_index=0;
             }
+        }
+    } else if (page == PAGES) {
+        uint8_t order[PAGE_DEF_COUNT];
+        const size_t n = pages_effective(order);
+        if (key.button == BSP_BTN_UP) {
+            if (pages_row == 0) { page = SETTINGS; settings_row = 3; } else --pages_row;
+        } else if (key.button == BSP_BTN_DOWN) {
+            if (pages_row + 1 >= n) { page = SETTINGS; settings_row = 3; } else ++pages_row;
+        } else if (key.button == BSP_BTN_OK && pages_row < n) {
+            page_toggle_hidden(order[pages_row]);
+            page = page_coerce(page);
         }
     } else if (page == ABOUT) {
         if (key.button == BSP_BTN_UP) about_row = (about_row + 1) % 2;
@@ -1262,10 +1509,12 @@ static void tick(lv_timer_t *timer)
         if (page == VOICE) { if (!reveal_active) set_backlight(65); voice_key(key); continue; }
         if ((page==ABOUT_DEV||page==ABOUT_DEVICE) && key.event!=BSP_BTN_PRESS) {page=SETTINGS;render();continue;}
         if (key.button == BSP_BTN_OK && key.event == BSP_BTN_LONG) {
+            /* 进语音页顺带拉项目/会话目录：异步 HTTP，不阻塞随后开始的录音。 */
+            octo_voice_agent_catalog();
             voice_return_page=page;page = VOICE; voice_key(key); render(); continue;
         }
         if(page==HISTORY) {
-            if((key.button==BSP_BTN_OK && key.event==BSP_BTN_CLICK) || (key.button==BSP_BTN_UP && key.event==BSP_BTN_LONG)) {page=ITEMS;render_pending=true;}
+            if((key.button==BSP_BTN_OK && key.event==BSP_BTN_CLICK) || (key.button==BSP_BTN_UP && key.event==BSP_BTN_LONG)) {page=page_coerce(ITEMS);render_pending=true;}
             else if(key.event==BSP_BTN_CLICK){history_index=(history_index+(key.button==BSP_BTN_DOWN?1:2))%3;render_pending=true;}
             continue;
         }
@@ -1290,7 +1539,13 @@ static void tick(lv_timer_t *timer)
         if (key.event == BSP_BTN_PRESS || key.event == BSP_BTN_DOUBLE) continue;
         if (page == PAIR) continue;
         notice = NOTICE_NONE;
-        if (page == SETTINGS || page == ABOUT || page == ABOUT_DEVICE || page == ABOUT_DEV) {
+        if (page == CONSUMPTION && key.event == BSP_BTN_CLICK) {
+            if (key.button == BSP_BTN_OK) { consumption_widget.day=-1; consumption_mode=(consumption_mode+1)%(consumption.count+1); }
+            else if (key.button == BSP_BTN_UP) page=page_next(CONSUMPTION,-1);
+            else if (key.button == BSP_BTN_DOWN) {page=page_next(CONSUMPTION,1);settings_row=0;}
+            render();continue;
+        }
+        if (page == SETTINGS || page == PAGES || page == ABOUT || page == ABOUT_DEVICE || page == ABOUT_DEV) {
             settings_key(key);
             render();
             wait_tick(NULL);
@@ -1298,11 +1553,11 @@ static void tick(lv_timer_t *timer)
         }
         if (key.event == BSP_BTN_LONG) {
             if(key.button==BSP_BTN_UP){
-                if(page==DETAIL)page=ITEMS;
+                if(page==DETAIL)page=page_coerce(ITEMS);
                 else if(page==ACTIONS)page=DETAIL;
                 else if(page==CONFIRM)page=ACTIONS;
-                else if(page==QUOTA_DETAIL)page=QUOTA;
-                else if(page==QUOTA||page==ITEMS)page=BADGE;
+                else if(page==QUOTA_DETAIL)page=page_coerce(QUOTA);
+                else if(page==QUOTA||page==ITEMS||page==CONSUMPTION)page=page_coerce(BADGE);
                 render();wait_tick(NULL);
             }else if(page==DETAIL&&key.button==BSP_BTN_DOWN){
                 lv_obj_scroll_by(body_area,0,-140,cfg.skin==2?LV_ANIM_OFF:LV_ANIM_ON);
@@ -1311,11 +1566,11 @@ static void tick(lv_timer_t *timer)
         } else if (key.button == BSP_BTN_OK) {
             if (page == QUOTA && quota.account_count && quota.sampler_configured) {
                 window_index = overview_window(&quota.accounts[account_index]); page = QUOTA_DETAIL;
-            } else if (page == QUOTA_DETAIL || page == BADGE) {if(page==BADGE)account_index=0;page = QUOTA;}
+            } else if (page == QUOTA_DETAIL || page == BADGE) {if(page==BADGE)account_index=0;page = page_coerce(QUOTA);}
             else if (page == ITEMS && count) {
                 handler(OCTO_UI_ACTION_OPEN, items[selected].id, NULL);
                 continue;
-            } else if (page == DETAIL) page = ITEMS;
+            } else if (page == DETAIL) page = page_coerce(ITEMS);
             else if (page == ACTIONS) {page = action_index == 3 ? DETAIL : CONFIRM;confirm_accept=true;}
             else if(page==CONFIRM&&cfg.skin==1&&!confirm_accept){page=ACTIONS;}
             else if (page == CONFIRM && !pending_action.active) {
@@ -1332,16 +1587,16 @@ static void tick(lv_timer_t *timer)
             const bool next = key.button == BSP_BTN_DOWN;
             if (page == CONFIRM) {if(cfg.skin==1)confirm_accept=!confirm_accept;else page = ACTIONS;}
             else if (page == ACTIONS) action_index = (action_index + (next ? 1 : 3)) % 4;
-            else if (page == BADGE) {page=next?QUOTA:SETTINGS;account_index=0;settings_row=0;}
+            else if (page == BADGE) {page=page_next(BADGE,next?1:-1);account_index=0;settings_row=0;}
             else if (page == QUOTA) {
                 if(next&&quota.sampler_configured&&account_index+1<quota.account_count)++account_index;
                 else if(!next&&account_index)--account_index;
-                else page=next?ITEMS:BADGE;
+                else page=page_next(QUOTA,next?1:-1);
             }
             else if(page==ITEMS){
                 if(next&&selected+1<count)++selected;
                 else if(!next&&selected)--selected;
-                else if(next){page=SETTINGS;settings_row=0;}else {page=QUOTA;account_index=0;}
+                else if(next){page=page_next(ITEMS,1);if(page==CONSUMPTION)consumption_widget.day=6;}else {page=page_next(ITEMS,-1);account_index=0;}
             }
             else if(page==DETAIL){
                 lv_obj_scroll_by(body_area,0,next?-40:40,cfg.skin==2?LV_ANIM_OFF:LV_ANIM_ON);
@@ -1373,6 +1628,7 @@ static lv_obj_t *label(lv_obj_t *parent, int x, int y, int width)
 esp_err_t octo_ui_start(octo_ui_action_handler_t cb)
 {
     cfg_load();
+    page = page_coerce(page);
     handler = cb; keys = xQueueCreate(8, sizeof(passport_key_t));
     if (!keys) return ESP_ERR_NO_MEM;
     ESP_RETURN_ON_ERROR(bsp_display_init(), "passport", "display");
@@ -1409,10 +1665,11 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t cb)
     meter = lv_bar_create(body_area);
     lv_obj_set_pos(meter, 0, 90); lv_obj_set_size(meter, 204, 3);
     lv_obj_set_style_bg_color(meter, lv_color_hex(0x283447), LV_PART_MAIN);
-    for (int i = 0; i < 5; ++i) {
-        menu_rows[i] = label(body_area, 0, i * 44, 204);
-        lv_obj_set_height(menu_rows[i], 38);
-        lv_obj_set_style_pad_all(menu_rows[i], 8, 0);
+    /* 行距 32 让 6 行（设置含「页面」行）刚好落在 body_area 高度内。 */
+    for (int i = 0; i < 6; ++i) {
+        menu_rows[i] = label(body_area, 0, i * 32, 204);
+        lv_obj_set_height(menu_rows[i], 30);
+        lv_obj_set_style_pad_all(menu_rows[i], 6, 0);
         lv_obj_set_style_radius(menu_rows[i], 5, 0);
         lv_obj_set_style_pad_left(menu_rows[i], 12, 0);
         lv_obj_set_style_border_side(menu_rows[i], LV_BORDER_SIDE_LEFT, 0);
@@ -1420,12 +1677,12 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t cb)
         lv_obj_set_style_bg_opa(menu_rows[i], LV_OPA_COVER, 0);
         lv_label_set_text(menu_rows[i], i<4?actions[i]:"");
     }
-    for (int i = 0; i < 5; ++i) {
-        set_val[i] = label(body_area, 104, i * 44, 100);
+    for (int i = 0; i < 6; ++i) {
+        set_val[i] = label(body_area, 104, i * 32, 100);
         lv_obj_set_style_text_align(set_val[i], LV_TEXT_ALIGN_RIGHT, 0);
         lv_obj_set_style_text_font(set_val[i], &lv_font_passport_small, 0);
-        lv_obj_set_style_pad_top(set_val[i], 12, 0);
-        lv_obj_set_height(set_val[i], 38);
+        lv_obj_set_style_pad_top(set_val[i], 8, 0);
+        lv_obj_set_height(set_val[i], 30);
         lv_label_set_long_mode(set_val[i], LV_LABEL_LONG_CLIP);
         lv_obj_add_flag(set_val[i], LV_OBJ_FLAG_HIDDEN);
     }
@@ -1612,6 +1869,9 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t cb)
     lv_obj_set_style_text_align(dev_hint, LV_TEXT_ALIGN_CENTER, 0);
     lv_label_set_text(dev_hint, "确定切换 · 长按上返回");
     lv_obj_add_flag(dev_root, LV_OBJ_FLAG_HIDDEN);
+    octo_glance_widget_create(&consumption_widget,screen,204,248,&lv_font_passport_small,&lv_font_montserrat_32);
+    consumption_widget.on_pick = passport_glance_pick;
+    lv_obj_set_pos(consumption_widget.root,18,20);
     skin_create();
     theme_apply();
     last_input_tick = startup_tick = lv_tick_get();
@@ -1786,6 +2046,21 @@ void octo_ui_assistant_event(const oac_event_t *event, const oac_status_t *statu
             voice_choice = 1; /* 默认停在“取消”，必须主动选择确认 */
             voice_phase = V_CHOICE;
             break;
+        case OAC_EVENT_TRANSCRIBED:
+            /* 项目/会话轮：识别文字直接提交 agent-input，不产生助手回复。 */
+            copy_text(voice_transcript, event->text, sizeof(voice_transcript));
+            if (voice_target < 0) { voice_phase = V_READY; break; }
+            voice_phase = V_SEND;
+            if (voice_target < (int)agent_project_count) {
+                const octo_agent_project_t *p = &agent_projects[voice_target];
+                octo_voice_agent_submit(p->id, p->revision, NULL, event->text);
+            } else {
+                const unsigned index = (unsigned)voice_target - agent_project_count;
+                if (index < agent_session_count)
+                    octo_voice_agent_submit(NULL, NULL, agent_sessions[index].id, event->text);
+                else voice_phase = V_FAILED;
+            }
+            break;
         case OAC_EVENT_UNCONFIGURED:
             copy_text(voice_reply, "语音识别服务未配置，请在电脑端设置。", sizeof(voice_reply));
             voice_phase = V_FAILED;
@@ -1811,6 +2086,78 @@ void octo_ui_assistant_event(const oac_event_t *event, const oac_status_t *statu
     bsp_lvgl_unlock();
 }
 
+void octo_ui_agent_catalog(const octo_agent_project_t *projects, unsigned project_count,
+                           const octo_agent_session_t *sessions, unsigned session_count,
+                           const char *error)
+{
+    if (!bsp_lvgl_lock(-1)) return;
+    agent_project_count = 0; agent_session_count = 0;
+    for (unsigned i = 0; projects && i < project_count && i < OCTO_AGENT_PROJECT_MAX; ++i)
+        agent_projects[agent_project_count++] = projects[i];
+    for (unsigned i = 0; sessions && i < session_count && i < OCTO_AGENT_SESSION_MAX; ++i)
+        agent_sessions[agent_session_count++] = sessions[i];
+    /* 授权收缩：当前选中的目标失效则回落通用助手，不允许提交给不在目录里的目标。 */
+    if (voice_target >= (int)(agent_project_count + agent_session_count)) voice_target = -1;
+    if (page == VOICE) {
+        if (error != NULL && voice_phase == V_READY) {
+            copy_text(voice_reply, error, sizeof(voice_reply));
+            voice_phase = V_FAILED;
+        }
+        render_pending = true;
+    }
+    bsp_lvgl_unlock();
+}
+
+void octo_ui_agent_done(const char *session_id)
+{
+    (void)session_id;
+    if (!bsp_lvgl_lock(-1)) return;
+    agent_pending_live = false;
+    agent_poll_done = false;
+    copy_text(agent_queue_label, "已排队，等待原生轮次", sizeof(agent_queue_label));
+    agent_poll_tick = lv_tick_get();
+    if (page == VOICE) { voice_phase = V_QUEUED; render_pending = true; }
+    bsp_lvgl_unlock();
+}
+
+void octo_ui_agent_failed(const char *detail)
+{
+    if (!bsp_lvgl_lock(-1)) return;
+    /* pending 仍在网络层：失败页长按确定可按同一 request_id 重试。 */
+    if (page == VOICE) {
+        copy_text(voice_reply, detail != NULL ? detail : "项目请求发送失败。", sizeof(voice_reply));
+        voice_phase = V_FAILED;
+        render_pending = true;
+    }
+    bsp_lvgl_unlock();
+}
+
+void octo_ui_agent_state(const char *state, const char *reason)
+{
+    if (!bsp_lvgl_lock(-1)) return;
+    static const struct { const char *id; const char *label; } states[] = {
+        { "queued", "已排队，等待原生轮次" }, { "dispatching", "正在下发到原生侧" },
+        { "delivered", "已送达原生侧" }, { "completed", "已完成" },
+        { "cancelled", "已取消" }, { "expired", "已过期" },
+        { "delivery_unknown", "送达状态未知，请在电脑端确认" }, { "failed", "失败" },
+    };
+    const char *label = NULL;
+    bool terminal = false;
+    for (unsigned i = 0; i < sizeof(states) / sizeof(states[0]); ++i) {
+        if (state != NULL && !strcmp(states[i].id, state)) {
+            label = states[i].label;
+            terminal = i >= 3;
+            break;
+        }
+    }
+    if (label == NULL) label = "排队中";
+    snprintf(agent_queue_label, sizeof(agent_queue_label), "%s%s%s", label,
+             reason != NULL && reason[0] ? " · " : "", reason != NULL ? reason : "");
+    if (terminal) agent_poll_done = true; /* 终态停止轮询；delivery_unknown 也在此列，不自动重发 */
+    if (page == VOICE && voice_phase == V_QUEUED) render_pending = true;
+    bsp_lvgl_unlock();
+}
+
 void octo_ui_battery_update(int percent)
 {
     if (percent < 0 || percent > 100) percent = -1;
@@ -1829,7 +2176,7 @@ void octo_ui_selftest_skin(unsigned next)
     bsp_lvgl_lock(-1);
     if(!saved){original=cfg.skin;saved=true;}
     cfg.skin=next<3?next:original;
-    theme_apply();motion_page=-1;page=BADGE;render_pending=true;
+    theme_apply();motion_page=-1;page=page_coerce(BADGE);render_pending=true;
     last_input_tick=lv_tick_get();
     ESP_LOGI("passport_selftest","skin=%u restore=%u free=%u",cfg.skin,next>=3,(unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT));
     bsp_lvgl_unlock();
@@ -1863,3 +2210,45 @@ void octo_ui_selftest_page(unsigned next)
     bsp_lvgl_unlock();
 }
 #endif
+
+
+static lv_obj_t *presentation_image;
+static lv_image_dsc_t presentation_descriptor;
+static uint8_t *presentation_pixels;
+void octo_ui_presentation_poster(const uint8_t *pixels, unsigned width, unsigned height) {
+    if (width > 96 || height > 96 || !bsp_lvgl_lock(1000)) return;
+    if (presentation_image == NULL) {
+        presentation_image = lv_image_create(lv_layer_top());
+        lv_obj_remove_flag(presentation_image, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_align(presentation_image, LV_ALIGN_TOP_RIGHT, -8, 48);
+    }
+    lv_obj_add_flag(presentation_image, LV_OBJ_FLAG_HIDDEN);
+    uint8_t *next = NULL;
+    if (pixels != NULL && width > 0 && height > 0) {
+        next = malloc(width * height * 2);
+        if (next != NULL) memcpy(next, pixels, width * height * 2);
+    }
+    lv_image_cache_drop(&presentation_descriptor);
+    presentation_descriptor.data = next;
+    if (next != NULL) {
+        presentation_descriptor.header.magic = LV_IMAGE_HEADER_MAGIC;
+        presentation_descriptor.header.cf = LV_COLOR_FORMAT_RGB565;
+        presentation_descriptor.header.w = width; presentation_descriptor.header.h = height;
+        presentation_descriptor.header.stride = width * 2;
+        presentation_descriptor.data_size = width * height * 2;
+        lv_image_set_src(presentation_image, &presentation_descriptor);
+        lv_image_set_scale(presentation_image, 128);
+        lv_obj_remove_flag(presentation_image, LV_OBJ_FLAG_HIDDEN);
+    }
+    free(presentation_pixels); presentation_pixels = next;
+    bsp_lvgl_unlock();
+}
+
+void octo_ui_consumption_update(const octo_glance_t *snapshot)
+{
+    if(!snapshot)return;
+    bsp_lvgl_lock(-1);consumption=*snapshot;
+    if(consumption_mode>consumption.count)consumption_mode=0;
+    if(page==CONSUMPTION)render_pending=true;
+    bsp_lvgl_unlock();
+}

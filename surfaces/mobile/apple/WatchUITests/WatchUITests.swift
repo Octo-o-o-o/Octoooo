@@ -1,5 +1,21 @@
 import XCTest
 final class WatchUITests: XCTestCase {
+    @MainActor func testIndependentAvatarToggleWithoutSpeech() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:9"]
+        app.launch()
+        let toggle = app.switches["形象"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 30))
+        let before = toggle.value as? String
+        toggle.tap()
+        XCTAssertNotEqual(toggle.value as? String, before)
+        XCTAssertFalse(app.buttons["朗读回复（可能计费）"].exists)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.lifetime = .keepAlways
+        add(shot)
+        toggle.tap()
+    }
+
     @MainActor func testIndependentReadonlyPagingAndRevocation() async throws {
         let app=XCUIApplication();app.launchArguments=["--mock-gateway","--endpoint","http://127.0.0.1:19341"];app.launch()
         XCTAssertTrue(app.staticTexts["watch-usage"].waitForExistence(timeout:30));XCTAssertEqual(app.staticTexts["watch-usage"].label,"已用 42%")

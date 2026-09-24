@@ -15,6 +15,9 @@ if(CONFIG_OCTO_UI_STAGE_FULL)
         "octo_sd.c"
         "octo_bgm.c"
         "octo_chime.c"
+        "octo_speech.c"
+        "../../shared/lv_font_consumption_64.c" "../../shared/consumption_glance.c" "../../shared/presentation_pull.c"
+        "../../shared/presentation_http_esp.c" "../../shared/presentation_avatar_esp.c"
         "octo_photos.c"
         "octo_theme.c"
         "octo_weather.c"
@@ -22,7 +25,11 @@ if(CONFIG_OCTO_UI_STAGE_FULL)
         "octo_shot.c"
         "octo_keys.c"
         "../../shared/octo_assistant/octo_assistant_client.c"
+        "lv_font_octo_ui_19.c"
         "lv_font_octo_ui_22.c"
+        "lv_font_octo_ui_25.c"
+        "lv_font_octo_ui_29.c"
+        "lv_font_octo_ui_32.c"
         "lv_font_octo_pair_56.c"
         "lv_font_octo_pair_140.c"
     )
@@ -30,7 +37,7 @@ endif()
 
 idf_component_register(
     SRCS ${octoooo_sources}
-    INCLUDE_DIRS "." "../../shared/octo_assistant"
+    INCLUDE_DIRS "." "../../shared" "../../shared/octo_assistant"
     PRIV_REQUIRES
         esp_event
         esp_netif

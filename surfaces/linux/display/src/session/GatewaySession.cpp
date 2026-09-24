@@ -11,7 +11,13 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkReply>
-#include <QNetworkRequest>
+#include <QNetworkInterface>
+#include <QDebug>
+#include <QFile>
+#include <QSslCertificate>
+#include <QSslConfiguration>
+#include <QSslError>
+#include <QUuid>
 #include <QUrl>
 #include <QUrlQuery>
 
@@ -59,16 +65,48 @@ GatewaySession::GatewaySession(SessionIdentity identity, QString creds_file, QOb
     connect(&socket_,
             static_cast<void (QWebSocket::*)(QAbstractSocket::SocketError)>(&QWebSocket::error),
             this, [this](QAbstractSocket::SocketError) {
-                status_ = QStringLiteral("无法连接网关");
-                emit changed();
+                reconnect(QStringLiteral("无法连接网关"));
             });
     connect(&socket_, &QWebSocket::disconnected, this, &GatewaySession::on_closed);
+    reconnect_timer_.setSingleShot(true);
+    connect(&reconnect_timer_, &QTimer::timeout, this, &GatewaySession::open_connection);
+    health_timer_.setInterval(1000);
+    connect(&health_timer_, &QTimer::timeout, this, &GatewaySession::check_connection);
+    connect(&socket_, &QWebSocket::pong, this, [this](quint64, const QByteArray& payload) {
+        if (!pending_ping_.isEmpty() && payload == pending_ping_) {
+            pending_ping_.clear();
+            ping_clock_.restart();
+        }
+    });
+    consumption_timer_.setInterval(60000);
+    connect(&consumption_timer_, &QTimer::timeout, this, &GatewaySession::pull_consumption);
+    consumption_timer_.start();
     voice_timer_.setSingleShot(true);
     connect(&voice_timer_, &QTimer::timeout, this, &GatewaySession::finish_voice_timeout);
 }
 
-void GatewaySession::start(const QString& endpoint) {
+GatewaySession::~GatewaySession() {
+    running_ = false;
+    suppress_close_ = true;
+    disconnect(&socket_, nullptr, this, nullptr);
     ++epoch_;
+    ++snap_epoch_;
+    abort_http();
+    socket_.abort();
+}
+
+void GatewaySession::start(const QString& endpoint) {
+    running_ = false;
+    reconnect_timer_.stop();
+    health_timer_.stop();
+    ++epoch_;
+    ++snap_epoch_;
+    abort_http();
+    suppress_close_ = true;
+    socket_.abort();
+    suppress_close_ = false;
+    authenticated_ = false;
+    consumption_ = {}; consumption_pending_ = false;
     endpoint_ = endpoint;
     pairing_code_.clear();
     daily_ok_ = false;
@@ -87,12 +125,9 @@ void GatewaySession::start(const QString& endpoint) {
         emit changed();
         return;
     }
-    suppress_close_ = true;
-    socket_.abort();
-    suppress_close_ = false;
-    status_ = token_.isEmpty() ? QStringLiteral("正在请求配对") : QStringLiteral("正在验证设备授权");
-    emit changed();
-    socket_.open(QUrl(QString::fromStdString(parsed->ws_url())));
+    running_ = true;
+    retry_ms_ = 1000;
+    open_connection();
 }
 
 void GatewaySession::request_pair() {
@@ -103,7 +138,15 @@ void GatewaySession::request_pair() {
 }
 
 void GatewaySession::clear_pair() {
+    emit speech_cancelled();
+    running_ = false;
+    authenticated_ = false;
+    consumption_ = {}; consumption_pending_ = false;
+    reconnect_timer_.stop();
+    health_timer_.stop();
     ++epoch_;
+    ++snap_epoch_;
+    abort_http();
     suppress_close_ = true;
     socket_.abort();
     suppress_close_ = false;
@@ -125,6 +168,7 @@ void GatewaySession::clear_pair() {
 
 void GatewaySession::refresh() {
     if (token_.isEmpty()) return;
+    pull_consumption();
     pull_snapshot();
 }
 
@@ -134,27 +178,92 @@ void GatewaySession::on_connected() {
 }
 
 void GatewaySession::on_closed() {
-    if (suppress_close_) return;
-    cancel_voice();
-    if (status_.contains(QStringLiteral("已连接")) || status_.contains(QStringLiteral("已同步"))) {
-        status_ = QStringLiteral("连接中断 · 内容已清除");
-        usages_.clear();
-        activities_.clear();
-        sources_.clear();
-        usage_line_ = QStringLiteral("连接中断，内容已清除。");
-        inbox_line_ = QStringLiteral("连接中断，内容已清除。");
-        task_line_ = QStringLiteral("连接中断，内容已清除。");
-        emit changed();
-    }
-    schedule_reconnect();
+    emit speech_cancelled();
+    if (!suppress_close_) reconnect(QStringLiteral("连接中断"));
 }
 
-void GatewaySession::schedule_reconnect() {
-    const int epoch = epoch_;
-    QTimer::singleShot(3000, this, [this, epoch] {
-        if (epoch != epoch_ || endpoint_.isEmpty()) return;
-        start(endpoint_);
-    });
+void GatewaySession::abort_http() {
+    const auto replies = http_.findChildren<QNetworkReply*>();
+    for (auto* reply : replies) reply->abort();
+    http_.clearConnectionCache();
+}
+
+void GatewaySession::open_connection() {
+    if (!running_) return;
+    const auto parsed = parse_endpoint(endpoint_.toStdString());
+    if (!parsed) return;
+    authenticated_ = false;
+    consumption_ = {}; consumption_pending_ = false;
+    handshake_done_ = false;
+    pending_ping_.clear();
+    attempt_clock_.start();
+    ping_clock_.start();
+    health_timer_.start();
+    status_ = token_.isEmpty() ? QStringLiteral("正在请求配对") : QStringLiteral("正在验证设备授权");
+    emit changed();
+    qInfo() << "gateway connecting";
+    socket_.open(QUrl(QString::fromStdString(parsed->ws_url())));
+}
+
+void GatewaySession::reconnect(const QString& reason) {
+    if (suppress_close_ || !running_ || reconnect_timer_.isActive()) return;
+    health_timer_.stop();
+    authenticated_ = false;
+    consumption_ = {}; consumption_pending_ = false;
+    ++epoch_;
+    ++snap_epoch_;
+    suppress_close_ = true;
+    socket_.abort();
+    suppress_close_ = false;
+    abort_http();
+    daily_ok_ = false;
+    has_reply_ = false;
+    pairing_code_.clear();
+    usages_.clear();
+    activities_.clear();
+    sources_.clear();
+    snap_acc_ = QJsonArray();
+    usage_line_ = inbox_line_ = task_line_ = QStringLiteral("连接中断，等待重新同步。");
+    const bool interrupted = voice_ui_ == VoiceUi::Uploading || voice_ui_ == VoiceUi::Recognizing ||
+                             voice_ui_ == VoiceUi::Processing || voice_ui_ == VoiceUi::Confirm;
+    voice_timer_.stop();
+    ++voice_generation_;
+    audio_id_.clear();
+    turn_id_.clear();
+    confirmation_id_.clear();
+    if (interrupted) {
+        fail_voice(QStringLiteral("网络已中断，本轮结果未确认。连接恢复后请检查结果，再决定是否重试。"));
+    }
+    status_ = reason + QStringLiteral(" · 正在自动重连");
+    qInfo() << "gateway reconnect:" << reason << "retry_ms=" << retry_ms_;
+    reconnect_timer_.start(retry_ms_);
+    retry_ms_ = qMin(retry_ms_ * 2, 10000);
+    emit changed();
+}
+
+void GatewaySession::check_connection() {
+    if (socket_.state() != QAbstractSocket::ConnectedState) {
+        if (attempt_clock_.elapsed() >= 10000) reconnect(QStringLiteral("连接超时"));
+        return;
+    }
+    bool address_available = false;
+    for (const auto& iface : QNetworkInterface::allInterfaces()) {
+        if (!(iface.flags() & QNetworkInterface::IsUp) || !(iface.flags() & QNetworkInterface::IsRunning)) continue;
+        for (const auto& entry : iface.addressEntries()) {
+            if (entry.ip() == socket_.localAddress()) address_available = true;
+        }
+    }
+    if (!address_available) {
+        reconnect(QStringLiteral("网络接口已切换"));
+    } else if (!handshake_done_ && attempt_clock_.elapsed() >= 10000) {
+        reconnect(QStringLiteral("网关认证超时"));
+    } else if (!pending_ping_.isEmpty() && ping_clock_.elapsed() >= 10000) {
+        reconnect(QStringLiteral("网关心跳超时"));
+    } else if (pending_ping_.isEmpty() && ping_clock_.elapsed() >= 5000) {
+        pending_ping_ = QByteArray::number(epoch_) + ':' + QByteArray::number(++ping_sequence_);
+        ping_clock_.restart();
+        socket_.ping(pending_ping_);
+    }
 }
 
 void GatewaySession::on_text(const QString& text) {
@@ -205,8 +314,14 @@ void GatewaySession::send_auth() {
 
 void GatewaySession::handle(const QJsonObject& object) {
     const auto type = json_text(object, "type");
+    if (type == QLatin1String("presentation.speech")) {
+        if (authenticated_) emit speech_assigned(object);
+        return;
+    }
     if (type == QLatin1String("hello")) return;
     if (type == QLatin1String("pairing.required")) {
+        handshake_done_ = true;
+        retry_ms_ = 1000;
         pairing_code_ = json_text(object, "code");
         status_ = QStringLiteral("请用弱屏预设批准配对码");
         emit changed();
@@ -220,12 +335,18 @@ void GatewaySession::handle(const QJsonObject& object) {
         pairing_code_.clear();
         save_credentials(creds_file_.toStdString(),
                          Credentials{endpoint_.toStdString(), identity_.device_id.toStdString(), token.toStdString()});
+        handshake_done_ = false;
+        attempt_clock_.restart();
         send_auth();
         status_ = QStringLiteral("配对已保存，正在认证");
         emit changed();
         return;
     }
     if (type == QLatin1String("auth.ok")) {
+        authenticated_ = true;
+        handshake_done_ = true;
+        retry_ms_ = 1000;
+        qInfo() << "gateway authenticated, local address" << socket_.localAddress().toString();
         std::vector<std::string> scopes;
         const auto device = object.value(QLatin1String("device")).toObject();
         const auto listed = device.value(QLatin1String("scopes")).toArray();
@@ -237,6 +358,8 @@ void GatewaySession::handle(const QJsonObject& object) {
         else if (!daily_ok_) status_ = QStringLiteral("授权不完整，请用弱屏预设");
         else status_ = QStringLiteral("已连接 · 仅设备授权范围");
         emit changed();
+        emit authenticated();
+        pull_consumption();
         if (!has_reply_) pull_snapshot();
         return;
     }
@@ -272,10 +395,13 @@ void GatewaySession::handle(const QJsonObject& object) {
         return;
     }
     if (type == QLatin1String("assistant.action_result")) {
+        if (turn_id_.isEmpty() || json_text(object, "turn_id") != turn_id_) return;
         voice_timer_.stop();
         reply_text_ = json_text(object, "text");
         if (reply_text_.isEmpty()) reply_text_ = QStringLiteral("网关返回了空回复。");
         voice_ui_ = VoiceUi::Reply;
+        const auto speech = json_text(object, "speech");
+        emit speech_requested(speech.isEmpty() ? reply_text_ : speech, turn_id_ + QStringLiteral(":action"));
         voice_headline_ = QStringLiteral("已完成");
         voice_support_.clear();
         emit changed();
@@ -293,8 +419,21 @@ void GatewaySession::handle_audio_result(const QJsonObject& object) {
     const auto status = json_text(object, "status");
     if (status == QLatin1String("recognized")) {
         transcript_ = json_text(object, "text");
+        voice_timer_.stop();
+        if (project_voice_) {
+            if (transcript_.trimmed().isEmpty()) {
+                fail_voice(QStringLiteral("没有听到有效内容，请再说一次。"));
+                return;
+            }
+            voice_ui_ = VoiceUi::Processing;
+            voice_headline_ = QStringLiteral("已识别 · 正在提交");
+            voice_support_ = QStringLiteral("识别文字直接送入所选项目。");
+            emit changed();
+            submit_project(transcript_, pending_project_id_, pending_project_revision_, pending_project_session_);
+            return;
+        }
         voice_ui_ = VoiceUi::Processing;
-        voice_headline_ = QStringLiteral("已识别 · 正在处理");
+        voice_headline_ = QStringLiteral("已识别 · 等待回复");
         voice_support_ = QStringLiteral("正在等待网关回复。");
         emit changed();
         return;
@@ -316,7 +455,7 @@ void GatewaySession::handle_audio_result(const QJsonObject& object) {
 }
 
 void GatewaySession::handle_assistant_reply(const QJsonObject& object) {
-    if (json_text(object, "turn_id") != turn_id_) return;
+    if (turn_id_.isEmpty() || json_text(object, "turn_id") != turn_id_) return;
     voice_timer_.stop();
     const auto status = json_text(object, "status");
     if (status == QLatin1String("needs_confirmation")) {
@@ -328,6 +467,8 @@ void GatewaySession::handle_assistant_reply(const QJsonObject& object) {
         voice_ui_ = VoiceUi::Confirm;
         voice_headline_ = QStringLiteral("需要你确认");
         voice_support_ = QStringLiteral("默认停在取消；口头确认不会执行。");
+        const auto speech = json_text(object, "speech");
+        emit speech_requested(speech.isEmpty() ? confirm_question_ : speech, turn_id_ + QStringLiteral(":confirm:" ) + confirmation_id_);
         emit changed();
         return;
     }
@@ -341,14 +482,42 @@ void GatewaySession::handle_assistant_reply(const QJsonObject& object) {
     reply_text_ = json_text(object, "text");
     if (reply_text_.isEmpty()) reply_text_ = QStringLiteral("网关返回了空回复。");
     voice_ui_ = VoiceUi::Reply;
+    const auto speech = json_text(object, "speech");
+    emit speech_requested(speech.isEmpty() ? reply_text_ : speech, turn_id_ + QStringLiteral(":reply"));
     voice_headline_ = QStringLiteral("已完成");
     voice_support_.clear();
     emit changed();
 }
 
+void GatewaySession::pull_consumption() {
+    const auto parsed = parse_endpoint(endpoint_.toStdString());
+    if (!parsed || !authenticated_ || consumption_pending_) return;
+    QUrl url(QString("%1://%2:%3/v2/consumption/glance")
+        .arg(QString::fromStdString(parsed->scheme), QString::fromStdString(parsed->host)).arg(parsed->port));
+    QNetworkRequest req(url);
+    req.setRawHeader("Authorization", QByteArray("Bearer ") + token_.toUtf8());
+    req.setRawHeader("X-Octo-Device-Id", identity_.device_id.toUtf8());
+    req.setRawHeader("Octoooo-Protocol-Version", kProtocol);
+    req.setRawHeader("Octoooo-Consumption-Version", "1");
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,QNetworkRequest::ManualRedirectPolicy);
+    auto *reply=http_.get(req);reply->setReadBufferSize(65537);
+    consumption_pending_=true;const int epoch=epoch_;
+    connect(reply,&QNetworkReply::readyRead,reply,[reply]{if(reply->bytesAvailable()>65536)reply->abort();});
+    QTimer::singleShot(8000,reply,[reply]{if(!reply->isFinished())reply->abort();});
+    connect(reply,&QNetworkReply::finished,this,[this,reply,epoch]{
+        reply->deleteLater();if(epoch!=epoch_||!authenticated_)return;
+        consumption_pending_=false;consumption_={};
+        if(reply->error()==QNetworkReply::NoError&&reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()==200){
+            const auto bytes=reply->readAll();const auto object=QJsonDocument::fromJson(bytes).object();
+            if(bytes.size()<=65536&&object.value("schema_version").toString()=="consumption-glance/1"&&object.value("sources").toArray().size()<=12)consumption_=object;
+        }
+        emit changed();
+    });
+}
+
 void GatewaySession::pull_snapshot() {
     const auto parsed = parse_endpoint(endpoint_.toStdString());
-    if (!parsed || token_.isEmpty()) return;
+    if (!parsed || token_.isEmpty() || !authenticated_) return;
     fetch_snapshot_page(QString(), 0, ++snap_epoch_);
 }
 
@@ -360,6 +529,7 @@ void GatewaySession::fetch_snapshot_page(const QString& page, int index, int epo
     req.setRawHeader("x-octo-device-id", identity_.device_id.toUtf8());
     req.setRawHeader("Octoooo-Protocol-Version", kProtocol);
     auto* reply = http_.get(req);
+    QTimer::singleShot(15000, reply, [reply] { if (!reply->isFinished()) reply->abort(); });
     connect(reply, &QNetworkReply::finished, this, [this, reply, index, epoch] {
         reply->deleteLater();
         if (epoch != snap_epoch_) return;
@@ -468,7 +638,7 @@ void GatewaySession::apply_snapshot(const QJsonArray& items) {
 
 void GatewaySession::mark_read(const QString& id) {
     const auto parsed = parse_endpoint(endpoint_.toStdString());
-    if (!parsed || token_.isEmpty() || id.isEmpty()) return;
+    if (!parsed || token_.isEmpty() || !authenticated_ || id.isEmpty()) return;
     QUrl url(QString("%1://%2:%3/v1/activities/%4/read")
                  .arg(QString::fromStdString(parsed->scheme), QString::fromStdString(parsed->host),
                       QString::number(parsed->port), id));
@@ -477,15 +647,20 @@ void GatewaySession::mark_read(const QString& id) {
     req.setRawHeader("x-octo-device-id", identity_.device_id.toUtf8());
     req.setRawHeader("Octoooo-Protocol-Version", kProtocol);
     auto* reply = http_.post(req, QByteArray());
-    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+    const int epoch = epoch_;
+    QTimer::singleShot(15000, reply, [reply] { if (!reply->isFinished()) reply->abort(); });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, epoch] {
         reply->deleteLater();
+        if (epoch != epoch_) return;
         if (reply->error() == QNetworkReply::NoError) pull_snapshot();
     });
 }
 
-void GatewaySession::upload_voice(const QByteArray& mono_pcm) {
-    if (token_.isEmpty() || socket_.state() != QAbstractSocket::ConnectedState) {
-        fail_voice(QStringLiteral("请先完成本机配对。"));
+void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, const QString& project_id,
+                                  const QString& revision, const QString& session_id) {
+    emit speech_cancelled();
+    if (token_.isEmpty() || !authenticated_ || socket_.state() != QAbstractSocket::ConnectedState) {
+        fail_voice(token_.isEmpty() ? QStringLiteral("请先完成本机配对。") : QStringLiteral("网络尚未连接，请等待自动恢复。"));
         return;
     }
     if (mono_pcm.isEmpty()) {
@@ -503,6 +678,10 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm) {
         fail_voice(QStringLiteral("没有听到声音，请靠近麦克风再说一次"));
         return;
     }
+    project_voice_ = project;
+    pending_project_id_ = project_id;
+    pending_project_revision_ = revision;
+    pending_project_session_ = session_id;
     conversation_id_ = conversation_id_.isEmpty() ? QString::fromStdString(make_uuid()) : conversation_id_;
     turn_id_ = QString::fromStdString(make_uuid());
     audio_id_ = QString::fromStdString(make_uuid());
@@ -511,11 +690,11 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm) {
     reply_text_.clear();
     confirmation_id_.clear();
     voice_ui_ = VoiceUi::Uploading;
-    voice_headline_ = QStringLiteral("正在上传录音");
-    voice_support_ = QStringLiteral("请稍候，可以取消本轮。");
+    voice_headline_ = QStringLiteral("正在发送");
+    voice_support_ = QStringLiteral("识别后自动提交，可以取消本轮。");
     emit changed();
     send_json({
-        {QStringLiteral("type"), QStringLiteral("audio.begin")},
+        {QStringLiteral("type"), project ? QStringLiteral("agent-input.audio.begin") : QStringLiteral("audio.begin")},
         {QStringLiteral("audio_id"), audio_id_},
         {QStringLiteral("codec"), QStringLiteral("pcm-s16le")},
         {QStringLiteral("sample_rate"), kSampleRate},
@@ -543,6 +722,7 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm) {
 }
 
 void GatewaySession::cancel_voice() {
+    emit speech_cancelled();
     voice_timer_.stop();
     if (!audio_id_.isEmpty() && socket_.state() == QAbstractSocket::ConnectedState) {
         send_json({
@@ -561,6 +741,10 @@ void GatewaySession::cancel_voice() {
     audio_id_.clear();
     turn_id_.clear();
     confirmation_id_.clear();
+    project_voice_ = false;
+    pending_project_id_.clear();
+    pending_project_revision_.clear();
+    pending_project_session_.clear();
     voice_ui_ = VoiceUi::Idle;
     voice_headline_ = QStringLiteral("想了解哪项任务？");
     voice_support_ = QStringLiteral("已取消，本轮不会继续处理。");
@@ -586,9 +770,9 @@ void GatewaySession::confirm_voice(const QString& option) {
 
 QString GatewaySession::voice_phase_label() const {
     if (voice_ui_ == VoiceUi::Failed) return QStringLiteral("没有完成");
-    if (voice_ui_ == VoiceUi::Uploading) return QStringLiteral("正在上传");
-    if (voice_ui_ == VoiceUi::Recognizing) return QStringLiteral("已收到 · 正在识别");
-    if (voice_ui_ == VoiceUi::Processing) return QStringLiteral("已识别 · 正在处理");
+    if (voice_ui_ == VoiceUi::Uploading) return QStringLiteral("正在发送");
+    if (voice_ui_ == VoiceUi::Recognizing) return QStringLiteral("正在识别");
+    if (voice_ui_ == VoiceUi::Processing) return QStringLiteral("等待回复");
     if (voice_ui_ == VoiceUi::Reply) return QStringLiteral("已完成");
     if (voice_ui_ == VoiceUi::Confirm) return QStringLiteral("需要你确认");
     return QStringLiteral("待命");
@@ -597,6 +781,7 @@ QString GatewaySession::voice_phase_label() const {
 void GatewaySession::show_voice_error(const QString& text) { fail_voice(text); }
 
 void GatewaySession::fail_voice(const QString& text) {
+    emit speech_cancelled();
     voice_timer_.stop();
     voice_ui_ = VoiceUi::Failed;
     voice_headline_ = QStringLiteral("这次没有完成");
@@ -606,6 +791,133 @@ void GatewaySession::fail_voice(const QString& text) {
 
 void GatewaySession::finish_voice_timeout() {
     fail_voice(QStringLiteral("没有完成，请重试。"));
+}
+
+namespace {
+QUrl project_base(const QString& endpoint) {
+    const auto parsed = parse_endpoint(endpoint.toStdString());
+    if (!parsed) return {};
+    QUrl url;
+    url.setScheme(QStringLiteral("https"));
+    url.setHost(QString::fromStdString(parsed->host));
+    url.setPort(9443);
+    return url;
+}
+QSslConfiguration project_ssl() {
+    QSslConfiguration config = QSslConfiguration::defaultConfiguration();
+    const auto certs = QSslCertificate::fromPath(QStringLiteral("/var/lib/anyvia-display/lan-device.pem"), QSsl::Pem);
+    if (!certs.isEmpty()) config.setCaCertificates(config.caCertificates() + certs);
+    return config;
+}
+void trust_pinned(QNetworkReply* reply) {
+    const auto pinned = QSslCertificate::fromPath(QStringLiteral("/var/lib/anyvia-display/lan-device.pem"), QSsl::Pem);
+    QObject::connect(reply, &QNetworkReply::sslErrors, reply, [reply, pinned](const QList<QSslError>&) {
+        const auto peer = reply->sslConfiguration().peerCertificate();
+        if (!pinned.isEmpty() && !peer.isNull() && peer == pinned.first()) reply->ignoreSslErrors();
+    });
+}
+}
+
+void GatewaySession::refresh_projects() {
+    const QUrl base = project_base(endpoint_);
+    if (!base.isValid() || token_.isEmpty()) {
+        project_notice_ = QStringLiteral("尚未连接，不能读取项目");
+        emit changed();
+        return;
+    }
+    QNetworkRequest req(base.resolved(QUrl(QStringLiteral("/v2/agent-input/catalog"))));
+    req.setRawHeader("Authorization", QByteArray("Bearer ") + token_.toUtf8());
+    req.setRawHeader("X-Octo-Device-Id", identity_.device_id.toUtf8());
+    req.setRawHeader("Octoooo-Protocol-Version", kProtocol);
+    req.setSslConfiguration(project_ssl());
+    auto* reply = http_.get(req);
+    trust_pinned(reply);
+    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        reply->deleteLater();
+        const auto object = QJsonDocument::fromJson(reply->readAll()).object();
+        if (reply->error() != QNetworkReply::NoError || reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 200) {
+            project_notice_ = QStringLiteral("无法读取项目");
+        } else {
+            projects_ = object.value(QStringLiteral("projects")).toArray();
+            project_sessions_ = object.value(QStringLiteral("sessions")).toArray();
+            project_notice_ = projects_.isEmpty() ? QStringLiteral("尚无项目提问授权") : QStringLiteral("选择项目后再说");
+        }
+        emit changed();
+    });
+}
+
+void GatewaySession::submit_project(const QString& text, const QString& project_id, const QString& revision, const QString& session_id) {
+    const QUrl base = project_base(endpoint_);
+    if (!base.isValid() || token_.isEmpty() || text.trimmed().isEmpty()) return;
+    QJsonObject body{{QStringLiteral("request_id"), QUuid::createUuid().toString(QUuid::WithoutBraces)}, {QStringLiteral("text"), text.trimmed()}};
+    if (!session_id.isEmpty()) body.insert(QStringLiteral("session_id"), session_id);
+    else {
+        body.insert(QStringLiteral("project_id"), project_id);
+        body.insert(QStringLiteral("workspace_revision"), revision);
+    }
+    QNetworkRequest req(base.resolved(QUrl(QStringLiteral("/v2/agent-input/requests"))));
+    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    req.setRawHeader("Authorization", QByteArray("Bearer ") + token_.toUtf8());
+    req.setRawHeader("X-Octo-Device-Id", identity_.device_id.toUtf8());
+    req.setRawHeader("Octoooo-Protocol-Version", kProtocol);
+    req.setSslConfiguration(project_ssl());
+    auto* reply = http_.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    trust_pinned(reply);
+    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        reply->deleteLater();
+        const auto object = QJsonDocument::fromJson(reply->readAll()).object();
+        project_voice_ = false;
+        if (reply->error() != QNetworkReply::NoError) {
+            project_notice_ = QStringLiteral("送达待核对，请稍后查看队列状态");
+            voice_ui_ = VoiceUi::Failed;
+            voice_headline_ = QStringLiteral("这次没有完成");
+            voice_support_ = project_notice_;
+        } else {
+            const auto session = object.value(QStringLiteral("session_id")).toString();
+            if (!session.isEmpty()) active_project_session_ = session;
+            project_notice_ = QStringLiteral("已进入项目队列");
+            voice_headline_ = project_notice_;
+            voice_support_.clear();
+            voice_ui_ = VoiceUi::Reply;
+            reply_text_ = QStringLiteral("问题已保存，正在排队交给项目。");
+            if (!session.isEmpty()) refresh_project_queue(session);
+        }
+        emit changed();
+    });
+}
+
+void GatewaySession::refresh_project_queue(const QString& session_id) {
+    const QUrl base = project_base(endpoint_);
+    if (!base.isValid() || token_.isEmpty() || session_id.isEmpty()) return;
+    QUrl url = base.resolved(QUrl(QStringLiteral("/v2/agent-input/queue")));
+    QUrlQuery query; query.addQueryItem(QStringLiteral("session_id"), session_id); url.setQuery(query);
+    QNetworkRequest req(url);
+    req.setRawHeader("Authorization", QByteArray("Bearer ") + token_.toUtf8());
+    req.setRawHeader("X-Octo-Device-Id", identity_.device_id.toUtf8());
+    req.setRawHeader("Octoooo-Protocol-Version", kProtocol);
+    req.setSslConfiguration(project_ssl());
+    auto* reply = http_.get(req);
+    trust_pinned(reply);
+    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        reply->deleteLater();
+        const auto object = QJsonDocument::fromJson(reply->readAll()).object();
+        const auto messages = object.value(QStringLiteral("messages")).toArray();
+        if (messages.isEmpty()) { project_queue_text_.clear(); emit changed(); return; }
+        const auto last = messages.last().toObject();
+        const auto state = last.value(QStringLiteral("state")).toString();
+        const QString label = state == QLatin1String("queued") ? QStringLiteral("已排队")
+            : state == QLatin1String("dispatching") ? QStringLiteral("正在发送")
+            : state == QLatin1String("delivered") ? QStringLiteral("项目已接收")
+            : state == QLatin1String("completed") ? QStringLiteral("已完成")
+            : state == QLatin1String("delivery_unknown") ? QStringLiteral("送达待核对 · 不会自动重发")
+            : state == QLatin1String("cancelled") ? QStringLiteral("已撤回")
+            : state == QLatin1String("expired") ? QStringLiteral("已过期")
+            : state == QLatin1String("failed") ? QStringLiteral("未完成")
+            : state;
+        const auto result = last.value(QStringLiteral("result")).toString();
+        project_queue_text_ = result.isEmpty() ? label : label + QStringLiteral(" · ") + result;
+        emit changed();
+    });
 }
 
 }  // namespace anyvia::display

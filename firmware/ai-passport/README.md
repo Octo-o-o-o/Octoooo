@@ -459,3 +459,18 @@ Host 回归通过入场、流光范围、准确数值、字体/布局、停止�
 - 真机验证（串口打开会复位设备，以下均发生在复位后的同一次运行内）：连接中网关 SIGTERM 正常关闭 → 设备 `网关断开，正在重连`、`Reconnect after 2000 ms` → 约 2 秒后 `已安全连接`，其间无重启标记；owner 替换授权使会话失效同样 2 秒内重连，并收到 `quota sync accounts=5`。180 秒观察无 panic/watchdog/分配失败、无 selftest，空闲堆约 47.3–47.9KB，最大块 17–28KB。
 - 网关：`source_keys` 可写来源身份 key，覆盖授权后才出现的 Claude Code 会话；已授权但来源从未上报时回复“无法确认”，不再可能被读成“没有任务”；新增 `octo sources list`、`octo devices query-grant`（先预览再 `--apply`）。8788 网关 17:40 以新代码重启，重启前备份 `backups/20260914T094041323Z-b681cc65`。
 - owner 同意后（18:15–18:25）：本机全局 Claude Code 设置追加 async 观测 hook（UserPromptSubmit/PermissionRequest/Stop/StopFailure/SessionEnd，固定来源主机名），只对之后新开的会话生效；Passport 改为显式授权 = 本机 Claude Code 来源身份 key + 当前 15 个用量窗口 key + `webhook` 之后的新事项 + 3 条现有未读事项（供真机确认测试）。首次授权漏写用量 key，设备用量一度变为 0 个账号，已补回并在真机确认 5 个账号。之后新增的用量账号或窗口需要再授权。
+
+
+### 2026-09-23 可选网关 TTS（未上板）
+
+reply/action_result 已接入共享 presentation HTTP/PCM 播放器，仍受网关默认关闭的偏好和授权控制。录音、断线、投影失效取消当前与待播作业；HITL 尚未接入，无新增形象 renderer。完整路径已在 ESP-IDF5.5.5 链接并通过原分区/cardid 边界检查，尚无板上内存、音质和取消时延证据。
+
+旧 build-device/sdkconfig 保持原样，可能仍为 DEBUG 优化并导致 factory 超限。先激活 ESP-IDF 环境，再执行 `./build-presentation.sh`（可选参数指定独立构建目录）；脚本复制已有配置到0600文件，仅切 SIZE 优化，关闭旧 HTTP init 探针，不烧录。不要为了旧 debug 构建超限先改分区。复核尺寸和原厂备份用 tools/check_image.py；本轮最终证据见仓库 artifacts/tts-avatar-takeover-20260923/passport-image-check.json。
+
+### 2026-09-24 语音页项目/会话目标与自动提交
+
+- 语音页（长按确定进入）新增目标循环：UP/DOWN 短按在「通用助手 → 已授权项目 → 已绑定会话」间切换；目录来自 `GET /v2/agent-input/catalog`，进语音页时拉取一次。
+- 项目/会话目标下，按住确定录音走转写轮（`oac_begin_transcribe_turn`，只回文字不产生助手回复），松开后自动 `POST /v2/agent-input/requests`；项目目标附带 `workspace_revision`。通用助手目标仍走原有语音轮次与回复/确认流。
+- 新增相位 V_SEND（正在提交）与 V_QUEUED（已排队，4s 轮询请求状态，终态停止，`delivery_unknown` 如实显示不自动重发）。提交失败后长按确定重试复用同一 `request_id`；长按上退出语音页。pending 请求仅存内存，断电后按送达未知处理。
+- 体积：新增 esp_http_client/tcp_transport 与项目模式代码后，factory 分区（0x300000，含 cardid 持久区不可挪）曾超限约 68KB。已将 `CONFIG_LOG_DEFAULT_LEVEL` 降为 WARN（INFO 及以下日志字符串不进镜像，约省 190KB），最终镜像 0x2e2580，余 0x1da80（4%）。代价是调试期看不到 INFO 日志，需要时临时改回 INFO 构建诊断版。
+- 未上板验证：本机没有连接 AI Passport 实物，以上仅编译与分区检查证据；三键手感与真实麦克风轮次待设备接入后走查。

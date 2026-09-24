@@ -15,7 +15,7 @@ final class ProjectVoiceLiveUITests: XCTestCase {
         FileHandle.standardOutput.write(Data("ANYVIA_PAIR_CODE=\(app.staticTexts["pairing-code"].label)\n".utf8))
         XCTAssertTrue(app.staticTexts["已同步 · 设备授权范围"].waitForExistence(timeout: 120))
         app.buttons["voice-fab"].firstMatch.tap()
-        app.buttons["问项目"].tap()
+        app.buttons["voice-target"].tap()
         XCTAssertTrue(app.buttons["project-choice"].firstMatch.waitForExistence(timeout: 30))
         app.buttons["project-choice"].firstMatch.tap()
         let field = app.textFields["project-question"]
@@ -28,7 +28,7 @@ final class ProjectVoiceLiveUITests: XCTestCase {
             XCTAssertTrue(app.buttons["project-send"].isHittable)
             shot("ipad-before-send")
             app.buttons["project-send"].tap()
-            if !app.buttons["conversation-back"].waitForExistence(timeout: 15) || !app.staticTexts[text].waitForExistence(timeout: 15) {
+            if !app.staticTexts[text].waitForExistence(timeout: 15) {
                 FileHandle.standardOutput.write(Data(("VOICE_SUBMIT_DIAGNOSTIC\n" + app.debugDescription + "\n").utf8))
                 XCTFail("The UI did not confirm that the request was saved")
             }

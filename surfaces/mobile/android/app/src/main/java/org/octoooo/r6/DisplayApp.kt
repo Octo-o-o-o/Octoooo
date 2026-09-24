@@ -1,5 +1,7 @@
 package org.octoooo.r6
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,6 +37,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,16 +66,32 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val PAGE_LIMIT = 16
 private const val TAB_USAGE = 0
 private const val TAB_INBOX = 1
-private const val TAB_SETTINGS = 2
-private const val PAGE_SAVER = 0
-private const val PAGER_COUNT = 4
+private const val TAB_CONSUMPTION = 2
+private const val TAB_SETTINGS = 3
 private val PageGutter = 56.dp
+
+// 页面注册表：声明顺序即默认滑动顺序；新增页自动进入设置「页面」（默认展示、补尾）。
+enum class DisplayPage(val id: String, val title: String, val tabIndex: Int, val canHide: Boolean) {
+    Saver("standby", "待机", -1, true),
+    Usage("usage", "用量", TAB_USAGE, true),
+    Inbox("inbox", "事项", TAB_INBOX, true),
+    Consumption("consumption", "消耗", TAB_CONSUMPTION, true),
+    Settings("settings", "设置", TAB_SETTINGS, false);
+
+    companion object {
+        fun byTab(tab: Int) = values().firstOrNull { it.tabIndex == tab }
+    }
+}
 
 object DisplayHotkey {
     private val ticks = kotlinx.coroutines.flow.MutableStateFlow(0)
@@ -80,8 +99,6 @@ object DisplayHotkey {
     fun tap() { ticks.value += 1 }
 }
 
-private fun pagerPage(tab: Int): Int = tab + 1
-private fun tabOf(page: Int): Int = (page - 1).coerceIn(TAB_USAGE, TAB_SETTINGS)
 private val platformSans = FontFamily(Font(DeviceFontFamilyName("sans-serif")))
 @Composable private fun palette() = LocalDisplayPalette.current
 
@@ -115,6 +132,8 @@ fun DisplayApp(
     onRequestMic: (((Boolean) -> Unit) -> Unit) = { it(false) },
 ) {
     val context = LocalContext.current
+    val speaker = remember { PresentationSpeaker() }
+    var avatar by remember { mutableStateOf<Bitmap?>(null) }
     var skin by remember { mutableStateOf(DisplaySkinStore.load(context)) }
     var lockMinimal by remember { mutableStateOf(LockModeStore.load(context)) }
     var ambient by remember { mutableStateOf(DisplayAmbientStore.load(context)) }
@@ -143,6 +162,11 @@ fun DisplayApp(
     var lockDate by remember { mutableStateOf(DisplayTime.nowLockDate()) }
     var weekday by remember { mutableStateOf(DisplayTime.nowWeekday()) }
     val currentTab = tab.coerceIn(TAB_USAGE, TAB_SETTINGS)
+    var pageConfig by remember { mutableStateOf(loadPageConfig(context, DisplayPage.values().toList(), { it.id }, { it.canHide })) }
+    val visiblePages = pageConfig.visible()
+    fun pagerIndexOf(page: DisplayPage) = visiblePages.indexOf(page)
+    fun pageAtIndex(index: Int) = visiblePages.getOrElse(index) { DisplayPage.Settings }
+    val saverIndex = pagerIndexOf(DisplayPage.Saver)
     val hotkey by DisplayHotkey.events.collectAsStateWithLifecycle()
     var voiceLaunch by remember { mutableStateOf(false) }
     LaunchedEffect(hotkey) {
@@ -152,7 +176,51 @@ fun DisplayApp(
         voiceLaunch = true
     }
     val scope = rememberCoroutineScope()
-    val pagerState = rememberPagerState(initialPage = pagerPage(currentTab), pageCount = { PAGER_COUNT })
+    DisposableEffect(speaker) {
+        speaker.onFrame = { avatar = it }
+        client.speechHandler = speech@{ message ->
+            if (message.optString("intent") != "hitl") return@speech
+            val credentials = client.presentationCredentials() ?: return@speech
+            scope.launch(Dispatchers.IO) { speaker.offerHitl(credentials, message.optString("job_id"), message.optInt("client_generation"), message.optInt("generation", -1)) }
+        }
+        onDispose {
+            client.speechHandler = null
+            speaker.onFrame = null
+            speaker.stop()
+        }
+    }
+    LaunchedEffect(state.connected) {
+        val credentials = client.presentationCredentials()
+        if (!state.connected || credentials == null) speaker.resetLink()
+        else withContext(Dispatchers.IO) {
+            speaker.armHitl(credentials)
+            while (true) {
+                speaker.refreshAvatar(credentials)
+                delay(10_000)
+            }
+        }
+    }
+    val pagerState = rememberPagerState(
+        initialPage = pagerIndexOf(DisplayPage.byTab(currentTab) ?: DisplayPage.Usage).coerceAtLeast(0),
+        pageCount = { visiblePages.size },
+    )
+    fun updatePages(mutate: (PageOrderConfig<DisplayPage>) -> Unit) {
+        val next = pageConfig.copy()
+        mutate(next)
+        pageConfig = next
+        savePageConfig(context, next)
+        // 当前页被反选时回落到第一个可见内容页。
+        val current = visiblePages.getOrNull(pagerState.currentPage)
+        if (current == null || next.isHidden(current)) {
+            val target = next.visible().firstOrNull { it != DisplayPage.Saver } ?: DisplayPage.Settings
+            val targetIndex = next.visible().indexOf(target)
+            tab = target.tabIndex.coerceIn(TAB_USAGE, TAB_SETTINGS)
+            selected = null
+            if (targetIndex >= 0 && pagerState.currentPage != targetIndex) {
+                scope.launch { pagerState.scrollToPage(targetIndex) }
+            }
+        }
+    }
     LaunchedEffect(Unit) {
         DisplayHub.start(context)
         while (true) {
@@ -178,16 +246,18 @@ fun DisplayApp(
             if (voiceOpen || firstPair || saverShown || ambient.idleSec <= 0) {
                 if (voiceOpen || firstPair) {
                     idleSeconds = 0
-                    if (pagerState.currentPage == PAGE_SAVER) {
-                        pagerState.scrollToPage(if (firstPair) pagerPage(TAB_SETTINGS) else pagerPage(TAB_USAGE))
+                    if (saverIndex >= 0 && pagerState.currentPage == saverIndex) {
+                        val target = if (firstPair) DisplayPage.Settings
+                            else visiblePages.firstOrNull { it != DisplayPage.Saver } ?: DisplayPage.Settings
+                        pagerState.scrollToPage(pagerIndexOf(target).coerceAtLeast(0))
                     }
                 }
                 continue
             }
             idleSeconds += 1
-            if (idleSeconds >= ambient.idleSec) {
+            if (idleSeconds >= ambient.idleSec && saverIndex >= 0) {
                 saverShown = true
-                pagerState.animateScrollToPage(PAGE_SAVER)
+                pagerState.animateScrollToPage(saverIndex)
             }
         }
     }
@@ -224,7 +294,7 @@ fun DisplayApp(
     val selectedItem = activities.firstOrNull { it.id == selected }
     val pairingScreen = !state.connected && !pairingToSettings
     val detailScreen = state.connected && selectedItem != null
-    val onLockPage = pagerState.currentPage == PAGE_SAVER
+    val onLockPage = saverIndex >= 0 && pagerState.currentPage == saverIndex
     val showNav = !pairingScreen && !detailScreen && !onLockPage && !saverShown
     fun selectTab(index: Int) {
         voiceOpen = false
@@ -232,9 +302,10 @@ fun DisplayApp(
         if (!state.connected && index != TAB_SETTINGS) {
             pairingToSettings = false
         } else {
-            tab = index
-            if (index != TAB_INBOX) selected = null
-            val target = pagerPage(index)
+            var target = pagerIndexOf(DisplayPage.byTab(index) ?: DisplayPage.Usage)
+            if (target < 0) target = visiblePages.indexOfFirst { it != DisplayPage.Saver }.coerceAtLeast(0)
+            tab = pageAtIndex(target).tabIndex.coerceIn(TAB_USAGE, TAB_SETTINGS)
+            if (tab != TAB_INBOX) selected = null
             if (pagerState.currentPage != target) {
                 scope.launch { pagerState.animateScrollToPage(target) }
             }
@@ -247,14 +318,14 @@ fun DisplayApp(
         selectTab(nextTab ?: TAB_USAGE)
     }
     LaunchedEffect(pagerState.settledPage) {
-        val locked = pagerState.settledPage == PAGE_SAVER
+        val locked = saverIndex >= 0 && pagerState.settledPage == saverIndex
         saverShown = locked
         if (locked) idleSeconds = 0
     }
     LaunchedEffect(pagerState.settledPage, state.connected) {
         if (!state.connected) return@LaunchedEffect
-        if (pagerState.settledPage == PAGE_SAVER) return@LaunchedEffect
-        val settled = tabOf(pagerState.settledPage)
+        if (saverIndex >= 0 && pagerState.settledPage == saverIndex) return@LaunchedEffect
+        val settled = pageAtIndex(pagerState.settledPage).tabIndex.coerceIn(TAB_USAGE, TAB_SETTINGS)
         if (settled != tab) {
             tab = settled
             voiceOpen = false
@@ -263,8 +334,8 @@ fun DisplayApp(
         }
     }
     LaunchedEffect(state.connected) {
-        if (!state.connected && pagerState.currentPage != pagerPage(TAB_SETTINGS)) {
-            pagerState.scrollToPage(pagerPage(TAB_SETTINGS))
+        if (!state.connected && pagerState.currentPage != pagerIndexOf(DisplayPage.Settings)) {
+            pagerState.scrollToPage(pagerIndexOf(DisplayPage.Settings))
         }
     }
     CompositionLocalProvider(LocalDisplayPalette provides displayPalette(skin)) {
@@ -281,11 +352,19 @@ fun DisplayApp(
         Column(Modifier.fillMaxSize()) {
             if (!onLockPage && !saverShown) {
                 DisplayHeader(state = state, clock = clock, date = date, skin = skin)
+                avatar?.let { frame ->
+                    Image(
+                        frame.asImageBitmap(),
+                        contentDescription = "当前形象",
+                        modifier = Modifier.padding(start = 20.dp, top = 4.dp).size(64.dp),
+                    )
+                }
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     voiceOpen && state.connected -> DisplayVoicePane(
                         client = client,
+                        speaker = speaker,
                         skin = skin,
                         launchRecording = voiceLaunch,
                         onLaunchConsumed = { voiceLaunch = false },
@@ -319,9 +398,9 @@ fun DisplayApp(
                             userScrollEnabled = state.connected && !voiceOpen,
                             beyondViewportPageCount = 1,
                             modifier = Modifier.fillMaxSize().testTag("display-pager"),
-                        ) { pagerPage ->
-                            when (pagerPage) {
-                                PAGE_SAVER -> DisplayLockScreen(
+                        ) { pagerIndex ->
+                            when (pageAtIndex(pagerIndex)) {
+                                DisplayPage.Saver -> DisplayLockScreen(
                                     clock = clock,
                                     date = lockDate,
                                     weekday = weekday,
@@ -346,7 +425,7 @@ fun DisplayApp(
                                     },
                                     hideBattery = ambient.hideBattery,
                                 )
-                                pagerPage(TAB_INBOX) -> InboxPane(
+                                DisplayPage.Inbox -> InboxPane(
                                     unread = unread,
                                     slice = slice,
                                     sliceGroups = sliceGroups,
@@ -371,7 +450,8 @@ fun DisplayApp(
                                     onTasks = { showTasks = true; taskFilter = "all"; page = 0 },
                                     onVoice = { voiceTaskKey = null; voiceOpen = true },
                                 )
-                                pagerPage(TAB_SETTINGS) -> SettingsPane(
+                                DisplayPage.Consumption -> ConsumptionPane(client, state, pageAtIndex(pagerState.settledPage) == DisplayPage.Consumption && !voiceOpen)
+                                DisplayPage.Settings -> SettingsPane(
                                     state = state,
                                     skin = skin,
                                     onSkin = { skin = it; DisplaySkinStore.save(context, it) },
@@ -419,6 +499,8 @@ fun DisplayApp(
                                     onRefresh = { client.refresh() },
                                     clearArmed = clearArmed,
                                     onVoice = { voiceTaskKey = null; voiceOpen = true },
+                                    pages = pageConfig,
+                                    onPages = { updatePages(it) },
                                 )
                                 else -> UsagePane(usage, state.scopes, onVoice = { voiceTaskKey = null; voiceOpen = true })
                             }
@@ -429,6 +511,7 @@ fun DisplayApp(
             if (showNav) {
                 DisplayNav(
                     tab = if (!state.connected) TAB_SETTINGS else currentTab,
+                    tabs = visiblePages.filter { it != DisplayPage.Saver },
                     unread = unread.size,
                     connected = state.connected,
                     voiceOpen = voiceOpen,
@@ -459,6 +542,9 @@ fun DisplayApp(
                 },
             )
         }
+        if (state.attentionNotice && state.error == null) AlertDialog(onDismissRequest={client.clearAttentionNotice()},
+            title={Text("有事项需要查看")}, text={Text("请打开未读事项查看详情。Agent 操作请回到原工具处理，关闭此提醒不会回答或批准。")},
+            confirmButton={TextButton(onClick={client.clearAttentionNotice()}){Text("知道了")}})
         state.error?.let { message ->
             AlertDialog(
                 onDismissRequest = { client.clearError() },
@@ -506,6 +592,7 @@ private fun DisplayHeader(state: SurfaceState, clock: String, date: String, skin
 @Composable
 private fun DisplayNav(
     tab: Int,
+    tabs: List<DisplayPage>,
     unread: Int,
     connected: Boolean,
     voiceOpen: Boolean,
@@ -518,17 +605,18 @@ private fun DisplayNav(
             horizontalArrangement = Arrangement.spacedBy(26.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            listOf(TAB_USAGE, TAB_INBOX, TAB_SETTINGS).forEach { index ->
+            tabs.forEach { page ->
+                val index = page.tabIndex
                 val selected = tab == index && !voiceOpen
                 Box(
-                    Modifier.size(44.dp).testTag("tab-$index").clickable { onSelect(index) },
+                    Modifier.size(44.dp).semantics { contentDescription = page.title }.testTag("tab-$index").clickable { onSelect(index) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(
                         (if (selected) Modifier.width(22.dp).height(8.dp).clip(RoundedCornerShape(999.dp)) else Modifier.size(7.dp).clip(CircleShape))
                             .background(if (selected) palette().ink else palette().quiet.copy(alpha = 0.42f)),
                     )
-                    if (index == TAB_INBOX && unread > 0 && connected) {
+                    if (page == DisplayPage.Inbox && unread > 0 && connected) {
                         Box(
                             Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(6.dp)
                                 .clip(CircleShape).background(palette().accent),
@@ -830,15 +918,8 @@ private fun QuotaBar(fill: Float, color: Color, modifier: Modifier = Modifier) {
 }
 
 private fun sourceRank(item: SyncItem): Int {
-    if (item.value.optString("availability") != "healthy") return 2
-    return when (item.value.optString("status")) {
-        "needs_attention" -> 0
-        "running" -> 1
-        "failed" -> 3
-        "idle" -> 4
-        "completed" -> 5
-        else -> 6
-    }
+    if (item.value.optString("availability") != "healthy") return 3
+    return DisplayAmbient.lockTaskRank(item.value.optString("status"))
 }
 
 @Composable
@@ -1147,6 +1228,8 @@ private fun SettingsPane(
     onRefresh: () -> Unit,
     clearArmed: Boolean,
     onVoice: () -> Unit,
+    pages: PageOrderConfig<DisplayPage>,
+    onPages: ((PageOrderConfig<DisplayPage>) -> Unit) -> Unit,
 ) {
     val connection = when {
         state.connected -> "已连接"
@@ -1219,7 +1302,7 @@ private fun SettingsPane(
                 Spacer(Modifier.weight(1f))
                 Text(footnote, color = palette().meta, fontSize = 16.sp, fontFamily = platformSans, modifier = Modifier.padding(bottom = 12.dp))
             }
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.clip(RoundedCornerShape(palette().radius.dp)).background(palette().card).padding(horizontal = 24.dp, vertical = 16.dp)) {
                     Text("皮肤", color = palette().ink, fontSize = 22.sp, fontWeight = FontWeight.Medium, fontFamily = platformSans)
                     Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1249,7 +1332,76 @@ private fun SettingsPane(
                     onWake = onWake,
                     onHideBattery = onHideBattery,
                 )
-                Spacer(Modifier.weight(1f))
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(palette().radius.dp)).background(palette().card).padding(horizontal = 24.dp, vertical = 16.dp)) {
+                    Text("页面", color = palette().ink, fontSize = 22.sp, fontWeight = FontWeight.Medium, fontFamily = platformSans)
+                    Text(
+                        "勾选展示；上移/下移调整顺序，滑动与页码按此顺序切换。",
+                        color = palette().meta,
+                        fontSize = 14.sp,
+                        fontFamily = platformSans,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        val ordered = pages.effectiveOrder()
+                        ordered.forEachIndexed { index, page ->
+                            val hidden = pages.isHidden(page)
+                            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    "${index + 1}",
+                                    color = if (hidden) palette().quiet else palette().accent,
+                                    fontSize = 15.sp,
+                                    fontFamily = platformSans,
+                                    modifier = Modifier.width(30.dp),
+                                )
+                                Text(
+                                    page.title,
+                                    color = if (hidden) palette().meta else palette().ink,
+                                    fontSize = 18.sp,
+                                    fontFamily = platformSans,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Text(
+                                    "上移",
+                                    color = if (index > 0) palette().secondary else palette().quiet,
+                                    fontSize = 16.sp,
+                                    fontFamily = platformSans,
+                                    modifier = Modifier.heightIn(min = 40.dp).padding(horizontal = 8.dp)
+                                        .let { if (index > 0) it.clickable { onPages { cfg -> cfg.move(page, -1) } } else it }
+                                        .testTag("page-up-${page.id}"),
+                                )
+                                Text(
+                                    "下移",
+                                    color = if (index < ordered.size - 1) palette().secondary else palette().quiet,
+                                    fontSize = 16.sp,
+                                    fontFamily = platformSans,
+                                    modifier = Modifier.heightIn(min = 40.dp).padding(horizontal = 8.dp)
+                                        .let { if (index < ordered.size - 1) it.clickable { onPages { cfg -> cfg.move(page, 1) } } else it }
+                                        .testTag("page-down-${page.id}"),
+                                )
+                                if (page.canHide) {
+                                    Text(
+                                        if (hidden) "隐藏" else "显示",
+                                        color = if (hidden) palette().meta else palette().accent,
+                                        fontSize = 16.sp,
+                                        fontFamily = platformSans,
+                                        modifier = Modifier.heightIn(min = 40.dp).padding(horizontal = 8.dp)
+                                            .clickable { onPages { cfg -> cfg.setHidden(page, !hidden) } }
+                                            .testTag("page-toggle-${page.id}"),
+                                    )
+                                } else {
+                                    Text(
+                                        "常驻",
+                                        color = palette().quiet,
+                                        fontSize = 16.sp,
+                                        fontFamily = platformSans,
+                                        modifier = Modifier.heightIn(min = 40.dp).padding(horizontal = 8.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
             }
         }
     }

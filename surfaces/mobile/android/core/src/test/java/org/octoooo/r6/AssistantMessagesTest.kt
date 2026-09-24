@@ -8,6 +8,10 @@ class AssistantMessagesTest {
         assertEquals("口语", AssistantMessages.spoken("口语", "屏幕长文"))
         assertEquals("屏幕长文", AssistantMessages.spoken(null, "屏幕长文"))
         assertEquals("屏幕长文", AssistantMessages.spoken("", "屏幕长文"))
+        val longSpeech = "项".repeat(200)
+        val spoken = AssistantMessages.spoken(longSpeech, "unused")
+        assertTrue(spoken.toByteArray(Charsets.UTF_8).size <= 300)
+        assertTrue(spoken.endsWith("…"))
     }
 
     @Test fun parsesReplyAndConfirmation() {
@@ -35,6 +39,14 @@ class AssistantMessagesTest {
         assertEquals(DisplaySkin.Mist, DisplaySkin.fromId("mist"))
         assertEquals(DisplaySkin.Matrix, DisplaySkin.fromId("matrix"))
         assertEquals(DisplaySkin.Night, DisplaySkin.fromId("unknown"))
+    }
+
+    @Test fun recordingBlocksSpeechAndMusicResumesOnlyWhenWanted() {
+        AudioCoordinator.wantMusic(true)
+        assertTrue(AudioCoordinator.claim(AudioCoordinator.Occupant.RECORDING))
+        assertFalse(AudioCoordinator.claim(AudioCoordinator.Occupant.SPEECH))
+        AudioCoordinator.release(AudioCoordinator.Occupant.RECORDING)
+        assertTrue(AudioCoordinator.shouldResumeMusic())
     }
 
     @Test fun voiceMeterMapsPcmEnergy() {

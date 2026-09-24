@@ -359,7 +359,10 @@ export function sourceTaskGroups(items: SyncItem[]): SourceTaskGroup[] {
     group.children = kids;
     groups.push(group);
   });
-  return groups;
+  return groups.sort((a: SourceTaskGroup, b: SourceTaskGroup): number => {
+    const rank = lockTaskRank(familyStatus(a)) - lockTaskRank(familyStatus(b));
+    return rank !== 0 ? rank : familyObservedAt(b).localeCompare(familyObservedAt(a));
+  });
 }
 
 export function familyObservedAt(group: SourceTaskGroup): string {
@@ -412,14 +415,8 @@ export function lockTasks(items: SyncItem[], limit: number = 8): LockTask[] {
 }
 
 export function sourceRank(item: SyncItem): number {
-  if (text(item, 'availability') !== 'healthy') return 2;
-  const status = text(item, 'status');
-  if (status === 'needs_attention') return 0;
-  if (status === 'running') return 1;
-  if (status === 'failed') return 3;
-  if (status === 'idle') return 4;
-  if (status === 'completed') return 5;
-  return 6;
+  if (text(item, 'availability') !== 'healthy') return 3;
+  return lockTaskRank(text(item, 'status'));
 }
 
 export function activityClosed(item: SyncItem): boolean {

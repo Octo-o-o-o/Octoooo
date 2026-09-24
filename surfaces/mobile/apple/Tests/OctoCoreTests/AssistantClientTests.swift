@@ -54,6 +54,9 @@ final class AssistantClientTests: XCTestCase {
         let reply = try JSONDecoder().decode(AssistantReply.self, from: Data(json.utf8))
         XCTAssertEqual(reply.spoken, "屏幕上的完整长文案")
         XCTAssertTrue(truncateUtf8(String(repeating: "项", count: 200), 300).lengthOfBytes(using: .utf8) <= 300)
+        XCTAssertLessThanOrEqual(AssistantReply.spoken(speech: String(repeating: "项", count: 200), text: "fallback").lengthOfBytes(using: .utf8), 300)
+        XCTAssertFalse(PresentationCapability.cloudSpeechAllowed(channel: "siri"))
+        XCTAssertEqual(PresentationCapability.watchAudio, "unsupported")
     }
 
     func testMapsUnauthorizedForbiddenTimeoutAndRateLimit() async {
@@ -88,6 +91,71 @@ final class AssistantClientTests: XCTestCase {
             XCTAssertFalse(String(describing: suite.dictionaryRepresentation()).contains("secret-token-value"))
         }
     }
+
+    func testSpeechQueuesClampZeroCapacityAndStayBounded() {
+        var inbox = SpeechInbox(limit: 0)
+        let first = SpeechCue.hitl(jobID: "first", clientGeneration: 1, generation: 1)
+        let second = SpeechCue.hitl(jobID: "second", clientGeneration: 1, generation: 1)
+        inbox.push(first)
+        inbox.push(second)
+        XCTAssertEqual(inbox.drain(), [second])
+        var admission = HitlAdmission(limit: 0)
+        XCTAssertFalse(admission.offer("first"))
+        XCTAssertFalse(admission.offer("second"))
+        XCTAssertEqual(admission.baseline(["historical", "second"]), ["second"])
+        XCTAssertFalse(admission.offer("historical"))
+        admission.reset()
+        XCTAssertFalse(admission.ready)
+        XCTAssertTrue(admission.pending.isEmpty)
+    }
+
+    func testSpriteClockAndSpeechCueDoNotTreatManualAsAutomatic() {
+        let energy = [0.01, 0.10, 0.40]
+        XCTAssertEqual(SpriteClock.pose(positionMs: 40, hopMs: 20, energies: energy, mouthImages: false, playing: true), .idle)
+        XCTAssertEqual(SpriteClock.pose(positionMs: 20, hopMs: 20, energies: energy, mouthImages: true, playing: true), .mouthHalf)
+        XCTAssertEqual(SpriteClock.pose(positionMs: 40, hopMs: 20, energies: energy, mouthImages: true, playing: true), .mouthOpen)
+        XCTAssertEqual(SpriteClock.pose(positionMs: 40, hopMs: 20, energies: energy, mouthImages: true, playing: false), .mouthClosed)
+        let turn = "22222222-2222-4222-8222-222222222222"
+        let auto = SpeechCue.decode(.object([
+            "type": .string("presentation.speech"),
+            "intent": .string("auto"),
+            "generation": .number(3),
+            "opaque_ref": .string(String(repeating: "a", count: 32)),
+            "origin": .object(["turn": .string(turn), "result_kind": .string("reply")]),
+        ]))
+        XCTAssertEqual(auto, .auto(turn: turn, resultKind: "reply", opaqueRef: String(repeating: "a", count: 32), generation: 3))
+        XCTAssertEqual(SpeechCue.autoNonce(turn: turn, resultKind: "reply"), "ar22222222222242228222222222222222")
+        let hitl = SpeechCue.decode(.object([
+            "type": .string("presentation.speech"),
+            "intent": .string("hitl"),
+            "job_id": .string("job-1"),
+            "client_generation": .number(0),
+            "generation": .number(1),
+        ]))
+        XCTAssertEqual(hitl, .hitl(jobID: "job-1", clientGeneration: 0, generation: 1))
+        XCTAssertNil(SpeechCue.decode(.object(["type": .string("assistant.reply"), "intent": .string("manual")])))
+        XCTAssertEqual(SpeechHandoff.terminal(claimed: false, started: false), "cancel")
+        XCTAssertEqual(SpeechHandoff.terminal(claimed: false, started: true), "playback_cancelled")
+        XCTAssertEqual(SpeechHandoff.terminal(claimed: true, started: true), "play")
+    }
+
+    func testSpeechInboxKeepsEventsThatASingleSerialChangeWouldCoalesce() {
+        var inbox = SpeechInbox(limit: 2)
+        inbox.push(.hitl(jobID: "one", clientGeneration: 0, generation: 1))
+        inbox.push(.hitl(jobID: "two", clientGeneration: 0, generation: 1))
+        inbox.push(.hitl(jobID: "three", clientGeneration: 0, generation: 1))
+        let drained = inbox.drain()
+        XCTAssertEqual(drained.map { if case .hitl(let id, _, _) = $0 { return id } else { return "" } }, ["two", "three"])
+        XCTAssertTrue(inbox.drain().isEmpty)
+        var hitl = HitlAdmission(limit: 2)
+        XCTAssertFalse(hitl.offer("live"))
+        XCTAssertFalse(hitl.baseline(["old", "live"]).contains("old"))
+        XCTAssertEqual(hitl.baseline([]), [])
+        var failed = HitlAdmission()
+        XCTAssertFalse(failed.offer("during"))
+        XCTAssertFalse(failed.ready)
+        XCTAssertEqual(failed.pending, ["during"])
+    }
 }
 
 private func requestBody(_ request: URLRequest) -> Data {
@@ -111,4 +179,6 @@ private func XCTAssertAsyncThrows<T>(_ expression: @autoclosure () async throws 
         _ = try await expression()
         XCTFail("expected throw")
     } catch { message(error) }
+
+
 }

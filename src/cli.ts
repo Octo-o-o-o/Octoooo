@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+import { compatibleHookObservation } from "./adapters/compatible-hooks.js";
+import { opencodeAttentionObservation } from "./adapters/opencode-attention.js";
+import { attentionCapabilities } from "./attention-capabilities.js";
 
 import { randomUUID } from "node:crypto";
 import { accessSync, appendFileSync, constants, readFileSync } from "node:fs";
@@ -127,6 +130,10 @@ export async function voiceDoctor(args: string[], env: NodeJS.ProcessEnv): Promi
 
 type HookObserve = (identity: SourceIdentity, input: unknown, observedAt: string, eventId: string) => ObservationInput;
 const HOOK_ADAPTERS: Record<string, { sourceId: string; observe: HookObserve }> = {
+  ...Object.fromEntries(["kimi", "codebuddy", "qoder", "qwen"].map((sourceId) => [`${sourceId}-hook`, { sourceId, observe: compatibleHookObservation }])),
+  "kimi-claude-hook": { sourceId: "kimi", observe: compatibleHookObservation },
+  "glm-claude-hook": { sourceId: "glm", observe: compatibleHookObservation },
+  "opencode-event": { sourceId: "opencode", observe: opencodeAttentionObservation },
   "claude-hook": { sourceId: "claude-code", observe: claudeHookObservation },
   "codex-hook": { sourceId: "codex", observe: (identity, input, at, id) => agentHookObservation("codex", identity, input, at, id) },
   "cursor-hook": { sourceId: "cursor", observe: (identity, input, at, id) => agentHookObservation("cursor", identity, input, at, id) },
@@ -510,6 +517,10 @@ export async function runCli(
       return 0;
     }
 
+    if (command === "observe" && args[1] === "capabilities") {
+      io.out(JSON.stringify({ sources: attentionCapabilities }));
+      return 0;
+    }
     const hookName = command === "observe" ? args[1] ?? "" : "";
     const hookAdapter = Object.hasOwn(HOOK_ADAPTERS, hookName) ? HOOK_ADAPTERS[hookName] : undefined;
     if (hookAdapter !== undefined) {
@@ -680,7 +691,7 @@ export async function runCli(
     }
 
     throw new Error(
-      "命令: octo send | octo pair approve | octo devices list | octo devices revoke | octo devices rotate | octo devices query-grant <id> [--live] [--apply] | octo inbox | octo context | octo why | octo voice doctor [--wav 文件] | octo voice status | octo agent-projects help | octo sources list | octo observe sessions | octo observe claude-hook|codex-hook|cursor-hook [--instance id]",
+      "命令: octo send | octo pair approve | octo devices list | octo devices revoke | octo devices rotate | octo devices query-grant <id> [--live] [--apply] | octo inbox | octo context | octo why | octo voice doctor [--wav 文件] | octo voice status | octo agent-projects help | octo sources list | octo observe sessions | octo observe capabilities | octo observe <adapter> [--instance id]",
     );
   } catch (error) {
     io.error(redactErrorMessage(error, "未知 CLI 错误"));

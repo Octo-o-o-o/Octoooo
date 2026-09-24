@@ -9,6 +9,7 @@ clang++ -std=c++17 -Wall -Wextra -Werror -Isrc \
   src/platform/TouchMap.cpp \
   src/platform/Uuid.cpp \
   src/audio/PcmMix.cpp \
+  src/audio/HitlChime.cpp \
   src/identity/Identity.cpp \
   src/session/Credentials.cpp \
   src/session/PairingPolicy.cpp \

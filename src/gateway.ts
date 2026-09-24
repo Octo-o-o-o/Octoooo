@@ -1,14 +1,24 @@
+import { AgentAttention } from "./agent-attention.js";
+import { ConsumptionService, type ConsumptionReader } from "./consumption/service.js";
+import { addDays, consumptionActive, consumptionRange } from "./consumption/contract.js";
+import { consumptionGlanceEligible, consumptionEligible, withoutConsumption } from "./consumption/authorization.js";
+import { acceptedNewSession, acceptedNewSessionKey } from "./channels/feishu/control-acceptance.js";
+import { FeishuChannel } from "./channels/feishu/channel.js";
+import type { FeishuTransport } from "./channels/feishu/transport.js";
+import type { FeishuConfig } from "./channels/feishu/protocol.js";
 import { AgentInput, controlMessageView, controlText } from "./agent-input.js";
+import { isCanonicalLoopbackHost } from "./endpoint.js";
 import { createServer as createTlsServer, type Server as TlsServer } from 'node:https';
 import { deviceTlsOptions, deviceHttpAllowed, deviceSocketAllowed } from './device-ingress.js';
 import { NativePush, providerPushSender, type PushSender, type PushProvider } from "./native-push.js";
 import { ConsistentSync, SyncReset } from "./sync.js";
 import { UsageFacts, usageKey, aindleUsageInput } from "./usage-facts.js";
-import { SourceObservations, observationInput, sourceIdentityKey, sourceInstanceKey, type SourceObservation, type SourceStatus } from "./source-observations.js";
+import { SourceObservations, observationInput, sourceIdentityKey, sourceInstanceKey, type SourceObservation } from "./source-observations.js";
 import { classifyIntent, type LlmIntentOutcome } from "./assistant-llm.js";
 import { QueryAuthorization, parseQueryGrant } from "./authorization.js";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { dirname } from "node:path";
 import {
   createServer,
   type IncomingMessage,
@@ -24,6 +34,8 @@ import { verifyCallback, type CallbackChannel } from "./callbacks.js";
 import type { GatewayConfig } from "./config.js";
 import { EventJournal, type EventJournalHooks } from "./events.js";
 import { activityForPresentation, eventForPresentation } from "./presentation.js";
+import { PresentationService, type DeviceActor } from "./speech/service.js";
+import { presentationRoute } from "./speech/routes.js";
 import {
   ownerActivityStatusFilters,
   type OwnerActivityStatusFilter,
@@ -182,6 +194,7 @@ function pcmIsSilent(pcm: Buffer): boolean {
 
 type ProtocolBoundResponse = ServerResponse & {
   octooooProtocol?: ProtocolVersion;
+  consumptionV1?: boolean;
 };
 
 class HttpError extends Error {
@@ -341,7 +354,7 @@ function projectLegacyPublicDevice(
     label: record.label,
     role: record.role,
     target: record.target,
-    scopes: record.scopes.filter((scope) => scope !== "quota:view"),
+    scopes: record.scopes.filter((scope) => scope !== "quota:view" && scope !== "consumption:view" && scope !== "consumption:glance"),
     approved_at: record.approved_at,
     revoked_at: record.revoked_at,
   };
@@ -410,6 +423,8 @@ function gatewayStartFailure(
 export class Gateway {
   private syncInternal: ConsistentSync | null = null;
   private usageInternal: UsageFacts | null = null;
+  private consumption: ConsumptionService | null = null;
+  private readonly consumptionReader: ConsumptionReader | undefined;
   private observationsInternal: SourceObservations | null = null;
   private readonly llmTurnTimes = new Map<string, number[]>();
   private authorizationInternal: QueryAuthorization | null = null;
@@ -420,6 +435,7 @@ export class Gateway {
 
   private readonly providers: ProviderRegistry;
   private readonly server: Server;
+  private loopbackServer: Server | null = null;
   private readonly deviceServer: TlsServer | null;
   private readonly deviceSockets = new WeakSet<WebSocket>();
   private readonly sockets = new WebSocketServer({
@@ -440,15 +456,25 @@ export class Gateway {
   private readonly sttStats: { last_success_at: string | null; last_failure_at: string | null; last_failure_code: string | null } = {
     last_success_at: null, last_failure_at: null, last_failure_code: null,
   };
+  private feishu: FeishuChannel | null = null;
+  private readonly feishuFactory: ((config: FeishuConfig) => Promise<FeishuTransport>) | undefined;
   private agentInputInternal: AgentInput | null = null;
   private assistantInternal: AssistantService | null = null;
+  private presentation: PresentationService | null = null;
+  private attention: AgentAttention | null = null;
+  private attentionTimer: ReturnType<typeof setInterval> | null = null;
   private audioSweepTimer: NodeJS.Timeout | null = null;
   private started = false;
+  private stopped = false;
+  private starting: Promise<GatewayAddress> | null = null;
+  private stopping: Promise<void> | null = null;
   private ready = false;
 
   constructor(
     private readonly config: GatewayConfig,
     dependencies: {
+      consumptionReader?: ConsumptionReader;
+      feishuFactory?: (config: FeishuConfig) => Promise<FeishuTransport>;
       fetch?: typeof fetch;
       pushSender?: PushSender;
       afterListen?: () => Promise<void> | void;
@@ -456,6 +482,8 @@ export class Gateway {
       journalHooks?: EventJournalHooks;
     } = {},
   ) {
+    this.feishuFactory = dependencies.feishuFactory;
+    this.consumptionReader = dependencies.consumptionReader;
     assertPersistentRuntimePaths({
       databasePath: config.databasePath,
       eventLogPath: config.eventLogPath,
@@ -485,7 +513,7 @@ export class Gateway {
       void this.handleHttp(request, response);
     }) : null;
     this.deviceServer?.on('upgrade', (request, socket, head) => {
-      if (!this.ready || request.url !== '/ws') { socket.destroy(); return; }
+      if (!this.ready || !['/ws', '/ws?consumption=1'].includes(request.url ?? '')) { socket.destroy(); return; }
       this.sockets.handleUpgrade(request, socket, head, (webSocket) => {
         this.deviceSockets.add(webSocket);
         this.sockets.emit('connection', webSocket, request);
@@ -505,8 +533,8 @@ export class Gateway {
         this.sockets.emit("connection", webSocket, request);
       });
     });
-    this.sockets.on("connection", (socket) => {
-      this.acceptSocket(socket);
+    this.sockets.on("connection", (socket, request) => {
+      this.acceptSocket(socket, new URL(request.url ?? "/", "http://localhost").searchParams.get("consumption") === "1");
     });
   }
 
@@ -594,6 +622,85 @@ export class Gateway {
         const device = store.getDevice(id);
         return device && device.revoked_at === null && this.authorization.active(id)
           ? `${device.token_hash}:${this.authorization.fingerprint(id)}` : null;
+      }, undefined, (device, project, request) => this.feishu?.canDispatch(device, project.id, request) ?? false);
+      this.presentation = new PresentationService(store.database, {
+        now: () => Date.now(),
+        mediaRoot: `${dirname(this.config.databasePath)}/presentation`,
+        device: (id) => {
+          const device = store.getDevice(id);
+          return device && device.revoked_at === null ? this.presentationActor(device) : null;
+        },
+        getAgent: (deviceId, messageId) => {
+          const service = this.agentInputInternal;
+          if (service === null) return null;
+          try {
+            const message = service.get(deviceId, messageId);
+            if (message.state !== "completed") return null;
+            return { messageId: message.id, state: message.state, result: message.result, revision: message.revision };
+          } catch {
+            return null;
+          }
+        },
+        activityVisible: (deviceId, activityId) => {
+          const activity = this.activities.get(activityId);
+          return activity !== null && this.authorization.project(deviceId, activity) !== null;
+        },
+        activityEvidence: (deviceId, activityId) => {
+          const activity = this.activities.get(activityId);
+          if (activity === null) return null;
+          const presentation = this.authorization.cap(deviceId, activity);
+          if (presentation === null) return null;
+          return { updated_at: activity.updated_at, presentation };
+        },
+        sourceEvidence: (deviceId, sourceKey) => {
+          if (!this.authorization.sourceObservationAllowed(deviceId, [sourceKey])) return null;
+          const found = this.observations.list(deviceId).find((item) => sourceIdentityKey(item, item.native_id) === sourceKey);
+          return found === undefined ? null : { observed_at: found.source_observed_at, status: found.status };
+        },
+        usageEvidence: (deviceId, usageId) => {
+          if (this.store.getDevice(deviceId)?.scopes.includes("quota:view") !== true) return null;
+          const fact = this.usageInternal?.forDevice(deviceId, this.authorization).find((item) => item.id === usageId);
+          return fact === undefined ? null : { observed_at: fact.value.observed_at };
+        },
+        confirmationState: (deviceId, conversationId, confirmationId) => {
+          const anchor = this.assistant.speechAnchor(deviceId, conversationId, confirmationId);
+          return anchor === null ? null : { phase: anchor.phase, superseded: anchor.superseded, expiresAt: anchor.expiresAt };
+        },
+        onSpeech: (deviceId, event) => this.notifyPresentation(deviceId, event),
+        listAgent: (deviceId) => {
+          const service = this.agentInputInternal;
+          if (service === null) return [];
+          const table = store.database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='agent_messages'").get();
+          if (table === undefined) return [];
+          const rows = store.database.prepare("SELECT id FROM agent_messages WHERE device_id=? AND state='completed' ORDER BY rowid DESC LIMIT 20").all(deviceId) as Array<{ id: string }>;
+          const found: Array<{ messageId: string; state: string; result: string; revision: number }> = [];
+          for (const row of rows) {
+            try {
+              const message = service.get(deviceId, row.id);
+              if (message.state === "completed" && message.result !== "") found.push({ messageId: message.id, state: message.state, result: message.result, revision: message.revision });
+            } catch { /* 对这台设备不可见 */ }
+          }
+          return found;
+        },
+        deviceReady: (deviceId) => [...this.sessions.values()].some((session) => session.authenticated && session.deviceId === deviceId),
+        sourceAllowed: (deviceId, sourceKey) => this.authorization.sourceObservationAllowed(deviceId, [sourceKey]),
+      });
+      this.presentation.recover();
+      void this.presentation.pump();
+      this.attention = new AgentAttention(store, this.activities, async (activity, event) => {
+        // The intent and Activity have committed before any external publication.
+        this.persistJournal(event);
+        const routing = this.routing.decide(activity);
+        this.authorization.captureLegacy();
+        this.broadcastActivity(activity, event, routing.targets);
+        await this.nativePush?.publish(activity, event.event_id);
+        if (this.ntfy && routing.targets.includes("channel:ntfy-mobile")) {
+          await this.ntfy.publish(activity, routing.presentation_by_target["channel:ntfy-mobile"] ?? "summary", AbortSignal.timeout(5000));
+        }
+      }, () => this.logVoice({ event: "source.attention_retry", reason: "publication_or_storage_unavailable" }));
+      this.observationsInternal?.setAcceptHook((event) => {
+        this.attention?.accept(event);
+        this.presentation?.onObservation(event);
       });
       this.assistantInternal = new AssistantService({
         unreadActivities: (deviceId) => this.assistantUnread(deviceId),
@@ -613,6 +720,7 @@ export class Gateway {
         now: () => Date.now(),
       });
       this.usageInternal = new UsageFacts(store);
+      if (this.config.consumption) this.consumption = new ConsumptionService(store.database, this.config.consumption, this.consumptionReader);
       this.usageInternal.importLegacy(store.listQuotaWindows());
       this.usageInternal.compactToLatestSample();
       this.usageInternal.forgetSubscriptionTokens();
@@ -622,6 +730,21 @@ export class Gateway {
         (deviceId, activity) => this.ready && this.isDeviceEligible(this.store.getDevice(deviceId)!, activity) &&
           presentationAllowsPublish(this.presentationForDevice(activity, deviceId)) &&
           this.routing.nativePushAllowed(activity, this.store.getDevice(deviceId)!));
+      if (!this.config.feishu && store.database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='feishu_settings'").get()) store.database.prepare("UPDATE feishu_settings SET enabled=0").run();
+      if (this.config.feishu) this.feishu = new FeishuChannel(this.config.feishu, {
+        store, authorization: this.authorizationInternal, input: this.agentInputInternal,
+        query: (device, command, page) => this.feishuUseCase(() => this.feishuQuery(device, command, page)),
+        activity: (device, action, id) => { this.feishuUseCase(() => this.executeAssistantAction(device, action, id)); },
+        notification: (device, kind, target, version) => this.feishuNotification(device, kind, target, version),
+        controlReceipt: (id) => {
+          const project = this.agentInputInternal?.ownerProjects().find((item) => item.id === id);
+          return project ? acceptedNewSessionKey(this.config.feishu?.controlAcceptancePath, this.config.feishu!, project) : null;
+        },
+        controlAllowed: (id, operation) => {
+          const project = this.agentInputInternal?.ownerProjects().find((item) => item.id === id);
+          return !!project && (operation === "new" || operation === "promote") && acceptedNewSession(this.config.feishu?.controlAcceptancePath, this.config.feishu!, project);
+        },
+      }, this.feishuFactory);
       store.commitInitialization();
     } catch (error) {
       this.storeInternal = null;
@@ -641,9 +764,25 @@ export class Gateway {
         resolveListen();
       });
     });
+    if (this.config.host === "0.0.0.0" || this.config.host === "::" || isCanonicalLoopbackHost(this.config.host)) return;
+    await new Promise<void>((resolveListen, reject) => {
+      const onError = (error: Error): void => reject(error);
+      const loopback = createServer((request, response) => { void this.handleHttp(request, response); });
+      this.loopbackServer = loopback;
+      loopback.once("error", onError);
+      loopback.listen(this.config.port, "127.0.0.1", () => {
+        loopback.off("error", onError);
+        resolveListen();
+      });
+    });
   }
 
   private async unbindListener(): Promise<void> {
+    if (this.loopbackServer?.listening) {
+      this.loopbackServer.closeAllConnections();
+      await new Promise<void>((resolve, reject) => this.loopbackServer!.close(error => error ? reject(error) : resolve()));
+      this.loopbackServer = null;
+    }
     if (this.deviceServer?.listening) {
       this.deviceServer.closeAllConnections();
       await new Promise<void>((resolve, reject) => this.deviceServer!.close(error => error ? reject(error) : resolve()));
@@ -661,6 +800,14 @@ export class Gateway {
   }
 
   async start(): Promise<GatewayAddress> {
+    if (this.stopped) throw new Error("网关已停止，请创建新实例");
+    if (this.starting) return this.starting;
+    this.starting = this.startInternal();
+    try { return await this.starting; }
+    finally { this.starting = null; }
+  }
+
+  private async startInternal(): Promise<GatewayAddress> {
     if (this.started) {
       return this.address();
     }
@@ -682,19 +829,28 @@ export class Gateway {
       tracker = new PrivateCreationTracker();
       await this.initializePersistence(tracker);
       this.startQuotaSampler();
+      this.consumption?.start();
       this.startSessionScanner();
       this.startAudioSweep();
       this.ready = true;
       this.started = true;
+      void this.feishu?.start();
+      this.attentionTimer = setInterval(() => { void this.attention?.pump(); }, 5000);
+      this.attentionTimer.unref();
+      void this.attention?.pump();
     } catch (error) {
       this.ready = false;
       this.started = false;
       const cleanupErrors: unknown[] = [];
+      await this.consumption?.stop();
+      this.consumption = null;
       await this.quotaSampler?.stop();
       this.quotaSampler = null;
       await this.sessionScanner?.stop();
       this.sessionScanner = null;
       this.stopAudioSweep();
+      await this.agentInputInternal?.stop();
+      this.agentInputInternal = null;
       try {
         this.storeInternal?.close();
       } catch {
@@ -729,8 +885,27 @@ export class Gateway {
   }
 
   async stop(): Promise<void> {
-    await this.agentInputInternal?.stop();
+    if (this.stopping) return this.stopping;
+    this.stopped = true;
     this.ready = false;
+    this.stopping = this.stopInternal();
+    return this.stopping;
+  }
+
+  private async stopInternal(): Promise<void> {
+    await this.starting?.catch(() => undefined);
+    this.ready = false;
+    if (this.attentionTimer) clearInterval(this.attentionTimer);
+    this.attentionTimer = null;
+    await this.attention?.pump();
+    this.attention = null;
+    await this.presentation?.stop();
+    await this.feishu?.stop();
+    this.feishu = null;
+    await this.agentInputInternal?.stop();
+    this.agentInputInternal = null;
+    await this.consumption?.stop();
+    this.consumption = null;
     await this.quotaSampler?.stop();
     this.quotaSampler = null;
     await this.sessionScanner?.stop();
@@ -779,9 +954,28 @@ export class Gateway {
       if (!this.ready) {
         throw new HttpError(503, "网关尚未就绪");
       }
+      (response as ProtocolBoundResponse).consumptionV1 = request.headers["octoooo-consumption-version"] === "1";
       const method = request.method ?? "GET";
       const url = new URL(request.url ?? "/", "http://localhost");
 
+      if (presentationRoute(method, url.pathname) !== null) {
+        await this.dispatchPresentation(method, url, request, response);
+        return;
+      }
+
+      if (url.pathname === "/v2/owner/feishu") {
+        this.requireStaticToken(request, this.config.ownerToken);
+        if (method === "GET") { this.sendJson(response, 200, this.feishu?.health() ?? { configured: false, enabled: false, failure: this.config.feishuError ?? null }); return; }
+        if (method !== "POST" || !this.feishu) throw new HttpError(409, "飞书未配置或方法不支持");
+        const body = this.requireObject(await this.readJson(request));
+        this.assertOnlyKeys(body, ["action", "enabled", "binding", "code", "grant", "id"]);
+        if (body.action === "enable" && typeof body.enabled === "boolean") await this.feishu.enable(body.enabled);
+        else if (body.action === "approve") this.feishu.approve(body);
+        else if (body.action === "abandon_outbox" || body.action === "discard_inbox" || body.action === "acknowledge_gap") this.feishu.recover(body.action, body.id);
+        else if (body.action === "revoke" && typeof body.binding === "string") this.feishu.revoke(body.binding);
+        else throw new HttpError(400, "飞书管理动作无效");
+        this.sendJson(response, 200, this.feishu.health()); return;
+      }
       if (url.pathname.startsWith("/v2/owner/management")) {
         this.requireStaticToken(request, this.config.ownerToken);
         (response as ProtocolBoundResponse).octooooProtocol = "1.1.0";
@@ -806,6 +1000,7 @@ export class Gateway {
               authorization: this.authorization.description(device.id),
             })),
             providers: this.providers.inventory.providers, sources,
+            consumption_keys: this.consumption?.catalog() ?? [],
             usage_keys: this.usageInternal!.list().map((fact) => ({ key: usageKey(fact), label: `${fact.provider} / ${fact.account} / ${fact.window}` })),
           });
           return;
@@ -833,6 +1028,12 @@ export class Gateway {
           if (current.parent_id !== null && scopes.some((scope) => !["activity:view", "quota:view"].includes(scope) ||
               !this.store.getDevice(current.parent_id!)?.scopes.includes(scope))) throw new HttpError(400, "子设备不得扩张父端权限");
           const grant = body.grant === undefined ? undefined : parseQueryGrant(body.grant);
+          const expandsConsumption = scopes.includes("consumption:view") && (
+            !device.scopes.includes("consumption:view") || body.enabled === true ||
+            grant?.source_keys.some((key) => key.startsWith("consumption:") && !current.grant.source_keys.includes(key)));
+          const expandsGlance = scopes.includes("consumption:glance") && (!device.scopes.includes("consumption:glance") || body.enabled === true || grant?.source_keys.some(key => key.startsWith("consumption:") && !current.grant.source_keys.includes(key)));
+          if (expandsGlance && !consumptionGlanceEligible(device, current.parent_id)) throw new HttpError(400, "当前设备不允许查看消耗概览");
+          if (expandsConsumption && !consumptionEligible(device, current.parent_id)) throw new HttpError(400, "AI消耗仅可授权支持该功能的工作场景强认证完整显示端");
           if (body.enabled === undefined && body.scopes === undefined && grant === undefined) throw new HttpError(400, "没有管理变更");
           this.store.runInTransaction(() => {
             if (body.enabled !== undefined) this.authorization.setEnabled("device", id, body.enabled as boolean);
@@ -888,6 +1089,36 @@ export class Gateway {
         this.sendJson(response, 200, { accepted: true });
         return;
       }
+      if (method === "GET" && url.pathname === "/v2/consumption/glance") {
+        if (request.headers["octoooo-consumption-version"] !== "1" || [...url.searchParams].length) throw new HttpError(400, "需显式使用消耗概览版本1");
+        const device = this.requireDevice(request, "consumption:glance");
+        if (!consumptionGlanceEligible(device, this.authorization.description(device.id).parent_id)) throw new HttpError(403, "当前设备不允许查看消耗概览");
+        const facts = (this.consumption?.view({ days: 30 }, key => this.authorization.sourceAllowed(device.id, key)) ?? []).filter((fact) => consumptionActive(fact.days));
+        const sources = facts.map(fact => ({ tool: fact.tool, today: addDays(fact.to, -1),
+          time_zone: fact.time_zone, observed_at: fact.observed_at, stale: fact.stale,
+          partial: fact.requested_range_coverage.cost !== "complete", failed: fact.failure !== null,
+          days: Array.from({ length: 30 }, (_, i) => {
+            const date = addDays(fact.from, i), row = fact.days.find(day => day.day === date);
+            return { date, tokens: row?.total_tokens ?? null, usd_micro: row?.reference_cost_microusd ?? null };
+          }) }));
+        (response as ProtocolBoundResponse).octooooProtocol = "1.1.0";
+        this.sendJson(response, 200, { schema_version: "consumption-glance/1", configured: this.consumption !== null, sources });
+        return;
+      }
+      if (method === "GET" && ["/v2/consumption", "/v2/owner/consumption"].includes(url.pathname)) {
+        if (request.headers["octoooo-consumption-version"] !== "1") throw new HttpError(400, "需显式协商消费资源版本1");
+        let device: Device | null = null;
+        if (url.pathname.includes("/owner/")) this.requireStaticToken(request, this.config.ownerToken);
+        else {
+          device = this.requireDevice(request, "consumption:view");
+          if (!consumptionEligible(device, this.authorization.description(device.id).parent_id)) throw new HttpError(403, "当前设备不允许查看AI消耗");
+        }
+        const range = consumptionRange(url.searchParams);
+        const facts = (this.consumption?.view(range, (key) => device === null || this.authorization.sourceAllowed(device.id, key)) ?? []).filter((fact) => consumptionActive(fact.days));
+        (response as ProtocolBoundResponse).octooooProtocol = "1.1.0";
+        this.sendJson(response, 200, { schema_version: "consumption/1", configured: this.consumption !== null, facts });
+        return;
+      }
       if (method === "GET" && ["/v2/usage", "/v2/owner/usage"].includes(url.pathname)) {
         let deviceId: string | undefined;
         if (url.pathname.includes("/owner/")) this.requireStaticToken(request, this.config.ownerToken);
@@ -899,13 +1130,15 @@ export class Gateway {
 
       if (url.pathname === "/v2/source-observations" && method === "POST") {
         this.requireStaticToken(request, this.config.sourceToken);
-        const { previous, ...result } = this.observations.ingest(observationInput(await this.readJson(request)));
+        const { changed, observation } = this.observations.ingest(observationInput(await this.readJson(request)));
+        const result = { changed, observation };
         // 与 adapter 入库同一口径：成为当前事实的上报证明该来源实例可达；重复与迟到观测不推进健康水位。
         if (result.changed) {
           const { source_id, instance_id, host_id } = result.observation;
           this.observations.setHealth({ source_id, instance_id, host_id }, "healthy", result.observation.source_observed_at);
         }
-        const attention = await this.bridgeAttention(result.changed, result.observation, previous);
+        const attention = await this.bridgeAttention(result.changed, result.observation);
+        void this.presentation?.pump();
         this.sendJson(response, result.changed ? 201 : 200, { ...result, ...(attention === null ? {} : { attention }) });
         return;
       }
@@ -924,7 +1157,7 @@ export class Gateway {
         response.setHeader("Content-Type", staticFile.contentType);
         response.setHeader(
           "Content-Security-Policy",
-          "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' ws: wss:; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+          "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' ws: wss:; img-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
         );
         response.end(staticFile.content);
         return;
@@ -1100,6 +1333,8 @@ export class Gateway {
         if (code === undefined) {
           throw new HttpError(400, "配对码缺失");
         }
+        const hasImPairings = this.store.database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='feishu_pairings'").get();
+        if (hasImPairings && this.store.database.prepare("SELECT 1 FROM feishu_pairings WHERE code=?").get(code)) throw new HttpError(409, "飞书绑定须在飞书管理入口核对受众并显式授权");
         const token = issueToken();
         const approvedAt = new Date().toISOString();
         const approved = this.store.runInTransaction(() => {
@@ -1112,8 +1347,10 @@ export class Gateway {
             approvedAt,
           );
           this.authorization.rebind(created.id);
-          if (ownerProfile === null) return created;
-          return this.applyOwnerProfileOverride(created.id, ownerProfile);
+          const result = ownerProfile === null ? created : this.applyOwnerProfileOverride(created.id, ownerProfile);
+          if (scopes.includes("consumption:glance") && !consumptionGlanceEligible(result, null)) throw new HttpError(400, "当前设备不允许查看消耗概览");
+          if (scopes.includes("consumption:view") && !consumptionEligible(result, null)) throw new HttpError(400, "当前设备不允许查看AI消耗");
+          return result;
         });
         const device = approved;
         const event = this.requireServices().journal.append({
@@ -1401,6 +1638,7 @@ export class Gateway {
         if (method !== "POST") throw new HttpError(405, "仅支持 POST");
         const body = await this.readJson(request);
         if (url.pathname === "/v2/agent-control/projects") this.sendJson(response, 201, service.register(body));
+        else if (url.pathname === "/v2/agent-control/prepare") this.sendJson(response, 200, await service.prepare(body));
         else if (url.pathname === "/v2/agent-control/grants") { service.grant(body); this.sendJson(response, 200, { updated: true }); }
         else if (url.pathname === "/v2/agent-control/adopt") {
           const binding = this.requireObject(body);
@@ -1465,6 +1703,7 @@ export class Gateway {
         if (reply.status === "failed" && reply.error?.code === "rate_limited") {
           throw new HttpError(429, reply.error.message, { error: { code: "rate_limited" } });
         }
+        this.rememberSpeech(current!, channel, false, reply);
         this.sendJson(response, 200, reply);
         return;
       }
@@ -1494,6 +1733,7 @@ export class Gateway {
           ...(result.code === undefined ? {} : { code: result.code }),
           ...(result.duplicate === undefined ? {} : { duplicate: true }),
         });
+        this.rememberSpeech(current!, channel, false, result);
         this.sendJson(response, 200, result);
         return;
       }
@@ -1566,7 +1806,7 @@ export class Gateway {
     }
   }
 
-  private acceptSocket(socket: WebSocket): void {
+  private acceptSocket(socket: WebSocket, consumptionOffered = false): void {
     if (!this.ready) {
       socket.close(1013, "gateway not ready");
       return;
@@ -1590,7 +1830,7 @@ export class Gateway {
       type: "hello",
       protocol_version: "1.1.0",
       authentication: ["pair.request", "auth"],
-      capabilities: [...HELLO_CAPABILITIES],
+      capabilities: HELLO_CAPABILITIES.filter((cap) => cap !== "consumption_v1" || consumptionOffered),
       activity_schema: "1.1.0",
       event_schema: "1.1.0",
     });
@@ -1787,6 +2027,7 @@ export class Gateway {
 
   private configuredSecrets(): string[] {
     const secrets = [this.config.sourceToken, this.config.ownerToken];
+    if (this.config.feishu) secrets.push(this.config.feishu.appSecret);
     if (this.config.callback !== null) {
       secrets.push(this.config.callback.secret);
     }
@@ -2178,33 +2419,9 @@ export class Gateway {
     return { delivered, result, routing, warnings };
   }
 
-  /**
-   * Source attention bridge: a task entering needs_attention (from any other status, or first seen) becomes exactly one
-   * Activity that follows the normal routing/notification path. Repeated or out-of-order observations (`changed=false`)
-   * and a task that stays in needs_attention never create a second one; leaving and re-entering does, because that is a
-   * new question. Activity read/dismiss never touches the source observation; the observation title lives in the body so
-   * summary presentations only reveal the generic title.
-   */
-  private async bridgeAttention(changed: boolean, observation: SourceObservation, previous: SourceStatus | null): Promise<{ activity_id: string } | null> {
-    if (!changed || observation.status !== "needs_attention" || previous === "needs_attention") return null;
-    const labels: Record<string, string> = {
-      codex: "Codex", "claude-code": "Claude Code", cursor: "Cursor",
-      grok: "Grok Build", kimi: "Kimi", glm: "GLM", devin: "Devin",
-      dsh: "DeepSeek Harness", codebuddy: "CodeBuddy", workbuddy: "WorkBuddy",
-      opencode: "OpenCode", qwen: "Qwen", qoder: "Qoder",
-    };
-    const label = labels[observation.source_id] ?? observation.source_id;
-    const { delivered } = await this.createAndDeliver({
-      title: `${label} 任务等待你处理`,
-      body: [observation.title, `来源 ${observation.source_id} · 主机 ${observation.host_id} · 会话 ${observation.native_id}`,
-        `请回到原工具处理；来源观测时间 ${observation.source_observed_at}。标记已读或关闭只改变这条事项，不影响原任务。`].join("\n"),
-      sourceId: "webhook",
-      urgency: "high",
-      // Title is generic by construction; the thread name only travels in the body, which summary presentations drop.
-      sensitivity: "low",
-    });
-    this.logVoice({ event: "source.attention_bridged", activity_id: delivered.id, source_id: observation.source_id });
-    return { activity_id: delivered.id };
+  private async bridgeAttention(changed: boolean, observation: SourceObservation): Promise<{ activity_id: string } | null> {
+    await this.attention?.pump();
+    return changed ? this.attention?.activityFor(observation.observation_id) ?? null : null;
   }
 
   private broadcastActivity(
@@ -2341,12 +2558,14 @@ export class Gateway {
     const scanner = new SessionScanner({
       config,
       ingest: async (input) => {
-        const { previous, ...result } = this.observations.ingest(input);
+        const { changed, observation } = this.observations.ingest(input);
+        const result = { changed, observation };
         if (result.changed) {
           const { source_id, instance_id, host_id } = result.observation;
           this.observations.setHealth({ source_id, instance_id, host_id }, "healthy", result.observation.source_observed_at);
         }
-        await this.bridgeAttention(result.changed, result.observation, previous);
+        await this.bridgeAttention(result.changed, result.observation);
+        void this.presentation?.pump();
       },
       ingestUsage: (fact) => {
         this.usageInternal?.ingest(fact);
@@ -2392,6 +2611,7 @@ export class Gateway {
         }
       }
       this.assistantInternal?.sweep();
+      this.presentation?.sweep();
     }, AUDIO_SWEEP_INTERVAL_MS);
     this.audioSweepTimer.unref();
     this.agentInputInternal?.start();
@@ -2406,6 +2626,36 @@ export class Gateway {
     for (const inflight of this.sttInflight.values()) inflight.controller.abort();
     this.sttInflight.clear();
     this.assistantInternal?.clear();
+  }
+
+  private feishuUseCase<T>(operation: () => T): T {
+    try { return operation(); }
+    catch (error) { if (error instanceof HttpError) throw new ClientError(error.message,error.status); throw error; }
+  }
+
+  private feishuQuery(device: string, command: string, page: number): string {
+    if (!this.authorization.active(device)) throw new HttpError(403, "授权已失效");
+    let rows: unknown[];
+    if (command === "/usage") {
+      this.requireScope(this.store.getDevice(device)!, "quota:view");
+      rows = this.usageInternal!.forDevice(device, this.authorization);
+    } else if (command === "/unread") rows = this.assistantUnread(device).map(({id,title,status}) => ({id,title,status}));
+    else rows = this.observations.list(device).filter((item) => command !== "/attention" || item.status === "needs_attention").map((item) => ({ key: sourceIdentityKey(item,item.native_id), title: item.title, status: item.status, availability: item.availability }));
+    const selected = rows.slice((page - 1) * 5, page * 5);
+    return selected.length ? `第 ${page} 页，每页最多5项。\n${JSON.stringify(selected)}` : "当前授权范围内暂无可显示记录。";
+  }
+
+  private feishuNotification(device: string, kind: string, target: string, version: string): { state: string; text: string; deliver?: boolean } | null {
+    if (kind === "activity") {
+      const raw = this.activities.get(target), item = raw && this.authorization.project(device, raw);
+      if (!item || item.status !== "unread") return null;
+      return { state: item.status, text: `事项 ${item.id}：${item.title}。可用 /read 或 /dismiss 加事项ID处理。` };
+    }
+    const item = this.observations.list(device).find((row) => sourceIdentityKey(row, row.native_id) === target);
+    if (!item) return null;
+    const observed = this.store.database.prepare("SELECT json_extract(data_json,'$.status') state FROM source_observations WHERE observation_id=? AND source_key=?").get(version,target) as {state:string} | undefined;
+    if (!observed) return null;
+    return { state: observed.state, deliver: ["needs_attention", "completed", "failed"].includes(observed.state), text: `授权任务状态：${observed.state}。请 /tasks 或 /attention 查询当前状态。` };
   }
 
   private get assistant(): AssistantService {
@@ -2533,6 +2783,7 @@ export class Gateway {
       authorizationActive: this.authorization.active(device.id),
     }) || socket.readyState !== WebSocket.OPEN || this.sessions.get(socket)?.deviceId !== device.id) return;
     const reply = this.assistant.turn(this.assistantDevice(current!), { ...input, ...(llm?.intent ? { intent: llm.intent } : {}) });
+    this.rememberSpeech(current!, "device", true, reply);
     this.sendSocket(socket, reply);
     this.logVoice({
       event: "voice.turn", channel: "device", device_id: device.id, conversation_id: input.conversationId, turn_id: input.turnId,
@@ -2573,6 +2824,7 @@ export class Gateway {
     const confirmationId = this.requireUuid(message.confirmation_id, "confirmation_id");
     if (message.option !== "confirm" && message.option !== "cancel") throw new HttpError(400, "option 必须是 confirm 或 cancel");
     const result = this.assistant.confirm(this.assistantDevice(device), { conversationId, turnId, confirmationId, option: message.option });
+    this.rememberSpeech(device, "device", true, result);
     this.sendSocket(socket, result);
     this.logVoice({
       event: "voice.confirm", channel: "device", device_id: device.id, conversation_id: conversationId, turn_id: turnId, option: message.option,
@@ -3070,6 +3322,99 @@ export class Gateway {
     throw new HttpError(400, "channel 无效");
   }
 
+  private async dispatchPresentation(method: string, url: URL, request: IncomingMessage, response: ServerResponse): Promise<void> {
+    const route = presentationRoute(method, url.pathname);
+    if (this.presentation === null || route === null) throw new HttpError(404, "接口不存在");
+    const actor = route === "owner"
+      ? { kind: "owner" as const }
+      : { kind: "device" as const, device: this.presentationActor(this.requirePresentationDevice(request)) };
+    if (route === "owner") this.requireStaticToken(request, this.config.ownerToken);
+    const avatarUpload = method === "POST" && url.pathname === "/v2/owner/presentation/avatars";
+    const raw = await this.readLimited(request, avatarUpload ? 16 * 1024 * 1024 : this.config.maxBodyBytes);
+    const json = !avatarUpload && raw !== null && raw.length > 0 ? this.requireObject(this.parseJsonBytes(raw)) : null;
+    const range = typeof request.headers.range === "string" ? request.headers.range : undefined;
+    const result = await this.presentation.handle({
+      method, path: url.pathname, actor, json, raw: avatarUpload ? raw : null,
+      ...(range === undefined ? {} : { range }),
+    });
+    response.statusCode = result.status;
+    response.setHeader("Content-Type", result.contentType);
+    response.setHeader("Cache-Control", "no-store");
+    for (const [key, value] of Object.entries(result.headers)) response.setHeader(key, value);
+    response.end(result.body);
+  }
+
+  private presentationActor(device: Device): DeviceActor {
+    const auth = this.authorization.description(device.id);
+    return {
+      id: device.id,
+      presentation: device.presentation_cap,
+      active: this.authorization.active(device.id),
+      parentActive: auth.parent_id === null || this.authorization.active(auth.parent_id),
+      generation: auth.generation,
+      bindingId: auth.binding_id,
+      authorizationKey: this.authorization.fingerprint(device.id),
+      authClass: device.auth_class,
+      formFactor: device.form_factor,
+    };
+  }
+
+  private requirePresentationDevice(request: IncomingMessage): Device {
+    try {
+      return this.requireDevice(request, "activity:view");
+    } catch (error) {
+      if (error instanceof HttpError && error.status === 403) return this.requireDevice(request, "quota:view");
+      throw error;
+    }
+  }
+
+  private notifyPresentation(deviceId: string, event: Record<string, unknown>): void {
+    for (const [socket, session] of this.sessions) {
+      if (session.authenticated && session.deviceId === deviceId && socket.readyState === WebSocket.OPEN) this.sendSocket(socket, event);
+    }
+  }
+
+  private rememberSpeech(device: Device, channel: string, voice: boolean, payload: { type?: string; conversation_id?: string; turn_id?: string; speech?: string; text?: string; confirmation_id?: string; confirmation?: { id?: string; expires_at?: string; target?: { id?: string } } }): void {
+    if (this.presentation === null || payload.conversation_id === undefined || payload.turn_id === undefined) return;
+    const confirmationId = payload.confirmation_id ?? payload.confirmation?.id;
+    const kind = payload.type === "assistant.action_result" ? "action_result" : "reply";
+    const evidence = this.assistant.speechEvidence(device.id, payload.conversation_id, payload.turn_id, kind, confirmationId);
+    const activities = (evidence?.activities ?? []).map((item) => {
+      const current = this.activities.get(item.id);
+      const presentation = current === null ? "" : this.authorization.cap(device.id, current) ?? "";
+      return { id: item.id, updated_at: item.updated_at, presentation };
+    });
+    this.presentation.noteAssistant({
+      device: this.presentationActor(device),
+      channel,
+      voice,
+      conversation: payload.conversation_id,
+      turn: payload.turn_id,
+      resultKind: kind,
+      revision: 1,
+      bound: evidence?.bound === true,
+      speech: payload.speech ?? "",
+      text: payload.text ?? "",
+      ...(confirmationId === undefined ? {} : { confirmationId }),
+      ...(evidence?.confirmation === undefined ? {} : { confirmationPhase: evidence.confirmation.phase, confirmationExpiresAt: evidence.confirmation.expiresAt }),
+      ...(activities.length === 0 ? {} : { activities }),
+      ...(evidence?.sources === undefined || evidence.sources.length === 0 ? {} : { sources: evidence.sources }),
+      ...(evidence?.usages === undefined || evidence.usages.length === 0 ? {} : { usages: evidence.usages }),
+    });
+  }
+
+  private async readLimited(request: IncomingMessage, maxBytes: number): Promise<Buffer | null> {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    for await (const chunk of request) {
+      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      size += buffer.length;
+      if (size > maxBytes) throw new HttpError(413, "请求体过大");
+      chunks.push(buffer);
+    }
+    return chunks.length === 0 ? null : Buffer.concat(chunks);
+  }
+
   private requireDevice(request: IncomingMessage, scope: DeviceScope): Device {
     const token = this.bearerToken(request);
     const deviceId = request.headers["x-octo-device-id"];
@@ -3100,7 +3445,7 @@ export class Gateway {
 
   private assertRoleScopes(role: DeviceRole, scopes: DeviceScope[]): void {
     const allowed: Record<DeviceRole, ReadonlySet<DeviceScope>> = {
-      surface: new Set(["activity:view", "activity:read", "reply:create", "quota:view"]),
+      surface: new Set(["activity:view", "activity:read", "reply:create", "quota:view", "consumption:view", "consumption:glance"]),
       source: new Set(["event:create"]),
       observer: new Set(["activity:view"]),
     };
@@ -3298,7 +3643,7 @@ export class Gateway {
     const next: Record<string, unknown> = {};
     for (const [key, item] of Object.entries(record)) {
       if (key === "scopes" && Array.isArray(item)) {
-        next[key] = item.filter((scope) => scope !== "quota:view");
+        next[key] = item.filter((scope) => scope !== "quota:view" && scope !== "consumption:view" && scope !== "consumption:glance");
       } else if (key === "activity") {
         next[key] = projectActivityTo10(item);
       } else if (key === "event") {
@@ -3360,6 +3705,7 @@ export class Gateway {
       }
     }
     const protocol = session?.protocol_version ?? "1.0.0";
+    if (!(isPlainRecord(message) && message.type === "hello") && !session?.capabilities?.includes("consumption_v1")) message = withoutConsumption(message);
     socket.send(
       JSON.stringify(
         protocol === "1.1.0" ? message : this.projectOutbound(message),
@@ -3386,6 +3732,11 @@ export class Gateway {
       },
       "/device-id.js": {
         name: "device-id.js",
+        contentType: "text/javascript; charset=utf-8",
+      },
+      "/usage-consumption.js": { name: "usage-consumption.js", contentType: "text/javascript; charset=utf-8" },
+      "/presentation.js": {
+        name: "presentation.js",
         contentType: "text/javascript; charset=utf-8",
       },
       "/styles.css": {
@@ -3423,7 +3774,9 @@ export class Gateway {
       response.setHeader("Octoooo-Protocol-Version", protocol);
     }
     response.end(
-      JSON.stringify(protocol === "1.1.0" ? body : this.projectOutbound(body)),
+      JSON.stringify((response as ProtocolBoundResponse).consumptionV1
+        ? (protocol === "1.1.0" ? body : this.projectOutbound(body))
+        : withoutConsumption(protocol === "1.1.0" ? body : this.projectOutbound(body))),
     );
   }
 

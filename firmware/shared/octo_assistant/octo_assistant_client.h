@@ -25,6 +25,8 @@ typedef struct {
     char confirmation_id[OAC_ID_LEN];
     char status_request_id[OAC_ID_LEN];
     bool status_pending;
+    /* 转写-only 轮次：audio.begin 以 agent-input.audio.begin 发出，识别文本交设备提交。 */
+    bool transcribe_only;
     uint32_t next_seq;
     uint32_t sent_bytes;
     uint32_t stale_dropped;
@@ -40,6 +42,8 @@ bool oac_phase_waiting(oac_phase_t phase);
 
 void oac_new_conversation(oac_client_t *client, const char *conversation_id);
 void oac_begin_voice_turn(oac_client_t *client, const char *turn_id, const char *audio_id);
+/* 项目提问转写轮次：audio.result 到达即 TRANSCRIBED 事件 + DONE，不等待 assistant.reply。 */
+void oac_begin_transcribe_turn(oac_client_t *client, const char *turn_id, const char *audio_id);
 void oac_begin_text_turn(oac_client_t *client, const char *turn_id);
 /* 退出界面或放弃本轮：清除标识，之后到达的响应全部丢弃。 */
 void oac_abandon_turn(oac_client_t *client);

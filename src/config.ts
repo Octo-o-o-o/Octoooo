@@ -1,3 +1,5 @@
+import { parseFeishuConfig, type FeishuConfig } from "./channels/feishu/protocol.js";
+import { parseConsumptionConfig, type ConsumptionConfig } from "./consumption/config.js";
 import { deviceIngressConfig, type DeviceIngressConfig } from './device-ingress.js';
 import { nativePushConfig, type NativePushConfig } from "./native-push.js";
 import { hostname } from "node:os";
@@ -16,6 +18,8 @@ import type { NtfyConfig } from "./adapters/ntfy.js";
 import type { AssistantLlmConfig } from "./assistant-llm.js";
 
 export interface GatewayConfig {
+  feishu?: FeishuConfig;
+  feishuError?: string;
   host: string;
   port: number;
   databasePath: string;
@@ -30,6 +34,7 @@ export interface GatewayConfig {
   nativePush?: NativePushConfig;
   deviceIngress?: DeviceIngressConfig;
   quota?: QuotaConfig;
+  consumption?: ConsumptionConfig;
   sessionScan?: SessionScanConfig;
   stt?: SttConfig;
   assistantLlm?: AssistantLlmConfig | null;
@@ -301,8 +306,15 @@ export function loadConfig(
     nativePush: nativePushConfig(env),
     ...(deviceIngressConfig(env) ? { deviceIngress: deviceIngressConfig(env)! } : {}),
     quota: parseQuotaConfig(env),
+    ...(parseConsumptionConfig(env) ? { consumption: parseConsumptionConfig(env)! } : {}),
     sessionScan: parseSessionScanConfig(env, hostname()),
     stt: parseSttConfig(env),
     assistantLlm: parseAssistantLlmConfig(env),
+    ...optionalFeishu(env),
   };
+}
+
+function optionalFeishu(env: NodeJS.ProcessEnv): { feishu?: FeishuConfig; feishuError?: string } {
+  try { const feishu = parseFeishuConfig(env); return feishu ? { feishu } : {}; }
+  catch { return { feishuError: "invalid_feishu_configuration" }; }
 }

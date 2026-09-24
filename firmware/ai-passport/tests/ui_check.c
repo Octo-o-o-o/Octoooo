@@ -7,7 +7,7 @@ static unsigned char queue_data[8][sizeof(passport_key_t)];
 static size_t qread, qwrite;
 QueueHandle_t xQueueCreate(size_t count, size_t size) { assert(count == 8 && size == sizeof(passport_key_t)); return queue_data; }
 int xQueueSend(QueueHandle_t q, const void *item, int timeout) { (void)q; (void)timeout; assert(qwrite-qread<8); memcpy(queue_data[qwrite++%8],item,sizeof(passport_key_t));return pdTRUE; }
-int xQueueReceive(QueueHandle_t q, void *item, int timeout) { (void)q;(void)timeout; if(qread==qwrite)return 0;memcpy(item,queue_data[qread++%8],sizeof(passport_key_t));return pdTRUE; }
+int xQueueReceive(QueueHandle_t q, void *item, int timeout) { (void)q;(void)timeout; if(qread==qwrite) return 0;memcpy(item,queue_data[qread++%8],sizeof(passport_key_t));return pdTRUE; }
 esp_err_t bsp_display_init(void) { return ESP_OK; }
 static void flush(lv_display_t *display, const lv_area_t *area, uint8_t *pixels) { (void)area;(void)pixels;lv_display_flush_ready(display); }
 lv_display_t *bsp_lvgl_init(void) { lv_init(); lv_display_t *d=lv_display_create(240,320);static uint8_t buffer[240*20*2];lv_display_set_buffers(d,buffer,NULL,sizeof(buffer),LV_DISPLAY_RENDER_MODE_PARTIAL);lv_display_set_flush_cb(d,flush); return d; }
@@ -84,6 +84,13 @@ static void font_check_file(const char *path, const lv_font_t *font) {
 int main(void) {
  setvbuf(stdout,NULL,_IONBF,0);
  assert(octo_ui_start(action)==ESP_OK);cfg.sleep=1;
+ uint8_t poster_test[8] = {0xff,0xff,0,0,0,0xf8,0xe0,7};
+ octo_ui_presentation_poster(poster_test,2,2);
+ assert(presentation_pixels!=poster_test && memcmp(presentation_pixels,poster_test,8)==0);
+ assert(!lv_obj_has_flag(presentation_image,LV_OBJ_FLAG_HIDDEN));
+ lv_refr_now(NULL);
+ octo_ui_presentation_poster(NULL,0,0);
+ assert(presentation_pixels==NULL && lv_obj_has_flag(presentation_image,LV_OBJ_FLAG_HIDDEN));
  assert(page==BADGE&&observed_backlight==0&&reveal_active);
  assert(wake_sound_pending&&music_idle_armed&&sound_plays==0);
  lv_tick_inc(300);tick(NULL);assert(observed_backlight>0&&observed_backlight<65);
@@ -138,9 +145,10 @@ int main(void) {
  press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==SETTINGS);shot("25-about");
  press(BSP_BTN_UP,BSP_BTN_LONG);assert(page==BADGE);
  press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==QUOTA);shot("26-clean-home");assert(!lv_obj_has_flag(hint_label,LV_OBJ_FLAG_HIDDEN));
- press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==ITEMS);press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==SETTINGS);
- press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==ITEMS);
- press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==QUOTA);
+ press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==ITEMS);press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==CONSUMPTION);press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==SETTINGS);
+ press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==CONSUMPTION);
+ for(int i=0;i<7;++i)press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==QUOTA);
+ press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==BADGE);
  octo_ui_activity_summary_t list[2]={item,{"22345678-1234-4234-8234-123456789012","第二条事项","2026-09-12T12:00:00Z"}};
  octo_ui_show_list(list,1);assert(page==ITEMS);press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==QUOTA);
  octo_ui_show_list(list,1);assert(page==QUOTA);
@@ -395,12 +403,15 @@ int main(void) {
  for(unsigned i=0;i<9&&page==QUOTA;++i)press(BSP_BTN_DOWN,BSP_BTN_CLICK);
  assert(page==ITEMS);
  for(unsigned i=0;i<17&&page==ITEMS;++i)press(BSP_BTN_DOWN,BSP_BTN_CLICK);
+ assert(page==CONSUMPTION);press(BSP_BTN_DOWN,BSP_BTN_CLICK);
  assert(page==SETTINGS&&settings_row==0);shot("settings-a");
- for(int i=0;i<5;++i)press(BSP_BTN_DOWN,BSP_BTN_CLICK);
+ for(int i=0;i<6;++i)press(BSP_BTN_DOWN,BSP_BTN_CLICK);
  assert(page==BADGE);
  press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==SETTINGS&&settings_row==0);
- press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==ITEMS);
- press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==SETTINGS);
+ press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==CONSUMPTION);
+ for(int i=0;i<7;++i)press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==QUOTA);
+ press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==BADGE);
+ press(BSP_BTN_DOWN,BSP_BTN_CLICK);for(unsigned i=0;i<12&&page!=CONSUMPTION;++i)press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==CONSUMPTION);press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==SETTINGS);
  puts("PASS: list boundaries select items first, top pages cycle in both directions");
 
  cfg.sleep=0;unsigned saves_before=cfg_saves;
@@ -456,10 +467,29 @@ int main(void) {
  press(BSP_BTN_OK,BSP_BTN_CLICK);assert(cfg.music==1&&sound_plays==plays_before+1);
  puts("PASS: wake music switch gates pending/armed state; off wake stays silent, on plays a preview");
 
- page=SETTINGS;settings_row=3;render();shot("settings-flat");
+ /* 「页面」设置：隐藏页在上下循环中被跳过，调序改变相邻页，设置始终可达。 */
+ page=SETTINGS;settings_row=3;press(BSP_BTN_OK,BSP_BTN_CLICK);assert(page==PAGES);
+ press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(pages_row==1);press(BSP_BTN_OK,BSP_BTN_CLICK);assert(page_hidden(QUOTA));
+ press(BSP_BTN_UP,BSP_BTN_CLICK);press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==SETTINGS&&settings_row==3);
+ press(BSP_BTN_UP,BSP_BTN_LONG);assert(page==BADGE);
+ press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==ITEMS);
+ page=SETTINGS;settings_row=3;press(BSP_BTN_OK,BSP_BTN_CLICK);assert(page==PAGES);
+ press(BSP_BTN_DOWN,BSP_BTN_CLICK);press(BSP_BTN_OK,BSP_BTN_CLICK);assert(!page_hidden(QUOTA));
+ press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(pages_row==2);press(BSP_BTN_UP,BSP_BTN_LONG);assert(pages_row==1&&cfg.page_order[1]==2);
+ press(BSP_BTN_UP,BSP_BTN_CLICK);press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==SETTINGS);
+ press(BSP_BTN_UP,BSP_BTN_LONG);assert(page==BADGE);
+ press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==ITEMS);
+ page=SETTINGS;settings_row=3;press(BSP_BTN_OK,BSP_BTN_CLICK);assert(page==PAGES);
+ press(BSP_BTN_DOWN,BSP_BTN_CLICK);press(BSP_BTN_DOWN,BSP_BTN_LONG);assert(cfg.page_order[1]==1&&cfg.page_order[2]==2);
+ press(BSP_BTN_UP,BSP_BTN_CLICK);press(BSP_BTN_UP,BSP_BTN_CLICK);press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==SETTINGS);
+ press(BSP_BTN_UP,BSP_BTN_LONG);assert(page==BADGE);
+ press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==QUOTA);
+ puts("PASS: page settings hide skips in cycle, reorder changes adjacency, settings always reachable");
+
+ page=SETTINGS;settings_row=4;render();shot("settings-flat");
  press(BSP_BTN_OK,BSP_BTN_CLICK);assert(page==ABOUT_DEVICE);shot("about-device");
  press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==SETTINGS);
- press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(settings_row==4);press(BSP_BTN_OK,BSP_BTN_CLICK);assert(page==ABOUT_DEV);shot("dev-wechat");
+ press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(settings_row==5);press(BSP_BTN_OK,BSP_BTN_CLICK);assert(page==ABOUT_DEV);shot("dev-wechat");
  for(int button=BSP_BTN_UP;button<=BSP_BTN_OK;++button){page=ABOUT_DEV;render();press(button,BSP_BTN_CLICK);assert(page==SETTINGS);}
  page=ABOUT_DEV;render();press(BSP_BTN_OK,BSP_BTN_LONG);assert(page==SETTINGS);
  press(BSP_BTN_UP,BSP_BTN_LONG);assert(page==BADGE);
@@ -541,4 +571,14 @@ int main(void) {
  puts("PASS: native C ADPCM matches 720000 reference samples, 45 seconds");
  puts("PASS: 45s dim, 135s screen off, stopped refresh, cached updates, first-key wake, long-OK no action, dim navigation and tick rollover");
  puts("PASS: delayed loading, bounded wait, duplicate prevention, matching confirmation, unsent recovery and unknown result; panel navigation, detail back, next activity, new unread arrival and repeat suppression, protected reading; navigation, confirmation-before-send, cancel, remote removal, long-content action guard, footer bounds; 38 exact-LVGL renders; multi-source selection, 0/1/2/3/4/8 sources, pagination, shrink and current-window precedence");
+ octo_glance_t glance={.authorized=true,.configured=true,.count=2};
+ for(int j=0;j<2;++j){strcpy(glance.sources[j].tool,j?"claude":"codex");glance.sources[j].partial=true;
+ for(int i=0;i<7;++i){snprintf(glance.sources[j].days[i].date,11,"2026-09-%02d",17+i);glance.sources[j].days[i].tokens_known=i!=2;glance.sources[j].days[i].cost_known=i!=2;glance.sources[j].days[i].tokens=(uint64_t)(i+1)*180000000;glance.sources[j].days[i].usd_micro=(uint64_t)(i+1)*23100000;}}
+ octo_ui_consumption_update(&glance);page=CONSUMPTION;consumption_widget.day=6;
+ for(unsigned skin=0;skin<3;++skin){cfg.skin=skin;theme_apply();consumption_mode=0;render();char name[50];snprintf(name,sizeof(name),"consumption-token-%u",skin);shot(name);
+ press(BSP_BTN_OK,BSP_BTN_CLICK);assert(consumption_mode==1);snprintf(name,sizeof(name),"consumption-usd-%u",skin);shot(name);
+ }
+ glance.authorized=false;glance.count=0;octo_ui_consumption_update(&glance);render();shot("consumption-revoked");assert(!strcmp(lv_label_get_text(consumption_widget.value),"--"));
+ puts("PASS: consumption three skins token/USD and revoked clearing");
+
 }

@@ -168,9 +168,16 @@ void oac_begin_voice_turn(oac_client_t *client, const char *turn_id, const char 
     copy_utf8(client->turn_id, sizeof(client->turn_id), turn_id);
     copy_utf8(client->audio_id, sizeof(client->audio_id), audio_id);
     client->confirmation_id[0] = '\0';
+    client->transcribe_only = false;
     client->next_seq = 0;
     client->sent_bytes = 0;
     client->phase = OAC_PHASE_CAPTURING;
+}
+
+void oac_begin_transcribe_turn(oac_client_t *client, const char *turn_id, const char *audio_id)
+{
+    oac_begin_voice_turn(client, turn_id, audio_id);
+    client->transcribe_only = true;
 }
 
 void oac_begin_text_turn(oac_client_t *client, const char *turn_id)
@@ -178,6 +185,7 @@ void oac_begin_text_turn(oac_client_t *client, const char *turn_id)
     copy_utf8(client->turn_id, sizeof(client->turn_id), turn_id);
     client->audio_id[0] = '\0';
     client->confirmation_id[0] = '\0';
+    client->transcribe_only = false;
     client->phase = OAC_PHASE_PROCESSING;
 }
 
@@ -186,6 +194,7 @@ void oac_abandon_turn(oac_client_t *client)
     client->turn_id[0] = '\0';
     client->audio_id[0] = '\0';
     client->confirmation_id[0] = '\0';
+    client->transcribe_only = false;
     client->next_seq = 0;
     client->sent_bytes = 0;
     client->phase = OAC_PHASE_IDLE;
@@ -223,8 +232,9 @@ int oac_build_audio_begin(const oac_client_t *client, char *out, size_t capacity
     if (client->phase != OAC_PHASE_CAPTURING || !client->audio_id[0] || !client->conversation_id[0]) return -1;
     writer_t w;
     writer_init(&w, out, capacity);
-    writer_format(&w, "{\"type\":\"audio.begin\",\"audio_id\":\"%s\",\"codec\":\"pcm-s16le\",\"sample_rate\":%lu,"
+    writer_format(&w, "{\"type\":\"%s\",\"audio_id\":\"%s\",\"codec\":\"pcm-s16le\",\"sample_rate\":%lu,"
                       "\"channels\":%u,\"duration_ms\":%lu,\"conversation_id\":\"%s\",\"turn_id\":\"%s\"}",
+                  client->transcribe_only ? "agent-input.audio.begin" : "audio.begin",
                   client->audio_id, (unsigned long)sample_rate, (unsigned)channels, (unsigned long)duration_ms,
                   client->conversation_id, client->turn_id);
     return writer_finish(&w);
@@ -348,6 +358,9 @@ static bool handle_audio(oac_client_t *client, const char *type, const cJSON *me
     if (strcmp(status, "recognized") == 0) {
         const char *turn = json_string(message, "turn_id");
         if (turn != NULL && !same(turn, client->turn_id)) return drop(client);
+        if (client->transcribe_only) {
+            return event_set(client, event, OAC_EVENT_TRANSCRIBED, OAC_PHASE_DONE, NULL, json_string(message, "text"));
+        }
         return event_set(client, event, OAC_EVENT_RECOGNIZED, OAC_PHASE_PROCESSING, NULL, json_string(message, "text"));
     }
     if (strcmp(status, "unconfigured") == 0) {

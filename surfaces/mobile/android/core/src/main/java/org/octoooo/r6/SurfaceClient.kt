@@ -11,7 +11,7 @@ import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
-data class SurfaceState(val items: List<SyncItem> = emptyList(), val status: String = "尚未配对", val pairingCode: String? = null, val scopes: Set<String> = emptySet(), val connected: Boolean = false, val mock: Boolean = true, val lastSync: Instant? = null, val error: String? = null, val pushStatus: String = "后台提醒尚未启用")
+data class SurfaceState(val attentionNotice: Boolean = false, val consumption: List<JSONObject> = emptyList(), val consumptionStatus: String = "连接后可查看 AI 消耗", val items: List<SyncItem> = emptyList(), val status: String = "尚未配对", val pairingCode: String? = null, val scopes: Set<String> = emptySet(), val connected: Boolean = false, val mock: Boolean = true, val lastSync: Instant? = null, val error: String? = null, val pushStatus: String = "后台提醒尚未启用")
 class SurfaceClient(context: Context, val readonly: Boolean = false, private val formFactor: String = "mobile", private val allowEmulator: Boolean = false, identity: SurfaceIdentity? = null) {
     private val identity = identity ?: if (readonly) SurfaceIdentity.wear() else SurfaceIdentity.companion(formFactor)
     private val appContext = context.applicationContext
@@ -20,7 +20,37 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     private val http = OkHttpClient.Builder().callTimeout(15,TimeUnit.SECONDS).connectTimeout(10,TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
     private val mutable = MutableStateFlow(SurfaceState())
     val state: StateFlow<SurfaceState> = mutable
+    private val attentionSeen = mutableSetOf<String>()
+    fun clearAttentionNotice() { mutable.value = mutable.value.copy(attentionNotice=false) }
     private val cache = SyncCache()
+    val consumptionEligible: Boolean get() = !readonly && identity.formFactor !in listOf("ambient", "wearable", "iot")
+    private var consumptionSupported = false
+    private var helloReceived = false
+    private val legacySocketEndpoints = mutableSetOf<String>()
+    private var consumptionSerial = 0
+    private var negotiatedCapabilities = listOf("device_profile", "presentation_tiers")
+    fun clearConsumption() { consumptionSerial++; mutable.value = mutable.value.copy(consumption=emptyList(),consumptionStatus="连接后可查看 AI 消耗") }
+    suspend fun refreshConsumption(days: Int) {
+        clearConsumption()
+        val unavailable = when {
+            !consumptionEligible -> "请在受信任的手机或电脑查看 AI 消耗"
+            !mutable.value.connected -> "连接后可查看 AI 消耗"
+            !consumptionSupported -> "当前网关尚不支持 AI 消耗，请更新网关"
+            "consumption:view" !in mutable.value.scopes -> "尚未授权消耗，请由主人配置工作场景权限与来源"
+            else -> null
+        }
+        if (unavailable != null) { mutable.value=mutable.value.copy(consumptionStatus=unavailable); return }
+        val g=generation;val serial=consumptionSerial
+        mutable.value=mutable.value.copy(consumptionStatus="正在读取最近采样…")
+        try {
+            val value=JSONObject(request("/v2/consumption?days=${if(days in listOf(7,30,90)) days else 30}"))
+            if(g!=generation || serial!=consumptionSerial || !mutable.value.connected || "consumption:view" !in mutable.value.scopes)return
+            val rows=value.getJSONArray("facts")
+            val facts=(0 until rows.length()).map { rows.getJSONObject(it) }
+            mutable.value=mutable.value.copy(consumption=facts,consumptionStatus=if(!value.getBoolean("configured"))"尚未连接消耗来源" else if(facts.isEmpty())"尚未授权消耗来源" else "")
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) { if(g==generation && serial==consumptionSerial && mutable.value.connected)mutable.value=mutable.value.copy(consumption=emptyList(),consumptionStatus="消耗暂不可用，请检查连接与来源授权") }
+    }
     private var generation = 0
     private var websocket: WebSocket? = null
     private var poller: Job? = null
@@ -40,6 +70,8 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     }
     fun close() { stop(); scope.cancel(); http.dispatcher.executorService.shutdown(); http.connectionPool.evictAll() }
     fun stop() {
+        attentionSeen.clear()
+        clearConsumption(); consumptionSupported=false
         assistant.reset()
         generation++; poller?.cancel(); poller=null; websocket?.cancel(); websocket=null
         http.dispatcher.cancelAll(); cache.invalidate(); refreshing=false
@@ -52,6 +84,8 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     fun restoreIfPaired() { if(vault.load()!=null)restore() }
     fun restore() { val saved=vault.load();if(saved==null){mutable.value=SurfaceState(status="尚未配对",mock=false)}else connect(saved.endpoint,saved) }
     fun rememberedEndpoint(): String = vault.load()?.endpoint.orEmpty()
+    fun presentationCredentials(): DeviceCredentials? = if (mutable.value.mock) null else credentials
+    var speechHandler: ((org.json.JSONObject) -> Unit)? = null
     fun hasBinding(): Boolean = vault.load() != null
     fun clearError() { mutable.value=mutable.value.copy(error=null) }
     fun mock(scenario: String = "calm") {
@@ -67,19 +101,22 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         val remote=try{DeviceEndpoint(text,allowEmulator,identity.allowLanHttp)}catch(_:Exception){mutable.value=SurfaceState(status=if(identity.allowLanHttp)"地址无效，请输入网关根地址"else"地址无效，请输入 HTTPS 根地址",mock=false);return}
         endpoint=remote;credentials=existing;pendingId=existing?.deviceId?:"${identity.devicePrefix}-${UUID.randomUUID()}"
         val g=generation
-        websocket=http.newWebSocket(Request.Builder().url(remote.socket).build(),object: WebSocketListener(){
-            override fun onOpen(ws:WebSocket,response:Response){scope.launch{if(g!=generation)return@launch
-                if(existing!=null)auth(ws,existing)else ws.send(JSONObject().put("type","pair.request").put("device_id",pendingId).put("label",identity.label).put("protocol_version","1.1.0").put("capabilities",JSONArray(listOf("device_profile","presentation_tiers"))).put("profile",JSONObject().put("form_factor",identity.formFactor).put("occasion",identity.occasion).put("mobility",identity.mobility).put("presentation_cap",identity.presentationCap).put("auth_class",identity.authClass)).toString())
-            }}
+        helloReceived=false
+        websocket=http.newWebSocket(Request.Builder().url(remote.socket + if(consumptionEligible && text !in legacySocketEndpoints)"?consumption=1" else "").build(),object: WebSocketListener(){
             override fun onMessage(ws:WebSocket,text:String){scope.launch{if(g!=generation)return@launch
                 try{handle(JSONObject(text),g,ws,remote.base.toString())}catch(_:Exception){cache.invalidate();mutable.value=mutable.value.copy(items=emptyList(),status="消息无效 · 内容已清除")}
             }}
-            override fun onFailure(ws:WebSocket,t:Throwable,response:Response?){scope.launch{lost(g)}}
+            override fun onFailure(ws:WebSocket,t:Throwable,response:Response?){scope.launch{
+                if(g!=generation)return@launch
+                if(!helloReceived && consumptionEligible && legacySocketEndpoints.add(text)){connect(text,existing);return@launch}
+                lost(g)
+            }}
             override fun onClosed(ws:WebSocket,code:Int,reason:String){scope.launch{lost(g)}}
         })
     }
     private fun lost(g:Int){
         if(g!=generation)return
+        clearConsumption()
         assistant.reset()
         cache.invalidate();poller?.cancel()
         val bound = vault.load() != null
@@ -97,9 +134,18 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
             restore()
         }
     }
-    private fun auth(ws:WebSocket,value:DeviceCredentials){ws.send(JSONObject().put("type","auth").put("device_id",value.deviceId).put("token",value.token).put("protocol_version","1.1.0").put("capabilities",JSONArray(listOf("device_profile","presentation_tiers"))).toString())}
+    private fun auth(ws:WebSocket,value:DeviceCredentials){ws.send(JSONObject().put("type","auth").put("device_id",value.deviceId).put("token",value.token).put("protocol_version","1.1.0").put("capabilities",JSONArray(negotiatedCapabilities)).toString())}
     private fun handle(v:JSONObject,g:Int,ws:WebSocket,endpointText:String){
         when(v.optString("type")){
+            "hello"->{
+                helloReceived=true
+                val advertised=v.optJSONArray("capabilities")?:JSONArray()
+                val supported=(0 until advertised.length()).map { advertised.optString(it) }
+                consumptionSupported=consumptionEligible && "consumption_v1" in supported
+                negotiatedCapabilities=listOf("device_profile","presentation_tiers").filter { it in supported } + if(consumptionSupported)listOf("consumption_v1")else emptyList()
+                val binding=credentials
+                if(binding!=null)auth(ws,binding)else ws.send(JSONObject().put("type","pair.request").put("device_id",pendingId).put("label",identity.label).put("protocol_version","1.1.0").put("capabilities",JSONArray(negotiatedCapabilities)).put("profile",JSONObject().put("form_factor",identity.formFactor).put("occasion",identity.occasion).put("mobility",identity.mobility).put("presentation_cap",identity.presentationCap).put("auth_class",identity.authClass)).toString())
+            }
             "pairing.required"->mutable.value=mutable.value.copy(pairingCode=v.getString("code"),status="请在主人端核对配对码")
             "pairing.approved"->{
                 if(v.getString("device_id")!=pendingId)return
@@ -126,7 +172,19 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
                 }
             }
             "audio.accepted","audio.result","assistant.reply","assistant.action_result","assistant.status"->assistant.offer(v)
-            "sync","activity.created","activity.updated","quota.updated"->if(!manualRefresh)refresh()
+            "presentation.speech"->speechHandler?.invoke(v)
+            "activity.created"->{
+                val activity=v.optJSONObject("activity")
+                if(mutable.value.connected && activity?.optString("urgency")=="high" && activity.optString("status")=="unread") {
+                    val id=activity.optString("id")
+                    if(id.isNotEmpty() && id !in attentionSeen) {
+                        if(attentionSeen.size>=256)attentionSeen.clear()
+                        attentionSeen.add(id);mutable.value=mutable.value.copy(attentionNotice=true)
+                    }
+                }
+                if(!manualRefresh)refresh()
+            }
+            "sync","activity.updated","quota.updated"->if(!manualRefresh)refresh()
         }
     }
     fun pushStatus(text:String) { mutable.value=mutable.value.copy(pushStatus=text) }
@@ -168,6 +226,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     private suspend fun request(path:String,method:String="GET",body:JSONObject?=null):String {
         val remote=endpoint?:throw IllegalStateException();val binding=credentials?:throw IllegalStateException()
         val builder=Request.Builder().url(remote.url(path)).header("Authorization","Bearer ${binding.token}").header("x-octo-device-id",binding.deviceId).header("Octoooo-Protocol-Version","1.1.0")
+        if(path.startsWith("/v2/consumption?"))builder.header("Octoooo-Consumption-Version","1").header("Cache-Control","no-store")
         if(method=="POST"){
             if(body==null)builder.post(RequestBody.create(null,ByteArray(0)))
             else builder.post(RequestBody.create("application/json; charset=utf-8".toMediaType(),body.toString()))
@@ -177,6 +236,33 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
             if(response.code==429)throw HttpFailure(429)
             check(response.code==200);response.body?.string()?:error("empty response")
         }}
+    }
+    suspend fun presentationPoster(): ByteArray? {
+        val binding = credentials ?: return null
+        val remote = endpoint ?: return null
+        val link = generation
+        suspend fun get(path: String): ByteArray = withContext(Dispatchers.IO) {
+            val request = Request.Builder().url(remote.url(path)).header("Authorization", "Bearer ${binding.token}")
+                .header("x-octo-device-id", binding.deviceId).build()
+            http.newCall(request).execute().use { response ->
+                check(response.isSuccessful)
+                val body = response.body ?: error("Missing poster")
+                check(body.contentLength() <= 512 * 1024)
+                val data = body.byteStream().readNBytes(512 * 1024 + 1)
+                check(data.size <= 512 * 1024)
+                data
+            }
+        }
+        return runCatching {
+            val avatar = JSONObject(String(get("/v2/presentation/bootstrap"), Charsets.UTF_8)).optJSONObject("avatar") ?: return null
+            if (!avatar.optBoolean("effective_enabled")) return null
+            val id = avatar.optString("id"); check(id.matches(Regex("[0-9a-f]{32}")))
+            val manifest = JSONObject(String(get("/v2/presentation/avatars/$id/manifest"), Charsets.UTF_8))
+            check(manifest.optInt("version") == avatar.optInt("version"))
+            val poster = manifest.optString("poster"); check(poster.matches(Regex("[A-Za-z0-9._-]{1,64}")))
+            val bytes = get("/v2/presentation/avatars/$id/assets/$poster")
+            if (generation == link && mutable.value.connected) bytes else null
+        }.getOrNull()
     }
     fun agentStorageKey(): String = credentials?.let { binding ->
         java.security.MessageDigest.getInstance("SHA-256").digest("${binding.endpoint}:${binding.deviceId}:${binding.token}".toByteArray()).joinToString("") { "%02x".format(it) }
@@ -217,6 +303,13 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
             .put("turn_id", turnId)
             .put("confirmation_id", confirmationId)
             .put("option", option)
+            .put("channel", "device")))
+    }
+    suspend fun assistantTurn(conversationId: String, turnId: String, text: String): JSONObject {
+        return JSONObject(request("/v1/assistant/turns", "POST", JSONObject()
+            .put("conversation_id", conversationId)
+            .put("turn_id", turnId)
+            .put("text", text)
             .put("channel", "device")))
     }
     suspend fun uploadAssistantAudio(pcm: ByteArray, conversationId: String, turnId: String, onSent: (() -> Unit)? = null): JSONObject =

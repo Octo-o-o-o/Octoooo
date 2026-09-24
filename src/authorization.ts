@@ -11,6 +11,8 @@ export interface QueryGrant {
   activity_ids: string[];
   source_keys: string[];
   include_history: boolean;
+  /** 一次授权覆盖当前与之后出现的来源、用量、消耗和事项，不再按条登记。 */
+  all_capabilities?: boolean;
 }
 
 interface AuthorizationRow {
@@ -38,12 +40,13 @@ export function parseQueryGrant(value: unknown): QueryGrant {
     throw new ClientError("查询授权格式无效");
   }
   const record = value as Record<string, unknown>;
-  const allowed = Object.keys(emptyGrant);
-  if (Object.keys(record).some((key) => !allowed.includes(key)) || typeof record.include_history !== "boolean") {
+  const allowed = [...Object.keys(emptyGrant), "all_capabilities"];
+  if (Object.keys(record).some((key) => !allowed.includes(key)) || typeof record.include_history !== "boolean" ||
+      (record.all_capabilities !== undefined && typeof record.all_capabilities !== "boolean")) {
     throw new ClientError("查询授权字段无效");
   }
   const lists = ["source_ids", "activity_ids", "source_keys"] as const;
-  const result: QueryGrant = { ...emptyGrant, include_history: record.include_history };
+  const result: QueryGrant = { ...emptyGrant, include_history: record.include_history, all_capabilities: record.all_capabilities === true };
   for (const key of lists) {
     const list = record[key];
     if (!Array.isArray(list) || list.length > 128 || list.some((id) =>
@@ -259,6 +262,7 @@ export class QueryAuthorization {
     return createHash("sha256").update(JSON.stringify([
       row.binding_id, row.generation, device.token_hash, device.scopes,
       device.presentation_cap, device.auth_class, device.occasion, device.target,
+      device.scopes.includes("consumption:view") ? [device.protocol_version, device.capabilities.includes("consumption_v1")] : null,
       row.parent_id === null ? null : this.fingerprint(row.parent_id),
     ])).digest("hex");
   }
@@ -285,7 +289,8 @@ export class QueryAuthorization {
     if (!this.active(id)) return false;
     const row = this.ensure(id);
     const grant = JSON.parse(row.grant_json) as QueryGrant;
-    if (row.mode !== "explicit" || !keys.some((key) => grant.source_keys.includes(key))) return false;
+    const listed = row.mode === "explicit" && keys.some((key) => grant.source_keys.includes(key));
+    if (grant.all_capabilities !== true && !listed) return false;
     return row.parent_id === null || this.sourceObservationAllowed(row.parent_id, keys);
   }
 
@@ -302,8 +307,8 @@ export class QueryAuthorization {
       cap = minimum(cap, saved.presentation);
     } else {
       const grant = JSON.parse(row.grant_json) as QueryGrant;
-
-      if (!grant.activity_ids.includes(activity.id) && !(grant.source_ids.includes(activity.source.id) &&
+      const coversFuture = grant.all_capabilities === true;
+      if (!coversFuture && !grant.activity_ids.includes(activity.id) && !(grant.source_ids.includes(activity.source.id) &&
           (grant.include_history || this.sequence(activity.id) > row.since_activity_sequence))) return null;
     }
     if (device.target === "mac-notification" ||

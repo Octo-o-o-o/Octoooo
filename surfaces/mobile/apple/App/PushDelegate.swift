@@ -40,7 +40,7 @@ import UserNotifications
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) { if UserDefaults.standard.bool(forKey:"octoooo.push.enabled") { store?.pushStatus = "APNs 不可用，请核对签名和网络" } }
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         await MainActor.run { Task { await self.store?.refresh() } }
-        return []
+        return [.banner, .list, .sound]
     }
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         await MainActor.run { guard let store = self.store else { return }; if !store.connected || store.isMock { store.restoreIfPaired() }; Task { await store.refresh() } }

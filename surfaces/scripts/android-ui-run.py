@@ -13,7 +13,7 @@ def record(command,name,timeout=120):
 wear='--wear' in sys.argv;pad12='--android12' in sys.argv
 emulator_sdk=root/'artifacts/r6/android-sdk' if wear or pad12 else sdk
 env['ANDROID_HOME']=str(emulator_sdk);env['ANDROID_SDK_ROOT']=str(emulator_sdk)
-module='wear' if wear else 'app';app_id='org.octoooo.r6.wear' if wear else 'org.octoooo.r6.android';test_count=1 if wear else 5
+module='wear' if wear else 'app';app_id='org.octoooo.r6.wear' if wear else 'org.octoooo.r6.android';test_count=1 if wear else 6
 matrix=[('wear','OctooooR6Wear01a095b3',5582)] if wear else [('pad12','OctooooR6Pad12_01a095b3',5580)] if pad12 else [('phone','OctooooR6Phone01a095b3',5576),('pad','OctooooR6Pad01a095b3',5578)]
 for name,avd,port in matrix:
  serial='emulator-'+str(port)

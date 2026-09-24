@@ -1,7 +1,17 @@
 import { requestPage } from '../../common/bridge.js';
+import { applyFontStep, fontMap, dimMap } from '../../common/fontstep.js';
+
+var EXTRA_FONTS = { title: 24, meta: 17, row: 23, detail: 20, input: 18 };
+var EXTRA_DIMS = { title: 38, meta: 42, rows: 140, row: 44, detail: 140, nav: 52, input: 46 };
+
 export default {
-  data: { status: '只读桥接 · 未连接', pageLabel: '', rows: [], page: 0, pages: 1, detail: '', expiry: 0 },
-  onShow() { this.load(0); },
+  data: {
+    fontStep: 0, fontStepLabel: '0', fonts: fontMap(0), dims: dimMap(0),
+    status: '只读桥接 · 未连接', pageLabel: '', rows: [], page: 0, pages: 1, detail: '', expiry: 0 },
+  onShow() {
+    applyFontStep(this, EXTRA_FONTS, EXTRA_DIMS, { header: 174, list: 140 });
+    this.load(0);
+  },
   onHide() { if (this.expiry) clearTimeout(this.expiry); this.rows = []; this.detail = ''; },
   load(index) {
     var self = this;

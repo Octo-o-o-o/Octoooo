@@ -196,7 +196,7 @@ object DisplayAmbient {
                 children["${sourceIdOf(parent)}:${sourceNative(parent)}"].orEmpty()
                     .sortedByDescending { observedAtOf(it) },
             )
-        }
+        }.sortedWith(compareBy<SourceTaskGroup> { lockTaskRank(it.familyStatus) }.thenByDescending { it.observedAt })
     }
 
     fun lockTasks(items: List<SyncItem>, limit: Int = 8): List<LockTask> {

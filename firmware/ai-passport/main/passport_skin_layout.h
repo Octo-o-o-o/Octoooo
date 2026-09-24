@@ -91,7 +91,7 @@ static void skin_quota_row(int i,bool selected_row)
         if(v->window_minutes>=1440)snprintf(period,sizeof(period),"%dd",v->window_minutes/1440);
         else if(v->window_minutes>=60)snprintf(period,sizeof(period),"%dh",v->window_minutes/60);
         else snprintf(period,sizeof(period),"%dm",v->window_minutes);
-        if(v->has_value)snprintf(part,sizeof(part),"%s %.0f%%%s",period,(double)v->used_percent,v->stale?" 旧":"");
+        if(v->has_value)snprintf(part,sizeof(part),"%s %u%%%s",period,(unsigned)(v->used_percent+0.5f),v->stale?" 旧":"");
         else snprintf(part,sizeof(part),"%s --",period);
         if(w)lv_label_set_text(dial_value[i],part);else strlcpy(text,part,sizeof(text));
     }

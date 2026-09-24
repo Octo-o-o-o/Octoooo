@@ -1,4 +1,8 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { WebSocket } from "ws";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -8,10 +12,16 @@ import {
   type Browser,
   type BrowserType,
   type Page,
+  type Route,
 } from "playwright";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { pcmToWav } from "../src/speech/wav.js";
+import { consumptionGateway } from "./helpers/consumption.js";
+// @ts-expect-error web/presentation.js is browser JavaScript without a declaration file
+import { storeZip } from "../web/presentation.js";
 import type { GatewayConfig } from "../src/config.js";
 import { Gateway } from "../src/gateway.js";
+import type { FeishuChannel } from "../src/channels/feishu/channel.js";
 import { codexThreadObservation } from "../src/adapters/codex-observer.js";
 import { sourceIdentityKey } from "../src/source-observations.js";
 import {
@@ -173,6 +183,505 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     const address = await gateway.start();
     return { gateway, baseUrl: address.url };
   }
+
+  it.each(["disconnect", "revocation"])("shows separately authorized AI consumption and drops responses after %s", async (end) => {
+    const f = await consumptionGateway();
+    const device = await f.pair("consumption-browser");
+    const catalog = await (await f.request("/v2/owner/management")).json();
+    f.gateway.authorization.replace(device.id, { source_ids: [], activity_ids: [], source_keys: [catalog.consumption_keys[0].key], include_history: false });
+    const page = await browser.newPage();
+    try {
+      await page.addInitScript(({id,token}) => { localStorage.setItem("octoooo.deviceId",id);localStorage.setItem("octoooo.deviceToken",token); }, {id:device.id,token:device.token});
+      await page.goto(f.url); await waitFor("消费端已连接",async()=> (await page.locator("#connection").innerText()).includes("已连接"));
+      await page.locator('[data-nav="usage"]').click();
+      await page.locator('[data-nav="consumption"]').click();
+      await waitFor("已观测消耗",async()=> (await page.locator("#consumption-list").innerText()).includes("110"));
+      expect(await page.locator("#consumption-list").innerText()).not.toContain("Claude");
+      expect(await page.locator("#consumption-list").innerText()).toContain("$0.12");
+      await page.locator("#consumption-sources button", { hasText: "Codex" }).click();
+      expect(await page.locator("#consumption-list").innerText()).toContain("110");
+      mkdirSync("test-results/consumption",{recursive:true});
+      await page.screenshot({path:`test-results/consumption/${engine}-desktop.png`,fullPage:true});
+      await page.setViewportSize({width:390,height:844});
+      await page.screenshot({path:`test-results/consumption/${engine}-mobile.png`,fullPage:true});
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      let release!:()=>void; const held = new Promise<void>(resolve=>{release=resolve;}); let entered!:()=>void;
+      const started = new Promise<void>(resolve=>{entered=resolve;});
+      await page.route("**/v2/consumption?*",async(route)=>{const result=await route.fetch();entered();await held;await route.fulfill({response:result}).catch(()=>undefined);});
+      await page.locator("#consumption-refresh").click(); await started;
+      if (end === "disconnect") await f.gateway.stop();
+      else {
+        const { binding_id, generation } = f.gateway.authorization.description(device.id);
+        const revoked = await f.request(`/v2/owner/management/device/${device.id}`,undefined,undefined,"PUT",{
+          binding_id,generation,scopes:["activity:view","quota:view"],
+          grant:{source_ids:[],activity_ids:[],source_keys:[],include_history:false},
+        });
+        expect(revoked.status).toBe(200);
+        await waitFor("撤权清屏",async()=> (await page.locator("#consumption-list").innerText()) === "");
+      }
+      release();
+      await waitFor("断线清屏",async()=> (await page.locator("#consumption-list").innerText()) === "");
+      expect(await page.locator("#consumption-list").innerText()).not.toContain("110");
+      if (end === "revocation") {
+        await waitFor("撤权后重新认证",async()=> (await page.locator("#consumption-status").innerText()).includes("尚未获 AI 消耗授权"));
+        expect((await f.request("/v2/consumption",device.token,device.id)).status).toBe(403);
+      }
+    } finally { await page.close(); await f.close(); }
+  });
+
+  it("keeps consumption unauthorized for quota-only devices", async () => {
+    const { baseUrl } = await startGateway(); const page = await openPage(browser,baseUrl);
+    await pairPage(page,baseUrl,true);await page.locator('[data-nav="usage"]').click();
+    let requests=0;page.on("request",request=>{if(request.url().includes("/v2/consumption"))requests++;});
+    await page.locator('[data-nav="consumption"]').click();
+    expect(await page.locator("#consumption-status").innerText()).toContain("尚未获 AI 消耗授权");
+    expect(requests).toBe(0);
+    await page.locator('[data-nav="usage"]').click(); expect(await page.locator("#quota-panel").isVisible()).toBe(true);
+  });
+
+  it("does not revive speech when bootstrap returns after disconnect", async () => {
+    const { baseUrl } = await startGateway();
+    const page = await browser.newPage();
+    try {
+      await page.goto(baseUrl, { waitUntil: "load" });
+      const posts = await page.evaluate(`(async () => {
+        const speech = await import("/presentation.js");
+        const original = window.fetch;
+        let posted = 0;
+        const json = (body) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+        let release;
+        let entered;
+        const waiting = new Promise((resolve) => { entered = resolve; });
+        const held = new Promise((resolve) => { release = resolve; });
+        window.fetch = async (input, init) => {
+          const path = String(input);
+          if (path.endsWith("/speech-jobs") && init?.method !== "POST") return json({ jobs: [] });
+          if (path.endsWith("/bootstrap")) {
+            entered(); await held;
+            return json({ tts: { desired_enabled: true } });
+          }
+          if (path.endsWith("/speech-jobs") && init?.method === "POST") {
+            posted += 1;
+            return json({ id: "stale" });
+          }
+          if (path.endsWith("/speech-jobs/stale")) return json({ state: "failed" });
+          return original(input, init);
+        };
+        try {
+          await speech.armSpeechBaseline();
+          const pending = speech.onSocketSpeech({ type: "presentation.speech", intent: "auto", opaque_ref: "a".repeat(32), origin: { turn: "b".repeat(32), result_kind: "reply" } });
+          await waiting;
+          speech.disarmSpeech();
+          release();
+          await pending;
+          return posted;
+        } finally { release(); window.fetch = original; }
+      })()`);
+      expect(posts).toBe(0);
+    } finally { await page.close(); }
+  });
+
+  it("retries a failed speech baseline and keeps a HITL that arrives during the snapshot", async () => {
+    const { baseUrl } = await startGateway();
+    const page = await browser.newPage();
+    try {
+      await page.goto(baseUrl, { waitUntil: "load" });
+      const result = await page.evaluate<{ gets: number; seen: string[] }>(`(async () => {
+        const speech = await import("/presentation.js");
+        const original = window.fetch;
+        const json = (body) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+        let gets = 0;
+        let release;
+        const held = new Promise((resolve) => { release = resolve; });
+        const seen = [];
+        window.fetch = async (input, init) => {
+          const path = String(input);
+          if (path.endsWith("/speech-jobs") && (!init || init.method !== "POST")) {
+            gets += 1;
+            if (gets === 1) throw new Error("baseline offline");
+            await held;
+            return json({ jobs: [{ id: "old-hitl" }, { id: "new-hitl" }] });
+          }
+          if (path.includes("/speech-jobs/new-hitl") && !path.endsWith("/cancel")) {
+            seen.push("new");
+            return json({ id: "new-hitl", state: "failed" });
+          }
+          if (path.includes("/speech-jobs/old-hitl")) seen.push("old");
+          if (path.endsWith("/bootstrap")) return json({ tts: { desired_enabled: true }, generation: 1 });
+          if (path.includes("/cancel")) return json({});
+          return original(input, init);
+        };
+        try {
+          await speech.armSpeechBaseline();
+          speech.onSocketSpeech({ type: "presentation.speech", intent: "hitl", job_id: "new-hitl", client_generation: 0, generation: 1 });
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          release();
+          await new Promise((resolve) => setTimeout(resolve, 200));
+          return { gets, seen };
+        } finally { release(); speech.disarmSpeech(); window.fetch = original; }
+      })()`);
+      expect(result.gets).toBeGreaterThanOrEqual(2);
+      expect(result.seen).toContain("new");
+      expect(result.seen).not.toContain("old");
+    } finally { await page.close(); }
+  });
+
+  it("cancels the captured job when start acknowledgement arrives after disarm", async () => {
+    const { baseUrl } = await startGateway();
+    const page = await browser.newPage();
+    try {
+      await page.goto(baseUrl, { waitUntil: "load" });
+      const result = await page.evaluate(`(async () => {
+        const speech = await import("/presentation.js");
+        const original = window.fetch;
+        const originalAudio = window.Audio;
+        const json = (body) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+        let release, entered, players = 0;
+        const reports = [];
+        const waiting = new Promise((resolve) => { entered = resolve; });
+        const held = new Promise((resolve) => { release = resolve; });
+        window.Audio = class { constructor() { players++; } };
+        window.fetch = async (input, init) => {
+          const path = String(input);
+          if (path.endsWith("/speech-jobs")) return json({ jobs: [] });
+          if (path.endsWith("/bootstrap")) return json({ tts: { desired_enabled: true } });
+          if (path.endsWith("/speech-jobs/late")) return json({ state: "ready" });
+          if (path.endsWith("/audio/late")) return new Response(new Uint8Array([1]), { headers: { "content-type": "audio/wav" } });
+          if (path.endsWith("/start")) { entered(); await held; return json({ may_play: true, expires_at: Date.now() + 5000, fence_id: "f" }); }
+          if (path.endsWith("/cancel") || path.endsWith("/playback")) { reports.push({path, body: JSON.parse(init.body)}); return json({}); }
+          return original(input, init);
+        };
+        try {
+          await speech.armSpeechBaseline();
+          const pending = speech.onSocketSpeech({ type: "presentation.speech", intent: "hitl", job_id: "late", client_generation: 0 });
+          await waiting;
+          speech.disarmSpeech();
+          release(); await pending;
+          return { players, reports };
+        } finally { release(); speech.disarmSpeech(); window.fetch = original; window.Audio = originalAudio; }
+      })()`);
+      expect(result).toEqual({ players: 0, reports: [{ path: "/v2/presentation/speech-jobs/late/cancel", body: {} }] });
+    } finally { await page.close(); }
+  });
+
+  it("sprite draft is not granted until explicit publication", async () => {
+    const { baseUrl } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    await pairPage(page, baseUrl);
+    const calls: string[] = [];
+    const id = "a".repeat(32);
+    await page.route("**/v2/owner/presentation/avatars**", async (route) => {
+      calls.push(new URL(route.request().url()).pathname);
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify({ id, version: 1 }) });
+    });
+    await page.locator('[data-nav="settings"]').click();
+    const png = await page.evaluate(() => {
+      const canvas = document.createElement("canvas"); canvas.width = 16; canvas.height = 16;
+      canvas.getContext("2d")!.fillRect(0, 0, 16, 16);
+      return canvas.toDataURL("image/png").split(",")[1]!;
+    });
+    await page.locator("#avatar-file").setInputFiles({ name: "portrait.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector("#avatar-canvas") as HTMLCanvasElement;
+      const pixel = canvas.getContext("2d")!.getImageData(0, 0, 1, 1).data;
+      return pixel[0] === 0 && pixel[3] === 255;
+    });
+    await page.locator("#avatar-save").click();
+    await waitFor("draft saved", async () => (await page.locator("#avatar-note").innerText()).includes("草稿已私有保存")).catch(async (error) => { throw new Error(`${String(error)}; calls=${JSON.stringify(calls)}; note=${await page.locator("#presentation-note").innerText()}`); });
+    expect(calls).toEqual(["/v2/owner/presentation/avatars"]);
+    await page.locator("#avatar-publish").click();
+    await waitFor("draft published", async () => calls.some((path) => path.endsWith("/grants")));
+    expect(calls).toEqual(["/v2/owner/presentation/avatars", "/v2/owner/presentation/avatars/publish", `/v2/owner/presentation/avatars/${id}/grants`]);
+  });
+
+  it("publishes a real image pack, grants it, renders it, and reimports its editable project", async () => {
+    const { baseUrl } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    try {
+      await pairPage(page, baseUrl);
+      await page.locator('[data-nav="settings"]').click();
+      await page.locator("#owner-token").fill(ownerToken);
+      await page.locator("#owner-form button[type=submit]").click();
+      const png = await page.evaluate(() => {
+        const canvas = document.createElement("canvas"); canvas.width = 32; canvas.height = 48;
+        const context = canvas.getContext("2d")!; context.fillStyle = "#3377aa"; context.fillRect(0, 0, 32, 48);
+        return canvas.toDataURL("image/png").split(",")[1]!;
+      });
+      await page.locator("#avatar-file").setInputFiles({ name: "owned.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector("#avatar-canvas") as HTMLCanvasElement;
+        return canvas.getContext("2d")!.getImageData(256, 256, 1, 1).data[3] === 255;
+      });
+      const download = page.waitForEvent("download");
+      await page.locator("#avatar-project").click();
+      const project = await download;
+      await page.locator("#avatar-save").click();
+      await waitFor("real isolated draft", async () => (await page.locator("#avatar-note").innerText()).includes("草稿已私有保存"), 15000).catch(async (error) => { throw new Error(`${String(error)}; ${await page.locator("#presentation-note").innerText()}`); });
+      await page.locator("#avatar-publish").click();
+      await waitFor("real publication", async () => (await page.locator("#avatar-note").innerText()).includes("草稿已发布"), 15000);
+      await page.locator("#avatar-toggle").click();
+      await waitFor("authorized runtime", async () => await page.locator("#avatar-runtime").isVisible()).catch(async (error) => { throw new Error(`${String(error)}; ${await page.locator("#presentation-note").innerText()}; ${await page.locator("#avatar-toggle").getAttribute("aria-checked")}`); });
+      expect(await page.locator("#tts-toggle").getAttribute("aria-checked")).toBe("false");
+      await page.locator("#avatar-import").setInputFiles(await project.path());
+      await waitFor("editable reimport", async () => (await page.locator("#avatar-note").innerText()).includes("可以继续编辑"));
+      expect(await page.locator("#avatar-runtime").isVisible()).toBe(true);
+      const evidence = join(process.cwd(), "artifacts", "tts-avatar-completion-20260923");
+      mkdirSync(evidence, { recursive: true });
+      await page.screenshot({ path: join(evidence, `web-avatar-journey-${engineLabel}.png`), fullPage: true });
+      await page.locator("#avatar-toggle").click();
+      await waitFor("runtime hidden", async () => await page.locator("#avatar-runtime").isHidden());
+    } finally { await page.close(); }
+  }, 45000);
+
+  it("drags the crop, exports the edit project, and imports it for more editing", async () => {
+    const { baseUrl } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    await pairPage(page, baseUrl);
+    await page.locator('[data-nav="settings"]').click();
+    const png = await page.evaluate(() => {
+      const canvas = document.createElement("canvas"); canvas.width = 32; canvas.height = 48;
+      const context = canvas.getContext("2d")!;
+      context.fillStyle = "#112233"; context.fillRect(0, 0, 32, 48);
+      return canvas.toDataURL("image/png").split(",")[1]!;
+    });
+    await page.locator("#avatar-file").setInputFiles({ name: "portrait.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+    const canvas = page.locator("#avatar-canvas");
+    await canvas.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const node = document.querySelector("#avatar-canvas") as HTMLCanvasElement | null;
+      if (!node) return false;
+      const pixel = node.getContext("2d")?.getImageData(8, 8, 1, 1).data;
+      return (pixel?.[3] ?? 0) > 0;
+    });
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error("形象画布没有布局");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 36, box.y + box.height / 2 + 18, { steps: 6 });
+    await page.mouse.up();
+    const panX = Number(await canvas.getAttribute("data-pan-x"));
+    expect(Number.isFinite(panX)).toBe(true);
+    expect(panX).not.toBe(0);
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#avatar-project").click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe("avatar-project.zip");
+    await page.locator("#avatar-file").setInputFiles([]);
+    await page.locator("#avatar-import").setInputFiles(await download.path());
+    await waitFor("project restored", async () => (await page.locator("#avatar-note").innerText()).includes("可以继续编辑") ? true : null);
+    expect(Number(await canvas.getAttribute("data-pan-x"))).toBe(panX);
+  });
+
+  it("keeps the granted runtime canvas separate from an editable project import", async () => {
+    const { baseUrl } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    await pairPage(page, baseUrl);
+    await page.locator('[data-nav="settings"]').click();
+    expect(await page.locator("#avatar-runtime").isHidden()).toBe(true);
+    const png = await page.evaluate(() => {
+      const canvas = document.createElement("canvas"); canvas.width = 8; canvas.height = 8;
+      const context = canvas.getContext("2d")!;
+      context.fillStyle = "#112233";
+      context.fillRect(0, 0, 8, 8);
+      return canvas.toDataURL("image/png").split(",")[1]!;
+    });
+    const project = storeZip([
+      { name: "project.json", data: Buffer.from(JSON.stringify({ schema: "sprite-project-v1", tier: "phone", anchors: { eyes: [0.2, 0.3], mouth: [0.4, 0.8] }, pan: { x: 6, y: -4 }, sources: { idle: "source-idle.png" } })) },
+      { name: "source-idle.png", data: Buffer.from(png, "base64") },
+    ]);
+    await page.locator("#avatar-import").setInputFiles({ name: "project.zip", mimeType: "application/zip", buffer: Buffer.from(project) });
+    await waitFor("project restored", async () => (await page.locator("#avatar-note").innerText()).includes("未裁切原图"));
+    expect(await page.locator("#avatar-runtime").isHidden()).toBe(true);
+    const pixel = await page.locator("#avatar-canvas").evaluate((canvas) => {
+      const node = canvas as HTMLCanvasElement;
+      return Array.from(node.getContext("2d")!.getImageData(256, 256, 1, 1).data);
+    });
+    expect(pixel[3]).toBe(255);
+    expect(pixel[0]).toBe(0x11);
+  });
+
+  it("queues a live voice reply during baseline and plays it on the real page", async () => {
+    const { gateway, baseUrl } = await startGateway();
+    const loud = Buffer.alloc(96000);
+    for (let index = 0; index + 1 < loud.length; index += 2) loud.writeInt16LE(32767, index);
+    const provider = createServer((_request, response) => {
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      response.end(`data: {"code":0,"data":"${loud.toString("base64")}"}\n\ndata: {"code":20000000,"message":"ok"}\n\n`);
+    });
+    await new Promise<void>((resolve) => provider.listen(0, "127.0.0.1", () => resolve()));
+    const port = (provider.address() as AddressInfo).port;
+    const page = await openPage(browser, baseUrl);
+    let releaseBaseline: ((route: Route) => void) | null = null;
+    const baselineHeld = new Promise<Route>((resolve) => { releaseBaseline = resolve; });
+    await page.route("**/v2/presentation/speech-jobs", async (route) => {
+      if (route.request().method() === "GET" && releaseBaseline) {
+        const deliver = releaseBaseline;
+        releaseBaseline = null;
+        deliver(route);
+        return;
+      }
+      await route.continue();
+    });
+    try {
+      await pairPage(page, baseUrl);
+      const deviceId = await page.evaluate(() => localStorage.getItem("octoooo.deviceId"));
+      const token = await page.evaluate(() => localStorage.getItem("octoooo.deviceToken"));
+      if (!deviceId || !token) throw new Error("页面没有设备凭据");
+      extraSecrets.push(token);
+      const ownerHeaders = { Authorization: `Bearer ${ownerToken}`, "Content-Type": "application/json" };
+      const saved = await fetch(`${baseUrl}/v2/owner/presentation/profiles`, {
+        method: "POST", headers: ownerHeaders,
+        body: JSON.stringify({
+          adapter: "doubao-v3-sse",
+          endpoint: `http://127.0.0.1:${port}/api/v3/tts/unidirectional/sse`,
+          auth_mode: "api-key", voice: "zh_female_vv_uranus_bigtts", model: "seed-tts-2.0", allow_loopback: true,
+        }),
+      });
+      expect(saved.status).toBe(200);
+      const profile = (await saved.json()) as { id: string };
+      expect((await fetch(`${baseUrl}/v2/owner/presentation/profiles/${profile.id}/secret`, { method: "POST", headers: ownerHeaders, body: JSON.stringify({ secret: "browser-fixture-key" }) })).status).toBe(200);
+      const described = await fetch(`${baseUrl}/v1/owner/devices/${deviceId}/query-grant`, { headers: { Authorization: `Bearer ${ownerToken}` } });
+      const generation = ((await described.json()) as { authorization: { generation: number } }).authorization.generation;
+      expect((await fetch(`${baseUrl}/v2/owner/presentation/grants`, {
+        method: "POST", headers: ownerHeaders,
+        body: JSON.stringify({ profile_id: profile.id, device_id: deviceId, generation, classes: ["assistant_reply"], max_calls: 2, max_bytes: 100000 }),
+      })).status).toBe(200);
+      const prefs = await fetch(`${baseUrl}/v2/owner/presentation/devices/${deviceId}/preferences`, { headers: { Authorization: `Bearer ${ownerToken}` } });
+      const revision = ((await prefs.json()) as { revision: number }).revision;
+      expect((await fetch(`${baseUrl}/v2/owner/presentation/preferences`, {
+        method: "POST", headers: ownerHeaders,
+        body: JSON.stringify({ device_id: deviceId, expected_revision: revision, desired_tts: true, desired_avatar: true, profile_id: profile.id }),
+      })).status).toBe(200);
+      const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+      const avatarId = "ab".repeat(16);
+      const pack = Buffer.from(storeZip([
+        { name: "avatar.json", data: Buffer.from(JSON.stringify({ schema: "sprite-v1", id: avatarId, version: 1, tier: "phone", poster: "poster.png", states: { idle: "poster.png", mouth_closed: "mouth_closed.png", mouth_half: "mouth_half.png", mouth_open: "mouth_open.png" }, anchors: { eyes: [0.5, 0.4], mouth: [0.5, 0.7] }, license: "user-owned" })) },
+        { name: "poster.png", data: png },
+        { name: "mouth_closed.png", data: png },
+        { name: "mouth_half.png", data: png },
+        { name: "mouth_open.png", data: png },
+      ]));
+      const uploaded = await fetch(`${baseUrl}/v2/owner/presentation/avatars`, {
+        method: "POST", headers: { Authorization: `Bearer ${ownerToken}`, "Content-Type": "application/octet-stream" }, body: pack,
+      });
+      expect(uploaded.status).toBe(201);
+      const staged = (await uploaded.json()) as { id: string };
+      expect((await fetch(`${baseUrl}/v2/owner/presentation/avatars/publish`, { method: "POST", headers: ownerHeaders, body: JSON.stringify({ id: staged.id }) })).status).toBe(200);
+      expect((await fetch(`${baseUrl}/v2/owner/presentation/avatars/${staged.id}/grants`, { method: "POST", headers: ownerHeaders, body: JSON.stringify({ device_id: deviceId }) })).status).toBe(200);
+      await page.locator('[data-nav="settings"]').click();
+      await page.evaluate(`(async () => {
+        const speech = await import("/presentation.js");
+        await speech.reloadPresentation();
+      })()`);
+      await waitFor("runtime avatar", async () => (await page.locator("#avatar-runtime").getAttribute("data-avatar")) === staged.id ? true : null).catch(async (error) => {
+        throw new Error(`${String(error)} status=${await page.locator("#avatar-status").innerText()} note=${await page.locator("#presentation-note").innerText()} hidden=${String(await page.locator("#avatar-runtime").isHidden())}`);
+      });
+      await page.evaluate(() => {
+        const Native = window.Audio;
+        (window as unknown as { __speechPlayed: number }).__speechPlayed = 0;
+        window.Audio = class extends Native {
+          constructor(...args: ConstructorParameters<typeof Audio>) {
+            super(...args);
+            this.muted = true;
+            this.addEventListener("playing", () => {
+              (window as unknown as { __speechPlayed: number }).__speechPlayed += 1;
+            });
+          }
+        };
+      });
+      const socket = new WebSocket(baseUrl.replace(/^http/, "ws") + "/ws");
+      const inbox: Array<Record<string, unknown>> = [];
+      socket.on("message", (data) => inbox.push(JSON.parse(data.toString()) as Record<string, unknown>));
+      await waitFor("hello", async () => inbox.some((item) => item.type === "hello") || null);
+      socket.send(JSON.stringify({ type: "auth", device_id: deviceId, token, protocol_version: "1.1.0", capabilities: ["device_profile", "presentation_tiers"] }));
+      await waitFor("第二连接", async () => inbox.some((item) => item.type === "auth.ok") || null);
+      socket.send(JSON.stringify({ type: "assistant.turn", conversation_id: randomUUID(), turn_id: randomUUID(), text: "帮助" }));
+      const held = await baselineHeld;
+      await held.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ jobs: [{ id: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", intent: "hitl", playback: "not_started" }] }) });
+      await waitFor("fixture speech played", () => page.evaluate("window.__speechPlayed === 1"));
+      await waitFor("mouth follows clock", async () => (await page.locator("#avatar-runtime").getAttribute("data-mouth")) === "mouth_open" ? true : null).catch(async (error) => {
+        throw new Error(`${String(error)} mouth=${String(await page.locator("#avatar-runtime").getAttribute("data-mouth"))}`);
+      });
+      expect((await page.locator("#avatar-canvas").getAttribute("data-pose")) ?? "idle").not.toMatch(/mouth_/);
+      await waitFor("natural completion closes the runtime mouth", async () => (await page.locator("#avatar-runtime").getAttribute("data-mouth")) === "mouth_closed" ? true : null);
+      expect(gateway).toBeTruthy();
+    } finally {
+      provider.close();
+    }
+  });
+
+  it("preview Blob audio reaches the real browser media player under gateway CSP", async () => {
+    const { baseUrl } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    await pairPage(page, baseUrl);
+    await page.evaluate(`window.__realSpeechStarted = false;
+      const NativeAudio = window.Audio;
+      window.Audio = class extends NativeAudio {
+        constructor(...args) { super(...args); this.addEventListener('playing', () => { window.__realSpeechStarted = true; }); }
+      };`);
+    await page.route("**/v2/presentation/**", async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      let body: unknown = {};
+      if (path.endsWith("/bootstrap")) body = { tts: { desired_enabled: false }, avatar: { desired_enabled: false } };
+      else if (path.endsWith("/previews")) body = { id: "audio-test", state: "queued" };
+      else if (path.endsWith("/speech-jobs/audio-test")) body = { state: "ready" };
+      else if (path.endsWith("/start")) body = { may_play: true, fence_id: "fence-test", expires_at: Date.now() + 5000 };
+      else if (path.includes("/audio/")) { await route.fulfill({ contentType: "audio/wav", body: pcmToWav(Buffer.alloc(24000), 24000) }); return; }
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify(body) });
+    });
+    await page.locator('[data-nav="settings"]').click();
+    await page.locator("#tts-preview").click();
+    await waitFor("actual media playing event", () => page.evaluate("window.__realSpeechStarted === true"));
+  });
+
+  it("presentation stops at the local lease deadline without another server response", async () => {
+    const { baseUrl } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    await pairPage(page, baseUrl);
+    await page.evaluate(`window.__speechPlayed = 0; window.__speechPaused = 0;
+      window.Audio = class { src = ''; async play() { window.__speechPlayed++; } pause() { window.__speechPaused++; } };`);
+    await page.route("**/v2/presentation/**", async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      let body: unknown = {};
+      if (path.endsWith("/bootstrap")) body = { tts: { desired_enabled: false }, avatar: { desired_enabled: false } };
+      else if (path.endsWith("/previews")) body = { id: "lease-test", state: "queued" };
+      else if (path.endsWith("/speech-jobs/lease-test")) body = { state: "ready" };
+      else if (path.endsWith("/start")) body = { may_play: true, fence_id: "fence-test", expires_at: Date.now() + 1000 };
+      else if (path.includes("/audio/")) { await route.fulfill({ contentType: "audio/wav", body: Buffer.from("fixture") }); return; }
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify(body) });
+    });
+    await page.locator('[data-nav="settings"]').click();
+    await page.locator("#tts-preview").click();
+    await waitFor("fixture playback", () => page.evaluate("window.__speechPlayed === 1"));
+    await waitFor("lease expiry pauses playback", () => page.evaluate("window.__speechPaused === 1"), 3000);
+    expect(await page.locator("#tts-toggle").getAttribute("aria-checked")).toBe("false");
+    expect(await page.locator("#detail-speak").isDisabled()).toBe(true);
+  });
+
+  it("飞书 owner 管理完成显式绑定、停用恢复和撤权，秘密不进入页面", async () => {
+    const directory=mkdtempSync(join(tmpdir(),"octoooo-feishu-ui-"));directories.push(directory);
+    let receive:((value:unknown)=>void)|undefined;
+    const gateway=new Gateway({...isolatedConfig(directory),feishu:{appId:"ui-app",tenant:"ui-tenant",appSecret:"synthetic-feishu-secret",audiences:[{actor:"ui-actor",chat:"ui-chat"}]}}, {feishuFactory:async()=>({async start(fn){receive=fn;},async send(){return {state:"unknown",reason:"fixture_receipt_lost"};},close(){},status(){return "fixture_connected";}})});
+    gateways.push(gateway);const address=await gateway.start();const page=await openPage(browser,address.url);await pairPage(page,address.url);
+    await page.locator('[data-nav="settings"]').click();await page.locator("#owner-token").fill(ownerToken);await page.locator("#owner-form button[type=submit]").click();
+    await waitFor("owner解锁",()=>page.locator("#owner-panel").isVisible());await page.locator('[data-nav="devices"]').click();
+    const panel=page.locator("#feishu-management");await waitFor("飞书配置",async()=>(await panel.innerText()).includes("ui-app"));
+    await panel.getByRole("button",{name:"启用已配置的测试私聊"}).click();await waitFor("飞书启动",async()=>receive?true:false);
+    receive!({event_type:"im.message.receive_v1",event_id:"ui-event",app_id:"ui-app",tenant_key:"ui-tenant",sender:{sender_type:"user",tenant_key:"ui-tenant",sender_id:{open_id:"ui-actor"}},message:{message_id:"ui-message",create_time:String(Date.now()),chat_id:"ui-chat",chat_type:"p2p",message_type:"text",content:JSON.stringify({text:"/pair"})}});
+    const channel=(gateway as unknown as {feishu:FeishuChannel}).feishu;await channel.settled();channel.tick();await channel.settled();await page.locator("#devices-refresh").click();
+    await waitFor("飞书配对",()=>panel.getByRole("button",{name:"核对并批准查询绑定"}).isVisible()).catch(async(error)=>{throw new Error(`${String(error)}: ${await panel.innerText()}; ${JSON.stringify(channel.health())}`);});
+    expect(await panel.locator('input[type="checkbox"]:checked').count()).toBe(0);
+    await panel.getByRole("button",{name:"核对并批准查询绑定"}).click();await waitFor("飞书绑定",()=>panel.getByRole("button",{name:"撤销此绑定"}).isVisible());
+    await panel.getByRole("button",{name:"停用飞书"}).click();await waitFor("恢复入口",()=>panel.getByRole("button",{name:/放弃投递/}).isVisible());
+    page.on("dialog",dialog=>void dialog.accept());await panel.getByRole("button",{name:/放弃投递/}).click();await waitFor("投递放弃",async()=>(await panel.getByRole("button",{name:/放弃投递/}).count())===0);
+    const output=await panel.innerText();expect(output).not.toContain("synthetic-feishu-secret");expect(output).not.toContain(ownerToken);
+    mkdirSync("test-results/feishu",{recursive:true});await page.screenshot({path:`test-results/feishu/${engine}-owner.png`,fullPage:true});
+    await page.setViewportSize({width:390,height:844});await panel.scrollIntoViewIfNeeded();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    await page.screenshot({path:`test-results/feishu/${engine}-owner-mobile.png`,fullPage:true});
+    await panel.getByRole("button",{name:"撤销此绑定"}).click();await waitFor("撤权",async()=>(await panel.innerText()).includes("revoked"));
+    await page.locator('[data-nav="settings"]').click();await page.locator("#owner-lock").click();expect(await panel.isVisible()).toBe(false);
+  });
 
   it.each([
     ["scope", "loaded"], ["scope", "success"], ["scope", "error"],
@@ -498,6 +1007,19 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     }
   });
 
+  it("foreground attention is visible without answering the native request", async () => {
+    const { baseUrl } = await startGateway();
+    const page = await openPage(browser, baseUrl);
+    await pairPage(page, baseUrl);
+    const observation = codexThreadObservation({ source_id: "codex", instance_id: "attention-ui", host_id: "host" },
+      { thread: { id: "waiting", status: { type: "active", activeFlags: ["waitingOnApproval"] } } }, new Date().toISOString());
+    const response = await fetch(`${baseUrl}/v2/source-observations`, { method: "POST",
+      headers: { Authorization: `Bearer ${sourceToken}`, "Content-Type": "application/json" }, body: JSON.stringify(observation) });
+    expect(response.ok).toBe(true);
+    await waitFor("attention notice", async () => (await page.locator("#toast").isVisible()) && (await page.locator("#toast").innerText()).includes("原工具"));
+    expect(await page.locator(".activity h3").allTextContents()).toContain("Codex 任务等待你处理");
+  });
+
   it("关闭 dismiss 后卡片消失且历史可见", async () => {
     const { baseUrl } = await startGateway();
     const page = await openPage(browser, baseUrl);
@@ -812,8 +1334,8 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       await waitFor("搜索浮层打开", async () =>
         (await page.locator("#palette").isVisible()) ? true : null,
       );
-      // 空查询列出四个可跳转页面
-      expect(await page.locator("#palette-results .palette-item .label").allTextContents()).toEqual(["收件箱", "仪表盘", "来源任务", "用量", "历史", "设置"]);
+      // 空查询列出可跳转页面
+      expect(await page.locator("#palette-results .palette-item .label").allTextContents()).toEqual(["收件箱", "仪表盘", "来源任务", "用量", "历史", "消耗", "设置"]);
 
       await page.locator("#palette-input").fill("palette-target");
       await waitFor("匹配到目标事项", async () =>

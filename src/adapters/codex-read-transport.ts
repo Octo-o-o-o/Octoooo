@@ -20,7 +20,11 @@ export class CodexWebSocketReadTransport implements CodexReadTransport {
       ...(credential === undefined ? {} : { headers: { Authorization: `Bearer ${credential}` } }) });
     this.socket.on("message", (wire) => {
       try {
-        const message = JSON.parse(wire.toString()) as { id?: number; result?: unknown; error?: unknown };
+        const message = JSON.parse(wire.toString()) as { id?: number | string; method?: string; result?: unknown; error?: unknown };
+        if (message.method) {
+          // Even an error consumes the shared native callback. An observer must never answer.
+          return;
+        }
         if (typeof message.id !== "number") return;
         const pending = this.pending.get(message.id);
         if (!pending) return;

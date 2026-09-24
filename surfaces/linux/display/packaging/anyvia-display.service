@@ -9,6 +9,7 @@ Type=simple
 User=anyvia
 Group=anyvia
 WorkingDirectory=/var/lib/anyvia-display
+EnvironmentFile=-/etc/anyvia-tts.env
 Environment=QT_QPA_PLATFORM=linuxfb:nographicsmodeswitch
 Environment=QT_QUICK_BACKEND=software
 Environment=QT_QPA_FB_HIDECURSOR=1

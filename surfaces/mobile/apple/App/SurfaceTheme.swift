@@ -3,12 +3,13 @@ import SwiftUI
 import OctoCore
 
 enum SurfaceTab: String, Hashable, CaseIterable {
-    case standby, usage, inbox, settings
+    case standby, usage, inbox, consumption, settings
     var title: String {
         switch self {
         case .standby: return "待机"
         case .usage: return "用量"
         case .inbox: return "事项"
+        case .consumption: return "消耗"
         case .settings: return "设置"
         }
     }
@@ -17,8 +18,65 @@ enum SurfaceTab: String, Hashable, CaseIterable {
         case .standby: return "moon.haze.fill"
         case .usage: return "chart.bar.fill"
         case .inbox: return "checklist"
+        case .consumption: return "chart.xyaxis.line"
         case .settings: return "gearshape"
         }
+    }
+    var canHide: Bool { self != .settings }
+}
+
+// 页面配置：order 存用户排过的页面 id，hidden 存被反选的页面 id。
+// SurfaceTab.allCases 声明序即默认顺序；新增 case 自动进入设置页（默认展示、补尾）。
+struct SurfacePageConfig: Codable, Equatable {
+    var order: [String] = []
+    var hidden: [String] = []
+
+    static let defaultsKey = "octoooo.pages"
+
+    static func load() -> SurfacePageConfig {
+        guard let raw = UserDefaults.standard.string(forKey: defaultsKey),
+              let config = try? JSONDecoder().decode(SurfacePageConfig.self, from: Data(raw.utf8)) else {
+            return SurfacePageConfig()
+        }
+        return config
+    }
+
+    func save() {
+        guard let data = try? JSONEncoder().encode(self),
+              let raw = String(data: data, encoding: .utf8) else { return }
+        UserDefaults.standard.set(raw, forKey: Self.defaultsKey)
+    }
+
+    // 生效顺序 = 已存顺序中的合法项在前 + 注册表新增页按声明序补尾。
+    var effectiveOrder: [SurfaceTab] {
+        var out: [SurfaceTab] = []
+        for id in order {
+            if let tab = SurfaceTab(rawValue: id), !out.contains(tab) { out.append(tab) }
+        }
+        for tab in SurfaceTab.allCases where !out.contains(tab) { out.append(tab) }
+        return out
+    }
+
+    func isHidden(_ tab: SurfaceTab) -> Bool { tab.canHide && hidden.contains(tab.rawValue) }
+
+    var visible: [SurfaceTab] { effectiveOrder.filter { !isHidden($0) } }
+
+    mutating func setHidden(_ tab: SurfaceTab, _ flag: Bool) {
+        guard tab.canHide else { return }
+        if flag {
+            if !hidden.contains(tab.rawValue) { hidden.append(tab.rawValue) }
+        } else {
+            hidden.removeAll { $0 == tab.rawValue }
+        }
+    }
+
+    mutating func move(_ tab: SurfaceTab, by delta: Int) {
+        var ids = effectiveOrder.map(\.rawValue)
+        guard let from = ids.firstIndex(of: tab.rawValue) else { return }
+        let to = from + delta
+        guard to >= 0, to < ids.count else { return }
+        ids.swapAt(from, to)
+        order = ids
     }
 }
 
@@ -99,7 +157,10 @@ struct VoiceToolbarButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Image(systemName: "mic")
+            Label("问 Anyvia", systemImage: "mic.fill")
+                .font(.callout.weight(.semibold))
+                .padding(.horizontal, 12).padding(.vertical, 10)
+                .background(Color.accentColor.opacity(0.12), in: Capsule())
         }
         .accessibilityLabel("问 Anyvia")
         .accessibilityIdentifier("voice-fab")

@@ -1,12 +1,16 @@
 #include "octo_shot.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
 #include "bsp/esp-bsp.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_wifi.h"
+#include "esp_hosted.h"
+#include "octo_audio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "hal/usb_serial_jtag_ll.h"
@@ -89,10 +93,9 @@ static void emit_payload(const uint8_t *data, size_t size)
         encoded[written] = 0;
         printf("__SHOT__%s\n", encoded);
         offset += chunk;
-        if ((offset / 48u) % 8u == 0) {
-            fflush(stdout);
-            vTaskDelay(1);
-        }
+        /* USB-JTAG 无流控：其他任务的日志穿插会挤掉整行，每行都让出并 flush。 */
+        fflush(stdout);
+        vTaskDelay(1);
     }
     fflush(stdout);
 }
@@ -114,14 +117,13 @@ static void save_sd(const char *name, const uint8_t *data, size_t size)
     ESP_LOGI(TAG, "saved %s (%u bytes)", path, (unsigned)size);
 }
 
-static esp_err_t capture(const char *name)
+/* 快照部分要求在持锁状态下调用；编码后的 rle 由调用方负责释放。 */
+static esp_err_t grab_rle(const char *name, uint8_t **rle_out, size_t *used_out,
+                          uint32_t *w_out, uint32_t *h_out)
 {
-    if (!valid_name(name)) return ESP_ERR_INVALID_ARG;
-    if (!bsp_display_lock(2000)) return ESP_ERR_TIMEOUT;
     lv_obj_update_layout(lv_screen_active());
     lv_refr_now(NULL);
-    lv_draw_buf_t *buf = lv_snapshot_take(lv_screen_active(), LV_COLOR_FORMAT_RGB565);
-    bsp_display_unlock();
+    lv_draw_buf_t *buf = lv_snapshot_take(strcmp(name, "overlay") == 0 ? lv_layer_top() : lv_screen_active(), LV_COLOR_FORMAT_RGB565);
     if (buf == NULL || buf->data == NULL) {
         ESP_LOGE(TAG, "snapshot failed name=%s", name);
         return ESP_ERR_NO_MEM;
@@ -144,6 +146,15 @@ static esp_err_t capture(const char *name)
         ESP_LOGE(TAG, "rle overflow name=%s", name);
         return ESP_ERR_NO_MEM;
     }
+    *rle_out = rle;
+    *used_out = used;
+    *w_out = width;
+    *h_out = height;
+    return ESP_OK;
+}
+
+static esp_err_t ship_rle(const char *name, uint8_t *rle, size_t used, uint32_t width, uint32_t height)
+{
     char header[160];
     snprintf(header, sizeof(header),
              "---OCTO_SHOT_BEGIN name=%s w=%lu h=%lu fmt=rle565 bytes=%lu---",
@@ -154,9 +165,21 @@ static esp_err_t capture(const char *name)
     emit_line(header);
     save_sd(name, rle, used);
     free(rle);
-    ESP_LOGI(TAG, "captured %s %lux%lu rle=%lu", name, (unsigned long)width, (unsigned long)height,
-             (unsigned long)used);
+    ESP_LOGI(TAG, "captured %s rle=%lu", name, (unsigned long)used);
     return ESP_OK;
+}
+
+static esp_err_t capture(const char *name)
+{
+    if (!valid_name(name)) return ESP_ERR_INVALID_ARG;
+    if (!bsp_display_lock(2000)) return ESP_ERR_TIMEOUT;
+    uint8_t *rle = NULL;
+    size_t used = 0;
+    uint32_t width = 0, height = 0;
+    const esp_err_t err = grab_rle(name, &rle, &used, &width, &height);
+    bsp_display_unlock();
+    if (err != ESP_OK) return err;
+    return ship_rle(name, rle, used, width, height);
 }
 
 static void apply_event(oac_event_kind_t kind, const oac_status_t *status, const char *text,
@@ -173,6 +196,9 @@ static void apply_event(oac_event_kind_t kind, const oac_status_t *status, const
 
 static void capture_assistant(void)
 {
+    /* USB-JTAG 无流控：其他任务的 ESP_LOG 穿插会挤掉 __SHOT__ 行，走查期间全局静音。 */
+    const esp_log_level_t previous = esp_log_level_get("*");
+    esp_log_level_set("*", ESP_LOG_NONE);
     oac_status_t ready = {
         .received = true,
         .supported = true,
@@ -210,10 +236,64 @@ static void capture_assistant(void)
     apply_event(OAC_EVENT_UNCONFIGURED, &ready, NULL, NULL, NULL);
     vTaskDelay(pdMS_TO_TICKS(40));
     (void)capture("assistant-unconfigured");
-    if (!bsp_display_lock(2000)) return;
-    octo_assistant_ui_set_root(false);
-    octo_assistant_ui_set_root(true);
-    bsp_display_unlock();
+    ready.stt_configured = true;
+
+    /* 项目模式合成走查：先 ESC 关掉失败态再重开面板回 A_READY；
+     * 注入演示目录只改 UI 侧目标列表。TRANSCRIBED 触发真实提交，
+     * 演示 project_id 会被网关拒绝 → 顺带覆盖失败态；project_done/queue_state 直接驱动 UI。 */
+    const octo_key_event_t esc = { .id = OCTO_KEY_ESC };
+    if (bsp_display_lock(2000)) {
+        octo_assistant_ui_key(&esc);
+        octo_assistant_ui_open();
+        bsp_display_unlock();
+    }
+    /* open() 会补拉一次真实目录，响应到达会覆盖注入的演示目录；先等它落地再注入。 */
+    vTaskDelay(pdMS_TO_TICKS(2500));
+    apply_event(OAC_EVENT_STATUS, &ready, NULL, NULL, NULL);
+    static const octo_agent_project_t demo_project = { "demo-project", "演示项目", "Codex", "rev-demo" };
+    static const octo_agent_session_t demo_session = { "demo-session", "演示会话" };
+    octo_assistant_ui_catalog(&demo_project, 1, &demo_session, 1, NULL);
+    vTaskDelay(pdMS_TO_TICKS(60));
+    (void)capture("assistant-targets");
+    const octo_key_event_t right = { .id = OCTO_KEY_RIGHT };
+    if (bsp_display_lock(2000)) {
+        octo_assistant_ui_key(&right);
+        bsp_display_unlock();
+    }
+    vTaskDelay(pdMS_TO_TICKS(60));
+    (void)capture("assistant-target-project");
+    /* 兜底：若迟到的真实目录恰好覆盖演示目录并把目标校正回通用助手，重新注入并重选项目。 */
+    octo_assistant_ui_catalog(&demo_project, 1, &demo_session, 1, NULL);
+    if (!octo_assistant_ui_project_round() && bsp_display_lock(2000)) {
+        octo_assistant_ui_key(&right);
+        bsp_display_unlock();
+    }
+    /* SUBMITTING 是亚秒瞬态：持递归锁注入事件并立即快照（失败回调同锁竞争被挡住），
+     * 锁只覆盖到快照完成，payload 输出在锁外，失败回调能及时落地。 */
+    if (bsp_display_lock(2000)) {
+        apply_event(OAC_EVENT_TRANSCRIBED, &ready, "语音输入走查测试，请忽略。", NULL, NULL);
+        uint8_t *rle = NULL;
+        size_t used = 0;
+        uint32_t width = 0, height = 0;
+        const esp_err_t err = grab_rle("assistant-submitting", &rle, &used, &width, &height);
+        bsp_display_unlock();
+        if (err == ESP_OK) (void)ship_rle("assistant-submitting", rle, used, width, height);
+    }
+    /* 提交排在动作队列里（前面可能还有真实目录拉取），等失败回调把相位推到 A_FAILED。 */
+    vTaskDelay(pdMS_TO_TICKS(12000));
+    (void)capture("assistant-submit-failed");
+    octo_assistant_ui_project_done("demo-session");
+    vTaskDelay(pdMS_TO_TICKS(60));
+    (void)capture("assistant-project-done");
+    octo_assistant_ui_queue_state("delivery_unknown", "网关未确认送达", NULL);
+    vTaskDelay(pdMS_TO_TICKS(60));
+    (void)capture("assistant-delivery-unknown");
+    if (bsp_display_lock(2000)) {
+        octo_assistant_ui_set_root(false);
+        octo_assistant_ui_set_root(true);
+        bsp_display_unlock();
+    }
+    esp_log_level_set("*", previous);
 }
 
 static void handle_line(char *line)
@@ -222,6 +302,94 @@ static void handle_line(char *line)
     size_t length = strlen(line);
     while (length > 0 && (line[length - 1] == ' ' || line[length - 1] == '\t')) {
         line[--length] = 0;
+    }
+    if (strcmp(line, "octo memory") == 0) {
+        printf("OCTO_MEMORY internal_free=%u internal_largest=%u dma_free=%u dma_largest=%u psram_free=%u\n",
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_DMA),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA),
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+        fflush(stdout);
+        return;
+    }
+    if (strcmp(line, "octo c6") == 0) {
+        esp_hosted_coprocessor_fwver_t version = {0};
+        const int rc = esp_hosted_get_coprocessor_fwversion(&version);
+        if (rc == ESP_OK) {
+            printf("OCTO_C6 rpc_rc=0 version=%u.%u.%u\n",
+                   (unsigned)version.major1, (unsigned)version.minor1, (unsigned)version.patch1);
+        } else {
+            printf("OCTO_C6 rpc_rc=%d version=unknown\n", rc);
+        }
+        fflush(stdout);
+        return;
+    }
+    if (strcmp(line, "octo wifi reconnect") == 0) {
+        printf("OCTO_WIFI disconnect_rc=%d\n", (int)esp_wifi_disconnect());
+        fflush(stdout);
+        return;
+    }
+    if (strcmp(line, "octo audio probe") == 0) {
+        printf("OCTO_AUDIO probe_rc=%d upload=disabled\n", (int)octo_audio_probe());
+        fflush(stdout);
+        return;
+    }
+    if (strcmp(line, "octo audio cancel") == 0) {
+        octo_audio_cancel();
+        printf("OCTO_AUDIO cancel_requested\n");
+        fflush(stdout);
+        return;
+    }
+    if (strcmp(line, "octo ps") == 0 || strncmp(line, "octo ps ", 8) == 0) {
+        const char *arg = line + 7;
+        while (*arg == ' ') ++arg;
+        if (*arg) {
+            wifi_ps_type_t mode;
+            if (strcmp(arg, "none") == 0) mode = WIFI_PS_NONE;
+            else if (strcmp(arg, "min") == 0) mode = WIFI_PS_MIN_MODEM;
+            else if (strcmp(arg, "max") == 0) mode = WIFI_PS_MAX_MODEM;
+            else {
+                printf("OCTO_WIFI ps=bad-arg use none|min|max\n");
+                fflush(stdout);
+                return;
+            }
+            printf("OCTO_WIFI set_ps(%d) rc=%d\n", (int)mode, (int)esp_wifi_set_ps(mode));
+        }
+        wifi_ps_type_t ps = WIFI_PS_NONE;
+        const esp_err_t rc = esp_wifi_get_ps(&ps);
+        wifi_ap_record_t ap;
+        memset(&ap, 0, sizeof(ap));
+        const esp_err_t ap_rc = esp_wifi_sta_get_ap_info(&ap);
+        printf("OCTO_WIFI ps=%d(get_rc=%d) rssi=%d(ap_rc=%d)\n",
+               (int)ps, (int)rc, (int)ap.rssi, (int)ap_rc);
+        fflush(stdout);
+        return;
+    }
+    if (strcmp(line, "octo tasks") == 0) {
+#if CONFIG_FREERTOS_USE_TRACE_FACILITY
+        const UBaseType_t n = uxTaskGetNumberOfTasks();
+        TaskStatus_t *st = malloc(n * sizeof(*st));
+        if (st == NULL) {
+            printf("OCTO_TASKS alloc failed\n");
+        } else {
+            static const char state_chr[] = "XRBSDI";
+            const UBaseType_t got = uxTaskGetSystemState(st, n, NULL);
+            printf("OCTO_TASKS count=%u\n", (unsigned)got);
+            for (UBaseType_t i = 0; i < got; ++i) {
+                const UBaseType_t s = (UBaseType_t)st[i].eCurrentState;
+                printf("task %-20s st=%c prio=%2u hwm=%u\n",
+                       st[i].pcTaskName, s < 6 ? state_chr[s] : '?',
+                       (unsigned)st[i].uxCurrentPriority,
+                       (unsigned)st[i].usStackHighWaterMark);
+            }
+            free(st);
+        }
+#else
+        printf("OCTO_TASKS trace facility disabled\n");
+#endif
+        fflush(stdout);
+        return;
     }
     if (strcmp(line, "octo shot") == 0 || strcmp(line, "octo shot current") == 0) {
         (void)capture("current");

@@ -183,6 +183,28 @@ bool seven_day(const UsageWindow& item) {
 
 bool short_window(const UsageWindow& item) { return item.window_minutes > 0 && item.window_minutes < 10080; }
 
+bool hex64(const std::string& value) {
+    if (value.size() != 64) return false;
+    for (unsigned char ch : value) {
+        if (!std::isxdigit(ch)) return false;
+    }
+    return true;
+}
+
+bool opaque_account_text(const std::string& value) {
+    const auto at = value.find('@');
+    const auto local = at == std::string::npos ? value : value.substr(0, at);
+    const auto domain = at == std::string::npos ? std::string() : lower(value.substr(at + 1));
+    if (domain == "privaterelay.appleid.com" || domain.rfind("privaterelay.appleid.com", 0) == 0) return true;
+    if (hex64(local)) return true;
+    if (local.rfind("user_", 0) == 0 && local.size() >= 13) return true;
+    if (local.size() < 8 || !std::isdigit(static_cast<unsigned char>(local[0]))) return false;
+    for (unsigned char ch : local) {
+        if (!std::isalnum(ch)) return false;
+    }
+    return true;
+}
+
 }  // namespace
 
 std::string usage_label(const UsageWindow& item) {
@@ -236,20 +258,13 @@ std::string usage_display_name(const std::string& provider) {
 }
 
 std::string usage_account_label(const UsageWindow& item) {
-    auto labeled = trim(item.account_label);
-    if (!labeled.empty()) return labeled;
     auto raw = trim(item.account);
-    if (raw.empty() || lower(raw) == "default") return {};
-    if (raw.size() == 64) {
-        bool hex = true;
-        for (char ch : raw) {
-            if (!std::isxdigit(static_cast<unsigned char>(ch))) hex = false;
-        }
-        if (hex) return {};
-    }
+    auto labeled = trim(item.account_label);
+    if (!labeled.empty() && !opaque_account_text(labeled)) return labeled;
+    if (raw.empty() || lower(raw) == "default" || opaque_account_text(raw)) return {};
     const auto at = raw.find('@');
     const auto cut = at == std::string::npos ? raw : raw.substr(0, at);
-    if (lower(cut) == lower(item.provider) || lower(cut) == lower(usage_display_name(item.provider))) return {};
+    if (opaque_account_text(cut) || lower(cut) == lower(item.provider) || lower(cut) == lower(usage_display_name(item.provider))) return {};
     return cut;
 }
 

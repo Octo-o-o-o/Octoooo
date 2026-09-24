@@ -18,6 +18,8 @@ esp_err_t octo_audio_init(void);
 esp_err_t octo_audio_start(const char *activity_id);
 /* 语音助手录音：不绑定事项，录完后上传到助手会话。 */
 esp_err_t octo_audio_start_assistant(void);
+/* Local microphone/BGM diagnostic. Always discards; never calls the upload callback. */
+esp_err_t octo_audio_probe(void);
 void octo_audio_stop(void);
 /* 取消：停止采集且不触发上传回调。 */
 void octo_audio_cancel(void);

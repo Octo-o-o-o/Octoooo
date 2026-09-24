@@ -10,6 +10,7 @@ struct StandbyView: View {
     var onOpenTasks: () -> Void
     var onOpenSettings: () -> Void = {}
     @State private var photoIndex = 0
+    @Environment(\.fontStep) private var fontStep
 
     private var unread: Int { store.activities.filter { !activityClosed($0) }.count }
     private var cutout: LockInsets {
@@ -28,8 +29,8 @@ struct StandbyView: View {
     var body: some View {
         GeometryReader { geo in
             let canvas = StandbyCanvas(size: geo.size, cutout: cutout)
-            let usage = DisplayAmbient.saverRows(UsageBoard.cards(store.usage), limit: canvas.usageLimit)
-            let tasks = DisplayAmbient.lockTasks(store.sources, limit: canvas.taskLimit)
+            let usage = DisplayAmbient.saverRows(UsageBoard.cards(store.usage), limit: fontStep.rowLimit(canvas.usageLimit))
+            let tasks = DisplayAmbient.lockTasks(store.sources, limit: fontStep.rowLimit(canvas.taskLimit))
             ZStack {
                 background
                 VStack(spacing: 0) {
@@ -184,7 +185,7 @@ struct StandbyView: View {
                             .accessibilityIdentifier("lock-battery")
                     }
                 }
-                .font(.system(size: canvas.metaSize, weight: .medium))
+                .scaledFont(size: canvas.metaSize, weight: .medium)
                 .tracking(1.8)
                 .foregroundStyle(meta)
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
@@ -205,7 +206,7 @@ struct StandbyView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if !media.weather.isEmpty {
                     Text(media.weather)
-                        .font(.system(size: canvas.weatherSize, weight: .light))
+                        .scaledFont(size: canvas.weatherSize, weight: .light)
                         .tracking(1.4)
                         .foregroundStyle(photographic ? Color.white.opacity(0.84) : Color.white.opacity(0.72))
                         .accessibilityIdentifier("lock-meta")
@@ -230,7 +231,7 @@ struct StandbyView: View {
     private func usagePanel(_ canvas: StandbyCanvas, usage: [DisplayAmbient.SaverRow], stacked: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: canvas.portraitSplit ? 8 : 10) {
             Text("用量 · 7 天")
-                .font(.system(size: 12, weight: .semibold))
+                .scaledFont(size: 12, weight: .semibold)
                 .tracking(1.6)
                 .foregroundStyle(meta)
             if usage.isEmpty {
@@ -266,7 +267,7 @@ struct StandbyView: View {
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
                         Text(percent == nil ? "—" : "\(Int(percent!))")
-                            .font(.system(size: compact ? 16 : 18, weight: .light))
+                            .scaledFont(size: compact ? 16 : 18, weight: .light)
                             .foregroundStyle(stale ? meta : ink)
                         if percent != nil {
                             Text("%").font(.caption2).foregroundStyle(meta)
@@ -284,7 +285,7 @@ struct StandbyView: View {
     private func taskPanel(_ tasks: [DisplayAmbient.LockTask], compact: Bool, hug: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("任务")
-                .font(.system(size: 12, weight: .semibold))
+                .scaledFont(size: 12, weight: .semibold)
                 .tracking(1.8)
                 .foregroundStyle(meta)
                 .padding(.bottom, 4)
@@ -343,10 +344,10 @@ struct StandbyView: View {
                 dockJump("事项", canvas: canvas, action: onOpenTasks)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(DisplayAmbient.trackTitle(media.track).ifEmpty(media.status))
-                        .font(.system(size: canvas.landscape ? 18 : 16, weight: .regular))
+                        .scaledFont(size: canvas.landscape ? 18 : 16, weight: .regular)
                         .lineLimit(1)
                     Text(DisplayAmbient.joinMeta(media.available ? (media.filterAll ? "全部" : media.folder) : "等待导入", media.available ? (media.playing ? "正在播放" : "已暂停") : media.status))
-                        .font(.system(size: canvas.landscape ? 13 : 12))
+                        .scaledFont(size: canvas.landscape ? 13 : 12)
                         .tracking(1.2)
                         .foregroundStyle(meta)
                         .lineLimit(1)
@@ -358,7 +359,7 @@ struct StandbyView: View {
                 if unread > 0 {
                     HStack(spacing: 8) {
                         Circle().fill(Color(red: 0.23, green: 0.66, blue: 0.62)).frame(width: 6, height: 6)
-                        Text("未读 \(unread)").font(.system(size: 15, weight: .medium)).foregroundStyle(ink)
+                        Text("未读 \(unread)").scaledFont(size: 15, weight: .medium).foregroundStyle(ink)
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
@@ -391,7 +392,7 @@ struct StandbyView: View {
 
     private func dockJump(_ title: String, canvas: StandbyCanvas, action: @escaping () -> Void) -> some View {
         Text(title)
-            .font(.system(size: canvas.landscape ? 15 : 13, weight: .medium))
+            .scaledFont(size: canvas.landscape ? 15 : 13, weight: .medium)
             .foregroundStyle(ink)
             .padding(.horizontal, canvas.landscape ? 12 : 10)
             .padding(.vertical, 7)
@@ -410,13 +411,13 @@ struct StandbyView: View {
                 Capsule().fill(Color.white).frame(width: 4, height: 18)
             }
         } else {
-            Text("▶").font(.system(size: 18, weight: .medium)).foregroundStyle(Color.white)
+            Text("▶").scaledFont(size: 18, weight: .medium).foregroundStyle(Color.white)
         }
     }
 
     private var dockNextMark: some View {
         HStack(spacing: 1) {
-            Text("▶").font(.system(size: 16, weight: .medium)).foregroundStyle(Color.white)
+            Text("▶").scaledFont(size: 16, weight: .medium).foregroundStyle(Color.white)
             Capsule().fill(Color.white).frame(width: 3, height: 16)
         }
     }

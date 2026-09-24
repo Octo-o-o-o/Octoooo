@@ -1,8 +1,10 @@
+import { mountConsumption } from "./usage-consumption.js";
 import {
   clearLocalIdentity,
   loadOrCreateDeviceId,
   storageKeys,
 } from "./device-id.js";
+import { armSpeechBaseline, bindPresentationSpeak, disarmSpeech, mountPresentation, onSocketSpeech, refreshOwnerDevices, setSpeechActivity } from "./presentation.js";
 
 /* ---------- DOM 工具 ---------- */
 
@@ -42,6 +44,7 @@ function fmtFull(iso) {
 }
 
 let toastTimer = 0;
+const attentionSeen = new Set();
 function toast(message, kind = "") {
   const node = $("#toast");
   node.textContent = message;
@@ -68,9 +71,114 @@ async function copyText(text, button) {
 const prefKeys = {
   skin: "octoooo.skin",
   eink: "octoooo.eink",
+  fontStep: "octoooo.fontStep",
   deviceLabel: "octoooo.deviceLabel",
   deskWidgets: "octoooo.deskWidgets",
+  pages: "octoooo.pages",
 };
+
+// 页面注册表：声明顺序即导航默认顺序；新增页面（<section> + nav-btn + 本表一行）自动进入设置「页面」。
+const PAGE_DEFS = [
+  { id: "inbox", title: "收件箱", canHide: true },
+  { id: "desk", title: "仪表盘", canHide: true },
+  { id: "sources", title: "来源任务", canHide: true },
+  { id: "usage", title: "用量", canHide: true },
+  { id: "history", title: "历史", canHide: true },
+  { id: "replies", title: "回发记录", canHide: true },
+  { id: "devices", title: "设备", canHide: true },
+  { id: "consumption", title: "消耗", canHide: true },
+  { id: "settings", title: "设置", canHide: false },
+];
+
+function loadPagesConfig() {
+  try {
+    const raw = localStorage.getItem(prefKeys.pages);
+    if (raw === null) return { order: [], hidden: [] };
+    const cfg = JSON.parse(raw);
+    return {
+      order: Array.isArray(cfg.order) ? cfg.order : [],
+      hidden: Array.isArray(cfg.hidden) ? cfg.hidden : [],
+    };
+  } catch {
+    return { order: [], hidden: [] };
+  }
+}
+
+function savePagesConfig(cfg) {
+  localStorage.setItem(prefKeys.pages, JSON.stringify(cfg));
+}
+
+// 生效顺序 = 已存顺序中的合法项在前 + 注册表新增页按声明序补尾。
+function effectivePages() {
+  const cfg = loadPagesConfig();
+  const out = [];
+  for (const id of cfg.order) {
+    if (PAGE_DEFS.some((def) => def.id === id) && !out.includes(id)) out.push(id);
+  }
+  for (const def of PAGE_DEFS) if (!out.includes(def.id)) out.push(def.id);
+  return out;
+}
+
+function hiddenPageIds() {
+  return new Set(
+    loadPagesConfig().hidden.filter((id) => {
+      const def = PAGE_DEFS.find((item) => item.id === id);
+      return def !== undefined && def.canHide;
+    }),
+  );
+}
+
+function pageVisible(id) {
+  const def = PAGE_DEFS.find((item) => item.id === id);
+  if (def === undefined) return true; // 未注册页（如 pairing）不受开关控制
+  return !def.canHide || !hiddenPageIds().has(id);
+}
+
+function firstVisiblePage() {
+  return effectivePages().find((id) => pageVisible(id)) ?? "settings";
+}
+
+// 按生效顺序重排导航按钮并重算显隐（owner 锁定的页同时受 data-owner 门控）。
+function applyPageNav() {
+  const nav = document.querySelector(".appnav");
+  if (nav === null) return;
+  const hidden = hiddenPageIds();
+  const buttons = new Map(
+    [...nav.querySelectorAll(".nav-btn")].map((btn) => [btn.dataset.nav, btn]),
+  );
+  for (const id of effectivePages()) {
+    const btn = buttons.get(id);
+    if (btn) nav.append(btn);
+  }
+  nav.querySelectorAll(".nav-btn").forEach((btn) => {
+    const ownerGated = btn.hasAttribute("data-owner") && !state.owner.unlocked;
+    btn.hidden = hidden.has(btn.dataset.nav) || ownerGated;
+  });
+}
+
+function setPageHidden(id, hidden) {
+  const def = PAGE_DEFS.find((item) => item.id === id);
+  if (def === undefined || !def.canHide) return;
+  const cfg = loadPagesConfig();
+  cfg.hidden = hidden
+    ? [...new Set([...cfg.hidden, id])]
+    : cfg.hidden.filter((item) => item !== id);
+  savePagesConfig(cfg);
+  applyPageNav();
+  if (!pageVisible(state.view)) showView(firstVisiblePage());
+}
+
+function movePage(id, delta) {
+  const ids = effectivePages();
+  const from = ids.indexOf(id);
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= ids.length) return;
+  [ids[from], ids[to]] = [ids[to], ids[from]];
+  const cfg = loadPagesConfig();
+  cfg.order = ids;
+  savePagesConfig(cfg);
+  applyPageNav();
+}
 const ownerSessionKey = "octoooo.ownerToken";
 
 function applySkin(skin) {
@@ -91,9 +199,22 @@ function applyEink(enabled) {
   toggle.setAttribute("aria-checked", String(enabled));
 }
 
+const fontSteps = ["-1", "0", "1", "2", "3"];
+
+function applyFontStep(step) {
+  const value = fontSteps.includes(step) ? step : "0";
+  document.documentElement.dataset.fontstep = value;
+  localStorage.setItem(prefKeys.fontStep, value);
+  document.querySelectorAll("#fontstep-seg button").forEach((button) => {
+    const on = button.dataset.fontstep === value;
+    button.classList.toggle("on", on);
+    button.setAttribute("aria-checked", String(on));
+  });
+}
+
 /* ---------- 状态 ---------- */
 
-const HELLO_CAPABILITIES = ["device_profile", "presentation_tiers"];
+const HELLO_CAPABILITIES = ["device_profile", "presentation_tiers", "consumption_v1"];
 const HELLO_AUTHENTICATION = ["pair.request", "auth"];
 
 const state = {
@@ -152,7 +273,7 @@ function deviceId() {
 
 function protocolHeaders() {
   if (state.protocol !== "1.1.0") return {};
-  return { "Octoooo-Protocol-Version": "1.1.0" };
+  return { "Octoooo-Protocol-Version": "1.1.0", "Octoooo-Consumption-Version": "1" };
 }
 
 function deviceHeaders() {
@@ -493,6 +614,7 @@ function handleSocketMessage(message) {
         ? device.scopes.filter((scope) => typeof scope === "string")
         : [];
     syncComposerAccess();
+    void consumptionPanel.refresh();
     $("#pairing").hidden = true;
     setConnection("已连接", "online");
     setLastError("");
@@ -500,6 +622,7 @@ function handleSocketMessage(message) {
     state.sourcesError = "";
     renderSources();
     if (state.view === "sources") void refreshSources();
+    void armSpeechBaseline().catch(() => undefined);
     if (state.view === "pairing") {
       const next = state.pendingView;
       state.pendingView = null;
@@ -524,7 +647,13 @@ function handleSocketMessage(message) {
     message.type === "activity.updated" ||
     message.type === "activity.delivery.updated"
   ) {
-    upsertActivity(message.activity);
+    const activity = message.activity;
+    if (message.type === "activity.created" && activity.urgency === "high" && activity.status === "unread" && !attentionSeen.has(activity.id)) {
+      attentionSeen.add(activity.id);
+      if (attentionSeen.size > 256) attentionSeen.delete(attentionSeen.values().next().value);
+      toast("有事项需要你查看，请打开未读事项。Agent 操作请回到原工具处理。", "attention");
+    }
+    upsertActivity(activity);
     return;
   }
   if (message.type === "reply.accepted") {
@@ -532,11 +661,16 @@ function handleSocketMessage(message) {
     toast("已回发到无工具测试端", "ok");
     return;
   }
+  if (message.type === "presentation.speech") {
+    void onSocketSpeech(message).catch(() => undefined);
+    return;
+  }
   if (message.type === "error") {
     failPendingReplies();
     setConnection(message.error, "offline");
     setLastError(message.error);
     if (["auth_failed", "device_revoked", "authorization_changed"].includes(message.code)) {
+      disarmSpeech();
       state.deviceEpoch = (state.deviceEpoch || 0) + 1;
       state.activities.clear();
       state.historyRequest = (state.historyRequest || 0) + 1;
@@ -550,6 +684,7 @@ function handleSocketMessage(message) {
       if (message.code !== "authorization_changed") localStorage.removeItem(storageKeys.token);
       const note = message.code === "authorization_changed" ? "授权已变化或接入暂停，等待重新同步" : "设备授权已失效，请重新配对";
       clearQuota(note);
+      consumptionPanel.clear(note);
       clearSources(note);
       syncComposerAccess();
     }
@@ -652,7 +787,7 @@ async function submitActivityAction(activityId, action) {
 function connect() {
   if (state.stopped) return;
   const protocol = location.protocol === "https:" ? "wss:" : "ws:";
-  const socket = new WebSocket(`${protocol}//${location.host}/ws`);
+  const socket = new WebSocket(`${protocol}//${location.host}/ws?consumption=1`);
   state.socket = socket;
   setConnection("连接中", "offline");
   socket.addEventListener("message", (event) => {
@@ -671,7 +806,9 @@ function connect() {
     if (state.socket !== socket) return;
     state.deviceEpoch = (state.deviceEpoch || 0) + 1;
     state.authed = false;
+    disarmSpeech();
     clearQuota("连接已断开，重连后重新读取用量");
+    consumptionPanel.clear("连接已断开，重连后重新读取消耗");
     clearInterval(state.pingTimer);
     failPendingReplies();
     if (state.stopped) return;
@@ -691,7 +828,7 @@ function connect() {
 
 /* ---------- 路由 ---------- */
 
-const views = ["inbox", "desk", "sources", "usage", "history", "replies", "devices", "settings", "pairing"];
+const views = ["inbox", "desk", "sources", "usage", "history", "replies", "devices", "consumption", "settings", "pairing"];
 
 function showView(name) {
   if (!state.authed && name !== "pairing") {
@@ -702,6 +839,7 @@ function showView(name) {
   if ((name === "replies" || name === "devices") && !state.owner.unlocked) {
     name = "settings";
   }
+  if (!pageVisible(name)) name = firstVisiblePage();
   state.view = name;
   for (const view of views) {
     $(`#view-${view}`).hidden = view !== name;
@@ -712,6 +850,8 @@ function showView(name) {
   if (name === "history") void renderHistory();
   if (name === "sources") void refreshSources();
   if (name === "usage") void refreshQuota();
+  if (name === "consumption") void consumptionPanel.refresh();
+  else consumptionPanel.clear();
   if (name === "desk") startDesk();
   else stopDesk();
   if (name === "replies") void renderReplies();
@@ -949,6 +1089,7 @@ function fillDetail(activity) {
   $("#detail-why").hidden = !state.owner.unlocked;
   $("#detail-why-box").hidden = true;
   $("#detail").hidden = false;
+  setSpeechActivity(activity.id);
 }
 
 function openDetail(id) {
@@ -1141,6 +1282,7 @@ const PALETTE_PAGES = [
   { view: "sources", label: "来源任务" },
   { view: "usage", label: "用量" },
   { view: "history", label: "历史" },
+  { view: "consumption", label: "消耗" },
   { view: "settings", label: "设置" },
 ];
 
@@ -1167,7 +1309,7 @@ function renderPalette(query) {
   const q = query.trim().toLowerCase();
   const items = [];
   for (const page of PALETTE_PAGES) {
-    if (!q || page.label.toLowerCase().includes(q)) {
+    if (pageVisible(page.view) && (!q || page.label.toLowerCase().includes(q))) {
       items.push({ kind: "页面", label: page.label, view: page.view });
     }
   }
@@ -1619,6 +1761,12 @@ async function refreshQuota() {
   }
 }
 
+const consumptionPanel = mountConsumption({
+  visible: () => state.view === "consumption" && state.authed,
+  allowed: () => state.authed && state.deviceScopes.includes("consumption:view"),
+  headers: deviceHeaders, identity: deviceRequestIdentity, current: deviceRequestCurrent,
+});
+
 $("#usage-refresh").addEventListener("click", () => void refreshQuota());
 setInterval(() => {
   if (state.view === "usage" && state.authed && !document.hidden) void refreshQuota();
@@ -1684,11 +1832,16 @@ function sourceTaskCounts(observations) {
   return counts;
 }
 
-const SOURCE_ORDER = { needs_attention: 0, running: 1, unconfirmed: 2, failed: 3, idle: 4, completed: 5, unknown: 6 };
+// 统一排序：待处理 > 进行中 > 已完成 > 其他（含无法确认/空闲/失败/未知），同级按最后观测时间降序。
+const SOURCE_ORDER = { needs_attention: 0, running: 1, completed: 2 };
+
+function sourceTaskRank(observation) {
+  return SOURCE_ORDER[sourceTaskState(observation).key] ?? 3;
+}
 
 function sortedSourceTasks(observations) {
   return [...observations].sort((a, b) => {
-    const rank = (SOURCE_ORDER[sourceTaskState(a).key] ?? 9) - (SOURCE_ORDER[sourceTaskState(b).key] ?? 9);
+    const rank = sourceTaskRank(a) - sourceTaskRank(b);
     return rank !== 0 ? rank : b.source_observed_at.localeCompare(a.source_observed_at);
   });
 }
@@ -1743,11 +1896,14 @@ function nestSourceTasks(observations) {
     list.push(item);
     children.set(parentKey, list);
   }
-  return sortedSourceTasks(observations.filter((item) => !nested.has(`${item.source_id}:${item.native_id}`))).map((parent) => {
+  const groups = observations.filter((item) => !nested.has(`${item.source_id}:${item.native_id}`)).map((parent) => {
     const kids = sortedSourceTasks(children.get(`${parent.source_id}:${parent.native_id}`) ?? []);
     const observed = [parent, ...kids].reduce((latest, item) => item.source_observed_at > latest ? item.source_observed_at : latest, parent.source_observed_at);
-    return { parent: observed === parent.source_observed_at ? parent : { ...parent, source_observed_at: observed }, children: kids };
+    const rank = Math.min(...[parent, ...kids].map((item) => sourceTaskRank(item)));
+    return { parent: observed === parent.source_observed_at ? parent : { ...parent, source_observed_at: observed }, children: kids, rank };
   });
+  return groups.sort((a, b) => a.rank - b.rank
+    || b.parent.source_observed_at.localeCompare(a.parent.source_observed_at));
 }
 
 function sourceTaskGroup(parent, children) {
@@ -1951,6 +2107,7 @@ async function renderDevices() {
     devicesContainer.append(deviceCard(device));
   }
   renderManagedSources(state.owner.management);
+  void renderFeishuManagement(epoch, token);
   pairingsContainer.replaceChildren();
   if (state.owner.pairings.length === 0) {
     pairingsContainer.append(el("p", "section-note", "没有待批准的配对。"));
@@ -2039,8 +2196,11 @@ function devicePermissionEditor(device) {
   const details = el("details", "management-permissions");
   details.append(el("summary", "", "配置权限"));
   const form = el("form", "management-form");
-  const scopeNames = { "activity:view": "查看事项", "activity:read": "标记已读 / 关闭", "reply:create": "文本回发", "quota:view": "查看账号用量", "event:create": "投递事件" };
+  const scopeNames = { "consumption:glance": "公开屏消耗概览（7日token与参考美元，无账号/会话）", "activity:view": "查看事项", "activity:read": "标记已读 / 关闭", "reply:create": "文本回发", "quota:view": "查看账号用量", "consumption:view": "查看 AI token 与参考成本（最近90日）", "event:create": "投递事件" };
   const allowed = device.role === "surface" ? ["activity:view", "activity:read", "reply:create", "quota:view"] : device.role === "observer" ? ["activity:view"] : ["event:create"];
+  if (device.role === "surface" && device.target === "web-surface" && device.auth_class === "strong" && device.occasion === "work" && device.presentation_cap === "full" &&
+      !["wearable", "ambient", "iot"].includes(device.form_factor) && !device.authorization.parent_id && device.capabilities?.includes("consumption_v1")) allowed.push("consumption:view");
+  if (device.role === "surface" && device.target === "web-surface" && device.presentation_cap !== "silent" && !device.authorization.parent_id) allowed.push("consumption:glance");
   const scopes = new Map(allowed.map((scope) => [scope, managementCheckbox(form, scopeNames[scope], device.scopes.includes(scope))]));
   const preset = el("button", "btn small", "使用只读权限模板"); preset.type = "button";
   preset.addEventListener("click", () => { for (const [scope, input] of scopes) input.checked = scope === "activity:view"; });
@@ -2057,6 +2217,7 @@ function devicePermissionEditor(device) {
   const keys = new Map(auth.grant.source_keys.map((key) => [key, `已有授权 key：${key}`]));
   for (const source of catalog.sources) keys.set(source.key, `任务：${source.identity.source_id} / ${source.identity.host_id} / ${source.identity.instance_id}`);
   for (const usage of catalog.usage_keys) keys.set(usage.key, `用量：${usage.label}`);
+  for (const source of catalog.consumption_keys ?? []) keys.set(source.key, `AI 消耗（最近90日）：${source.label}`);
   const sourceChoices = [...sourceIds].map(([id, label]) => [id, managementCheckbox(grants, label, auth.grant.source_ids.includes(id))]);
   const keyChoices = [...keys].map(([key, label]) => [key, managementCheckbox(grants, label, auth.grant.source_keys.includes(key))]);
   const activityChoices = auth.grant.activity_ids.map((id) => [id, managementCheckbox(grants, `单项授权：${id}`, true)]);
@@ -2270,9 +2431,7 @@ async function setContext(context) {
 function updateOwnerUI() {
   $("#owner-panel").hidden = !state.owner.unlocked;
   $("#owner-lock-row").hidden = state.owner.unlocked;
-  document.querySelectorAll(".nav-btn[data-owner]").forEach((btn) => {
-    btn.hidden = !state.owner.unlocked;
-  });
+  applyPageNav();
   updateContextUI();
   if (state.view === "pairing") renderPendingApprovals();
 }
@@ -2383,6 +2542,7 @@ async function unlockOwner(token) {
   if (epoch !== state.owner.identityEpoch) return;
   if (state.view === "desk") startDesk();
   toast("管理面已解锁（仅本会话）", "ok");
+  void refreshOwnerDevices().catch(() => undefined);
 }
 
 function lockOwner() {
@@ -2419,7 +2579,60 @@ function renderSettings() {
       $("#gateway-health").textContent = "不可达";
     });
   renderWidgetToggles();
+  renderPageToggles();
   updateOwnerUI();
+  mountPresentation();
+}
+
+// 设置「页面」卡：开关显隐 + 上移/下移排序，与导航和路由共用同一注册表。
+function renderPageToggles() {
+  const container = $("#page-toggles");
+  if (container === null) return;
+  const order = effectivePages();
+  const hidden = hiddenPageIds();
+  const wrap = el("div", "widget-toggles");
+  order.forEach((id, index) => {
+    const def = PAGE_DEFS.find((item) => item.id === id);
+    if (def === undefined) return;
+    const row = el("div", "widget-toggle-row");
+    const up = el("button", "btn small", "↑");
+    up.type = "button";
+    up.disabled = index === 0;
+    up.setAttribute("aria-label", `上移${def.title}`);
+    up.addEventListener("click", () => {
+      movePage(id, -1);
+      renderPageToggles();
+    });
+    const down = el("button", "btn small", "↓");
+    down.type = "button";
+    down.disabled = index === order.length - 1;
+    down.setAttribute("aria-label", `下移${def.title}`);
+    down.addEventListener("click", () => {
+      movePage(id, 1);
+      renderPageToggles();
+    });
+    const label = el("span", "", `${index + 1}. ${def.title}`);
+    label.className = hidden.has(id) ? "page-off" : "";
+    row.append(label);
+    if (def.canHide) {
+      const toggle = el("button", "switch");
+      toggle.type = "button";
+      const on = !hidden.has(id);
+      toggle.setAttribute("aria-pressed", String(on));
+      toggle.setAttribute("aria-checked", String(on));
+      toggle.setAttribute("aria-label", `显示${def.title}`);
+      toggle.addEventListener("click", () => {
+        setPageHidden(id, on);
+        renderPageToggles();
+      });
+      row.append(toggle);
+    } else {
+      row.append(el("span", "sub", "常驻"));
+    }
+    row.append(up, down);
+    wrap.append(row);
+  });
+  container.replaceChildren(wrap);
 }
 
 /* ---------- 配对 ---------- */
@@ -2447,6 +2660,7 @@ function updatePairingExpiry() {
 function resetIdentity() {
   if (!confirm("将删除本机设备 ID 与登录令牌，并重新配对。确定继续？")) return;
   state.stopped = true;
+  disarmSpeech();
   clearInterval(state.pingTimer);
   clearInterval(expiryTimer);
   if (state.socket !== null) {
@@ -2469,6 +2683,9 @@ function bindEvents() {
   });
   $("#eink-toggle").addEventListener("click", () => {
     applyEink(document.documentElement.dataset.eink !== "true");
+  });
+  document.querySelectorAll("#fontstep-seg button").forEach((button) => {
+    button.addEventListener("click", () => applyFontStep(button.dataset.fontstep));
   });
 
   $("#composer-form").addEventListener("submit", (event) => {
@@ -2506,6 +2723,7 @@ function bindEvents() {
   $("#devices-refresh").addEventListener("click", () => void renderDevices());
 
   $("#detail-close").addEventListener("click", closeDetail);
+  bindPresentationSpeak($("#detail-speak"));
   $("#detail").addEventListener("click", (event) => {
     if (event.target === $("#detail")) closeDetail();
   });
@@ -2616,6 +2834,8 @@ function bindEvents() {
 function boot() {
   applySkin(localStorage.getItem(prefKeys.skin) ?? "console");
   applyEink(localStorage.getItem(prefKeys.eink) === "1");
+  applyFontStep(localStorage.getItem(prefKeys.fontStep) ?? "0");
+  applyPageNav();
 
   const sessionToken = sessionStorage.getItem(ownerSessionKey);
   if (sessionToken) {
@@ -2658,3 +2878,75 @@ function registerServiceWorker() {
 }
 
 boot();
+
+
+async function renderFeishuManagement(epoch, token) {
+  const container = $("#feishu-management");
+  try {
+    const channel = await ownerFetchJson("/v2/owner/feishu");
+    if (!ownerIdentityCurrent(epoch, token)) return;
+    container.replaceChildren();
+    if (!channel.configured) {
+      container.append(el("p", "section-note", `${channel.failure ? "飞书配置无效，渠道保持关闭。" : "飞书尚未配置。"}请按飞书运行手册在本机配置应用、租户及已授权测试私聊；不要在聊天中发送密钥。`));
+      return;
+    }
+    container.append(el("p", "section-note", `应用 ${channel.app_id} · 租户 ${channel.tenant} · ${channel.connection}${channel.failure ? ` · ${channel.failure}` : ""}`));
+    container.append(el("p", "section-note", "真实渠道与原生控制验收分开。未完成原生策略与真实写入验收时，提问能力保持关闭。"));
+    const mutate = async (body) => {
+      if (!ownerIdentityCurrent(epoch, token)) return;
+      await ownerFetchJson("/v2/owner/feishu", { method: "POST", body: JSON.stringify(body) });
+      if (ownerIdentityCurrent(epoch, token)) await renderDevices();
+    };
+    const toggle = el("button", "btn small", channel.enabled ? "停用飞书" : "启用已配置的测试私聊");
+    toggle.type = "button";
+    toggle.addEventListener("click", () => { void mutate({ action: "enable", enabled: !channel.enabled }).catch((error) => toast(error.message)); });
+    container.append(toggle);
+    for (const binding of channel.bindings) {
+      const card = el("div", "setcard");
+      card.append(el("p", "", `操作者 ${binding.actor} · 私聊 ${binding.chat}`));
+      card.append(el("p", "section-note", `状态 ${binding.state} · 提醒 ${binding.subscribed ? "已订阅" : "未订阅"} · 安装 ${binding.device}`));
+      if (binding.state === "active") {
+        const revoke = el("button", "btn small danger", "撤销此绑定"); revoke.type = "button";
+        revoke.addEventListener("click", () => { void mutate({action:"revoke",binding:binding.id}).catch((error) => toast(error.message)); });
+        card.append(revoke);
+      } else {
+        const pairing = channel.pending_pairings.find((item) => item.binding === binding.id);
+        if (pairing) {
+          const form = el("form", "management-form");
+          form.append(el("p", "section-note", `配对码 ${pairing.code}。核对上述操作者与私聊后，选择允许查看的内容。默认无权限，不授予项目控制权。`));
+          const sourceChoices = [["webhook", managementCheckbox(form, "事项：webhook", false)]];
+          const keyChoices = [];
+          for (const source of state.owner.management.sources) keyChoices.push([source.key, managementCheckbox(form, `任务：${source.identity.source_id} / ${source.identity.host_id}`, false)]);
+          for (const usage of state.owner.management.usage_keys) keyChoices.push([usage.key, managementCheckbox(form, `用量：${usage.label}`, false)]);
+          const history = managementCheckbox(form, "包括所选事项来源的历史记录", false);
+          const approve = el("button", "btn small", "核对并批准查询绑定"); approve.type = "submit"; form.append(approve);
+          form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            void mutate({action:"approve",binding:binding.id,code:pairing.code,grant:{ source_ids:sourceChoices.filter(([,input]) => input.checked).map(([id]) => id), activity_ids:[], source_keys:keyChoices.filter(([,input]) => input.checked).map(([id]) => id), include_history:history.checked }}).catch((error) => toast(error.message));
+          }); card.append(form);
+        }
+      }
+      container.append(card);
+    }
+    if (!channel.enabled) {
+      for (const row of channel.recovery.outbox) {
+        const button = el("button", "btn small", `放弃投递 ${row.id}（${row.state}）`);
+        button.addEventListener("click", () => { if (confirm("已核对目标私聊？放弃仅清除待核对投递，不撤回已送达消息，也不重新执行任务。")) void mutate({action:"abandon_outbox",id:row.id}).catch((error)=>toast(error.message)); });
+        container.append(button);
+      }
+      for (const row of channel.recovery.inbox) {
+        const button = el("button", "btn small", `丢弃待处理消息 ${row.message}`);
+        button.addEventListener("click", () => { if (confirm("已核对 Agent 队列？丢弃只终止渠道重试，不能撤销可能已经受理的任务。")) void mutate({action:"discard_inbox",id:row.id}).catch((error)=>toast(error.message)); });
+        container.append(button);
+      }
+      if (channel.faults.length) {
+        const button = el("button", "btn small danger", "确认提醒历史缺口并重置订阅");
+        button.addEventListener("click", () => { if (confirm("已通过任务、未读事项与 Agent 队列核对当前状态？此操作丢弃提醒积压，要求用户重新订阅，不补发历史提醒。")) void mutate({action:"acknowledge_gap"}).catch((error)=>toast(error.message)); });
+        container.append(button);
+      }
+    }
+    container.append(el("p", "section-note", `投递状态：${channel.outbox.map((item) => `${item.state} ${item.count}`).join(" · ") || "暂无投递"}。unknown 不会自动重发。`));
+  } catch (error) {
+    if (ownerIdentityCurrent(epoch, token)) container.replaceChildren(el("p", "section-note", `飞书诊断失败：${error.message}`));
+  }
+}

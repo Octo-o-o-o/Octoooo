@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import Database from "better-sqlite3";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentInput } from "../src/agent-input.js";
 import { type AgentControl, type NativeThread } from "../src/adapters/codex-control.js";
 
@@ -12,7 +12,7 @@ class Runtime implements AgentControl {
   sent: string[] = [];
   fail = false;
   creates = 0;
-  async create(cwd: string) { this.creates++; const t = { id: randomUUID(), cwd, status: { type: "idle" }, turns: [] }; this.threads.set(t.id, t); return t; }
+  async create(cwd: string): Promise<NativeThread> { this.creates++; const t = { id: randomUUID(), cwd, status: { type: "idle" }, turns: [] }; this.threads.set(t.id, t); return t; }
   async inspect(id: string) { return this.threads.get(id)!; }
   async resume(id: string) { return this.inspect(id); }
   async append(id: string, text: string) {
@@ -26,11 +26,11 @@ class Runtime implements AgentControl {
   complete() { for (const t of this.threads.values()) { t.status = { type: "idle" }; for (const turn of t.turns) { turn.status = "completed"; turn.items = [{ type: "agentMessage", text: "真实来源替身结果" }]; } } }
 }
 const cleanups: Array<() => void> = [];
-afterEach(() => { for (const cleanup of cleanups.splice(0)) cleanup(); });
-function setup() {
+afterEach(() => { vi.restoreAllMocks(); for (const cleanup of cleanups.splice(0)) cleanup(); });
+function setup(restrictedDispatch: () => boolean = () => true) {
   const directory = mkdtempSync(join(tmpdir(), "anyvia-input-")); const db = new Database(join(directory, "db"));
   const runtime = new Runtime(); let identity: string | null = "binding-1";
-  const service = new AgentInput(db, () => identity, () => runtime);
+  const service = new AgentInput(db, () => identity, () => runtime, restrictedDispatch);
   const project = service.register({ name: "test", cwd: directory, endpoint: "ws://127.0.0.1:19999", exclusive_runtime: true });
   service.grant({ device_id: "phone", project_id: project.id, steer: true, expires_at: Date.now() + 100000 });
   cleanups.push(() => { db.close(); rmSync(directory, { recursive: true, force: true }); });
@@ -41,6 +41,81 @@ function setup() {
 }
 
 describe("project native input", () => {
+  it("starts one timer; stop is terminal and repeated stop is harmless", async () => {
+    const f = setup(); vi.useFakeTimers();
+    try {
+      f.service.start(); f.service.start(); expect(vi.getTimerCount()).toBe(1);
+      await f.service.stop(); await f.service.stop(); expect(vi.getTimerCount()).toBe(0);
+      expect(() => f.service.start()).toThrow("已停止");
+    } finally { await f.service.stop(); vi.clearAllTimers(); vi.useRealTimers(); }
+  });
+  it("device and identity filters survive regrant; steer needs its own grant and current revision", async () => {
+    const f = setup(); const first = f.create(); await f.service.settled();
+    f.service.grant({ device_id: "other", project_id: f.project.id, steer: true, expires_at: Date.now() + 60000 });
+    expect(f.service.messages("other", first.session_id).messages).toEqual([]);
+    expect(() => f.service.get("other", first.id)).toThrow("不可见");
+    const next = f.append(first.session_id, "queued"); await f.service.settled();
+    const action = { action_id: randomUUID(), request_id: next.id, revision: next.revision, action: "steer", expected_turn_id: f.service.get("phone", first.id).native_turn };
+    f.service.grant({ device_id: "phone", project_id: f.project.id, steer: false, expires_at: Date.now() + 60000 });
+    await expect(f.service.action("phone", action)).rejects.toThrow("授权");
+    f.service.grant({ device_id: "phone", project_id: f.project.id, steer: true, expires_at: Date.now() + 60000 });
+    await expect(f.service.action("phone", { ...action, revision: next.revision + 1 })).rejects.toThrow("队列已变化");
+    const rebound = new AgentInput(f.db, () => "binding-2", () => f.runtime);
+    rebound.grant({ device_id: "phone", project_id: f.project.id, steer: true, expires_at: Date.now() + 60000 });
+    expect(rebound.messages("phone", first.session_id).messages).toEqual([]);
+    expect(() => rebound.get("phone", first.id)).toThrow("失效");
+    expect(f.runtime.sent).toHaveLength(1);
+  });
+  it("coalesces known native invalidations and still reconciles through exact queries", async () => {
+    const f=setup();let invalidated:((id:string)=>void)|undefined;
+    Object.assign(f.runtime,{onInvalidated:(listener:(id:string)=>void)=>{invalidated=listener;}});
+    const request=f.create();await f.service.settled();f.runtime.complete();
+    const native=f.service.messages("phone",request.session_id).session.native_id!;
+    const inspected=vi.spyOn(f.runtime,"inspect");vi.useFakeTimers();
+    try {
+      invalidated!("foreign");for(let i=0;i<20;i++)invalidated!(native);
+      expect(f.service.get("phone",request.id).state).toBe("delivered");
+      await vi.advanceTimersByTimeAsync(100);await f.service.settled();
+      expect(f.service.get("phone",request.id).state).toBe("completed");expect(inspected).toHaveBeenCalledTimes(1);
+      await f.service.stop();invalidated!(native);expect(vi.getTimerCount()).toBe(0);
+    } finally {vi.useRealTimers();}
+  });
+  it("a restricted create receipt cannot authorize an implicit resume when the new thread is not loaded",async()=>{
+    const f=setup();f.service.restrictDevice("phone");const create=f.runtime.create.bind(f.runtime);
+    f.runtime.create=async(cwd)=>({...await create(cwd),status:{type:"notLoaded"},policy:{filesystem:"read-only",approval:"never",network:"disabled",externalTools:"unverified",source:"create-receipt"}});
+    const resume=vi.spyOn(f.runtime,"resume");const request=f.create();await f.service.settled();
+    expect(f.service.get("phone",request.id)).toMatchObject({state:"failed",reason:"existing_session_policy_unverified"});
+    expect(resume).not.toHaveBeenCalled();expect(f.runtime.sent).toEqual([]);
+  });
+  it("restricted release gate is checked again after create awaits, and is closed by default", async () => {
+    let allowed = true; const f = setup(() => allowed); f.service.restrictDevice("phone");
+    const create = f.runtime.create.bind(f.runtime);
+    f.runtime.create = async (cwd) => { const thread = await create(cwd); allowed = false; return thread; };
+    const message = f.create(); await f.service.settled();
+    expect(f.service.get("phone",message.id)).toMatchObject({state:"failed",reason:"restricted_release_gate_closed"});
+    expect(f.runtime.sent).toEqual([]);
+    const recovered = new AgentInput(f.db,()=>"binding-1",()=>f.runtime);
+    const other = recovered.submit("phone",{request_id:randomUUID(),project_id:f.project.id,workspace_revision:f.project.workspace,text:"blocked default"});
+    await recovered.settled(); expect(recovered.get("phone",other.id).reason).toBe("restricted_release_gate_closed");
+    expect(f.runtime.creates).toBe(1);
+  });
+  it("restricted IM devices cannot send with unknown effective policy or adopt/resume metadata", async () => {
+    const f = setup(); f.service.restrictDevice("phone");
+    const first = f.create(); await f.service.settled();
+    expect(f.service.get("phone", first.id)).toMatchObject({state:"failed",reason:"effective_native_policy_unverified"});
+    expect(f.runtime.sent).toEqual([]);
+    const next = f.append(first.session_id,"old thread"); await f.service.settled();
+    expect(f.service.get("phone",next.id)).toMatchObject({state:"failed",reason:"existing_session_policy_unverified"});
+    expect(f.runtime.sent).toEqual([]);
+  });
+  it("restricted new session requires an effective create receipt, separate from the channel acceptance gate", async () => {
+    const f = setup(); f.service.restrictDevice("phone"); const create=f.runtime.create.bind(f.runtime);
+    f.runtime.create=async(cwd)=>({...await create(cwd),policy:{filesystem:"read-only",approval:"never",network:"disabled",externalTools:"unverified",source:"create-receipt"}});
+    const first=f.create();await f.service.settled();expect(f.service.get("phone",first.id).state).toBe("delivered");
+    const next=f.append(first.session_id,"steer");await f.service.settled();
+    await expect(f.service.action("phone",{action_id:randomUUID(),request_id:next.id,revision:next.revision,action:"steer",expected_turn_id:f.service.get("phone",first.id).native_turn})).rejects.toThrow();
+    expect(f.runtime.sent).toHaveLength(1);
+  });
   it("creates once, preserves full input and follows up in exact thread; busy defaults to FIFO", async () => {
     const f = setup(); const first = f.create("a".repeat(350) + "不要提交"); await f.service.settled();
     const a = f.service.get("phone", first.id); expect(a.state).toBe("delivered"); expect(f.runtime.creates).toBe(1);
@@ -113,6 +188,54 @@ describe("project native input", () => {
     const f = setup(); const create = f.runtime.create.bind(f.runtime);
     f.runtime.create = async (cwd: string) => { const native = await create(cwd); f.revoke(); return native; };
     f.create(); await f.service.settled(); expect(f.runtime.creates).toBe(1); expect(f.runtime.sent).toEqual([]);
+  });
+  it.each(["create", "inspect", "resume"] as const)("input expiring during native %s is not dispatched", async (phase) => {
+    const f = setup();
+    f.service.grant({ device_id: "phone", project_id: f.project.id, steer: true, expires_at: Date.now() + 7 * 86400000 });
+    let sessionId: string | undefined;
+    if (phase !== "create") {
+      const first = f.create(); await f.service.settled();
+      f.runtime.complete(); await f.tick(); sessionId = first.session_id;
+      if (phase === "resume") for (const thread of f.runtime.threads.values()) thread.status = { type: "notLoaded" };
+    }
+    const sentBefore = [...f.runtime.sent];
+    let release!: () => void, entered!: () => void;
+    const waiting = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { entered = resolve; });
+    const original = f.runtime[phase].bind(f.runtime);
+    f.runtime[phase] = async (argument: string) => {
+      const thread = await original(argument);
+      entered(); await waiting;
+      if (phase === "resume") thread.status = { type: "idle" };
+      return thread;
+    };
+    const message = sessionId ? f.append(sessionId, "等待期间到期的输入") : f.create("等待期间到期的输入");
+    try {
+      await started;
+      vi.spyOn(Date, "now").mockReturnValue(message.expires_at);
+    } finally { release(); await f.service.settled(); }
+    expect(f.service.get("phone", message.id)).toMatchObject({ state: "expired", reason: "queue_expired" });
+    expect(f.runtime.sent).toEqual(sentBefore);
+    expect(f.runtime.creates).toBe(1);
+  });
+  it("input expiring while previous turn history loads does not resume or append", async () => {
+    const f = setup();
+    f.service.grant({ device_id: "phone", project_id: f.project.id, steer: true, expires_at: Date.now() + 7 * 86400000 });
+    const first = f.create(); await f.service.settled(); f.runtime.complete();
+    const inspect = f.runtime.inspect.bind(f.runtime), lookup = f.runtime.lookupTurn.bind(f.runtime);
+    f.runtime.inspect = async (id) => ({ ...await inspect(id), status: { type: "notLoaded" }, turns: [] });
+    let release!: () => void, entered!: () => void;
+    const waiting = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { entered = resolve; });
+    f.runtime.lookupTurn = async (id, turn) => { entered(); await waiting; return lookup(id, turn); };
+    const resume = vi.spyOn(f.runtime, "resume");
+    const next = f.append(first.session_id, "历史读取期间到期的输入");
+    try { await started; vi.spyOn(Date, "now").mockReturnValue(next.expires_at); }
+    finally { release(); await f.service.settled(); }
+    expect(f.service.get("phone", first.id).state).toBe("completed");
+    expect(f.service.get("phone", next.id)).toMatchObject({ state: "expired", reason: "queue_expired" });
+    expect(resume).not.toHaveBeenCalled();
+    expect(f.runtime.sent).toEqual(["第一步不要修改文件"]);
   });
   it("dispatching at restart becomes unknown and prevents steer or automatic replay", async () => {
     const f = setup(); const first = f.create(); await f.service.settled();

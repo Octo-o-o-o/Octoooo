@@ -44,6 +44,7 @@ targets:
         CFBundleSpokenName: 阿尼娅
         CFBundleShortVersionString: "1.0.9"
         CFBundleVersion: "11"
+        NSLocalNetworkUsageDescription: 连接你配置并授权的局域网 Anyvia 网关
         NSMicrophoneUsageDescription: 用于向 Anyvia 口述查询用量和任务
         NSSpeechRecognitionUsageDescription: 将口述转为文字后发给已授权网关
         NSPhotoLibraryUsageDescription: 选取照片作为待机背景，仅保存在本 App
@@ -113,6 +114,15 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Watch/OctooooWatch.entitlements
         SDKROOT: watchos
         INFOPLIST_KEY_WKWatchOnly: YES
+  OctooooPresentationTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [PresentationTests]
+    dependencies:
+      - target: Octoooo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.octoooo.r6.presentationtests
   OctooooUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -138,7 +148,7 @@ schemes:
         Octoooo: all
         OctooooIntents: all
     test:
-      targets: [OctooooUITests]
+      targets: [OctooooUITests, OctooooPresentationTests]
   OctooooWatch:
     build:
       targets:

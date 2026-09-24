@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { existsSync, openSync, readSync, closeSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
@@ -44,6 +45,7 @@ export interface SessionScanRoots {
   opencodeHomes?: string[];
   qwenProjects?: string[];
   qoderProjects?: string[];
+  devinHomes?: string[];
 }
 
 export interface SessionScanConfig {
@@ -95,7 +97,14 @@ export function defaultSessionRoots(home: string): SessionScanRoots {
     opencodeHomes: [join(home, ".local", "share", "opencode")],
     qwenProjects: [join(home, ".qwen", "projects")],
     qoderProjects: [join(home, ".qoder", "projects")],
+    devinHomes: devinDataHomes(home),
   };
+}
+
+function devinDataHomes(home: string): string[] {
+  const fallback = join(home, ".local", "share");
+  const xdg = process.env.XDG_DATA_HOME?.trim();
+  return [...new Set([join(xdg || fallback, "devin", "cli"), join(fallback, "devin", "cli")])];
 }
 
 export function scanSessions(input: ScanSessionsInput): ObservationInput[] {
@@ -104,9 +113,9 @@ export function scanSessions(input: ScanSessionsInput): ObservationInput[] {
   const found: ObservationInput[] = [];
   found.push(...scanClaudeLike(input.roots.claudeProjects, "claude-code", "Claude Code", "claude", input.identity, now, historyMs));
   found.push(...scanKimiCode(input.roots.kimiCodeHomes ?? [], input.identity, now, historyMs));
-  found.push(...scanClaudeLike(input.roots.kimiProjects, "kimi", "Kimi", null, input.identity, now, historyMs));
+  found.push(...scanClaudeLike(input.roots.kimiProjects, "kimi", "Kimi", "claude", input.identity, now, historyMs));
   found.push(...scanZcode(input.roots.zcodeHomes ?? [], input.identity, now, historyMs));
-  found.push(...scanClaudeLike(input.roots.glmProjects, "glm", "GLM", null, input.identity, now, historyMs));
+  found.push(...scanClaudeLike(input.roots.glmProjects, "glm", "GLM", "claude", input.identity, now, historyMs));
   for (const home of input.roots.codexHomes) found.push(...scanCodex(home, input.identity, now, historyMs));
   found.push(...scanCursor(input.roots.cursorHome, input.identity, now, historyMs, input.roots.cursorAppSupport ?? []));
   for (const dir of input.roots.grokSessions) found.push(...scanGrok(dir, input.identity, now, historyMs));
@@ -116,6 +125,7 @@ export function scanSessions(input: ScanSessionsInput): ObservationInput[] {
   for (const home of input.roots.opencodeHomes ?? []) found.push(...scanOpencode(home, input.identity, now, historyMs));
   found.push(...scanQwen(input.roots.qwenProjects ?? [], input.identity, now, historyMs));
   found.push(...scanQoder(input.roots.qoderProjects ?? [], input.identity, now, historyMs));
+  for (const home of input.roots.devinHomes ?? []) found.push(...scanDevin(home, input.identity, now, historyMs));
   return found
     .sort((a, b) => b.source_observed_at.localeCompare(a.source_observed_at))
     .slice(0, MAX_SESSIONS);
@@ -181,7 +191,7 @@ function observation(
   seenAt = at,
   parentNative?: string,
 ): ObservationInput {
-  const live = status === "running" || status === "idle" || status === "needs_attention";
+  const live = status === "running" || status === "idle";
   const source_observed_at = new Date(live ? seenAt : at).toISOString();
   const safeTitle = clipTitle(title).slice(0, TITLE_MAX) || fallbackTitle(identity.source_id);
   const native_id = nativeId(native);
@@ -854,12 +864,101 @@ function scanWorkbuddy(
         const raw = clipTitle(row.custom_title || "") || clipTitle(row.title || "");
         const title = promptLikeTitle(raw) ? fallbackTitle("WorkBuddy", row.cwd ?? "") : namedTitle(raw, row.cwd ?? "", "WorkBuddy");
         const at = fieldTime(row.last_activity_at) || fieldTime(row.updated_at);
-        const waiting = /wait|approv|block|need/iu.test(row.status ?? "");
+        const waiting = ["needs_attention", "awaiting_input", "awaiting_approval", "waiting_for_user", "waiting_for_approval"].includes((row.status ?? "").toLowerCase());
         if (!at || now - at > historyMs) continue;
         out.push(observation(who("workbuddy", identity), row.id, at, stateFromAge(now - at, waiting), title, now));
       }
     } catch { /* missing table */ }
     db.close();
+  }
+  return out;
+}
+
+interface DevinSessionRow {
+  id: string;
+  title: string | null;
+  working_directory: string | null;
+  created_at: number | null;
+  last_activity_at: number | null;
+}
+
+function devinSessionRows(path: string): DevinSessionRow[] {
+  const db = openReadonlySqlite(path);
+  if (!db) return [];
+  try {
+    try {
+      return db.prepare(`SELECT id, title, working_directory, created_at, last_activity_at
+        FROM sessions WHERE hidden = 0 ORDER BY last_activity_at DESC`).all() as DevinSessionRow[];
+    } catch {
+      return db.prepare(`SELECT id, title, working_directory, created_at, last_activity_at
+        FROM sessions ORDER BY last_activity_at DESC`).all() as DevinSessionRow[];
+    }
+  } catch { /* missing table */ }
+  finally { db.close(); }
+  return [];
+}
+
+function devinTitle(raw: string | null, cwd: string | null): string {
+  const title = clipTitle(raw ?? "");
+  const directory = cwd ?? "";
+  if (!title || promptLikeTitle(title) || /^[{`[]|^[A-Za-z_][\w.]*:\d*[({[]/u.test(title)) {
+    return fallbackTitle("Devin", directory);
+  }
+  return namedTitle(title, directory, "Devin");
+}
+
+function devinLockPid(file: string): number | null {
+  try {
+    const pid = Number.parseInt(readFileSync(file, "utf8").trim(), 10);
+    return Number.isFinite(pid) && pid > 0 ? pid : null;
+  } catch {
+    return null;
+  }
+}
+
+function pidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+function devinLivePids(): Set<number> | null {
+  try {
+    const out = execFileSync("ps", ["-axo", "pid=,args="], { encoding: "utf8", timeout: 5000, maxBuffer: 8 * 1024 * 1024 });
+    const pids = new Set<number>();
+    for (const line of out.split("\n")) {
+      const match = line.trim().match(/^(\d+)\s+(.*)$/u);
+      if (match && /(?:^|[\s/\\])devin(?:\.exe)?(?=[\s"']|$)/u.test(match[2]!)) pids.add(Number(match[1]));
+    }
+    return pids;
+  } catch {
+    return null;
+  }
+}
+
+function devinSessionLive(home: string, sessionId: string, livePids: Set<number> | null): boolean {
+  const pid = devinLockPid(join(home, "session_locks", `${sessionId}.lock`));
+  if (pid === null) return false;
+  return livePids === null ? pidAlive(pid) : livePids.has(pid);
+}
+
+function scanDevin(
+  home: string,
+  identity: Pick<SourceIdentity, "instance_id" | "host_id">,
+  now: number,
+  historyMs: number,
+): ObservationInput[] {
+  const livePids = devinLivePids();
+  const out: ObservationInput[] = [];
+  for (const row of devinSessionRows(join(home, "sessions.db"))) {
+    const at = fieldTime(row.last_activity_at) || fieldTime(row.created_at);
+    if (!at || now - at > historyMs) continue;
+    const live = devinSessionLive(home, row.id, livePids);
+    const status: SourceStatus = !live ? "completed" : now - at <= SESSION_ACTIVE_MS ? "running" : "idle";
+    out.push(observation(who("devin", identity), row.id, at, status, devinTitle(row.title, row.working_directory), now));
   }
   return out;
 }
@@ -892,6 +991,9 @@ export function knownClaudeLikeKeys(roots: SessionScanRoots): Set<string> {
   }
   for (const root of roots.qoderProjects ?? []) {
     for (const file of listProjectJsonl(root)) add("qoder", basename(file, ".jsonl"));
+  }
+  for (const home of roots.devinHomes ?? []) {
+    for (const row of devinSessionRows(join(home, "sessions.db"))) add("devin", row.id);
   }
   return out;
 }
@@ -1033,6 +1135,15 @@ export function resolveSessionTitles(
         const native = basename(file, ".jsonl");
         if (!qoder.has(native) && !qoder.has(nativeId(native))) continue;
         put("qoder", native, jsonlMetaTitle(file, basename(dirname(file)), "Qoder"));
+      }
+    }
+  }
+  const devin = wanted.get("devin");
+  if (devin) {
+    for (const home of roots.devinHomes ?? []) {
+      for (const row of devinSessionRows(join(home, "sessions.db"))) {
+        if (!devin.has(row.id) && !devin.has(nativeId(row.id))) continue;
+        put("devin", row.id, devinTitle(row.title, row.working_directory));
       }
     }
   }

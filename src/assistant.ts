@@ -91,12 +91,32 @@ export interface AssistantActionResult {
   speech?: string;
 }
 
+export interface SpeechEvidence {
+  bound: boolean;
+  activities: Array<{ id: string; updated_at: string }>;
+  sources: Array<{ key: string; observed_at: string; status: string }>;
+  usages: Array<{ id: string; observed_at: string }>;
+  confirmation?: { id: string; expiresAt: number; phase: "pending" | "settled" };
+}
+
+export interface SpeechConfirmationState {
+  activityId: string;
+  expiresAt: number;
+  phase: "pending" | "settled";
+  superseded: boolean;
+}
+
+function unboundEvidence(): SpeechEvidence {
+  return { bound: false, activities: [], sources: [], usages: [] };
+}
+
 interface PendingConfirmation {
   record: AssistantConfirmation;
   turnId: string;
   expiresAtMs: number;
   superseded: boolean;
   result: AssistantActionResult | null;
+  evidence: SpeechEvidence;
 }
 
 interface ListRef {
@@ -115,9 +135,10 @@ interface Conversation {
   conversationId: string;
   createdAtMs: number;
   updatedAtMs: number;
-  turns: Map<string, { textHash: string; reply: AssistantReply }>;
+  turns: Map<string, { textHash: string; reply: AssistantReply; evidence: SpeechEvidence }>;
   lastList: ListRef[];
   confirmations: Map<string, PendingConfirmation>;
+  draft: SpeechEvidence;
 }
 
 export class AssistantError extends Error {
@@ -336,9 +357,10 @@ export class AssistantService {
       livePending ||= !pending.superseded && now <= pending.expiresAtMs;
       pending.superseded = true;
     }
+    conversation.draft = unboundEvidence();
     if (!device.scopes.includes("activity:view") && !device.scopes.includes("quota:view")) {
       return this.remember(conversation, input.turnId, textHash,
-        this.failed(input, "forbidden", "此设备没有查看权限"));
+        this.failed(input, "forbidden", "此设备没有查看权限"), conversation.draft);
     }
     // 意图模型给出明确意图时采用，否则回落到确定性规则
     const intent = negatesActivityAction(input.text) ? { kind: "unknown" as const } : input.intent !== undefined && input.intent.kind !== "unknown" ? input.intent : parseIntent(input.text);
@@ -347,12 +369,34 @@ export class AssistantService {
       reply = this.answer(device, conversation, input, intent, now, livePending);
     } catch (error) {
       if (!(error instanceof AssistantError)) throw error;
+      conversation.draft = unboundEvidence();
       reply = { ...this.failed(input, error.code, error.message), intent: intent.kind };
     }
     reply.text = truncateUtf8(reply.text);
     reply.speech = formatAssistantSpeech(reply);
     conversation.updatedAtMs = now;
-    return this.remember(conversation, input.turnId, textHash, reply);
+    return this.remember(conversation, input.turnId, textHash, reply, conversation.draft);
+  }
+
+  speechAnchor(deviceId: string, conversationId: string, confirmationId: string): SpeechConfirmationState | null {
+    const pending = this.conversations.get(`${deviceId}:${conversationId}`)?.confirmations.get(confirmationId);
+    if (pending === undefined) return null;
+    return {
+      activityId: pending.record.target.id,
+      expiresAt: pending.expiresAtMs,
+      phase: pending.result === null ? "pending" : "settled",
+      superseded: pending.superseded && pending.result === null,
+    };
+  }
+
+  speechEvidence(deviceId: string, conversationId: string, turnId: string, kind: "reply" | "action_result", confirmationId?: string): SpeechEvidence | null {
+    const conversation = this.conversations.get(`${deviceId}:${conversationId}`);
+    if (conversation === undefined) return null;
+    if (kind === "action_result") {
+      if (confirmationId === undefined) return unboundEvidence();
+      return conversation.confirmations.get(confirmationId)?.evidence ?? unboundEvidence();
+    }
+    return conversation.turns.get(turnId)?.evidence ?? null;
   }
 
   confirm(device: AssistantDevice, input: { conversationId: string; turnId: string; confirmationId: string; option: "confirm" | "cancel" }): AssistantActionResult {
@@ -367,6 +411,15 @@ export class AssistantService {
     if (pending.result !== null) return { ...pending.result, duplicate: true };
     const settle = (result: Omit<AssistantActionResult, keyof typeof base | "type">): AssistantActionResult => {
       pending.result = { ...base, ...result, speech: formatActionSpeech(result.text) };
+      const current = this.deps.activityForDevice(device.id, pending.record.target.id);
+      const leaks = result.status === "executed";
+      pending.evidence = {
+        bound: leaks,
+        activities: leaks ? [{ id: pending.record.target.id, updated_at: current?.updated_at ?? "missing" }] : [],
+        sources: [],
+        usages: [],
+        confirmation: { id: pending.record.id, expiresAt: pending.expiresAtMs, phase: "settled" },
+      };
       conversation.updatedAtMs = now;
       return pending.result;
     };
@@ -434,7 +487,7 @@ export class AssistantService {
     // 授权或 token 变化后旧上下文与确认一并作废，不能跨绑定延续
     const created: Conversation = {
       deviceId: device.id, tokenHash: device.tokenHash, fingerprint: device.fingerprint, conversationId,
-      createdAtMs: now, updatedAtMs: now, turns: new Map(), lastList: [], confirmations: new Map(),
+      createdAtMs: now, updatedAtMs: now, turns: new Map(), lastList: [], confirmations: new Map(), draft: unboundEvidence(),
     };
     this.conversations.set(key, created);
     const own = [...this.conversations.entries()].filter(([, item]) => item.deviceId === device.id)
@@ -457,8 +510,8 @@ export class AssistantService {
     return true;
   }
 
-  private remember(conversation: Conversation, turnId: string, textHash: string, reply: AssistantReply): AssistantReply {
-    conversation.turns.set(turnId, { textHash, reply });
+  private remember(conversation: Conversation, turnId: string, textHash: string, reply: AssistantReply, evidence: SpeechEvidence): AssistantReply {
+    conversation.turns.set(turnId, { textHash, reply, evidence });
     while (conversation.turns.size > MAX_TURNS_PER_CONVERSATION) {
       const oldest = conversation.turns.keys().next().value as string;
       conversation.turns.delete(oldest);
@@ -497,6 +550,12 @@ export class AssistantService {
         }
         const shown = unread.slice(0, MAX_LIST_ITEMS);
         conversation.lastList = shown.map((item) => ({ kind: "activity", id: item.id, title: item.title, status: item.status, source: item.source.id, at: item.created_at }));
+        conversation.draft = shown.length === 0 ? unboundEvidence() : {
+          bound: true,
+          activities: shown.map((item) => ({ id: item.id, updated_at: item.updated_at })),
+          sources: [],
+          usages: [],
+        };
         const text = unread.length === 0
           ? "现在没有未读事项。"
           : [`你有 ${unread.length} 条未读事项${unread.length > shown.length ? `，先列出最近 ${shown.length} 条` : ""}：`,
@@ -517,10 +576,18 @@ export class AssistantService {
           }
           const current = this.deps.sourceTasks(device.id).observations.find((item) => sourceIdentityKey(item, item.native_id) === ref.id);
           if (!current) throw new AssistantError("not_found", "这项任务已不在授权范围内，请刷新列表。");
+          conversation.draft = {
+            bound: true, activities: [], usages: [],
+            sources: [{ key: ref.id, observed_at: current.source_observed_at, status: current.status }],
+          };
           const status = current.availability === "healthy" ? STATUS_TEXT[current.status] ?? current.status : "观测过期或来源不可用，当前状态未知";
           return { ...base, status: "completed", text: `${current.title}\n\n状态：${status}\n来源：${sourceLabel(current.source_id)}\n最近观测：${ago(current.source_observed_at, now)}` };
         }
         if (ref.kind === "usage") {
+          const fact = this.deps.usageForDevice(device.id).facts.find((item) => item.id === ref.id);
+          if (fact !== undefined) {
+            conversation.draft = { bound: true, activities: [], sources: [], usages: [{ id: fact.id, observed_at: fact.value.observed_at }] };
+          }
           return { ...base, status: "completed", text: this.usageDetail(device, ref.id) };
         }
         if (!device.scopes.includes("activity:view")) {
@@ -530,6 +597,7 @@ export class AssistantService {
         if (activity === null || activity.status !== "unread") {
           return { ...base, status: "completed", text: "这条事项已不在未读列表中，可能已在其他设备处理。" };
         }
+        conversation.draft = { bound: true, activities: [{ id: activity.id, updated_at: activity.updated_at }], sources: [], usages: [] };
         return { ...base, status: "completed", text: `${activity.title}\n\n${activity.body}` };
       }
       case "activity.mark_read":
@@ -556,8 +624,16 @@ export class AssistantService {
           options: [{ id: "confirm", label: `确认${verb}` }, { id: "cancel", label: "取消" }],
           expires_at: new Date(now + CONFIRMATION_TTL_MS).toISOString(),
         };
+        conversation.draft = {
+          bound: true,
+          activities: [{ id: activity.id, updated_at: activity.updated_at }],
+          sources: [],
+          usages: [],
+          confirmation: { id: confirmation.id, expiresAt: now + CONFIRMATION_TTL_MS, phase: "pending" },
+        };
         conversation.confirmations.set(confirmation.id, {
           record: confirmation, turnId: input.turnId, expiresAtMs: now + CONFIRMATION_TTL_MS, superseded: false, result: null,
+          evidence: unboundEvidence(),
         });
         while (conversation.confirmations.size > MAX_TURNS_PER_CONVERSATION) {
           conversation.confirmations.delete(conversation.confirmations.keys().next().value as string);
@@ -640,6 +716,14 @@ export class AssistantService {
       conversation.lastList = items.slice(0, MAX_LIST_ITEMS).map((item) => ({
         kind: "task", id: sourceIdentityKey(item, item.native_id), title: item.title, status: item.status, source: item.source_id, at: item.source_observed_at,
       }));
+      conversation.draft = conversation.lastList.length === 0 ? unboundEvidence() : {
+        bound: true, activities: [], usages: [],
+        sources: conversation.lastList.map((item, index) => ({
+          key: item.id,
+          observed_at: items[index]?.source_observed_at ?? item.at,
+          status: items[index]?.status ?? item.status,
+        })),
+      };
       return conversation.lastList.map((item, index): AssistantItem => ({
         ref: index + 1, kind: "task", title: item.title, status: item.status, source: item.source, at: item.at,
         ...(items[index] !== undefined && !fresh(items[index]) ? { stale: true } : {}),
@@ -676,6 +760,14 @@ export class AssistantService {
       return { status: "completed", text, scope, counts, items };
     }
     conversation.lastList = [];
+    conversation.draft = observations.length === 0 ? unboundEvidence() : {
+      bound: true, activities: [], usages: [],
+      sources: observations.map((item) => ({
+        key: sourceIdentityKey(item, item.native_id),
+        observed_at: item.source_observed_at,
+        status: item.status,
+      })),
+    };
     return {
       status: "completed",
       text: `来源任务：进行中 ${running.length} 项${runningStale.length ? `（另有 ${runningStale.length} 项观测过期）` : ""}，等你处理 ${attention.length} 项，已结束 ${finished.length} 项。\n未读事项 ${unreadCount} 条（事项不是任务）。\n${scopeLine}`,
@@ -707,6 +799,10 @@ export class AssistantService {
       status: item.value.value === null ? "unknown" : String(item.value.value),
       source: item.value.provider, at: item.value.observed_at,
     }));
+    conversation.draft = {
+      bound: true, activities: [], sources: [],
+      usages: shown.map((item) => ({ id: item.id, observed_at: item.value.observed_at })),
+    };
     const items = shown.map((item, index) => ({
       ref: index + 1, kind: "usage" as const,
       title: `${usageProviderLabel(item.value.provider)} ${usageWindowLabel(item.value.window, item.value.window_minutes)} ${formatUsageValue(item.value.metric, item.value.value)}`,

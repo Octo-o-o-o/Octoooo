@@ -265,14 +265,23 @@ object UsageBoard {
         else -> provider.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
     }
 
+    private fun opaqueAccount(value: String): Boolean {
+        val local = value.substringBefore("@")
+        val domain = value.substringAfter("@", "")
+        if (domain.equals("privaterelay.appleid.com", ignoreCase = true) || domain.startsWith("privaterelay.appleid.com", ignoreCase = true)) return true
+        if (local.matches(Regex("[0-9a-fA-F]{64}"))) return true
+        if (local.matches(Regex("user_[0-9A-Za-z]{8,}"))) return true
+        return local.matches(Regex("[0-9][a-zA-Z0-9]{7,}"))
+    }
+
     fun accountLabel(item: SyncItem): String {
         val labeled = item.value.optString("account_label").trim()
-        if (labeled.isNotEmpty()) return labeled
+        if (labeled.isNotEmpty() && !opaqueAccount(labeled)) return labeled
         val raw = item.value.optString("account").trim()
-        if (raw.isEmpty() || raw.equals("default", ignoreCase = true) || raw.matches(Regex("[0-9a-f]{64}"))) return ""
+        if (raw.isEmpty() || raw.equals("default", ignoreCase = true) || opaqueAccount(raw)) return ""
         val cut = raw.substringBefore("@")
         val provider = item.value.optString("provider")
-        return if (cut.equals(provider, ignoreCase = true) || cut.equals(displayName(provider), ignoreCase = true)) "" else cut
+        return if (opaqueAccount(cut) || cut.equals(provider, ignoreCase = true) || cut.equals(displayName(provider), ignoreCase = true)) "" else cut
     }
 
     fun rowSizes(count: Int): List<Int> {

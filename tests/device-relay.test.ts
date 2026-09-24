@@ -52,6 +52,9 @@ describe("device relay", () => {
     const snapshot = await via("/v2/sync/snapshot?limit=10", phone.token, "GET", phone.id);
     expect(snapshot.status).toBe(200);
     expect((await via("/v2/usage", phone.token, "GET", phone.id)).status).toBe(200);
+    expect((await via("/v2/presentation/bootstrap", phone.token, "GET", phone.id)).status).toBe(200);
+    expect((await via("/v2/presentation/bootstrap", null)).status).toBe(401);
+    expect((await via("/v2/owner/presentation/profiles", owner)).status).toBe(404);
     expect((await via("/v2/agent-input/catalog", phone.token, "GET", phone.id)).status).toBe(200);
     expect((await via("/v2/agent-control/unknown", owner, "GET")).status).toBe(404);
     expect((await via("/v2/sync/snapshot?limit=10", null)).status).toBe(401);

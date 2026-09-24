@@ -11,15 +11,56 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
     @Published var voiceTaskKey: String?
     @Published var agentConversationID: String?
     @Published var items: [SyncItem] = []
+    @Published var consumption: [JSONValue] = []
+    @Published var consumptionStatus = "连接后可查看 AI 消耗"
+    private var consumptionRequest = 0
+    private var consumptionSupported = false
+    private var helloReceived = false
+    private var legacySocketEndpoints: Set<String> = []
+    private var negotiatedCapabilities = ["device_profile", "presentation_tiers"]
+    func clearConsumption() { consumptionRequest += 1; consumption = []; consumptionStatus = "连接后可查看 AI 消耗" }
+    func refreshConsumption(days: Int) async {
+        clearConsumption()
+        guard !readonly else { consumptionStatus = "请在受信任的手机或电脑查看 AI 消耗"; return }
+        guard connected else { return }
+        guard consumptionSupported else { consumptionStatus = "当前网关尚不支持 AI 消耗，请更新网关"; return }
+        guard scopes.contains("consumption:view") else { consumptionStatus = "尚未授权消耗，请由主人配置工作场景权限与来源"; return }
+        let epoch = session, serial = consumptionRequest
+        consumptionStatus = "正在读取最近采样…"
+        do {
+            let value = try JSONDecoder().decode(JSONValue.self, from: await request("/v2/consumption", query: [URLQueryItem(name: "days", value: String([7,30,90].contains(days) ? days : 30))]))
+            guard epoch == session, serial == consumptionRequest, connected, scopes.contains("consumption:view"), !Task.isCancelled else { return }
+            guard case .array(let facts) = value["facts"] else { throw URLError(.cannotParseResponse) }
+            consumption = facts
+            consumptionStatus = value["configured"] == .bool(false) ? "尚未连接消耗来源" : facts.isEmpty ? "尚未授权消耗来源" : ""
+        } catch {
+            guard epoch == session, serial == consumptionRequest, connected, !Task.isCancelled else { return }
+            consumption = []; consumptionStatus = "消耗暂不可用，请检查连接与来源授权"
+        }
+    }
     @Published var status = "尚未配对"
     @Published var pairingCode: String?
     @Published var scopes: Set<String> = []
     @Published var connected = false
     @Published var isMock = true
+    @Published var attentionNotice = false
+    private var attentionSeen: Set<String> = []
     @Published var error: String?
     @Published var lastSync: Date?
     @Published var pushStatus = "后台提醒尚未启用"
     @Published var lastEndpoint = UserDefaults.standard.string(forKey: "octoooo.endpoint") ?? ""
+    var lastAssistantTurn = ""
+    var lastSpeechKind = "reply"
+    @Published var speechSerial = 0
+    var speechCue: SpeechCue?
+    private var speechInbox = SpeechInbox()
+    func drainSpeech() -> [SpeechCue] {
+        let batch = speechInbox.drain()
+        speechCue = batch.last
+        return batch
+    }
+    var connectionEpoch: Int { session }
+    private let presentationTransport: URLSession
     var requestNotifications: (() -> Void)?
     var stopNotifications: (() -> Void)?
     var binding: DeviceCredentials? { credentials }
@@ -42,7 +83,8 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
     #endif
     let readonly: Bool
     let formFactor: String
-    init(readonly: Bool = false, formFactor: String = "mobile") {
+    init(readonly: Bool = false, formFactor: String = "mobile", presentationSession: URLSession? = nil) {
+        self.presentationTransport = presentationSession ?? URLSession(configuration: .ephemeral, delegate: NoRedirectDelegate(), delegateQueue: nil)
         self.readonly = readonly; self.formFactor = formFactor
         isMock = false
         connected = false
@@ -87,6 +129,10 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
         #endif
     }
     func stop() {
+        attentionNotice = false; attentionSeen.removeAll()
+        clearConsumption(); consumptionSupported = false
+        _ = speechInbox.drain()
+        speechCue = nil
         reconnect?.cancel(); reconnect = nil
         session += 1; transport.invalidateAndCancel(); transport = URLSession(configuration: .ephemeral, delegate: NoRedirectDelegate(), delegateQueue: nil); receiver?.cancel(); poller?.cancel(); socket?.cancel(with:.goingAway, reason:nil)
         receiver = nil; poller = nil; socket = nil; syncing = false; connected = false
@@ -149,7 +195,9 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
         return try JSONDecoder().decode(JSONValue.self, from: data)
     }
     enum VoiceOutcome { case text(String), confirm(AssistantReply), failed(String) }
-    func ask(_ text: String) async -> VoiceOutcome {
+    enum VoiceAskResult { case reply(AssistantReply), failed(String) }
+    /// 返回完整 `AssistantReply`（含 items/speech/confirmation），由调用方按状态渲染。
+    func askReply(_ text: String) async -> VoiceAskResult {
         guard let credentials else { return .failed("尚未配对") }
         do {
             let reply = try await AssistantClient(timeout: 20).turn(
@@ -160,15 +208,164 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
                 channel: "device"
             )
             AssistantSettings.remember(conversationID: reply.conversation_id, titles: reply.items?.map(\.title) ?? [])
-            if reply.status == "needs_confirmation" { return .confirm(reply) }
-            if reply.status == "failed" || reply.status == "cancelled" { return .failed(reply.text) }
-            return .text(reply.text)
+            lastAssistantTurn = reply.turn_id
+            lastSpeechKind = "reply"
+            return .reply(reply)
         } catch let error as AssistantClientError {
             return .failed(assistantErrorText(error))
         } catch {
             return .failed("网关没有及时响应，请稍后再试")
         }
     }
+    func ask(_ text: String) async -> VoiceOutcome {
+        switch await askReply(text) {
+        case .reply(let reply):
+            if reply.status == "needs_confirmation" { return .confirm(reply) }
+            if reply.status == "failed" || reply.status == "cancelled" { return .failed(reply.text) }
+            return .text(reply.text)
+        case .failed(let message):
+            return .failed(message)
+        }
+    }
+    struct PresentationBinding {
+        var endpoint: DeviceEndpoint
+        var token: String
+        var deviceID: String
+    }
+    struct PresentationClip {
+        var wav: Data
+        var jobID: String
+        var fenceID: String
+        var expiresAt: Double
+        var binding: PresentationBinding
+        var started: Bool
+    }
+    func presentationBinding() -> PresentationBinding? {
+        guard let credentials, let endpoint else { return nil }
+        guard endpoint.base.scheme == "https" || ["127.0.0.1", "localhost"].contains(endpoint.base.host ?? "") else { return nil }
+        return PresentationBinding(endpoint: endpoint, token: credentials.token, deviceID: credentials.deviceID)
+    }
+
+    func authorizedWatchPoster() async -> Data? {
+        let link = connectionEpoch
+        guard connected, !isMock, let binding = presentationBinding(),
+              let bootstrap = await presentationExchange(binding, path: "/v2/presentation/bootstrap"),
+              let root = try? JSONSerialization.jsonObject(with: bootstrap) as? [String: Any],
+              let avatar = root["avatar"] as? [String: Any], avatar["effective_enabled"] as? Bool == true,
+              let id = avatar["id"] as? String, id.range(of: "^[0-9a-f]{32}$", options: .regularExpression) != nil,
+              let manifestData = await presentationExchange(binding, path: "/v2/presentation/avatars/\(id)/manifest"),
+              let manifest = try? JSONSerialization.jsonObject(with: manifestData) as? [String: Any],
+              let version = avatar["version"] as? Int, manifest["version"] as? Int == version,
+              let poster = manifest["poster"] as? String, poster.range(of: "^[A-Za-z0-9._-]{1,64}$", options: .regularExpression) != nil,
+              let data = await presentationExchange(binding, path: "/v2/presentation/avatars/\(id)/assets/\(poster)"),
+              data.count <= 512 * 1024, connectionEpoch == link, connected else { return nil }
+        return data
+    }
+
+    private struct SpeechFlag: Decodable { var desired_enabled: Bool? }
+    private struct SpeechBootstrap: Decodable { var tts: SpeechFlag? }
+    private struct SpeechOriginBody: Decodable { var kind: String?; var turn: String?; var result_kind: String? }
+    private struct SpeechReference: Decodable { var opaque_ref: String; var origin: SpeechOriginBody? }
+    private struct SpeechReferenceList: Decodable { var references: [SpeechReference] }
+    private struct SpeechJobBody: Decodable { var id: String?; var state: String? }
+    private struct SpeechPermitBody: Decodable { var may_play: Bool?; var fence_id: String?; var expires_at: Double? }
+
+    func presentationExchange(_ binding: PresentationBinding, path: String, method: String = "GET", body: Data? = nil) async -> Data? {
+        var request = URLRequest(url: binding.endpoint.url(path: path))
+        request.httpMethod = method
+        request.timeoutInterval = 8
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.setValue("Bearer \(binding.token)", forHTTPHeaderField: "Authorization")
+        request.setValue(binding.deviceID, forHTTPHeaderField: "x-octo-device-id")
+        request.httpBody = body
+        if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+        guard let (data, response) = try? await presentationTransport.data(for: request),
+              let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+              data.count <= 4 * 1024 * 1024 + 44 else { return nil }
+        return data
+    }
+
+    func presentationAudio(turnID: String, resultKind: String = "reply", intent: String = "manual", stillCurrent: @escaping @Sendable () -> Bool = { true }) async -> PresentationClip? {
+        guard let binding = presentationBinding(), !turnID.isEmpty, intent == "manual" || intent == "auto" else { return nil }
+        guard let status = await presentationExchange(binding, path: "/v2/presentation/bootstrap"),
+              let bootstrap = try? JSONDecoder().decode(SpeechBootstrap.self, from: status),
+              bootstrap.tts?.desired_enabled == true,
+              let refs = await presentationExchange(binding, path: "/v2/presentation/references"),
+              let listed = try? JSONDecoder().decode(SpeechReferenceList.self, from: refs),
+              let ref = listed.references.first(where: { $0.origin?.kind == "assistant_reply" && $0.origin?.turn == turnID && $0.origin?.result_kind == resultKind })?.opaque_ref else { return nil }
+        guard stillCurrent() else { return nil }
+        let nonce = intent == "auto" ? SpeechCue.autoNonce(turn: turnID, resultKind: resultKind) : UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        let payload = #"{"opaque_ref":"\#(ref)","nonce":"\#(nonce)","client_generation":1,"intent":"\#(intent)"}"#
+        guard let created = await presentationExchange(binding, path: "/v2/presentation/speech-jobs", method: "POST", body: Data(payload.utf8)),
+              let job = try? JSONDecoder().decode(SpeechJobBody.self, from: created),
+              let id = job.id else { return nil }
+        return await prepareClip(binding: binding, id: id, clientGeneration: 1, stillCurrent: stillCurrent)
+    }
+
+    func presentationHitl(jobID: String, clientGeneration: Int, stillCurrent: @escaping @Sendable () -> Bool = { true }) async -> PresentationClip? {
+        guard let binding = presentationBinding(), !jobID.isEmpty else { return nil }
+        guard let status = await presentationExchange(binding, path: "/v2/presentation/bootstrap"),
+              let bootstrap = try? JSONDecoder().decode(SpeechBootstrap.self, from: status),
+              bootstrap.tts?.desired_enabled == true else { return nil }
+        return await prepareClip(binding: binding, id: jobID, clientGeneration: clientGeneration, stillCurrent: stillCurrent)
+    }
+
+    private func prepareClip(binding: PresentationBinding, id: String, clientGeneration: Int, stillCurrent: @escaping @Sendable () -> Bool) async -> PresentationClip? {
+        func abandon() async {
+            _ = await presentationExchange(binding, path: "/v2/presentation/speech-jobs/\(id)/cancel", method: "POST", body: Data("{}".utf8))
+        }
+        guard stillCurrent() else { await abandon(); return nil }
+        var ready = false
+        for _ in 0..<48 {
+            guard stillCurrent() else { await abandon(); return nil }
+            guard let body = await presentationExchange(binding, path: "/v2/presentation/speech-jobs/\(id)"),
+                  let state = try? JSONDecoder().decode(SpeechJobBody.self, from: body) else { await abandon(); return nil }
+            if state.state == "ready" { ready = true; break }
+            if state.state == "failed" || state.state == "upstream_unknown" || state.state == "cancelled" || state.state == "expired" { await abandon(); return nil }
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+        guard ready, stillCurrent(), let audio = await presentationExchange(binding, path: "/v2/presentation/audio/\(id)") else { await abandon(); return nil }
+        guard stillCurrent() else { await abandon(); return nil }
+        #if os(iOS)
+        let claimed = AudioCoordinator.shared.claim(.speech)
+        #else
+        let claimed = false
+        #endif
+        let handoff = SpeechHandoff.terminal(claimed: claimed, started: false)
+        guard handoff == "play" else { await abandon(); return nil }
+        guard let started = await presentationExchange(binding, path: "/v2/presentation/speech-jobs/\(id)/start", method: "POST", body: Data("{\"client_generation\":\(clientGeneration)}".utf8)),
+              let permit = try? JSONDecoder().decode(SpeechPermitBody.self, from: started),
+              permit.may_play == true, let fence = permit.fence_id, let expires = permit.expires_at, stillCurrent() else {
+            #if os(iOS)
+            if stillCurrent() { AudioCoordinator.shared.release(.speech) }
+            #endif
+            await reportPresentation(binding: binding, jobID: id, state: "cancelled", started: true)
+            return nil
+        }
+        return PresentationClip(wav: audio, jobID: id, fenceID: fence, expiresAt: expires, binding: binding, started: true)
+    }
+
+    func reportPresentation(binding: PresentationBinding, jobID: String, state: String, started: Bool) async {
+        guard ["done", "cancelled", "playback_unknown"].contains(state) else { return }
+        if started {
+            _ = await presentationExchange(binding, path: "/v2/presentation/speech-jobs/\(jobID)/playback", method: "POST", body: Data("{\"state\":\"\(state)\"}".utf8))
+        } else {
+            _ = await presentationExchange(binding, path: "/v2/presentation/speech-jobs/\(jobID)/cancel", method: "POST", body: Data("{}".utf8))
+        }
+    }
+
+    func renewPresentation(binding: PresentationBinding, jobID: String, fenceID: String) async -> Double? {
+        guard let data = await presentationExchange(binding, path: "/v2/presentation/speech-jobs/\(jobID)/renew", method: "POST", body: Data("{\"fence_id\":\"\(fenceID)\"}".utf8)),
+              let text = String(data: data, encoding: .utf8) else { return nil }
+        return Self.millis(after: "expires_at", in: text)
+    }
+
+    private static func millis(after key: String, in text: String) -> Double? {
+        guard let range = text.range(of: "\"\(key)\":") else { return nil }
+        let digits = text[range.upperBound...].prefix { $0.isNumber }
+        return Double(digits)
+    }
+
     func confirmAssistant(_ reply: AssistantReply, option: String) async -> String {
         guard let credentials else { return "尚未配对" }
         do {
@@ -180,6 +377,8 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
                 option: option,
                 channel: "device"
             )
+            lastAssistantTurn = reply.turn_id
+            lastSpeechKind = "action_result"
             return result.text
         } catch let error as AssistantClientError {
             return assistantErrorText(error)
@@ -204,13 +403,14 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
         credentials = existing
         pendingID = existing?.deviceID ?? "apple-\(UUID().uuidString.lowercased())"
         let generation = session
-        let task = transport.webSocketTask(with: endpoint!.socket); socket = task; task.resume()
+        var socketURL = URLComponents(url: endpoint!.socket, resolvingAgainstBaseURL: false)!
+        helloReceived = false
+        if !readonly && !legacySocketEndpoints.contains(text) { socketURL.queryItems = [URLQueryItem(name: "consumption", value: "1")] }
+        let task = transport.webSocketTask(with: socketURL.url!); socket = task; task.resume()
         status = existing == nil ? "等待主人批准配对" : "正在验证设备授权"
         receiver = Task { [weak self] in
             guard let self else { return }
             do {
-                if let existing { try await self.send(["type":"auth", "device_id":existing.deviceID, "token":existing.token, "protocol_version":"1.1.0", "capabilities":["device_profile", "presentation_tiers"]], task:task) }
-                else { try await self.send(["type":"pair.request", "device_id":self.pendingID, "label":self.readonly ? "Anyvia Apple Watch" : "Anyvia Apple", "protocol_version":"1.1.0", "capabilities":["device_profile", "presentation_tiers"], "profile":["form_factor":self.formFactor, "occasion":"mixed", "mobility":"mobile", "presentation_cap":self.readonly ? "summary" : "full", "auth_class":self.readonly ? "weak" : "strong"]], task:task) }
                 while !Task.isCancelled {
                     let message = try await task.receive()
                     guard generation == self.session else { return }
@@ -221,6 +421,12 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
                 }
             } catch {
                 guard generation == self.session, !Task.isCancelled else { return }
+                if !self.helloReceived, !self.readonly, !self.legacySocketEndpoints.contains(text) {
+                    self.legacySocketEndpoints.insert(text)
+                    self.connect(text, existing: self.credentials)
+                    return
+                }
+                self.clearConsumption()
                 self.cache.invalidate(); self.items = []; self.scopes = []; self.connected = false
                 self.status = "连接中断 · 正在重连"; self.poller?.cancel()
                 if self.credentials != nil {
@@ -241,6 +447,17 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
     }
     private func handle(_ value: JSONValue, generation: Int, task: URLSessionWebSocketTask, endpointText: String) async {
         switch value["type"].string {
+        case "hello":
+            helloReceived = true
+            let advertised: [String]
+            if case .array(let values) = value["capabilities"] { advertised = values.compactMap(\.string) } else { advertised = [] }
+            consumptionSupported = !readonly && advertised.contains("consumption_v1")
+            negotiatedCapabilities = ["device_profile", "presentation_tiers"].filter { advertised.contains($0) }
+            if consumptionSupported { negotiatedCapabilities.append("consumption_v1") }
+            do {
+                if let credentials { try await send(["type":"auth", "device_id":credentials.deviceID, "token":credentials.token, "protocol_version":"1.1.0", "capabilities":negotiatedCapabilities], task:task) }
+                else { try await send(["type":"pair.request", "device_id":pendingID, "label":readonly ? "Anyvia Apple Watch" : "Anyvia Apple", "protocol_version":"1.1.0", "capabilities":negotiatedCapabilities, "profile":["form_factor":formFactor, "occasion":"mixed", "mobility":"mobile", "presentation_cap":readonly ? "summary" : "full", "auth_class":readonly ? "weak" : "strong"]], task:task) }
+            } catch { stop(); status = "连接失败，请重试" }
         case "pairing.required": pairingCode = value["code"].string
         case "pairing.approved":
             guard let token = value["token"].string, let id = value["device_id"].string, id == pendingID else { return }
@@ -248,7 +465,7 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
             do { try CredentialVault.save(saved) }
             catch { stop(); status = "设备凭据存储不可用（\((error as NSError).code)）"; return }
             credentials = saved; pairingCode = nil
-            do { try await send(["type":"auth", "device_id":id, "token":token, "protocol_version":"1.1.0", "capabilities":["device_profile", "presentation_tiers"]], task:task) }
+            do { try await send(["type":"auth", "device_id":id, "token":token, "protocol_version":"1.1.0", "capabilities":negotiatedCapabilities], task:task) }
             catch { stop(); status = "配对已保存，请恢复本机连接" }
         case "auth.ok":
             reconnectAttempt = 0
@@ -271,7 +488,20 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
                 if code == "authorization_changed", let saved { connect(saved.endpoint, existing:saved) }
                 else { agentConversationID = nil; credentials = nil; CredentialVault.clear(); status = "授权已失效，请重新配对" }
             } else { error = "请求未完成，请检查授权或重试" }
-        case "activity.created", "activity.updated", "quota.updated", "sync": await refresh()
+        case "activity.created":
+            let activity = value["activity"]
+            if connected, activity["urgency"].string == "high", activity["status"].string == "unread", let id = activity["id"].string, !attentionSeen.contains(id) {
+                if attentionSeen.count >= 256 { attentionSeen.removeAll() }
+                attentionSeen.insert(id); attentionNotice = true
+            }
+            await refresh()
+        case "activity.updated", "quota.updated", "sync": await refresh()
+        case "presentation.speech":
+            if let cue = SpeechCue.decode(value) {
+                speechInbox.push(cue)
+                speechCue = cue
+                speechSerial += 1
+            }
         default: break
         }
     }
@@ -283,6 +513,7 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
         r.setValue("Bearer \(credentials.token)", forHTTPHeaderField:"Authorization")
         r.setValue(credentials.deviceID, forHTTPHeaderField:"x-octo-device-id")
         r.setValue("1.1.0", forHTTPHeaderField:"Octoooo-Protocol-Version")
+        if path == "/v2/consumption" { r.setValue("1", forHTTPHeaderField:"Octoooo-Consumption-Version"); r.cachePolicy = .reloadIgnoringLocalCacheData }
         let (data, response) = try await transport.data(for:r)
         guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         if [401,403,409].contains(response.statusCode) { throw HTTPFailure(status:response.statusCode) }

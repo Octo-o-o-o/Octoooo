@@ -567,6 +567,7 @@ lv_display_t *bsp_display_start(void)
             .sw_rotate = true,
         }
     };
+    cfg.lvgl_port_cfg.task_stack = CONFIG_BSP_LVGL_TASK_STACK_SIZE;
     return bsp_display_start_with_config(&cfg);
 }
 

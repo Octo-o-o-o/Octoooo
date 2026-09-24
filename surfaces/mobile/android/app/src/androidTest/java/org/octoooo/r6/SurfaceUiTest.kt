@@ -67,6 +67,26 @@ class SurfaceUiTest {
         compose.onNodeWithText("刷新并返回").performScrollTo().performClick()
         compose.onNodeWithText("页面时间 · 手动刷新").assertExists();screenshot("boox.png")
     }
+    @Test fun consumptionNavigationAndRevocation(){
+        compose.onNodeWithTag("settings").performClick()
+        compose.onNodeWithTag("endpoint").performTextInput("http://10.0.2.2:19341")
+        compose.onNodeWithTag("pair").performClick()
+        compose.waitUntil(30000){compose.onAllNodesWithText("已同步 · 设备授权范围").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("刷新并返回").performScrollTo().performClick()
+        compose.onNodeWithTag("tab-3").performClick()
+        compose.waitUntil(15000){compose.onAllNodesWithText("$0.24").fetchSemanticsNodes().isNotEmpty()}
+        screenshot("consumption-native.png")
+        compose.onNodeWithTag("consumption-source-codex").performClick()
+        compose.onNodeWithTag("consumption-today-money").assertTextEquals("$0.12")
+        compose.onNodeWithTag("consumption-source-all").performClick()
+        compose.onNodeWithTag("consumption-today-money").assertTextEquals("$0.24")
+        compose.onNodeWithTag("tab-0").performClick()
+        compose.onAllNodesWithText("$0.24").assertCountEquals(0)
+        compose.onNodeWithTag("tab-3").performClick()
+        compose.waitUntil(15000){compose.onAllNodesWithText("$0.24").fetchSemanticsNodes().isNotEmpty()}
+        control("revoke","POST")
+        compose.waitUntil(20000){compose.onAllNodesWithText("$0.24").fetchSemanticsNodes().isEmpty()}
+    }
     @Test fun syntheticCorePairingPaginationReadAndGrantRemoval(){
         compose.onNodeWithTag("settings").performClick()
         compose.onNodeWithTag("endpoint").performTextInput("http://10.0.2.2:19341")

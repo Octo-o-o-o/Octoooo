@@ -141,6 +141,8 @@ export const deviceScopes = [
   "reply:create",
   "event:create",
   "quota:view",
+  "consumption:view",
+  "consumption:glance",
 ] as const;
 export type DeviceScope = (typeof deviceScopes)[number];
 
@@ -169,7 +171,7 @@ export type AuthClass = (typeof authClasses)[number];
 export const protocolVersions = ["1.0.0", "1.1.0"] as const;
 export type ProtocolVersion = (typeof protocolVersions)[number];
 
-export const capabilityNames = ["device_profile", "presentation_tiers"] as const;
+export const capabilityNames = ["device_profile", "presentation_tiers", "consumption_v1"] as const;
 export type CapabilityName = (typeof capabilityNames)[number];
 
 export const profileFieldSources = [

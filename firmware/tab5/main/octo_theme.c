@@ -97,6 +97,42 @@ static octo_skin_t s_skin = OCTO_SKIN_NIGHT;
 static uint8_t s_idle_sec = OCTO_THEME_IDLE_DEFAULT;
 static bool s_wake_chime = true;
 static bool s_photos = true;
+static int8_t s_font_step = 0;
+static uint8_t s_page_order[OCTO_PAGE_COUNT];
+static uint8_t s_page_hidden;
+
+static const char *const s_page_titles[OCTO_PAGE_COUNT] = {
+    "待机", "用量", "事项", "消耗", "设置",
+};
+
+static bool page_registered(uint8_t id)
+{
+    return id < OCTO_PAGE_COUNT;
+}
+
+/* 已存顺序与注册表合并：合法已存项在前，未出现的新页按声明序补尾。 */
+static void normalize_page_order(uint8_t *order)
+{
+    uint8_t merged[OCTO_PAGE_COUNT];
+    size_t n = 0;
+    for (size_t i = 0; i < OCTO_PAGE_COUNT; ++i) {
+        const uint8_t id = order[i];
+        if (!page_registered(id)) continue;
+        bool dup = false;
+        for (size_t j = 0; j < n; ++j) {
+            if (merged[j] == id) dup = true;
+        }
+        if (!dup) merged[n++] = id;
+    }
+    for (uint8_t id = 0; id < OCTO_PAGE_COUNT; ++id) {
+        bool seen = false;
+        for (size_t j = 0; j < n; ++j) {
+            if (merged[j] == id) seen = true;
+        }
+        if (!seen) merged[n++] = id;
+    }
+    for (size_t i = 0; i < OCTO_PAGE_COUNT; ++i) order[i] = merged[i];
+}
 
 #ifdef ESP_PLATFORM
 static bool valid_idle(uint8_t value)
@@ -119,6 +155,9 @@ static void persist(void)
     (void)nvs_set_u8(handle, OCTO_THEME_NVS_IDLE, s_idle_sec);
     (void)nvs_set_u8(handle, OCTO_THEME_NVS_WAKE, s_wake_chime ? 1 : 0);
     (void)nvs_set_u8(handle, OCTO_THEME_NVS_PHOTOS, s_photos ? 1 : 0);
+    (void)nvs_set_u8(handle, OCTO_THEME_NVS_FONT, (uint8_t)(s_font_step + 1));
+    (void)nvs_set_u8(handle, OCTO_THEME_NVS_PAGES_HIDDEN, s_page_hidden);
+    (void)nvs_set_blob(handle, OCTO_THEME_NVS_PAGES_ORDER, s_page_order, sizeof(s_page_order));
     (void)nvs_commit(handle);
     nvs_close(handle);
 }
@@ -134,6 +173,7 @@ static void load_prefs(void)
     uint8_t idle = OCTO_THEME_IDLE_DEFAULT;
     uint8_t wake = 1;
     uint8_t photos = 1;
+    uint8_t font = 1;
     if (nvs_get_u8(handle, OCTO_THEME_NVS_SKIN, &skin) == ESP_OK && skin <= OCTO_SKIN_MATRIX) {
         s_skin = (octo_skin_t)skin;
     }
@@ -145,6 +185,19 @@ static void load_prefs(void)
     }
     if (nvs_get_u8(handle, OCTO_THEME_NVS_PHOTOS, &photos) == ESP_OK) {
         s_photos = photos != 0;
+    }
+    if (nvs_get_u8(handle, OCTO_THEME_NVS_FONT, &font) == ESP_OK && font <= 4) {
+        s_font_step = (int8_t)font - 1;
+    }
+    uint8_t order[OCTO_PAGE_COUNT];
+    size_t order_len = sizeof(order);
+    if (nvs_get_blob(handle, OCTO_THEME_NVS_PAGES_ORDER, order, &order_len) == ESP_OK &&
+        order_len == sizeof(order)) {
+        for (size_t i = 0; i < sizeof(order); ++i) s_page_order[i] = order[i];
+    }
+    uint8_t hidden = 0;
+    if (nvs_get_u8(handle, OCTO_THEME_NVS_PAGES_HIDDEN, &hidden) == ESP_OK) {
+        s_page_hidden = hidden;
     }
     nvs_close(handle);
 }
@@ -160,9 +213,13 @@ void octo_theme_start(void)
     s_idle_sec = OCTO_THEME_IDLE_DEFAULT;
     s_wake_chime = true;
     s_photos = true;
+    s_font_step = 0;
+    for (uint8_t i = 0; i < OCTO_PAGE_COUNT; ++i) s_page_order[i] = i;
+    s_page_hidden = 0;
 #ifdef ESP_PLATFORM
     load_prefs();
 #endif
+    normalize_page_order(s_page_order);
 }
 
 const octo_theme_t *octo_theme(void)
@@ -254,6 +311,107 @@ void octo_theme_toggle_photos(void)
 {
     (void)octo_theme();
     s_photos = !s_photos;
+#ifdef ESP_PLATFORM
+    persist();
+#endif
+}
+
+int8_t octo_theme_font_step(void)
+{
+    (void)octo_theme();
+    return s_font_step;
+}
+
+const char *octo_theme_font_step_label(void)
+{
+    switch (octo_theme_font_step()) {
+    case -1:
+        return "-1";
+    case 1:
+        return "+1";
+    case 2:
+        return "+2";
+    case 3:
+        return "+3";
+    default:
+        return "0";
+    }
+}
+
+void octo_theme_cycle_font_step(void)
+{
+    (void)octo_theme();
+    s_font_step = s_font_step >= 3 ? -1 : (int8_t)(s_font_step + 1);
+#ifdef ESP_PLATFORM
+    persist();
+#endif
+}
+
+size_t octo_pages_order(octo_page_t *out, size_t cap)
+{
+    (void)octo_theme();
+    const size_t n = cap < OCTO_PAGE_COUNT ? cap : OCTO_PAGE_COUNT;
+    for (size_t i = 0; i < n; ++i) out[i] = (octo_page_t)s_page_order[i];
+    return n;
+}
+
+bool octo_page_hidden(octo_page_t page)
+{
+    (void)octo_theme();
+    if (!octo_page_can_hide(page)) return false;
+    return (s_page_hidden & (uint8_t)(1u << page)) != 0;
+}
+
+bool octo_page_can_hide(octo_page_t page)
+{
+    return page != OCTO_PAGE_SETTINGS && page_registered((uint8_t)page);
+}
+
+size_t octo_pages_visible(octo_page_t *out, size_t cap)
+{
+    octo_page_t all[OCTO_PAGE_COUNT];
+    const size_t total = octo_pages_order(all, OCTO_PAGE_COUNT);
+    size_t n = 0;
+    for (size_t i = 0; i < total && n < cap; ++i) {
+        if (!octo_page_hidden(all[i])) out[n++] = all[i];
+    }
+    return n;
+}
+
+const char *octo_page_title(octo_page_t page)
+{
+    return page_registered((uint8_t)page) ? s_page_titles[page] : "?";
+}
+
+void octo_page_set_hidden(octo_page_t page, bool hidden)
+{
+    (void)octo_theme();
+    if (!octo_page_can_hide(page)) return;
+    if (hidden) {
+        s_page_hidden |= (uint8_t)(1u << page);
+    } else {
+        s_page_hidden &= (uint8_t)~(uint8_t)(1u << page);
+    }
+#ifdef ESP_PLATFORM
+    persist();
+#endif
+}
+
+void octo_page_move(octo_page_t page, int delta)
+{
+    (void)octo_theme();
+    int from = -1;
+    for (int i = 0; i < OCTO_PAGE_COUNT; ++i) {
+        if (s_page_order[i] == (uint8_t)page) {
+            from = i;
+            break;
+        }
+    }
+    const int to = from + delta;
+    if (from < 0 || to < 0 || to >= OCTO_PAGE_COUNT) return;
+    const uint8_t tmp = s_page_order[from];
+    s_page_order[from] = s_page_order[to];
+    s_page_order[to] = tmp;
 #ifdef ESP_PLATFORM
     persist();
 #endif

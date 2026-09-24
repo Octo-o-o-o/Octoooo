@@ -37,3 +37,9 @@ CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
 CONFIG_OCTO_UI_STAGE_FULL=y
 
 CONFIG_LV_FONT_MONTSERRAT_32=y
+
+# Keep the complete presentation transport within the existing factory partition.
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# INFO 级日志字符串会再占约 190KB，factory 分区放不下；保留 WARN/ERROR（MAXIMUM 随默认联动）。
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y

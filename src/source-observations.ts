@@ -13,6 +13,8 @@ export interface SourceObservation {
   host_id: string;
   native_id: string;
   parent_native_id?: string;
+  /** Hook evidence only; never a native response handle. */
+  attention?: { kind: "question" | "unclassified" | "permission" | "plan" | "elicitation"; phase: "observed" | "ended" | "unknown" | "session_ended"; tool_use_id?: string; request_id?: string };
   source_observed_at: string;
   received_at: string;
   observation_id: string;
@@ -25,7 +27,7 @@ export interface SourceObservation {
 export type ObservationInput = Omit<SourceObservation, "received_at">;
 export type ObservationTitleResolver = (pending: SourceObservation[]) => Map<string, string>;
 export type ObservationSessionIndex = () => Set<string>;
-const CLAUDE_LIKE_SOURCES = new Set(["claude-code", "kimi", "glm", "dsh", "codebuddy", "workbuddy", "opencode", "qwen", "qoder"]);
+const CLAUDE_LIKE_SOURCES = new Set(["claude-code", "kimi", "glm", "dsh", "codebuddy", "workbuddy", "opencode", "qwen", "qoder", "devin"]);
 export interface SourceIdentity { source_id: string; instance_id: string; host_id: string }
 export function sourceIdentityKey(value: SourceIdentity, nativeId: string): string {
   return createHash("sha256").update(JSON.stringify([value.source_id, value.instance_id, value.host_id, nativeId])).digest("hex");
@@ -36,6 +38,13 @@ export function sourceInstanceKey(value: SourceIdentity): string {
 }
 /** 来源任务保留近 3 天；超过窗口后任何状态都不再列出。 */
 export const SOURCE_HISTORY_MS = 3 * 24 * 60 * 60_000;
+/** 任务列表统一排序：待处理 > 进行中 > 已完成 > 其他状态，同级再按观测时间降序。 */
+export function sourceTaskRank(status: SourceStatus): number {
+  if (status === "needs_attention") return 0;
+  if (status === "running") return 1;
+  if (status === "completed") return 2;
+  return 3;
+}
 /** 观测新鲜期：等待处理 30 分钟；进行中 5 分钟；其余不因年龄标 stale。 */
 export function sourceFreshMs(status: SourceStatus): number | null {
   if (status === "needs_attention") return 30 * 60_000;
@@ -54,7 +63,7 @@ export function observationInput(value: unknown): ObservationInput {
   if (!validR6Contract("source-observation-input", value)) throw new ClientError("来源观测字段无效");
   const r = value as Record<string, unknown>;
   const keys = ["schema_version", "source_id", "instance_id", "host_id", "native_id", "source_observed_at", "observation_id", "status", "capability", "availability", "reason", "title"];
-  if (Object.keys(r).some((key) => !keys.includes(key) && key !== "parent_native_id") || r.schema_version !== "1.2.0" || r.capability !== "observe" ||
+  if (Object.keys(r).some((key) => !keys.includes(key) && key !== "parent_native_id" && key !== "attention") || r.schema_version !== "1.2.0" || r.capability !== "observe" ||
       !["running", "needs_attention", "idle", "completed", "failed", "unknown"].includes(String(r.status)) ||
       !["healthy", "unconfigured", "authentication_failed", "partial_failure", "unreachable", "stale"].includes(String(r.availability)) ||
       typeof r.title !== "string" || r.title.length > 256 ||
@@ -69,6 +78,7 @@ export function observationInput(value: unknown): ObservationInput {
     ...Object.fromEntries(keys.map((key) => [key, r[key]])),
     source_observed_at: new Date(r.source_observed_at).toISOString(),
     ...(parent ? { parent_native_id: parent } : {}),
+    ...(r.attention === undefined ? {} : { attention: r.attention }),
   } as unknown as ObservationInput;
 }
 
@@ -78,6 +88,7 @@ export class SourceObservations {
     private readonly authorization: QueryAuthorization,
     private readonly titleResolver?: ObservationTitleResolver,
     private readonly sessionIndex?: ObservationSessionIndex,
+    private acceptHook: ((event: { changed: boolean; observation: SourceObservation; previous: SourceStatus | null }) => void) | null = null,
   ) {
     store.database.exec(`
       CREATE TABLE IF NOT EXISTS source_health (
@@ -90,6 +101,9 @@ export class SourceObservations {
       CREATE INDEX IF NOT EXISTS source_observation_order ON source_observations(source_key,observed_at);
       CREATE TABLE IF NOT EXISTS source_current (source_key TEXT PRIMARY KEY, observation_id TEXT NOT NULL);
     `);
+  }
+  setAcceptHook(hook: (event: { changed: boolean; observation: SourceObservation; previous: SourceStatus | null }) => void): void {
+    this.acceptHook = hook;
   }
   setHealth(identity: SourceIdentity, status: SourceHealth, observedAt = new Date().toISOString()): void {
     for (const value of Object.values(identity)) identityText(value);
@@ -129,7 +143,9 @@ export class SourceObservations {
         const prior = JSON.parse(existing.data_json) as SourceObservation;
         const drop = (row: object) => Object.fromEntries(Object.entries(row).filter(([key]) => key !== "received_at" && key !== "title"));
         if (JSON.stringify(drop(prior)) !== JSON.stringify(drop(value))) throw new ClientError("观测标识内容冲突", 409);
-        return { changed: false, observation: prior, previous: this.currentStatus(key) };
+        const previous = this.currentStatus(key);
+        this.acceptHook?.({ changed: false, observation: prior, previous });
+        return { changed: false, observation: prior, previous };
       }
       const previous = this.currentStatus(key);
       const current = this.store.database.prepare(`SELECT o.observed_at,o.data_json FROM source_current c
@@ -145,6 +161,7 @@ export class SourceObservations {
       this.store.database.prepare("INSERT INTO source_observations VALUES (?,?,?,?,?)")
         .run(value.observation_id, key, value.source_observed_at, now, JSON.stringify(observation));
       if (changed) this.store.database.prepare("INSERT INTO source_current VALUES (?,?) ON CONFLICT(source_key) DO UPDATE SET observation_id=excluded.observation_id").run(key, value.observation_id);
+      this.acceptHook?.({ changed, observation, previous });
       return { changed, observation, previous };
     });
   }
@@ -167,6 +184,7 @@ export class SourceObservations {
     const projected: SourceObservation[] = [];
     const generics: SourceObservation[] = [];
     const knownSessions = this.sessionIndex?.();
+    const hasAttention = Boolean(this.store.database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='agent_attention_requests'").get());
     for (const row of rows) {
       const value = JSON.parse(row.data_json) as SourceObservation;
       if (deviceId !== undefined && !this.authorization.sourceObservationAllowed(deviceId, [row.source_key, sourceInstanceKey(value)])) continue;
@@ -175,6 +193,17 @@ export class SourceObservations {
       if (health && health.status !== "healthy") {
         value.availability = health.status;
         value.reason = ({ unconfigured: "not_configured", authentication_failed: "auth_failed", partial_failure: "partial", unreachable: "unreachable", stale: "expired", healthy: null })[health.status];
+      }
+      if (hasAttention) {
+        const pending = this.store.database.prepare("SELECT observed_at FROM agent_attention_requests WHERE source_key=? AND state='observed' AND observed_at>? ORDER BY observed_at DESC LIMIT 1")
+          .get(row.source_key, new Date(now - 30 * 60_000).toISOString()) as { observed_at: string } | undefined;
+        if (!pending && value.status === "needs_attention" && value.attention) {
+          const request = value.attention.request_id ? `${value.attention.kind}:${value.attention.request_id}` : value.attention.tool_use_id;
+          const id = request === undefined ? value.observation_id : createHash("sha256").update(JSON.stringify([row.source_key, request])).digest("hex");
+          const terminal = this.store.database.prepare("SELECT state FROM agent_attention_requests WHERE id=?").get(id) as { state: string } | undefined;
+          if (terminal && terminal.state !== "observed") value.status = "unknown";
+        }
+        if (pending) { value.status = "needs_attention"; value.source_observed_at = pending.observed_at; }
       }
       const observedAt = Date.parse(value.source_observed_at);
       const ageMs = now - observedAt;
@@ -199,6 +228,8 @@ export class SourceObservations {
       }
     }
     rollupParentObservedAt(projected);
+    projected.sort((a, b) => sourceTaskRank(a.status) - sourceTaskRank(b.status)
+      || b.source_observed_at.localeCompare(a.source_observed_at));
     return projected;
   }
 }

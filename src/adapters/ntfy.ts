@@ -58,6 +58,7 @@ export class NtfyAdapter {
   async publish(
     activity: Activity,
     presentation: PresentationCap = "summary",
+    signal?: AbortSignal,
   ): Promise<void> {
     if (!presentationAllowsPublish(presentation)) return;
     const projected = notificationForPresentation(activity, presentation);
@@ -90,6 +91,7 @@ export class NtfyAdapter {
       method: "POST",
       headers,
       body: JSON.stringify(payload),
+      ...(signal === undefined ? {} : { signal }),
     });
     if (!response.ok) {
       throw new Error(`ntfy publish HTTP ${response.status}`);

@@ -378,7 +378,7 @@ export function projectEventTo10(value: unknown): unknown {
   if (payload === null || payload.kind !== "inline") return next;
   const data = payload.data;
   if (isRecord(data) && Array.isArray(data.scopes)) {
-    payload.data = { ...data, scopes: data.scopes.filter((scope) => scope !== "quota:view") };
+    payload.data = { ...data, scopes: data.scopes.filter((scope) => scope !== "quota:view" && scope !== "consumption:view" && scope !== "consumption:glance") };
   }
   if (next.type === "activity.created" || next.type === "activity.updated") {
     payload.data = projectActivityTo10(data);

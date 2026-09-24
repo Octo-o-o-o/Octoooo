@@ -81,7 +81,7 @@ export class ActivityService {
     private readonly providers: ProviderRegistry,
   ) {}
 
-  create(input: CreateActivityInput): ActivityCreatedResult {
+  create(input: CreateActivityInput, deferJournal = false): ActivityCreatedResult {
     const now = new Date().toISOString();
     const drafted: Record<string, unknown> = {
       schema_version: "1.1.0",
@@ -139,8 +139,10 @@ export class ActivityService {
       this.store.createActivity(activity);
       this.store.appendEvent(envelope);
     });
-    this.journal.afterSqliteCommit(envelope);
-    this.journal.writeJsonl(envelope);
+    if (!deferJournal) {
+      this.journal.afterSqliteCommit(envelope);
+      this.journal.writeJsonl(envelope);
+    }
     return { changed: true, activity, event: envelope };
   }
 

@@ -17,8 +17,9 @@ static const char *AUDIO = "33333333-3333-4333-8333-333333333333";
 static const char *OTHER = "44444444-4444-4444-8444-444444444444";
 static const char *CONFIRMATION = "55555555-5555-4555-8555-555555555555";
 
-static const char *const KINDS[] = { "NONE", "STATUS", "ACCEPTED", "RECOGNIZED", "REPLY", "CONFIRM",
-                                     "ACTION_RESULT", "UNCONFIGURED", "FAILED", "CANCELLED" };
+static const char *const KINDS[] = { "NONE", "STATUS", "ACCEPTED", "RECOGNIZED", "TRANSCRIBED",
+                                     "REPLY", "CONFIRM", "ACTION_RESULT", "UNCONFIGURED",
+                                     "FAILED", "CANCELLED" };
 
 static bool feed(oac_client_t *client, const char *json, oac_event_t *event)
 {
@@ -161,6 +162,28 @@ static void selftest(void)
     snprintf(json, sizeof(json), "{\"type\":\"audio.result\",\"audio_id\":\"%s\",\"status\":\"unconfigured\"}", AUDIO);
     assert(feed(&c, json, &ev) && ev.kind == OAC_EVENT_UNCONFIGURED);
     assert(oac_build_cancel(&c, out, sizeof(out)) > 0 && c.phase == OAC_PHASE_CANCELLED);
+
+    /* 转写模式：agent-input.audio.begin 帧类型、recognized → TRANSCRIBED/DONE，
+     * 不再等待 assistant.reply；迟到 reply 与新轮次无关。 */
+    oac_begin_transcribe_turn(&c, TURN, AUDIO);
+    assert(c.transcribe_only && c.phase == OAC_PHASE_CAPTURING);
+    assert(oac_build_audio_begin(&c, out, sizeof(out), 16000, 1, 15000) > 0);
+    frame = cJSON_Parse(out);
+    assert(frame && strcmp(field(frame, "type"), "agent-input.audio.begin") == 0 &&
+           strcmp(field(frame, "audio_id"), AUDIO) == 0 && strcmp(field(frame, "turn_id"), TURN) == 0);
+    cJSON_Delete(frame);
+    assert(oac_build_audio_end(&c, out, sizeof(out)) > 0 && c.phase == OAC_PHASE_UPLOADED);
+    snprintf(json, sizeof(json), "{\"type\":\"audio.result\",\"audio_id\":\"%s\",\"status\":\"recognized\",\"text\":\"帮我总结进度\",\"turn_id\":\"%s\"}", AUDIO, TURN);
+    assert(feed(&c, json, &ev) && ev.kind == OAC_EVENT_TRANSCRIBED && c.phase == OAC_PHASE_DONE &&
+           strcmp(ev.text, "帮我总结进度") == 0);
+    snprintf(json, sizeof(json), "{\"type\":\"assistant.reply\",\"conversation_id\":\"%s\",\"turn_id\":\"%s\",\"status\":\"completed\",\"text\":\"不应出现\"}", CONV, TURN);
+    assert(!feed(&c, json, &ev));
+    oac_begin_voice_turn(&c, TURN, AUDIO);
+    assert(!c.transcribe_only);
+    assert(oac_build_audio_begin(&c, out, sizeof(out), 16000, 1, 15000) > 0);
+    frame = cJSON_Parse(out);
+    assert(frame && strcmp(field(frame, "type"), "audio.begin") == 0);
+    cJSON_Delete(frame);
 
     puts("PASS: shared assistant adapter frames, correlation, stale drops, HITL, status and disconnect");
 }

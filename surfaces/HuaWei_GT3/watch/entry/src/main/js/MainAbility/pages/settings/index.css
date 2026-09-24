@@ -2,3 +2,19 @@
 .cell {
   margin-top: 12px;
 }
+/* 「页面」行内布局：第一行页名 + 显隐开关，第二行上移/下移。 */
+.page-line {
+  width: 332px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+.page-line .row-title {
+  width: 200px;
+}
+.page-op {
+  font-size: 14px;
+  color: #3ee0c5;
+  padding-left: 12px;
+  padding-right: 12px;
+}

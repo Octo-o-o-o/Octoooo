@@ -1,3 +1,5 @@
+#include "../../shared/consumption_glance.h"
+#include "presentation_avatar_esp.h"
 #include "octo_network.h"
 #ifdef OCTO_NATIVE_WIFI
 #include "octo_wait.h"
@@ -20,6 +22,7 @@
 #include "esp_check.h"
 #include "esp_crt_bundle.h"
 #include "esp_event.h"
+#include "esp_http_client.h"
 #ifndef OCTO_NATIVE_WIFI
 #include "esp_hosted.h"
 #include "esp_io_expander.h"
@@ -33,6 +36,8 @@
 #include "esp_heap_caps.h"
 #include "octo_assistant_client.h"
 #include "octo_sound.h"
+#include "passport_speech.h"
+#include <limits.h>
 #include "octo_voice.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
@@ -70,6 +75,10 @@ typedef enum {
     VOICE_COMMAND_CONFIRM_REJECT,
     VOICE_COMMAND_CANCEL,
     VOICE_COMMAND_STATUS,
+    VOICE_COMMAND_AGENT_CATALOG,
+    VOICE_COMMAND_AGENT_SUBMIT,
+    VOICE_COMMAND_AGENT_RETRY,
+    VOICE_COMMAND_AGENT_QUEUE,
 } voice_command_t;
 
 typedef struct {
@@ -105,6 +114,15 @@ static char s_voice_frame[2400];
 static uint8_t s_voice_pcm[OCTO_VOICE_CHUNK_BYTES];
 static atomic_uint s_voice_generation, s_voice_release_generation, s_voice_cancel_generation, s_voice_stream_generation;
 static uint32_t s_voice_turn_generation;
+
+/* 项目提问（agent-input）：提交参数在入队时拷入本缓存，动作任务据此 marshalling；
+ * 重试重发同一 request_id（网关幂等去重），队列状态按 request_id 轮询。 */
+static char s_agent_project[40];
+static char s_agent_revision[80];
+static char s_agent_session[40];
+static char s_agent_request_id[40];
+static char s_agent_text[OAC_TEXT_MAX];
+static bool s_agent_pending_valid;
 
 static bool starts_with(const char *value, const char *prefix)
 {
@@ -363,6 +381,9 @@ static void voice_disconnected(void)
 
 static void invalidate_projection(void)
 {
+    octo_glance_bind(NULL, NULL, NULL);
+    presentation_avatar_bind(NULL, octo_ui_presentation_poster);
+    passport_speech_cancel();
     xSemaphoreTakeRecursive(s_projection_mutex, portMAX_DELAY);
     s_authenticated = false;
     voice_disconnected();
@@ -564,6 +585,8 @@ static void send_authentication(void)
         if (message != NULL) {
             cJSON_AddStringToObject(message, "device_id", CONFIG_OCTO_DEVICE_ID);
             cJSON_AddStringToObject(message, "label", CONFIG_OCTO_DEVICE_LABEL);
+            cJSON *profile = cJSON_AddObjectToObject(message, "profile");
+            if (profile != NULL) cJSON_AddStringToObject(profile, "form_factor", "iot");
         }
     } else {
         message = new_message("auth");
@@ -622,7 +645,7 @@ static void handle_message_locked(const char *payload)
     }
 
     if (!s_authenticated && (starts_with(type, "activity.") || starts_with(type, "quota.") ||
-        starts_with(type, "audio.") || starts_with(type, "assistant.") || !strcmp(type, "sync") ||
+        starts_with(type, "audio.") || starts_with(type, "assistant.") || starts_with(type, "presentation.") || !strcmp(type, "sync") ||
         !strcmp(type, "reply.accepted"))) {
         cJSON_Delete(message);
         return;
@@ -647,6 +670,8 @@ static void handle_message_locked(const char *payload)
     } else if (strcmp(type, "auth.ok") == 0) {
         invalidate_projection();
         s_authenticated = true;
+        octo_glance_bind(CONFIG_OCTO_GATEWAY_WS_URL, CONFIG_OCTO_DEVICE_ID, s_device_token);
+        presentation_avatar_bind(s_device_token, octo_ui_presentation_poster);
         octo_ui_set_status("已安全连接", true);
         voice_request_status();
     } else if (strcmp(type, "sync") == 0) {
@@ -681,6 +706,16 @@ static void handle_message_locked(const char *payload)
             parse_quota(quota, &snapshot);
             octo_ui_quota_update(&snapshot);
         }
+    } else if (strcmp(type, "presentation.speech") == 0) {
+        const char *intent = json_string(message, "intent");
+        const char *job = json_string(message, "job_id");
+        const cJSON *generation = cJSON_GetObjectItemCaseSensitive(message, "generation");
+        const cJSON *client_generation = cJSON_GetObjectItemCaseSensitive(message, "client_generation");
+        if (intent != NULL && strcmp(intent, "hitl") == 0 && cJSON_IsNumber(generation) &&
+            generation->valuedouble >= 0 && generation->valuedouble <= INT_MAX && generation->valuedouble == generation->valueint &&
+            cJSON_IsNumber(client_generation) && client_generation->valuedouble == 0) {
+            passport_speech_assigned(job, s_device_token, 0, generation->valueint);
+        }
     } else if (starts_with(type, "audio.") || starts_with(type, "assistant.")) {
         xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
         if (oac_handle_message(&s_voice, message, &s_voice_event)) {
@@ -697,6 +732,9 @@ static void handle_message_locked(const char *payload)
             }
 #endif
             voice_publish();
+            if (kind == OAC_EVENT_REPLY || kind == OAC_EVENT_ACTION_RESULT) {
+                passport_speech_schedule(s_voice.turn_id, s_device_token, kind == OAC_EVENT_ACTION_RESULT ? "action_result" : "reply");
+            }
         } else if (s_voice.stale_dropped) {
             ESP_LOGD(TAG, "voice stale dropped=%lu", (unsigned long)s_voice.stale_dropped);
         }
@@ -1010,7 +1048,12 @@ static void voice_stream(uint32_t generation, bool new_conversation)
         new_uuid_v4(conversation_id);
         oac_new_conversation(&s_voice, conversation_id);
     }
-    oac_begin_voice_turn(&s_voice, turn_id, audio_id);
+    /* 项目/会话目标走 agent-input 转写（不产生助手轮次）；通用助手走原助手音频。 */
+    if (octo_voice_project_round()) {
+        oac_begin_transcribe_turn(&s_voice, turn_id, audio_id);
+    } else {
+        oac_begin_voice_turn(&s_voice, turn_id, audio_id);
+    }
     s_voice_turn_generation = generation;
     atomic_store(&s_voice_stream_generation, generation);
     int length = oac_build_audio_begin(&s_voice, s_voice_frame, sizeof(s_voice_frame), 16000, 1, OCTO_VOICE_MAX_DURATION_MS);
@@ -1077,8 +1120,176 @@ static void voice_stream(uint32_t generation, bool new_conversation)
     voice_log_heap("upload end");
 }
 
+/* 设备入口 agent-input HTTP：GET 无正文，POST 发 JSON。返回解析结果（调用方负责
+ * cJSON_Delete），status_out 带回 HTTP 状态码；失败返回 NULL。正文有界读取。 */
+static cJSON *agent_http_json(bool post, const char *path, const char *body, int *status_out)
+{
+    *status_out = 0;
+    if (!s_authenticated || s_device_token[0] == '\0') return NULL;
+    const char *authority = strstr(CONFIG_OCTO_GATEWAY_WS_URL, "://");
+    if (authority == NULL) return NULL;
+    authority += 3;
+    const size_t length = strcspn(authority, "/");
+    if (length == 0 || length > 255) return NULL;
+    char url[512];
+    snprintf(url, sizeof(url), "%s%.*s%s",
+             starts_with(CONFIG_OCTO_GATEWAY_WS_URL, "wss:") ? "https://" : "http://",
+             (int)length, authority, path);
+    const esp_http_client_config_t config = {
+        .url = url,
+        .method = post ? HTTP_METHOD_POST : HTTP_METHOD_GET,
+        .timeout_ms = 12000,
+        .disable_auto_redirect = true,
+        .crt_bundle_attach = esp_crt_bundle_attach,
+    };
+    esp_http_client_handle_t client = esp_http_client_init(&config);
+    char bearer[OCTO_TOKEN_CAPACITY + 8];
+    snprintf(bearer, sizeof(bearer), "Bearer %s", s_device_token);
+    bool ok = client != NULL;
+    char *response = NULL;
+    size_t used = 0;
+    if (ok) {
+        esp_http_client_set_header(client, "Authorization", bearer);
+        esp_http_client_set_header(client, "x-octo-device-id", CONFIG_OCTO_DEVICE_ID);
+        esp_http_client_set_header(client, "Octoooo-Protocol-Version", "1.1.0");
+        if (post) esp_http_client_set_header(client, "Content-Type", "application/json");
+        ok = esp_http_client_open(client, post && body != NULL ? (int)strlen(body) : 0) == ESP_OK;
+    }
+    if (ok && post && body != NULL) {
+        ok = esp_http_client_write(client, body, (int)strlen(body)) == (int)strlen(body);
+    }
+    if (ok) {
+        const int64_t content_length = esp_http_client_fetch_headers(client);
+        *status_out = esp_http_client_get_status_code(client);
+        ok = content_length <= 16 * 1024;
+    }
+    if (ok) {
+        char chunk[512];
+        for (;;) {
+            const int got = esp_http_client_read(client, chunk, sizeof(chunk));
+            if (got < 0) { ok = false; break; }
+            if (got == 0) { ok = esp_http_client_is_complete_data_received(client); break; }
+            if (used + (size_t)got > 16 * 1024) { ok = false; break; }
+            char *grown = realloc(response, used + (size_t)got + 1);
+            if (grown == NULL) { ok = false; break; }
+            response = grown;
+            memcpy(response + used, chunk, (size_t)got);
+            used += (size_t)got;
+            response[used] = '\0';
+        }
+    }
+    if (client != NULL) esp_http_client_cleanup(client);
+    memset(bearer, 0, sizeof(bearer));
+    cJSON *json = ok && response != NULL ? cJSON_Parse(response) : NULL;
+    free(response);
+    return json;
+}
+
+/* 进入语音页时拉一次目录：项目与会话目标均来自网关授权面。 */
+static void agent_fetch_catalog(void)
+{
+    int status = 0;
+    cJSON *json = agent_http_json(false, "/v2/agent-input/catalog", NULL, &status);
+    if (!cJSON_IsObject(json)) {
+        octo_ui_agent_catalog(NULL, 0, NULL, 0, "项目目录暂不可用");
+        cJSON_Delete(json);
+        return;
+    }
+    static octo_agent_project_t projects[OCTO_AGENT_PROJECT_MAX];
+    static octo_agent_session_t sessions[OCTO_AGENT_SESSION_MAX];
+    unsigned project_count = 0, session_count = 0;
+    const cJSON *project;
+    cJSON_ArrayForEach(project, cJSON_GetObjectItemCaseSensitive(json, "projects")) {
+        if (project_count >= OCTO_AGENT_PROJECT_MAX) break;
+        const char *id = json_string(project, "id");
+        const char *name = json_string(project, "name");
+        if (id == NULL || name == NULL) continue;
+        octo_agent_project_t *out = &projects[project_count++];
+        copy_json_string(out->id, sizeof(out->id), project, "id");
+        copy_json_string(out->name, sizeof(out->name), project, "name");
+        copy_json_string(out->revision, sizeof(out->revision), project, "workspace_revision");
+    }
+    const cJSON *session;
+    cJSON_ArrayForEach(session, cJSON_GetObjectItemCaseSensitive(json, "sessions")) {
+        if (session_count >= OCTO_AGENT_SESSION_MAX) break;
+        const char *id = json_string(session, "id");
+        const char *title = json_string(session, "title");
+        if (id == NULL || title == NULL) continue;
+        octo_agent_session_t *out = &sessions[session_count++];
+        copy_json_string(out->id, sizeof(out->id), session, "id");
+        copy_json_string(out->title, sizeof(out->title), session, "title");
+    }
+    octo_ui_agent_catalog(projects, project_count, sessions, session_count, NULL);
+    cJSON_Delete(json);
+}
+
+/* POST /v2/agent-input/requests：网关按 request_id 幂等，重试与首次共用本函数不双发。 */
+static void agent_submit_post(void)
+{
+    if (!s_agent_pending_valid) {
+        octo_ui_agent_failed("没有可提交的问题");
+        return;
+    }
+    cJSON *body = cJSON_CreateObject();
+    if (body != NULL) {
+        cJSON_AddStringToObject(body, "request_id", s_agent_request_id);
+        if (s_agent_session[0] != '\0') cJSON_AddStringToObject(body, "session_id", s_agent_session);
+        else cJSON_AddStringToObject(body, "project_id", s_agent_project);
+        /* 项目目标必须带工作区版本；会话目标已绑定，不校验。 */
+        if (s_agent_session[0] == '\0' && s_agent_revision[0] != '\0') {
+            cJSON_AddStringToObject(body, "workspace_revision", s_agent_revision);
+        }
+        cJSON_AddStringToObject(body, "text", s_agent_text);
+    }
+    char *wire = body != NULL ? cJSON_PrintUnformatted(body) : NULL;
+    cJSON_Delete(body);
+    if (wire == NULL) {
+        octo_ui_agent_failed("请求构造失败，请重试");
+        return;
+    }
+    int status = 0;
+    cJSON *json = agent_http_json(true, "/v2/agent-input/requests", wire, &status);
+    cJSON_free(wire);
+    if (status == 202 && cJSON_IsObject(json)) {
+        octo_ui_agent_done(json_string(json, "session_id"));
+    } else {
+        const char *detail = cJSON_IsObject(json) ? json_string(json, "error") : NULL;
+        if (detail == NULL && cJSON_IsObject(json)) detail = json_string(json, "message");
+        octo_ui_agent_failed(detail != NULL ? detail : "项目请求发送失败。");
+    }
+    cJSON_Delete(json);
+}
+
+static void agent_queue_poll(void)
+{
+    if (s_agent_request_id[0] == '\0') return;
+    char path[128];
+    snprintf(path, sizeof(path), "/v2/agent-input/request?request_id=%s", s_agent_request_id);
+    int status = 0;
+    cJSON *json = agent_http_json(false, path, NULL, &status);
+    if (status == 200 && cJSON_IsObject(json)) {
+        octo_ui_agent_state(json_string(json, "state"), json_string(json, "reason"));
+    } else if (status == 403 || status == 404) {
+        octo_ui_agent_state("failed", "请求不可见或授权已失效");
+    }
+    /* 其余失败保持上次状态，下一轮轮询再试。 */
+    cJSON_Delete(json);
+}
+
 static void voice_command(const octo_action_message_t *action)
 {
+    if (action->voice_command == VOICE_COMMAND_AGENT_CATALOG) {
+        agent_fetch_catalog();
+        return;
+    }
+    if (action->voice_command == VOICE_COMMAND_AGENT_SUBMIT || action->voice_command == VOICE_COMMAND_AGENT_RETRY) {
+        agent_submit_post();
+        return;
+    }
+    if (action->voice_command == VOICE_COMMAND_AGENT_QUEUE) {
+        agent_queue_poll();
+        return;
+    }
     if (action->voice_command == VOICE_COMMAND_START_NEW || action->voice_command == VOICE_COMMAND_START_CONTINUE) {
         /* 边录边传期间关闭 Wi-Fi 省电：modem sleep 让路由器把 TCP ACK 攒到下个信标（实测最长约 450ms），
          * 发送阻塞超过 8KB 采集缓冲（约 250ms）就溢出成“网络太慢”。传完立即恢复，照顾电池。 */
@@ -1144,6 +1355,7 @@ void octo_voice_release(void)
 
 void octo_voice_cancel(void)
 {
+    passport_speech_cancel();
     const uint32_t generation = atomic_load(&s_voice_generation);
     atomic_store(&s_voice_cancel_generation, generation);
     (void)voice_enqueue(VOICE_COMMAND_CANCEL, generation);
@@ -1152,6 +1364,40 @@ void octo_voice_cancel(void)
 void octo_voice_confirm(bool accept)
 {
     (void)voice_enqueue(accept ? VOICE_COMMAND_CONFIRM_ACCEPT : VOICE_COMMAND_CONFIRM_REJECT, 0);
+}
+
+void octo_voice_agent_catalog(void)
+{
+    (void)voice_enqueue(VOICE_COMMAND_AGENT_CATALOG, 0);
+}
+
+/* 参数在入队时拷入本模块缓存：提交严格串行（每轮识别完成才触发一次）。 */
+void octo_voice_agent_submit(const char *project_id, const char *revision, const char *session_id,
+                             const char *text)
+{
+    const bool has_project = project_id != NULL && project_id[0] != '\0';
+    const bool has_session = session_id != NULL && session_id[0] != '\0';
+    if (text == NULL || text[0] == '\0' || has_project == has_session) {
+        octo_ui_agent_failed("提问目标无效");
+        return;
+    }
+    strlcpy(s_agent_project, has_project ? project_id : "", sizeof(s_agent_project));
+    strlcpy(s_agent_revision, revision != NULL ? revision : "", sizeof(s_agent_revision));
+    strlcpy(s_agent_session, has_session ? session_id : "", sizeof(s_agent_session));
+    strlcpy(s_agent_text, text, sizeof(s_agent_text));
+    new_uuid_v4(s_agent_request_id);
+    s_agent_pending_valid = true;
+    (void)voice_enqueue(VOICE_COMMAND_AGENT_SUBMIT, 0);
+}
+
+void octo_voice_agent_retry(void)
+{
+    if (s_agent_pending_valid) (void)voice_enqueue(VOICE_COMMAND_AGENT_RETRY, 0);
+}
+
+void octo_voice_agent_queue(void)
+{
+    if (s_agent_request_id[0] != '\0') (void)voice_enqueue(VOICE_COMMAND_AGENT_QUEUE, 0);
 }
 
 static void action_task(void *argument)

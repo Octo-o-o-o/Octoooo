@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
@@ -462,6 +463,102 @@ describe("official mainland session homes", () => {
       "opencode:oc-1", "qwen:qwen-1", "qoder:qoder-1", "workbuddy:wb-1",
     ]));
     expect(resolveSessionTitle({ source_id: "kimi", native_id: "session_abc" }, mainlandRoots(home))).toBe("Kimi custom · Octoooo");
+  });
+});
+
+function devinRoots(home: string) {
+  return { ...roots(home), devinHomes: [join(home, ".local", "share", "devin", "cli")] };
+}
+
+function writeDevinDb(home: string, rows: Array<{
+  id: string; title?: string | null; cwd?: string | null; created?: number; activity?: number; hidden?: number;
+}>): void {
+  const file = join(home, ".local", "share", "devin", "cli", "sessions.db");
+  mkdirSync(join(file, ".."), { recursive: true });
+  const db = new Database(file);
+  db.exec(`CREATE TABLE sessions (id TEXT PRIMARY KEY, working_directory TEXT NOT NULL, backend_type TEXT NOT NULL,
+    model TEXT NOT NULL, agent_mode TEXT NOT NULL, created_at INTEGER NOT NULL, last_activity_at INTEGER NOT NULL,
+    title TEXT, main_chain_id INTEGER, hidden INTEGER NOT NULL DEFAULT 0, metadata TEXT)`);
+  const insert = db.prepare(`INSERT INTO sessions (id, working_directory, backend_type, model, agent_mode,
+    created_at, last_activity_at, title, hidden) VALUES (?,?,?,?,?,?,?,?,?)`);
+  for (const row of rows) {
+    insert.run(row.id, row.cwd ?? "/Users/demo/WorkSpace/Octoooo", "windsurf", "swe", "normal",
+      Math.floor((row.created ?? row.activity ?? now) / 1000), Math.floor((row.activity ?? now) / 1000),
+      row.title ?? null, row.hidden ?? 0);
+  }
+  db.close();
+}
+
+describe("Devin CLI session scan", () => {
+  it("reads sessions.db, filters hidden and old rows, sanitizes structured titles", () => {
+    const home = tempDir();
+    const recent = now - 6 * 60_000;
+    writeDevinDb(home, [
+      { id: "dev-titled", title: "修复待机页任务展示", activity: recent },
+      { id: "dev-junk", title: "```json { \"status\": \"completed\" }", activity: recent },
+      { id: "dev-empty", title: null, cwd: "/Users/demo/agent-tools", activity: recent },
+      { id: "dev-hidden", title: "Hidden", activity: recent, hidden: 1 },
+      { id: "dev-old", title: "Too old", activity: now - 4 * 24 * 60 * 60_000 },
+    ]);
+    const observations = scanSessions({ identity, roots: devinRoots(home), now });
+    const byNative = Object.fromEntries(observations.map((item) => [item.native_id, item]));
+    expect(observations.every((item) => item.source_id === "devin")).toBe(true);
+    expect(byNative["dev-titled"]).toMatchObject({ title: "修复待机页任务展示 · Octoooo", status: "completed" });
+    expect(byNative["dev-junk"]?.title).toBe("Devin · Octoooo");
+    expect(byNative["dev-empty"]?.title).toBe("Devin · agent-tools");
+    expect(byNative["dev-hidden"]).toBeUndefined();
+    expect(byNative["dev-old"]).toBeUndefined();
+    expect([...knownClaudeLikeKeys(devinRoots(home))]).toEqual(expect.arrayContaining(["devin:dev-titled"]));
+    expect([...knownClaudeLikeKeys(devinRoots(home))]).not.toContain("devin:dev-hidden");
+    expect(resolveSessionTitle({ source_id: "devin", native_id: "dev-titled" }, devinRoots(home)))
+      .toBe("修复待机页任务展示 · Octoooo");
+  });
+
+  it("marks sessions running or idle only while a live devin process holds the lock", async () => {
+    const home = tempDir();
+    const recent = now - 30_000;
+    const stale = now - 2 * 60 * 60_000;
+    const locks = join(home, ".local", "share", "devin", "cli", "session_locks");
+    mkdirSync(locks, { recursive: true });
+    const fake = join(home, "devin");
+    writeFileSync(fake, "#!/bin/sh\nsleep 60\n");
+    chmodSync(fake, 0o755);
+    const child = spawn(fake, { stdio: "ignore" });
+    try {
+      if (!child.pid) throw new Error("devin double failed to spawn");
+      const pid = child.pid;
+      const visible = () => {
+        try {
+          return execFileSync("ps", ["-p", String(pid), "-o", "args="], { encoding: "utf8" }).includes("devin");
+        } catch {
+          return false;
+        }
+      };
+      for (let attempt = 0; attempt < 50 && !visible(); ++attempt) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      expect(visible()).toBe(true);
+      writeFileSync(join(locks, "dev-live.lock"), String(pid));
+      writeFileSync(join(locks, "dev-idle.lock"), String(pid));
+      writeFileSync(join(locks, "dev-dead.lock"), "987654");
+      writeFileSync(join(locks, "dev-junk.lock"), "not-a-pid");
+      writeDevinDb(home, [
+        { id: "dev-live", title: "Live", activity: recent },
+        { id: "dev-idle", title: "Idle", activity: stale },
+        { id: "dev-dead", title: "Dead", activity: recent },
+        { id: "dev-junk", title: "Junk lock", activity: recent },
+        { id: "dev-none", title: "No lock", activity: recent },
+      ]);
+      const observations = scanSessions({ identity, roots: devinRoots(home), now });
+      const byNative = Object.fromEntries(observations.map((item) => [item.native_id, item]));
+      expect(byNative["dev-live"]?.status).toBe("running");
+      expect(byNative["dev-idle"]?.status).toBe("idle");
+      expect(byNative["dev-dead"]?.status).toBe("completed");
+      expect(byNative["dev-junk"]?.status).toBe("completed");
+      expect(byNative["dev-none"]?.status).toBe("completed");
+    } finally {
+      child.kill("SIGKILL");
+    }
   });
 });
 

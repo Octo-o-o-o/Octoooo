@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090f19"><meta name="description" content="Anyvia Pad 语音交互演示。模拟识别与回复，不连接真实网关。">
+<title>问 Anyvia · Pad 交互原型</title>
+<!-- OFFLINE DEMO. No production credentials, network requests, microphone access or external dependencies. -->
+<style>/* Anyvia Pad voice study — presentation only. Tokens are scoped to this surface. */
+:root {
+  color-scheme: dark;
+  --bg: #090f19; --surface: #101a28; --surface-2: #172335; --surface-3: #1d2c41;
+  --text: #eef3fa; --secondary: #bdc9da; --muted: #94a4b9; --line: #253348;
+  --accent: #88adff; --blue: #437cff; --blue-deep: #2661e8; --blue-tint: #152a4d;
+  --copper: #d99270; --green: #86cbb5; --amber: #edc484; --red: #ffaca7;
+  --glass: rgba(16,26,40,.97); --shadow: 0 24px 90px rgba(0,0,0,.36);
+  --body-size: 20px; --reading-width: 900px; --app-h: 100dvh;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f8fb; --surface: #fff; --surface-2: #edf1f8; --surface-3: #e4eaf4;
+  --text: #172235; --secondary: #3d506c; --muted: #61718a; --line: #d7dfeb;
+  --accent: #285dcc; --blue: #346dee; --blue-deep: #275fd6; --blue-tint: #e9f0ff;
+  --copper: #b76546; --green: #20755e; --amber: #8d631f; --red: #ba3f41;
+  --glass: rgba(255,255,255,.98); --shadow: 0 24px 90px rgba(36,55,90,.12);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); }
+button, input, textarea, select { font: inherit; }
+button { color: inherit; cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: not-allowed; opacity: .46; }
+button, a, input, textarea, summary, select { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+button { transition: background .18s, border-color .18s, transform .18s; }
+button:active:not(:disabled) { transform: translateY(1px); }
+[hidden] { display: none !important; }
+svg.icon { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; vertical-align: middle; }
+a { color: var(--accent); text-decoration-color: color-mix(in srgb,var(--accent),transparent 65%); text-underline-offset: 4px; }
+.app { height: var(--app-h); display: flex; flex-direction: column; position: relative; isolation: isolate; }
+.app-header { height: 88px; flex: 0 0 88px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: max(12px,env(safe-area-inset-top)) 32px 0; gap: 18px; }
+.header-left { justify-self: start; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 630; letter-spacing: -.3px; }
+.brand .mark { width: 29px; height: 25px; }
+.mark .long { fill: var(--text); } .mark .short { fill: var(--copper); }
+.header-right { justify-self: end; display: flex; gap: 8px; align-items: center; }
+.icon-button, .text-button, .ghost-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; background: transparent; border-radius: 13px; color: var(--secondary); }
+.icon-button { width: 44px; flex-shrink: 0; }
+.text-button, .ghost-button { padding: 0 14px; font-size: 15px; }
+.text-button:hover, .icon-button:hover, .ghost-button:hover { background: var(--surface-2); color: var(--text); }
+.back-button { padding-left: 5px; font-size: 16px; }
+.demo-pill { border: 1px solid var(--line); padding: 0 13px; min-height: 35px; border-radius: 99px; font-size: 12px; letter-spacing: .4px; background: transparent; color: var(--muted); }
+.demo-pill:hover { border-color: var(--accent); color: var(--accent); }
+.context-bar { height: 64px; flex: 0 0 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 40px; border-bottom: 1px solid color-mix(in srgb,var(--line),transparent 40%); }
+.context-left, .context-right { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.target-button { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 570; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; min-height: 42px; padding: 0 13px; max-width: 350px; }
+.target-button:hover { border-color: var(--accent); }
+.target-button .target-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.target-button svg:first-child { color: var(--accent); }
+.target-button svg:last-child { width: 15px; height: 15px; color: var(--muted); }
+.scope-label { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+.live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+.viewport { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; scroll-padding: 30px; }
+.welcome { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 50px 36px 64px; text-align: center; position: relative; }
+.welcome::before { content: ''; position: absolute; z-index: -1; width: 75%; height: 60%; max-height: 360px; border-radius: 50%; background: radial-gradient(ellipse,rgba(59,103,209,.09),transparent 67%); pointer-events:none; }
+.welcome-emblem { width: 62px; height: 62px; border: 1px solid var(--line); border-radius: 21px; background: var(--surface); display: grid; place-items: center; margin-bottom: 28px; }
+.welcome-emblem .mark { width: 34px; height: 32px; }
+.eyebrow { color: var(--muted); font-size: 12px; font-weight: 530; letter-spacing: 1.8px; text-transform: uppercase; }
+.welcome h1 { font-size: clamp(35px,3.7vw,49px); letter-spacing: -1.4px; line-height: 1.35; font-weight: 600; margin: 15px 0 17px; }
+.welcome p { font-size: 18px; line-height: 1.85; color: var(--secondary); margin: 0; max-width: 720px; }
+.prompt-list { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 38px; }
+.prompt { display: flex; align-items: center; gap: 11px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 16px 19px; font-size: 15px; color: var(--secondary); }
+.prompt:hover { background: var(--surface-2); border-color: var(--accent); color: var(--text); }
+.prompt .icon { color: var(--accent); width: 18px; height: 18px; }
+.welcome-note { font-size: 12px !important; color: var(--muted) !important; margin-top: 23px !important; }
+.read-column { width: min(var(--reading-width), calc(100% - 100px)); margin: 0 auto; padding: 30px 0 36px; }
+.message { margin: 0 0 30px; }
+.user-message { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; padding-left: 20%; }
+.user-bubble { background: var(--surface-2); border: 1px solid color-mix(in srgb,var(--line),transparent 20%); border-radius: 20px 20px 6px 20px; padding: 13px 19px; font-size: 17px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-meta { font-size: 11px; color: var(--muted); display: flex; gap: 7px; align-items: center; }
+.message-meta .icon { width: 12px; height: 12px; }
+.assistant-head { display: flex; align-items: center; gap: 10px; margin: 0 0 19px; font-size: 14px; font-weight: 600; }
+.assistant-avatar { width: 31px; height: 31px; display: grid; place-items: center; background: var(--surface-2); border-radius: 11px; }
+.assistant-avatar .mark { width: 21px; height: 20px; }
+.assistant-subtitle { color: var(--muted); font-weight: 400; font-size: 12px; }
+.status-tag { font-size: 11px; color: var(--muted); font-weight: 400; display: inline-flex; gap: 7px; align-items: center; }
+.status-tag.processing { color: var(--accent); }
+.assistant-content { padding-left: 41px; }
+.rich-output { font-size: var(--body-size); line-height: 1.85; overflow-wrap: anywhere; color: var(--text); }
+.rich-output > :first-child { margin-top: 0; }
+.rich-output p { margin: 0 0 18px; }
+.rich-output strong { font-weight: 650; color: var(--text); }
+.rich-output h1 { font-size: 29px; line-height: 1.55; margin: 28px 0 15px; }
+.rich-output h2 { font-size: 24px; line-height: 1.6; font-weight: 650; letter-spacing: -.3px; margin: 31px 0 13px; }
+.rich-output h3 { font-size: 21px; line-height: 1.6; margin: 25px 0 9px; font-weight: 630; }
+.rich-output ul, .rich-output ol { padding-left: 25px; margin: 12px 0 22px; }
+.rich-output li { margin: 7px 0; padding-left: 4px; }
+.rich-output li::marker { color: var(--muted); }
+.rich-output blockquote { border-left: 3px solid var(--accent); margin: 23px 0; padding: 12px 20px; color: var(--secondary); background: var(--surface); border-radius: 0 12px 12px 0; font-size: .91em; }
+.rich-output blockquote p:last-child { margin-bottom: 0; }
+.rich-output hr { margin: 30px 0; border: 0; border-top: 1px solid var(--line); }
+.rich-output code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; background: var(--surface-2); border-radius: 5px; padding: 2px 5px; font-size: .85em; color: var(--secondary); }
+.code-block { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 21px 0 26px; background: var(--surface); }
+.code-head { display: flex; justify-content: space-between; align-items: center; min-height: 42px; padding: 0 13px 0 18px; border-bottom: 1px solid var(--line); color: var(--muted); font-family: 'SFMono-Regular',monospace; font-size: 12px; }
+.code-head button { min-height: 36px; font-family: inherit; font-size: 12px; }
+.code-head .icon { width: 15px; height: 15px; }
+.rich-output pre { overflow-x: auto; overscroll-behavior-inline: contain; margin: 0; padding: 18px 20px; line-height: 1.7; font-size: 16px; tab-size: 2; }
+.rich-output pre code { font-size: inherit; padding: 0; color: var(--secondary); background: none; white-space: pre; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin: 20px 0 10px; }
+.rich-output table { width: 100%; border-collapse: collapse; text-align: left; font-size: 16px; line-height: 1.65; min-width: 580px; }
+.rich-output th { font-weight: 560; background: var(--surface-2); color: var(--secondary); }
+.rich-output th, .rich-output td { padding: 15px 18px; border-bottom: 1px solid var(--line); }
+.rich-output tr:last-child td { border-bottom: 0; }
+.table-hint { font-size: 12px; color: var(--muted); margin: 7px 0 24px; }
+.reply-actions { display: flex; gap: 8px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+.reply-actions button { background: transparent; min-height: 38px; font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; border-radius: 9px; }
+.reply-actions button:hover { background: var(--surface-2); color: var(--text); }
+.reply-actions button .icon { width: 17px; height: 17px; }
+.reply-actions button.speaking { color: var(--accent); background: var(--blue-tint); }
+.followups { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.followup { padding: 9px 12px; border: 1px solid var(--line); border-radius: 99px; font-size: 13px; color: var(--secondary); background: transparent; min-height: 40px; }
+.followup:hover { border-color: var(--accent); color: var(--accent); }
+.notice { border: 1px solid var(--line); border-radius: 13px; padding: 16px 18px; margin: 17px 0; background: var(--surface); font-size: 15px; line-height: 1.75; color: var(--secondary); }
+.notice-title { font-weight: 610; display: flex; align-items: center; gap: 8px; color: var(--text); margin-bottom: 7px; }
+.notice.warning { border-color: color-mix(in srgb,var(--amber),transparent 70%); background: color-mix(in srgb,var(--amber),var(--bg) 96%); }
+.notice.warning .notice-title { color: var(--amber); }
+.notice.error { border-color: color-mix(in srgb,var(--red),transparent 65%); }
+.notice.error .notice-title { color: var(--red); }
+.notice p { margin: 6px 0 9px; }
+.notice .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.small-button { display: inline-flex; align-items: center; gap: 7px; justify-content: center; border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; min-height: 42px; padding: 0 14px; color: var(--secondary); font-size: 14px; }
+.small-button:hover { border-color: var(--accent); }
+.small-button.primary { background: var(--blue); color: white; border-color: transparent; }
+.small-button.danger { color: var(--red); }
+.processing-line { min-height: 50px; display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 16px; }
+.dots { display: inline-flex; gap: 5px; }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: dotPulse 1.4s infinite; }
+.dots i:nth-child(2){ animation-delay: .15s; }.dots i:nth-child(3){ animation-delay: .3s; }
+@keyframes dotPulse { 0%,70%,100%{opacity:.32} 35%{opacity:1} }
+.spinner { width: 15px; height: 15px; display: inline-block; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .85s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.stream-caret { display: inline-block; width: 5px; height: 20px; background: var(--accent); vertical-align: -3px; margin-left: 4px; border-radius: 2px; animation: dotPulse 1s infinite; }
+.source-pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 15px 0; }
+.source-pill { min-height: 37px; border: 1px solid var(--line); background: var(--surface); border-radius: 9px; color: var(--muted); padding: 0 11px; font-size: 12px; display: inline-flex; gap: 7px; align-items: center; }
+.source-pill b { font-weight: 500; color: var(--accent); }.source-pill:hover { border-color: var(--accent); }
+.artifact-card { display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); padding: 17px; border-radius: 13px; margin: 17px 0; background: var(--surface); }
+.artifact-card > .icon { width: 29px; height: 29px; color: var(--accent); }
+.artifact-card .file-info { flex: 1; min-width: 0; }.file-info strong{display:block;font-size:15px;line-height:1.8}.file-info small{font-size:12px;color:var(--muted)}
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin: 18px 0; }
+.diagram svg { display: block; width: 100%; height: auto; }
+.diagram figcaption { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.7; }
+.formula { padding: 22px; border-radius: 12px; background: var(--surface); text-align: center; font-family: Georgia,'Times New Roman',serif; font-size: 25px; margin: 20px 0; color: var(--secondary); }
+.composer-shell { padding: 12px 28px max(15px,env(safe-area-inset-bottom)); flex-shrink: 0; position: relative; z-index: 5; background: var(--bg); }
+.composer { max-width: 1344px; margin: auto; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); padding: 12px; box-shadow: 0 -6px 42px rgba(0,0,0,.05); }
+.composer:focus-within { border-color: color-mix(in srgb,var(--accent),var(--line) 55%); }
+.composer-row { display: flex; gap: 12px; align-items: flex-end; }
+.input-wrap { display: flex; align-items: center; flex: 1; min-width: 0; min-height: 70px; padding-left: 12px; }
+.input-wrap > .icon { color: var(--muted); width: 20px; height: 20px; }
+#message-input { width: 100%; resize: none; border: 0; background: transparent; color: var(--text); font-size: 18px; line-height: 1.65; min-height: 48px; max-height: 135px; padding: 10px 13px; scrollbar-width: thin; }
+#message-input:focus-visible { outline: none; }
+#message-input::placeholder { color: var(--muted); }
+.secondary-mic { margin-right: 5px; color: var(--muted); }
+.primary-action { display: flex; align-items: center; justify-content: center; gap: 11px; height: 70px; width: 212px; flex: 0 0 212px; border-radius: 18px; background: linear-gradient(150deg, var(--blue), var(--blue-deep)); color: #fff; font-size: 19px; font-weight: 610; box-shadow: inset 0 1px 0 rgba(255,255,255,.17),0 5px 18px rgba(25,81,193,.17); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.primary-action:hover { filter: brightness(1.06); }
+.primary-action .icon { width: 26px; height: 26px; stroke-width: 1.9; }
+.primary-action.recording { background: #b4494d; box-shadow: inset 0 1px 0 #f7969930; }
+.primary-action.cancelling { background: #84343e; }
+.primary-action.busy { background: var(--surface-3); box-shadow: none; color: var(--secondary); }
+.primary-action.queue { background: linear-gradient(150deg,var(--blue),var(--blue-deep)); }
+.composer-note { height: 24px; display: flex; justify-content: center; align-items: flex-end; color: var(--muted); font-size: 11px; letter-spacing: .1px; }
+.composer-note .dot-divider { margin: 0 7px; opacity: .5; }
+.composer-status { font-size: 12px; color: var(--muted); padding: 0 12px 10px; display: flex; gap: 9px; align-items: center; }
+.capture-panel { padding: 10px 16px 18px; }
+.capture-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; color: var(--secondary); font-size: 13px; }
+.recording-dot { width: 7px; height: 7px; background: var(--red); border-radius: 50%; display: inline-block; margin-right: 7px; animation: dotPulse 1.5s infinite; }
+.capture-middle { display: flex; gap: 26px; align-items: center; min-height: 65px; }
+.wave { display: flex; align-items: center; justify-content: center; gap: 4px; height: 50px; flex: 0 0 175px; }
+.wave i { width: 3px; background: var(--accent); border-radius: 3px; height: var(--h); animation: wave 950ms ease-in-out infinite alternate; animation-delay: var(--d); }
+@keyframes wave { from { transform: scaleY(.38); opacity:.5} to {transform:scaleY(1);opacity:1} }
+.live-transcript { color: var(--text); font-size: 21px; line-height: 1.7; }
+.capture-cancel { color: var(--muted); background: none; font-size: 13px; min-height: 36px; padding: 0 8px; border-radius: 9px; }
+.capture-cancel:hover { color: var(--red); background: var(--surface-2); }
+.queue-strip { margin: 0 auto 10px; max-width: 1296px; padding: 10px 15px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; color: var(--secondary); font-size: 13px; display: flex; align-items: center; gap: 10px; }
+.queue-strip button { margin-left: auto; padding: 4px 10px; min-height: 30px; background: transparent; color: var(--accent); }
+.jump-latest { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 17px; background: var(--surface-2); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 99px; font-size: 13px; color: var(--secondary); }
+.jump-latest .icon{width:16px;height:16px}.jump-latest:active{transform:translateX(-50%)}
+.toast { position: fixed; z-index: 100; left: 50%; top: 22px; transform: translateX(-50%); max-width: min(600px,calc(100% - 36px)); padding: 12px 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-2); color: var(--text); box-shadow: var(--shadow); font-size: 14px; text-align: center; }
+/* Dialogs: target selection, demo scenarios and settings are not extra business steps. */
+dialog { color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 23px; padding: 0; box-shadow: var(--shadow); width: min(590px,calc(100% - 40px)); max-height: calc(100% - 72px); overflow: hidden; }
+dialog::backdrop { background: rgba(2,7,15,.62); backdrop-filter: blur(7px); }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 21px 24px 14px; gap: 10px; border-bottom: 1px solid var(--line); }
+.dialog-head h2 { font-size: 21px; margin: 0; font-weight: 610; }.dialog-head p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.dialog-body { padding: 17px 24px 24px; overflow-y: auto; max-height: calc(100dvh - 205px); scrollbar-width: thin; }
+#target-dialog { width: min(580px,calc(100% - 40px)); }
+.search-box { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; margin-bottom: 16px; padding: 0 13px; }
+.search-box .icon { color: var(--muted); width: 18px; }
+.search-box input { background: none; color: var(--text); border: 0; height: 44px; width: 100%; min-width: 0; font-size: 14px; }
+.search-box input:focus-visible { outline: 0; }
+.menu-group { font-size: 11px; color: var(--muted); margin: 18px 0 8px; text-transform: uppercase; letter-spacing: .8px; }
+.target-option { width: 100%; display: flex; align-items: center; gap: 13px; text-align: left; min-height: 74px; padding: 13px 14px; background: transparent; border: 1px solid transparent; border-radius: 13px; }
+.target-option:hover { background: var(--surface-2); }.target-option.selected{background:var(--blue-tint);border-color:color-mix(in srgb,var(--accent),transparent 75%)}
+.target-icon { width: 39px; height: 39px; background: var(--surface-3); border-radius: 12px; display: grid; place-items: center; color: var(--accent); flex-shrink:0; }
+.target-details { flex: 1; min-width: 0; }.target-details strong{display:block;font-size:15px;font-weight:570;overflow:hidden;text-overflow:ellipsis}.target-details small{display:block;color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}
+.target-option .check-icon { color: var(--accent); width: 18px; }.target-notice{border-top:1px solid var(--line);padding-top:15px;font-size:12px;line-height:1.8;color:var(--muted);margin-top:18px}
+#scenes-dialog { width: min(840px,calc(100% - 40px)); }
+.scene-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.scene-card { border: 1px solid var(--line); background: transparent; padding: 13px 15px; min-height: 75px; border-radius: 12px; display: flex; gap: 13px; text-align: left; }
+.scene-card:hover { border-color: var(--accent); background: var(--surface-2); }.scene-card.active{border-color:var(--accent);background:var(--blue-tint)}
+.scene-num { font-family: 'SFMono-Regular',monospace; color: var(--muted); font-size: 11px; padding-top: 3px; }
+.scene-card strong{font-size:14px;font-weight:570;display:block;line-height:1.55}.scene-card small{font-size:11px;color:var(--muted);display:block;margin-top:5px;line-height:1.6}
+.scene-footer{margin-top:16px;font-size:12px;line-height:1.85;color:var(--muted);padding:12px 15px;border:1px solid var(--line);border-radius:12px}
+.setting-row { padding: 18px 0; display: flex; align-items: center; justify-content: space-between; gap: 15px; border-bottom: 1px solid var(--line); }
+.setting-row h3{font-size:15px;font-weight:570;margin:0}.setting-row p{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.75;max-width:330px}
+.segment{display:flex;background:var(--surface-2);padding:4px;border-radius:10px;gap:2px;flex-shrink:0}.segment button{padding:8px 12px;background:transparent;border-radius:7px;color:var(--muted);font-size:13px;min-height:36px}.segment button.active{background:var(--surface-3);color:var(--text)}
+.source-view { font-size: 14px; line-height: 1.9; color: var(--secondary); }.source-view h3{color:var(--text);font-size:17px}.source-view code{word-break:break-all;color:var(--accent);font-size:12px}
+#inspector-dialog{width:min(790px,calc(100% - 40px))}.inspector-pre{font-size:12px;line-height:1.75;color:var(--secondary);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:15px;border:1px solid var(--line);border-radius:12px;max-height:340px;overflow:auto}
+.queue-item { padding: 17px 0; border-bottom: 1px solid var(--line); }.queue-item strong{font-size:15px;display:block;line-height:1.7}.queue-item small{color:var(--muted);font-size:12px;display:block;margin:8px 0}.queue-item .actions{display:flex;flex-wrap:wrap;gap:7px}
+.sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0 }
+.read-mode .context-bar { height: 50px; flex-basis: 50px; }.read-mode .app-header{height:70px;flex-basis:70px}.read-mode .composer-note{height:18px}
+@media (min-width: 1550px) { :root{--reading-width:970px;--body-size:21px}.app-header{padding-left:48px;padding-right:48px}.context-bar{padding-left:56px;padding-right:56px}.welcome h1{font-size:52px}.composer-shell{padding-left:40px;padding-right:40px} }
+@media (max-width: 1100px) { .app-header{padding-left:23px;padding-right:23px;height:77px;flex-basis:77px}.context-bar{padding:0 27px;height:58px;flex-basis:58px}.read-column{width:calc(100% - 86px)}.primary-action{width:188px;flex-basis:188px;height:66px}.input-wrap{min-height:66px}.composer-shell{padding:10px 21px 13px}.welcome{padding-top:35px;padding-bottom:40px}.welcome h1{font-size:40px}.welcome p{font-size:17px}.prompt{padding:13px 16px}.rich-output{font-size:19px}.assistant-content{padding-left:40px} }
+@media (max-height: 780px) and (min-width: 850px) { .app-header{height:65px;flex-basis:65px;padding-top:0}.context-bar{height:53px;flex-basis:53px}.welcome{padding-top:22px;padding-bottom:26px}.welcome-emblem{width:48px;height:48px;border-radius:17px;margin-bottom:16px}.welcome h1{font-size:36px;margin:10px 0}.prompt-list{margin-top:24px}.welcome-note{margin-top:16px!important}.composer-shell{padding-top:7px;padding-bottom:8px}.primary-action{height:62px}.input-wrap{min-height:62px}.composer{padding:9px}.composer-note{height:20px}.read-column{padding-top:22px} }
+@media (max-width: 760px) { .app-header{height:73px;flex-basis:73px;padding:8px 15px 0;gap:10px}.brand{font-size:19px}.brand .mark{width:24px}.back-button span{display:none}.back-button{width:40px;padding:0}.demo-pill{font-size:10px;padding:0 9px}.header-right{gap:1px}.header-right .icon-button{width:36px}.context-bar{padding:0 19px;height:58px;flex-basis:58px}.scope-label{display:none}.context-left{gap:8px}.context-right .live-label{display:none}.target-button{max-width:260px;font-size:14px}.read-column{width:calc(100% - 38px);padding-top:24px}.assistant-content{padding-left:0}.assistant-head{margin-bottom:16px}.rich-output{font-size:18px}.rich-output h2{font-size:22px}.user-message{padding-left:10%}.user-bubble{font-size:16px}.composer-shell{padding:8px 12px max(12px,env(safe-area-inset-bottom))}.composer{padding:9px;border-radius:20px}.input-wrap{padding-left:3px;min-height:61px}.input-wrap>.icon{display:none}#message-input{font-size:16px;padding:9px 8px}.primary-action{width:138px;flex-basis:138px;height:61px;font-size:16px;border-radius:14px;gap:7px}.primary-action .icon{width:21px}.composer-row{gap:5px}.composer-note{font-size:10px}.capture-middle{gap:14px}.wave{flex-basis:115px;gap:3px}.wave i:nth-child(2n){display:none}.live-transcript{font-size:18px}.welcome{padding:35px 23px}.welcome h1{font-size:35px}.welcome p{font-size:16px}.prompt-list{gap:8px;margin-top:28px}.prompt{font-size:14px;padding:12px 13px}.prompt .icon{width:17px}.welcome-emblem{margin-bottom:23px}.scene-grid{grid-template-columns:1fr}.dialog-body{padding:15px 18px 22px}.dialog-head{padding:17px 18px 12px}.setting-row{gap:10px}.segment button{padding:7px 10px}.setting-row p{max-width:220px}.code-block pre{font-size:14px}.table-wrap table{font-size:14px}.artifact-card{gap:10px;padding:13px}.artifact-card .small-button{padding:0 10px} }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important} }
+.composer { position: relative; }
+.composer.capture-active { min-height: 157px; }
+.capture-active .capture-panel { padding-right: 237px; min-height: 131px; }
+.capture-active .composer-row { position: absolute; right: 12px; bottom: 12px; }
+@media(max-width:1100px){.capture-active .capture-panel{padding-right:211px}}
+@media(max-width:760px){.capture-active .capture-panel{padding-right:146px;padding-left:9px}.capture-middle{flex-wrap:wrap;gap:5px}.wave{height:28px;flex-basis:100%;justify-content:flex-start}.live-transcript{font-size:16px}.capture-active .capture-head{font-size:11px;gap:2px}.capture-cancel{font-size:11px;padding:0 3px}.capture-active .composer-row{right:9px;bottom:9px}}
+/* Respect the chosen reading size on all Pad widths. */
+.rich-output { font-size: var(--body-size); }
+
+/* The primary control stays in the chosen-hand corner during capture too. */
+.left-handed .capture-active .composer-row { left: 12px; right: auto; }
+.left-handed .capture-active .capture-panel { padding-left: 237px; padding-right: 15px; }
+@media(max-width:1100px){.left-handed .capture-active .capture-panel{padding-left:211px}}
+@media(max-width:760px){.left-handed .capture-active .composer-row{left:9px;right:auto}.left-handed .capture-active .capture-panel{padding-left:146px;padding-right:9px}}
+
+/* Auxiliary actions keep a comfortable hit target without enlarging body copy. */
+.small-button,.target-button,.capture-cancel,.demo-pill { min-height:44px; }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 10.5V12a6.5 6.5 0 0 0 13 0v-1.5M12 18.5V22M8.5 22h7"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m21 3-6 18-4-8-8-4 18-6ZM11 13 21 3"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="m16 3 5 5-12 12-6 1 1-6L16 3ZM13 6l5 5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9H3V7Z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v13h5"/></symbol>
+<symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3V9ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></symbol>
+<symbol id="i-new" viewBox="0 0 24 24"><path d="M12 4H4v16h16v-8M15 4l5 5M10 14l1-4 8-8 3 3-8 8-4 1Z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20V8"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+<symbol id="i-warning" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z M12 9v5M12 18h.01"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5V2ZM14 2v6h5M8 13h8M8 17h6"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="m9 15 6-6M8 17l-2 2a4 4 0 0 1-5-5l4-4a4 4 0 0 1 6 0M16 7l2-2a4 4 0 0 1 5 5l-4 4a4 4 0 0 1-6 0" transform="translate(0 -1) scale(.95)"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 3l-4 18"/></symbol>
+</defs></svg>
+<div id="app" class="app">
+<header class="app-header">
+ <div class="header-left"><button class="text-button back-button" id="back-button" aria-label="返回用量（演示出口）"><svg class="icon"><use href="#i-back"/></svg><span>返回用量</span></button></div>
+ <div class="brand"><span id="brand-mark"></span><span>问 Anyvia</span></div>
+ <div class="header-right"><button class="demo-pill" id="open-scenes" title="查看全部交互与回复场景">交互演示</button><button class="icon-button" id="open-settings" aria-label="阅读与输入设置"><svg class="icon"><use href="#i-settings"/></svg></button></div>
+</header>
+<nav class="context-bar" aria-label="提问范围">
+ <div class="context-left"><button class="target-button" id="target-button" aria-haspopup="dialog"><svg class="icon" id="target-icon"><use href="#i-spark"/></svg><span class="target-name" id="target-name">通用助手</span><svg class="icon"><use href="#i-down"/></svg></button><span id="scope-label" class="scope-label">仅查询本设备已授权的信息</span></div>
+ <div class="context-right"><span class="live-label"><span class="live-dot"></span><span id="context-status">本地模拟</span></span><button class="icon-button" id="new-chat" aria-label="新对话" title="新对话"><svg class="icon"><use href="#i-new"/></svg></button></div>
+</nav>
+<main id="viewport" class="viewport" aria-label="对话内容" tabindex="-1"><div id="conversation"></div></main>
+<footer class="composer-shell" id="composer-shell">
+ <button class="jump-latest" id="jump-latest" hidden><svg class="icon"><use href="#i-down"/></svg><span>有新内容 · 回到最新</span></button>
+ <div id="queue-strip" class="queue-strip" hidden></div>
+ <div class="composer" id="composer">
+  <div class="composer-status" id="composer-status" hidden></div>
+  <div id="capture-panel" class="capture-panel" hidden><div class="capture-head"><span><span class="recording-dot"></span><b id="capture-label">正在聆听</b><span id="capture-time"> · 00:00</span></span><button class="capture-cancel" id="cancel-capture">取消本次</button></div><div class="capture-middle"><div class="wave" id="wave" aria-hidden="true"></div><div id="live-transcript" class="live-transcript" aria-live="off">请说出你的问题…</div></div></div>
+  <div class="composer-row">
+   <div class="input-wrap" id="input-wrap"><svg class="icon"><use href="#i-edit"/></svg><label class="sr-only" for="message-input">输入问题或继续追问</label><textarea id="message-input" rows="1" placeholder="输入问题，或用语音继续…" enterkeyhint="send"></textarea><button class="icon-button secondary-mic" id="secondary-mic" aria-label="用语音补充草稿" title="用语音补充草稿" hidden><svg class="icon"><use href="#i-mic"/></svg></button></div>
+   <button class="primary-action" id="primary-action" aria-label="按住说话，松开后识别并自动发送"><svg class="icon"><use href="#i-mic"/></svg><span>按住说话</span></button>
+  </div>
+ </div>
+ <div class="composer-note" id="composer-note">松开自动发送 · 上滑取消<span class="dot-divider">/</span>演示模式，不使用麦克风</div>
+</footer>
+</div>
+<div id="toast" class="toast" role="status" hidden></div><div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<dialog id="target-dialog" aria-labelledby="target-dialog-title"><div class="dialog-head"><div><h2 id="target-dialog-title">问谁，在哪里继续？</h2><p>通用助手与项目会话相互独立。</p></div><button class="icon-button" data-close-dialog aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body"><div class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="project-search" placeholder="搜索已授权项目或会话" aria-label="搜索项目或会话"></div><div id="target-options"></div><div class="target-notice">此处只展示合成目录。接入时读取 <code>/v2/agent-input/catalog</code>，不在页面中添加项目授权。</div></div></dialog>
+<dialog id="scenes-dialog" aria-labelledby="scenes-title"><div class="dialog-head"><div><h2 id="scenes-title">交互与回复场景</h2><p>同一套界面，覆盖从开口到阅读、追问和异常恢复。</p></div><button class="icon-button" data-close-dialog aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body"><div id="scene-grid" class="scene-grid"></div><div class="scene-footer">所有场景使用合成数据；录音、识别、回复更新与朗读均为模拟，不连接网关，不消耗额度。长回复样例对应项目 Agent 的 <code>result</code>，不代表通用助手已支持任意大模型长回答。</div><button class="text-button" id="open-inspector" style="margin-top:10px"><svg class="icon"><use href="#i-code"/></svg>查看状态与请求映射</button></div></dialog>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-head"><div><h2 id="settings-title">阅读与输入</h2><p>设置只影响这个演示。</p></div><button class="icon-button" data-close-dialog aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body">
+ <div class="setting-row"><div><h3>外观</h3><p>阅读区使用实色背景，不叠加发光纹理。</p></div><div class="segment" id="theme-segment"><button data-theme="dark" class="active">深色</button><button data-theme="light">浅色</button></div></div>
+ <div class="setting-row"><div><h3>正文字号</h3><p>只改变回复字号，不缩放操作按钮。</p></div><div class="segment" id="font-segment"><button data-size="18">小</button><button data-size="20" class="active">中</button><button data-size="23">大</button></div></div>
+ <div class="setting-row"><div><h3>习惯用手</h3><p>默认右下主操作，左手模式镜像输入栏。</p></div><div class="segment" id="hand-segment"><button data-hand="left">左手</button><button data-hand="right" class="active">右手</button></div></div>
+ <div class="setting-row"><div><h3>语音操作</h3><p>两种方式都会在识别完成后自动发送。</p></div><div class="segment" id="gesture-segment"><button data-gesture="hold" class="active">按住</button><button data-gesture="tap">轻点</button></div></div>
+ <div class="setting-row"><div><h3>专注阅读</h3><p>压缩顶部留白，保留底部输入。</p></div><div class="segment" id="read-segment"><button data-read="off" class="active">标准</button><button data-read="on">专注</button></div></div>
+ <p class="target-notice">语音自动发送不等于自动执行副作用。“标为已读”等动作仍需明确确认；项目排队、撤回、送达未知按真实合同分别表达。</p>
+</div></dialog>
+<dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-head"><div><h2 id="detail-title">详情</h2><p id="detail-subtitle"></p></div><button class="icon-button" data-close-dialog aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="detail-body" class="dialog-body source-view"></div></dialog>
+<dialog id="inspector-dialog" aria-labelledby="inspector-title"><div class="dialog-head"><div><h2 id="inspector-title">交给 Codex 的映射</h2><p>只读状态、协议形状与合成请求。</p></div><button class="icon-button" data-close-dialog aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body"><div id="inspector-content"></div></div></dialog>
+<script>/* Synthetic fixtures only. No user data, tokens or network. */
+const DEMO_META = {
+  "name": "Anyvia · Pad voice prototype",
+  "version": "1.0.0",
+  "date": "2026-09-24",
+  "repository": "Octo-o-o-o/Octoooo",
+  "ref": "main",
+  "commit": "251f7134dd29623b29090979e996958b108d069f",
+  "transport": "offline-simulation",
+  "microphone": false,
+  "network": false
+};
+const PROJECTS = [
+  {
+    "id": "11111111-1111-4111-8111-111111111111",
+    "name": "Anyvia",
+    "key": "project-anyvia",
+    "workspace_revision": "demo-workspace-anyvia",
+    "subtitle": "跨设备输入与输出",
+    "provider": "Codex",
+    "host": "网关主机"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222222",
+    "name": "OctoWorkFlow",
+    "key": "project-workflow",
+    "workspace_revision": "demo-workspace-workflow",
+    "subtitle": "开发工作流与任务编排",
+    "provider": "Codex",
+    "host": "网关主机"
+  },
+  {
+    "id": "33333333-3333-4333-8333-333333333333",
+    "name": "OctoDesk",
+    "key": "project-desk",
+    "workspace_revision": "demo-workspace-desk",
+    "subtitle": "企业 AI 工作台",
+    "provider": "Codex",
+    "host": "网关主机"
+  }
+];
+const RECENT_SESSION = {
+  "id": "44444444-4444-4444-8444-444444444444",
+  "project_id": "11111111-1111-4111-8111-111111111111",
+  "source_key": "demo-bound-source",
+  "title": "Pad 语音交互优化",
+  "paused": 0,
+  "steer": true,
+  "key": "session-anyvia"
+};
+const COPY = {
+  "brief": "当前可见范围内，**有 2 项任务正在进行**，另有 **1 项等待处理**。\n\n- **Anyvia · 语音入口调整**：Codex 正在执行，最近观测为 1 分钟前。\n- **OctoDesk · 文档整理**：Claude Code 正在执行，最近观测为 2 分钟前。\n- **OctoWorkFlow · 方案复核**：需要你在电脑上的原会话中处理。\n\n另外有 **9 条未读事项**。事项与来源任务分别统计，不能用“未读”推断任务仍在运行。",
+  "unread": "你有 **9 条未读事项**。最近的 3 条是：\n\n1. **语音交互方案待查看**：Pad 的界面草稿已整理好。\n2. **企业工作台文档已更新**：有一份新的需求说明。\n3. **开发工作流复核完成**：有一个需要你判断的问题。\n\n查看不会自动把事项标为已读。需要更改读态时，我会先向你确认具体目标。",
+  "quota": "最近一次合成采样中，各账号的用量如下。\n\n| 来源 | 窗口 | 已用 | 数据状态 |\n| --- | --- | --- | --- |\n| Claude | 5 小时 | 6% | 采样有效 |\n| Claude | 7 天 | 50% | 采样有效 |\n| Codex | 7 天 | 35% | 采样有效 |\n| Cursor | 自有窗口 | 31.7% | 采样有效 |\n\n**账号与窗口分别展示，不相加。** 未知用量不会被当作 0，重置时间到达也不会在没有新采样时自动归零。",
+  "empty": "在当前已授权、且观测仍有效的来源中，**没有确认正在运行的任务**。\n\n还有 1 个来源的最后观测已过期，当前状态无法确认。这不等于它已经停止，也不应该算作仍在运行。\n\n你可以继续查看未读事项，或稍后等待来源更新。",
+  "permission": "**目前无法确认有哪些来源任务正在进行。**\n\n这台设备尚未获得来源任务的查询授权，不能据此推断任务数量、名称或执行状态。\n\n本设备已授权的事项范围里有 **9 条未读事项**，可以先查看。事项与来源任务是不同对象。",
+  "followup": "建议先处理 **OctoWorkFlow 的方案复核**。\n\n它正在等待你的判断；其他两项仍在执行，目前没有必要打断。你可以先回到电脑上的原会话完成这一步，再查看 Anyvia 与 OctoDesk 返回的结果。\n\n**这里的“建议先处理”不是立即执行。** 我不会替你操作尚未授权的原会话。",
+  "long": "# 让语音交互更轻，让回答更好读\n\n建议把整个体验收敛为一条连续的路径：**说话 → 识别后自动发送 → 阅读回答 → 继续追问**。输入方式可以变化，但提问目标、会话上下文和阅读位置应该始终清楚。\n\n## 1. 主操作只保留一个，放在右下方\n\n空白输入时，右下按钮是“按住说话”；有文字草稿时，同一个位置变成“发送”。录音过程中不再出现第二个同等重要的结束按钮。长按开始、松开发送，上滑可以取消，不必跨越屏幕寻找操作。\n\n项目范围也不需要“指定项目开关 + 未选择项目下拉框”两次操作。一个目标选择器就足够：默认通用助手，也能直接选择已授权项目，或者继续已绑定的原会话。\n\n> 自动发送识别文字，不等于自动批准业务动作。标为已读、关闭事项和补充到原生执行中的轮次，仍然保留各自必要的授权与确认。\n\n## 2. 回答是正文，不是展示卡片\n\n大模型可能只回复一句话，也可能输出长文、代码、表格、链接，或者需要澄清的问题。不能要求这些内容都适应同一张固定高度的大卡片，更不能为了“首屏放得下”而把文字缩小。\n\n- **短回答**：直接显示结论；没有必要套上“已完成”的大标题。\n- **长回答**：按章节、段落与列表自然排版，让用户向下阅读。\n- **代码**：保留空白、换行和缩进，横向滚动与复制在代码块内完成。\n- **表格**：保持完整列名；空间不足时只让表格横向滚动，不把整页撑宽。\n- **图示与文件**：作为回答中的独立内容块；不把普通链接误当成可下载的附件。\n\n阅读正文和生成状态分开：一小段“正在更新”就能说明还未结束。没有必要让整张内容卡发光，也不用在每个小节旁边堆一个装饰图标。\n\n## 3. 尊重用户正在看的位置\n\n用户停留在最底部时，可以自然跟随新内容；当用户上滑阅读前文，自动滚动应立即停止。新内容到了，只出现一个小的“回到最新”入口，不抢走当前的阅读位置。\n\n同样，用户正在选择或复制文字时，不应该重新创建整段 DOM。真实实现应以稳定消息 ID 增量更新；这个 Demo 对选中文本期间的更新做延迟展示，直到用户主动回到最新。\n\n输入框始终留在底部。软键盘弹出时，输入区跟随可视窗口上移，不盖住正在编辑的文字。长回答只占用上方的阅读区域，而不是让整个页面与键盘一起滚动。\n\n## 4. 项目请求要显示真实阶段\n\n通用助手和项目 Agent 不是同一条执行链路。项目问题保存到队列，和原生实例实际接收、完成执行，是不同的事件。\n\n1. **已排队**：问题已保存，还没有交给原生实例，可以撤回。\n2. **原生已接收**：这轮问题已经送达，正在等待结果。关闭页面不会停止它。\n3. **本轮已结束**：显示收到的正文，但不要把空结果假装成执行成功。\n4. **送达结果未知**：保留原请求的身份和内容，等待核对证据，不新建替代请求。\n\n“优先下一条”只改变待发队列顺序，不中断正在运行的任务。“立即补充”需要明确控制授权，并绑定当前原生轮次。如果轮次已变化，就留在队列，不猜测新目标。\n\n## 5. 语音和文字共享上下文\n\n在同一个项目会话里，语音与键盘输入都发到同一个 session。录音开始时锁定当时的目标；录音过程中不允许切换项目，以免最终转写被错误地发到另一处。\n\n识别回调可能迟到。取消录音、离开页面、切换设备身份之后，必须依据录音代次与目标快照丢弃旧结果。不要只根据一个“正在识别”的布尔值判断是否应该发送。\n\n没有识别到人声、转写为空或者识别失败时，保留清楚的恢复入口，而不是发送占位文字。项目提交回执超时时，也不能以新的 request_id 自动重试。\n\n## 6. 验收应覆盖交互与边界\n\n1. 按住说话后松开，只提交一次；没有“确认转写”页面。\n2. 上滑取消、系统打断和离开页面不会意外提交。\n3. 输入法选词的 Enter 不会发送；只有明确点击发送或使用提交快捷键。\n4. 长文能够完整滚动，代码与表格只在各自内容块中横向滚动。\n5. 连续追问复用会话；项目忙时进入队列而不是丢失或隐式打断。\n6. 无授权、未知回执和业务确认有独立状态，不伪装成正常完成。\n\n**最后的原则：把输入做得直接，把状态说得准确，把屏幕留给回答。**",
+  "table": "# 不同回复，用最合适的排版\n\n**默认采用连续的正文阅读区。** 只有内容本身需要边界时，才引入表格、代码块或文件容器。\n\n| 输出形式 | 默认展示 | 触控操作 | 不能这样做 | 数据来源 |\n| --- | --- | --- | --- | --- |\n| 一句话结论 | 正文与必要强调 | 复制、继续追问 | 用大卡片放一行字 | 回复 text |\n| 长文与列表 | 标题、段落、自然滚动 | 选择文字、回到最新 | 固定高度内缩小字体 | 回复 text / result |\n| 多列表格 | 表头清楚、表格内横滑 | 局部左右滑动 | 撑宽整张页面 | Markdown 文本 |\n| 代码与 Diff | 等宽字体、保留缩进 | 独立复制、局部横滑 | 把代码当普通段落折行 | Markdown 文本 |\n| 来源和文件 | 有明确标签的内容块 | 查看来源、下载 | 把未知 URL 当真实产物 | 需真实资源契约 |\n\n## 在小一些的 Pad 上\n\n不按屏幕比例等比缩小字号。正文保持易读，缩减的是两侧留白。表格较宽时会出现它自己的滚动区域，底部语音按钮仍保持相同的操作位置。\n\n> 表格中的设计规则用于展示能力验证。它不是后端已经返回的结构化表格接口。",
+  "code": "# 自动发送应该接在最终识别之后\n\n在 iOS 的本地听写路径中，拿到最终转写后再调用既有文本提交方法。关键不是多一个按钮，而是**只发送一次、发送到正确目标、取消后不发送**。\n\n```swift\n// 实现示意，不是可以直接替换仓库文件的补丁。\n// UI 层独立的录音尝试 ID，不是 SpeechCapture 的内部清理代次。\nlet attemptID = currentUIAttemptID\nlet target = currentTarget\nlet finalText = await speech.finish()\n\n// 取消、退出或目标变化后，丢弃迟到结果。\nguard attemptID == currentUIAttemptID,\n      target == currentTarget,\n      !captureWasCancelled else { return }\n\nlet text = finalText.trimmingCharacters(in: .whitespacesAndNewlines)\nguard !text.isEmpty else { return }\n\n// 同一录音代次只提交一次；项目请求复用其稳定 request_id。\nawait submitOnce(text: text, target: target, attemptID: attemptID)\n```\n\n## 视图层需要删掉的流程\n\n```diff\n- 结束录音 → 填入草稿 → 等待用户确认文字 → 点击提问\n+ 结束录音 → 等待最终识别 → 自动提交到当前目标\n\n- Text(\"口述后请确认文字再发送，不会自动提交识别结果。\")\n+ Text(\"松开自动发送 · 上滑取消\")\n```\n\n**不要把这个示意接到网关助手音频结果上再执行一次。** 网关的助手模式在识别完成后已经自动产生助手轮次。重复调用 `assistant.turn` 会把同一段语音提交两次。\n\n真实改动应保留原有的身份代次、音频清理、业务确认，以及项目队列的回执核对逻辑。",
+  "rich": "# 一个回答，也可以包含多种内容\n\n文字仍然是阅读主线。图示、公式、来源与文件附在对应段落后，不必把整个回复拆成若干同等重要的卡片。\n\n## 输入如何进入同一段对话\n\n下面的图把语音和文字汇入同一个目标。目标一旦进入录音阶段便锁定，最终识别完成后再自动提交。\n\n## 一个简单的排队估算\n\n若前面有 n 个同等耗时的请求，每个耗时近似为 t，可以用下面的式子说明等待量级。**这只是公式排版样例，不是实际队列的时间预测。**",
+  "confirmation": "你希望把第一条 **“语音交互方案待查看”** 标为已读。\n\n这会改变事项在所有设备上的共享读态。请确认是否执行。",
+  "clarify": "你说的 **“它”** 是哪一条事项？\n\n目前有多个可能的目标，我还没有执行任何动作。你可以直接说出名称，或者选择下面的一项。",
+  "error": "**没有识别到清楚的人声。**\n\n这次没有生成转写，也没有提交提问。你可以再说一次，或直接输入文字。",
+  "unknown": "**这条项目问题的送达结果暂时无法确认。**\n\n请求可能已被原生实例接收。为了避免重复执行，保留原请求编号和目标，不自动重发，也不创建替代会话。\n\n可以先核对原回执。没有明确证据之前，不能把它标成已完成或已取消。"
+};
+const SCENES = [
+  {
+    "id": "welcome",
+    "name": "通用助手 · 入口",
+    "desc": "右下语音主操作，预设提问保持次级。"
+  },
+  {
+    "id": "project",
+    "name": "项目与原会话选择",
+    "desc": "一个选择器，区分新项目与原会话。"
+  },
+  {
+    "id": "listening",
+    "name": "正在录音",
+    "desc": "固定操作区，结束后识别并自动发送。"
+  },
+  {
+    "id": "recognizing",
+    "name": "识别 → 自动提问",
+    "desc": "短暂识别状态，没有转写确认页。"
+  },
+  {
+    "id": "thinking",
+    "name": "正在等待回答",
+    "desc": "通用 HTTP 请求，不伪装成 token 流。"
+  },
+  {
+    "id": "brief",
+    "name": "简短回答",
+    "desc": "可读结论与列表，不套大幅成功插图。"
+  },
+  {
+    "id": "long",
+    "name": "长篇 Markdown",
+    "desc": "完整长文、章节、引用与自然滚动。"
+  },
+  {
+    "id": "table",
+    "name": "数据表格",
+    "desc": "只在表格内横滑，不撑宽整页。"
+  },
+  {
+    "id": "code",
+    "name": "代码与 Diff",
+    "desc": "保留格式，可单独复制代码。"
+  },
+  {
+    "id": "rich",
+    "name": "图示、公式与文件",
+    "desc": "内嵌图示、来源详情和本地文件下载。"
+  },
+  {
+    "id": "stream",
+    "name": "回答分段更新",
+    "desc": "合成更新样例，支持暂停自动跟随。"
+  },
+  {
+    "id": "conversation",
+    "name": "连续追问",
+    "desc": "前后轮次同时可读，输入不离开会话。"
+  },
+  {
+    "id": "queue",
+    "name": "项目忙时排队",
+    "desc": "排队、撤回、优先下一条与受控补充。"
+  },
+  {
+    "id": "permission",
+    "name": "没有来源任务授权",
+    "desc": "不猜测任务；事项与任务分别呈现。"
+  },
+  {
+    "id": "confirmation",
+    "name": "业务动作需要确认",
+    "desc": "去掉听写确认，但保留真实读态确认。"
+  },
+  {
+    "id": "clarify",
+    "name": "目标不明确",
+    "desc": "不猜测对象，一次澄清后继续。"
+  },
+  {
+    "id": "error",
+    "name": "未识别到人声",
+    "desc": "没有发送；保留重新说话和文字入口。"
+  },
+  {
+    "id": "unknown",
+    "name": "项目送达结果未知",
+    "desc": "冻结原请求，只核对，不自动重放。"
+  },
+  {
+    "id": "empty",
+    "name": "没有进行中任务",
+    "desc": "区分没有结果与观测已过期。"
+  },
+  {
+    "id": "typing",
+    "name": "文字输入",
+    "desc": "有草稿时主按钮自动变成发送。"
+  }
+];
+
+
+'use strict';
+/* ========================================================================
+   1. DOM helpers, safe Markdown subset and protocol-shaped view adapters.
+   No eval, external scripts, raw model HTML, getUserMedia, fetch or WebSocket.
+   ======================================================================== */
+const $ = (selector, root=document) => root.querySelector(selector);
+const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
+const icon = (name, cls='') => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const mark = () => `<svg class="mark" viewBox="-12 -12 162.9 124" aria-hidden="true"><path class="long" d="M3.27 94.71 A3.46 3.46 0 0 0 6.22 100.00 L40.27 100.00 A5.41 5.41 0 0 0 44.88 97.43 L88.15 27.15 A3.03 3.03 0 0 0 88.21 24.07 L77.55 5.16 A10.82 10.82 0 0 0 58.92 4.79 Z"/><path class="short" d="M77.46 52.01 A2.60 2.60 0 0 1 79.74 48.16 L106.75 48.16 A3.46 3.46 0 0 1 109.75 49.88 L136.59 96.10 A2.60 2.60 0 0 1 134.34 100.00 L106.65 100.00 A4.76 4.76 0 0 1 102.47 97.53 Z"/></svg>`;
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => globalThis.crypto?.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)});
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const waiters = new Set();
+function later(fn, ms) { const epoch=S.epoch; const t=setTimeout(()=>{waiters.delete(t);if(epoch===S.epoch) fn();},ms); waiters.add(t);return t; }
+function clearWaiters() { for(const t of waiters) clearTimeout(t);waiters.clear(); }
+let toastTimer;
+function toast(text) { $('#toast').textContent=text;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('#toast').hidden=true},3400); }
+function announce(text) { $('#announcer').textContent=text; }
+async function copy(text) {
+ try { await navigator.clipboard.writeText(text);toast('已复制'); }
+ catch { const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.top='-10000px';document.body.append(area);area.select();let ok=false;try{ok=document.execCommand('copy')}catch{}area.remove();toast(ok?'已复制':'浏览器限制了复制，请选中文字手动复制'); }
+}
+function safeHref(value) {
+ if(value.startsWith('#source-')) return value;
+ try {const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:null;} catch{return null;}
+}
+/* Model HTML is always escaped; images are not remotely fetched. This is a
+   deliberately small demo renderer, not a claim of full CommonMark support. */
+function inlineMarkdown(text) {
+ const tokens=[];const token=(html)=>{tokens.push(html);return `\uE000${tokens.length-1}\uE001`};
+ let s=String(text).replace(/\uE000|\uE001/g,'');
+ s=s.replace(/`([^`]+)`/g,(_,v)=>token(`<code>${esc(v)}</code>`));
+ s=s.replace(/!?\[([^\]]+)\]\(([^\s)]+)\)/g,(_,label,url)=>{
+  const href=safeHref(url);if(!href)return token(esc(label));
+  return token(`<a href="${esc(href)}" ${href.startsWith('#source-')?'':'target="_blank" rel="noopener noreferrer"'}>${esc(label)}</a>`);
+ });
+ s=esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');
+ return s.replace(/\uE000(\d+)\uE001/g,(_,n)=>tokens[Number(n)]||'');
+}
+const tableCells=(line)=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim());
+function renderMarkdown(markdown) {
+ const lines=String(markdown||'').replace(/\r\n/g,'\n').split('\n');let out=[],i=0;
+ while(i<lines.length){
+  const line=lines[i];if(!line.trim()){i++;continue;}
+  const fence=line.match(/^\s*```([\w-]*)\s*$/);
+  if(fence){let code=[];i++;while(i<lines.length&&!/^\s*```\s*$/.test(lines[i]))code.push(lines[i++]);if(i<lines.length)i++;
+   out.push(`<div class="code-block"><div class="code-head"><span>${esc(fence[1]||'text')}</span><button class="text-button" data-copy-code>${icon('copy')}复制代码</button></div><pre tabindex="0" aria-label="代码，可横向滚动"><code>${esc(code.join('\n'))}</code></pre></div>`);continue;}
+  if(i+1<lines.length && line.includes('|') && /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i+1])){
+   const heads=tableCells(line);i+=2;let rows=[];while(i<lines.length&&lines[i].includes('|')&&lines[i].trim())rows.push(tableCells(lines[i++]));
+   out.push(`<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table><thead><tr>${heads.map(h=>`<th scope="col">${inlineMarkdown(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${heads.map((_,j)=>`<td>${inlineMarkdown(r[j]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="table-hint">列较多时，可在表格内左右滑动。</div>`);continue;
+  }
+  const heading=line.match(/^(#{1,3})\s+(.+)$/);if(heading){out.push(`<h${heading[1].length}>${inlineMarkdown(heading[2])}</h${heading[1].length}>`);i++;continue;}
+  if(/^\s*---+\s*$/.test(line)){out.push('<hr>');i++;continue;}
+  if(/^>\s?/.test(line)){let q=[];while(i<lines.length&&/^>\s?/.test(lines[i]))q.push(lines[i++].replace(/^>\s?/,''));out.push(`<blockquote>${q.map(inlineMarkdown).join('<br>')}</blockquote>`);continue;}
+  const list=line.match(/^\s*(?:([-*])|(\d+)\.)\s+(.+)$/);if(list){const ordered=!!list[2],items=[];
+   while(i<lines.length){const m=lines[i].match(/^\s*(?:([-*])|(\d+)\.)\s+(.+)$/);if(!m||!!m[2]!==ordered)break;items.push(`<li>${inlineMarkdown(m[3])}</li>`);i++;}
+   const tag=ordered?'ol':'ul';out.push(`<${tag}>${items.join('')}</${tag}>`);continue;
+  }
+  let p=[line];i++;while(i<lines.length&&lines[i].trim()&&!/^(#{1,3}\s|\s*```|>\s?|\s*[-*]\s|\s*\d+\.\s|\s*---)/.test(lines[i])&&!(i+1<lines.length&&lines[i+1].includes('---')&&lines[i].includes('|')))p.push(lines[i++]);
+  out.push(`<p>${p.map(inlineMarkdown).join('<br>')}</p>`);
+ }
+ return out.join('');
+}
+/* Keep server-shaped payloads separate from UI state. */
+function assistantPayload(text,conversation_id,turn_id=uid()){return{conversation_id,turn_id,text,channel:'device'};}
+function agentPayload(text,target,session_id,request_id=uid()){
+ return session_id?{request_id,session_id,text}:{request_id,project_id:target.id,workspace_revision:target.workspace_revision,text};
+}
+function generalReply(thread,turn,text,status='completed'){
+ return{type:'assistant.reply',conversation_id:thread.conversation_id,turn_id:turn.id,status,intent:'demo',text,speech:text.replace(/[#*`]/g,'').slice(0,100),items:[],...(status==='needs_confirmation'?{confirmation:{id:uid(),prompt:text}}:{})};
+}
+function textOf(turn){return turn.rawReply?.text??turn.result??'';}
+const DEFAULT_PREFS={theme:'dark',size:20,hand:'right',gesture:'hold',read:false};
+let prefs={...DEFAULT_PREFS};try{prefs={...prefs,...JSON.parse(localStorage.getItem('anyvia-demo.preferences.v1')||'{}')}}catch{}
+const S={epoch:1,target:'general',threads:new Map(),phase:'idle',capture:null,draft:'',scene:'welcome',autoFollow:true,unseen:false,deferredRender:false,trace:[],speaking:null,captureTimer:null,recordId:null,lastHandled:0,gesture:null,submissionInFlight:false,freeze:false};
+function projectFor(key){return key==='session-anyvia'?PROJECTS[0]:PROJECTS.find(p=>p.key===key);}
+function threadFor(key=S.target){
+ if(!S.threads.has(key))S.threads.set(key,{key,conversation_id:uid(),session_id:key==='session-anyvia'?RECENT_SESSION.id:null,turns:[],draft:'',pendingRequest:null,blocked:false,canSteer:key==='session-anyvia',newChat:0});
+ return S.threads.get(key);
+}
+function current(){return threadFor();}
+function isProject(key=S.target){return key!=='general';}
+function running(thread=current()){return thread.turns.some(t=>['waiting','dispatching','delivered'].includes(t.status));}
+function hasConfirmation(thread=current()){return thread.turns.some(t=>t.status==='needs_confirmation'||t.status==='confirming');}
+function log(route,payload,method='POST'){S.trace.push({at:new Date().toISOString(),method,route,payload:clone(payload),simulation:true});if(S.trace.length>120)S.trace.shift();}
+function phaseLabel(){if(S.phase==='recording')return'正在聆听';if(S.phase==='recognizing')return'正在识别';if(current().blocked)return'送达待核对';if(running())return isProject()?'项目执行中':'等待助手回复';return'可以提问';}
+
+/* ========================================================================
+   2. Rendering: one scrollable transcript; no fixed-height answer cards.
+   ======================================================================== */
+function renderWelcome(){
+ const p=projectFor(S.target),bound=S.target==='session-anyvia';
+ const title=p?(bound?'继续这一段工作。':`在 ${p.name} 里，继续工作。`):'有什么想问的？';
+ const sub=p?(bound?'问题会发到已绑定的原会话；执行中自动排队。':'直接说出问题。第一次提问会创建项目会话。'):'查看用量、了解事项，或在指定项目里继续工作。';
+ const prompts=p?[['file','分析当前项目的结构'],['list','总结最近的任务进展'],['code','给出下一步改进建议']]:[['list','查看未读事项'],['clock','现在有哪些任务在进行？'],['chart','查看用量']];
+ return `<section class="welcome"><div class="welcome-emblem">${mark()}</div><div class="eyebrow">${p?'YOUR PROJECT, WITHIN REACH':'YOUR AGENTS, WITHIN REACH'}</div><h1>${esc(title)}</h1><p>${esc(sub)}<br>语音和文字，都在同一个对话里。</p><div class="prompt-list">${prompts.map(([i,q])=>`<button class="prompt" data-prompt="${esc(q)}">${icon(i)}${esc(q)}</button>`).join('')}</div><p class="welcome-note">${p?`${esc(p.provider)} · ${esc(p.host)} · 合成项目目录`:'所有内容为合成演示，不连接真实 Agent。'}</p></section>`;
+}
+function notice(title,body,kind='',actions=''){return`<div class="notice ${kind}"><div class="notice-title">${icon(kind==='error'?'warning':kind==='warning'?'lock':'info')}${title}</div>${body}${actions?`<div class="actions">${actions}</div>`:''}</div>`;}
+function extraContent(turn){
+ let out='';
+ if(turn.fixture==='rich'){
+ out+=`<figure class="diagram"><svg viewBox="0 0 720 136" role="img" aria-label="语音或文本，经当前目标，进入同一个项目会话"><defs><marker id="arrow-demo" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent)"/></marker></defs><g fill="var(--surface-2)" stroke="var(--line)"><rect x="4" y="30" width="185" height="75" rx="14"/><rect x="265" y="30" width="185" height="75" rx="14"/><rect x="526" y="30" width="185" height="75" rx="14"/></g><g fill="var(--text)" font-size="19" text-anchor="middle"><text x="96" y="63">语音 / 文本</text><text x="357" y="63">锁定当前目标</text><text x="619" y="63">进入会话</text></g><g fill="var(--muted)" font-size="12" text-anchor="middle"><text x="96" y="87">自动提交最终转写</text><text x="357" y="87">conversation / session</text><text x="619" y="87">结果与继续追问</text></g><g stroke="var(--accent)" fill="none" stroke-width="1.6" marker-end="url(#arrow-demo)"><path d="M203 67h46"/><path d="M464 67h46"/></g></svg><figcaption>内嵌矢量图示 · 合成渲染样例，不代表后端返回了图片。</figcaption></figure><div class="formula" aria-label="等待时间近似等于 n 乘以 t">T<sub>等待</sub> ≈ n × t</div><p>资料与来源保持在回答下方。原生协议尚未提供的资源，不把它伪装成真实附件。</p><div class="source-pills"><button class="source-pill" data-source="voice"><b>01</b> 语音交互说明 · 演示</button><button class="source-pill" data-source="queue"><b>02</b> 项目队列说明 · 演示</button></div><div class="artifact-card">${icon('file')}<div class="file-info"><strong>语音交互摘要.md</strong><small>本地合成文件 · Markdown</small></div><button class="small-button" data-download="summary">${icon('download')}下载</button></div>`;
+ }
+ if(turn.fixture==='permission')out+=notice('来源任务未授权','<p>请在主人端为本设备配置来源任务的 query grant。此处不提供越权开关；也不把“可看事项”当成“可控制项目”。</p>','warning',`<button class="small-button" data-prompt="查看未读事项">查看未读事项</button><button class="small-button" data-source="permission">了解授权范围</button>`);
+ if(turn.status==='needs_confirmation'||turn.status==='confirming')out+=notice('确认业务动作，不是确认转写','<p>目标：语音交互方案待查看<br>动作：标为已读 · 将同步到其他设备</p>','',`<button class="small-button" data-confirm="cancel" data-turn="${turn.id}" ${turn.status==='confirming'?'disabled':''}>取消</button><button class="small-button primary" data-confirm="confirm" data-turn="${turn.id}" ${turn.status==='confirming'?'disabled':''}>${turn.status==='confirming'?'正在更新…':'确认标为已读'}</button>`);
+ if(turn.fixture==='clarify')out+=`<div class="followups"><button class="followup" data-prompt="我指的是第一条语音交互方案">第一条：语音交互方案</button><button class="followup" data-prompt="我指的是第二条企业工作台文档">第二条：企业工作台文档</button></div>`;
+ if(turn.status==='delivery_unknown')out+=notice('请求已冻结，不能自动重发',`<p>请求 <code>${esc(turn.id)}</code><br>目标：Anyvia / 原项目会话</p><p>关闭页面不是撤回；如无法取得原生证据，需要在主人端核对。</p>`,'warning',`<button class="small-button" data-reconcile="${turn.id}">${icon('refresh')}核对原请求回执</button><button class="small-button" data-copy-request="${turn.id}">${icon('copy')}复制请求编号</button>`);
+ return out;
+}
+function renderTurn(turn,thread){
+ let out='';
+ if(turn.query)out+=`<article class="message user-message"><div class="user-bubble">${esc(turn.query)}</div><div class="message-meta">${turn.origin==='voice'?icon('mic'):'文字'}${turn.origin==='voice'?'语音 · 识别后自动发送':''}<span>· ${isProject(thread.key)?'项目会话':'通用助手'}</span>${turn.status==='queued'?'<span>· 已排队</span>':''}</div></article>`;
+ if(turn.status==='queued')return out+`<div style="padding-left:41px;margin-bottom:26px">${notice('已排队，等待当前轮结束',`<p>这条问题已保存在队列中，尚未交给原生实例。</p>`,'',`<button class="small-button" data-open-queue>查看队列</button><button class="small-button" data-queue-action="cancel" data-turn="${turn.id}">撤回</button>`)}</div>`;
+ if(turn.status==='cancelled')return out+`<div class="message-meta" style="margin-bottom:26px;padding-left:41px">已撤回 · 未发送到原生会话</div>`;
+ const pending=['waiting','dispatching'].includes(turn.status),delivering=turn.status==='delivered';
+ const status=turn.status==='delivery_unknown'?'送达待核对':turn.status==='needs_confirmation'?'需要确认':turn.status==='failed'?'本轮未完成':turn.status==='confirming'?'正在更新':pending?'正在处理':delivering?'回答更新中':isProject(thread.key)?'本轮已结束':'';
+ out+=`<article class="message assistant-message" data-id="${turn.id}" ${pending||delivering?'aria-busy="true"':''}><div class="assistant-head"><span class="assistant-avatar">${mark()}</span><span>${isProject(thread.key)?'Codex':'Anyvia'}</span>${isProject(thread.key)?`<span class="assistant-subtitle">· ${esc(projectFor(thread.key)?.name||'项目')}</span>`:''}<span class="status-tag ${pending||delivering?'processing':''}">${pending||delivering?'<span class="spinner"></span>':''}${status}</span></div><div class="assistant-content">`;
+ if(pending&&!textOf(turn))out+=`<div class="processing-line"><span class="dots"><i></i><i></i><i></i></span>${turn.status==='dispatching'?'正在保存到项目会话…':'正在读取本设备已授权的信息…'}</div>`;
+ else{
+  out+=`<div class="rich-output">${renderMarkdown(textOf(turn))}${extraContent(turn)}${delivering?'<span class="stream-caret" aria-hidden="true"></span>':''}</div>`;
+  if(delivering)out+='<div class="processing-line" style="font-size:12px;min-height:30px">项目结果分段更新 · 此场景为合成演示</div>';
+ }
+ if(turn.status==='completed')out+=`<div class="reply-actions"><button data-read="${turn.id}" class="${S.speaking===turn.id?'speaking':''}">${icon(S.speaking===turn.id?'stop':'speaker')}${S.speaking===turn.id?'停止朗读':'朗读'}</button><button data-copy="${turn.id}">${icon('copy')}复制</button><button data-more="${turn.id}" aria-label="更多回复操作">${icon('more')}</button></div>${turn.followups?.length?`<div class="followups">${turn.followups.map(q=>`<button class="followup" data-prompt="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}`;
+ if(turn.fixture==='error')out+=`<div class="reply-actions"><button data-retry-voice>${icon('mic')}再说一次</button><button data-focus-input>${icon('edit')}改用文字</button></div>`;
+ out+='</div></article>';return out;
+}
+function renderConversation({forceScroll=false,top=false}={}){
+ const viewport=$('#viewport'),before=viewport.scrollTop,follow=S.autoFollow;
+ if(!forceScroll&&!top&&String(window.getSelection?.()||'').length&&viewport.contains(window.getSelection?.()?.anchorNode)){
+  S.unseen=true;S.deferredRender=true;$('#jump-latest').hidden=false;return;
+ }
+ const thread=current();$('#conversation').innerHTML=thread.turns.length?`<div class="read-column">${thread.turns.map(t=>renderTurn(t,thread)).join('')}</div>`:renderWelcome();
+ S.deferredRender=false;
+ if(top){viewport.scrollTop=0;S.autoFollow=false;}
+ else if(forceScroll||follow){viewport.scrollTop=viewport.scrollHeight;S.autoFollow=true;S.unseen=false;}
+ else{viewport.scrollTop=before;S.unseen=true;}
+ $('#jump-latest').hidden=!S.unseen||!thread.turns.length;
+}
+function renderChrome(){
+ const thread=current(),project=projectFor(S.target),capturing=['recording','recognizing'].includes(S.phase);
+ $('#target-name').textContent=project?project.name:'通用助手';$('#target-icon use').setAttribute('href',project?'#i-folder':'#i-spark');
+ $('#scope-label').textContent=project?`${project.provider} · ${S.target==='session-anyvia'?'绑定原会话':thread.session_id?'继续当前会话':'首次提问新建会话'}`:'仅查询本设备已授权的信息';
+ $('#target-button').disabled=capturing||S.submissionInFlight||(!project&&running(thread))||hasConfirmation(thread);
+ $('#new-chat').disabled=capturing||S.submissionInFlight||thread.blocked||hasConfirmation(thread)||(!project&&running(thread));
+ $('#context-status').textContent=thread.blocked?'回执待核对':project&&running(thread)?'执行中 · 新问题排队':'本地模拟';
+ const queued=thread.turns.filter(t=>t.status==='queued');$('#queue-strip').hidden=!queued.length;
+ $('#queue-strip').innerHTML=queued.length?`${icon('list')}<span>${queued.length} 条提问已排队，当前执行不会被打断</span><button data-open-queue>查看队列</button>`:'';
+ const area=$('#message-input');area.disabled=capturing||thread.blocked||hasConfirmation(thread)||S.submissionInFlight;
+ if(area.value!==S.draft)area.value=S.draft;
+ area.placeholder=project&&running(thread)?'继续提问，发送后会排队…':'输入问题，或用语音继续…';
+ $('#secondary-mic').hidden=!S.draft.trim()||capturing||thread.blocked||hasConfirmation(thread)||S.submissionInFlight||(!project&&running(thread));
+ $('#secondary-mic').title='用语音补充，并在识别后一起发送草稿';
+ $('#input-wrap').hidden=capturing;$('#capture-panel').hidden=!capturing;$('#composer').classList.toggle('capture-active',capturing);
+ const button=$('#primary-action');let label,ic='mic',disabled=false,cls='';
+ if(S.phase==='recording'){label=S.capture?.cancelled?'松开取消':S.capture?.mode==='hold'?'松开发送':'结束说话';ic='stop';cls=S.capture?.cancelled?'recording cancelling':'recording';}
+ else if(S.phase==='recognizing'){label='正在识别';ic='spinner';disabled=true;cls='busy';}
+ else if(thread.blocked){label='送达待核对';ic='lock';disabled=true;cls='busy';}
+ else if(hasConfirmation(thread)){label='请先处理上方动作';ic='lock';disabled=true;cls='busy';}
+ else if(S.submissionInFlight){label='正在发送';ic='spinner';disabled=true;cls='busy';}
+ else if(!project&&running(thread)){label='等待回复';ic='spinner';disabled=true;cls='busy';}
+ else if(S.draft.trim()){label=project&&running(thread)?'发送并排队':'发送';ic='send';}
+ else{label=prefs.gesture==='tap'?'开始说话':'按住说话';}
+ button.className=`primary-action ${cls}`;button.disabled=disabled;button.innerHTML=(ic==='spinner'?'<span class="spinner" aria-hidden="true"></span>':icon(ic))+`<span>${label}</span>`;
+ button.dataset.action=S.phase==='recording'?'finish':S.phase==='recognizing'?'recognizing':S.draft.trim()?'send':'voice';
+ button.setAttribute('aria-label',S.phase==='recording'?label:label==='按住说话'?'按住说话，松开后识别并自动发送；上滑取消':label);
+ const status=$('#composer-status');let hint='';
+ if(thread.pendingRequest)hint='保留原请求身份，等待保存回执';else if(project&&running(thread)&&!capturing)hint='当前项目仍在执行；新问题默认排队，不会中断原会话。';
+ status.hidden=!hint;status.textContent=hint;
+ let note=capturing?(S.phase==='recognizing'?'识别完成将自动发送，不需要再次确认。':S.capture?.cancelled?'松开取消；不会发送这段语音。':S.capture?.mode==='hold'?'松开自动发送 · 上滑取消':'结束后识别并自动发送 · 可随时取消'):S.draft.trim()?'文字需点击发送 · ⌘ / Ctrl + Enter 也可发送':prefs.gesture==='tap'?'轻点开始，再点结束 · 识别后自动发送':'松开自动发送 · 上滑取消';
+ if(thread.blocked)note='不自动重发 · 核对原回执不会创建新请求';
+ $('#composer-note').innerHTML=`${esc(note)}<span class="dot-divider">/</span>本地模拟`;
+ if(S.phase==='recognizing'){$('#capture-label').textContent='正在识别';$('#capture-time').textContent='';$('#wave').style.opacity='.35';$('#live-transcript').textContent='正在整理刚才的语音…';}
+ else if(S.phase==='recording'){$('#capture-label').textContent=S.capture?.cancelled?'松开即可取消':'正在聆听';$('#wave').style.opacity='1';}
+ sizeInput();
+}
+function render(opts){renderConversation(opts);renderChrome();}
+function sizeInput(){const el=$('#message-input');el.style.height='auto';el.style.height=Math.max(48,Math.min(el.scrollHeight,135))+'px';}
+
+/* ========================================================================
+   3. Mock transport lifecycle. It logs REAL payload shapes, never sends them.
+   iOS local STT -> assistant.turn / agent-input requests. Gateway audio.*
+   assistant mode auto-routes server-side: MUST NOT also submit assistant.turn.
+   ======================================================================== */
+function responseType(text,key){
+ if(key==='general'){
+  if(/标.{0,3}已读|关闭事项|第一条语音交互方案/.test(text))return'confirmation';
+  if(/处理掉|把它/.test(text))return'clarify';
+  if(/未读/.test(text))return'unread';if(/用量|额度/.test(text))return'quota';if(/优先|先处理/.test(text))return'followup';return'brief';
+ }
+ if(/表格|比较|对比/.test(text))return'table';if(/代码|实现|diff/i.test(text))return'code';if(/文件|图|资料/.test(text))return'rich';return'long';
+}
+function makeTurn(query,origin,fixture,status){return{id:uid(),query,origin,fixture,status,result:'',rawReply:null,revision:1,native_turn:null,created_at:new Date().toISOString(),followups:[]};}
+function setBody(turn,thread,text,status='completed'){
+ turn.status=status;
+ if(isProject(thread.key))turn.result=text;else turn.rawReply=generalReply(thread,turn,text,status);
+}
+function settleTurn(thread,turn){
+ if(!['waiting','delivered'].includes(turn.status))return;
+ const kind=turn.fixture,text=COPY[kind]||COPY.brief,status=kind==='confirmation'?'needs_confirmation':'completed';
+ setBody(turn,thread,text,status);turn.revision++;
+ if(['brief','unread'].includes(kind))turn.followups=kind==='brief'?['哪一项应该先处理？','查看未读事项']:['把第一条标为已读'];
+ if(thread.key===S.target){render();announce(status==='needs_confirmation'?'有一个业务动作需要你确认':'回答已完成，可以继续提问');}
+ later(()=>dispatchNext(thread),700);
+}
+function dispatchNext(thread){
+ if(running(thread)||thread.blocked)return;
+ const next=thread.turns.find(t=>t.status==='queued');if(!next)return;
+ startProjectResult(thread,next,{stream:!!next.stream});
+}
+function startProjectResult(thread,turn,{stream=false,freeze=false}={}){
+ if(!['queued','delivered'].includes(turn.status)||thread.blocked)return;
+ if(thread.turns.some(t=>t!==turn&&['delivered','dispatching'].includes(t.status)))return;
+ turn.status='delivered';turn.native_turn='demo-native-'+uid();turn.revision++;
+ if(thread.key===S.target)render();
+ if(freeze)return;
+ if(stream){
+  const text=COPY[turn.fixture]||COPY.long;let n=0;
+  function chunk(){if(turn.status!=='delivered')return;n=Math.min(text.length,n+62);turn.result=text.slice(0,n);if(thread.key===S.target)render();if(n<text.length)later(chunk,90);else settleTurn(thread,turn);}
+  later(chunk,380);
+ }else later(()=>settleTurn(thread,turn),1100);
+}
+function submitText(text,origin='text',{fixture,stream=false}={}){
+ text=String(text||'').trim();if(!text||S.phase!=='idle')return false;
+ const thread=current(),key=S.target,project=projectFor(key);
+ if(thread.blocked){toast('送达结果未知，请先核对原回执；不会创建新请求。');return false;}
+ if(hasConfirmation(thread)){toast('请先确认或取消上方业务动作。');return false;}
+ if(S.submissionInFlight||(!project&&running(thread))){toast('这一条仍在处理中，文字草稿会保留。');return false;}
+ if(new TextEncoder().encode(text).length>(project?16384:4000)){toast('文字过长，请缩短后发送。通用入口上限按演示设置为 4000 字节。');return false;}
+ const t=makeTurn(text,origin,fixture||responseType(text,key),project?'dispatching':'waiting');
+ thread.turns.push(t);S.draft='';thread.draft='';$('#message-input').value='';S.autoFollow=true;S.unseen=false;
+ if(project){
+  t.stream=stream;
+  const request=agentPayload(text,project,thread.session_id,t.id);t.payload=request;thread.pendingRequest=clone(request);S.submissionInFlight=true;
+  log('/v2/agent-input/requests',request);
+  later(()=>{
+   if(!thread.session_id)thread.session_id=uid();thread.pendingRequest=null;if(key===S.target)S.submissionInFlight=false;
+   t.status='queued';t.session_id=thread.session_id;t.revision++;
+   log('/v2/agent-input/queue?session_id='+thread.session_id,{},'GET');
+   if(key===S.target)render();
+   // Every acknowledged request re-ticks the serialized queue. A newer
+   // in-flight save must not strand an older queued item.
+   later(()=>dispatchNext(thread),350);
+  },450);
+ }else{
+  const request=assistantPayload(text,thread.conversation_id,t.id);t.payload=request;log('/v1/assistant/turns',request);
+  later(()=>settleTurn(thread,t),1150);
+ }
+ render({forceScroll:true});announce(origin==='voice'?'语音已识别并自动发送':'问题已发送');return true;
+}
+function confirmBusiness(turnId,option){
+ if(S.phase!=='idle')return;
+ const thread=current(),t=thread.turns.find(x=>x.id===turnId);if(!t||t.status!=='needs_confirmation')return;
+ const r=t.rawReply;if(!r?.confirmation)return;
+ log('/v1/assistant/confirmations',{conversation_id:r.conversation_id,turn_id:r.turn_id,confirmation_id:r.confirmation.id,option,channel:'device'});
+ t.status='confirming';render();
+ later(()=>{setBody(t,thread,option==='confirm'?'**已将“语音交互方案待查看”标为已读。**\n\n这是业务动作确认后的合成结果，未修改真实数据。':'**已取消。**\n\n没有修改事项的读态。');t.fixture='action-result';t.followups=[];render();announce(option==='confirm'?'演示动作已完成':'已取消业务动作');},650);
+}
+function queueAction(turnId,action){
+ const thread=current(),t=thread.turns.find(x=>x.id===turnId);if(!t||t.status!=='queued')return;
+ const body={action_id:uid(),request_id:t.id,revision:t.revision,action};
+ if(action==='steer'){
+  if(!thread.canSteer){toast('此会话没有立即补充授权。');return;}
+  const active=thread.turns.find(x=>x.status==='delivered');if(!active)return;
+  openDetail('补充到当前轮？','仅在有明确控制授权并匹配原生轮次时可用。',`<p>这会把排队的问题补充给正在执行的原生轮次。不是“优先下一条”，也不是中断再开始。</p><div class="notice"><strong>${esc(t.query)}</strong></div><div class="actions"><button class="small-button" data-close-dialog>保留排队</button><button class="small-button primary" data-steer-confirm="${t.id}" data-expected="${active.native_turn}">确认补充</button></div>`);return;
+ }
+ log('/v2/agent-input/actions',body);t.revision++;
+ if(action==='cancel'){t.status='cancelled';toast('已撤回合成队列项；没有停止正在执行的任务。');}
+ if(action==='promote'){
+  const idx=thread.turns.indexOf(t),first=thread.turns.findIndex(x=>x.status==='queued');thread.turns.splice(idx,1);thread.turns.splice(first,0,t);toast('已设为下一条；当前执行不会被中断。');
+ }
+ render();if($('#detail-dialog').open&&$('#detail-title').textContent==='项目提问队列')renderQueue();
+}
+function confirmSteer(turnId,expected){
+ const thread=current(),t=thread.turns.find(x=>x.id===turnId),active=thread.turns.find(x=>x.status==='delivered'&&x.native_turn===expected);
+ if(!t||t.status!=='queued'||!active||!thread.canSteer){toast('当前轮已变化，仍保留队列。');return;}
+ log('/v2/agent-input/actions',{action_id:uid(),request_id:t.id,revision:t.revision,action:'steer',expected_turn_id:expected});
+ t.status='delivered';t.native_turn=expected;t.result='已补充到当前原生轮次，等待执行结果。';t.revision++;closeDialog($('#detail-dialog'));render();
+}
+function reconcile(turnId){
+ const thread=current(),t=thread.turns.find(x=>x.id===turnId);if(!t||t.status!=='delivery_unknown')return;
+ log('/v2/agent-input/queue?session_id='+thread.session_id,{},'GET');
+ // Simulated evidence remains unknown; do NOT invent proof of completion.
+ toast('已模拟核对：原生回执仍不明确。继续保留原请求，不自动重发。');
+}
+
+/* ========================================================================
+   4. Capture gestures. A capture generation owns one immutable target.
+   Releasing a hold, tapping finish, timing out or cancelling cannot double-send.
+   ======================================================================== */
+function startCapture(mode='hold',{freeze=false}={}){
+ const thread=current();if(S.phase!=='idle'||thread.blocked||hasConfirmation(thread)||S.submissionInFlight||(!isProject()&&running(thread)))return false;
+ S.speaking=null;
+ const c={id:uid(),target:S.target,start:Date.now(),mode,baseDraft:S.draft,transcript:'',cancelled:false,finished:false,epoch:S.epoch};
+ S.capture=c;S.phase='recording';S.freeze=freeze;
+ const sample=isProject()?'请分析语音入口的交互流程，给我一份优化建议。':'现在有哪些任务正在进行？';
+ c.sample=sample;$('#live-transcript').textContent='请说出你的问题…';$('#capture-time').textContent=' · 00:00';
+ clearInterval(S.captureTimer);
+ S.captureTimer=setInterval(()=>{
+  if(S.capture!==c||S.phase!=='recording')return;
+  const elapsed=Date.now()-c.start;
+  $('#capture-time').textContent=' · '+String(Math.floor(elapsed/60000)).padStart(2,'0')+':'+String(Math.floor(elapsed/1000)%60).padStart(2,'0');
+  c.transcript=sample.slice(0,Math.max(0,Math.floor((elapsed-300)/90)));
+  $('#live-transcript').textContent=c.transcript||'请说出你的问题…';
+  if(elapsed>30000&&!freeze)finishCapture();
+ },90);
+ renderChrome();announce('演示录音已开始，不使用真实麦克风');return true;
+}
+function cancelCapture({quiet=false}={}){
+ const c=S.capture;if(!c)return;
+ c.cancelled=true;c.finished=true;clearInterval(S.captureTimer);S.captureTimer=null;S.capture=null;S.phase='idle';S.lastHandled=Date.now();
+ S.draft=c.baseDraft;threadFor(c.target).draft=c.baseDraft;renderChrome();
+ if(!quiet){toast('已取消录音，没有发送。');announce('录音已取消');}
+}
+function finishCapture(){
+ const c=S.capture;if(!c||c.finished||S.phase!=='recording')return;
+ if(c.cancelled){cancelCapture();return;}
+ if(Date.now()-c.start<300){cancelCapture({quiet:true});toast('录音太短，没有发送。请按住说话，或切换为轻点录音。');return;}
+ c.finished=true;clearInterval(S.captureTimer);S.captureTimer=null;S.phase='recognizing';S.lastHandled=Date.now();renderChrome();announce('正在识别，完成后自动发送');
+ const finalText=c.sample; // deterministic fixture; not actual recognition
+ later(()=>{
+  if(S.capture!==c||c.cancelled||c.target!==S.target||c.epoch!==S.epoch)return;
+  S.capture=null;S.phase='idle';
+  const text=[c.baseDraft.trim(),finalText].filter(Boolean).join(' ');
+  if(!text.trim()){renderChrome();toast('没有识别到文字，没有发送。');return;}
+  submitText(text,'voice');
+ },850);
+}
+function handlePrimaryClick(event){
+ if(Date.now()-S.lastHandled<500)return;
+ if(S.phase==='recording'){finishCapture();return;}
+ if(S.draft.trim()){submitText(S.draft);return;}
+ if(prefs.gesture==='tap'||event.detail===0)startCapture('tap');
+ else toast('按住右下按钮说话；也可在设置中切换为轻点录音。');
+}
+function pointerDown(event){
+ if(event.button!==0||prefs.gesture==='tap'||S.draft.trim()||S.phase!=='idle'||$('#primary-action').disabled)return;
+ event.preventDefault();S.gesture={pointerId:event.pointerId,y:event.clientY};
+ $('#primary-action').setPointerCapture?.(event.pointerId);
+ startCapture('hold');
+}
+function pointerMove(event){
+ if(!S.gesture||S.capture?.mode!=='hold'||event.pointerId!==S.gesture.pointerId)return;
+ const cancel=S.gesture.y-event.clientY>65;if(S.capture.cancelled!==cancel){S.capture.cancelled=cancel;renderChrome();}
+}
+function pointerUp(event){
+ if(!S.gesture||event.pointerId!==S.gesture.pointerId)return;
+ const id=S.gesture.pointerId;S.gesture=null;finishCapture();S.lastHandled=Date.now();
+ try{if($('#primary-action').hasPointerCapture(id))$('#primary-action').releasePointerCapture(id)}catch{}
+}
+
+/* ========================================================================
+   5. Target selection and native-dialog utilities; cross-target histories
+      remain isolated. Pending project submission is never a new request.
+   ======================================================================== */
+let previousFocus=null;
+function openDialog(id){const d=$(id);if(!d.open){previousFocus=document.activeElement;d.showModal();}}
+function closeDialog(d){d.close();previousFocus?.focus?.();}
+function openDetail(title,subtitle,html){$('#detail-title').textContent=title;$('#detail-subtitle').textContent=subtitle;$('#detail-body').innerHTML=html;openDialog('#detail-dialog');}
+function renderTargets(filter=''){
+ const q=filter.trim().toLowerCase(),key=S.target;
+ const option=(k,title,subtitle,ic)=>`<button class="target-option ${key===k?'selected':''}" data-target="${k}"><span class="target-icon">${icon(ic)}</span><span class="target-details"><strong>${esc(title)}</strong><small>${esc(subtitle)}</small></span>${key===k?icon('check','check-icon'):''}</button>`;
+ const projects=PROJECTS.filter(p=>(p.name+p.subtitle).toLowerCase().includes(q));
+ $('#target-options').innerHTML=(!q||'通用助手'.includes(q)?option('general','通用助手','事项、来源任务与账号用量 · 仅已授权范围','spark'):'')+
+ (projects.length?'<div class="menu-group">已授权项目 · 合成目录</div>'+projects.map(p=>option(p.key,p.name,p.subtitle+' · Codex','folder')).join(''):'')+
+ (!q||(RECENT_SESSION.title+'anyvia').toLowerCase().includes(q)?'<div class="menu-group">继续原会话</div>'+option('session-anyvia',RECENT_SESSION.title,'Anyvia · 已绑定原任务会话 · 忙时排队','clock'):'')+
+ (q&&!projects.length&&!RECENT_SESSION.title.toLowerCase().includes(q)&&!'anyvia通用助手'.includes(q)?'<p class="target-notice">没有匹配的项目。真实目录只会显示已授权项目。</p>':'');
+}
+function selectTarget(key){
+ if(S.phase!=='idle'||S.submissionInFlight||hasConfirmation())return;
+ current().draft=S.draft;S.target=key;S.draft=current().draft;S.autoFollow=true;S.unseen=false;S.speaking=null;
+ closeDialog($('#target-dialog'));render({top:true});announce(`当前提问范围：${projectFor(key)?.name||'通用助手'}`);
+}
+function renderQueue(){
+ const thread=current();$('#detail-body').innerHTML=thread.turns.filter(t=>['queued','delivered','dispatching','delivery_unknown'].includes(t.status)).map(t=>`<div class="queue-item"><strong>${esc(t.query)}</strong><small>${t.status==='queued'?'已排队 · 尚未发送给原生实例':t.status==='delivery_unknown'?'送达结果未知':'原生已接收 · 等待执行结果'}</small>${t.status==='queued'?`<div class="actions"><button class="small-button" data-queue-action="promote" data-turn="${t.id}">优先下一条</button><button class="small-button" data-queue-action="cancel" data-turn="${t.id}">撤回</button>${thread.canSteer?`<button class="small-button" data-queue-action="steer" data-turn="${t.id}">立即补充…</button>`:''}</div>`:''}</div>`).join('')||'<p>没有待处理的项目提问。</p>';
+ $('#detail-body').innerHTML+='<p class="target-notice">“优先下一条”不打断正在运行的任务。“撤回”只对尚未派发的队列项可用。关闭页面不会停止原生执行。</p>';
+}
+function openQueue(){openDetail('项目提问队列','来自当前项目会话 · 合成状态','');renderQueue();}
+function showSource(which){
+ const map={
+  voice:['语音交互说明','演示来源，不是本轮真实检索结果。','语音先生成最终文字，再进入当前目标的文本提交路径。取消、静音、失败和迟到识别都不得产生新的提问。'],
+  queue:['项目队列说明','演示来源，不是本轮真实检索结果。','每条问题绑定 request_id。queued、delivered、completed、delivery_unknown 必须区分；原生送达未知时不自动重发。'],
+  permission:['授权范围','查看授权与项目控制授权是不同权限。','真实接入使用设备身份。来源任务需要显式 query grant；项目提问需要独立控制授权。目录为空时联系主人端配置，不在弱终端添加权限。'],
+ };
+ const data=map[which]||map.voice;openDetail(data[0],data[1],`<p>${data[2]}</p><div class="notice"><strong>源码映射</strong><br><code>docs/contracts/voice-assistant.md</code><br><code>src/agent-input.ts</code></div><p>对应源码快照：<code>${DEMO_META.commit}</code>。具体接入要求见交付包中的 CODEX_HANDOFF.md。</p>`);
+}
+function newChat(){
+ if(S.phase!=='idle'||S.submissionInFlight||current().blocked||hasConfirmation()||(!isProject()&&running()))return;
+ if(isProject()&&running())toast('新演示会话已打开；原生运行不会因此被停止。');
+ const key=S.target;if(key==='session-anyvia'){S.target='project-anyvia';}
+ const old=threadFor(S.target);S.threads.set(S.target,{key:S.target,conversation_id:uid(),session_id:null,turns:[],draft:'',pendingRequest:null,blocked:false,canSteer:false,newChat:old.newChat+1});S.draft='';S.speaking=null;S.autoFollow=true;render({top:true});
+}
+
+/* ========================================================================
+   6. Deterministic scene catalogue. Content is fixture-driven, not live facts.
+   ======================================================================== */
+function addFixture(thread,query,kind,{origin='voice',status='completed'}={}){
+ const t=makeTurn(query,origin,kind,status);thread.turns.push(t);if(!['waiting','queued','dispatching'].includes(status))setBody(t,thread,COPY[kind]||COPY.brief,status);if(isProject(thread.key)&&!thread.session_id)thread.session_id=uid();return t;
+}
+function loadScene(id,{freeze=false}={}){
+ if(!SCENES.some(x=>x.id===id))id='welcome';
+ clearWaiters();clearInterval(S.captureTimer);S.captureTimer=null;S.epoch++;S.target='general';S.threads=new Map();S.phase='idle';S.capture=null;S.gesture=null;S.draft='';S.scene=id;S.autoFollow=false;S.unseen=false;S.deferredRender=false;S.trace=[];S.speaking=null;S.submissionInFlight=false;S.lastHandled=0;S.freeze=freeze;
+ $$('dialog[open]').forEach(d=>d.close());
+ if(['long','table','code','rich','stream'].includes(id))S.target='project-anyvia';
+ if(['queue','unknown'].includes(id))S.target='session-anyvia';
+ let thread=current();
+ const q={brief:'现在有哪些任务正在进行？',long:'请仔细分析 Pad 的语音交互流程，并给出完整的优化建议。',table:'请用表格对比几类大模型输出的展示方式。',code:'请给出语音识别完成后自动发送的实现示意。',rich:'给我一个带图示、公式、来源和文件的完整回答样例。',permission:'现在有哪些来源任务在进行？',confirmation:'把第一条“语音交互方案待查看”标为已读。',clarify:'帮我把它处理掉。',empty:'目前还有任务在运行吗？'};
+ if(q[id]){
+  const t=addFixture(thread,q[id],id,{status:id==='confirmation'?'needs_confirmation':'completed'});
+  if(id==='brief')t.followups=['哪一项应该先处理？','查看未读事项'];
+ }
+ if(id==='thinking'){
+  const t=addFixture(thread,'现在有哪些任务正在进行？','brief',{status:'waiting'});log('/v1/assistant/turns',assistantPayload(t.query,thread.conversation_id,t.id));if(!freeze)later(()=>settleTurn(thread,t),4200);
+ }
+ if(id==='conversation'){
+  addFixture(thread,'现在有哪些任务正在进行？','brief');const t=addFixture(thread,'哪一项应该先处理？','followup',{origin:'text'});t.followups=['查看未读事项'];
+ }
+ if(id==='stream'){
+  const t=addFixture(thread,'请完整分析这个界面的交互与阅读体验。','long',{status:'delivered'});t.result=COPY.long.slice(0,170);t.native_turn='demo-native-stream';
+  if(!freeze){t.result='';later(()=>startProjectResult(thread,t,{stream:true}),650);}
+ }
+ if(id==='queue'){
+  const a=addFixture(thread,'请分析语音交互方案，先整理现有问题。','long',{status:'delivered'});a.result='正在分析语音交互方案。\n\n已读取项目上下文，回答会在当前原生轮次返回后更新。';a.native_turn='demo-active-turn';
+  const b=addFixture(thread,'另外补充长文本和代码的排版规则。','code',{origin:'text',status:'queued'});b.payload=agentPayload(b.query,PROJECTS[0],thread.session_id,b.id);
+  const c=addFixture(thread,'再列出异常恢复的验收条件。','long',{origin:'text',status:'queued'});c.payload=agentPayload(c.query,PROJECTS[0],thread.session_id,c.id);
+  thread.canSteer=true;log('/v2/agent-input/queue?session_id='+thread.session_id,{},'GET');
+ }
+ if(id==='error'){addFixture(thread,'','error',{status:'failed'});}
+ if(id==='unknown'){
+  const t=addFixture(thread,'请在这个项目里开始分析语音交互代码。','unknown',{status:'delivery_unknown'});t.payload=agentPayload(t.query,PROJECTS[0],thread.session_id,t.id);thread.pendingRequest=clone(t.payload);thread.blocked=true;log('/v2/agent-input/requests',t.payload);
+ }
+ if(id==='typing'){S.draft='请把刚才的结论整理成三个要点。';thread.draft=S.draft;}
+ render({top:true});
+ if(id==='project'){S.target='project-anyvia';render({top:true});renderTargets();openDialog('#target-dialog');}
+ if(id==='listening')startCapture('tap',{freeze:true});
+ if(id==='recognizing'){
+  startCapture('tap',{freeze:true});S.capture.start-=1400;
+  if(freeze){clearInterval(S.captureTimer);S.phase='recognizing';renderChrome();}
+  else later(()=>finishCapture(),300);
+ }
+ if(id==='typing')$('#message-input').focus();
+ if(id==='conversation'){S.autoFollow=true;$('#viewport').scrollTop=$('#viewport').scrollHeight;}
+ try{history.replaceState(null,'','#scene='+id)}catch{}
+ announce('已打开演示场景：'+SCENES.find(x=>x.id===id).name);
+}
+function renderScenes(){
+ $('#scene-grid').innerHTML=SCENES.map((scene,i)=>`<button class="scene-card ${S.scene===scene.id?'active':''}" data-scene="${scene.id}"><span class="scene-num">${String(i+1).padStart(2,'0')}</span><span><strong>${scene.name}</strong><small>${scene.desc}</small></span></button>`).join('');
+}
+function inspector(){
+ const thread=current();const payload=isProject()?agentPayload('示例问题',projectFor(S.target),thread.session_id,'00000000-0000-4000-8000-000000000001'):assistantPayload('示例问题',thread.conversation_id,'00000000-0000-4000-8000-000000000001');
+ const data={scene:S.scene,phase:phaseLabel(),target:S.target,project:projectFor(S.target)?.name||null,session_id:thread.session_id,conversation_id:thread.conversation_id,autoSend:true,turns:thread.turns.map(t=>({id:t.id,state:t.status,revision:t.revision})),pendingRequest:thread.pendingRequest};
+ $('#inspector-content').innerHTML=`<p class="target-notice">已阅读源码快照 <code>main @ ${DEMO_META.commit.slice(0,12)}</code>。主映射为 <code>VoiceSheet.swift / ProjectQuestionView / SurfaceStore</code>。没有真实网络连接。</p><h3>当前 UI 状态</h3><pre class="inspector-pre">${esc(JSON.stringify(data,null,2))}</pre><h3>下一条请求的形状</h3><pre class="inspector-pre">${esc(JSON.stringify(payload,null,2))}</pre><h3>本场景的合成请求记录</h3><pre class="inspector-pre">${esc(JSON.stringify(S.trace,null,2))}</pre><button class="small-button" id="export-trace">${icon('download')}导出演示记录</button>`;
+ openDialog('#inspector-dialog');
+}
+function downloadFile(name,text,type='text/plain;charset=utf-8'){
+ const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function setPrefs(){
+ document.documentElement.dataset.theme=prefs.theme==='light'?'light':'dark';document.documentElement.style.setProperty('--body-size',`${[18,20,23].includes(+prefs.size)?prefs.size:20}px`);
+ $('#app').classList.toggle('read-mode',!!prefs.read);$('#app').classList.toggle('left-handed',prefs.hand==='left');$('.composer-row').style.flexDirection=prefs.hand==='left'?'row-reverse':'row';
+ for(const [id,attr,value] of [['theme-segment','theme',prefs.theme],['font-segment','size',String(prefs.size)],['hand-segment','hand',prefs.hand],['gesture-segment','gesture',prefs.gesture],['read-segment','read',prefs.read?'on':'off']]){
+  $$('#'+id+' button').forEach(b=>{const on=b.dataset[attr]===value;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
+ }
+ try{localStorage.setItem('anyvia-demo.preferences.v1',JSON.stringify(prefs))}catch{}
+ renderChrome();
+}
+
+/* ========================================================================
+   7. Bindings; preserve IME composition and dialog focus behavior.
+   ======================================================================== */
+$('#brand-mark').innerHTML=mark();
+$('#wave').innerHTML=Array.from({length:29},(_,i)=>`<i style="--h:${7+Math.round(Math.sin(i*1.1)**2*35)}px;--d:${-i*.075}s"></i>`).join('');
+$('#open-scenes').addEventListener('click',()=>{renderScenes();openDialog('#scenes-dialog')});
+$('#open-settings').addEventListener('click',()=>openDialog('#settings-dialog'));
+$('#target-button').addEventListener('click',()=>{log('/v2/agent-input/catalog',{},'GET');$('#project-search').value='';renderTargets();openDialog('#target-dialog')});
+$('#project-search').addEventListener('input',e=>renderTargets(e.target.value));
+$('#new-chat').addEventListener('click',newChat);
+$('#open-inspector').addEventListener('click',()=>{$('#scenes-dialog').close();inspector()});
+$('#back-button').addEventListener('click',()=>{if(S.capture)cancelCapture({quiet:true});openDetail('返回用量','这个 Demo 只覆盖“问 Anyvia”，没有重做用量总览。','<p>项目接入时，这个按钮关闭 VoiceSheet，回到你原来的用量页。</p><p>如果项目问题已经提交，离开页面不会停止原生任务，也不会把未知回执当作取消。</p><button class="small-button" data-close-dialog>继续体验语音页</button>')});
+$('#message-input').addEventListener('input',e=>{S.draft=e.target.value;current().draft=S.draft;renderChrome()});
+$('#message-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(S.phase==='idle')submitText(S.draft)}});
+const primary=$('#primary-action');primary.addEventListener('pointerdown',pointerDown);primary.addEventListener('pointermove',pointerMove);primary.addEventListener('pointerup',pointerUp);primary.addEventListener('pointercancel',()=>{S.gesture=null;cancelCapture()});primary.addEventListener('lostpointercapture',()=>{if(S.gesture&&S.phase==='recording'){S.gesture=null;cancelCapture()}});primary.addEventListener('click',handlePrimaryClick);primary.addEventListener('contextmenu',e=>e.preventDefault());
+primary.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&prefs.gesture==='hold'&&!S.draft.trim()&&S.phase==='idle'){e.preventDefault();startCapture('hold')}});
+primary.addEventListener('keyup',e=>{if((e.key===' '||e.key==='Enter')&&S.capture?.mode==='hold'){e.preventDefault();finishCapture();S.lastHandled=Date.now()}});
+$('#secondary-mic').addEventListener('click',()=>{toast('语音会补充到当前草稿，识别后一起发送。');startCapture('tap')});
+$('#cancel-capture').addEventListener('click',()=>cancelCapture());
+$('#viewport').addEventListener('scroll',()=>{const v=$('#viewport');S.autoFollow=v.scrollHeight-v.scrollTop-v.clientHeight<75;if(S.autoFollow&&!S.deferredRender){S.unseen=false;$('#jump-latest').hidden=true}}, {passive:true});
+$('#jump-latest').addEventListener('click',()=>{window.getSelection?.()?.removeAllRanges();S.autoFollow=true;S.unseen=false;renderConversation({forceScroll:true})});
+$$('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(d)}})});
+for(const [id,prop,data] of [['theme-segment','theme','theme'],['font-segment','size','size'],['hand-segment','hand','hand'],['gesture-segment','gesture','gesture'],['read-segment','read','read']]){
+ $('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs[prop]=prop==='read'?b.dataset[data]==='on':prop==='size'?Number(b.dataset[data]):b.dataset[data];setPrefs()});
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');if(!b)return;
+ if(b.hasAttribute('data-close-dialog')){closeDialog(b.closest('dialog'));return;}
+ if(b.dataset.scene){loadScene(b.dataset.scene);return;}
+ if(b.dataset.target){selectTarget(b.dataset.target);return;}
+ if(b.dataset.prompt){if(S.phase!=='idle'){toast('请先结束或取消当前录音。');return;}if($('#detail-dialog').open)$('#detail-dialog').close();submitText(b.dataset.prompt,'text');return;}
+ if(b.hasAttribute('data-copy-code')){copy(b.closest('.code-block').querySelector('code').textContent);return;}
+ if(b.dataset.copy){const t=current().turns.find(t=>t.id===b.dataset.copy);if(t)copy(textOf(t));return;}
+ if(b.dataset.read&&b.closest('.reply-actions')){
+  const id=b.dataset.read;if(S.speaking===id)S.speaking=null;else{S.speaking=id;toast('演示朗读状态，不播放真实音频。');later(()=>{if(S.speaking===id){S.speaking=null;renderConversation()}},6500)}renderConversation();return;
+ }
+ if(b.dataset.more){const t=current().turns.find(t=>t.id===b.dataset.more);openDetail('回复信息','这是演示回复，不是真实 Agent 的执行记录。',`<p>回答来源：${isProject()?'项目 Agent result':'assistant.reply.text'}<br>当前状态：${esc(t?.status)}</p><button class="small-button" data-source="voice">查看对应说明</button>`);return;}
+ if(b.dataset.source){showSource(b.dataset.source);return;}
+ if(b.tagName==='A'&&b.getAttribute('href')?.startsWith('#source-')){e.preventDefault();showSource(b.getAttribute('href').slice(8));return;}
+ if(b.dataset.download){downloadFile('Anyvia_语音交互摘要_演示.md','# 语音交互摘要（合成演示）\n\n本文件由离线 Demo 生成，不是远程项目的真实文件。\n\n'+COPY.long,'text/markdown;charset=utf-8');toast('已生成本地演示文件');return;}
+ if(b.dataset.confirm){confirmBusiness(b.dataset.turn,b.dataset.confirm);return;}
+ if(b.hasAttribute('data-open-queue')){openQueue();return;}
+ if(b.dataset.queueAction){queueAction(b.dataset.turn,b.dataset.queueAction);return;}
+ if(b.dataset.steerConfirm){confirmSteer(b.dataset.steerConfirm,b.dataset.expected);return;}
+ if(b.dataset.reconcile){reconcile(b.dataset.reconcile);return;}
+ if(b.dataset.copyRequest){copy(b.dataset.copyRequest);return;}
+ if(b.hasAttribute('data-retry-voice')){startCapture('tap');return;}
+ if(b.hasAttribute('data-focus-input')){$('#message-input').focus();return;}
+ if(b.id==='export-trace'){downloadFile('anyvia-demo-trace.json',JSON.stringify({meta:DEMO_META,trace:S.trace},null,2),'application/json');return;}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.phase!=='idle'){e.preventDefault();cancelCapture()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.phase==='recording')cancelCapture({quiet:true})});
+window.addEventListener('blur',()=>{if(S.capture?.mode==='hold'&&S.phase==='recording')cancelCapture({quiet:true})});
+window.addEventListener('pagehide',()=>{if(S.capture)cancelCapture({quiet:true});clearInterval(S.captureTimer)});
+function updateViewport(){const h=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty('--app-h',h+'px')}
+window.visualViewport?.addEventListener('resize',updateViewport);window.addEventListener('resize',updateViewport);
+window.AnyviaDemo=Object.freeze({
+ meta:DEMO_META,loadScene,scenes:SCENES.map(s=>({id:s.id,name:s.name})),
+ snapshot:()=>clone({target:S.target,phase:S.phase,scene:S.scene,draft:S.draft,thread:current(),trace:S.trace}),
+ submit:(text)=>submitText(text),renderMarkdown,
+});
+updateViewport();setPrefs();loadScene(new URLSearchParams(location.hash.replace(/^#/, '')).get('scene')||'welcome');
+</script>
+</body></html>

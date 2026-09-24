@@ -58,6 +58,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="5" height="10" rx="1"/></svg>
             <span>设备</span>
           </button>
+          <button class="nav-btn" data-nav="consumption" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 19h16M6 15V9m6 6V4m6 11v-5"/></svg>
+            <span>消耗</span>
+          </button>
           <button class="nav-btn" data-nav="settings" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
             <span>设置</span>
@@ -124,9 +128,23 @@
               <span class="grow"></span>
               <button id="usage-refresh" class="btn small" type="button">刷新视图</button>
             </div>
+            <div id="quota-panel">
             <p class="section-note">各账号、各窗口分别展示，不相加。刷新视图读取网关最近一次采样。</p>
             <p id="usage-status" class="section-note" role="status">尚未读取</p>
             <div id="usage-accounts" class="grid2"></div>
+            </div>
+          </section>
+
+          <section class="view" id="view-consumption" aria-labelledby="consumption-title" hidden>
+            <div class="view-head"><h2 id="consumption-title">AI 消耗</h2></div>
+            <div id="consumption-panel">
+              <div class="consumption-toolbar">
+                <div id="consumption-sources" class="consumption-sources"></div>
+                <button id="consumption-refresh" class="btn small" type="button">刷新</button>
+              </div>
+              <p id="consumption-status" class="section-note" role="status">尚未读取</p>
+              <div id="consumption-list"></div>
+            </div>
           </section>
 
           <!-- 历史 -->
@@ -161,6 +179,8 @@
             <div id="devices-list" class="grid2"></div>
             <h3 class="day-label">待批准配对</h3>
             <div id="pairings-list" class="rows"></div>
+            <h3 class="day-label">飞书私聊入口</h3>
+            <div id="feishu-management" class="rows"></div>
             <h3 class="day-label">AI / 任务来源</h3>
             <p class="section-note">按实际观测显示。暂停只阻止该来源所有实例的新任务上报，不停止外部 AI，也不暂停独立的用量采样。</p>
             <div id="managed-sources" class="grid2"></div>
@@ -199,8 +219,26 @@
                 <button class="switch" id="eink-toggle" type="button" role="switch" aria-checked="false" aria-pressed="false" aria-label="墨水屏模式"></button>
               </div>
               <div class="setrow">
+                <div class="grow">字体大小<small>0 为默认；-1 更紧凑能看更多，+1~+3 逐级放大适合远距离观看</small></div>
+                <span class="seg" id="fontstep-seg" role="radiogroup" aria-label="字体大小档位">
+                  <button data-fontstep="-1" type="button" role="radio" aria-checked="false">-1</button>
+                  <button data-fontstep="0" type="button" role="radio" aria-checked="true" class="on">0</button>
+                  <button data-fontstep="1" type="button" role="radio" aria-checked="false">+1</button>
+                  <button data-fontstep="2" type="button" role="radio" aria-checked="false">+2</button>
+                  <button data-fontstep="3" type="button" role="radio" aria-checked="false">+3</button>
+                </span>
+              </div>
+              <div class="setrow">
                 <div class="grow">仪表盘组件<small>选择仪表盘视图里显示哪些组件</small></div>
                 <div id="desk-widget-toggles"></div>
+              </div>
+            </div>
+
+            <div class="setcard">
+              <h3>页面</h3>
+              <div class="setrow">
+                <div class="grow">导航顺序与展示<small>开关控制页面是否出现在导航中；↑↓ 调整顺序，新增页面自动列入。设置常驻。</small></div>
+                <div id="page-toggles"></div>
               </div>
             </div>
 
@@ -212,6 +250,7 @@
               <div class="setrow"><div class="grow">最近错误</div><code id="last-error">无</code></div>
             </div>
 
+            <div id="presentation-root"></div>
             <div class="setcard" id="owner-card">
               <h3>OWNER 管理面</h3>
               <div class="setrow" id="owner-lock-row">
@@ -291,6 +330,7 @@
             <button class="btn" type="submit">回发</button>
           </form>
           <div class="overlay-actions">
+            <button class="btn" id="detail-speak" type="button">朗读</button>
             <button class="btn primary" id="detail-read" type="button">标为已读</button>
             <button class="btn" id="detail-dismiss" type="button">关闭（不再显示）</button>
             <button class="btn ghost" id="detail-copy-id" type="button">复制 correlation_id</button>

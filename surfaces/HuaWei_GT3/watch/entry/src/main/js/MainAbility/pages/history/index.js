@@ -1,14 +1,20 @@
 import router from "@system.router";
 import { getJson } from "../../common/http.js";
+import { applyFontStep, fontMap, dimMap } from "../../common/fontstep.js";
 
 export default {
   data: {
+    fontStep: 0,
+    fontStepLabel: "0",
+    fonts: fontMap(0),
+    dims: dimMap(0),
     items: [],
     empty: "只读，没有重新批准",
     moreLabel: "",
     nextCursor: ""
   },
   onShow() {
+    applyFontStep(this, null, null, { header: 94, list: 300 });
     this.load("");
   },
   more() {

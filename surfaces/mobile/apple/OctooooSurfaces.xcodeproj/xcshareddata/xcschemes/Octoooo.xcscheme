@@ -64,6 +64,17 @@
                ReferencedContainer = "container:OctooooSurfaces.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "21E130DB5F3733A6963306B3"
+               BuildableName = "OctooooPresentationTests.xctest"
+               BlueprintName = "OctooooPresentationTests"
+               ReferencedContainer = "container:OctooooSurfaces.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

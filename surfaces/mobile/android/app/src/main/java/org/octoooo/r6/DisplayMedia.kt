@@ -211,7 +211,13 @@ class DisplayMusicController {
 
     fun setRecording(active: Boolean) {
         recording = active
-        if (active) pause() else if (wantPlay) ensurePlaying()
+        if (active) {
+            AudioCoordinator.claim(AudioCoordinator.Occupant.RECORDING)
+            pause()
+        } else {
+            AudioCoordinator.release(AudioCoordinator.Occupant.RECORDING)
+            if (wantPlay && AudioCoordinator.shouldResumeMusic()) ensurePlaying()
+        }
         synchronized(lock) { publishLocked() }
     }
 
@@ -272,6 +278,8 @@ class DisplayMusicController {
     }
 
     private fun startTrack(item: Pair<String, File>) {
+        AudioCoordinator.wantMusic(wantPlay)
+        if (!AudioCoordinator.claim(AudioCoordinator.Occupant.MUSIC)) return
         stopPlayer()
         try {
             val next = MediaPlayer().apply {

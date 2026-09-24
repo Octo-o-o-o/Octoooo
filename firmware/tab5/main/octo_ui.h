@@ -97,3 +97,5 @@ void octo_ui_show_history_page(const octo_ui_activity_summary_t *items, size_t c
 
 typedef struct { char text[192]; } octo_ui_observation_t;
 void octo_ui_observations_update(const octo_ui_observation_t *items, size_t count);
+
+void octo_ui_presentation_poster(const uint8_t *pixels, unsigned width, unsigned height);

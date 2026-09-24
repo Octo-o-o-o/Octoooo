@@ -24,6 +24,16 @@ export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ["src/avatars/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        Buffer: "readonly",
+        process: "readonly",
+        setTimeout: "readonly",
+      },
+    },
+  },
+  {
     files: ["**/*.ts"],
     rules: {
       "@typescript-eslint/consistent-type-imports": "error",
@@ -35,6 +45,8 @@ export default tseslint.config(
     languageOptions: {
       globals: {
         AbortController: "readonly",
+        Audio: "readonly",
+        Blob: "readonly",
         caches: "readonly",
         clearInterval: "readonly",
         clearTimeout: "readonly",
@@ -45,6 +57,12 @@ export default tseslint.config(
         document: "readonly",
         fetch: "readonly",
         history: "readonly",
+        HTMLButtonElement: "readonly",
+        HTMLCanvasElement: "readonly",
+        HTMLImageElement: "readonly",
+        HTMLInputElement: "readonly",
+        HTMLSelectElement: "readonly",
+        Image: "readonly",
         localStorage: "readonly",
         location: "readonly",
         navigator: "readonly",
@@ -53,6 +71,8 @@ export default tseslint.config(
         sessionStorage: "readonly",
         setInterval: "readonly",
         setTimeout: "readonly",
+        TextDecoder: "readonly",
+        TextEncoder: "readonly",
         Uint8Array: "readonly",
         URL: "readonly",
         URLSearchParams: "readonly",

@@ -65,6 +65,7 @@ export function startDeviceRelay({ port, upstream, log = () => {} }: DeviceRelay
     }
     sockets.handleUpgrade(request, socket, head, (client) => {
       const wsOrigin = new URL("/ws", origin);
+      if (new URL(request.url ?? "/", "http://placeholder").searchParams.get("consumption") === "1") wsOrigin.searchParams.set("consumption", "1");
       wsOrigin.protocol = origin.protocol === "https:" ? "wss:" : "ws:";
       const upstreamSocket = new WebSocket(wsOrigin, { maxPayload: 1024 * 1024 });
       const pending: Array<{ data: RawData; binary: boolean }> = [];

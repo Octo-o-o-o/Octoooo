@@ -1,8 +1,13 @@
 import router from "@system.router";
 import { getJson } from "../../common/http.js";
+import { applyFontStep, fontMap, dimMap } from "../../common/fontstep.js";
 
 export default {
   data: {
+    fontStep: 0,
+    fontStepLabel: "0",
+    fonts: fontMap(0),
+    dims: dimMap(0),
     kind: "inbox",
     id: "",
     source: "",
@@ -17,6 +22,7 @@ export default {
     this.id = this.id || "";
   },
   onShow() {
+    applyFontStep(this, null, null, { header: 144, list: 160 });
     var page = this;
     var path = "/v1/inbox/" + encodeURIComponent(this.id);
     var key = "inbox";

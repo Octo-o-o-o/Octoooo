@@ -14,10 +14,35 @@
   --radius-m: 12px;
   --radius-l: 18px;
   --pad-page: clamp(14px, 3vw, 28px);
-  --nav-w: 224px;
-  --touch-min: 44px;
+  --nav-w: 14rem;
+  --touch-min: max(44px, 2.75rem);
   --dur: 0.18s;
 }
+
+/* 消耗：默认全部，可切到单一来源；当天数字，30 日 token 与金额趋势。 */
+.consumption-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 14px; }
+.consumption-sources { display: flex; flex-wrap: wrap; gap: 8px; }
+.consumption-sources button { border: 0; border-radius: 999px; padding: 8px 16px; background: var(--panel); color: var(--muted); font: inherit; cursor: pointer; }
+.consumption-sources button[aria-pressed="true"] { background: var(--accent); color: var(--accent-contrast); }
+.consumption-card { margin-block: 8px; padding: 8px 4px 18px; }
+.consumption-figures { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 18px; }
+.consumption-figures small { color: var(--muted); letter-spacing: .04em; }
+.consumption-figures strong { display: block; margin-top: 6px; font-size: 2.6rem; font-weight: 560; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.consumption-plot { width: 100%; height: auto; margin-top: 8px; overflow: visible; cursor: crosshair; }
+.consumption-plot .token-bar { fill: var(--accent); }
+.consumption-plot .money-line { fill: none; stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.consumption-plot .money-dot { fill: var(--text); }
+.consumption-plot .axis, .consumption-plot .legend { fill: var(--muted); font-size: 13px; }
+.consumption-plot .y-token { fill: var(--accent); font-size: 12px; }
+.consumption-plot .y-money { fill: var(--text); font-size: 12px; }
+.consumption-plot .cursor { stroke: var(--muted); stroke-width: 1.5; }
+.consumption-plot .tip { fill: var(--panel); }
+.consumption-plot .tip-date { fill: var(--muted); font-size: 12px; }
+.consumption-plot .tip-token { fill: var(--accent); font-size: 14px; }
+.consumption-plot .tip-money { fill: var(--text); font-size: 14px; }
+.consumption-plot .grid { stroke: var(--border); stroke-width: 1; }
+.consumption-warning { color: var(--warn); }
+@media (max-width: 700px) { .consumption-figures strong { font-size: 2rem; } }
 
 /* ---------- 皮肤 1 · 控制台（默认） ---------- */
 :root,
@@ -201,6 +226,20 @@ html[data-eink="true"] .unread-dot {
 
 html {
   font-size: clamp(15px, 1.05vw + 11px, 17px);
+}
+
+/* 字体大小档位：0 为默认（html 基础值）；全局 rem 布局随根字号整体缩放。 */
+html[data-fontstep="-1"] {
+  font-size: clamp(13.05px, 0.91vw + 9.6px, 14.8px);
+}
+html[data-fontstep="1"] {
+  font-size: clamp(17.25px, 1.21vw + 12.65px, 19.55px);
+}
+html[data-fontstep="2"] {
+  font-size: clamp(19.5px, 1.37vw + 14.3px, 22.1px);
+}
+html[data-fontstep="3"] {
+  font-size: clamp(21.75px, 1.52vw + 15.95px, 24.65px);
 }
 
 body {
@@ -1468,6 +1507,27 @@ html[data-skin="paper"] .reply input {
   }
 }
 
+/* 大字号档位收窄栅格与皮肤卡，保证 +3 时每张卡仍有足够文字宽度。 */
+@media (min-width: 640px) and (max-width: 1023px) {
+  html[data-fontstep="3"] .desk-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 1024px) {
+  html[data-fontstep="3"] .desk-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+html[data-fontstep="2"] .skin-picker,
+html[data-fontstep="3"] .skin-picker {
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 900px) {
+  html[data-fontstep="3"] .skin-picker {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 .desk-widget {
   border: 1px solid var(--border);
   border-radius: var(--radius-l);
@@ -1606,3 +1666,33 @@ html[data-skin="paper"] .reply input {
 .management-grants { min-width: 0; display: grid; gap: 10px; border: 1px solid var(--line); padding: 12px; }
 #managed-sources .setcard { padding: 16px; overflow-wrap: anywhere; }
 #managed-providers .row { flex-wrap: wrap; overflow-wrap: anywhere; }
+#avatar-canvas { width: min(100%, 280px); height: auto; background: #10141b; border: 1px solid var(--line); }
+#avatar-canvas[data-breathe="1"] { animation: avatar-breathe 1.6s ease-in-out infinite; }
+@keyframes avatar-breathe { from { transform: scale(1); } to { transform: scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { #avatar-canvas[data-breathe="1"] { animation: none; } }
+#avatar-studio label, #speech-profile-form { display: grid; gap: 8px; margin: 8px 0; }
+
+/* Presentation controls contain multiple fields, unlike the compact owner login row. */
+#owner-speech-card .owner-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 0;
+  align-items: center;
+}
+#owner-speech-card .owner-form > p,
+#owner-speech-card .owner-form > button { grid-column: 1 / -1; }
+#owner-speech-card .owner-form > input,
+#owner-speech-card .owner-form > select { width: 100%; min-width: 0; box-sizing: border-box; }
+#owner-speech-card .owner-form > label { display: flex; gap: 8px; align-items: center; min-width: 0; }
+#owner-speech-card input[type="checkbox"] { width: auto; flex: 0 0 auto; }
+#avatar-runtime { width: 120px; height: 120px; object-fit: contain; margin: 12px 16px; }
+@media (max-width: 600px) {
+  #owner-speech-card .owner-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 消耗的来源与计价边界需要保持可读，使用既有正文/辅助色。 */
+#view-consumption .section-note { color: var(--muted); }
+#view-consumption .consumption-card > h3 { color: var(--text); }
+html[data-skin="phosphor"] #view-consumption .section-note,
+html[data-skin="phosphor"] #view-consumption .consumption-figures small { color: color-mix(in srgb, var(--text) 55%, var(--muted)); }

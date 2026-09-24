@@ -44,15 +44,26 @@ export function usageWindowLabel(window: string, windowMinutes?: number | null):
 export function usageKey(fact: Pick<UsageFact, "provider" | "account" | "window" | "metric">): string {
   return createHash("sha256").update(JSON.stringify([fact.provider, fact.account, fact.window, fact.metric])).digest("hex");
 }
+/** 弱屏哈希、Apple 隐藏邮箱和带数字的随机账号都不是用户起的名字。 */
+function opaqueAccountText(value: string): boolean {
+  const trimmed = value.trim();
+  const at = trimmed.indexOf("@");
+  const local = at >= 0 ? trimmed.slice(0, at) : trimmed;
+  const domain = at >= 0 ? trimmed.slice(at + 1).toLowerCase() : "";
+  if (domain === "privaterelay.appleid.com" || domain.startsWith("privaterelay.appleid.com")) return true;
+  if (/^[0-9a-f]{64}$/iu.test(local)) return true;
+  if (/^user_[0-9A-Za-z]{8,}$/u.test(local)) return true;
+  return /^[0-9][a-z0-9]{7,}$/iu.test(local);
+}
 export function displayAccountLabel(account: string, provider = "", quotaLabel = ""): string {
   const trimmed = account.trim();
-  if (trimmed.includes("@")) {
+  if (trimmed.includes("@") && !opaqueAccountText(trimmed)) {
     return trimmed.slice(0, trimmed.indexOf("@")) || "";
   }
   if (
     trimmed &&
     trimmed !== "default" &&
-    !/^[0-9a-f]{64}$/iu.test(trimmed) &&
+    !opaqueAccountText(trimmed) &&
     !(provider && trimmed.toLowerCase() === provider.toLowerCase())
   ) {
     return trimmed;
@@ -182,8 +193,11 @@ export class UsageFacts {
     return this.list(now).flatMap((value) => {
       const id = usageKey(value);
       if (!authorization.quotaAllowed(deviceId, id)) return [];
-      const account_label = value.account_label
-        || displayAccountLabel(value.account, value.provider, quotaLabels.get(`${value.provider}\0${value.account}`) ?? "");
+      const quotaLabel = quotaLabels.get(`${value.provider}\0${value.account}`) ?? "";
+      const derived = displayAccountLabel(value.account, value.provider, quotaLabel);
+      const stored = value.account_label && !opaqueAccountText(value.account_label) && !opaqueAccountText(value.account)
+        ? value.account_label : "";
+      const account_label = derived || stored;
       const payload: UsageView = restricted
         ? { ...value, account: createHash("sha256").update(`${value.provider}:${value.account}`).digest("hex") }
         : { ...value };

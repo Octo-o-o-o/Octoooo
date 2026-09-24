@@ -11,6 +11,17 @@
   justify-content: flex-start;
   align-items: center;
 }
+/* 可滚动整页：字号大档位内容超过 394 时纵向滚动，小档位与 .safe 等价。 */
+.safe-list {
+  width: 394px;
+  height: 394px;
+}
+.safe-col {
+  width: 394px;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+}
 .kicker {
   width: 360px;
   height: 24px;

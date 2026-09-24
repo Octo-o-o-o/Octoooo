@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// The watch storage API is supplied by the device, not the Node test host.
+vi.mock("@system.storage", () => ({ default: { get: vi.fn(), set: vi.fn() } }));
 
 // Execute the production ArkTS formatter as TypeScript; this is not a native UI gate.
 const model = resolve("surfaces/mobile/harmonyos/entry/src/main/ets/model/SyncCache.ets");

@@ -6,6 +6,24 @@ import UniformTypeIdentifiers
 import OctoCore
 import AudioToolbox
 
+enum AudioOccupant { case none, music, speech, recording, interruption }
+
+@MainActor
+final class AudioCoordinator {
+    static let shared = AudioCoordinator()
+    private(set) var musicWanted = false
+    private(set) var occupant = AudioOccupant.none
+    func wantMusic(_ want: Bool) { musicWanted = want }
+    func claim(_ next: AudioOccupant) -> Bool {
+        if next == .recording || next == .interruption { occupant = next; return true }
+        if occupant == .recording || occupant == .interruption { return false }
+        occupant = next
+        return true
+    }
+    func release(_ kind: AudioOccupant) { if occupant == kind { occupant = .none } }
+    var shouldResumeMusic: Bool { musicWanted && occupant == .none }
+}
+
 @MainActor
 final class DisplayMedia: ObservableObject {
     @Published var photos: [URL] = []
@@ -275,8 +293,13 @@ final class DisplayMedia: ObservableObject {
     }
 
     func setRecording(_ recording: Bool) {
-        if recording { pause() }
-        else if wantPlay { play() }
+        if recording {
+            AudioCoordinator.shared.claim(.recording)
+            pause()
+        } else {
+            AudioCoordinator.shared.release(.recording)
+            if wantPlay && AudioCoordinator.shared.shouldResumeMusic { play() }
+        }
     }
 
     private var visible: [(folder: String, url: URL)] {
@@ -295,7 +318,9 @@ final class DisplayMedia: ObservableObject {
     }
 
     private func play() {
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+        AudioCoordinator.shared.wantMusic(wantPlay)
+        guard AudioCoordinator.shared.claim(.music) else { return }
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
         if player == nil { loadCurrent(play: true); return }
         player?.volume = Float(volume) / 100

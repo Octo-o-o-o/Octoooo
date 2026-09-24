@@ -1,5 +1,7 @@
 #include "audio/AlsaCapture.h"
+#include "audio/HitlChime.h"
 #include "audio/MusicPlayer.h"
+#include "audio/SpeechOutput.h"
 #include "audio/PcmMix.h"
 #include "identity/Identity.h"
 #include "media/Library.h"
@@ -12,7 +14,10 @@
 #include "sync/DisplayAmbient.h"
 #include "sync/UsageBoard.h"
 #include "ui/AgentMark.h"
+#include "ui/ConsumptionPanel.h"
 #include "ui/DisplaySkin.h"
+#include "ui/AdjustmentHud.h"
+#include "platform/AdjustmentKeyMode.h"
 
 #include <QDateTime>
 #include <QFile>
@@ -24,6 +29,7 @@
 #include <QLinearGradient>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPolygonF>
 #include <QPen>
 #include <QRasterWindow>
 #include <QSet>
@@ -34,10 +40,63 @@
 #include <cmath>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace {
 
-enum class Page { Standby, Usage, Inbox, Settings };
+enum class Page { Standby, Usage, Inbox, Consumption, Settings };
+
+// 页面注册表：声明顺序即默认导航顺序。新增页面在此加一行，
+// 会自动出现在设置「页面」里（默认展示、排在末尾），无需改其他表。
+struct PageDef {
+    Page page;
+    const char* id;
+    const char* title;
+    bool can_hide;
+};
+
+const PageDef kPageDefs[] = {
+    {Page::Standby, "standby", "待机", true},
+    {Page::Usage, "usage", "用量", true},
+    {Page::Inbox, "inbox", "事项", true},
+    {Page::Consumption, "consumption", "消耗", true},
+    {Page::Settings, "settings", "设置", false},
+};
+
+const PageDef* page_def_id(const std::string& id) {
+    for (const auto& def : kPageDefs) {
+        if (id == def.id) return &def;
+    }
+    return nullptr;
+}
+
+// 生效顺序 = 已存顺序中的合法项在前 + 注册表新增页按声明序补尾。
+std::vector<const PageDef*> effective_order(const anyvia::display::AmbientPrefs& prefs) {
+    std::vector<const PageDef*> out;
+    for (const auto& id : prefs.page_order) {
+        const PageDef* def = page_def_id(id);
+        if (def != nullptr && std::find(out.begin(), out.end(), def) == out.end()) out.push_back(def);
+    }
+    for (const auto& def : kPageDefs) {
+        const PageDef* ptr = &def;
+        if (std::find(out.begin(), out.end(), ptr) == out.end()) out.push_back(ptr);
+    }
+    return out;
+}
+
+bool page_hidden(const anyvia::display::AmbientPrefs& prefs, const PageDef* def) {
+    if (!def->can_hide) return false;
+    return std::find(prefs.page_hidden.begin(), prefs.page_hidden.end(), def->id) !=
+           prefs.page_hidden.end();
+}
+
+std::vector<Page> visible_pages(const anyvia::display::AmbientPrefs& prefs) {
+    std::vector<Page> out;
+    for (const PageDef* def : effective_order(prefs)) {
+        if (!page_hidden(prefs, def)) out.push_back(def->page);
+    }
+    return out;
+}
 
 QColor kBg(0x07, 0x0b, 0x12);
 QColor kCard(0x0d, 0x15, 0x20);
@@ -56,7 +115,9 @@ QColor kWave(0xa4, 0xdb, 0xd4);
 int kRadius = 18;
 constexpr int kGutter = 56;
 constexpr int kChrome = 80;
-constexpr int kNav = 64;
+constexpr int kNav = 44;
+constexpr int kDock = 72;
+constexpr int kDockGap = 24;
 
 QColor qc(std::uint32_t hex) {
     return QColor(static_cast<int>((hex >> 16) & 0xff), static_cast<int>((hex >> 8) & 0xff),
@@ -82,18 +143,11 @@ void apply_colors(anyvia::display::DisplaySkin skin) {
     kRadius = pal.radius;
 }
 
-int page_index(Page page) {
-    if (page == Page::Usage) return 1;
-    if (page == Page::Inbox) return 2;
-    if (page == Page::Settings) return 3;
-    return 0;
-}
-
-Page page_at(int index) {
-    const Page pages[] = {Page::Standby, Page::Usage, Page::Inbox, Page::Settings};
-    if (index < 0) return Page::Standby;
-    if (index > 3) return Page::Settings;
-    return pages[index];
+int page_index_in(const std::vector<Page>& order, Page page) {
+    for (int i = 0; i < static_cast<int>(order.size()); ++i) {
+        if (order[i] == page) return i;
+    }
+    return -1;
 }
 
 QImage decode_cover(const QString& path, int w, int h) {
@@ -105,11 +159,46 @@ QImage decode_cover(const QString& path, int w, int h) {
     return img.copy(x, y, w, h);
 }
 
-QFont face(int px, QFont::Weight weight = QFont::Normal) {
+// 字体大小档位：-1 紧凑 / 0 默认 / +1~+3 放大；正文与文本相关度量乘同一系数。
+int g_font_step = 0;
+double g_font_scale = 1.0;
+
+void apply_font_scale(int step) {
+    static const double table[] = {0.87, 1.0, 1.15, 1.30, 1.45};
+    const int idx = step + 1;
+    g_font_step = idx >= 0 && idx < 5 ? step : 0;
+    g_font_scale = idx >= 0 && idx < 5 ? table[idx] : 1.0;
+}
+
+// 文本相关布局度量（行高、列宽、间距）随档位缩放。
+int dim(int px) { return qRound(px * g_font_scale); }
+
+// 列表/面板行数预算：大字少放几行避免溢出，小字多放一行。
+int font_row_limit(int base) {
+    if (g_font_step == -1) return base + 1;
+    if (g_font_step <= 0) return base;
+    return std::max(1, base - g_font_step);
+}
+
+QFont raw_face(int px, QFont::Weight weight = QFont::Normal) {
     QFont font(QStringLiteral("WenQuanYi Micro Hei"));
     font.setPixelSize(px);
+    if (weight < QFont::Normal) weight = QFont::Normal;
     font.setWeight(weight);
+    font.setHintingPreference(QFont::PreferFullHinting);
+    font.setStyleStrategy(static_cast<QFont::StyleStrategy>(QFont::PreferFullHinting | QFont::NoSubpixelAntialias));
     return font;
+}
+
+// 正文文本一律走 face() 按档位缩放；锁屏时钟等按版面分配的大数字用 raw_face 保持布局尺寸。
+QFont face(int px, QFont::Weight weight = QFont::Normal) {
+    return raw_face(std::max(6, qRound(px * g_font_scale)), weight);
+}
+
+QString font_step_label(int step) {
+    if (step < 0) return QStringLiteral("-1");
+    if (step > 0) return QStringLiteral("+%1").arg(step);
+    return QStringLiteral("0");
 }
 
 QTimeZone beijing_zone() {
@@ -238,45 +327,65 @@ public:
           weather_(this),
           music_(QStringLiteral("/var/lib/anyvia-display/octoooo/music"), this) {
         prefs_ = anyvia::display::load_ambient_prefs("/var/lib/anyvia-display/prefs.json");
+        apply_font_scale(prefs_.font_step);
         apply_colors(prefs_.skin);
         idle_sec_ = prefs_.idle_sec;
+        page_ = coerce_page(Page::Standby);
         rescan_photos();
         music_.load(QString::fromStdString(prefs_.folder), prefs_.volume, prefs_.shuffle, prefs_.want_play);
+        speech_ = new anyvia::display::SpeechOutput(session_, &music_, this);
         clock_.setInterval(33);
         QObject::connect(&clock_, &QTimer::timeout, this, [this] {
             if (recording_ && capture_.elapsed_ms() >= anyvia::display::kMaxVoiceMs) finish_talk();
+            if (voice_open_ && ask_project_) {
+                const QString watch = project_session_id_.isEmpty() ? session_->active_project_session() : project_session_id_;
+                const qint64 now = QDateTime::currentMSecsSinceEpoch();
+                if (!watch.isEmpty() && now - project_poll_ >= 2000) { project_poll_ = now; session_->refresh_project_queue(watch); }
+            }
             if (recording_) level_ = anyvia::display::smooth_level(level_, capture_.level());
             else if (!voice_open_) level_ = 0;
             if (!voice_open_ && page_ != Page::Standby && session_->paired() && idle_sec_ > 0) {
                 idle_ticks_ += clock_.interval();
-                if (idle_ticks_ >= idle_sec_ * 1000) page_ = Page::Standby;
+                if (idle_ticks_ >= idle_sec_ * 1000 && page_index(Page::Standby) >= 0) {
+                    page_ = Page::Standby;
+                }
             }
             if (page_ == Page::Standby && prefs_.photos && photos_.size() > 1) {
-                photo_ticks_ += clock_.interval();
-                if (photo_ticks_ >= anyvia::display::kPhotoIntervalMs) {
-                    photo_ticks_ = 0;
+                const qint64 now_ms = QDateTime::currentMSecsSinceEpoch();
+                if (photo_anchor_ == 0) photo_anchor_ = now_ms;
+                if (now_ms - photo_anchor_ >= anyvia::display::kPhotoIntervalMs) {
+                    photo_anchor_ = now_ms;
                     photo_index_ = (photo_index_ + 1) % photos_.size();
                     reload_cover();
                 }
+            } else {
+                photo_anchor_ = 0;
             }
-            if (music_.status().playing) eq_frame_ = (eq_frame_ + 1) & 7;
             const bool toast = QDateTime::currentMSecsSinceEpoch() < volume_until_;
-            clock_.setInterval(voice_open_ || recording_ || page_ == Page::Standby || dragging_ ||
-                                       music_.status().playing || toast
-                                   ? 33
-                                   : 1000);
+            const bool animate = voice_open_ || recording_ || dragging_ || music_.status().playing;
+            clock_.setInterval(animate || toast ? (music_.status().playing && !voice_open_ && !recording_ ? 100 : 33)
+                                                : 1000);
             update();
         });
         clock_.start();
-        QObject::connect(session_, &anyvia::display::GatewaySession::changed, this, [this] { update(); });
+        QObject::connect(session_, &anyvia::display::GatewaySession::changed, this, [this] {
+            consider_hitl();
+            update();
+        });
         QObject::connect(&weather_, &anyvia::display::WeatherClient::changed, this, [this] { update(); });
         QObject::connect(&music_, &anyvia::display::MusicPlayer::changed, this, [this] {
             sync_music_prefs();
             update();
         });
         QObject::connect(keys_, &anyvia::display::KeyPad::changed, this, [this] { update(); });
-        QObject::connect(keys_, &anyvia::display::KeyPad::volume_up, this, [this] { bump_volume(1); });
-        QObject::connect(keys_, &anyvia::display::KeyPad::volume_down, this, [this] { bump_volume(-1); });
+        QObject::connect(keys_, &anyvia::display::KeyPad::adjustment_pressed, this, [this](int direction) {
+            key_mode_.press(direction, !screen_off_ && QDateTime::currentMSecsSinceEpoch() < volume_until_,
+                            !brightness_toast_.isEmpty());
+        });
+        QObject::connect(keys_, &anyvia::display::KeyPad::volume_up, this, [this] { adjust_key(1, false); });
+        QObject::connect(keys_, &anyvia::display::KeyPad::volume_down, this, [this] { adjust_key(-1, false); });
+        QObject::connect(keys_, &anyvia::display::KeyPad::brightness_step, this,
+                         [this](int direction) { adjust_key(direction, true); });
         QObject::connect(keys_, &anyvia::display::KeyPad::power, this, [this] { toggle_panel(); });
         QObject::connect(keys_, &anyvia::display::KeyPad::voice, this, [this] { trigger_voice(); });
         weather_.start();
@@ -288,6 +397,7 @@ protected:
     void paintEvent(QPaintEvent*) override {
         const auto orient = gm800_orient(width(), height());
         QPainter p(this);
+        p.setRenderHint(QPainter::TextAntialiasing, false);
         apply_cw270(&p, height());
         const int w = orient.logical_width();
         const int h = orient.logical_height();
@@ -311,17 +421,22 @@ protected:
             draw_voice(&p, QRect(0, 0, w, h));
             return;
         }
+        if (pages_editor_) {
+            draw_pages_editor(&p, w, h);
+            return;
+        }
         if (can_swipe() && drag_dx_ != 0) {
-            const int idx = page_index(page_);
+            const auto order = ordered_visible();
+            const int idx = page_index_in(order, page_);
             p.save();
             p.translate(drag_dx_, 0);
             draw_page(&p, page_, w, h);
             p.restore();
             const int neighbor = drag_dx_ < 0 ? idx + 1 : idx - 1;
-            if (neighbor >= 0 && neighbor <= 3) {
+            if (neighbor >= 0 && neighbor < static_cast<int>(order.size())) {
                 p.save();
                 p.translate(drag_dx_ + (drag_dx_ < 0 ? w : -w), 0);
-                draw_page(&p, page_at(neighbor), w, h);
+                draw_page(&p, order[neighbor], w, h);
                 p.restore();
             }
             return;
@@ -338,18 +453,29 @@ protected:
         drag_dx_ = 0;
         dragging_ = false;
         pressed_ = true;
+        const bool overlay = voice_open_ || pages_editor_ || !hitl_focus_.isEmpty();
+        press_in_dock_ = !overlay && page_ == Page::Standby && press_.y >= orient.logical_height() - kDock - 12;
+        if (press_in_dock_) {
+            hit_lock(QPoint(press_.x, press_.y));
+            update();
+        }
     }
 
     void mouseMoveEvent(QMouseEvent* event) override {
-        if (!pressed_ || screen_off_) return;
+        if (!pressed_ || screen_off_ || press_in_dock_) return;
         const auto orient = gm800_orient(width(), height());
         const auto now = orient.logical_from_pointer(event->pos().x(), event->pos().y());
         const int dx = now.x - press_.x;
         const int dy = now.y - press_.y;
         if (!can_swipe()) return;
         if (std::abs(dx) > 24 && std::abs(dx) > std::abs(dy)) {
-            dragging_ = true;
-            drag_dx_ = dx;
+            const int slide = edge_drag(dx);
+            dragging_ = slide != 0;
+            drag_dx_ = slide;
+            update();
+        } else if (drag_dx_ != 0) {
+            drag_dx_ = 0;
+            dragging_ = false;
             update();
         }
     }
@@ -366,8 +492,14 @@ protected:
         pressed_ = false;
         const int dx = tap_.x - press_.x;
         const int dy = tap_.y - press_.y;
+        if (press_in_dock_) {
+            press_in_dock_ = false;
+            drag_dx_ = 0;
+            dragging_ = false;
+            return;
+        }
         if (can_swipe() && (dragging_ || (std::abs(dx) > 80 && std::abs(dx) > std::abs(dy)))) {
-            const int used = dragging_ ? drag_dx_ : dx;
+            const int used = edge_drag(dragging_ ? drag_dx_ : dx);
             if (used < -80) page_ = page_at(page_index(page_) + 1);
             else if (used > 80) page_ = page_at(page_index(page_) - 1);
             if (page_ != Page::Inbox) selected_.clear();
@@ -378,11 +510,30 @@ protected:
         }
         drag_dx_ = 0;
         dragging_ = false;
-        handle_tap(QPoint(tap_.x, tap_.y), w, h);
+        const QPoint hit = (std::abs(dx) < 36 && std::abs(dy) < 36) ? QPoint(press_.x, press_.y) : QPoint(tap_.x, tap_.y);
+        handle_tap(hit, w, h);
         update();
     }
 
 private:
+    void adjust_key(int direction, bool long_press) {
+        if (!key_mode_.brightness(direction, long_press)) {
+            bump_volume(direction);
+            return;
+        }
+        if (screen_off_) {
+            screen_off_ = false;
+            keys_->set_panel(true);
+            music_.set_blanked(false);
+        }
+        const bool sent = keys_->adjust_brightness(direction);
+        idle_ticks_ = 0;
+        brightness_toast_ = sent ? QStringLiteral("亮度") : QStringLiteral("亮度调节暂不可用");
+        volume_until_ = QDateTime::currentMSecsSinceEpoch() + anyvia::display::AdjustmentKeyMode::display_ms;
+        update();
+        QTimer::singleShot(80, this, [this] { update(); });
+    }
+
     void bump_volume(int dir) {
         if (screen_off_) return;
         const qint64 now = QDateTime::currentMSecsSinceEpoch();
@@ -391,7 +542,8 @@ private:
         idle_ticks_ = 0;
         if (dir > 0) music_.volume_up();
         else music_.volume_down();
-        volume_until_ = now + 1600;
+        brightness_toast_.clear();
+        volume_until_ = now + anyvia::display::AdjustmentKeyMode::display_ms;
         update();
     }
 
@@ -408,6 +560,7 @@ private:
         if (!session_->paired()) return;
         const auto ui = session_->voice_ui();
         voice_open_ = true;
+        session_->refresh_projects();
         if (recording_) finish_talk();
         else if (ui == anyvia::display::VoiceUi::Uploading || ui == anyvia::display::VoiceUi::Recognizing ||
                  ui == anyvia::display::VoiceUi::Processing || ui == anyvia::display::VoiceUi::Confirm) {
@@ -430,17 +583,60 @@ private:
     }
 
     void draw_volume_toast(QPainter* p, int w, int h) {
-        if (screen_off_ || QDateTime::currentMSecsSinceEpoch() >= volume_until_) return;
-        const QString text = QStringLiteral("音量 %1").arg(music_.volume());
-        const QRect box(w / 2 - 90, h / 2 - 36, 180, 72);
-        fill_round(p, box, QColor(0, 0, 0, 170), 18);
-        p->setPen(Qt::white);
-        p->setFont(face(28, QFont::Medium));
-        p->drawText(box, Qt::AlignCenter, text);
+        if (!screen_off_ && speech_ != nullptr) {
+            const QImage frame = speech_->avatar_frame();
+            if (!frame.isNull()) {
+                const QRect avatar(16, 148, 64, 64);
+                const QRect hud((w - 352) / 2, static_cast<int>(h * 0.06), 352, 140);
+                if (!avatar.intersects(hud)) p->drawImage(avatar, frame);
+            }
+        }
+        const qint64 remaining = volume_until_ - QDateTime::currentMSecsSinceEpoch();
+        if (screen_off_ || remaining <= 0) return;
+        const bool brightness = !brightness_toast_.isEmpty();
+        const QString error = brightness && brightness_toast_.contains(QStringLiteral("不可用"))
+                                  ? QStringLiteral("暂不可用，请稍后重试") : QString();
+        anyvia::display::draw_adjustment_hud(*p, w, h, brightness,
+            brightness ? keys_->brightness() : music_.volume(), error, face(17), remaining);
     }
 
     bool can_swipe() const {
-        return session_->paired() && !voice_open_ && selected_.isEmpty() && !screen_off_;
+        return session_->paired() && !voice_open_ && !pages_editor_ && selected_.isEmpty() &&
+               hitl_focus_.isEmpty() && !screen_off_;
+    }
+
+    std::vector<Page> ordered_visible() const { return visible_pages(prefs_); }
+
+    int page_index(Page page) const { return page_index_in(ordered_visible(), page); }
+
+    Page page_at(int index) const {
+        const auto order = ordered_visible();
+        if (order.empty()) return Page::Settings;
+        if (index < 0) return order.front();
+        if (index >= static_cast<int>(order.size())) return order.back();
+        return order[static_cast<size_t>(index)];
+    }
+
+    // 目标页被反选时回落到第一个可见页；设置页恒可见兜底。
+    Page coerce_page(Page wanted) const { return page_index(wanted) >= 0 ? wanted : page_at(0); }
+
+    // 底栏页码：可见页中排除待机页（待机走时钟键回首页）。
+    std::vector<Page> nav_pages() const {
+        std::vector<Page> out;
+        for (Page page : ordered_visible()) {
+            if (page != Page::Standby) out.push_back(page);
+        }
+        return out;
+    }
+
+    static int nav_dot_x(int i, int count, int w) { return w / 2 + (2 * i - (count - 1)) * 35; }
+
+    int edge_drag(int dx) const {
+        const auto order = ordered_visible();
+        const int idx = std::max(page_index_in(order, page_), 0);
+        if (idx <= 0 && dx > 0) return 0;
+        if (idx >= static_cast<int>(order.size()) - 1 && dx < 0) return 0;
+        return dx;
     }
 
     void handle_tap(const QPoint& pt, int w, int h) {
@@ -453,36 +649,54 @@ private:
             hit_voice(pt);
             return;
         }
+        if (pages_editor_) {
+            hit_pages_editor(pt);
+            return;
+        }
         if (page_ == Page::Standby) {
             hit_lock(pt);
             return;
         }
         if (voice_btn_.contains(pt)) {
             voice_open_ = true;
+            session_->refresh_projects();
             return;
         }
         if (clock_btn_.contains(pt)) {
-            page_ = Page::Standby;
+            page_ = coerce_page(Page::Standby);
             return;
         }
         if (pt.y() >= h - kNav) {
-            const int nav_x[] = {w / 2 - 70, w / 2, w / 2 + 70};
+            const auto nav = nav_pages();
+            if (nav.empty()) return;
             int nearest = 0;
             int best = 9999;
-            for (int i = 0; i < 3; ++i) {
-                const int d = std::abs(pt.x() - nav_x[i]);
+            for (int i = 0; i < static_cast<int>(nav.size()); ++i) {
+                const int d = std::abs(pt.x() - nav_dot_x(i, static_cast<int>(nav.size()), w));
                 if (d < best) {
                     best = d;
                     nearest = i;
                 }
             }
-            if (nearest == 0) page_ = Page::Usage;
-            else if (nearest == 1) page_ = Page::Inbox;
-            else page_ = Page::Settings;
+            page_ = nav[nearest];
             selected_.clear();
             return;
         }
-        if (page_ == Page::Inbox) hit_inbox(pt);
+        if (page_ == Page::Consumption) {
+            for (int i = 0; i < consumption_chip_count_; ++i) {
+                if (consumption_chips_[i].contains(pt)) {
+                    consumption_source_ = i - 1;
+                    consumption_focus_ = -1;
+                    return;
+                }
+            }
+            if (consumption_plot_.contains(pt) && consumption_span_ > 0) {
+                const int index = qBound(0, (pt.x() - consumption_plot_.x()) * consumption_span_ / qMax(1, consumption_plot_.width()), consumption_span_ - 1);
+                consumption_focus_ = consumption_focus_ == index ? -1 : index;
+            }
+            return;
+        }
+        else if (page_ == Page::Inbox) hit_inbox(pt);
         else if (page_ == Page::Settings) hit_settings(pt);
     }
 
@@ -494,6 +708,12 @@ private:
         draw_chrome(p, w);
         if (page == Page::Usage) draw_usage(p, w, h);
         else if (page == Page::Inbox) draw_inbox(p, w, h);
+        else if (page == Page::Consumption) {
+            draw_heading(p,w,QStringLiteral("消耗"),QString(),kMeta);
+            anyvia::display::draw_consumption_panel(p,QRect(kGutter,kChrome+116,w-kGutter*2,h-kChrome-kNav-150),
+                session_->consumption(),consumption_source_,consumption_focus_,anyvia::display::display_palette(prefs_.skin),
+                consumption_chips_,12,&consumption_chip_count_,&consumption_plot_,&consumption_span_);
+        }
         else draw_settings(p, w, h);
         draw_nav(p, w, h, page);
     }
@@ -554,7 +774,7 @@ private:
         if (anyvia::display::paint_agent_mark(p, box, id, kBg)) return;
         fill_round(p, box, brand_color(id), box.height() / 4);
         p->setPen(kBg);
-        p->setFont(face(std::max(10, box.height() / 2), QFont::DemiBold));
+        p->setFont(raw_face(std::max(10, box.height() / 2), QFont::DemiBold));
         const QChar ch = id.isEmpty() ? QChar('A') : id.left(1).toUpper().at(0);
         p->drawText(box, Qt::AlignCenter, QString(ch));
     }
@@ -582,28 +802,29 @@ private:
 
     void draw_nav(QPainter* p, int w, int h, Page page) {
         p->fillRect(kGutter, h - kNav, w - kGutter * 2, 1, QColor(kLine.red(), kLine.green(), kLine.blue(), 178));
-        const Page pages[] = {Page::Usage, Page::Inbox, Page::Settings};
-        const int xs[] = {w / 2 - 70, w / 2, w / 2 + 70};
+        const auto nav = nav_pages();
         int unread = 0;
         for (const auto& row : session_->activities()) {
             if (!activity_closed(row)) unread += 1;
         }
-        for (int i = 0; i < 3; ++i) {
-            const bool selected = page == pages[i];
-            if (selected) fill_round(p, QRect(xs[i] - 11, h - 36, 22, 8), kInk, 4);
-            else fill_round(p, QRect(xs[i] - 3, h - 33, 7, 7), QColor(kQuiet.red(), kQuiet.green(), kQuiet.blue(), 107), 4);
-            if (i == 1 && unread > 0) fill_round(p, QRect(xs[i] + 8, h - 52, 6, 6), kAccent, 3);
+        for (int i = 0; i < static_cast<int>(nav.size()); ++i) {
+            const int x = nav_dot_x(i, static_cast<int>(nav.size()), w);
+            const bool selected = page == nav[i];
+            const int mid = h - kNav / 2;
+            if (selected) fill_round(p, QRect(x - 11, mid - 4, 22, 8), kInk, 4);
+            else fill_round(p, QRect(x - 3, mid - 3, 7, 7), QColor(kQuiet.red(), kQuiet.green(), kQuiet.blue(), 107), 4);
+            if (nav[i] == Page::Inbox && unread > 0) fill_round(p, QRect(x + 8, mid - 16, 6, 6), kAccent, 3);
         }
     }
 
     void draw_heading(QPainter* p, int w, const QString& title, const QString& note, const QColor& note_color) {
         p->setFont(face(38, QFont::DemiBold));
         p->setPen(kInk);
-        p->drawText(QRect(kGutter, kChrome + 28, 420, 60), Qt::AlignVCenter | Qt::AlignLeft, title);
+        p->drawText(QRect(kGutter, kChrome + 28, 420, dim(60)), Qt::AlignVCenter | Qt::AlignLeft, title);
         if (!note.isEmpty()) {
             p->setFont(face(17));
             p->setPen(note_color);
-            p->drawText(QRect(w - kGutter - 360, kChrome + 28, 280, 60), Qt::AlignVCenter | Qt::AlignRight, note);
+            p->drawText(QRect(w - kGutter - 360, kChrome + 28, 280, dim(60)), Qt::AlignVCenter | Qt::AlignRight, note);
         }
         voice_btn_ = QRect(w - kGutter - 56, kChrome + 30, 56, 56);
         draw_mic(p, voice_btn_);
@@ -632,20 +853,20 @@ private:
         const auto code = session_->pairing_code();
         p->setFont(face(20));
         p->setPen(kSecondary);
-        p->drawText(QRect(0, 160, w, 36), Qt::AlignHCenter, code.isEmpty() ? QStringLiteral("未连接") : QStringLiteral("配对码"));
-        p->setFont(face(116, QFont::Light));
+        p->drawText(QRect(0, 160, w, dim(36)), Qt::AlignHCenter, code.isEmpty() ? QStringLiteral("未连接") : QStringLiteral("配对码"));
+        p->setFont(raw_face(116, QFont::Light));
         p->setPen(kInk);
         p->drawText(QRect(0, 210, w, 160), Qt::AlignHCenter | Qt::AlignVCenter,
                     code.isEmpty() ? QStringLiteral("— — —") : format_pair_code(code));
         p->fillRect(w / 2 - 32, 390, 64, 2, kMeta);
         p->setFont(face(26));
         p->setPen(kSecondary);
-        p->drawText(QRect(80, 410, w - 160, 40), Qt::AlignHCenter, QStringLiteral("到电脑核对，只批查看"));
+        p->drawText(QRect(80, 410, w - 160, dim(40)), Qt::AlignHCenter, QStringLiteral("到电脑核对，只批查看"));
         p->setFont(face(17));
         p->setPen(kQuiet);
-        p->drawText(QRect(80, 456, w - 160, 28), Qt::AlignHCenter,
+        p->drawText(QRect(80, 456, w - 160, dim(28)), Qt::AlignHCenter,
                     code.isEmpty() ? QStringLiteral("本机未配对") : QStringLiteral("等待电脑确认"));
-        pair_btn_ = QRect(w / 2 - 90, 500, 180, 56);
+        pair_btn_ = QRect(w / 2 - dim(90), 500, dim(180), dim(56));
         fill_round(p, pair_btn_, kButtonFill, 12);
         p->setFont(face(19));
         p->setPen(kButtonText);
@@ -688,36 +909,52 @@ private:
         }
         const auto now = now_sh();
         const QString clock = now.toString("HH:mm");
+        const int block_x = 72;
         p->setFont(face(20));
-        p->setPen(meta);
-        p->drawText(QRect(72, 48, 520, 28), Qt::AlignLeft | Qt::AlignVCenter,
+        p->setPen(ink);
+        p->drawText(QRect(block_x, 48, 560, 28), Qt::AlignLeft | Qt::AlignVCenter,
                     lock_date(now) + QStringLiteral("  ") + weekday_cn(now.date()));
-        p->setFont(face(136, QFont::Thin));
+        QFont clock_font = raw_face(128);
+        clock_font.setLetterSpacing(QFont::AbsoluteSpacing, -3);
+        p->setFont(clock_font);
+        const QString hour = clock.left(2);
+        const QString minute = clock.mid(3);
+        const int hour_w = p->fontMetrics().horizontalAdvance(hour);
+        const int minute_w = p->fontMetrics().horizontalAdvance(minute);
+        const QRect clock_box(block_x, 80, hour_w + 4, 140);
         p->setPen(ink);
-        p->drawText(QRect(72, 84, 260, 170), Qt::AlignLeft | Qt::AlignVCenter, clock.left(2));
-        p->setFont(face(116, QFont::Thin));
-        p->setPen(meta);
-        p->drawText(QRect(318, 96, 40, 150), Qt::AlignCenter, QStringLiteral(":"));
-        p->setFont(face(136, QFont::Thin));
+        p->drawText(clock_box, Qt::AlignLeft | Qt::AlignVCenter, hour);
+        QFont colon_font = raw_face(96);
+        p->setFont(colon_font);
+        const int colon_w = p->fontMetrics().horizontalAdvance(QStringLiteral(":"));
+        const int colon_x = clock_box.right() + 4;
+        p->setPen(secondary);
+        p->drawText(QRect(colon_x, 88, colon_w + 2, 124), Qt::AlignHCenter | Qt::AlignVCenter, QStringLiteral(":"));
+        p->setFont(clock_font);
         p->setPen(ink);
-        p->drawText(QRect(352, 84, 260, 170), Qt::AlignLeft | Qt::AlignVCenter, clock.right(2));
+        p->drawText(QRect(colon_x + colon_w + 8, 80, minute_w + 4, 140), Qt::AlignLeft | Qt::AlignVCenter, minute);
         if (!weather_.text().isEmpty()) {
-            p->setFont(face(22, QFont::Light));
+            p->setFont(face(22));
             p->setPen(secondary);
-            p->drawText(QRect(72, 268, 480, 36), Qt::AlignLeft | Qt::AlignVCenter, weather_.text());
+            p->drawText(QRect(block_x, 228, 480, 32), Qt::AlignLeft | Qt::AlignVCenter, weather_.text());
         }
 
         std::vector<anyvia::display::UsageWindow> windows;
         for (const auto& row : session_->usages()) windows.push_back(to_window(row));
         const auto cards = anyvia::display::usage_cards(windows);
-        const auto saver = anyvia::display::saver_usage_rows(cards, 6);
+        const auto saver = anyvia::display::saver_usage_rows(cards, font_row_limit(6));
+        const int content_bottom = h - kDock - kDockGap;
         usage_hit_ = QRect();
         if (!saver.empty() && !minimal_on) {
-        usage_hit_ = QRect(72, 420, 480, 240);
-        p->setFont(face(15));
+        const int usage_h = dim(36) + static_cast<int>(saver.size()) * dim(46);
+        const int usage_top = std::max(300, content_bottom - usage_h);
+        usage_hit_ = QRect(72, usage_top, 480, content_bottom - usage_top);
+        QFont usage_label = face(15);
+        usage_label.setLetterSpacing(QFont::AbsoluteSpacing, 2.0);
+        p->setFont(usage_label);
         p->setPen(meta);
-        p->drawText(QRect(72, 420, 480, 22), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("用量 · 7 天"));
-        int y = 448;
+        p->drawText(QRect(72, usage_top, 480, dim(22)), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("用量 · 7 天"));
+        int y = usage_top + dim(34);
         for (const auto& row : saver) {
             const bool token = row.item.metric == "token_count";
             const bool has = row.item.has_value && !token;
@@ -725,25 +962,25 @@ private:
             if (row.item.stale) tone = kMeta;
             else if (has && row.item.value >= 100) tone = kDanger;
             else if (has && row.item.value > 90) tone = kAmber;
-            draw_mark(p, QRect(72, y, 20, 20), QString::fromStdString(row.id));
+            draw_mark(p, QRect(72, y, dim(20), dim(20)), QString::fromStdString(row.id));
             p->setFont(face(17));
             p->setPen(row.item.stale ? meta : ink);
             const auto title = QString::fromStdString(row.name) +
                                (row.account.empty() ? QString() : QStringLiteral(" · ") + QString::fromStdString(row.account));
-            p->drawText(QRect(100, y - 2, 320, 24), Qt::AlignVCenter | Qt::AlignLeft, title);
+            p->drawText(QRect(100, y - 2, 320, dim(24)), Qt::AlignVCenter | Qt::AlignLeft, title);
             p->setFont(face(has ? 22 : 16, QFont::Light));
             const QString value = token ? QString::fromStdString(anyvia::display::usage_label(row.item))
                                         : has ? QString::number(static_cast<int>(row.item.value)) : QStringLiteral("—");
-            p->drawText(QRect(420, y - 4, 80, 26), Qt::AlignVCenter | Qt::AlignRight, value);
+            p->drawText(QRect(420, y - 4, 80, dim(26)), Qt::AlignVCenter | Qt::AlignRight, value);
             if (has) {
                 p->setFont(face(12));
                 p->setPen(meta);
-                p->drawText(QRect(502, y + 4, 18, 16), Qt::AlignLeft, QStringLiteral("%"));
-                fill_round(p, QRect(72, y + 26, 448, 3), track, 2);
+                p->drawText(QRect(502, y + dim(4), 18, dim(16)), Qt::AlignLeft, QStringLiteral("%"));
+                fill_round(p, QRect(72, y + dim(26), 448, 3), track, 2);
                 const int fill = std::max(8, static_cast<int>(448 * std::min(1.0, row.item.value / 100.0)));
-                fill_round(p, QRect(72, y + 26, fill, 3), tone, 2);
+                fill_round(p, QRect(72, y + dim(26), fill, 3), tone, 2);
             }
-            y += 42;
+            y += dim(42);
         }
         }
 
@@ -794,32 +1031,41 @@ private:
                 tasks.push_back(row);
             }
             std::sort(tasks.begin(), tasks.end(), [&](const auto& a, const auto& b) {
-                return rank(a.status) < rank(b.status);
+                const int ra = rank(a.status);
+                const int rb = rank(b.status);
+                if (ra != rb) return ra < rb;
+                return a.observed_at > b.observed_at;
             });
         }
-        if (tasks.size() > 8) tasks.resize(8);
         task_hit_ = QRect();
         if (!tasks.isEmpty() && !minimal_on) {
-            task_hit_ = QRect(w - 72 - 500, 220, 500, 420);
+            const int task_top = 48;
+            const int task_h = std::max(120, content_bottom - task_top);
+            const int row_h = dim(56);
+            const int task_slots = std::max(1, (task_h - dim(72)) / row_h);
+            if (tasks.size() > task_slots) tasks.resize(task_slots);
+            task_hit_ = QRect(w - 72 - 500, task_top, 500, task_h);
             fill_round(p, task_hit_, panel, kRadius);
             p->setPen(stroke);
             p->setBrush(Qt::NoBrush);
             p->drawRoundedRect(task_hit_, kRadius, kRadius);
-            p->setFont(face(15));
+            QFont task_label = face(15);
+            task_label.setLetterSpacing(QFont::AbsoluteSpacing, 2.2);
+            p->setFont(task_label);
             p->setPen(meta);
-            p->drawText(task_hit_.adjusted(28, 24, -28, -24), Qt::AlignLeft | Qt::AlignTop, QStringLiteral("任务"));
-            int ty = task_hit_.top() + 56;
+            p->drawText(task_hit_.adjusted(28, 22, -28, -24), Qt::AlignLeft | Qt::AlignTop, QStringLiteral("任务"));
+            int ty = task_hit_.top() + dim(52);
             for (int i = 0; i < tasks.size(); ++i) {
-                if (i > 0) p->fillRect(task_hit_.left() + 28, ty - 8, task_hit_.width() - 56, 1, QColor(stroke.red(), stroke.green(), stroke.blue(), 165));
+                if (i > 0) p->fillRect(task_hit_.left() + 28, ty - dim(8), task_hit_.width() - 56, 1, QColor(stroke.red(), stroke.green(), stroke.blue(), 165));
                 const auto title = tasks[i].title.split(QStringLiteral(" · "));
-                draw_mark(p, QRect(task_hit_.left() + 28, ty + 8, 20, 20), tasks[i].source);
+                draw_mark(p, QRect(task_hit_.left() + 28, ty + dim(8), dim(20), dim(20)), tasks[i].source);
                 p->setFont(face(17));
                 p->setPen(ink);
-                p->drawText(QRect(task_hit_.left() + 56, ty, 300, 22), Qt::AlignVCenter | Qt::AlignLeft,
+                p->drawText(QRect(task_hit_.left() + 56, ty, 300, dim(22)), Qt::AlignVCenter | Qt::AlignLeft,
                             title.value(0, QStringLiteral("来源任务")));
                 p->setFont(face(14));
                 p->setPen(meta);
-                p->drawText(QRect(task_hit_.left() + 56, ty + 22, 300, 18), Qt::AlignVCenter | Qt::AlignLeft,
+                p->drawText(QRect(task_hit_.left() + 56, ty + dim(22), 300, dim(18)), Qt::AlignVCenter | Qt::AlignLeft,
                             title.value(1) + (tasks[i].observed_at.isEmpty() ? QString() : QStringLiteral(" · ") + relative_of(tasks[i].observed_at)));
                 const QString label = tasks[i].status == QLatin1String("completed")      ? QStringLiteral("已完成")
                                       : tasks[i].status == QLatin1String("needs_attention") ? QStringLiteral("待确认")
@@ -827,76 +1073,198 @@ private:
                 p->setPen(tasks[i].status == QLatin1String("needs_attention") ? kAmber
                           : tasks[i].status == QLatin1String("completed")     ? meta
                                                                              : kAccent);
-                p->drawText(QRect(task_hit_.right() - 100, ty + 8, 72, 22), Qt::AlignVCenter | Qt::AlignRight, label);
-                ty += 44;
+                p->drawText(QRect(task_hit_.right() - 108, ty + dim(8), 80, dim(22)), Qt::AlignVCenter | Qt::AlignRight, label);
+                ty += row_h;
             }
         }
 
-        int unread = 0;
-        for (const auto& row : session_->activities()) {
-            if (!activity_closed(row)) unread += 1;
-        }
         const auto music = music_.status();
-        unread_hit_ = QRect();
         music_hit_ = QRect();
         music_play_hit_ = QRect();
         music_next_hit_ = QRect();
         minimal_hit_ = QRect();
-        p->fillRect(0, h - 88, w, 1, QColor(stroke.red(), stroke.green(), stroke.blue(), 115));
+        const bool show_dock = (music.available && !music.track.isEmpty()) || with_photo;
+        dock_hit_ = QRect();
+        if (!show_dock) return;
+        const int dock_y = h - kDock;
+        dock_hit_ = QRect(0, dock_y - 12, w, kDock + 12);
+        p->fillRect(0, dock_y, w, 1, QColor(stroke.red(), stroke.green(), stroke.blue(), 115));
+        int controls_left = w - 40;
+        if (with_photo) {
+            minimal_hit_ = QRect(controls_left - 56, dock_y, 56, kDock);
+            controls_left = minimal_hit_.left() - 8;
+            draw_layers(p, minimal_hit_, !minimal_on, QColor(ink.red(), ink.green(), ink.blue(), 199));
+        }
         if (music.available && !music.track.isEmpty()) {
-            music_hit_ = QRect(56, h - 88, 420, 88);
-            draw_eq(p, QRect(56, h - 62, 22, 36), music.playing, ink);
-            p->setFont(face(20));
+            music_next_hit_ = QRect(controls_left - 48, dock_y, 48, kDock);
+            music_play_hit_ = QRect(music_next_hit_.left() - 8 - 48, dock_y, 48, kDock);
+            controls_left = music_play_hit_.left() - 16;
+            draw_transport(p, music_play_hit_, music.playing ? 1 : 0, ink);
+            draw_transport(p, music_next_hit_, 2, secondary);
+            const int text_x = 124;
+            const int text_w = std::max(40, controls_left - text_x);
+            music_hit_ = QRect(48, dock_y, std::max(0, controls_left - 48), kDock);
+            float levels[5];
+            for (int band = 0; band < 5; ++band) levels[band] = music_.meter_level(band);
+            draw_eq(p, QRect(48, dock_y + (kDock - 32) / 2, 64, 32), music.playing, levels, kAccent);
+            p->setFont(face(18));
             p->setPen(ink);
-            p->drawText(QRect(90, h - 74, 300, 28), Qt::AlignVCenter | Qt::AlignLeft,
-                        QString::fromStdString(anyvia::display::track_title(music.track.toStdString())));
-            p->setFont(face(14));
+            const QString title = QString::fromStdString(anyvia::display::track_title(music.track.toStdString()));
+            p->drawText(QRect(text_x, dock_y + 14, text_w, 24), Qt::AlignVCenter | Qt::AlignLeft,
+                        p->fontMetrics().elidedText(title, Qt::ElideRight, text_w));
+            QFont sub = face(13);
+            sub.setLetterSpacing(QFont::AbsoluteSpacing, 0.8);
+            p->setFont(sub);
             p->setPen(meta);
-            p->drawText(QRect(90, h - 46, 300, 22), Qt::AlignVCenter | Qt::AlignLeft,
+            p->drawText(QRect(text_x, dock_y + 38, text_w, 18), Qt::AlignVCenter | Qt::AlignLeft,
                         QString::fromStdString(anyvia::display::join_meta({
                             music.filter_all ? "全部" : music.folder.toStdString(),
                             music.playing ? "正在播放" : "已暂停",
                         })));
-            music_play_hit_ = QRect(w - 248, h - 76, 72, 48);
-            music_next_hit_ = QRect(w - 168, h - 76, 72, 48);
-            p->setFont(face(18));
-            p->setPen(ink);
-            p->drawText(music_play_hit_, Qt::AlignCenter, music.playing ? QStringLiteral("暂停") : QStringLiteral("播放"));
-            p->setPen(secondary);
-            p->drawText(music_next_hit_, Qt::AlignCenter, QStringLiteral("下一首"));
-        }
-        if (unread > 0) {
-            unread_hit_ = QRect(music.available ? w / 2 - 64 : w - 200, h - 62, 128, 36);
-            fill_round(p, unread_hit_, panel, 18);
-            p->setPen(stroke);
-            p->setBrush(Qt::NoBrush);
-            p->drawRoundedRect(unread_hit_, 18, 18);
-            fill_round(p, QRect(unread_hit_.left() + 14, unread_hit_.center().y() - 3, 6, 6), kAccent, 3);
-            p->setFont(face(15));
-            p->setPen(secondary);
-            p->drawText(unread_hit_.adjusted(28, 0, -8, 0), Qt::AlignVCenter | Qt::AlignLeft,
-                        QStringLiteral("未读 %1").arg(unread));
-        }
-        if (with_photo) {
-            minimal_hit_ = QRect(w - 72, h - 76, 48, 48);
-            p->setFont(face(16));
-            p->setPen(ink);
-            p->drawText(minimal_hit_, Qt::AlignCenter, minimal_on ? QStringLiteral("详") : QStringLiteral("简"));
         }
     }
 
-    void draw_eq(QPainter* p, const QRect& box, bool playing, const QColor& color) {
-        const int bars[] = {10, 22, 16, 28};
-        const int gap = 3;
-        const int bw = 3;
-        for (int i = 0; i < 4; ++i) {
-            int height = bars[i];
-            if (playing) height = 8 + ((height + eq_frame_ * (i + 1) * 3) % std::max(8, box.height() - 4));
-            fill_round(p, QRect(box.left() + i * (bw + gap), box.bottom() - height + 1, bw, height), color, 1);
+    void draw_layers(QPainter* p, const QRect& box, bool crossed, const QColor& color) {
+        p->setRenderHint(QPainter::Antialiasing, true);
+        p->setBrush(Qt::NoBrush);
+        QPen pen(color, 1.6);
+        pen.setCapStyle(Qt::RoundCap);
+        pen.setJoinStyle(Qt::RoundJoin);
+        p->setPen(pen);
+        const QRectF icon(box.center().x() - 10, box.center().y() - 10, 20, 20);
+        const qreal slab_w = 16;
+        const qreal slab_h = 4.2;
+        const qreal left = icon.center().x() - slab_w / 2;
+        qreal y = icon.bottom() - slab_h;
+        for (int i = 0; i < 3; ++i) {
+            p->drawRoundedRect(QRectF(left, y, slab_w, slab_h), 1.4, 1.4);
+            y -= slab_h + 1.6;
         }
+        if (crossed) {
+            p->drawLine(QPointF(icon.left() + 1, icon.bottom() - 1), QPointF(icon.right() - 1, icon.top() + 1));
+        }
+        p->setRenderHint(QPainter::Antialiasing, false);
+    }
+
+    void draw_transport(QPainter* p, const QRect& box, int kind, const QColor& color) {
+        p->setRenderHint(QPainter::Antialiasing, true);
+        p->setPen(Qt::NoPen);
+        p->setBrush(color);
+        const QRectF icon(box.center().x() - 11, box.center().y() - 11, 22, 22);
+        if (kind == 1) {
+            const qreal bar = 4;
+            const qreal gap = 3.5;
+            const qreal top = icon.top() + 3;
+            const qreal height = icon.height() - 6;
+            const qreal left = icon.left() + (icon.width() - bar * 2 - gap) / 2;
+            p->drawRoundedRect(QRectF(left, top, bar, height), 1.2, 1.2);
+            p->drawRoundedRect(QRectF(left + bar + gap, top, bar, height), 1.2, 1.2);
+        } else if (kind == 2) {
+            QPolygonF tri;
+            tri << QPointF(icon.left() + 2, icon.top() + 4) << QPointF(icon.left() + 13, icon.center().y())
+                << QPointF(icon.left() + 2, icon.bottom() - 4);
+            p->drawPolygon(tri);
+            p->drawRoundedRect(QRectF(icon.right() - 5, icon.top() + 4, 3, icon.height() - 8), 1, 1);
+        } else {
+            QPolygonF tri;
+            tri << QPointF(icon.left() + 6, icon.top() + 3) << QPointF(icon.right() - 3, icon.center().y())
+                << QPointF(icon.left() + 6, icon.bottom() - 3);
+            p->drawPolygon(tri);
+        }
+        p->setRenderHint(QPainter::Antialiasing, false);
+    }
+
+    void draw_eq(QPainter* p, const QRect& box, bool playing, const float* levels, const QColor& color) {
+        const int count = 5;
+        const int gap = 4;
+        const int bw = 6;
+        const int total = count * bw + (count - 1) * gap;
+        const int left = box.left() + std::max(0, (box.width() - total) / 2);
+        for (int i = 0; i < count; ++i) {
+            const float level = playing && levels != nullptr ? std::max(0.f, std::min(1.f, levels[i])) : 0;
+            const int height = 4 + static_cast<int>(level * (box.height() - 5));
+            fill_round(p, QRect(left + i * (bw + gap), box.bottom() - height, bw, height), color, 2);
+        }
+    }
+
+    bool current_hitl(anyvia::display::ActivityRow* out) const {
+        bool found = false;
+        anyvia::display::ActivityRow best;
+        for (const auto& row : session_->sources()) {
+            if (row.status != QLatin1String("needs_attention") || !row.parent_native_id.isEmpty()) continue;
+            if (row.id == hitl_closed_) continue;
+            if (!found || row.observed_at > best.observed_at) {
+                best = row;
+                found = true;
+            }
+        }
+        if (!found) return false;
+        *out = best;
+        return true;
+    }
+
+    QString hitl_copy(const anyvia::display::ActivityRow& task) const {
+        for (const auto& act : session_->activities()) {
+            if (!act.title.contains(QStringLiteral("等待你处理"))) continue;
+            if (act.body.contains(task.title) || act.body.contains(task.source)) return act.body;
+        }
+        return task.title;
+    }
+
+    void draw_hitl(QPainter* p, int w, int h, const anyvia::display::ActivityRow& task) {
+        p->setFont(face(16));
+        p->setPen(kAmber);
+        p->drawText(QRect(kGutter, kChrome + 116, w - kGutter * 2, dim(28)), Qt::AlignLeft, QStringLiteral("等你处理"));
+        p->setFont(face(38, QFont::Medium));
+        p->setPen(kInk);
+        const auto parts = task.title.split(QStringLiteral(" · "));
+        p->drawText(QRect(kGutter, kChrome + 156, w - kGutter * 2, dim(120)), Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap,
+                    parts.value(0, QStringLiteral("来源任务")));
+        QString body = hitl_copy(task);
+        if (body == task.title || body == QLatin1String("有更新") || body.trimmed().isEmpty()) {
+            body = QStringLiteral("这个任务正在等你选择或输入。说出选项，或直接说明要填的内容。");
+        }
+        p->setFont(face(24));
+        p->setPen(kSecondary);
+        p->drawText(QRect(kGutter, kChrome + 290, w - kGutter * 2, dim(240)), Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap, body);
+        hitl_voice_ = QRect(kGutter, h - kNav - dim(96), dim(280), dim(64));
+        hitl_close_ = QRect(hitl_voice_.right() + 24, h - kNav - dim(96), dim(140), dim(64));
+        fill_round(p, hitl_voice_, kAccent, 32);
+        p->setPen(kOnAccent);
+        p->setFont(face(22));
+        p->drawText(hitl_voice_, Qt::AlignCenter, QStringLiteral("语音输入"));
+        p->setPen(kSecondary);
+        p->drawText(hitl_close_, Qt::AlignCenter, QStringLiteral("关闭"));
+    }
+
+    void consider_hitl() {
+        anyvia::display::ActivityRow hitl;
+        if (!current_hitl(&hitl)) {
+            hitl_focus_.clear();
+            return;
+        }
+        if (hitl.id == hitl_opened_) return;
+        hitl_opened_ = hitl.id;
+        hitl_focus_ = hitl.id;
+        music_.play_alert(QString::fromStdString(prefs_.hitl_chime));
+        page_ = coerce_page(Page::Inbox);
+        selected_.clear();
+        show_tasks_ = true;
+        task_filter_ = QStringLiteral("attention");
     }
 
     void hit_lock(const QPoint& pt) {
+        if (dock_hit_.contains(pt)) {
+            if (minimal_hit_.contains(pt)) {
+                prefs_.minimal = !prefs_.minimal;
+                persist_prefs();
+            } else if (music_next_hit_.contains(pt)) {
+                music_.next_track();
+            } else if (music_play_hit_.contains(pt) || music_hit_.contains(pt)) {
+                music_.toggle();
+            }
+            return;
+        }
         if (minimal_hit_.contains(pt)) {
             prefs_.minimal = !prefs_.minimal;
             persist_prefs();
@@ -910,23 +1278,17 @@ private:
             music_.next_track();
             return;
         }
-        if (unread_hit_.contains(pt)) {
-            page_ = Page::Inbox;
-            show_tasks_ = false;
-            history_ = false;
-            return;
-        }
         if (task_hit_.contains(pt)) {
-            page_ = Page::Inbox;
+            page_ = coerce_page(Page::Inbox);
             show_tasks_ = true;
             task_filter_ = QStringLiteral("all");
             return;
         }
         if (usage_hit_.contains(pt)) {
-            page_ = Page::Usage;
+            page_ = coerce_page(Page::Usage);
             return;
         }
-        page_ = Page::Usage;
+        page_ = coerce_page(Page::Usage);
     }
 
     void draw_usage(QPainter* p, int w, int h) {
@@ -948,32 +1310,32 @@ private:
         int y = body.top();
         for (const auto& row : packed) {
             const int cols = static_cast<int>(row.size());
-            const int gap = 18;
+            const int gap = dim(18);
             const int card_w = (body.width() - gap * (cols - 1)) / cols;
             const bool featured = cols <= 2;
             int x = body.left();
             for (const auto& card : row) {
-                const QRect box(x, y, card_w, row_h - 18);
+                const QRect box(x, y, card_w, row_h - dim(18));
                 fill_round(p, box, kCard, 18);
-                draw_mark(p, QRect(box.left() + (featured ? 28 : 22), box.top() + (featured ? 24 : 18), featured ? 34 : 22,
-                                   featured ? 34 : 22),
+                draw_mark(p, QRect(box.left() + dim(featured ? 28 : 22), box.top() + dim(featured ? 24 : 18),
+                                   dim(featured ? 34 : 22), dim(featured ? 34 : 22)),
                           QString::fromStdString(card.id));
                 p->setFont(face(featured ? 25 : 19, QFont::Medium));
                 p->setPen(kInk);
                 const QString name = QString::fromStdString(card.name);
-                const int name_x = box.left() + (featured ? 74 : 52);
+                const int name_x = box.left() + dim(featured ? 74 : 52);
                 const QFontMetrics name_metrics(p->font());
                 const int name_w = name_metrics.horizontalAdvance(name);
-                p->drawText(QRect(name_x, box.top() + (featured ? 24 : 16), name_w + 4, featured ? 34 : 24),
+                p->drawText(QRect(name_x, box.top() + dim(featured ? 24 : 16), name_w + 4, dim(featured ? 34 : 24)),
                             Qt::AlignVCenter | Qt::AlignLeft, name);
                 if (!card.account.empty()) {
                     p->setFont(face(featured ? 18 : 14));
                     p->setPen(kMeta);
-                    p->drawText(QRect(name_x + name_w + 12, box.top() + (featured ? 24 : 16),
-                                      box.right() - 16 - (name_x + name_w + 12), featured ? 34 : 24),
+                    p->drawText(QRect(name_x + name_w + dim(12), box.top() + dim(featured ? 24 : 16),
+                                      box.right() - 16 - (name_x + name_w + dim(12)), dim(featured ? 34 : 24)),
                                 Qt::AlignVCenter | Qt::AlignLeft, QString::fromStdString(card.account));
                 }
-                int ry = box.top() + (featured ? 86 : 64);
+                int ry = box.top() + dim(featured ? 86 : 64);
                 for (const auto& line : card.rows) {
                     const auto& item = line.second;
                     const bool token = item.metric == "token_count";
@@ -984,10 +1346,10 @@ private:
                     else if (has && item.value > 90) tone = kAmber;
                     p->setFont(face(featured ? 17 : 16));
                     p->setPen(item.stale ? kMeta : kSecondary);
-                    p->drawText(QRect(box.left() + 22, ry, 70, 24), Qt::AlignVCenter | Qt::AlignLeft,
+                    p->drawText(QRect(box.left() + dim(22), ry, dim(70), dim(24)), Qt::AlignVCenter | Qt::AlignLeft,
                                 QString::fromStdString(line.first));
                     if (!token) {
-                        const QRect bar(box.left() + 96, ry + 7, box.width() - 210, 10);
+                        const QRect bar(box.left() + dim(96), ry + dim(7), box.width() - dim(210), dim(10));
                         fill_round(p, bar, QColor(kLine.red(), kLine.green(), kLine.blue(), 140), 5);
                         if (has && item.value > 0) {
                             fill_round(p, QRect(bar.left(), bar.top(),
@@ -1000,8 +1362,8 @@ private:
                     p->setPen(item.stale ? kMeta : has && item.value > 90 ? tone : token ? kSecondary : kInk);
                     const QString value = token ? QString::fromStdString(anyvia::display::usage_label(item))
                                                 : has ? QString("%1%").arg(static_cast<int>(item.value)) : QStringLiteral("—");
-                    p->drawText(QRect(box.right() - 108, ry, 88, 24), Qt::AlignVCenter | Qt::AlignRight, value);
-                    ry += featured ? 32 : 26;
+                    p->drawText(QRect(box.right() - dim(108), ry, dim(88), dim(24)), Qt::AlignVCenter | Qt::AlignRight, value);
+                    ry += dim(featured ? 32 : 26);
                 }
                 x += card_w + gap;
             }
@@ -1015,14 +1377,16 @@ private:
         int child_count = 0;
     };
 
+    static int status_rank(const QString& status) {
+        if (status == QLatin1String("needs_attention")) return 0;
+        if (status == QLatin1String("running")) return 1;
+        if (status == QLatin1String("completed")) return 2;
+        return 3;
+    }
+
     static int source_rank(const anyvia::display::ActivityRow& item) {
-        if (item.availability != QLatin1String("healthy")) return 2;
-        if (item.status == QLatin1String("needs_attention")) return 0;
-        if (item.status == QLatin1String("running")) return 1;
-        if (item.status == QLatin1String("failed")) return 3;
-        if (item.status == QLatin1String("idle")) return 4;
-        if (item.status == QLatin1String("completed")) return 5;
-        return 6;
+        if (item.availability != QLatin1String("healthy")) return 3;
+        return status_rank(item.status);
     }
 
     QVector<InboxRow> nested_sources() const {
@@ -1044,6 +1408,8 @@ private:
             child_ids.insert(item.id);
         }
         QVector<anyvia::display::ActivityRow> parents;
+        QHash<QString, int> family_rank;
+        QHash<QString, QString> family_observed;
         for (const auto& item : src) {
             if (child_ids.contains(item.id)) continue;
             const auto children = kids.value(key(item.source, item.native_id));
@@ -1056,13 +1422,21 @@ private:
             };
             if (task_filter_ == QLatin1String("attention") && !has(QStringLiteral("needs_attention"))) continue;
             if (task_filter_ == QLatin1String("running") && !has(QStringLiteral("running"))) continue;
+            int rank = source_rank(item);
+            QString observed = item.observed_at;
+            for (const auto& child : children) {
+                rank = std::min(rank, source_rank(child));
+                if (child.observed_at > observed) observed = child.observed_at;
+            }
+            family_rank.insert(item.id, rank);
+            family_observed.insert(item.id, observed);
             parents.push_back(item);
         }
-        std::sort(parents.begin(), parents.end(), [](const auto& a, const auto& b) {
-            const int ra = source_rank(a);
-            const int rb = source_rank(b);
+        std::sort(parents.begin(), parents.end(), [&](const auto& a, const auto& b) {
+            const int ra = family_rank.value(a.id, source_rank(a));
+            const int rb = family_rank.value(b.id, source_rank(b));
             if (ra != rb) return ra < rb;
-            return a.title < b.title;
+            return family_observed.value(a.id) > family_observed.value(b.id);
         });
         QVector<InboxRow> out;
         for (const auto& parent : parents) {
@@ -1100,6 +1474,11 @@ private:
     }
 
     void draw_inbox(QPainter* p, int w, int h) {
+        anyvia::display::ActivityRow hitl;
+        if (!hitl_focus_.isEmpty() && current_hitl(&hitl) && hitl.id == hitl_focus_) {
+            draw_hitl(p, w, h, hitl);
+            return;
+        }
         if (!selected_.isEmpty() && !show_tasks_) {
             draw_detail(p, w, h);
             return;
@@ -1138,7 +1517,7 @@ private:
                                                                                             : QStringLiteral("当前没有未读事项");
             p->drawText(list, Qt::AlignCenter, empty);
         } else {
-            const int row_h = show_tasks_ ? 72 : 78;
+            const int row_h = dim(show_tasks_ ? 72 : 78);
             int y = list.top();
             const int from = inbox_page_ * per;
             for (int i = from; i < rows.size() && i < from + per && y + row_h <= list.bottom(); ++i) {
@@ -1147,54 +1526,54 @@ private:
                 inbox_slots_.push_back({slot, item.row.id, item.child_count > 0});
                 if (show_tasks_) {
                     const auto parts = item.row.title.split(QStringLiteral(" · "));
-                    draw_mark(p, QRect(slot.left() + item.indent * 28, slot.center().y() - 14, item.indent ? 22 : 28,
-                                       item.indent ? 22 : 28),
+                    draw_mark(p, QRect(slot.left() + item.indent * dim(28), slot.center().y() - dim(14),
+                                       dim(item.indent ? 22 : 28), dim(item.indent ? 22 : 28)),
                               item.row.source);
-                    int tx = slot.left() + item.indent * 28 + 40;
+                    int tx = slot.left() + item.indent * dim(28) + dim(40);
                     if (item.child_count > 0) {
                         p->setFont(face(18));
                         p->setPen(kMeta);
                         const QString mark = expanded_sources_.contains(item.row.id) ? QStringLiteral("▾")
                                                                                     : QStringLiteral("▸ %1").arg(item.child_count);
-                        p->drawText(QRect(tx, slot.top(), 48, row_h), Qt::AlignVCenter | Qt::AlignLeft, mark);
-                        tx += 48;
+                        p->drawText(QRect(tx, slot.top(), dim(48), row_h), Qt::AlignVCenter | Qt::AlignLeft, mark);
+                        tx += dim(48);
                     }
                     p->setFont(face(item.indent ? 20 : 22));
                     p->setPen(kInk);
-                    p->drawText(QRect(tx, slot.top(), slot.width() - tx - 160, row_h), Qt::AlignVCenter | Qt::AlignLeft,
+                    p->drawText(QRect(tx, slot.top(), slot.width() - tx - dim(160), row_h), Qt::AlignVCenter | Qt::AlignLeft,
                                 parts.value(0, QStringLiteral("来源任务")));
                     p->setFont(face(16));
                     p->setPen(kSecondary);
-                    p->drawText(QRect(slot.right() - 150, slot.top() + 12, 150, 22), Qt::AlignRight | Qt::AlignVCenter,
-                                relative_of(item.row.observed_at));
+                    p->drawText(QRect(slot.right() - dim(150), slot.top() + dim(12), dim(150), dim(22)),
+                                Qt::AlignRight | Qt::AlignVCenter, relative_of(item.row.observed_at));
                     if (parts.size() > 1) {
                         p->setFont(face(14));
                         p->setPen(kMeta);
-                        p->drawText(QRect(slot.right() - 150, slot.top() + 36, 150, 20), Qt::AlignRight | Qt::AlignVCenter,
-                                    parts.at(1));
+                        p->drawText(QRect(slot.right() - dim(150), slot.top() + dim(36), dim(150), dim(20)),
+                                    Qt::AlignRight | Qt::AlignVCenter, parts.at(1));
                     }
                 } else {
                     const auto status = inbox_status_label(item.row);
                     const auto tone = inbox_status_tone(status);
                     fill_round(p, QRect(slot.left(), slot.center().y() - 5, 10, 10), tone, 5);
-                    int tx = slot.left() + 24;
+                    int tx = slot.left() + dim(24);
                     if (!item.row.source.isEmpty()) {
                         p->setFont(face(16));
                         p->setPen(kMeta);
-                        p->drawText(QRect(tx, slot.top(), 148, row_h), Qt::AlignVCenter | Qt::AlignLeft,
+                        p->drawText(QRect(tx, slot.top(), dim(148), row_h), Qt::AlignVCenter | Qt::AlignLeft,
                                     QStringLiteral("来源 %1").arg(item.row.source));
-                        tx += 156;
+                        tx += dim(156);
                     }
                     p->setFont(face(22));
                     p->setPen(activity_closed(item.row) ? kMeta : kInk);
-                    p->drawText(QRect(tx, slot.top(), slot.width() - tx - 180, row_h), Qt::AlignVCenter | Qt::AlignLeft,
+                    p->drawText(QRect(tx, slot.top(), slot.width() - tx - dim(180), row_h), Qt::AlignVCenter | Qt::AlignLeft,
                                 item.row.title);
                     p->setFont(face(17));
                     p->setPen(kMeta);
-                    p->drawText(QRect(slot.right() - 176, slot.top(), 56, row_h), Qt::AlignVCenter | Qt::AlignRight,
+                    p->drawText(QRect(slot.right() - dim(176), slot.top(), dim(56), row_h), Qt::AlignVCenter | Qt::AlignRight,
                                 hhmm_of(item.row.created_at));
-                    const QRect chip(slot.right() - 108, slot.center().y() - 14, 100, 28);
-                    fill_round(p, chip, QColor(tone.red(), tone.green(), tone.blue(), 31), 14);
+                    const QRect chip(slot.right() - dim(108), slot.center().y() - dim(14), dim(100), dim(28));
+                    fill_round(p, chip, QColor(tone.red(), tone.green(), tone.blue(), 31), dim(14));
                     p->setFont(face(15));
                     p->setPen(tone);
                     p->drawText(chip, Qt::AlignCenter, status);
@@ -1237,18 +1616,18 @@ private:
         }
         p->setFont(face(17));
         p->setPen(kMeta);
-        p->drawText(QRect(kGutter, kChrome + 116, 400, 28), Qt::AlignLeft, QStringLiteral("打开不会自动已读"));
-        p->drawText(QRect(w - kGutter - 120, kChrome + 116, 120, 28), Qt::AlignRight, hhmm_of(found.created_at));
+        p->drawText(QRect(kGutter, kChrome + 116, 400, dim(28)), Qt::AlignLeft, QStringLiteral("打开不会自动已读"));
+        p->drawText(QRect(w - kGutter - 120, kChrome + 116, 120, dim(28)), Qt::AlignRight, hhmm_of(found.created_at));
         p->setFont(face(38, QFont::Medium));
         p->setPen(kInk);
-        p->drawText(QRect(kGutter, kChrome + 160, w - kGutter * 2, 120), Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap,
+        p->drawText(QRect(kGutter, kChrome + 160, w - kGutter * 2, dim(120)), Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap,
                     found.title);
         p->setFont(face(24));
         p->setPen(kSecondary);
-        p->drawText(QRect(kGutter, kChrome + 300, w - kGutter * 2, 180), Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap,
+        p->drawText(QRect(kGutter, kChrome + 300, w - kGutter * 2, dim(180)), Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap,
                     found.body);
-        read_btn_ = QRect(kGutter, h - kNav - 88, 220, 64);
-        back_btn_ = QRect(kGutter + 246, h - kNav - 88, 120, 64);
+        read_btn_ = QRect(kGutter, h - kNav - dim(88), dim(220), dim(64));
+        back_btn_ = QRect(kGutter + dim(246), h - kNav - dim(88), dim(120), dim(64));
         const bool unread = !activity_closed(found);
         fill_round(p, read_btn_, unread ? kButtonFill : kCard, 12);
         p->setFont(face(24));
@@ -1259,6 +1638,22 @@ private:
     }
 
     void hit_inbox(const QPoint& pt) {
+        anyvia::display::ActivityRow hitl;
+        if (!hitl_focus_.isEmpty() && current_hitl(&hitl) && hitl.id == hitl_focus_) {
+            if (hitl_voice_.contains(pt)) {
+                voice_open_ = true;
+                session_->refresh_projects();
+                start_talk();
+                return;
+            }
+            if (hitl_close_.contains(pt)) {
+                hitl_closed_ = hitl.id;
+                hitl_focus_.clear();
+                page_ = coerce_page(Page::Standby);
+                return;
+            }
+            return;
+        }
         if (!selected_.isEmpty() && !show_tasks_) {
             if (back_btn_.contains(pt)) selected_.clear();
             else if (read_btn_.contains(pt)) session_->mark_read(selected_);
@@ -1379,7 +1774,16 @@ private:
                                                                      : QStringLiteral("配对需在电脑确认");
         p->drawText(QRect(left.left(), h - kNav - 36, left.width(), 24), Qt::AlignLeft | Qt::AlignVCenter, footnote);
 
-        fill_round(p, QRect(right.left(), right.top(), right.width(), 186), kCard, kRadius);
+        fill_round(p, QRect(left.left(), left.top() + 352, left.width(), dim(56)), kCard, 18);
+        font_btn_ = QRect(left.left() + 8, left.top() + 352 + dim(10), left.width() - 16, dim(36));
+        draw_setting_row(p, font_btn_, QStringLiteral("字体大小"), font_step_label(prefs_.font_step), true);
+
+        fill_round(p, QRect(left.left(), left.top() + 352 + dim(56) + 8, left.width(), dim(56)), kCard, 18);
+        pages_btn_ = QRect(left.left() + 8, left.top() + 352 + dim(56) + 8 + dim(10), left.width() - 16, dim(36));
+        draw_setting_row(p, pages_btn_, QStringLiteral("页面"), QStringLiteral("显示与顺序"), true);
+
+        // 设置页为固定版面：几何保持 0 档布局，只放大字体，避免大档把音乐卡挤出屏幕。
+        fill_round(p, QRect(right.left(), right.top(), right.width(), 168), kCard, kRadius);
         p->setFont(face(22, QFont::Medium));
         p->setPen(kInk);
         p->drawText(QRect(right.left() + 24, right.top() + 12, 120, 28), Qt::AlignLeft, QStringLiteral("皮肤"));
@@ -1389,7 +1793,7 @@ private:
             anyvia::display::DisplaySkin::Matrix,
         };
         for (int i = 0; i < 3; ++i) {
-            skin_row_[i] = QRect(right.left() + 14, right.top() + 44 + i * 46, right.width() - 28, 42);
+            skin_row_[i] = QRect(right.left() + 14, right.top() + 40 + i * 42, right.width() - 28, 40);
             const bool current = prefs_.skin == skins[i];
             fill_round(p, skin_row_[i], current ? kButtonFill : kBg, 21);
             p->setFont(face(17));
@@ -1403,13 +1807,14 @@ private:
             }
         }
 
-        fill_round(p, QRect(right.left(), right.top() + 198, right.width(), 164), kCard, kRadius);
+        fill_round(p, QRect(right.left(), right.top() + 178, right.width(), 200), kCard, kRadius);
         p->setFont(face(22, QFont::Medium));
         p->setPen(kInk);
-        p->drawText(QRect(right.left() + 24, right.top() + 208, 120, 26), Qt::AlignLeft, QStringLiteral("锁屏"));
-        idle_btn_ = QRect(right.left() + 16, right.top() + 238, right.width() - 32, 38);
-        photos_btn_ = QRect(right.left() + 16, right.top() + 278, right.width() - 32, 38);
-        wake_btn_ = QRect(right.left() + 16, right.top() + 318, right.width() - 32, 38);
+        p->drawText(QRect(right.left() + 24, right.top() + 186, 160, 26), Qt::AlignLeft, QStringLiteral("锁屏"));
+        idle_btn_ = QRect(right.left() + 16, right.top() + 216, right.width() - 32, 36);
+        photos_btn_ = QRect(right.left() + 16, right.top() + 254, right.width() - 32, 36);
+        wake_btn_ = QRect(right.left() + 16, right.top() + 292, right.width() - 32, 36);
+        hitl_chime_btn_ = QRect(right.left() + 16, right.top() + 330, right.width() - 32, 36);
         draw_setting_row(p, idle_btn_, QStringLiteral("休眠时间"),
                          QString::fromStdString(anyvia::display::idle_label(idle_sec_)), true);
         draw_setting_row(p, photos_btn_, QStringLiteral("锁屏照片"),
@@ -1417,36 +1822,38 @@ private:
                          !photos_.isEmpty());
         draw_setting_row(p, wake_btn_, QStringLiteral("唤醒提示"), prefs_.wake_chime ? QStringLiteral("开") : QStringLiteral("关"),
                          true);
+        draw_setting_row(p, hitl_chime_btn_, QStringLiteral("待处理音效"),
+                         QString::fromUtf8(anyvia::display::hitl_chime_label(prefs_.hitl_chime)), true);
 
         const auto music = music_.status();
-        fill_round(p, QRect(right.left(), right.top() + 374, right.width(), 128), kCard, kRadius);
+        fill_round(p, QRect(right.left(), right.top() + 388, right.width(), 128), kCard, kRadius);
         p->setFont(face(22, QFont::Medium));
         p->setPen(kInk);
-        p->drawText(QRect(right.left() + 24, right.top() + 382, 160, 26), Qt::AlignLeft, QStringLiteral("背景音乐"));
+        p->drawText(QRect(right.left() + 24, right.top() + 396, 160, 26), Qt::AlignLeft, QStringLiteral("背景音乐"));
         if (!music.available) {
             p->setFont(face(15));
             p->setPen(kMeta);
-            p->drawText(QRect(right.left() + 24, right.top() + 416, right.width() - 48, 60), Qt::AlignLeft | Qt::TextWordWrap,
+            p->drawText(QRect(right.left() + 24, right.top() + 430, right.width() - 48, 60), Qt::AlignLeft | Qt::TextWordWrap,
                         QStringLiteral("把专辑文件夹放到 octoooo/music/"));
             music_prev_ = music_next_ = music_shuffle_ = music_play_ = music_down_ = music_up_ = QRect();
         } else {
-            music_prev_ = QRect(right.left() + 20, right.top() + 414, 36, 36);
-            music_next_ = QRect(right.left() + 148, right.top() + 414, 36, 36);
+            music_prev_ = QRect(right.left() + 20, right.top() + 428, 36, 36);
+            music_next_ = QRect(right.left() + 148, right.top() + 428, 36, 36);
             p->setFont(face(18));
             p->setPen(kSecondary);
             p->drawText(music_prev_, Qt::AlignCenter, QStringLiteral("<"));
-            p->drawText(QRect(right.left() + 56, right.top() + 414, 90, 36), Qt::AlignCenter,
+            p->drawText(QRect(right.left() + 56, right.top() + 428, 90, 36), Qt::AlignCenter,
                         music.filter_all ? QStringLiteral("全部") : music.folder);
             p->drawText(music_next_, Qt::AlignCenter, QStringLiteral(">"));
             p->setFont(face(15));
             p->setPen(kMeta);
-            p->drawText(QRect(right.left() + 188, right.top() + 414, right.width() - 212, 36), Qt::AlignVCenter | Qt::AlignLeft,
+            p->drawText(QRect(right.left() + 188, right.top() + 428, right.width() - 212, 36), Qt::AlignVCenter | Qt::AlignLeft,
                         music.track.isEmpty() ? music.status
                                               : QString::fromStdString(anyvia::display::track_title(music.track.toStdString())));
-            music_shuffle_ = QRect(right.left() + 20, right.top() + 454, 72, 36);
-            music_play_ = QRect(right.left() + 96, right.top() + 454, 72, 36);
-            music_down_ = QRect(right.right() - 148, right.top() + 454, 36, 36);
-            music_up_ = QRect(right.right() - 52, right.top() + 454, 36, 36);
+            music_shuffle_ = QRect(right.left() + 20, right.top() + 468, 72, 36);
+            music_play_ = QRect(right.left() + 96, right.top() + 468, 72, 36);
+            music_down_ = QRect(right.right() - 148, right.top() + 468, 36, 36);
+            music_up_ = QRect(right.right() - 52, right.top() + 468, 36, 36);
             p->setFont(face(16));
             p->setPen(kSecondary);
             p->drawText(music_shuffle_, Qt::AlignVCenter | Qt::AlignLeft, music.shuffle ? QStringLiteral("随机") : QStringLiteral("顺序"));
@@ -1455,7 +1862,7 @@ private:
             p->setPen(kSecondary);
             p->drawText(music_down_, Qt::AlignCenter, QStringLiteral("-"));
             p->setPen(kInk);
-            p->drawText(QRect(right.right() - 112, right.top() + 454, 56, 36), Qt::AlignCenter, QString::number(music.volume));
+            p->drawText(QRect(right.right() - 112, right.top() + 468, 56, 36), Qt::AlignCenter, QString::number(music.volume));
             p->setPen(kSecondary);
             p->drawText(music_up_, Qt::AlignCenter, QStringLiteral("+"));
         }
@@ -1515,6 +1922,24 @@ private:
             persist_prefs();
             return;
         }
+        if (hitl_chime_btn_.contains(pt)) {
+            prefs_.hitl_chime = anyvia::display::cycle_hitl_chime(prefs_.hitl_chime);
+            persist_prefs();
+            music_.play_alert(QString::fromStdString(prefs_.hitl_chime));
+            return;
+        }
+        if (font_btn_.contains(pt)) {
+            // -1 → 0 → +1 → +2 → +3 循环
+            prefs_.font_step = prefs_.font_step >= 3 ? -1 : prefs_.font_step + 1;
+            apply_font_scale(prefs_.font_step);
+            persist_prefs();
+            update();
+            return;
+        }
+        if (pages_btn_.contains(pt)) {
+            pages_editor_ = true;
+            return;
+        }
         if (music_prev_.contains(pt)) music_.prev_folder();
         else if (music_next_.contains(pt)) music_.next_folder();
         else if (music_shuffle_.contains(pt)) music_.toggle_shuffle();
@@ -1523,10 +1948,102 @@ private:
         else if (music_up_.contains(pt)) music_.volume_up();
     }
 
+    // 页面编辑器：每行 [序号][名称][上移][下移][显示/隐藏]，遍历页面注册表生成。
+    void draw_pages_editor(QPainter* p, int w, int h) {
+        draw_chrome(p, w);
+        p->setFont(face(38, QFont::DemiBold));
+        p->setPen(kInk);
+        p->drawText(QRect(kGutter, kChrome + 28, 140, dim(60)), Qt::AlignVCenter | Qt::AlignLeft,
+                    QStringLiteral("页面"));
+        p->setFont(face(16));
+        p->setPen(kMeta);
+        p->drawText(QRect(kGutter + 160, kChrome + 28, w - kGutter * 2 - 320, dim(60)),
+                    Qt::AlignVCenter | Qt::AlignLeft,
+                    QStringLiteral("勾选展示，用上移/下移调整顺序；侧滑与页码按此顺序切换，新页面自动列入。"));
+        pages_done_ = QRect(w - kGutter - 140, kChrome + 30, 140, dim(56));
+        fill_round(p, pages_done_, kButtonFill, 18);
+        p->setFont(face(19));
+        p->setPen(kButtonText);
+        p->drawText(pages_done_, Qt::AlignCenter, QStringLiteral("完成"));
+
+        const auto order = effective_order(prefs_);
+        const int row_h = dim(62);
+        const int gap = dim(12);
+        int y = kChrome + 116;
+        for (size_t i = 0; i < order.size() && i < kPageRowsCap; ++i) {
+            const PageDef* def = order[i];
+            const bool shown = !page_hidden(prefs_, def);
+            const QRect row(kGutter, y, w - kGutter * 2, row_h);
+            fill_round(p, row, kCard, 18);
+            p->setFont(face(20, QFont::DemiBold));
+            p->setPen(shown ? kAccent : kQuiet);
+            p->drawText(QRect(row.left() + 24, row.top(), 64, row_h), Qt::AlignVCenter | Qt::AlignLeft,
+                        QStringLiteral("#%1").arg(i + 1));
+            p->setPen(shown ? kInk : kMeta);
+            p->drawText(QRect(row.left() + 96, row.top(), 320, row_h), Qt::AlignVCenter | Qt::AlignLeft,
+                        QString::fromUtf8(def->title));
+            page_up_[i] = QRect(row.right() - 320, row.top() + (row_h - 44) / 2, 80, 44);
+            page_down_[i] = QRect(row.right() - 232, row.top() + (row_h - 44) / 2, 80, 44);
+            page_toggle_[i] = QRect(row.right() - 136, row.top() + (row_h - 44) / 2, 112, 44);
+            fill_round(p, page_up_[i], kBg, 12);
+            fill_round(p, page_down_[i], kBg, 12);
+            fill_round(p, page_toggle_[i], shown ? kAccent : kBg, 12);
+            p->setFont(face(17));
+            p->setPen(i == 0 ? kQuiet : kSecondary);
+            p->drawText(page_up_[i], Qt::AlignCenter, QStringLiteral("上移"));
+            p->setPen(i + 1 == order.size() ? kQuiet : kSecondary);
+            p->drawText(page_down_[i], Qt::AlignCenter, QStringLiteral("下移"));
+            p->setPen(shown ? kOnAccent : kMeta);
+            p->drawText(page_toggle_[i], Qt::AlignCenter,
+                        def->can_hide ? (shown ? QStringLiteral("显示") : QStringLiteral("隐藏"))
+                                      : QStringLiteral("常驻"));
+            y += row_h + gap;
+        }
+        p->setFont(face(15));
+        p->setPen(kMeta);
+        p->drawText(QRect(kGutter, y + 10, w - kGutter * 2, 26), Qt::AlignVCenter | Qt::AlignLeft,
+                    QStringLiteral("待机页隐藏后：闲置超时不再切走，时钟键回到第一个可见页。"));
+    }
+
+    void persist_page_order(const std::vector<const PageDef*>& order) {
+        prefs_.page_order.clear();
+        for (const PageDef* def : order) prefs_.page_order.push_back(def->id);
+        persist_prefs();
+    }
+
+    void hit_pages_editor(const QPoint& pt) {
+        if (pages_done_.contains(pt)) {
+            pages_editor_ = false;
+            return;
+        }
+        auto order = effective_order(prefs_);
+        for (size_t i = 0; i < order.size() && i < kPageRowsCap; ++i) {
+            const PageDef* def = order[i];
+            if (page_up_[i].contains(pt) && i > 0) {
+                std::swap(order[i - 1], order[i]);
+                persist_page_order(order);
+                return;
+            }
+            if (page_down_[i].contains(pt) && i + 1 < order.size()) {
+                std::swap(order[i], order[i + 1]);
+                persist_page_order(order);
+                return;
+            }
+            if (page_toggle_[i].contains(pt) && def->can_hide) {
+                const auto it = std::find(prefs_.page_hidden.begin(), prefs_.page_hidden.end(), def->id);
+                if (it == prefs_.page_hidden.end()) prefs_.page_hidden.push_back(def->id);
+                else prefs_.page_hidden.erase(it);
+                persist_prefs();
+                page_ = coerce_page(page_);
+                return;
+            }
+        }
+    }
+
     void draw_voice(QPainter* p, const QRect& full) {
         p->fillRect(full, kBg);
         const auto ui = session_->voice_ui();
-        const QString phase = recording_ ? QStringLiteral("正在录音") : session_->voice_phase_label();
+        const QString phase = recording_ ? QStringLiteral("正在聆听") : session_->voice_phase_label();
         p->setFont(face(38, QFont::DemiBold));
         p->setPen(kInk);
         p->drawText(QRect(kGutter, 28, 200, 60), Qt::AlignVCenter | Qt::AlignLeft, QStringLiteral("语音"));
@@ -1537,13 +2054,57 @@ private:
         p->setFont(face(20));
         p->setPen(kInk);
         p->drawText(close_btn_, Qt::AlignCenter, QStringLiteral("取消"));
+        project_hit_count_ = 0;
+        session_hit_count_ = 0;
+        int list_bottom = 148;
+        {
+            int x = kGutter;
+            int y = 92;
+            auto chip = [&](const QString& name, bool on, int min_w) -> QRect {
+                int w = qBound(min_w, name.size() * 18 + 36, 300);
+                if (x + w > full.width() - kGutter) { x = kGutter; y += 48; }
+                const QRect placed(x, y, w, 40);
+                fill_round(p, placed, on ? kAccent : kCard, 20);
+                p->setPen(on ? kOnAccent : kSecondary);
+                p->setFont(face(16));
+                p->drawText(placed, Qt::AlignCenter, name);
+                x = placed.right() + 12;
+                list_bottom = placed.bottom() + 12;
+                return placed;
+            };
+            mode_anyvia_ = chip(QStringLiteral("通用助手"), !ask_project_, 120);
+            const auto projects = session_->projects();
+            for (int i = 0; i < projects.size() && i < 6; ++i) {
+                const auto item = projects.at(i).toObject();
+                project_hits_[project_hit_count_++] = chip(item.value(QStringLiteral("name")).toString(),
+                    ask_project_ && project_session_id_.isEmpty() && project_pick_ == i, 120);
+            }
+            const auto sessions = session_->project_sessions();
+            for (int i = 0; i < sessions.size() && session_hit_count_ < 4; ++i) {
+                const auto item = sessions.at(i).toObject();
+                const QString id = item.value(QStringLiteral("id")).toString();
+                session_hits_[session_hit_count_] = chip(
+                    QStringLiteral("继续 · ") + item.value(QStringLiteral("title")).toString(),
+                    ask_project_ && project_session_id_ == id, 160);
+                session_ids_[session_hit_count_] = id;
+                session_project_ids_[session_hit_count_] = item.value(QStringLiteral("project_id")).toString();
+                ++session_hit_count_;
+            }
+            p->setFont(face(16));
+            p->setPen(kMeta);
+            const QString note = ask_project_
+                ? (session_->project_queue_text().isEmpty() ? session_->project_notice() : session_->project_queue_text())
+                : QStringLiteral("仅查询本设备已授权的信息");
+            p->drawText(QRect(kGutter, list_bottom, full.width() - kGutter * 2, 28), Qt::AlignVCenter | Qt::AlignLeft, note);
+            list_bottom += 36;
+        }
 
         const bool busy = ui == anyvia::display::VoiceUi::Uploading || ui == anyvia::display::VoiceUi::Recognizing ||
                           ui == anyvia::display::VoiceUi::Processing;
         const bool show_transcript = !recording_ && !session_->transcript().isEmpty() &&
                                      (ui == anyvia::display::VoiceUi::Processing || ui == anyvia::display::VoiceUi::Reply ||
                                       ui == anyvia::display::VoiceUi::Confirm);
-        int stage_top = 116;
+        int stage_top = qMax(160, list_bottom);
         if (show_transcript) {
             p->setFont(face(16));
             p->setPen(kMeta);
@@ -1585,11 +2146,11 @@ private:
             p->setFont(face(36, QFont::Medium));
             p->setPen(kInk);
             p->drawText(QRect(stage.left(), stage.top() + 24, stage.width(), 56), Qt::AlignHCenter,
-                        recording_ ? QStringLiteral("正在听……") : session_->voice_headline());
+                        recording_ ? QStringLiteral("正在聆听") : session_->voice_headline());
             p->setFont(face(20));
             p->setPen(ui == anyvia::display::VoiceUi::Failed ? kDanger : kMeta);
             p->drawText(QRect(stage.left(), stage.top() + 88, stage.width(), 36), Qt::AlignHCenter,
-                        recording_ ? QStringLiteral("说完后，点下方发送。") : session_->voice_support());
+                        recording_ ? QStringLiteral("说完后点「结束说话」，识别后自动处理。") : session_->voice_support());
             if (recording_ || busy) {
                 draw_voice_wave(p, QRect(stage.center().x() - 210, stage.top() + 140, 420, 88), recording_,
                                 recording_ ? level_ : 0);
@@ -1622,7 +2183,8 @@ private:
         }
         if (!busy) {
             QString label = QStringLiteral("开始说话");
-            if (recording_) label = QStringLiteral("说完了，发送");
+            if (recording_) label = QStringLiteral("结束说话");
+            else if (ask_project_ && project_pick_ < 0 && project_session_id_.isEmpty()) label = QStringLiteral("先选项目");
             else if (ui == anyvia::display::VoiceUi::Failed) label = QStringLiteral("再说一次");
             else if (ui == anyvia::display::VoiceUi::Reply) label = QStringLiteral("继续提问");
             draw_pill(p, talk_btn_, label, true, recording_);
@@ -1669,6 +2231,28 @@ private:
             return;
         }
         const auto ui = session_->voice_ui();
+        const bool target_locked = recording_ || ui == anyvia::display::VoiceUi::Uploading ||
+                                   ui == anyvia::display::VoiceUi::Recognizing ||
+                                   ui == anyvia::display::VoiceUi::Processing;
+        if (!target_locked) {
+            if (mode_anyvia_.contains(pt)) {
+                ask_project_ = false; project_pick_ = -1; project_session_id_.clear();
+                return;
+            }
+            for (int i = 0; i < project_hit_count_; ++i) if (project_hits_[i].contains(pt)) {
+                ask_project_ = true; project_pick_ = i; project_session_id_.clear(); return;
+            }
+            for (int i = 0; i < session_hit_count_; ++i) if (session_hits_[i].contains(pt)) {
+                ask_project_ = true;
+                project_session_id_ = session_ids_[i];
+                project_pick_ = -1;
+                const auto projects = session_->projects();
+                for (int n = 0; n < projects.size(); ++n) {
+                    if (projects.at(n).toObject().value(QStringLiteral("id")).toString() == session_project_ids_[i]) project_pick_ = n;
+                }
+                return;
+            }
+        }
         if (ui == anyvia::display::VoiceUi::Confirm) {
             if (ok_btn_.contains(pt)) session_->confirm_voice(QStringLiteral("confirm"));
             else if (no_btn_.contains(pt)) session_->confirm_voice(QStringLiteral("cancel"));
@@ -1691,6 +2275,7 @@ private:
 
     void start_talk() {
         if (!session_->paired()) return;
+        if (ask_project_ && project_pick_ < 0 && project_session_id_.isEmpty()) return;
         if (!capture_.start()) {
             session_->show_voice_error(QStringLiteral("麦克风暂时不可用，请稍后重试。"));
             return;
@@ -1706,7 +2291,17 @@ private:
         const auto mono = capture_.stop();
         QByteArray pcm(reinterpret_cast<const char*>(mono.data()),
                        static_cast<int>(mono.size() * sizeof(std::int16_t)));
-        session_->upload_voice(pcm);
+        QString project_id;
+        QString revision;
+        if (ask_project_ && project_session_id_.isEmpty() && project_pick_ >= 0) {
+            const auto projects = session_->projects();
+            if (project_pick_ < projects.size()) {
+                const auto item = projects.at(project_pick_).toObject();
+                project_id = item.value(QStringLiteral("id")).toString();
+                revision = item.value(QStringLiteral("workspace_revision")).toString();
+            }
+        }
+        session_->upload_voice(pcm, ask_project_, project_id, revision, project_session_id_);
     }
 
     struct InboxSlot {
@@ -1749,11 +2344,21 @@ private:
     QRect settings_link_;
     QRect usage_hit_;
     QRect task_hit_;
-    QRect unread_hit_;
+    QRect hitl_voice_;
+    QRect hitl_close_;
     QRect idle_btn_;
     QRect photos_btn_;
     QRect wake_btn_;
+    QRect hitl_chime_btn_;
+    QRect font_btn_;
+    int consumption_source_ = -1;
+    int consumption_focus_ = -1;
+    int consumption_span_ = 0;
+    int consumption_chip_count_ = 0;
+    QRect consumption_chips_[12];
+    QRect consumption_plot_;
     QRect skin_row_[3];
+    QRect dock_hit_;
     QRect music_hit_;
     QRect music_play_hit_;
     QRect music_next_hit_;
@@ -1773,19 +2378,43 @@ private:
     int idle_sec_ = anyvia::display::kIdleDefault;
     int idle_ticks_ = 0;
     int photo_index_ = 0;
-    int photo_ticks_ = 0;
-    int eq_frame_ = 0;
+    qint64 photo_anchor_ = 0;
     int drag_dx_ = 0;
     bool history_ = false;
     bool show_tasks_ = true;
     QSet<QString> expanded_sources_;
+    static constexpr size_t kPageRowsCap = 16;
+    bool pages_editor_ = false;
+    QRect pages_done_;
+    QRect pages_btn_;
+    QRect page_up_[kPageRowsCap];
+    QRect page_down_[kPageRowsCap];
+    QRect page_toggle_[kPageRowsCap];
     bool voice_open_ = false;
+    bool ask_project_ = false;
+    int project_pick_ = -1;
+    int project_hit_count_ = 0;
+    int session_hit_count_ = 0;
+    qint64 project_poll_ = 0;
+    QString project_session_id_;
+    QRect mode_anyvia_;
+    QRect project_hits_[6];
+    QRect session_hits_[4];
+    QString session_ids_[4];
+    QString session_project_ids_[4];
     bool recording_ = false;
     bool clear_armed_ = false;
     bool pressed_ = false;
     bool dragging_ = false;
     bool screen_off_ = false;
+    bool press_in_dock_ = false;
+    QString hitl_focus_;
+    QString hitl_opened_;
+    QString hitl_closed_;
+    anyvia::display::AdjustmentKeyMode key_mode_;
+    QString brightness_toast_;
     qint64 volume_until_ = 0;
+    anyvia::display::SpeechOutput* speech_ = nullptr;
     qint64 last_vol_ms_ = 0;
     qint64 last_power_ms_ = 0;
     qint64 last_call_ms_ = 0;

@@ -10,7 +10,7 @@
 
 2026-09-13 正在完成本地版本整合和近 30 天双向核对，验收与提交状态见 [本轮记录](docs/review/2026-09-13-main-reconciliation.md)，文档入口见 [docs/README.md](docs/README.md)。历史阶段的未到货、未实施或门禁结果仅描述当时状态，不能覆盖当前记录。
 
-Tab5 和 Passport 已有各自历史实机记录；本轮构建与软件测试不等于重新刷机验收。r6 手机、手表与专用屏的软件候选分属相应项目，GT3 按既有裁决暂缓；真实来源、签名安装、推送到达、恢复及七天使用仍未完整验收。原生推送和设备 TLS 默认关闭。Watch Lite W0 是合成只读实验，CORE 已并入主线；没有把设备回复接入真实 Agent 工具执行的路径。
+Tab5 和 Passport 已有各自历史实机记录；本轮构建与软件测试不等于重新刷机验收。r6 手机、手表与专用屏的软件候选分属相应项目，GT3 按既有裁决暂缓；真实来源、签名安装、推送到达、恢复及七天使用仍未完整验收。原生推送和设备 TLS 默认关闭。Watch Lite W0 是合成只读实验，CORE 已并入主线。旧设备回复仍只进入 test-inbox；另有 owner 显式登记专属 Codex 实例、项目及设备控制 grant 后启用的项目提问／同会话续问路径，支持 queue、promote 与另行授权的 steer。它不是任意外部 Desktop/TUI 会话接管，也不提供远程工具审批；当前条件与实测边界见[语音项目会话方案](docs/plan/2026-09-21-voice-project-conversations.md)，最新可靠性收敛见[研究与实施方案](docs/plan/2026-09-22-anyvia-research-convergence.md)。
 
 `pnpm gate` 包含 Chromium，`pnpm test:browser:all` 包含 Chromium、Firefox 和 WebKit。WebKit 兼容测试不是 Safari/iPad 真机验收。真实配置与凭据保留在 gitignored 的私有层。
 
@@ -102,7 +102,7 @@ Web owner 批准配对时可明确勾选「允许查看账号用量」，默认�
 
 音频只保存在内存（单帧 32KB、累计 ≤1 MiB、会话 120s 过期）；WAV 只写入 OS 临时目录
 （`mkdtemp octo-stt-*`，0600），识别结束无论成败都删除，绝不落库或进 Git。
-安全边界不变：语音回程只能进 `test-inbox`，不接 shell、文件、网络工具或真实 agent 会话。
+上述普通回复音频的安全边界不变：提交回程只能进 `test-inbox`，不接 shell、文件、网络工具或真实 agent 会话。独立的项目提问入口先转写为草稿，用户编辑并明确发送后，才按项目控制 grant 投递到绑定的原生会话；新建使用 read-only 文件沙箱，已有显式绑定会话沿用原生权限。文件沙箱不保证外部 MCP 等工具没有副作用。iOS 项目听写使用 Apple Speech，Android 使用网关 STT，两端须分别验收。
 
 **既有设备 token 的升级路径（再批准）**：scope 只在配对批准时写入，已批准设备保持旧 scope——
 收不到 quota 推送、`GET /v1/quota` 返回 403，但不会崩溃。要获得 `quota:view`：owner 先

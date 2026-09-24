@@ -28,6 +28,8 @@ typedef enum {
     OAC_EVENT_STATUS,
     OAC_EVENT_ACCEPTED,
     OAC_EVENT_RECOGNIZED,
+    /* 转写模式（agent-input.audio.begin）：识别完成，不产生助手轮次；设备自行提交文本。 */
+    OAC_EVENT_TRANSCRIBED,
     OAC_EVENT_REPLY,
     OAC_EVENT_CONFIRM,
     OAC_EVENT_ACTION_RESULT,

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <QByteArray>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QProcess>
 #include <QString>
@@ -35,14 +37,22 @@ public:
     void apply_softvol();
     void set_recording(bool recording);
     void set_blanked(bool blanked);
+    void play_alert(const QString& id);
+    void play_speech(const QByteArray& wav);
+    qint64 speech_position_ms() const;
+    void stop_speech();
+    bool speech_allowed() const { return !recording_ && !blanked_; }
     MusicStatus status() const { return status_; }
     int volume() const { return volume_; }
     QString folder() const { return folder_; }
     bool shuffle() const { return shuffle_; }
     bool want_play() const { return want_play_; }
+    float meter_level(int band) const;
 
 signals:
     void changed();
+    void speech_blocked();
+    void speech_finished(bool completed);
 
 private:
     struct Track {
@@ -56,6 +66,9 @@ private:
     void ensure_asound();
     void start_current();
     void stop_player();
+    void stop_chime();
+    void start_chime(const QByteArray& wav, bool speech = false);
+    void ingest_meter(const QByteArray& chunk);
     void advance();
     QVector<Track> visible() const;
     QString play_command(const QString& path) const;
@@ -63,6 +76,14 @@ private:
 
     QString music_root_;
     QProcess* proc_ = nullptr;
+    QProcess* chime_ = nullptr;
+    QElapsedTimer speech_clock_;
+    bool speech_playing_ = false;
+    int alert_token_ = 0;
+    bool meter_pipe_ = true;
+    QByteArray meter_pcm_;
+    float meter_[5] = {};
+    float meter_peak_ = 0.02f;
     QVector<Track> tracks_;
     QStringList folders_;
     QString folder_;

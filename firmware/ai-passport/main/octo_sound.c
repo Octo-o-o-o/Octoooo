@@ -1,5 +1,7 @@
 #include "octo_sound.h"
 #include "octo_adpcm.h"
+#include "passport_pcm.h"
+#include "passport_speech.h"
 #include "bsp_audio.h"
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -29,6 +31,7 @@ static void sound_worker(void *ctx)
     for (;;) {
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
         if (atomic_exchange(&mic_pending,false)) {
+            passport_pcm_cancel();
             atomic_store(&mic_active,true);
             esp_err_t mic_error = bsp_audio_init();
             if (mic_error == ESP_OK) { initialized = true; mic_error = bsp_audio_set_format(16000,16,1); }
@@ -61,6 +64,7 @@ static void sound_worker(void *ctx)
             continue;
         }
         if (failed) { atomic_store(&playing, false); continue; }
+        passport_speech_cancel();
         esp_err_t error = ESP_OK;
         if (!initialized) {
             error = bsp_audio_init();
@@ -121,7 +125,7 @@ static void mic_request(bool streaming)
     atomic_store(&cancelled,true);atomic_store(&mic_level,-1);
     if(!sound_task){atomic_store(&mic_level,-2);return;}
     atomic_store(&mic_streaming,streaming);
-    atomic_store(&mic_requested,true);atomic_store(&mic_pending,true);xTaskNotifyGive(sound_task);
+    atomic_store(&mic_requested,true);passport_speech_cancel();atomic_store(&mic_pending,true);xTaskNotifyGive(sound_task);
 }
 void octo_sound_mic_start(void) { mic_request(false); }
 bool octo_sound_mic_start_stream(void)

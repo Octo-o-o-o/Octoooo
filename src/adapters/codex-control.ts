@@ -1,47 +1,62 @@
-import { WebSocket } from "ws";
+import { WebSocket, type RawData } from "ws";
+import { CodexStdio, ownedRuntime, stdioProfile } from "./codex-stdio.js";
 import { ClientError } from "../client-error.js";
 
-export interface NativeTurn { id: string; status: string; items: Array<{ type: string; text?: string }>; itemsView?: string }
-export interface NativeThread { id: string; cwd: string; status: { type: string; activeFlags?: string[] }; turns: NativeTurn[] }
-export interface AgentControl {
-  create(cwd: string): Promise<NativeThread>;
-  inspect(id: string): Promise<NativeThread>;
-  resume(id: string): Promise<NativeThread>;
-  lookupTurn(id: string, turn: string): Promise<NativeTurn | null>;
-  append(id: string, text: string): Promise<string>;
-  steer(id: string, turn: string, text: string): Promise<string>;
-  close(): void;
+import type { AgentControl, NativeThread, NativeTurn, ControlPolicy } from "../agent-control/contract.js";
+export type { AgentControl, NativeThread, NativeTurn } from "../agent-control/contract.js";
+
+export function codexPolicy(value: unknown, source: ControlPolicy["source"]): ControlPolicy {
+  const response = value as { sandbox?: { type?: unknown; networkAccess?: unknown }; approvalPolicy?: unknown } | null;
+  const sandbox = response?.sandbox;
+  return {
+    filesystem: sandbox?.type === "readOnly" ? "read-only" : sandbox?.type === "workspaceWrite" ? "workspace-write" : sandbox?.type === "dangerFullAccess" ? "unrestricted" : "unknown",
+    approval: response?.approvalPolicy === "never" ? "never" : ["untrusted", "on-request"].includes(String(response?.approvalPolicy)) ? "interactive" : "unknown",
+    network: sandbox?.type === "readOnly" || sandbox?.type === "workspaceWrite" ? sandbox.networkAccess === true ? "enabled" : sandbox.networkAccess === undefined || sandbox.networkAccess === false ? "disabled" : "unknown" : "unknown",
+    externalTools: "unverified", source,
+  };
 }
+
 export class NativeRejected extends ClientError {
-  constructor() { super("原生接口明确拒绝请求；未确认送达", 409); }
+  readonly historyPending: boolean;
+  constructor(error?: unknown) {
+    super("原生接口明确拒绝请求；未确认送达", 409);
+    const value = error as {code?:unknown;message?:unknown} | undefined;
+    this.historyPending = value?.code === -32600 && typeof value.message === "string" &&
+      /^thread [a-z0-9-]+ is not materialized yet; thread\/turns\/list is unavailable before first user message$/i.test(value.message);
+  }
 }
 
 /** A separately configured, exclusively managed runtime; never the read observer. */
 export class CodexControl implements AgentControl {
-  private readonly socket: WebSocket;
+  private readonly socket: WebSocket | CodexStdio;
+  get stopped(): Promise<void> { return this.socket instanceof CodexStdio ? this.socket.stopped : Promise.resolve(); }
   private readonly ready: Promise<void>;
+  private invalidated: ((threadId: string) => void) | undefined;
+  onInvalidated(listener: (threadId: string) => void): void { this.invalidated = listener; }
   private sequence = 0;
   private closed = false;
   private readonly pending = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>();
-  constructor(endpoint: string) {
+  constructor(private readonly endpoint: string) {
     const url = new URL(endpoint);
-    if (url.protocol !== "ws:" || !["127.0.0.1", "[::1]"].includes(url.hostname) || url.username || url.password || url.search || url.hash || url.pathname !== "/") {
+    if (url.protocol !== "stdio:" && (url.protocol !== "ws:" || !["127.0.0.1", "[::1]"].includes(url.hostname) || url.username || url.password || url.search || url.hash || url.pathname !== "/")) {
       throw new ClientError("控制实例必须使用显式配置的本机 WebSocket 根地址");
     }
-    this.socket = new WebSocket(url, { maxPayload: 4 * 1024 * 1024, handshakeTimeout: 5000 });
-    this.socket.on("message", (wire) => {
+    this.socket = url.protocol === "stdio:" ? new CodexStdio(endpoint) : new WebSocket(url, { maxPayload: 4 * 1024 * 1024, handshakeTimeout: 5000 });
+    this.socket.on("message", (wire: RawData) => {
       try {
-        const value = JSON.parse(wire.toString()) as { id?: number | string; method?: string; result?: unknown; error?: unknown };
+        if (this.closed) return;
+        const value = JSON.parse(wire.toString()) as { id?: number | string; method?: string; params?: {threadId?:unknown}; result?: unknown; error?: unknown };
         // No approval or server-side tool request is silently approved.
         if (value.method && value.id !== undefined) {
           this.socket.send(JSON.stringify({ id: value.id, error: { code: -32601, message: "Use the native approval interface" } }));
           return;
         }
+        if (value.id === undefined && value.method && ["thread/status/changed","turn/started","turn/completed"].includes(value.method) && typeof value.params?.threadId === "string") this.invalidated?.(value.params.threadId);
         if (typeof value.id !== "number") return;
         const waiter = this.pending.get(value.id);
         if (!waiter) return;
         this.pending.delete(value.id);
-        if (value.error !== undefined) waiter.reject(new NativeRejected());
+        if (value.error !== undefined) waiter.reject(new NativeRejected(value.error));
         else waiter.resolve(value.result);
       } catch { this.close(); }
     });
@@ -93,9 +108,20 @@ export class CodexControl implements AgentControl {
     if (!thread || typeof thread.id !== "string" || typeof thread.cwd !== "string" || typeof thread.status?.type !== "string" || (thread.turns !== undefined && !Array.isArray(thread.turns))) {
       throw new ClientError("原生会话响应无效，需要核对", 503);
     }
-    return { ...thread, turns: (thread.turns ?? []).map((turn) => this.parseTurn(turn)).filter((turn): turn is NativeTurn => turn !== null) };
+    return { id: thread.id, cwd: thread.cwd, status: thread.status, ...(method === "thread/start" || method === "thread/resume" ? { policy: codexPolicy(result, method === "thread/start" ? "create-receipt" : "resume-receipt") } : {}), turns: (thread.turns ?? []).map((turn) => this.parseTurn(turn)).filter((turn): turn is NativeTurn => turn !== null) };
+  }
+  async prepare(): Promise<unknown> {
+    await this.ready;
+    const runtime = ownedRuntime(this.endpoint);
+    if (!runtime) throw new ClientError("仅私有 stdio 实例支持原生准备检查",409);
+    const response = await this.rpc("config/read", {cwd:runtime.cwd,includeLayers:false}) as {config?: Record<string, unknown>};
+    const c=response.config ?? {};
+    const config=Object.fromEntries(["model","model_reasoning_effort","sandbox_mode","approval_policy","web_search","features"].map(key=>[key,c[key]]));
+    const responseMcp = await this.rpc("mcpServerStatus/list", {}) as {data?: unknown[];nextCursor?:unknown};
+    return {runtime,config,mcp:{count:Array.isArray(responseMcp.data)?responseMcp.data.length:null,complete:responseMcp.nextCursor===null}};
   }
   create(cwd: string): Promise<NativeThread> {
+    if (this.socket instanceof CodexStdio && stdioProfile(this.endpoint).profile.cwd !== cwd) throw new ClientError("私有实例工作区不匹配");
     return this.thread("thread/start", { cwd, sandbox: "read-only", approvalPolicy: "never" });
   }
   inspect(id: string): Promise<NativeThread> { return this.thread("thread/read", { threadId: id, includeTurns: false }); }
@@ -106,7 +132,14 @@ export class CodexControl implements AgentControl {
     const seen = new Set<string>();
     const deadline = Date.now() + 30000;
     for (;;) {
-      const result = await this.rpc("thread/turns/list", { threadId: id, limit: 32, itemsView: "full", sortDirection: "desc", ...(cursor ? { cursor } : {}) }) as { data?: unknown; nextCursor?: unknown };
+      let result: { data?: unknown; nextCursor?: unknown };
+      try {
+        result = await this.rpc("thread/turns/list", { threadId: id, limit: 32, itemsView: "full", sortDirection: "desc", ...(cursor ? { cursor } : {}) }) as typeof result;
+      } catch (error) {
+        // Native persistence can lag the accepted turn; absence is not completion or a resend.
+        if (error instanceof NativeRejected && error.historyPending) return null;
+        throw error;
+      }
       if (!Array.isArray(result?.data)) throw new ClientError("原生轮次列表无效，需要核对", 503);
       const found = result.data.map((item) => this.parseTurn(item)).find((item) => item?.id === turn);
       if (found) {
@@ -121,7 +154,7 @@ export class CodexControl implements AgentControl {
 
   async append(id: string, text: string): Promise<string> {
     await this.ready;
-    const result = await this.rpc("turn/start", { threadId: id, input: [{ type: "text", text, text_elements: [] }] }) as { turn?: { id?: string } };
+    const result = await this.rpc("turn/start", { threadId: id, ...(this.socket instanceof CodexStdio ? {approvalPolicy:"never",sandboxPolicy:{type:"readOnly",networkAccess:false}} : {}), input: [{ type: "text", text, text_elements: [] }] }) as { turn?: { id?: string } };
     if (typeof result?.turn?.id !== "string") throw new ClientError("原生接受回执无效", 503);
     return result.turn.id;
   }

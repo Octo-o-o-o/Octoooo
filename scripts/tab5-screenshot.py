@@ -154,43 +154,64 @@ def open_serial(port: str):
     return ser
 
 
-def pull(port: str, command: str, out_dir: Path, expect: int, timeout_s: float) -> list[Path]:
-    ser = open_serial(port)
+def pull(port: str, command: str, out_dir: Path, expect: int, timeout_s: float,
+         attempts: int = 3) -> list[Path]:
+    """抓 expect 张。USB-JTAG 无流控可能丢整行导致单张坏帧：跳过错图，重发命令补齐缺的。"""
     written: list[Path] = []
-    current: dict[str, str] | None = None
-    chunks: list[bytes] = []
-    try:
-        ser.reset_input_buffer()
-        ser.write((command.strip() + "\n").encode("ascii"))
-        ser.flush()
-        deadline = time.monotonic() + timeout_s
-        pending = ""
-        while time.monotonic() < deadline and len(written) < expect:
-            raw = ser.read(4096)
-            if not raw:
-                continue
-            pending += raw.decode("utf-8", "replace")
-            while "\n" in pending:
-                line, pending = pending.split("\n", 1)
-                line = line.strip()
-                begin = parse_begin(line)
-                if begin:
-                    current = begin
-                    chunks = []
+    seen: set[str] = set()
+    deadline = time.monotonic() + timeout_s
+    for attempt in range(attempts):
+        ser = open_serial(port)
+        current: dict[str, str] | None = None
+        chunks: list[bytes] = []
+        try:
+            ser.reset_input_buffer()
+            ser.write((command.strip() + "\n").encode("ascii"))
+            ser.flush()
+            pending = ""
+            while time.monotonic() < deadline and len(seen) < expect:
+                raw = ser.read(4096)
+                if not raw:
                     continue
-                if current is not None and line.startswith(SHOT_PREFIX):
-                    chunks.append(base64.b64decode(line[len(SHOT_PREFIX) :]))
-                    continue
-                if current is not None and line.startswith(END):
-                    payload = b"".join(chunks)
-                    written.append(save_shot(out_dir, current, payload))
-                    current = None
-                    chunks = []
-        if len(written) < expect:
-            raise SystemExit(f"只收到 {len(written)}/{expect} 张，超时 {timeout_s:.0f}s")
-        return written
-    finally:
-        ser.close()
+                pending += raw.decode("utf-8", "replace")
+                while "\n" in pending:
+                    line, pending = pending.split("\n", 1)
+                    line = line.strip()
+                    begin = parse_begin(line)
+                    if begin:
+                        current = begin
+                        chunks = []
+                        continue
+                    if current is not None and line.startswith(SHOT_PREFIX):
+                        try:
+                            chunks.append(base64.b64decode(line[len(SHOT_PREFIX) :]))
+                        except ValueError:
+                            pass  # 行被日志冲散：等 END 后按字节数判废
+                        continue
+                    if current is not None and line.startswith(END):
+                        if current["name"] in seen:
+                            current = None
+                            chunks = []
+                            continue
+                        payload = b"".join(chunks)
+                        try:
+                            path = save_shot(out_dir, current, payload)
+                        except ValueError as exc:
+                            print(f"skip {exc}")
+                        else:
+                            written.append(path)
+                            seen.add(current["name"])
+                        current = None
+                        chunks = []
+            if len(seen) >= expect:
+                return written
+        finally:
+            ser.close()
+        if attempt + 1 < attempts:
+            print(f"缺 {expect - len(seen)} 张，重发命令补齐（第 {attempt + 2}/{attempts} 次）")
+    if len(seen) < expect:
+        raise SystemExit(f"只收到 {len(seen)}/{expect} 张")
+    return written
 
 
 def main() -> int:
@@ -198,7 +219,7 @@ def main() -> int:
     parser.add_argument("--port", default="/dev/cu.usbmodem1101")
     parser.add_argument("--out", default="artifacts/tab5-screenshots")
     parser.add_argument("--name", default="", help="单张名称；空则抓 current")
-    parser.add_argument("--assistant", action="store_true", help="走助手合成状态并抓 8 张")
+    parser.add_argument("--assistant", action="store_true", help="走助手合成状态并抓 13 张")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--timeout", type=float, default=180)
     args = parser.parse_args()
@@ -206,7 +227,7 @@ def main() -> int:
         return self_test()
     out_dir = Path(args.out)
     if args.assistant:
-        paths = pull(args.port, "octo shot assistant", out_dir, 7, max(args.timeout, 240))
+        paths = pull(args.port, "octo shot assistant", out_dir, 13, max(args.timeout, 240))
     else:
         name = args.name or "current"
         paths = pull(args.port, f"octo shot {name}", out_dir, 1, args.timeout)

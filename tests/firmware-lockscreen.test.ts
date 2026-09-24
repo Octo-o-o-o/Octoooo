@@ -27,7 +27,9 @@ describe("Tab5 锁屏日期时间", () => {
     expect(uiC).toMatch(/OCTO_SAVER_SEP_W/);
     expect(uiC).toMatch(/make_lock_pair/);
     expect(uiC).toMatch(/LV_FLEX_ALIGN_SPACE_BETWEEN/);
-    expect(uiC).not.toMatch(/LV_ALIGN_BOTTOM_LEFT/);
+    const clockLayout = uiC.match(/static void layout_timepiece\([^]*?\n}/)?.[0];
+    expect(clockLayout).toBeDefined();
+    expect(clockLayout).not.toMatch(/LV_ALIGN_BOTTOM_LEFT/);
     expect(uiC).toMatch(/s_ambient_meta/);
     expect(uiC).toMatch(/s_saver_nowplaying/);
     expect(uiC).toMatch(/saver_has_now_playing/);

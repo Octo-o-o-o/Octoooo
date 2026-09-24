@@ -1,11 +1,13 @@
 /* Octoooo 应用壳 Service Worker：缓存外壳、API 永远走网络。 */
-const CACHE_NAME = "octoooo-shell-v7";
+const CACHE_NAME = "octoooo-shell-v10";
 
 const SHELL = [
   "/",
   "/styles.css",
   "/app.js",
   "/device-id.js",
+  "/presentation.js",
+  "/usage-consumption.js",
   "/manifest.webmanifest",
   "/offline.html",
   "/favicon.svg",
@@ -43,6 +45,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/v2/presentation/")) return;
   // Only the fixed public application shell may enter Cache Storage.
   if (!SHELL.includes(url.pathname) || url.search || request.headers.has("Authorization")) return;
 

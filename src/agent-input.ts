@@ -3,7 +3,9 @@ import { realpathSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import type Database from "better-sqlite3";
 import { ClientError } from "./client-error.js";
-import { CodexControl, NativeRejected, type AgentControl, type NativeThread, type NativeTurn } from "./adapters/codex-control.js";
+import { stdioProfile } from "./adapters/codex-stdio.js";
+import { CodexControl, NativeRejected } from "./adapters/codex-control.js";
+import { restrictedPolicy, type AgentControl, type NativeThread, type NativeTurn } from "./agent-control/contract.js";
 
 export interface ControlProject { id: string; name: string; cwd: string; endpoint: string; workspace: string }
 interface Session { id: string; project_id: string; native_id: string | null; source_key: string | null; title: string; paused: number }
@@ -41,26 +43,41 @@ function workspace(cwd: string): string {
 /** Single gateway worker. Persist before crossing the native side-effect boundary. */
 export class AgentInput {
   private timer: NodeJS.Timeout | undefined;
+  private wake: NodeJS.Timeout | undefined;
   private stopped = false;
   private readonly busy = new Map<string, Promise<void>>();
   private readonly adapters = new Map<string, AgentControl>();
+  private readonly closingAdapters = new Set<Promise<void>>();
   constructor(private readonly db: Database.Database, private readonly identity: (deviceId: string) => string | null,
-    private readonly factory: (endpoint: string) => AgentControl = (endpoint) => new CodexControl(endpoint)) {
+    private readonly factory: (endpoint: string) => AgentControl = (endpoint) => new CodexControl(endpoint),
+    private readonly restrictedDispatch: (device: string, project: ControlProject, request: string) => boolean = () => false) {
     db.exec(`
       CREATE TABLE IF NOT EXISTS agent_projects (id TEXT PRIMARY KEY,name TEXT NOT NULL,cwd TEXT NOT NULL,endpoint TEXT NOT NULL,workspace TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS agent_grants (device_id TEXT NOT NULL,project_id TEXT NOT NULL,identity TEXT NOT NULL,steer INTEGER NOT NULL,expires_at INTEGER NOT NULL,PRIMARY KEY(device_id,project_id));
       CREATE TABLE IF NOT EXISTS agent_sessions (id TEXT PRIMARY KEY,project_id TEXT NOT NULL,native_id TEXT,source_key TEXT UNIQUE,title TEXT NOT NULL,paused INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE IF NOT EXISTS agent_messages (id TEXT PRIMARY KEY,device_id TEXT NOT NULL,identity TEXT NOT NULL,session_id TEXT NOT NULL,request_hash TEXT NOT NULL,text TEXT NOT NULL,state TEXT NOT NULL,position INTEGER NOT NULL,revision INTEGER NOT NULL,native_turn TEXT,result TEXT NOT NULL,reason TEXT NOT NULL,expires_at INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS agent_pending ON agent_messages(session_id,state,position);
+      CREATE TABLE IF NOT EXISTS agent_restricted_devices (device_id TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS agent_actions (id TEXT PRIMARY KEY,device_id TEXT NOT NULL,request_hash TEXT NOT NULL,message_id TEXT NOT NULL);
     `);
     db.prepare("UPDATE agent_messages SET state='delivery_unknown',reason='restart_during_dispatch' WHERE state='dispatching'").run();
   }
-  start(): void { this.timer = setInterval(() => this.tick(), 2000); this.timer.unref(); }
+  restrictDevice(device: string): void {
+    this.db.prepare("INSERT OR IGNORE INTO agent_restricted_devices VALUES (?)").run(device);
+  }
+  private restricted(device: string): boolean {
+    return !!this.db.prepare("SELECT 1 FROM agent_restricted_devices WHERE device_id=?").get(device);
+  }
+  start(): void {
+    if (this.stopped) throw new Error("AgentInput 已停止，请创建新实例");
+    if (this.timer) return;
+    this.timer = setInterval(() => this.tick(), 2000); this.timer.unref();
+  }
   async stop(): Promise<void> {
-    this.stopped = true; clearInterval(this.timer);
+    this.stopped = true; clearInterval(this.timer); this.timer = undefined; clearTimeout(this.wake); this.wake = undefined;
     for (const adapter of this.adapters.values()) adapter.close();
     await Promise.allSettled(this.busy.values());
+    await Promise.allSettled([...this.closingAdapters, ...[...this.adapters.values()].map(adapter => adapter.stopped ?? Promise.resolve())]);
   }
   private project(id: string): ControlProject {
     const row = this.db.prepare("SELECT * FROM agent_projects WHERE id=?").get(id) as ControlProject | undefined;
@@ -71,6 +88,13 @@ export class AgentInput {
     const row = this.db.prepare("SELECT * FROM agent_sessions WHERE id=?").get(id) as Session | undefined;
     if (!row) throw new ClientError("会话不存在或不可见", 404);
     return row;
+  }
+  async prepare(value: unknown): Promise<unknown> {
+    const r=controlObject(value,["project_id"]), project=this.project(controlText(r.project_id));
+    this.checkWorkspace(project);
+    const adapter=this.adapter(project);
+    if (!adapter.prepare) throw new ClientError("控制实例不支持准备检查",409);
+    return adapter.prepare();
   }
   ownerProjects(): ControlProject[] {
     return this.db.prepare("SELECT * FROM agent_projects ORDER BY name").all() as ControlProject[];
@@ -97,12 +121,17 @@ export class AgentInput {
   private authorize(device: string, project: string, steer = false): void {
     if (!this.allowed(device, project, steer)) throw new ClientError("缺少当前项目的控制授权", 403);
   }
+  grantFingerprint(device: string): string {
+    return hash(this.db.prepare("SELECT project_id,identity,steer,expires_at FROM agent_grants WHERE device_id=? AND identity=? AND expires_at>? ORDER BY project_id")
+      .all(device, this.identity(device), Date.now()));
+  }
   register(value: unknown): ControlProject {
     const r = controlObject(value, ["name", "cwd", "endpoint", "exclusive_runtime"]);
     if (r.exclusive_runtime !== true) throw new ClientError("必须确认这是专用于 Anyvia 的控制实例，不能使用正在工作的外部实例");
     const cwd = realpathSync(controlText(r.cwd, 4096));
     const endpoint = new URL(controlText(r.endpoint));
-    if (endpoint.protocol !== "ws:" || !["127.0.0.1", "[::1]"].includes(endpoint.hostname) || endpoint.pathname !== "/" || endpoint.search || endpoint.hash || endpoint.username || endpoint.password) throw new ClientError("只允许本机控制实例根地址");
+    if (endpoint.protocol !== "stdio:" && (endpoint.protocol !== "ws:" || !["127.0.0.1", "[::1]"].includes(endpoint.hostname) || endpoint.pathname !== "/" || endpoint.search || endpoint.hash || endpoint.username || endpoint.password)) throw new ClientError("只允许本机控制实例根地址");
+    if (endpoint.protocol === "stdio:" && stdioProfile(endpoint.href).profile.cwd !== cwd) throw new ClientError("私有实例工作区不匹配");
     const project = { id: randomUUID(), name: controlText(r.name), cwd, endpoint: endpoint.href, workspace: workspace(cwd) };
     const existing = this.db.prepare("SELECT * FROM agent_projects WHERE cwd=? AND endpoint=?").get(cwd, project.endpoint) as ControlProject | undefined;
     if (existing) {
@@ -134,11 +163,25 @@ export class AgentInput {
   }
   private adapter(project: ControlProject): AgentControl {
     let adapter = this.adapters.get(project.endpoint);
-    if (!adapter) { adapter = this.factory(project.endpoint); this.adapters.set(project.endpoint, adapter); }
+    if (!adapter) {
+      adapter = this.factory(project.endpoint); this.adapters.set(project.endpoint, adapter);
+      const current = adapter;
+      adapter.onInvalidated?.((threadId) => {
+        if (this.stopped || this.adapters.get(project.endpoint) !== current || this.wake || !this.db.prepare("SELECT 1 FROM agent_sessions WHERE project_id=? AND native_id=?").get(project.id,threadId)) return;
+        // Events only invalidate; the same exact thread/turn query reducer owns state.
+        this.wake = setTimeout(() => { this.wake = undefined; this.tick(); },100); this.wake.unref();
+      });
+    }
     return adapter;
   }
   private dropAdapter(project: ControlProject): void {
-    this.adapters.get(project.endpoint)?.close();
+    const adapter=this.adapters.get(project.endpoint);
+    adapter?.close();
+    if (adapter?.stopped) {
+      const stopped=adapter.stopped;
+      this.closingAdapters.add(stopped);
+      void stopped.then(()=>this.closingAdapters.delete(stopped),()=>this.closingAdapters.delete(stopped));
+    }
     this.adapters.delete(project.endpoint);
   }
   private checkWorkspace(project: ControlProject): void {
@@ -188,7 +231,8 @@ export class AgentInput {
       this.db.prepare("INSERT INTO agent_messages VALUES (@id,@device_id,@identity,@session_id,@request_hash,@text,@state,@position,@revision,@native_turn,@result,@reason,@expires_at)").run(row);
       return row;
     })();
-    this.tick(); return message;
+    if (this.db.inTransaction) queueMicrotask(() => this.tick()); else this.tick();
+    return message;
   }
   messages(device: string, sessionId: string): { session: Session; messages: ReturnType<typeof controlMessageView>[]; steer: boolean } {
     const session = this.session(sessionId); this.authorize(device, session.project_id);
@@ -216,6 +260,7 @@ export class AgentInput {
     if (r.action === "resume" && !session.native_id && this.creationLocked(session.id)) throw new ClientError("原生创建结果仍未核对，不能恢复创建", 409);
     if (r.action === "steer" && this.db.prepare("SELECT 1 FROM agent_messages WHERE session_id=? AND state IN ('delivery_unknown','dispatching')").get(session.id)) throw new ClientError("会话存在未核对派发，不能补充", 409);
     if (r.action === "steer") {
+      if (this.restricted(device)) throw new ClientError("此入口尚无原生当前轮策略证据，steer 关闭", 403);
       this.authorize(device, session.project_id, true);
       controlText(r.expected_turn_id);
     }
@@ -321,6 +366,17 @@ export class AgentInput {
   private valid(message: ControlMessage, project: ControlProject, steer = false): boolean {
     return !this.stopped && message.identity === this.identity(message.device_id) && this.allowed(message.device_id, project.id, steer);
   }
+  private readyToSend(message: ControlMessage, project: ControlProject): boolean {
+    if (!this.valid(message, project)) return false;
+    if (this.restricted(message.device_id) && !this.restrictedDispatch(message.device_id, project, message.id)) {
+      this.update(message.id, "failed", "restricted_release_gate_closed"); return false;
+    }
+    if (message.expires_at <= Date.now()) {
+      this.update(message.id, "expired", "queue_expired");
+      return false;
+    }
+    return true;
+  }
   private async steer(message: ControlMessage, expected: string): Promise<void> {
     const session = this.session(message.session_id), project = this.project(session.project_id);
     if (!session.native_id) throw new ClientError("原生会话尚未创建", 409);
@@ -362,7 +418,7 @@ export class AgentInput {
     try {
       this.checkWorkspace(project);
       if (!session.native_id) {
-        if (!next || session.paused || this.creationLocked(session.id)) return;
+        if (!next || session.paused || this.creationLocked(session.id) || !this.readyToSend(next, project)) return;
         this.update(next.id, "dispatching", "creating_session");
         try {
           current = await adapter.create(project.cwd);
@@ -370,6 +426,10 @@ export class AgentInput {
           session.native_id = current.id;
           this.db.prepare("UPDATE agent_sessions SET native_id=? WHERE id=?").run(current.id, session.id);
           this.update(next.id, "queued");
+          if (!this.readyToSend(next, project)) return;
+          if (this.restricted(next.device_id) && !restrictedPolicy(current.policy)) {
+            this.update(next.id, "failed", "effective_native_policy_unverified"); return;
+          }
         } catch (error) {
           this.update(next.id, error instanceof NativeRejected ? "failed" : "delivery_unknown", "creation_not_confirmed"); return;
         }
@@ -387,8 +447,12 @@ export class AgentInput {
           if (turn.status !== "completed") { session.paused = 1; this.db.prepare("UPDATE agent_sessions SET paused=1 WHERE id=?").run(session.id); }
         } else if (result !== undefined) this.db.prepare("UPDATE agent_messages SET result=? WHERE id=?").run(result, message.id);
       }
-      if (!next || session.paused || !this.valid(next, project)) return;
+      if (!next || session.paused || !this.readyToSend(next, project)) return;
+      if (this.restricted(next.device_id) && current.policy?.source !== "create-receipt") {
+        this.update(next.id, "failed", "existing_session_policy_unverified"); return;
+      }
       if (current.status.type === "notLoaded") {
+        if (this.restricted(next.device_id)) { this.update(next.id, "failed", "existing_session_policy_unverified"); return; }
         // Only sessions already owned by this configured runtime may be resumed.
         current = await adapter.resume(session.native_id);
         if (current.id !== session.native_id || realpathSync(current.cwd) !== project.cwd) throw new ClientError("恢复返回不同绑定");
@@ -397,14 +461,14 @@ export class AgentInput {
         this.db.prepare("UPDATE agent_messages SET reason=? WHERE id=?").run(current.status.type === "active" ? "waiting_current_turn" : "runtime_state_unknown", next.id);
         return;
       }
-      if (!this.valid(next, project)) return;
       this.checkWorkspace(project);
+      if (!this.readyToSend(next, project)) return;
       this.update(next.id, "dispatching", "starting_turn");
       try { const turn = await adapter.append(session.native_id, next.text); this.update(next.id, "delivered", "native_accepted", turn); }
       catch (error) { this.update(next.id, error instanceof NativeRejected ? "failed" : "delivery_unknown", "append_not_confirmed"); }
     } catch {
       if (next) this.db.prepare("UPDATE agent_messages SET reason='runtime_or_workspace_unavailable' WHERE id=? AND state='queued'").run(next.id);
-      adapter.close(); this.adapters.delete(project.endpoint);
+      this.dropAdapter(project);
     }
   }
 }

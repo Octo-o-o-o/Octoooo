@@ -1,8 +1,16 @@
 import router from "@system.router";
 import { getJson } from "../../common/http.js";
+import { applyFontStep, fontMap, dimMap } from "../../common/fontstep.js";
+import { loadPages, pagesVisible } from "../../common/pages.js";
 
 export default {
   data: {
+    fontStep: 0,
+    fontStepLabel: "0",
+    fonts: fontMap(0),
+    dims: dimMap(0),
+    navPages: [],
+    navHeight: 148,
     pendingCount: "—",
     headline: "正在读取",
     project: "",
@@ -10,7 +18,15 @@ export default {
     freshClass: "meta"
   },
   onShow() {
+    applyFontStep(this);
     this.reload();
+    var page = this;
+    loadPages(function (cfg) {
+      var list = pagesVisible(cfg);
+      page.navPages = list;
+      var rows = Math.ceil(list.length / 2) || 1;
+      page.navHeight = rows * (page.dims.cell + 8) + 8;
+    });
   },
   reload() {
     var page = this;
@@ -34,17 +50,12 @@ export default {
       page.freshLine = "检查设置里的电脑地址";
     });
   },
-  goInbox() {
-    router.push({ uri: "pages/inbox/index" });
-  },
-  goTasks() {
-    router.push({ uri: "pages/tasks/index" });
-  },
-  goQuota() {
-    router.push({ uri: "pages/quota/index" });
-  },
-  goHistory() {
-    router.push({ uri: "pages/history/index" });
+  go(idx) {
+    var item = this.navPages[idx];
+    if (!item) {
+      return;
+    }
+    router.push({ uri: item.uri });
   },
   goSettings() {
     router.push({ uri: "pages/settings/index" });

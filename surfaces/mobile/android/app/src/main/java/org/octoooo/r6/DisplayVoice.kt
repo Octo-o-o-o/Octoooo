@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.sin
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -63,39 +64,124 @@ private enum class VoicePhase {
 
 private fun VoicePhase.label(): String = when (this) {
     VoicePhase.Ready -> "待命"
-    VoicePhase.Recording -> "正在录音"
-    VoicePhase.Uploading -> "正在上传"
-    VoicePhase.Recognizing -> "已收到 · 正在识别"
-    VoicePhase.Processing -> "已识别 · 正在处理"
+    VoicePhase.Recording -> "正在聆听"
+    VoicePhase.Uploading -> "正在发送"
+    VoicePhase.Recognizing -> "正在识别"
+    VoicePhase.Processing -> "等待回复"
     VoicePhase.Reply -> "已完成"
     VoicePhase.Confirming -> "需要你确认"
     VoicePhase.Executing -> "正在提交"
     VoicePhase.Failed -> "没有完成"
 }
 
+/** 语音面板的统一目标：通用助手 / 已授权项目（新会话）/ 已绑定原会话 / 仅可查看任务。 */
+sealed interface VoiceTarget {
+    data object Anyvia : VoiceTarget
+    data class Project(val value: org.json.JSONObject) : VoiceTarget
+    data class Session(val value: org.json.JSONObject) : VoiceTarget
+    data object Unavailable : VoiceTarget
+}
+
+private fun voiceRows(value: JSONObject, key: String): List<JSONObject> =
+    value.optJSONArray(key)?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList()
+
 @Composable
-fun DisplayVoicePane(client: SurfaceClient, skin: DisplaySkin, onRequestMic: (((Boolean) -> Unit) -> Unit),
+fun DisplayVoicePane(client: SurfaceClient, speaker: PresentationSpeaker, skin: DisplaySkin, onRequestMic: (((Boolean) -> Unit) -> Unit),
     onRecordingChange: (Boolean) -> Unit = {}, onClose: () -> Unit = {}, sourceTaskKey: String? = null,
     launchRecording: Boolean = false, onLaunchConsumed: () -> Unit = {}) {
-    var projectMode by remember(sourceTaskKey) { mutableStateOf(sourceTaskKey != null) }
+    val theme = LocalDisplayPalette.current
+    var target by remember(sourceTaskKey) { mutableStateOf<VoiceTarget>(if (sourceTaskKey == null) VoiceTarget.Anyvia else VoiceTarget.Unavailable) }
+    var projects by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var sessions by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var catalogReady by remember { mutableStateOf(false) }
+    var catalogError by remember { mutableStateOf("") }
+    var picker by remember { mutableStateOf(false) }
     var recording by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        try {
+            val value = client.agentRequest("catalog")
+            projects = voiceRows(value, "projects")
+            sessions = voiceRows(value, "sessions")
+            catalogReady = true
+            if (sourceTaskKey != null) {
+                target = sessions.firstOrNull { it.optString("source_key") == sourceTaskKey }
+                    ?.let { VoiceTarget.Session(it) } ?: VoiceTarget.Unavailable
+            }
+        } catch (error: Exception) {
+            if (error is kotlinx.coroutines.CancellationException) return@LaunchedEffect
+            catalogReady = true
+            catalogError = "项目列表不可用，请检查连接与控制授权。"
+        }
+    }
+
+    fun targetLabel(): String = when (val t = target) {
+        VoiceTarget.Anyvia -> "通用助手"
+        VoiceTarget.Unavailable -> "所选任务"
+        is VoiceTarget.Project -> t.value.optString("name").ifEmpty { "所选项目" }
+        is VoiceTarget.Session -> t.value.optString("title").ifEmpty { "所选会话" }
+    }
+
+    fun scopeLabel(): String = when (target) {
+        VoiceTarget.Anyvia -> "仅查询本设备已授权的信息"
+        VoiceTarget.Unavailable -> "任务仅可查看"
+        is VoiceTarget.Project -> "项目 · 新会话"
+        is VoiceTarget.Session -> "绑定原会话"
+    }
+
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            androidx.compose.material3.TextButton(onClick = { projectMode = false }, enabled = !recording && sourceTaskKey == null) { Text("问 Anyvia") }
-            androidx.compose.material3.TextButton(onClick = { projectMode = true }, enabled = !recording) { Text(if (sourceTaskKey == null) "问项目 / 继续会话" else "继续此任务") }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            androidx.compose.material3.TextButton(
+                onClick = { picker = true },
+                enabled = !recording && sourceTaskKey == null,
+                modifier = Modifier.testTag("voice-target"),
+            ) { Text(targetLabel() + " ▾") }
+            Text(scopeLabel(), color = theme.meta, fontSize = 14.sp, fontFamily = voiceSans, maxLines = 1)
+            Spacer(Modifier.weight(1f))
             androidx.compose.material3.TextButton(onClick = onClose) { Text("关闭") }
         }
         Box(Modifier.weight(1f)) {
             val changed: (Boolean) -> Unit = { recording = it; onRecordingChange(it) }
-            if (projectMode) ProjectVoicePane(client, sourceTaskKey, onRequestMic, changed)
-            else GlobalVoicePane(client, skin, onRequestMic, changed, onClose, launchRecording, onLaunchConsumed)
+            when (target) {
+                VoiceTarget.Anyvia -> GlobalVoicePane(client, speaker, skin, onRequestMic, changed, onClose, launchRecording, onLaunchConsumed)
+                else -> ProjectVoicePane(client, target, projects, sessions, catalogReady, catalogError, onRequestMic, changed)
+            }
         }
+    }
+
+    if (picker) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { picker = false },
+            title = { Text("问谁，在哪里继续？") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    androidx.compose.material3.TextButton(onClick = { target = VoiceTarget.Anyvia; picker = false }) { Text("通用助手 · 仅查询本设备已授权的信息") }
+                    projects.forEach { p ->
+                        androidx.compose.material3.TextButton(onClick = { target = VoiceTarget.Project(p); picker = false }, modifier = Modifier.testTag("project-choice")) {
+                            Text("${p.optString("name")} · ${p.optString("provider")} · ${p.optString("host")} · 新会话")
+                        }
+                    }
+                    sessions.take(20).forEach { s ->
+                        androidx.compose.material3.TextButton(onClick = { target = VoiceTarget.Session(s); picker = false }) {
+                            Text("继续：${s.optString("title")}")
+                        }
+                    }
+                    if (catalogError.isNotEmpty()) Text(catalogError, color = theme.danger, fontSize = 16.sp)
+                    else if (catalogReady && projects.isEmpty() && sessions.isEmpty()) {
+                        Text("尚无项目提问授权，请在主人端登记项目和控制实例。", color = theme.meta, fontSize = 16.sp)
+                    }
+                    Text("此处只展示已授权目标，不在此添加项目授权。", color = theme.meta, fontSize = 14.sp)
+                }
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { picker = false }) { Text("完成") } },
+        )
     }
 }
 
 @Composable
 private fun GlobalVoicePane(
     client: SurfaceClient,
+    speaker: PresentationSpeaker,
     skin: DisplaySkin,
     onRequestMic: (((Boolean) -> Unit) -> Unit),
     onRecordingChange: (Boolean) -> Unit = {},
@@ -106,6 +192,13 @@ private fun GlobalVoicePane(
     val theme = LocalDisplayPalette.current
     val scope = rememberCoroutineScope()
     val recorder = remember { DisplayRecorder() }
+    var avatarOn by remember { mutableStateOf(speaker.avatarDesired) }
+    var avatarConfigurable by remember { mutableStateOf(speaker.avatarConfigurable) }
+    DisposableEffect(speaker) {
+        val previous = speaker.onAvatarDesired
+        speaker.onAvatarDesired = { avatarOn = it; avatarConfigurable = speaker.avatarConfigurable }
+        onDispose { speaker.onAvatarDesired = previous }
+    }
     var phase by remember { mutableStateOf(VoicePhase.Ready) }
     var headline by remember { mutableStateOf("想了解哪项任务？") }
     var support by remember { mutableStateOf("查看任务进展、未读事项和用量。") }
@@ -188,6 +281,10 @@ private fun GlobalVoicePane(
             else -> {
                 reply = parsed.text.ifEmpty { "网关返回了空回复。" }
                 phase = VoicePhase.Reply
+                client.presentationCredentials()?.let { credentials ->
+                    val kind = if (value.optString("type") == "assistant.action_result") "action_result" else "reply"
+                    scope.launch(Dispatchers.IO) { speaker.playTurn(credentials, parsed.turnId, kind) }
+                }
             }
         }
     }
@@ -271,9 +368,10 @@ private fun GlobalVoicePane(
             }
             elapsedMs = 0
             level = 0
+            speaker.stop()
             phase = VoicePhase.Recording
-            headline = "正在听……"
-            support = "说完后，点下方发送。"
+            headline = "正在聆听"
+            support = "说完后点「结束说话」，识别后自动处理。"
             note = ""
         }
     }
@@ -316,7 +414,7 @@ private fun GlobalVoicePane(
     }
 
     val micLabel = when (phase) {
-        VoicePhase.Recording -> "说完了，发送"
+        VoicePhase.Recording -> "结束说话"
         VoicePhase.Failed -> "再说一次"
         VoicePhase.Reply -> "继续提问"
         else -> "开始说话"
@@ -331,6 +429,11 @@ private fun GlobalVoicePane(
 
     Box(Modifier.fillMaxSize().testTag("voice-overlay")) {
         Column(Modifier.fillMaxSize()) {
+            androidx.compose.material3.TextButton(onClick = {
+                client.presentationCredentials()?.let { credentials ->
+                    scope.launch(Dispatchers.IO) { speaker.toggleAvatar(credentials) }
+                }
+            }, enabled = avatarConfigurable) { Text(if (!avatarConfigurable) "形象由主人端设置" else if (avatarOn) "形象开" else "形象关") }
             PageHeading(
                 "语音",
                 note = phase.label(),

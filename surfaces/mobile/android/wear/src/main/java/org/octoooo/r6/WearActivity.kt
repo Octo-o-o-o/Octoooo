@@ -1,4 +1,8 @@
 package org.octoooo.r6
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.app.AlertDialog
 import android.os.Bundle
 import android.widget.EditText
@@ -30,23 +34,40 @@ class WearActivity:ComponentActivity(){
         val fixture=if(BuildConfig.DEBUG)intent.getStringExtra("r6_endpoint")else null
         if(fixture!=null && !intent.getBooleanExtra("r6_restore",false))client.connect(fixture)else client.restore()
         setContent{val state by client.state.collectAsStateWithLifecycle();MaterialTheme(colorScheme=MaterialTheme.colorScheme.copy(primary=Color(0xFF779FFF),onPrimary=Color(0xFF101828))){
-            val pager=rememberPagerState(pageCount={2})
+            var avatarOn by rememberSaveable { mutableStateOf(false) }
+            var poster by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+            LaunchedEffect(avatarOn, state.connected, state.mock) {
+                poster = null
+                if (avatarOn && state.connected && !state.mock) while (true) {
+                    val bytes = client.presentationPoster()
+                    poster = bytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+                    delay(10000)
+                }
+            }
+            val pager=rememberPagerState(pageCount={3})
             var clock by remember{mutableStateOf(LocalTime.now())}
             LaunchedEffect(Unit){while(true){clock=LocalTime.now();delay(60000)}}
             HorizontalPager(state=pager,modifier=Modifier.testTag("watch-pager")){page->Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=28.dp,vertical=24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){
                 if(page==0){
                     Text("OCTOOOO",fontSize=12.sp)
+                    if (avatarOn) poster?.let { Image(it.asImageBitmap(), "已授权形象", Modifier.size(64.dp)) }
+                    Button(onClick={avatarOn = !avatarOn}) { Text(if(avatarOn) "形象开" else "形象关") }
+                    Text("语音未验证，只显示状态",fontSize=11.sp)
                     Text(clock.format(DateTimeFormatter.ofPattern("HH:mm")),fontSize=32.sp)
                     state.items.filter{it.kind=="usage"}.take(2).forEach{item->Text(item.value.optString("provider","订阅"),fontSize=14.sp);Text(UsageText.label(item),fontSize=20.sp,modifier=Modifier.testTag("usage-value"));if(UsageText.stale(item))Text("旧采样",fontSize=12.sp)}
                     if(state.items.none{it.kind=="usage"})Text("暂无授权用量",fontSize=14.sp)
                     Button(onClick={pairDialog()}){Text("连接设置")}
                     state.pairingCode?.let{Text(it,fontSize=24.sp)}
-                }else{
+                }else if(page==1){
                     Text("事项 · 只读",fontSize=18.sp,modifier=Modifier.testTag("watch-readonly"))
                     val count=state.items.count{it.kind=="activity"}
                     Text(if(count==0)"暂无事项"else "$count 项待查看\n请在手机查看",textAlign=TextAlign.Center,fontSize=16.sp)
                     Text("翻页不会标为已读",fontSize=12.sp)
                     Text(state.status,fontSize=11.sp,textAlign=TextAlign.Center)
+                }else{
+                    Text("消耗",fontSize=18.sp)
+                    Text("请在手机查看",textAlign=TextAlign.Center,fontSize=14.sp)
+                    Button(onClick={pairDialog()}){Text("连接设置")}
                 }
             }}
         }}

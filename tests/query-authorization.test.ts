@@ -97,4 +97,10 @@ describe("r6 query authorization", () => {
     expect(() => f.grant("parent", ["*"])).toThrow();
     expect(() => parseQueryGrant({ source_ids: [], activity_ids: [], source_keys: [], include_history: true, extra: true })).toThrow();
   });
+  it("one grant covers current and later sources without listing each key", () => {
+    const f = fixture(); f.pair("phone");
+    f.authorization.replace("phone", parseQueryGrant({ source_ids: [], activity_ids: [], source_keys: [], include_history: true, all_capabilities: true }));
+    expect(f.authorization.sourceAllowed("phone", "usage-key-created-next-week")).toBe(true);
+    expect(f.authorization.sourceObservationAllowed("phone", ["brand-new-task"])).toBe(true);
+  });
 });

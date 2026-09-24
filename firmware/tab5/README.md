@@ -33,6 +33,23 @@ idf.py --version
 
 ## 构建追溯 manifest
 
+ESP-Hosted 的 RX/TX 分配修复保存在 `patches/`：RX 按实际帧长、TX 按 SDIO 块向上
+对齐分配，保留外部 DMA 内存优先策略与原队列大小；被拒绝的超长 zero-copy TX 也释放所有权。
+第十七轮核对组件自带校验清单的 3160 个文件，仅该 SDIO 文件不同；逆向移除两个补丁后
+匹配原始校验和。CMake 在组件解析后运行 `apply-hosted-patches.py`，幂等应用两个必需补丁，
+缺失或基线不匹配时停止。不要删除已有 `managed_components` 来处理补丁失败。
+可用 `python3 firmware/tab5/tests/test_hosted_tx_ownership.py` 从仓库根运行实际 TX 分支的
+宿主 ASan/UBSan 所有权回归；这不替代 SDIO 真机测试。
+
+USB 串口诊断命令：`octo memory`、`octo tasks`、`octo ps`、`octo c6`（只读 RPC 版本查询，
+失败时显示 unknown）。第十七轮连接的 C6 返回 1.4.1；启动 TLV 中的 0.0.0 不能替代此结果。
+栈高水位在当前 P4/IDF
+端口以字节计。`octo wifi reconnect` 仅主动断开本设备 Wi-Fi，由正常事件路径重连。
+`octo audio probe` 用真实麦克风采集并暂停 BGM，但始终丢弃结果，不调用上传回调；
+可用 `octo audio cancel` 提前取消，达到缓冲上限也不会上传。打开 USB 串口可能复位设备，
+长稳测试必须保持同一个连接。`octo ps none|min|max` 是临时诊断设置，正常启动优先低延迟
+的 `WIFI_PS_NONE`，会增加无线功耗；不能假定 Tab5 永远接市电。
+
 每次成功构建后，从仓库根目录为**刚才 `idf.py -B` 实际使用的同一个** build directory 生成
 manifest：`--build-dir` 必须与构建目录完全一致，否则会给旧产物生成新 manifest。默认文件写入该
 gitignored 目录下的 `octoooo-build-manifest.json`，记录 UTC、当前 git commit/dirty、ESP-IDF、
@@ -382,7 +399,8 @@ C6 镜像，仍以同一份 M5Stack 官方指南和 M5Burner 中的对应镜像�
   scripts/tab5-screenshot.py --port /dev/cu.usbmodem1101 \
   --out artifacts/tab5-screenshots
 
-# 助手 7 个合成阶段（ready / ready-ok / processing / reply / confirm / failed / unconfigured）
+# 助手 13 个合成阶段（ready / ready-ok / processing / reply / confirm / failed / unconfigured
+# + targets / target-project / submitting / submit-failed / project-done / delivery-unknown）
 # 设备上会短暂换成合成文案，抓完回到一级页入口
 /Users/wangyixiao/.espressif/python_env/idf5.5_py3.12_env/bin/python \
   scripts/tab5-screenshot.py --port /dev/cu.usbmodem1101 --assistant \
@@ -394,3 +412,12 @@ C6 镜像，仍以同一份 M5Stack 官方指南和 M5Burner 中的对应镜像�
 ### r6 离屏界面验证
 
 `python3 scripts/verify-tab5-render.py` 在仓库根运行；通过 `OCTOOOO_CMAKE` / `OCTOOOO_NINJA` 指向已安装工具。它直接编译本工程 `octo_ui.c`、中文字体和相同版本 LVGL，只有 BSP/音频/SD 使用测试桩，输出 1280×720 PNG 到 `artifacts/r6/tab5-render`。覆盖配对、16 条分页、来源/用量观察卡、132%/未知、有用量/无用量锁屏、详情与撤销，不把此结果当作硬件触摸/声音/耗电证明。r6 修复状态与时钟重叠，窗口名称优先使用核心投影，旧分钟数仍可解析。主机渲染缺 Pillow 时不能出 PNG；真机抓屏用上一节，不依赖 Pillow。
+
+### 2026-09-24 语音助手项目/会话目标与自动提交
+
+- 语音助手页新增目标选择：顶栏「通用助手 ←→」chip 点开列表，或在待命/回复/失败/排队态用左右键直接循环「通用助手 → 已授权项目 → 已绑定会话」。目录来自 `GET /v2/agent-input/catalog`，打开助手页时拉取一次；目录刷新后目标被收回会自动回落到通用助手，不会向已失效目标提交。
+- 选中项目或会话后，录音走共享客户端新增的转写轮（`oac_begin_transcribe_turn`，网关 `transcribeOnly`，不产生助手回复）；识别完成自动 `POST /v2/agent-input/requests`，项目目标附带 `workspace_revision`（网关按 request_id 幂等，重试复用同一 ID 不双发）。
+- 新增相位：`已识别 · 正在提交`、`问题已保存`（队列轮询 2s 一次，终态停止）、`送达待核对 · 不会自动重发`、失败态「重试提交」。文本提交后返回只关页不再发 cancel。
+- pending 落 NVS（`agent_proj/rev/sess/rid/txt` 五个 key）：POST 发出前断电不丢 request_id，重启后开助手页如实提示「上次的项目提问可能未送达」并可原 ID 重试（网关幂等）；收到 202 即清除。排队态提供「撤回提问」按钮，`POST /v2/agent-input/actions`（cancel），消息 revision 随轮询缓存。
+- `octo shot assistant` 合成走查扩到 13 张（新增 targets / target-project / submitting / submit-failed / project-done / delivery-unknown）：注入演示目录驱动目标切换；TRANSCRIBED 触发真实提交，演示 project_id 被网关按 403「项目提问需要设备 TLS 入口」拒绝，顺带覆盖真实失败透传与重试态；done/queue_state 直接驱动 UI。快照在持锁状态下渲染（`lv_refr_now`），SUBMITTING 瞬态靠持锁快照挡住失败回调。
+- 截图传输：USB-JTAG 无流控，约每轮随机丢一行 base64 chunk；发送端已逐行 `fflush`+让渡并在走查期间全局静音日志，脚本端跨次跳过坏帧只补齐缺的图。13/13 已全量落盘 `artifacts/tab5-screenshots/`（gitignored）。

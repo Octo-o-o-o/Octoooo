@@ -1,4 +1,9 @@
 package org.octoooo.r6
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.os.Bundle
 import android.os.Build
 import android.Manifest
@@ -46,6 +51,16 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 class SurfaceModel(val client:SurfaceClient):ViewModel(){override fun onCleared(){client.close()}}
+// 页面注册表：声明顺序即默认底栏顺序；新增页自动进入设置「页面」（默认展示、补尾）。
+enum class SurfacePage(val id:String,val title:String,val glyph:String,val tabIndex:Int,val canHide:Boolean){
+    Usage("usage","用量","◴",0,true),
+    Inbox("inbox","事项","≡",1,true),
+    Sources("sources","来源","◉",2,true),
+    Consumption("consumption","消耗","▥",3,true),
+    Voice("voice","语音","◍",5,true),
+    Settings("settings","设置","⚙",4,false);
+    companion object{fun byTab(index:Int)=values().firstOrNull{it.tabIndex==index}}
+}
 class MainActivity:ComponentActivity(){
     private lateinit var client:SurfaceClient
     private var pushIntent=0
@@ -112,7 +127,10 @@ class MainActivity:ComponentActivity(){
                 if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)callback(true)
                 else{micCallback=callback;micPermission.launch(Manifest.permission.RECORD_AUDIO)}
             })
-            else SurfaceApp(model.client,onEnablePush={enablePush()},onDisablePush={disablePush()},onClearPairing={disablePush(true)})
+            else SurfaceApp(model.client,onEnablePush={enablePush()},onDisablePush={disablePush()},onClearPairing={disablePush(true)},onRequestMic={callback->
+                if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)callback(true)
+                else{micCallback=callback;micPermission.launch(Manifest.permission.RECORD_AUDIO)}
+            })
         }
         if(display) WindowInsetsControllerCompat(window,window.decorView).apply{
             hide(WindowInsetsCompat.Type.systemBars())
@@ -121,8 +139,36 @@ class MainActivity:ComponentActivity(){
     }
 }
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun SurfaceApp(client:SurfaceClient,onEnablePush:()->Unit={},onDisablePush:()->Unit={},onClearPairing:()->Unit={}){
+@Composable fun SurfaceApp(client:SurfaceClient,onEnablePush:()->Unit={},onDisablePush:()->Unit={},onClearPairing:()->Unit={},onRequestMic:(((Boolean)->Unit)->Unit)={}){
     val state by client.state.collectAsStateWithLifecycle()
+    val speaker = remember { PresentationSpeaker() }
+    var avatar by remember { mutableStateOf<Bitmap?>(null) }
+    var avatarDesired by remember { mutableStateOf(false) }
+    var avatarConfigurable by remember { mutableStateOf(false) }
+    val speechScope = rememberCoroutineScope()
+    DisposableEffect(speaker) {
+        speaker.onFrame = { avatar = it }
+        speaker.onAvatarDesired = { avatarDesired = it; avatarConfigurable = speaker.avatarConfigurable }
+        client.speechHandler = speech@{ message ->
+            val credentials = client.presentationCredentials() ?: return@speech
+            if (message.optString("intent") == "hitl") {
+                speechScope.launch(Dispatchers.IO) { speaker.offerHitl(credentials, message.optString("job_id"), message.optInt("client_generation"), message.optInt("generation", -1)) }
+            } else if (message.optString("intent") == "auto") {
+                val origin = message.optJSONObject("origin") ?: return@speech
+                val turn = origin.optString("turn")
+                if (turn.isNotBlank()) speaker.playTurn(credentials, turn, origin.optString("result_kind", "reply"))
+            }
+        }
+        onDispose { client.speechHandler = null; speaker.onFrame = null; speaker.onAvatarDesired = null; speaker.stop() }
+    }
+    LaunchedEffect(state.connected) {
+        val credentials = client.presentationCredentials()
+        if (!state.connected || credentials == null) speaker.resetLink()
+        else withContext(Dispatchers.IO) {
+            speaker.armHitl(credentials)
+            while (true) { speaker.refreshAvatar(credentials); delay(10_000) }
+        }
+    }
     var tab by rememberSaveable{mutableIntStateOf(0)}
     var selected by rememberSaveable{mutableStateOf<String?>(null)}
     var settings by rememberSaveable{mutableStateOf(false)}
@@ -131,14 +177,25 @@ class MainActivity:ComponentActivity(){
     val ink=Color(0xFF0C111C);val blue=Color(0xFF779FFF)
     val colors=if(eink)lightColorScheme(primary=Color.Black,background=Color.White,surface=Color.White,onBackground=Color.Black,onSurface=Color.Black,surfaceContainer=Color.White,surfaceContainerHigh=Color(0xFFF0F0F0),surfaceContainerHighest=Color(0xFFF0F0F0),secondaryContainer=Color(0xFFE0E0E0),onSecondaryContainer=Color.Black,onSurfaceVariant=Color.DarkGray,secondary=Color.DarkGray)else darkColorScheme(primary=blue,background=ink,surface=Color(0xFF181E29),surfaceContainer=Color(0xFF141B28),surfaceContainerHigh=Color(0xFF181E29),surfaceContainerHighest=Color(0xFF202A3C),secondaryContainer=Color(0xFF283A5C),onSecondaryContainer=Color.White)
     val view=LocalView.current
+    val appContext=remember{view.context.applicationContext}
+    var pages by remember{mutableStateOf(loadPageConfig(appContext,SurfacePage.values().toList(),{it.id},{it.canHide}))}
+    fun updatePages(mutate:(PageOrderConfig<SurfacePage>)->Unit){
+        val next=pages.copy();mutate(next);pages=next;savePageConfig(appContext,next)
+        SurfacePage.byTab(tab)?.let{current->
+            if(next.isHidden(current))tab=(next.visible().firstOrNull{it!=SurfacePage.Settings}?:SurfacePage.Usage).tabIndex
+        }
+    }
     SideEffect { generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()?.window?.let{window->WindowCompat.getInsetsController(window,window.decorView).apply{isAppearanceLightStatusBars=eink;isAppearanceLightNavigationBars=eink}} }
     LaunchedEffect(eink){client.setManualRefresh(eink)}
     MaterialTheme(colorScheme=colors){
-        Scaffold(bottomBar={NavigationBar{listOf("用量","事项","来源").forEachIndexed{i,label->NavigationBarItem(selected=tab==i,onClick={tab=i;selected=null},icon={Text(listOf("◴","≡","◉")[i])},label={Text(label)},modifier=Modifier.testTag("tab-$i"))}}}){padding->
+        Scaffold(bottomBar={NavigationBar{pages.visible().forEach{page->NavigationBarItem(selected=if(page==SurfacePage.Settings)settings else tab==page.tabIndex&&!settings,onClick={if(page==SurfacePage.Settings)settings=true else{tab=page.tabIndex;settings=false};selected=null},icon={Text(page.glyph)},label={Text(page.title)},modifier=Modifier.testTag("tab-${page.tabIndex}"))}}}){padding->
             Column(Modifier.padding(padding).fillMaxSize().background(colors.background)){
                 Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text("OCTOOOO",color=colors.primary,letterSpacing=3.sp);TextButton(onClick={settings=true},modifier=Modifier.testTag("settings")){Text("连接设置")}}
+                avatar?.let { Image(it.asImageBitmap(), "当前形象", Modifier.padding(start=20.dp).size(64.dp)) }
                 when(tab){
-                    0->UsageScreen(state,eink){tab=1}
+                    3->ConsumptionPane(client,state,!settings,display=false)
+                    5->CompanionVoicePane(client,onRequestMic)
+                    0->UsageScreen(state,eink){tab=if(!pages.isHidden(SurfacePage.Inbox))SurfacePage.Inbox.tabIndex else (pages.visible().firstOrNull{it!=SurfacePage.Settings}?:SurfacePage.Usage).tabIndex}
                     1->BoxWithConstraints(Modifier.fillMaxSize()){
                         val activities=state.items.filter{it.kind=="activity"}
                         if(maxWidth>=700.dp){Row{
@@ -157,6 +214,10 @@ class MainActivity:ComponentActivity(){
             }
         }
         if(settings){ModalBottomSheet(sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),onDismissRequest={settings=false}){Column(Modifier.fillMaxWidth().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
+            Text("语音与形象",style=MaterialTheme.typography.headlineSmall)
+            Text("两项独立、默认关闭。朗读服务与外发预算请在主人端配置。")
+            TextButton(onClick={client.presentationCredentials()?.let { credentials -> speechScope.launch(Dispatchers.IO) { speaker.toggleAvatar(credentials) } }},enabled=state.connected&&!state.mock&&avatarConfigurable){Text(if(!avatarConfigurable) "形象由主人端设置" else if(avatarDesired) "形象开" else "形象关")}
+            TextButton(onClick={speaker.stop()}){Text("停止朗读")}
             Text("设备配对",style=MaterialTheme.typography.headlineSmall)
             Text("在主人端核对配对码并批准来源和用量范围。",style=MaterialTheme.typography.bodySmall)
             OutlinedTextField(value=endpoint,onValueChange={endpoint=it},label={Text("HTTPS 网关地址")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("endpoint"))
@@ -167,12 +228,27 @@ class MainActivity:ComponentActivity(){
             Text(state.pushStatus,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("push-status"))
             Row{TextButton(onClick=onEnablePush,enabled=!state.mock && state.connected){Text("启用系统提醒")};TextButton(onClick=onDisablePush){Text("停用系统提醒")}}
             Text("提醒仅显示有更新；打开后重新取数，不自动已读。手表使用手机通知镜像。",style=MaterialTheme.typography.bodySmall)
+            Text("页面",style=MaterialTheme.typography.headlineSmall)
+            Text("勾选展示；上下箭头调整顺序，底栏按此顺序排列。新页面自动列入。",style=MaterialTheme.typography.bodySmall)
+            pages.effectiveOrder().forEachIndexed{index,page->
+                Row(verticalAlignment=Alignment.CenterVertically){
+                    Text("${index+1}",modifier=Modifier.width(28.dp),color=colors.onSurfaceVariant)
+                    Text(page.title,modifier=Modifier.weight(1f))
+                    TextButton(onClick={updatePages{it.move(page,-1)}},enabled=index>0,modifier=Modifier.testTag("page-up-${page.id}")){Text("上移")}
+                    TextButton(onClick={updatePages{it.move(page,1)}},enabled=index<pages.effectiveOrder().size-1,modifier=Modifier.testTag("page-down-${page.id}")){Text("下移")}
+                    if(page.canHide)Switch(checked=!pages.isHidden(page),onCheckedChange={show->updatePages{it.setHidden(page,!show)}},modifier=Modifier.testTag("page-toggle-${page.id}"))
+                    else Text("常驻",style=MaterialTheme.typography.bodySmall)
+                }
+            }
             Row{Switch(checked=eink,onCheckedChange={eink=it},modifier=Modifier.testTag("eink"));Text("BOOX 黑白 / 手动刷新")}
             TextButton(onClick={client.refresh();settings=false}){Text("刷新并返回")}
             Text("合成演示 · 无真实来源",style=MaterialTheme.typography.titleMedium)
             listOf("calm" to "平静用量","running" to "任务运行","attention" to "需要查看","stale" to "过期采样","unknown" to "未知用量").forEach{(id,label)->TextButton(onClick={client.mock(id);settings=false},modifier=Modifier.testTag("mock-$id")){Text(label)}}
             Spacer(Modifier.height(24.dp))
         }}}
+        if (state.attentionNotice && state.error == null) AlertDialog(onDismissRequest={client.clearAttentionNotice()},
+            title={Text("有事项需要查看")}, text={Text("请打开未读事项查看详情。Agent 操作请回到原工具处理，关闭此提醒不会回答或批准。")},
+            confirmButton={TextButton(onClick={client.clearAttentionNotice()}){Text("知道了")}})
         state.error?.let{message->AlertDialog(onDismissRequest={client.clearError()},title={Text("请求未完成")},text={Text(message)},confirmButton={TextButton(onClick={client.clearError()}){Text("知道了")}})}
     }
 }

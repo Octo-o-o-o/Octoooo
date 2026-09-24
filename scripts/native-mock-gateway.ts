@@ -1,3 +1,4 @@
+import { consumptionConfig, consumptionReader } from "../tests/helpers/consumption.js";
 import { createServer } from "node:http";
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,8 +14,9 @@ import { validR6Contract } from "../src/contracts-r6.js";
 const dir = mkdtempSync(join(tmpdir(), "octoooo-native-mock-"));
 const owner = "native-fixture-owner-0123456789012345";
 const source = "native-fixture-source-0123456789012345";
-const gateway = new Gateway({ host:"127.0.0.1", port:19341, databasePath:join(dir,"state.sqlite"), eventLogPath:join(dir,"events.jsonl"), providerInventoryPath:resolve("devices.yaml"), ownerToken:owner, sourceToken:source, pairingTtlMs:120000, maxBodyBytes:32768, callback:null, ntfy:null });
+const gateway = new Gateway({ host:"127.0.0.1", port:19341, databasePath:join(dir,"state.sqlite"), eventLogPath:join(dir,"events.jsonl"), providerInventoryPath:resolve("devices.yaml"), ownerToken:owner, sourceToken:source, pairingTtlMs:120000, maxBodyBytes:32768, callback:null, ntfy:null, consumption:consumptionConfig }, { consumptionReader });
 const address = await gateway.start();
+const consumptionCatalog = await (await fetch(address.url+"/v2/owner/management",{headers:{Authorization:`Bearer ${owner}`,"Octoooo-Consumption-Version":"1","Octoooo-Protocol-Version":"1.1.0"}})).json() as {consumption_keys:Array<{key:string}>};
 const now = new Date().toISOString();
 const activityIDs: string[] = [];
 for (let i = 0; i < 51; i++) {
@@ -42,10 +44,13 @@ const timer = setInterval(() => { void (async () => {
     for (const pairing of gateway.store.listPendingPairings(new Date().toISOString())) {
       if (!["apple-", "android-", "harmony-"].some(prefix => pairing.device_id.startsWith(prefix))) continue;
       const profile = pairing.requested_profile === null ? {} : JSON.parse(pairing.requested_profile) as Record<string,string>;
-      const readonly = profile.form_factor === "wearable";
-      const approved = await ownerRequest(`/v1/pairings/${pairing.code}/approve`,"POST",{role:"surface",target:"web-surface",scopes:readonly ? ["activity:view","quota:view"] : ["activity:view","activity:read","quota:view"],profile});
+      const readonly = ["wearable","ambient","iot"].includes(profile.form_factor ?? "");
+      const capabilities = JSON.parse(pairing.requested_capabilities ?? "[]") as string[];
+      const consumption = !readonly && capabilities.includes("consumption_v1");
+      if (consumption) { profile.occasion = "work"; profile.auth_class = "strong"; profile.presentation_cap = "full"; }
+      const approved = await ownerRequest(`/v1/pairings/${pairing.code}/approve`,"POST",{role:"surface",target:"web-surface",scopes:readonly ? ["activity:view","quota:view"] : ["activity:view","activity:read","quota:view",...(consumption ? ["consumption:view"] : [])],profile});
       const binding = await approved.json() as {token:string};
-      await ownerRequest(`/v1/owner/devices/${pairing.device_id}/query-grant`,"PUT",grant);
+      await ownerRequest(`/v1/owner/devices/${pairing.device_id}/query-grant`,"PUT",{...grant,source_keys:[...grant.source_keys,...(consumption ? consumptionCatalog.consumption_keys.map(row=>row.key) : [])]});
       granted.add(pairing.device_id);
       const sample = await fetch(address.url+"/v2/sync/snapshot?limit=200",{headers:{Authorization:`Bearer ${binding.token}`,"x-octo-device-id":pairing.device_id}});
       const page: unknown = await sample.json();

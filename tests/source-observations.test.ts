@@ -141,6 +141,9 @@ describe("read-only sources", () => {
     expect(displayAccountLabel("claude", "claude", "claude · Browser 4")).toBe("Browser 4");
     expect(displayAccountLabel("claude", "claude")).toBe("");
     expect(displayAccountLabel("default", "kimi")).toBe("");
+    expect(displayAccountLabel("7gt28f5nmz@privaterelay.appleid.com", "claude", "claude")).toBe("");
+    expect(displayAccountLabel("7gt28f5nmz", "claude")).toBe("");
+    expect(displayAccountLabel("a".repeat(64), "claude", "claude")).toBe("");
   });
   it("list 按账号保留最新窗口，compact 清掉同账号更早窗口", () => {
     const { store } = fixture();
@@ -231,6 +234,24 @@ describe("source observation freshness", () => {
     expect(at(10).get("running")).toMatchObject({ status: "running", availability: "stale", reason: "expired" });
     expect(at(30).get("waiting")?.availability).toBe("healthy");
     expect(at(31).get("waiting")).toMatchObject({ status: "needs_attention", availability: "stale", reason: "expired" });
+  });
+
+  it("orders listed tasks by status priority then newest observation first", () => {
+    const { source } = fixture();
+    const at = (minutesAgo: number) => new Date(Date.parse(time) - minutesAgo * 60_000).toISOString();
+    const task = (id: string, status: string, observed: string) => ({
+      schema_version: "1.2.0" as const, ...identity, native_id: id,
+      source_observed_at: observed, observation_id: `obs-${id}`,
+      status: status as "running" | "needs_attention" | "idle" | "completed" | "failed" | "unknown",
+      capability: "observe" as const, availability: "healthy" as const, reason: null, title: `Task ${id}`,
+    });
+    source.ingest(task("done-new", "completed", at(10)), at(10));
+    source.ingest(task("running", "running", at(3)), at(3));
+    source.ingest(task("done-old", "completed", at(200)), at(200));
+    source.ingest(task("waiting", "needs_attention", at(25)), at(25));
+    source.ingest(task("idle-new", "idle", at(5)), at(5));
+    expect(source.list(undefined, Date.parse(time)).map((item) => item.native_id))
+      .toEqual(["waiting", "running", "done-new", "done-old", "idle-new"]);
   });
 
   it("does not mark idle or unknown stale, and hides every status after 3 days", () => {

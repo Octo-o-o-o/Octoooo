@@ -28,7 +28,7 @@ public struct AssistantReply: Decodable, Sendable {
     public var spoken: String { Self.spoken(speech: speech, text: text) }
 
     public static func spoken(speech: String?, text: String) -> String {
-        if let speech, !speech.isEmpty { return speech }
+        if let speech, !speech.isEmpty { return truncateUtf8(speech, 300) }
         return truncateUtf8(text, 300)
     }
 }

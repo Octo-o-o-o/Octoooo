@@ -9,14 +9,40 @@ struct SettingsPane: View {
     @ObservedObject var store: SurfaceStore
     @ObservedObject var media: DisplayMedia
     @Binding var address: String
+    @Binding var pages: SurfacePageConfig
     var onVoice: () -> Void
     @State private var photoItems: [PhotosPickerItem] = []
     @State private var importMusic = false
     @State private var importAlbum = false
     @State private var allowLockScreenActions = AssistantSettings.allowLockScreenActions
+    @AppStorage(FontStep.defaultsKey) private var fontStepRaw = 0
 
     var body: some View {
         Form {
+            Section("语音与形象") {
+                Text("默认关闭。Siri 和快捷指令继续用系统声音，应用不会再云合成一遍。形象没有嘴图时保持静止，不是 Live2D。")
+                    .font(.footnote)
+            }
+            Section("字体大小") {
+                Picker("档位", selection: $fontStepRaw) {
+                    ForEach(FontStep.allCases, id: \.rawValue) { step in
+                        Text(step.label).tag(step.rawValue)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("settings-fontstep")
+                Text("0 为默认；-1 更紧凑能看到更多内容，+1~+3 逐级放大适合远距离观看。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Section("页面") {
+                ForEach(Array(pages.effectiveOrder.enumerated()), id: \.element) { index, tab in
+                    pageRow(index: index, last: pages.effectiveOrder.count - 1, tab: tab)
+                }
+                Text("勾选展示；上下箭头调整顺序，滑动与底栏按此顺序切换。新页面自动列入。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
             Section("设备配对") {
                 Text("连接受控网关后，在主人端核对配对码并批准来源和用量范围。iPad 使用独立设备身份。").font(.footnote)
                 TextField("https://网关地址", text: $address)
@@ -132,6 +158,34 @@ struct SettingsPane: View {
         }
         .fileImporter(isPresented: $importAlbum, allowedContentTypes: [.folder], allowsMultipleSelection: false) { result in
             if case .success(let urls) = result, let url = urls.first { media.importAlbum(url) }
+        }
+    }
+}
+
+private extension SettingsPane {
+    func pageRow(index: Int, last: Int, tab: SurfaceTab) -> some View {
+        HStack(spacing: 14) {
+            Text("\(index + 1)").font(.subheadline).foregroundStyle(.secondary).frame(width: 22)
+            Text(tab.title)
+            Spacer()
+            Button(action: { $pages.wrappedValue.move(tab, by: -1) }) {
+                Image(systemName: "chevron.up")
+            }
+            .disabled(index == 0)
+            .accessibilityIdentifier("page-up-\(tab.rawValue)")
+            Button(action: { $pages.wrappedValue.move(tab, by: 1) }) {
+                Image(systemName: "chevron.down")
+            }
+            .disabled(index == last)
+            .accessibilityIdentifier("page-down-\(tab.rawValue)")
+            if tab.canHide {
+                Toggle("显示", isOn: Binding(get: { !pages.isHidden(tab) },
+                                           set: { $pages.wrappedValue.setHidden(tab, !$0) }))
+                    .labelsHidden()
+                    .accessibilityIdentifier("page-toggle-\(tab.rawValue)")
+            } else {
+                Text("常驻").font(.footnote).foregroundStyle(.secondary)
+            }
         }
     }
 }

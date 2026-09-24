@@ -2,6 +2,8 @@
 #include "audio/PcmMix.h"
 #include "identity/Identity.h"
 #include "platform/Uuid.h"
+#include "platform/VolumeKeyGesture.h"
+#include "platform/AdjustmentKeyMode.h"
 #include "platform/DisplayOrient.h"
 #include "platform/Endpoint.h"
 #include "platform/TouchMap.h"
@@ -9,11 +11,13 @@
 #include "session/PairingPolicy.h"
 #include "session/Recovery.h"
 #include "media/Library.h"
+#include "audio/HitlChime.h"
 #include "session/AmbientPrefs.h"
 #include "sync/DisplayAmbient.h"
 #include "sync/StagingStore.h"
 #include "sync/UsageBoard.h"
 #include "ui/DisplaySkin.h"
+#include "audio/SpeechMode.h"
 
 #include <cstdlib>
 #include <filesystem>
@@ -194,6 +198,7 @@ void test_usage_board() {
     using anyvia::display::usage_label;
     using anyvia::display::usage_window_name;
     using anyvia::display::usage_row_sizes;
+    using anyvia::display::usage_account_label;
     using anyvia::display::usage_cards;
     UsageWindow unknown;
     expect(usage_label(unknown) == "未知", "missing usage is 未知");
@@ -221,6 +226,20 @@ void test_usage_board() {
     week.window_minutes = 10080;
     const auto cards = usage_cards({claude, week});
     expect(!cards.empty() && cards[0].name == "Claude" && cards[0].rows.size() == 2, "claude featured two windows");
+    UsageWindow named;
+    named.provider = "codex";
+    named.account = std::string(64, 'b');
+    named.account_label = "wyxgcp";
+    UsageWindow hashed;
+    hashed.provider = "claude";
+    hashed.account_label = std::string(64, 'a');
+    hashed.account = hashed.account_label;
+    UsageWindow relay;
+    relay.provider = "claude";
+    relay.account = std::string(64, 'c');
+    relay.account_label = "7gt28f5nmz";
+    expect(usage_account_label(named) == "wyxgcp" && usage_account_label(hashed).empty() && usage_account_label(relay).empty(),
+           "opaque usage accounts hidden");
 }
 
 void test_ambient_and_skin() {
@@ -254,7 +273,11 @@ void test_prefs_and_library() {
     using anyvia::display::DisplaySkin;
     using anyvia::display::load_ambient_prefs;
     using anyvia::display::save_ambient_prefs;
+    using anyvia::display::cycle_hitl_chime;
+    using anyvia::display::hitl_chime_known;
+    using anyvia::display::hitl_chime_label;
     using anyvia::display::scan_media;
+    using anyvia::display::synth_hitl_wav;
     const auto dir = std::filesystem::temp_directory_path() / "anyvia-ambient-test";
     std::filesystem::remove_all(dir);
     const auto prefs_file = dir / "prefs.json";
@@ -265,13 +288,31 @@ void test_prefs_and_library() {
     prefs.volume = 45;
     prefs.folder = "piano";
     prefs.shuffle = true;
+    prefs.hitl_chime = "knock";
+    prefs.page_order = {"inbox", "usage", "consumption", "settings", "standby"};
+    prefs.page_hidden = {"standby"};
     save_ambient_prefs(prefs_file, prefs);
     struct stat st {};
     expect(::stat(prefs_file.c_str(), &st) == 0 && (st.st_mode & 0777) == 0600, "prefs 0600");
     const auto loaded = load_ambient_prefs(prefs_file);
     expect(loaded.skin == DisplaySkin::Mist && loaded.idle_sec == 90 && !loaded.photos && loaded.volume == 45 &&
-               loaded.folder == "piano" && loaded.shuffle,
+               loaded.folder == "piano" && loaded.shuffle && loaded.hitl_chime == "knock",
            "prefs roundtrip");
+    expect(loaded.page_order.size() == 5 && loaded.page_order.front() == "inbox" &&
+               loaded.page_order.back() == "standby" && loaded.page_hidden.size() == 1 &&
+               loaded.page_hidden.front() == "standby",
+           "page config roundtrip");
+    expect(cycle_hitl_chime("bell") == "drop" && cycle_hitl_chime("off") == "bell", "chime cycle");
+    expect(std::string(hitl_chime_label("drop")) == "水滴" && !hitl_chime_known("nope"), "chime names");
+    const auto bell = synth_hitl_wav("bell");
+    const auto drop = synth_hitl_wav("drop");
+    const auto knock = synth_hitl_wav("knock");
+    expect(bell.size() > 44 && drop.size() > 44 && knock.size() > 44 && synth_hitl_wav("off").empty(), "chime wavs");
+    expect(bell[0] == 'R' && bell[8] == 'W' && drop != knock, "chime distinct");
+    {
+        std::ofstream(prefs_file) << "{\"hitl_chime\":\"nope\"}\n";
+    }
+    expect(load_ambient_prefs(prefs_file).hitl_chime == "bell", "unknown chime falls back");
     const auto photos = dir / "octoooo" / "photos";
     const auto music = dir / "octoooo" / "music" / "ambient";
     std::filesystem::create_directories(photos);
@@ -308,7 +349,63 @@ void test_voice_round() {
 
 }  // namespace
 
+void test_volume_gesture() {
+    using Gesture = anyvia::display::VolumeKeyGesture;
+    using Action = Gesture::Action;
+    Gesture key;
+    key.press(0);
+    expect(key.tick(699) == Action::None, "hold threshold does not fire early");
+    expect(key.release(699) == Action::Volume, "short press changes volume on release");
+    expect(key.release(700) == Action::None, "duplicate release ignored");
+    key.press(1000);
+    key.press(1200);
+    expect(key.tick(1700) == Action::Brightness, "long press starts brightness despite repeat press");
+    expect(key.tick(1750) == Action::None, "brightness repeat bounded");
+    expect(key.tick(1880) == Action::Brightness, "long hold repeats brightness");
+    expect(key.release(1900) == Action::None, "long release never changes volume");
+    key.press(2000);
+    expect(key.release(2700) == Action::Brightness, "release at threshold remains long press");
+    key.press(3000);
+    key.reset();
+    expect(key.tick(5000) == Action::None, "lost input resets held key");
+}
+
+void test_adjustment_mode() {
+    using Mode = anyvia::display::AdjustmentKeyMode;
+    Mode mode;
+    mode.press(1, false, true);
+    expect(!mode.brightness(1, false), "expired brightness HUD allows short volume press");
+    expect(mode.brightness(1, true), "hidden HUD allows long brightness press");
+    mode.press(1, true, false);
+    expect(!mode.brightness(1, false) && !mode.brightness(1, true), "volume HUD locks short and long presses to volume");
+    mode.press(-1, true, true);
+    expect(mode.brightness(-1, false) && mode.brightness(-1, true), "brightness HUD locks short and long presses to brightness");
+    expect(!mode.brightness(1, true), "opposite key does not change held key mode");
+    mode.press(1, 3999 < Mode::display_ms, false);
+    expect(!mode.brightness(1, true), "hold begun before expiry retains volume mode");
+    mode.press(1, 4000 < Mode::display_ms, false);
+    expect(mode.brightness(1, true), "new press at expiry restores long brightness gesture");
+    expect(Mode::display_ms == 1600 * 5 / 2, "HUD duration is two and a half times original");
+}
+
+void test_speech_mode() {
+    using anyvia::display::SpeechSourceMode;
+    using anyvia::display::select_speech_mode;
+    using anyvia::display::sprite_pose;
+    expect(select_speech_mode("", true) == SpeechSourceMode::Gateway, "leftover direct key stays on the gateway path");
+    expect(select_speech_mode("direct", true) == SpeechSourceMode::Direct, "explicit direct still uses the key");
+    expect(select_speech_mode("direct", false) == SpeechSourceMode::None, "direct without a key stays off");
+    expect(select_speech_mode("gateway", true) == SpeechSourceMode::Gateway, "gateway mode ignores a leftover key");
+    const double energy[] = {0.01, 0.10, 0.40};
+    expect(std::string(sprite_pose(0, 20, energy, 3, false, true)) == "idle", "no mouth image stays on the poster");
+    expect(std::string(sprite_pose(20, 20, energy, 3, true, true)) == "mouth_half", "player clock selects half mouth");
+    expect(std::string(sprite_pose(40, 20, energy, 3, true, true)) == "mouth_open", "player clock selects open mouth");
+    expect(std::string(sprite_pose(40, 20, energy, 3, true, false)) == "mouth_closed", "stopped playback closes the mouth");
+}
+
 int main() {
+    test_adjustment_mode();
+    test_volume_gesture();
     test_endpoint();
     test_touch_map();
     test_display_orient();
@@ -323,6 +420,7 @@ int main() {
     test_ambient_and_skin();
     test_prefs_and_library();
     test_voice_round();
+    test_speech_mode();
     if (failures != 0) {
         std::cerr << failures << " failed\n";
         return 1;

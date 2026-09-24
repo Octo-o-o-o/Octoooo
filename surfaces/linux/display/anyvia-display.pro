@@ -3,6 +3,8 @@ CONFIG += c++17
 INCLUDEPATH += src
 LIBS += -lasound -lpthread
 HEADERS += \
+    src/audio/DoubaoResponse.h \
+    src/audio/SpeechOutput.h \
     src/audio/MusicPlayer.h \
     src/media/WeatherClient.h \
     src/platform/KeyPad.h \
@@ -10,6 +12,7 @@ HEADERS += \
 SOURCES += \
     src/app/main.cpp \
     src/audio/AlsaCapture.cpp \
+    src/audio/HitlChime.cpp \
     src/audio/MusicPlayer.cpp \
     src/audio/PcmMix.cpp \
     src/identity/Identity.cpp \

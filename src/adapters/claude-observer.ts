@@ -1,25 +1,11 @@
+import { compatibleHookObservation } from "./compatible-hooks.js";
 import { createHash } from "node:crypto";
 import { ClientError } from "../client-error.js";
 import { identityText, observationInput, type ObservationInput, type SourceIdentity, type SourceStatus } from "../source-observations.js";
 
 /** Consumes hook stdin/export records only; never opens transcript_path or executes hook output. */
 export function claudeHookObservation(identity: SourceIdentity, input: unknown, observedAt: string, eventId: string): ObservationInput {
-  if (!input || typeof input !== "object" || Array.isArray(input)) throw new ClientError("Claude hook 输入无效");
-  const record = input as Record<string, unknown>;
-  const nativeId = identityText(record.session_id);
-  identityText(eventId);
-  const event = record.hook_event_name;
-  let state: SourceStatus;
-  if (["UserPromptSubmit", "PreToolUse", "PostToolUse"].includes(String(event))) state = "running";
-  else if (event === "PermissionRequest" || (event === "Notification" && record.notification_type === "permission_prompt")) state = "needs_attention";
-  else if (event === "Stop" || event === "SessionStart") state = "idle";
-  else if (event === "StopFailure") state = "failed";
-  else if (event === "SessionEnd") state = "unknown";
-  else throw new ClientError("Claude hook 事件不受支持");
-  return observationInput({ schema_version: "1.2.0", ...identity, native_id: nativeId,
-    observation_id: createHash("sha256").update(JSON.stringify([identity, eventId])).digest("hex"),
-    source_observed_at: observedAt, status: state, capability: "observe", title: "Claude Code 任务",
-    availability: "healthy", reason: state === "failed" ? "source_failure" : null });
+  return compatibleHookObservation(identity, input, observedAt, eventId);
 }
 
 /** A captured stream-json export describes past output, not current session liveness. */

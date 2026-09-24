@@ -104,7 +104,7 @@ esp_err_t octo_audio_init(void)
     return ESP_OK;
 }
 
-static esp_err_t start_recording(const char *activity_id, bool assistant)
+static esp_err_t start_recording(const char *activity_id, bool assistant, bool discard)
 {
     if (s_recording) {
         return ESP_ERR_INVALID_STATE;
@@ -121,7 +121,7 @@ static esp_err_t start_recording(const char *activity_id, bool assistant)
     }
     s_length = 0;
     s_stop_requested = false;
-    s_cancel_requested = false;
+    s_cancel_requested = discard;
     s_assistant = assistant;
     strlcpy(s_activity_id, activity_id != NULL ? activity_id : "", sizeof(s_activity_id));
     s_recording = true;
@@ -135,12 +135,18 @@ static esp_err_t start_recording(const char *activity_id, bool assistant)
 
 esp_err_t octo_audio_start(const char *activity_id)
 {
-    return start_recording(activity_id, false);
+    return start_recording(activity_id, false, false);
 }
 
 esp_err_t octo_audio_start_assistant(void)
 {
-    return start_recording(NULL, true);
+    return start_recording(NULL, true, false);
+}
+
+esp_err_t octo_audio_probe(void)
+{
+    /* Discard even on timeout or codec failure: diagnostics never upload. */
+    return start_recording(NULL, false, true);
 }
 
 void octo_audio_stop(void)

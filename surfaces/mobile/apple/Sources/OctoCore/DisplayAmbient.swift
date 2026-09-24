@@ -258,6 +258,10 @@ public enum DisplayAmbient {
             let key = "\(sourceId(of: parent)):\(sourceNative(of: parent))"
             return SourceTaskGroup(parent: parent, children: (children[key] ?? []).sorted { observedAt(of: $0) > observedAt(of: $1) })
         }
+        .sorted {
+            if lockTaskRank($0.familyStatus) != lockTaskRank($1.familyStatus) { return lockTaskRank($0.familyStatus) < lockTaskRank($1.familyStatus) }
+            return $0.observedAt > $1.observedAt
+        }
     }
 
     public static func lockTasks(_ items: [SyncItem], limit: Int = 8) -> [LockTask] {
