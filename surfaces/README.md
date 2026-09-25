@@ -14,7 +14,7 @@
 | `mobile/shared/fixtures` | 各平台 golden fixtures（Swift / Gradle 测试按相对路径读取） |
 | `HuaWei_GT3/` | GT3 Lite 页面、伴机桥接协议与 Python 合成宿主；含 `bridge.test.mjs` 与 unittest |
 | `scripts/` | `verify-surfaces.sh --platform apple|android|harmony|watches --mode mock` 与各平台构建/模拟器脚本 |
-| `artifacts` | **符号链接** → 原候选目录的 `artifacts/`（12 GB：android-sdk、AVD、DerivedData、历次 verify 结果）。gitignored，不入库 |
+| `artifacts/` | 本地制品目录（约 14 GB：android-sdk、AVD、DerivedData、历次 verify 结果、`apple-simulators.json`）。2026-09-25 由原候选目录移入，gitignored，不入库 |
 
 ## 运行
 
@@ -24,8 +24,8 @@
 - HarmonyOS 首次构建前在 `mobile/harmonyos` 执行 `/Applications/DevEco-Studio.app/Contents/tools/ohpm/bin/ohpm install --all`（`oh_modules/` gitignored；缺它时 `entry@ohosTest` 编译报找不到 `@ohos/hypium`）。`build-profile.json5` 不含签名配置，命令行只产出 `entry-default-unsigned.hap`；DevEco 自动签名会把本机证书路径与加密口令写回该文件，提交前须剥掉。
 - Apple 真机签名构建：`xcodebuild ... -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM=<Team ID>`；工程默认 `CODE_SIGNING_ALLOWED: NO`，Team 与 profile 不入库。
 - 构建产物（`build/`、`.build/`、`.gradle/`、`.hvigor/`、`oh_modules/`、`xcuserdata/`）全部 gitignored；主仓 vitest / eslint / tsc 不扫描本目录，各平台门禁只通过 `scripts/verify-surfaces.sh` 运行。
-- 制品符号链接指向的原候选目录若移动，需要重建 `surfaces/artifacts` 链接；重跑门禁会在链接目标下新建 `verify-*` 目录。
+- `artifacts/r6/android-avd/*.ini` 的 `path=` 写的是绝对路径，移动仓库后要同步修改；重跑门禁会在 `artifacts/r6/` 下新建 `verify-*` 目录。
 
 ## 证据级别
 
-软件门禁、owner 自有模拟器、真机三级分开记录，见 [docs/profiles/r6-surfaces.md](../docs/profiles/r6-surfaces.md)。iPhone 真机安装的是原候选目录 `artifacts/r6/r7-device-derived-signed` 的签名 Debug 制品；并入不改变已安装版本。
+软件门禁、owner 自有模拟器、真机三级分开记录，见 [docs/profiles/r6-surfaces.md](../docs/profiles/r6-surfaces.md)。iPhone 真机安装的是 r7 时构建的签名 Debug 制品；该构建目录已在 2026-09-25 磁盘清理中删除，已安装版本不受影响，需要重装时重新签名构建。
