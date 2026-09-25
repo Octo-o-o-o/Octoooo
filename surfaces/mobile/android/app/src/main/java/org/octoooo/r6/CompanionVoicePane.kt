@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -72,6 +73,8 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
     val unknownDelivery = queue.any { it.optString("state") == "delivery_unknown" }
     val sessionBusy = queue.any { it.optString("state") == "delivered" || it.optString("state") == "dispatching" }
     val targetReady = target !is VoiceTarget.Unavailable
+    val surfaceState by client.state.collectAsStateWithLifecycle()
+    val live = surfaceState.connected && !surfaceState.mock
 
     fun rows(value: JSONObject, key: String): List<JSONObject> =
         value.optJSONArray(key)?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList()
@@ -222,6 +225,7 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
 
     fun startRecording() {
         if (phase != CompanionPhase.Ready && phase != CompanionPhase.Failed) return
+        if (!live) { status = "尚未连接真实来源，请先在「连接设置」完成配对。"; return }
         onRequestMic { allowed ->
             if (!allowed) { phase = CompanionPhase.Failed; status = "需要麦克风权限才能说话。"; return@onRequestMic }
             if (!recorder.start()) { phase = CompanionPhase.Failed; status = "麦克风暂时不可用，请稍后重试。"; return@onRequestMic }
@@ -336,7 +340,8 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
             }
             if (lines.isEmpty() && queue.isEmpty()) item {
                 Text(
-                    if (catalogNote.isNotEmpty()) catalogNote else "按住下方按钮说话，识别后自动提交；也可以直接输入文字。",
+                    if (!live) "尚未连接真实来源，语音与提问不可用；请先在「连接设置」完成配对。"
+                    else if (catalogNote.isNotEmpty()) catalogNote else "按住下方按钮说话，识别后自动提交；也可以直接输入文字。",
                     style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
                 )
             }
@@ -363,7 +368,7 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = text, onValueChange = { text = it },
-                    enabled = !busy && pending == null && !unknownDelivery,
+                    enabled = !busy && pending == null && !unknownDelivery && live,
                     placeholder = { Text("输入问题") },
                     modifier = Modifier.weight(1f).testTag("voice-input"),
                 )
@@ -380,10 +385,10 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
                     }
                     val enabled = when {
                         phase == CompanionPhase.Sending -> false
-                        pending != null -> true
+                        pending != null -> live
                         unknownDelivery -> false
-                        text.isNotBlank() -> true
-                        else -> targetReady
+                        text.isNotBlank() -> live
+                        else -> targetReady && live
                     }
                     Box(
                         Modifier.size(56.dp).clip(CircleShape)

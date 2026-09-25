@@ -5,6 +5,8 @@
 #include <alsa/asoundlib.h>
 
 #include <chrono>
+#include <cstdlib>
+#include <fstream>
 #include <thread>
 
 namespace anyvia::display {
@@ -67,6 +69,46 @@ int AlsaCapture::elapsed_ms() const {
 }
 
 void AlsaCapture::loop(std::string device) {
+    const char* feed = std::getenv("ANYVIA_MIC_FILE");
+    if (feed != nullptr && feed[0] != '\0') {
+        std::ifstream in(feed, std::ios::binary);
+        if (!in) {
+            failed_.store(true);
+            running_.store(false);
+            return;
+        }
+        opened_.store(true);
+        const std::size_t frames = 1024;
+        std::vector<std::int16_t> raw(frames);
+        const std::size_t limit = static_cast<std::size_t>(kSampleRate) * static_cast<std::size_t>(kMaxVoiceMs) / 1000;
+        const auto period = std::chrono::nanoseconds(
+            static_cast<long long>(frames) * 1000000000LL / kSampleRate);
+        while (running_.load()) {
+            const auto tick = std::chrono::steady_clock::now();
+            in.read(reinterpret_cast<char*>(raw.data()), static_cast<std::streamsize>(frames * 2));
+            const auto got = static_cast<std::size_t>(in.gcount()) / 2;
+            if (got < frames) {
+                if (in.eof()) in.clear();
+                std::fill(raw.begin() + static_cast<std::ptrdiff_t>(got), raw.end(), 0);
+            }
+            if (elapsed_ms() >= kSettleMs) {
+                level_.store(smooth_level(level_.load(), voice_meter(raw.data(), frames)));
+            }
+            {
+                std::lock_guard<std::mutex> guard(lock_);
+                if (mono_.size() < limit) {
+                    const auto room = limit - mono_.size();
+                    const auto take = frames < room ? frames : room;
+                    mono_.insert(mono_.end(), raw.begin(), raw.begin() + static_cast<std::ptrdiff_t>(take));
+                }
+            }
+            if (elapsed_ms() >= kMaxVoiceMs) break;
+            const auto spent = std::chrono::steady_clock::now() - tick;
+            if (spent < period) std::this_thread::sleep_for(period - spent);
+        }
+        running_.store(false);
+        return;
+    }
     snd_pcm_t* pcm = nullptr;
     if (snd_pcm_open(&pcm, device.c_str(), SND_PCM_STREAM_CAPTURE, 0) < 0) {
         failed_.store(true);
