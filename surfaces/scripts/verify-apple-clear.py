@@ -30,6 +30,7 @@ struct DeviceCredentials { let deviceID: String }
   var session = 0; var credentials: DeviceCredentials? = DeviceCredentials(deviceID:"old")
   var endpoint: String? = "synthetic"; var items = ["old-content"]
   var status = "connected"; var pushStatus = ""; var pushToken: String? = "synthetic"
+  var agentConversationID: String? = "old-conversation"
   var pushOperation: Task<Void, Never>?; var stopNotifications: (() -> Void)?
   var deletes: [String] = []; let gate = Gate()
   func stop() { session += 1; items = [] }
@@ -43,7 +44,7 @@ METHODS
     let f = Fixture()
     let clear = Task { await f.clearPairing() }
     while !f.gate.waiting { await Task.yield() }
-    precondition(f.items.isEmpty && f.credentials == nil && CredentialVault.cleared,
+    precondition(f.items.isEmpty && f.credentials == nil && f.agentConversationID == nil && CredentialVault.cleared,
                  "local pairing must clear before the network completes")
     f.credentials = DeviceCredentials(deviceID:"new"); f.items = ["new-content"]
     f.gate.open(); await clear.value

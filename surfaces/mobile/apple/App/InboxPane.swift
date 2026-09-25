@@ -105,6 +105,7 @@ struct InboxPane: View {
                     Button { selectedActivity = item.id } label: {
                         activityRow(item)
                     }
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier("activity-\(item.id)")
                 }
             }
@@ -146,6 +147,7 @@ struct InboxPane: View {
         }
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 
     private func taskRow(_ item: SyncItem, childCount: Int = 0, expanded: Bool = false, indent: Bool = false, observedAt: String? = nil, onToggle: (() -> Void)? = nil) -> some View {

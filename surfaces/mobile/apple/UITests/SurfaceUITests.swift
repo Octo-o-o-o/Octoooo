@@ -59,7 +59,10 @@ final class SurfaceUITests: XCTestCase {
         XCTAssertFalse(app.buttons["project-discard"].exists)
         XCTAssertTrue(app.staticTexts["project-pending-retained"].exists)
         app.buttons["voice-cancel"].tap()
-        app.buttons["voice-fab"].tap()
+        XCTAssertTrue(app.buttons["离开并丢弃未发送文字"].waitForExistence(timeout: 5)); app.buttons["离开并丢弃未发送文字"].tap()
+        wait(for: [expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.buttons["voice-cancel"])], timeout: 10)
+        let fab = app.buttons.matching(identifier: "voice-fab").allElementsBoundByIndex.first { $0.isHittable }
+        XCTAssertNotNil(fab); fab?.tap()
         XCTAssertTrue(app.staticTexts["project-pending-retained"].waitForExistence(timeout: 10))
         XCTAssertTrue((app.textFields["project-question"].value as? String)?.contains("恢复草稿不要提交") == true)
         app.buttons["project-send"].tap()
@@ -149,10 +152,10 @@ final class SurfaceUITests: XCTestCase {
         app.buttons["消耗"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["$0.12"].firstMatch.waitForExistence(timeout:20), app.debugDescription)
         let shot = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); shot.name = "consumption-native"; shot.lifetime = .keepAlways; add(shot)
-        for label in ["7 日", "90 日", "30 日"] {
-            app.buttons[label].firstMatch.tap()
-            XCTAssertTrue(app.staticTexts["$0.12"].firstMatch.waitForExistence(timeout:10))
-        }
+        app.buttons["consumption-source-codex"].tap()
+        XCTAssertEqual(app.staticTexts["consumption-today-money"].label, "$0.12")
+        app.buttons["consumption-source-all"].tap()
+        XCTAssertEqual(app.staticTexts["consumption-today-money"].label, "$0.24")
         app.buttons["用量"].firstMatch.tap()
         XCTAssertFalse(app.staticTexts["$0.12"].firstMatch.exists)
         app.buttons["消耗"].firstMatch.tap()
@@ -164,7 +167,9 @@ final class SurfaceUITests: XCTestCase {
 
     @MainActor func testRealSyntheticGatewayPairingPaginationReadAndGrantRemoval() async throws {
         let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
-        XCTAssertTrue(app.staticTexts["已用 42%"].waitForExistence(timeout:30))
+        let usage = app.staticTexts["已用 42%"]; let deadline = Date().addingTimeInterval(30)
+        while !usage.exists && Date() < deadline { app.buttons["用量"].firstMatch.tap(); _ = usage.waitForExistence(timeout:3) }
+        XCTAssertTrue(usage.exists)
         app.buttons["attention-banner"].tap()
         let item = app.buttons["activity-00000000-0000-4000-8000-000000000001"]
         XCTAssertTrue(item.waitForExistence(timeout:10)); item.tap()
