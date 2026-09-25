@@ -288,10 +288,12 @@ Android-D=智慧屏、Android-C=伴随端、Linux-D=GM800、Harmony=HarmonyOS。
 - AI Passport：本机未接实物，仅有编译/分区证据。`LOG_DEFAULT_LEVEL` 降为 WARN 才压进分区（INFO 日志字符串约 190KB），代价是调试期看不到 INFO 日志，已在 `firmware/ai-passport/README.md` 记录。
 - 共享客户端测试：`firmware/shared/octo_assistant/tests/` 真网关集成用例全过。
 
-未验证/受限项：
+未验证/受限项（2026-09-25 二轮真机后更新）：
 
-- GM800 队列态真机走查（设备掉线，需物理恢复）；
-- Android instrumentation 与 HarmonyOS 真机/模拟器（无设备）；
-- AI Passport 真机三键与麦克风（未接设备）；
+- ~~GM800 队列态真机走查~~ **已完成**：串口/LAN（root@192.168.31.240）恢复后，借新增的 `ANYVIA_MIC_FILE` 馈送做了完整端到端——F11 开语音层→新选择器 chips→选 Octoooo 项目→真实 PCM 转写「帮我查看一下这个项目的最新任务进度，谢谢」→POST 202→「问题已保存，正在排队交给项目」→队列轮询「项目已接收(delivered)」→「未完成(failed)」。通用助手轮次同样真实走通（转写→回复渲染）。截图在 `artifacts/gm800-screenshots/`。馈送为 env 门控调试路径，走查后已还原服务。
+- Android SMART_DISPLAY（TB350XC adb）：新选择器/相位 UI 渲染验证；真实麦克风录音→ASR→助手回复整条链路实机走通（收音到环境人声并完成回复）；项目目录在 HTTP 配对下如实显示「项目列表不可用」（agentRequest 要求 HTTPS 入口，LAN TLS 入口为自签仅转发 agent-input，智慧屏走 HTTP 属预期拒绝）。
+- Android 伴随端（同机 companion 变体）：新「语音」tab 渲染验证（选择器/composer/按住说话提示）；走查暴露并已修复两个缺口——manifest 缺 `RECORD_AUDIO`、未配对时可触发录音冒裸「Check failed.」（已加 live 门控）。完整 E2E 需 HTTPS 配对（LAN 无受信证书），本机不可达，标记为环境受限。
+- HarmonyOS（5KLBB25B07200565 hdc）：hap 已安装（org.octoooo.r6.harmony，已有配对记录 harmony-65595d82），但设备锁屏且黑屏，`aa start` 与注入手势均无法远程解锁，**需人工解锁后补走查**。
+- AI Passport：USB 未枚举（预期 SN `4C:11:AE:30:B8:70` 未出现，现有 usbmodem 口分别是 Tab5/GM800/Dell 声卡），编译证据保留，**需确认数据线/供电**。
 - Passport pending 仅内存级（断电按送达未知如实显示，方案已允许）；
 - Tab5 截图传输为 USB-JTAG 无流控，偶发单行丢失，脚本跨次补齐机制兜底。
