@@ -1,6 +1,8 @@
 # 2026-09-27 main 整合与双向核对
 
-状态：本地候选已整合、缺陷已修复，一个独立 reviewer 的问题已闭环。下列记录区分当前测试、历史证据和正式平台验收。提交后仍须在干净 HEAD 执行完整门禁并核对 GitHub CI；该轮的 SHA、退出码和远端结果保存于本机 `artifacts/reconciliation-20260927/` 与 GitHub 对应提交的 Actions，不能用本段代替实际成功记录。
+状态：本地整合、修复、一个 subagent 独立复核和干净提交门禁已完成；源码已推送 GitHub。**远端 CI 被账户账单/支出额度阻止启动，尚未完成远端验收，因此暂不清理架构 worktree/分支。**这不是代码测试失败，也不能记成远端通过。
+
+已推送并通过本地完整门禁的源码提交为 `e1822a309ea8e4cd73dadc1bfa6d0c1cf6222272`。对应 [Actions run 36290488996](https://github.com/Octo-o-o-o/Octoooo/actions/runs/36290488996) 的三个 job 均为 failure、steps 为空；检查 annotations 明确说明账户付款失败或需增加 spending limit，未开始执行。需要账户持有人在 Billing & plans 处理后重跑。本文后续文档收尾不改变该源码；最终提交和 Actions 状态以 GitHub 实际记录为准。
 
 ## 范围与逐项清单
 
@@ -15,7 +17,7 @@
 
 入口 main 为 `afb0c67158ffb76be8481a0e94f61eb8dd8529a1`。唯一其他本地分支 `codex/architecture-p0-p1` 的旧 HEAD `251f7134dd29623b29090979e996958b108d069f` 已是 main 祖先，但 worktree 中 126 个路径仍有未提交候选。主仓候选保存为 `62a1ad7`，架构候选保存为 `481d7b5`，17 处冲突逐项裁决后合并为 `b825ea1`。这些提交证明保存/合并，不代表发布门禁通过。
 
-原始 binary patch、未提交/未跟踪文件压缩包、Git bundle 和 SHA256 保存在仓库外 `../Octoooo-recovery-20260927/`。Harmony `.idea` 为本机 IDE 状态，已备份并忽略。保留 vendored cJSON 原始字节与摘要，仅限定排除其上游空白告警。架构工作树的 9027 个 artifact（1,025,879,937 字节）已逐文件复制并校验，两个同路径不同内容文件单独存入恢复目录，没有覆盖主仓证据。清理前还须保存其 ignored 制品/测试输出并确认全部提交已在远端 main；依赖和编译缓存可重建。
+原始 binary patch、未提交/未跟踪文件压缩包、Git bundle 和 SHA256 保存在仓库外 `../Octoooo-recovery-20260927/`。Harmony `.idea` 为本机 IDE 状态，已备份并忽略。保留 vendored cJSON 原始字节与摘要，仅限定排除其上游空白告警。架构工作树的 9027 个 artifact（1,025,879,937 字节）已逐文件复制并校验，两个同路径不同内容文件单独存入恢复目录，没有覆盖主仓证据。另已将 336 个 ignored 制品/测试输出打包并逐文件校验（归档 69,069,759 字节），恢复目录内有摘要。全部本地分支提交都已包含在已推送 main 中；依赖和编译缓存可重建。因远端 CI 阻塞，工作树和分支当前仍保留。
 
 ## 问题与裁决
 
@@ -46,7 +48,9 @@ reviewer 独立运行首批 4 个 suite / 38 项检查，并独立运行消费 1
 
 | 检查 | 已观察结果与证据 |
 |---|---|
-| 完整 `pnpm gate`（第三轮，review 修复前） | exit 0；88 suites / 1520 项，Chromium 2 suites / 62 项；包含 lint/typecheck/client一致性/e2e/build。最终提交必须另跑，不能复用为最终 HEAD 结论 |
+| 完整 `pnpm gate`（第三轮，review 修复前） | exit 0；88 suites / 1520 项，Chromium 2 suites / 62 项；包含 lint/typecheck/client一致性/e2e/build。保留为中途记录，不复用为最终提交结论 |
+| 最终干净源码提交完整门禁 | `e1822a3` 的 `release-gate-third` exit 0：88 suites / 1521 项，Chromium 2 suites / 62 项；lint/typecheck/client一致性/e2e/build 全通过 |
+| 最终仓外及边界门禁 | `release-package`、`release-delivery`、`release-boundaries` 和 `git diff --check` 均 exit 0；`release-receipt.json` 绑定 SHA、清洁状态和日志摘要 |
 | review 定向回归 | 3 suites / 88 项 exit 0；后续消费 15 项 exit 0 |
 | `test:architecture-package` | exit 0，仓外 Node/browser/C host 与行为向量 |
 | `test:delivery` 第四轮 | exit 0，仓外包、双 Origin、消费授权与真实 avatar 解码上传；产物 `artifacts/architecture-delivery-1jFE0h` |
@@ -65,4 +69,4 @@ reviewer 独立运行首批 4 个 suite / 38 项检查，并独立运行消费 1
 
 本轮不调用真实 Agent/模型或发送真实 IM，不刷写设备、不安装常驻 Gateway、不修改全局 hook。历史模型调用次数、unknown、TTS `NOT_ACCEPTED`、Tab5 长稳、原生答复和真实渠道缺项继续有效。Harmony 签名/模拟器、Linux Qt、物理设备/后台推送/七天使用与正式平台发布门禁没有由本次主线测试关闭。公共许可证/维护人仍待 owner 决策，不影响本次已有私有 GitHub 仓库的源码同步。
 
-GitHub 推送与 worktree 清理只能在最终干净提交通过所需检查之后执行；本地恢复资料保留，不因清理而删除。最终交付以实际远端 SHA、Actions 状态及清理回执为准。
+本地检查通过后已普通 push main，未 force push。远端 CI 的账户阻塞尚待解除，清理工作树/分支保留到远端检查闭环之后；恢复资料始终保留。最终交付不能写成全部完成或全绿。
