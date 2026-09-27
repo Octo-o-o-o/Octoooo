@@ -210,7 +210,7 @@ describe("HTTP + WebSocket 网关", () => {
     expect(pageResponse.headers.get("content-security-policy")).toContain(
       "object-src 'none'",
     );
-    expect(await pageResponse.text()).toContain("ANYVIA");
+    expect(await pageResponse.text()).toContain("<title>Anyvia</title>");
     const deviceIdScript = await fetch(`${address.url}/device-id.js`);
     expect(deviceIdScript.status).toBe(200);
     expect(await deviceIdScript.text()).toContain("getRandomValues");

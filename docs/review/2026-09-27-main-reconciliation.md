@@ -59,7 +59,7 @@ reviewer 独立运行首批 4 个 suite / 38 项检查，并独立运行消费 1
 | Linux | C++ host compile-tests exit 0；本次没有 Qt/GM800 实机重建 |
 | 文档资产 | JSON/XML/PNG 解析及 4 HTML 渲染通过，视觉组合图已核对 |
 
-失败历史保留：首次安装因 pnpm 无 TTY exit 1，改用 CI=true 冻结安装后通过；首轮类型检查发现合并类型错误并修复。gate 第一轮 Node 顶层 document 失败，第二轮 3 个 owner 浏览器入口失败，第三轮通过。delivery 第二轮因 fixture 未给消费强授权失败，修正后通过。Android 首次构建因 recorder context 失败；UI 最初实际 OK(11) 却被旧硬编码 6 拒绝，修正为 9 项明确选择。display 先被权限弹窗挡住，再发现 fixture 缺 read scope；两项均已修正。Android 12 多次暴露未滚动配对按钮/异步层级窗口，单纯等待未解决；增加可见性后仍出现旧绑定恢复；IME Default 诊断亦失败，未当成产品通过。最终逐用例清绑定并断言新审批/凭据，关闭键盘后滚动，phone/pad/Android12 各完整 9 项通过。最终干净 HEAD 第一轮 `release-gate` 又发现 Gateway 静态页断言仍期待 OCTOOOO（87 suites/1520 项通过、1 项失败）；按已定 Anyvia 品牌更新断言后另跑完整门禁。所有旧失败文件保持原退出码。
+失败历史保留：首次安装因 pnpm 无 TTY exit 1，改用 CI=true 冻结安装后通过；首轮类型检查发现合并类型错误并修复。gate 第一轮 Node 顶层 document 失败，第二轮 3 个 owner 浏览器入口失败，第三轮通过。delivery 第二轮因 fixture 未给消费强授权失败，修正后通过。Android 首次构建因 recorder context 失败；UI 最初实际 OK(11) 却被旧硬编码 6 拒绝，修正为 9 项明确选择。display 先被权限弹窗挡住，再发现 fixture 缺 read scope；两项均已修正。Android 12 多次暴露未滚动配对按钮/异步层级窗口，单纯等待未解决；增加可见性后仍出现旧绑定恢复；IME Default 诊断亦失败，未当成产品通过。最终逐用例清绑定并断言新审批/凭据，关闭键盘后滚动，phone/pad/Android12 各完整 9 项通过。最终干净 HEAD 第一轮 `release-gate` 又发现 Gateway 静态页断言仍期待 OCTOOOO（87 suites/1520 项通过、1 项失败）；第二轮把断言误写为全大写 ANYVIA，仍失败；核对实际 HTML 后改为精确 `<title>Anyvia</title>`，定向通过后另跑完整门禁。所有旧失败文件保持原退出码。
 
 ## 未替代的验收与发布边界
 
