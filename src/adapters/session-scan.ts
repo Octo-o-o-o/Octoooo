@@ -182,6 +182,12 @@ function stateFromAge(ageMs: number, waiting: boolean): SourceStatus {
   return "completed";
 }
 
+/** 扫描观测对应的会话最后活动时间（transcript/库记录时间，毫秒），供入库方判断是否晚于 hook 上报。 */
+const activityAt = new WeakMap<ObservationInput, number>();
+export function sessionActivityAt(value: ObservationInput): number | undefined {
+  return activityAt.get(value);
+}
+
 function observation(
   identity: SourceIdentity,
   native: string,
@@ -196,7 +202,7 @@ function observation(
   const safeTitle = clipTitle(title).slice(0, TITLE_MAX) || fallbackTitle(identity.source_id);
   const native_id = nativeId(native);
   const parent = parentNative && nativeId(parentNative) !== native_id ? nativeId(parentNative) : undefined;
-  return observationInput({
+  const value = observationInput({
     schema_version: "1.2.0",
     ...identity,
     native_id,
@@ -209,6 +215,8 @@ function observation(
     availability: "healthy",
     reason: status === "failed" ? "source_failure" : null,
   });
+  activityAt.set(value, at);
+  return value;
 }
 
 function fileTimes(file: string): { mtime: number } | null {
@@ -1266,7 +1274,7 @@ export class SessionScanner {
   private inFlight: Promise<number> | null = null;
   constructor(private readonly deps: {
     config: SessionScanConfig;
-    ingest: (observation: ObservationInput) => Promise<void> | void;
+    ingest: (observation: ObservationInput, activityAt: number | undefined) => Promise<void> | void;
     ingestUsage?: (fact: UsageFact) => void;
     forgetSubscriptionTokens?: () => void;
   }) {}
@@ -1299,7 +1307,7 @@ export class SessionScanner {
     let changed = 0;
     for (const observation of observations) {
       try {
-        await this.deps.ingest(observation);
+        await this.deps.ingest(observation, sessionActivityAt(observation));
         changed += 1;
       } catch { /* 暂停来源或非法观测不阻断其余会话 */ }
     }

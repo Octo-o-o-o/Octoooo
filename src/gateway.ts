@@ -134,6 +134,8 @@ interface ErrorBody {
   supported?: unknown;
 }
 
+/** hook 之后 transcript 仍可能追加收尾记录（如 stop_hook_summary）；超出此窗口的写入才算新活动。 */
+const HOOK_STATUS_GRACE_MS = 30_000;
 const AUDIO_SESSION_TTL_MS = 120_000;
 const AUDIO_SWEEP_INTERVAL_MS = 30_000;
 const AUDIO_MAX_TOTAL_BYTES = 1024 * 1024;
@@ -449,6 +451,8 @@ export class Gateway {
   private readonly journalHooks: EventJournalHooks;
   private quotaSampler: QuotaSampler | null = null;
   private sessionScanner: SessionScanner | null = null;
+  /** hook 上报成为当前事实的会话：source_key → 上报时间与状态；扫描只凭文件年龄推断，不应推翻它。 */
+  private readonly hookStatus = new Map<string, { at: number; status: SourceObservation["status"] }>();
   private nativePush: NativePush | null = null;
   private readonly pushSender: PushSender;
   private readonly audioSessions = new Map<string, AudioSession>();
@@ -1132,6 +1136,9 @@ export class Gateway {
         this.requireStaticToken(request, this.config.sourceToken);
         const { changed, observation } = this.observations.ingest(observationInput(await this.readJson(request)));
         const result = { changed, observation };
+        if (result.changed) {
+          this.hookStatus.set(sourceIdentityKey(observation, observation.native_id), { at: Date.parse(observation.source_observed_at), status: observation.status });
+        }
         // 与 adapter 入库同一口径：成为当前事实的上报证明该来源实例可达；重复与迟到观测不推进健康水位。
         if (result.changed) {
           const { source_id, instance_id, host_id } = result.observation;
@@ -2557,7 +2564,10 @@ export class Gateway {
     if (config === undefined || !config.enabled) return;
     const scanner = new SessionScanner({
       config,
-      ingest: async (input) => {
+      ingest: async (input, activityAt) => {
+        // Stop 等 hook 之后 transcript 没有新活动时，按文件年龄推断的 running/idle 不能覆盖 hook 状态，否则结束后会继续显示运行中约 2 分钟。
+        const hook = this.hookStatus.get(sourceIdentityKey(input, input.native_id));
+        if (hook !== undefined && hook.status !== input.status && activityAt !== undefined && activityAt <= hook.at + HOOK_STATUS_GRACE_MS) return;
         const { changed, observation } = this.observations.ingest(input);
         const result = { changed, observation };
         if (result.changed) {
