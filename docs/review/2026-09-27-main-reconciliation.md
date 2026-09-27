@@ -1,8 +1,10 @@
 # 2026-09-27 main 整合与双向核对
 
-状态：本地整合、修复、一个 subagent 独立复核和干净提交门禁已完成；源码已推送 GitHub。**远端 CI 被账户账单/支出额度阻止启动，尚未完成远端验收，因此暂不清理架构 worktree/分支。**这不是代码测试失败，也不能记成远端通过。
+状态：**本轮主线整合、双向审计、缺陷修复、一个 subagent 独立复核、本地验收、GitHub 源码同步和本地 worktree/分支清理已完成。**用户于 2026-09-27 明确授权本轮以本地验证代替 GitHub CI，暂不等待其所述的 10 月 1 日恢复。远端 CI 的未执行/失败历史保留，不记作通过。
 
-已推送并通过本地完整门禁的源码提交为 `e1822a309ea8e4cd73dadc1bfa6d0c1cf6222272`。对应 [Actions run 36290488996](https://github.com/Octo-o-o-o/Octoooo/actions/runs/36290488996) 的三个 job 均为 failure、steps 为空；检查 annotations 明确说明账户付款失败或需增加 spending limit，未开始执行。需要账户持有人在 Billing & plans 处理后重跑。本文后续文档收尾不改变该源码；最终提交和 Actions 状态以 GitHub 实际记录为准。
+源码候选 `e1822a309ea8e4cd73dadc1bfa6d0c1cf6222272` 及其文档收尾提交 `333c41d30861a079f2658e1c34d36607584a687c` 均在干净 HEAD 上通过全部本地门禁并已推送。后一提交的完整门禁是 `closeout-gate`（1521 项 + Chromium 62 项）、`closeout-package`、`closeout-delivery`、`closeout-boundaries` 和 `git diff --check`，全部 exit 0。当前收尾仅修改本记录，源码与该已验提交相同，复用其测试证据并单独检查文档差异和清理状态。
+
+[Actions run 36290748742](https://github.com/Octo-o-o-o/Octoooo/actions/runs/36290748742) 的三个 job 因账户付款/支出额度未开始执行；按本次授权，它不再阻塞此次交付和清理。本次没有修改 GitHub 付款、额度或工作流，也没有安排自动重跑。
 
 ## 范围与逐项清单
 
@@ -17,7 +19,7 @@
 
 入口 main 为 `afb0c67158ffb76be8481a0e94f61eb8dd8529a1`。唯一其他本地分支 `codex/architecture-p0-p1` 的旧 HEAD `251f7134dd29623b29090979e996958b108d069f` 已是 main 祖先，但 worktree 中 126 个路径仍有未提交候选。主仓候选保存为 `62a1ad7`，架构候选保存为 `481d7b5`，17 处冲突逐项裁决后合并为 `b825ea1`。这些提交证明保存/合并，不代表发布门禁通过。
 
-原始 binary patch、未提交/未跟踪文件压缩包、Git bundle 和 SHA256 保存在仓库外 `../Octoooo-recovery-20260927/`。Harmony `.idea` 为本机 IDE 状态，已备份并忽略。保留 vendored cJSON 原始字节与摘要，仅限定排除其上游空白告警。架构工作树的 9027 个 artifact（1,025,879,937 字节）已逐文件复制并校验，两个同路径不同内容文件单独存入恢复目录，没有覆盖主仓证据。另已将 336 个 ignored 制品/测试输出打包并逐文件校验（归档 69,069,759 字节），恢复目录内有摘要。全部本地分支提交都已包含在已推送 main 中；依赖和编译缓存可重建。因远端 CI 阻塞，工作树和分支当前仍保留。
+原始 binary patch、未提交/未跟踪文件压缩包、Git bundle 和 SHA256 保存在仓库外 `../Octoooo-recovery-20260927/`。Harmony `.idea` 为本机 IDE 状态，已备份并忽略。保留 vendored cJSON 原始字节与摘要，仅限定排除其上游空白告警。架构工作树的 9027 个 artifact（1,025,879,937 字节）已逐文件复制并校验，两个同路径不同内容文件单独存入恢复目录，没有覆盖主仓证据。另已将 336 个 ignored 制品/测试输出打包并逐文件校验（归档 69,069,759 字节），恢复目录内有摘要。全部本地分支提交都已包含在已推送 main 中；依赖和编译缓存可重建。获得本地验收授权后，再次核对 9027 个 artifact 和 336 个制品与备份的 SHA256 一致，并确认分支为远端 main 祖先；已用 Git 删除旧 worktree 与 `codex/architecture-p0-p1`，主仓仅保留 main。恢复目录未删除。
 
 ## 问题与裁决
 
@@ -69,4 +71,4 @@ reviewer 独立运行首批 4 个 suite / 38 项检查，并独立运行消费 1
 
 本轮不调用真实 Agent/模型或发送真实 IM，不刷写设备、不安装常驻 Gateway、不修改全局 hook。历史模型调用次数、unknown、TTS `NOT_ACCEPTED`、Tab5 长稳、原生答复和真实渠道缺项继续有效。Harmony 签名/模拟器、Linux Qt、物理设备/后台推送/七天使用与正式平台发布门禁没有由本次主线测试关闭。公共许可证/维护人仍待 owner 决策，不影响本次已有私有 GitHub 仓库的源码同步。
 
-本地检查通过后已普通 push main，未 force push。远端 CI 的账户阻塞尚待解除，清理工作树/分支保留到远端检查闭环之后；恢复资料始终保留。最终交付不能写成全部完成或全绿。
+本地检查通过后已普通 push main，未 force push。根据用户后续授权，以本地门禁完成本轮验收，旧 worktree 与分支已清理，恢复资料保留。完成范围是本轮代码/文档整合与本地验收，不代表历史真机或远端 CI 全绿。
