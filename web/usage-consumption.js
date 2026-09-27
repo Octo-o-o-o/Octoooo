@@ -1,3 +1,4 @@
+import { gatewayUrl } from "./gateway-url.js";
 const node = (tag, text, className) => {
   const result = document.createElement(tag);
   if (text !== undefined) result.textContent = text;
@@ -161,7 +162,7 @@ export function mountConsumption(access) {
     const current = () => sequence === request && access.visible() && access.current(identity);
     status.textContent = "";
     try {
-      const response = await fetch("/v2/consumption?days=30", {
+      const response = await fetch(gatewayUrl("/v2/consumption?days=30"), {
         headers: { ...access.headers(), "Octoooo-Consumption-Version": "1" }, cache: "no-store", signal: controller.signal,
       });
       if (!current()) return;

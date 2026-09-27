@@ -1,4 +1,14 @@
 import { mountConsumption } from "./usage-consumption.js";
+import { DeviceClient } from "./client.js";
+import { taskPanel } from "./tasks.js";
+const ownerMode = location.pathname === "/owner";
+const configuredGateway = document.querySelector('meta[name="anyvia-gateway"]')?.content;
+const client = new DeviceClient({ baseUrl: configuredGateway || location.origin });
+const tasks = taskPanel(client, document.querySelector("#task-panel"));
+function bindClient() {
+  const token = localStorage.getItem(storageKeys.token);
+  client.bind(token ? { id: deviceId(), token } : null);
+}
 import {
   clearLocalIdentity,
   loadOrCreateDeviceId,
@@ -442,7 +452,7 @@ function applyOwnerFetchedActivity(activity, seq, options) {
 }
 
 async function fetchJson(url, options = {}, headers = {}) {
-  const response = await fetch(url, {
+  const response = await fetch(client.url(url), {
     ...options,
     headers: { ...(options.headers ?? {}), ...headers },
   });
@@ -466,6 +476,7 @@ function isOwnerUnauthorized(error) {
 }
 
 async function ownerFetchJson(url, options = {}) {
+  if (!ownerMode) throw new Error("请在独立 Owner 入口管理");
   try {
     return await fetchJson(url, options, ownerHeaders());
   } catch (error) {
@@ -548,25 +559,12 @@ function pairLabel() {
 }
 
 function requestPairing() {
-  const message = {
-    type: "pair.request",
-    device_id: deviceId(),
-    label: pairLabel(),
-  };
-  if (state.protocol === "1.1.0") {
-    message.protocol_version = "1.1.0";
-    message.capabilities = state.capabilities;
-  }
-  send(message);
+  send(client.pairingMessage(deviceId(), pairLabel(), state.protocol, state.capabilities));
 }
 
 function sendAuth(token) {
-  const message = { type: "auth", device_id: deviceId(), token };
-  if (state.protocol === "1.1.0") {
-    message.protocol_version = "1.1.0";
-    message.capabilities = state.capabilities;
-  }
-  send(message);
+  client.bind({ id: deviceId(), token });
+  send(client.authMessage(state.protocol, state.capabilities));
 }
 
 function handleSocketMessage(message) {
@@ -613,6 +611,7 @@ function handleSocketMessage(message) {
       device != null && typeof device === "object" && Array.isArray(device.scopes)
         ? device.scopes.filter((scope) => typeof scope === "string")
         : [];
+    bindClient();
     syncComposerAccess();
     void consumptionPanel.refresh();
     $("#pairing").hidden = true;
@@ -672,6 +671,7 @@ function handleSocketMessage(message) {
     if (["auth_failed", "device_revoked", "authorization_changed"].includes(message.code)) {
       disarmSpeech();
       state.deviceEpoch = (state.deviceEpoch || 0) + 1;
+      client.invalidate();
       state.activities.clear();
       state.historyRequest = (state.historyRequest || 0) + 1;
       $("#history-list").replaceChildren();
@@ -682,6 +682,7 @@ function handleSocketMessage(message) {
       state.authed = false;
       state.deviceScopes = [];
       if (message.code !== "authorization_changed") localStorage.removeItem(storageKeys.token);
+      bindClient(); tasks.clear();
       const note = message.code === "authorization_changed" ? "授权已变化或接入暂停，等待重新同步" : "设备授权已失效，请重新配对";
       clearQuota(note);
       consumptionPanel.clear(note);
@@ -786,8 +787,9 @@ async function submitActivityAction(activityId, action) {
 
 function connect() {
   if (state.stopped) return;
-  const protocol = location.protocol === "https:" ? "wss:" : "ws:";
-  const socket = new WebSocket(`${protocol}//${location.host}/ws?consumption=1`);
+  const socketUrl = new URL(client.socketUrl());
+  socketUrl.searchParams.set("consumption", "1");
+  const socket = new WebSocket(socketUrl);
   state.socket = socket;
   setConnection("连接中", "offline");
   socket.addEventListener("message", (event) => {
@@ -805,6 +807,7 @@ function connect() {
   socket.addEventListener("close", (event) => {
     if (state.socket !== socket) return;
     state.deviceEpoch = (state.deviceEpoch || 0) + 1;
+    client.invalidate();
     state.authed = false;
     disarmSpeech();
     clearQuota("连接已断开，重连后重新读取用量");
@@ -1737,7 +1740,7 @@ async function refreshQuota() {
   }
   const request = ++state.quotaRequest;
   try {
-    const response = await fetch("/v1/quota", { headers: deviceHeaders(), cache: "no-store" });
+    const response = await fetch(client.url("/v1/quota"), { headers: deviceHeaders(), cache: "no-store" });
     if (request !== state.quotaRequest || !state.authed) return;
     if (!response.ok) {
       clearQuota(response.status === 403
@@ -1748,7 +1751,7 @@ async function refreshQuota() {
     const data = await response.json();
     if (request === state.quotaRequest && state.authed) acceptQuota(data.quota);
     try {
-      const usage = await fetch("/v2/usage", { headers: deviceHeaders(), cache: "no-store" });
+      const usage = await fetch(client.url("/v2/usage"), { headers: deviceHeaders(), cache: "no-store" });
       if (request !== state.quotaRequest || !state.authed) return;
       if (usage.ok) {
         const body = await usage.json();
@@ -1956,6 +1959,7 @@ function renderSources() {
 }
 
 async function refreshSources() {
+  bindClient(); void tasks.load();
   if (!state.authed) {
     clearSources("连接后才能读取来源任务");
     return;
@@ -1963,7 +1967,7 @@ async function refreshSources() {
   const request = ++state.sourcesRequest;
   state.sourcesPending = true;
   try {
-    const response = await fetch("/v2/source-observations", { headers: deviceHeaders(), cache: "no-store" });
+    const response = await fetch(client.url("/v2/source-observations"), { headers: deviceHeaders(), cache: "no-store" });
     if (request !== state.sourcesRequest || !state.authed) return;
     if (!response.ok) {
       clearSources(response.status === 403
@@ -2430,7 +2434,7 @@ async function setContext(context) {
 
 function updateOwnerUI() {
   $("#owner-panel").hidden = !state.owner.unlocked;
-  $("#owner-lock-row").hidden = state.owner.unlocked;
+  $("#owner-lock-row").hidden = !ownerMode || state.owner.unlocked;
   applyPageNav();
   updateContextUI();
   if (state.view === "pairing") renderPendingApprovals();
@@ -2515,6 +2519,7 @@ async function setInboxScope(scope) {
 }
 
 async function unlockOwner(token) {
+  if (!ownerMode) return;
   rememberInboxDrafts();
   inboxDraftsByScope.owner = new Map();
   clearOwnerPrivilegedState();
@@ -2551,7 +2556,7 @@ function lockOwner() {
   clearOwnerPrivilegedState();
   state.owner.unlocked = false;
   state.owner.token = "";
-  sessionStorage.removeItem(ownerSessionKey);
+  if (ownerMode) sessionStorage.removeItem(ownerSessionKey);
   if (state.inboxScope === "owner") state.inboxScope = "device";
   closeDetail();
   stopDesk();
@@ -2837,7 +2842,7 @@ function boot() {
   applyFontStep(localStorage.getItem(prefKeys.fontStep) ?? "0");
   applyPageNav();
 
-  const sessionToken = sessionStorage.getItem(ownerSessionKey);
+  const sessionToken = ownerMode ? sessionStorage.getItem(ownerSessionKey) : null;
   if (sessionToken) {
     state.owner.token = sessionToken;
     state.owner.unlocked = true;

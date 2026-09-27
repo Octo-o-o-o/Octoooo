@@ -20,6 +20,9 @@ import type { AssistantLlmConfig } from "./assistant-llm.js";
 export interface GatewayConfig {
   feishu?: FeishuConfig;
   feishuError?: string;
+  serveWeb?: boolean;
+  webRoot?: string;
+  allowedOrigins?: string[];
   host: string;
   port: number;
   databasePath: string;
@@ -292,6 +295,8 @@ export function loadConfig(
   });
 
   return {
+    serveWeb: env.OCTO_SERVE_WEB !== "false",
+    allowedOrigins: parseAllowedOrigins(env.OCTO_WEB_ORIGINS),
     host,
     port,
     databasePath,
@@ -317,4 +322,15 @@ export function loadConfig(
 function optionalFeishu(env: NodeJS.ProcessEnv): { feishu?: FeishuConfig; feishuError?: string } {
   try { const feishu = parseFeishuConfig(env); return feishu ? { feishu } : {}; }
   catch { return { feishuError: "invalid_feishu_configuration" }; }
+}
+
+export function parseAllowedOrigins(raw: string | undefined): string[] {
+  return (raw ?? "").split(",").filter(Boolean).map((value) => {
+    const url = new URL(value.trim());
+    if (url.origin !== value.trim() || url.username || url.password ||
+      (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))) {
+      throw new Error("OCTO_WEB_ORIGINS requires exact HTTPS or loopback origins");
+    }
+    return url.origin;
+  });
 }

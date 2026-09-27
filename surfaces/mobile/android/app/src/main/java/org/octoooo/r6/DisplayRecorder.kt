@@ -7,7 +7,7 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
-class DisplayRecorder {
+class DisplayRecorder(private val context: android.content.Context) : AudioCapture {
     companion object {
         const val SAMPLE_RATE = 16_000
         const val MAX_MS = 15_000
@@ -27,11 +27,11 @@ class DisplayRecorder {
     private val buffer = ByteArrayOutputStream()
     private val lock = Any()
 
-    val recording: Boolean get() = running.get()
-    val level: Int get() = levelAtomic.get()
-    val elapsedMs: Long get() = if (startedAt == 0L) 0L else (System.currentTimeMillis() - startedAt).coerceAtMost(MAX_MS.toLong())
+    override val recording: Boolean get() = running.get()
+    override val level: Int get() = levelAtomic.get()
+    override val elapsedMs: Long get() = if (startedAt == 0L) 0L else (System.currentTimeMillis() - startedAt).coerceAtMost(MAX_MS.toLong())
 
-    fun start(): Boolean {
+    override fun start(): Boolean {
         if (!running.compareAndSet(false, true)) return false
         synchronized(lock) { buffer.reset() }
         levelAtomic.set(0)
@@ -72,7 +72,7 @@ class DisplayRecorder {
         return true
     }
 
-    fun stop(): ByteArray {
+    override fun stop(): ByteArray {
         running.set(false)
         thread?.join(800)
         thread = null
@@ -81,12 +81,13 @@ class DisplayRecorder {
         synchronized(lock) { return buffer.toByteArray() }
     }
 
-    fun cancel() {
+    override fun cancel() {
         stop()
         synchronized(lock) { buffer.reset() }
     }
 
     private fun openRecorder(minBuffer: Int): AudioRecord? {
+        if (context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) return null
         for (source in sources) {
             val recorder = try {
                 AudioRecord.Builder()
@@ -100,6 +101,8 @@ class DisplayRecorder {
                     )
                     .setBufferSizeInBytes(minBuffer * 2)
                     .build()
+            } catch (_: SecurityException) {
+                return null
             } catch (_: Exception) {
                 null
             }

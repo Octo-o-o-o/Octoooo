@@ -11,7 +11,7 @@ import { Inbox, owner, source } from "./r6-gateway.js";
 export const consumptionConfig: ConsumptionConfig = { executable: "/synthetic/reader", sha256: "a".repeat(64),
   sourceRoots: [], rootsIdentity: "fixture", sourceEnvironment: { HOME: "/synthetic", CODEX_HOME: "/synthetic/codex", CLAUDE_CONFIG_DIR: "/synthetic/claude" },
   providers: ["codex", "claude"], sourceIdentity: "synthetic-dataset", timeZone: "UTC", intervalMs: 300000, timeoutMs: 1000, staleMs: 900000 };
-export function costFixture(tool: "codex" | "claude" = "codex", now = Date.now()) {
+export function costFixture(tool: string = "codex", now = Date.now()) {
   return parseCodexBarCost([{ provider: tool, source: "local", currencyCode: "USD", provenance: "listPriceEstimate",
     historyDays: 90, updatedAt: new Date(now).toISOString(),
     coverage: { priced: 1, unpriced: 1, unmetered: 0, estimated: 0 },

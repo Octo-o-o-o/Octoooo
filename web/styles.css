@@ -1663,7 +1663,7 @@ html[data-fontstep="3"] .skin-picker {
 .management-form { display: grid; gap: 12px; margin-top: 12px; }
 .management-choice { display: flex; align-items: start; gap: 8px; overflow-wrap: anywhere; font-size: .85rem; }
 .management-choice input { flex: 0 0 auto; margin-top: 3px; }
-.management-grants { min-width: 0; display: grid; gap: 10px; border: 1px solid var(--line); padding: 12px; }
+.management-grants { min-width: 0; display: grid; gap: 10px; border: 1px solid var(--border); padding: 12px; }
 #managed-sources .setcard { padding: 16px; overflow-wrap: anywhere; }
 #managed-providers .row { flex-wrap: wrap; overflow-wrap: anywhere; }
 #avatar-canvas { width: min(100%, 280px); height: auto; background: #10141b; border: 1px solid var(--line); }
@@ -1696,3 +1696,9 @@ html[data-fontstep="3"] .skin-picker {
 #view-consumption .consumption-card > h3 { color: var(--text); }
 html[data-skin="phosphor"] #view-consumption .section-note,
 html[data-skin="phosphor"] #view-consumption .consumption-figures small { color: color-mix(in srgb, var(--text) 55%, var(--muted)); }
+
+.task-panel { margin-top: 28px; padding: 24px; border: 1px solid var(--border); border-radius: 18px; background: var(--panel); }
+.task-panel select, .task-panel textarea { display: block; width: 100%; margin: 12px 0; padding: 12px; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+.task-panel textarea { min-height: 96px; resize: vertical; }
+.task-panel .btn { margin: 0 8px 8px 0; }
+.task-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.7; }

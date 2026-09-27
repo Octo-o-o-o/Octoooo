@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.os.Build
 import android.Manifest
 import android.content.pm.PackageManager
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -16,11 +15,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
-import com.google.firebase.FirebaseApp
-import com.google.firebase.FirebaseOptions
-import com.google.firebase.messaging.FirebaseMessaging
-import com.google.android.gms.common.GoogleApiAvailabilityLight
-import com.google.android.gms.common.ConnectionResult
 import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -75,19 +69,11 @@ class MainActivity:ComponentActivity(){
     }
     private fun enableFirebase(expected:Int=pushIntent){
         if(expected!=pushIntent)return
-        if(GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(this)!=ConnectionResult.SUCCESS){client.pushStatus("没有可用 Google Play 服务 · 后台提醒未支持");return}
-        try{
-            val options=FirebaseOptions.Builder().setApplicationId(BuildConfig.FIREBASE_APP_ID).setProjectId(BuildConfig.FIREBASE_PROJECT_ID).setApiKey(BuildConfig.FIREBASE_API_KEY).setGcmSenderId(BuildConfig.FIREBASE_SENDER_ID).build()
-            if(FirebaseApp.getApps(this).isEmpty())FirebaseApp.initializeApp(this,options)
-            getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("octoooo_updates","Anyvia 更新",NotificationManager.IMPORTANCE_DEFAULT))
-            getSharedPreferences("octoooo-push",MODE_PRIVATE).edit().putBoolean("enabled",true).apply()
-            FirebaseMessaging.getInstance().isAutoInitEnabled=true
-            FirebaseMessaging.getInstance().token.addOnSuccessListener{token->if(expected==pushIntent)client.registerPushToken("fcm",token)}.addOnFailureListener{if(expected==pushIntent)client.pushStatus("FCM 不可用，请核对应用配置和网络")}
-        }catch(_:Exception){client.pushStatus("FCM 应用配置不可用")}
+        PushPlatform.enable(this,client){expected==pushIntent}
     }
     private fun enablePush(){
         pushIntent++;val expected=pushIntent
-        if(listOf(BuildConfig.FIREBASE_APP_ID,BuildConfig.FIREBASE_PROJECT_ID,BuildConfig.FIREBASE_API_KEY,BuildConfig.FIREBASE_SENDER_ID).any{it.isEmpty()}){client.pushStatus("此制品尚未配置 FCM 项目");return}
+        if(!PushPlatform.configured){client.pushStatus("此制品尚未配置 FCM 项目");return}
         lifecycleScope.launch{if(client.pushAvailable("fcm") && expected==pushIntent){
             if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){permissionIntent=expected;notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)}else enableFirebase(expected)
         }}
@@ -95,7 +81,7 @@ class MainActivity:ComponentActivity(){
     private fun disablePush(clearPairing:Boolean=false){
         pushIntent++
         getSharedPreferences("octoooo-push",MODE_PRIVATE).edit().putBoolean("enabled",false).apply()
-        if(FirebaseApp.getApps(this).isNotEmpty()){FirebaseMessaging.getInstance().isAutoInitEnabled=false;FirebaseMessaging.getInstance().deleteToken()}
+        PushPlatform.disable(this)
         getSystemService(NotificationManager::class.java).cancelAll()
         lifecycleScope.launch{client.disablePush(clearPairing)}
     }
@@ -120,7 +106,7 @@ class MainActivity:ComponentActivity(){
         })[SurfaceModel::class.java]
         client=model.client
         if(savedInstanceState==null)client.restoreIfPaired()
-        if(!display && getSharedPreferences("octoooo-push",MODE_PRIVATE).getBoolean("enabled",false) && BuildConfig.FIREBASE_APP_ID.isNotEmpty())enableFirebase()
+        if(!display && getSharedPreferences("octoooo-push",MODE_PRIVATE).getBoolean("enabled",false) && PushPlatform.configured)enableFirebase()
         if(display)requestDisplayStorage()
         setContent{
             if(display) DisplayApp(model.client,onClearPairing={disablePush(true)},onRequestMic={callback->

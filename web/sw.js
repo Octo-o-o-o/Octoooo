@@ -1,10 +1,13 @@
 /* Octoooo 应用壳 Service Worker：缓存外壳、API 永远走网络。 */
-const CACHE_NAME = "octoooo-shell-v10";
+const CACHE_NAME = "octoooo-shell-v11";
 
 const SHELL = [
   "/",
   "/styles.css",
   "/app.js",
+  "/client.js",
+  "/gateway-url.js",
+  "/tasks.js",
   "/device-id.js",
   "/presentation.js",
   "/usage-consumption.js",

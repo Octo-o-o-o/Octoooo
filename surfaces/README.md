@@ -21,7 +21,7 @@
 - 脚本以 `surfaces/` 为根，路径与原候选完全一致；主仓 core 默认取 `surfaces/` 的上级目录，可用 `OCTOOOO_CORE_CANDIDATE` 覆盖。
 - Linux 智慧屏核心：`bash surfaces/scripts/verify-surfaces.sh --platform linux --mode mock`，或 `surfaces/linux/display/compile-tests.sh`。这只证明本机 C++ 单测，不是 GM800 Ubuntu 真机。
 - Android 需要本地 `mobile/android/local.properties`（`sdk.dir=...`，gitignored）。
-- HarmonyOS 首次构建前在 `mobile/harmonyos` 执行 `/Applications/DevEco-Studio.app/Contents/tools/ohpm/bin/ohpm install --all`（`oh_modules/` gitignored；缺它时 `entry@ohosTest` 编译报找不到 `@ohos/hypium`）。`build-profile.json5` 不含签名配置，命令行只产出 `entry-default-unsigned.hap`；DevEco 自动签名会把本机证书路径与加密口令写回该文件，提交前须剥掉。
+- HarmonyOS 首次构建前在 `mobile/harmonyos` 执行 `/Applications/DevEco-Studio.app/Contents/tools/ohpm/bin/ohpm install --all`（`oh_modules/` gitignored；缺它时 `entry@ohosTest` 编译报找不到 `@ohos/hypium`）。`verify-surfaces.sh --platform harmony --mode mock` 现在在任何 Harmony 构建前运行 `harmony-unsigned-preflight.py`；发现 signingConfig/signingConfigs 声明即阻止，包括空声明或注释，需另行准备并审阅 unsigned 候选，不修改原签名配置。此检查不保证任意自定义构建插件不会签名。构建前必须检查 `build-profile.json5` 是否含现有签名配置，不能假设 `assembleHap` 只生成 unsigned：本次候选沿用了已有配置并执行了 SignHap。不得输出签名材料或擅改身份；本轮只记录 unsigned HAP 的构建/哈希，签名任务误执行单列在连续实施记录，未安装或部署。
 - Apple 真机签名构建：`xcodebuild ... -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM=<Team ID>`；工程默认 `CODE_SIGNING_ALLOWED: NO`，Team 与 profile 不入库。
 - 构建产物（`build/`、`.build/`、`.gradle/`、`.hvigor/`、`oh_modules/`、`xcuserdata/`）全部 gitignored；主仓 vitest / eslint / tsc 不扫描本目录，各平台门禁只通过 `scripts/verify-surfaces.sh` 运行。
 - `artifacts/r6/android-avd/*.ini` 的 `path=` 写的是绝对路径，移动仓库后要同步修改；重跑门禁会在 `artifacts/r6/` 下新建 `verify-*` 目录。

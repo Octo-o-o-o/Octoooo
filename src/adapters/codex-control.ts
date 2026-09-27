@@ -1,5 +1,6 @@
 import { WebSocket, type RawData } from "ws";
 import { CodexStdio, ownedRuntime, stdioProfile } from "./codex-stdio.js";
+import { NativeRejected as PortNativeRejected } from "../agent-input/port.js";
 import { ClientError } from "../client-error.js";
 
 import type { AgentControl, NativeThread, NativeTurn, ControlPolicy } from "../agent-control/contract.js";
@@ -16,10 +17,10 @@ export function codexPolicy(value: unknown, source: ControlPolicy["source"]): Co
   };
 }
 
-export class NativeRejected extends ClientError {
+export class NativeRejected extends PortNativeRejected {
   readonly historyPending: boolean;
   constructor(error?: unknown) {
-    super("原生接口明确拒绝请求；未确认送达", 409);
+    super();
     const value = error as {code?:unknown;message?:unknown} | undefined;
     this.historyPending = value?.code === -32600 && typeof value.message === "string" &&
       /^thread [a-z0-9-]+ is not materialized yet; thread\/turns\/list is unavailable before first user message$/i.test(value.message);

@@ -191,7 +191,8 @@ private fun GlobalVoicePane(
 ) {
     val theme = LocalDisplayPalette.current
     val scope = rememberCoroutineScope()
-    val recorder = remember { DisplayRecorder() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val recorder = remember { RecordingPlatform.create(context) }
     var avatarOn by remember { mutableStateOf(speaker.avatarDesired) }
     var avatarConfigurable by remember { mutableStateOf(speaker.avatarConfigurable) }
     DisposableEffect(speaker) {
@@ -291,9 +292,9 @@ private fun GlobalVoicePane(
 
     fun stopAndSend() {
         if (phase != VoicePhase.Recording) return
-        val pcm = recorder.stop()
-        val duration = (pcm.size * 1000L) / (DisplayRecorder.SAMPLE_RATE * 2)
-        if (duration < DisplayRecorder.MIN_MS) {
+        val pcm = recorder.stop() ?: return
+        val duration = (pcm.size * 1000L) / (AudioCapture.SAMPLE_RATE * 2)
+        if (duration < AudioCapture.MIN_MS) {
             fail("录音过短，请按住说完整一句话")
             return
         }
@@ -338,9 +339,9 @@ private fun GlobalVoicePane(
             return@LaunchedEffect
         }
         while (phase == VoicePhase.Recording) {
-            elapsedMs = recorder.elapsedMs
-            level = recorder.level
-            if (elapsedMs >= DisplayRecorder.MAX_MS) {
+            elapsedMs = recorder.elapsedMs ?: 0L
+            level = recorder.level ?: 0
+            if (elapsedMs >= AudioCapture.MAX_MS) {
                 stopAndSend()
                 break
             }
@@ -349,6 +350,10 @@ private fun GlobalVoicePane(
     }
 
     fun startTalking() {
+        if (recorder == null) {
+            applyReady("此产品不提供麦克风录音，可切换到项目输入文字。")
+            return
+        }
         if (blocked != null && phase == VoicePhase.Ready) {
             applyReady(blocked)
             return
@@ -362,7 +367,7 @@ private fun GlobalVoicePane(
             transcript = ""
             reply = ""
             confirmationId = null
-            if (!recorder.start()) {
+            if (recorder.start() != true) {
                 fail("麦克风暂时不可用，请稍后重试。")
                 return@onRequestMic
             }
@@ -484,7 +489,7 @@ private fun GlobalVoicePane(
                             )
                         }
                         if (recording) {
-                            val progress = (elapsedMs.toFloat() / DisplayRecorder.MAX_MS).coerceIn(0f, 1f)
+                            val progress = (elapsedMs.toFloat() / AudioCapture.MAX_MS).coerceIn(0f, 1f)
                             Box(Modifier.padding(top = 28.dp).width(352.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(theme.line)) {
                                 Box(Modifier.fillMaxWidth(progress).height(3.dp).background(theme.danger))
                             }

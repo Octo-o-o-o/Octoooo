@@ -11,10 +11,17 @@ WeatherClient::WeatherClient(QObject* parent) : QObject(parent) {
     QObject::connect(&timer_, &QTimer::timeout, this, [this] { refresh(); });
 }
 
-void WeatherClient::start() { refresh(); }
+void WeatherClient::start() {
+    if (qEnvironmentVariable("ANYVIA_WEATHER_ENABLED") != QStringLiteral("1")) return;
+    refresh();
+}
 
 void WeatherClient::refresh() {
-    if (pending_) return;
+    if (qEnvironmentVariable("ANYVIA_WEATHER_ENABLED") != QStringLiteral("1")) { timer_.stop(); return; }
+    bool lat_ok = false, lon_ok = false;
+    const double lat = qEnvironmentVariable("ANYVIA_WEATHER_LAT").toDouble(&lat_ok);
+    const double lon = qEnvironmentVariable("ANYVIA_WEATHER_LON").toDouble(&lon_ok);
+    if (!lat_ok || !lon_ok || lat < -90 || lat > 90 || lon < -180 || lon > 180 || pending_) return;
     pending_ = true;
     auto* proc = new QProcess(this);
     const QString script = QStringLiteral(
@@ -23,7 +30,7 @@ void WeatherClient::refresh() {
         "raw=urllib.request.urlopen(url, timeout=12).read()\n"
         "cur=json.loads(raw)['current']\n"
         "print(int(cur['weather_code']), float(cur['temperature_2m']))\n")
-                               .arg(QString::fromUtf8(kWeatherLat), QString::fromUtf8(kWeatherLon));
+                               .arg(QString::number(lat), QString::number(lon));
     QObject::connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
                      [this, proc](int code, QProcess::ExitStatus) {
                          pending_ = false;

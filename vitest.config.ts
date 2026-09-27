@@ -13,6 +13,7 @@ export default defineConfig({
     exclude: [
       ...configDefaults.exclude,
       "**/dist/**",
+      "artifacts/**",
       ".claude/worktrees/**",
       "surfaces/**",
       ...(requestedBrowser ? [] : ["tests/browser.test.ts"]),

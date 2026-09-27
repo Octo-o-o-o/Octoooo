@@ -5,6 +5,7 @@ export default tseslint.config(
   {
     ignores: [
       "dist/**",
+      "protocol/generated/**",
       "coverage/**",
       "artifacts/**",
       "firmware/**",
@@ -69,6 +70,7 @@ export default tseslint.config(
         Response: "readonly",
         self: "readonly",
         sessionStorage: "readonly",
+        structuredClone: "readonly",
         setInterval: "readonly",
         setTimeout: "readonly",
         TextDecoder: "readonly",
@@ -105,6 +107,10 @@ export default tseslint.config(
         document: "readonly",
       },
     },
+  },
+  {
+    files: ["examples/architecture/*.mjs"],
+    languageOptions: { globals: { document: "readonly", structuredClone: "readonly" } },
   },
   {
     files: ["scripts/recordings/core-walkthrough.mjs"],

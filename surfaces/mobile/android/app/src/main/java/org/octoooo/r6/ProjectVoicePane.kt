@@ -44,7 +44,7 @@ private fun ProjectVoiceContent(
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("anyvia-agent-input", android.content.Context.MODE_PRIVATE) }
     val pendingKey = remember { "pending-${client.agentStorageKey()}-${(target as? VoiceTarget.Session)?.value?.optString("source_key") ?: "voice"}" }
-    val recorder = remember { DisplayRecorder() }
+    val recorder = remember { RecordingPlatform.create(context) }
     val conversation = remember { UUID.randomUUID().toString() }
     var turn by remember { mutableStateOf<String?>(null) }
     var session by remember { mutableStateOf<String?>((target as? VoiceTarget.Session)?.value?.optString("id")) }
@@ -137,7 +137,7 @@ private fun ProjectVoiceContent(
             finally { recognizing = false }
         }
     }
-    LaunchedEffect(recording) { if (recording) { delay(DisplayRecorder.MAX_MS.toLong()); stopRecording() } }
+    LaunchedEffect(recording) { if (recording) { delay(AudioCapture.MAX_MS.toLong()); stopRecording() } }
     fun action(message: JSONObject, kind: String, expected: String? = null) {
         busy = true
         scope.launch {

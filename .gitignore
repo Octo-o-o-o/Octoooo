@@ -55,3 +55,6 @@ surfaces/**/.hvigor/
 surfaces/**/oh_modules/
 surfaces/**/xcuserdata/
 surfaces/**/local.properties
+
+# Local IDE workspace state
+surfaces/**/.idea/

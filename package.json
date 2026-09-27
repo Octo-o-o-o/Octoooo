@@ -2,7 +2,7 @@
   "name": "octoooo",
   "version": "0.1.0",
   "private": true,
-  "description": "单人尺度的设备 × AI 织网",
+  "description": "\u5355\u4eba\u5c3a\u5ea6\u7684\u8bbe\u5907 \u00d7 AI \u7ec7\u7f51",
   "type": "module",
   "bin": {
     "octo": "dist/cli.js"
@@ -22,14 +22,20 @@
     "launchd": "node scripts/launchd.mjs",
     "monitor:ipad2": "node experiments/ipad2-monitor/server.mjs",
     "preflight": "tsx src/preflight.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc -p examples/architecture/tsconfig.json",
+    "test": "vitest run --maxWorkers=2",
     "test:browser": "vitest run --config vitest.browser.config.ts --project chromium",
     "test:browser:all": "vitest run --config vitest.browser.config.ts",
     "test:contracts": "vitest run tests/contracts.test.ts",
-    "gate": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:browser && pnpm e2e && pnpm build",
+    "gate": "pnpm lint && pnpm typecheck && pnpm check:web-client && pnpm test && pnpm test:browser && pnpm e2e && pnpm build",
     "start": "node dist/index.js",
-    "surface:mac": "tsx src/adapters/mac-surface.ts"
+    "surface:mac": "tsx src/adapters/mac-surface.ts",
+    "build:architecture-package": "tsx scripts/build-architecture-package.ts",
+    "test:architecture-package": "tsx scripts/test-architecture-package.ts",
+    "build:web-client": "tsx scripts/build-web-client.ts",
+    "build:delivery": "tsx scripts/build-delivery.ts",
+    "test:delivery": "tsx scripts/test-delivery.ts",
+    "check:web-client": "tsx scripts/build-web-client.ts --check"
   },
   "dependencies": {
     "@larksuiteoapi/node-sdk": "1.74.0",
@@ -51,7 +57,8 @@
     "tsx": "^4.23.12",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.68.0",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "esbuild": "0.28.2"
   },
   "packageManager": "pnpm@11.20.0"
 }

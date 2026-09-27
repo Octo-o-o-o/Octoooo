@@ -335,3 +335,31 @@ describe("project native input", () => {
   });
 
 });
+
+it.each(["summary", "notLoaded"])("hydrates a terminal %s before completing a message", async (itemsView) => {
+  const f = setup(); const first = f.create(); await f.service.settled();
+  f.runtime.complete();
+  const inspect = f.runtime.inspect.bind(f.runtime);
+  f.runtime.inspect = async (id) => {
+    const thread = await inspect(id);
+    return { ...thread, turns: thread.turns.map((turn) => ({ ...turn, itemsView, items: [{ type: "agentMessage", text: "partial summary" }] })) };
+  };
+  const lookup = vi.spyOn(f.runtime, "lookupTurn");
+  await f.tick();
+  expect(lookup).toHaveBeenCalled();
+  expect(f.service.get("phone", first.id)).toMatchObject({ state: "completed", result: "真实来源替身结果" });
+});
+
+it("failed summary hydration remains pending and recovers without replay", async () => {
+  const f = setup(); const first = f.create(); await f.service.settled(); f.runtime.complete();
+  const inspect = f.runtime.inspect.bind(f.runtime), lookup = f.runtime.lookupTurn.bind(f.runtime);
+  f.runtime.inspect = async (id) => {
+    const thread = await inspect(id);
+    return { ...thread, turns: thread.turns.map((turn) => ({ ...turn, itemsView: "summary", items: [] })) };
+  };
+  f.runtime.lookupTurn = async () => { throw new Error("history temporarily unavailable"); };
+  await f.tick(); expect(f.service.get("phone", first.id).state).toBe("delivered");
+  f.runtime.lookupTurn = lookup;
+  await f.tick(); expect(f.service.get("phone", first.id)).toMatchObject({ state: "completed", result: "真实来源替身结果" });
+  expect(f.runtime.sent).toEqual(["第一步不要修改文件"]);
+});

@@ -9,7 +9,7 @@ watch='--watch' in sys.argv
 for name in (['S9'] if watch else ['iPad'] if '--focused' in sys.argv else ['iPad','Air']):
  env={k:v for k,v in os.environ.items() if not k.startswith(('OCTO_','DOTENV_'))}
  server_log=(out/(name+'-server.log')).open('w')
- server=subprocess.Popen(['node','--import','tsx','scripts/native-mock-gateway.ts'],cwd=core,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=server_log,text=True)
+ server=subprocess.Popen(['node','--import','tsx','scripts/native-mock-gateway.ts','--fault-proxy'],cwd=core,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=server_log,text=True)
  try:
   selector=selectors.DefaultSelector();selector.register(server.stdout,selectors.EVENT_READ)
   if not selector.select(20): raise RuntimeError('Synthetic server ready timeout')

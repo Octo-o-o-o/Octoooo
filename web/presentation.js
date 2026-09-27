@@ -1,3 +1,4 @@
+import { gatewayUrl } from "./gateway-url.js";
 import { storageKeys } from "./device-id.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -12,6 +13,7 @@ const STATE_LABELS = {
 };
 
 function headers(owner = false) {
+  if (owner && location.pathname !== "/owner") throw new Error("请在独立 Owner 入口管理");
   const token = owner ? sessionStorage.getItem("octoooo.ownerToken") : localStorage.getItem(storageKeys.token);
   const deviceId = localStorage.getItem(storageKeys.deviceId);
   return {
@@ -21,7 +23,7 @@ function headers(owner = false) {
 }
 
 async function request(path, options = {}) {
-  const response = await fetch(path, { cache: "no-store", signal: window.AbortSignal.timeout(8000), ...options });
+  const response = await fetch(gatewayUrl(path), { credentials: "omit", redirect: "error", cache: "no-store", signal: window.AbortSignal.timeout(8000), ...options });
   const type = response.headers.get("content-type") ?? "";
   if (type.includes("application/json")) {
     const body = await response.json();

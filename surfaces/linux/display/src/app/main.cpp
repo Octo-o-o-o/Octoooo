@@ -388,7 +388,7 @@ public:
                          [this](int direction) { adjust_key(direction, true); });
         QObject::connect(keys_, &anyvia::display::KeyPad::power, this, [this] { toggle_panel(); });
         QObject::connect(keys_, &anyvia::display::KeyPad::voice, this, [this] { trigger_voice(); });
-        weather_.start();
+        if (qEnvironmentVariable("ANYVIA_WEATHER_ENABLED") == QStringLiteral("1")) weather_.start();
         keys_->set_panel(true);
         session_->start(endpoint_);
     }
@@ -2435,7 +2435,7 @@ int main(int argc, char** argv) {
     keys.start();
     QGuiApplication app(argc, argv);
     const auto identity = anyvia::display::load_or_create_identity("/var/lib/anyvia-display/identity.json");
-    const QString endpoint = qEnvironmentVariable("ANYVIA_ENDPOINT", QStringLiteral("http://192.168.31.132:8788"));
+    const QString endpoint = qEnvironmentVariable("ANYVIA_ENDPOINT", QStringLiteral("http://127.0.0.1:8787"));
     ShellWindow window(identity, endpoint, &keys);
     window.showFullScreen();
     return app.exec();

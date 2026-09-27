@@ -90,12 +90,12 @@ export class AgentAttention {
           const labels: Record<string, string> = { codex: "Codex", "claude-code": "Claude Code", cursor: "Cursor",
             grok: "Grok Build", kimi: "Kimi", glm: "GLM", devin: "Devin", dsh: "DeepSeek Harness",
             codebuddy: "CodeBuddy", workbuddy: "WorkBuddy", opencode: "OpenCode", qwen: "Qwen", qoder: "Qoder" };
-          const created = this.activities.create({
+          const created = this.activities.createInTransaction({
             title: `${labels[o.source_id] ?? o.source_id} 任务等待你处理`,
             body: [o.title, `来源 ${o.source_id} · 主机 ${o.host_id} · 会话 ${o.native_id}`,
               `请回到原工具处理；来源观测时间 ${o.source_observed_at}。这是观察提醒，当前状态可能已变化。标记已读或关闭只改变这条事项，不影响原任务。`].join("\n"),
             sourceId: "webhook", urgency: "high", sensitivity: "low", actions: [],
-          }, true);
+          });
           db.prepare("UPDATE agent_attention_outbox SET activity_id=?,event_id=? WHERE id=?").run(created.activity.id, created.event.event_id, row.id);
           return created;
         });

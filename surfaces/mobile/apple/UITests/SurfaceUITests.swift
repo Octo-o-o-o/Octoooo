@@ -164,6 +164,28 @@ final class SurfaceUITests: XCTestCase {
         _ = try await URLSession.shared.data(for:request)
         await fulfillment(of:[expectation(for:NSPredicate(format:"exists == false"),evaluatedWith:app.staticTexts["$0.12"].firstMatch)], timeout:20)
     }
+    @MainActor func testSyntheticGatewayDisconnectReconnectKeepsBinding() async throws {
+        let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
+        XCTAssertTrue(app.buttons["用量"].firstMatch.waitForExistence(timeout:10))
+        app.buttons["用量"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["已用 42%"].waitForExistence(timeout:30))
+        let (beforeData, _) = try await URLSession.shared.data(from:URL(string:"http://127.0.0.1:19342/evidence")!)
+        let before = try XCTUnwrap(JSONSerialization.jsonObject(with:beforeData) as? [String:Any])
+        let approvals = try XCTUnwrap(before["pairing_approvals"] as? Int)
+        XCTAssertGreaterThan(approvals, 0)
+        var offline = URLRequest(url:URL(string:"http://127.0.0.1:19342/offline")!); offline.httpMethod = "POST"
+        let (_, response) = try await URLSession.shared.data(for:offline)
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+        await fulfillment(of:[expectation(for:NSPredicate(format:"exists == false"),evaluatedWith:app.staticTexts["已用 42%"])], timeout:15)
+        var online = URLRequest(url:URL(string:"http://127.0.0.1:19342/online")!); online.httpMethod = "POST"
+        _ = try await URLSession.shared.data(for:online)
+        XCTAssertTrue(app.staticTexts["已用 42%"].waitForExistence(timeout:30))
+        let (data, _) = try await URLSession.shared.data(from:URL(string:"http://127.0.0.1:19342/evidence")!)
+        let evidence = try XCTUnwrap(JSONSerialization.jsonObject(with:data) as? [String:Any])
+        XCTAssertEqual(evidence["paired"] as? Int, before["paired"] as? Int)
+        XCTAssertEqual(evidence["pairing_approvals"] as? Int, approvals)
+        let shot = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); shot.name = "iphone-reconnected"; shot.lifetime = .keepAlways; add(shot)
+    }
 
     @MainActor func testRealSyntheticGatewayPairingPaginationReadAndGrantRemoval() async throws {
         let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()

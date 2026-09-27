@@ -4,6 +4,12 @@
 
 现行实现与运维从本页进入。带日期的评审、交接和原始输入保留其历史语义，不把旧状态当成当前状态，也不把方案当成已实现功能。
 
+本轮架构首轮的公共入口见 [合同二开与本地检查](architecture-development.md)、[本地合同包](../protocol/README.md) 和 [实施记录](review/2026-09-22-architecture-p0-p1-execution.md)。P0/P1 后续见 [复核与修复记录](review/2026-09-22-architecture-p0-p1-review.md)；本轮收敛前置问题与 P2 的当前状态见 [P2 实施记录](review/2026-09-22-architecture-p2-execution.md)，范围依据 [P2 实施交接](review/2026-09-22-architecture-p0-p1-review-IMPL-PROMPT.md)。P2 修复后的当前候选见 [P2 复核](review/2026-09-22-architecture-p2-review.md)，后续范围见 [一次连续实施交接](review/2026-09-22-architecture-p2-review-IMPL-PROMPT.md)。
+
+连续实施的原始结果见 [可靠性、独立交付与平台边界执行记录](review/2026-09-22-architecture-continuation-execution.md)；当前修复后候选见 [连续实施复核](review/2026-09-22-architecture-continuation-review.md)，下一步见 [剩余验收与整合准备](review/2026-09-22-architecture-continuation-review-IMPL-PROMPT.md)。剩余验收后的最新候选见 [验收与整合复核](review/2026-09-22-architecture-acceptance-review.md)，准备方式见 [环境清单](review/2026-09-22-architecture-environment-handoff.md)，后续使用 [最新交接 Prompt](review/2026-09-22-architecture-acceptance-review-IMPL-PROMPT.md)。贡献入口见 [CONTRIBUTING](../CONTRIBUTING.md)，仓外运行与回滚见 [本地发行说明](architecture-delivery.md)。
+
+当前执行策略：先完成模拟器/合成环境调试、目标编译与架构整合，全部物理设备验收集中到对应平台正式发布前。真机待验不阻塞当前开发/整合，也不等于该平台已通过正式发布验收；详见上方环境清单和最新交接 Prompt。
+
 | 入口 | 用途 |
 |---|---|
 | [多端待确认与交互方案（09-23 定稿）](plan/2026-09-23-native-first-agent-attention.md) · [根因与最小接入增补（09-24）](plan/2026-09-24-agent-attention-root-cause-and-config.md) | 原机优先的观察/答复分离、三档设置；已融合 Fable 增补并修正根因强度。A0/A1 首批本地候选与自检已完成，见 canonical §11/§12（13 来源 HITL 覆盖与缺口）；未启用全局 hook、未部署，真实原生交互和各端后台展示待验 |
@@ -34,4 +40,4 @@
 | [助手用量查询](plan/2026-09-16-assistant-usage-plan.md) · [执行记录](review/2026-09-16-assistant-usage-execution.md) | 文本助手增加只读 `usage.overview`；现网已重启，iPhone Air 已装 1.0.3，HTTP 用量查询已验。2026-09-20 起 CodexBar `devin`、`grok`（Grok Build）与 `zai`（GLM）进入用量投影。2026-09-21 起网关扫描官方 Kimi Code / ZCode 及 DSH、CodeBuddy、OpenCode、Qwen、Qoder 等本机会话；Kimi / GLM 只投影订阅百分比，无订阅的 agent 投影 24h/7d token，同一 agent 内多 Provider 分账户展示 |
 | [P240 可行性](P240_FEASIBILITY.md) | 音频、按键实测与尚不支持的功能 |
 
-`00-inputs/` 是参考输入；`review/` 是带日期的历史证据与新审查；`device-surface-kit/` 和 `image2code/` 是合成设计材料。设计图不能证明原生实现、物理设备或真实来源完成。旧报告中的控制面绝对路径和 ignored artifact 只在当时本机有效，源码仓库不公开私有证据或凭据。
+`00-inputs/` 是参考输入；`review/` 是带日期的历史证据与新审查；`device-surface-kit/` 和 `image2code/` 是合成设计材料。设计图不能证明原生实现、物理设备或真实来源完成。旧报告中的控制面绝对路径和 ignored artifact 只在当时本机有效，源码仓库不公开私有证据或凭据。最新架构剩余验收与整合准备：见 [连续实施记录追加段](review/2026-09-22-architecture-continuation-execution.md#剩余验收与整合准备2026-09-22-追加)，历史整合候选在 `artifacts/architecture-acceptance-integration/`；代码验收基线在 `artifacts/architecture-acceptance-review/`，包含后续文档与本次 Harmony 顺序补验的最新完整候选在 `artifacts/architecture-simulator-continuation/`。
