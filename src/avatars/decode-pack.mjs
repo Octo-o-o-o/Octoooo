@@ -13,7 +13,7 @@ if (process.argv.includes("--self-check")) {
   const probes = process.argv.filter((item) => item.startsWith("--probe=")).map((item) => item.slice("--probe=".length));
   const fsDenied = probes.length > 0 && probes.every((probe) => {
     try { readFileSync(probe); return false; }
-    catch (error) { return error?.code === "EPERM" || error?.code === "ERR_ACCESS_DENIED"; }
+    catch (error) { return error?.code === "EPERM" || error?.code === "EACCES" || error?.code === "ERR_ACCESS_DENIED"; }
   });
   const unreachable = new Set(["EPERM", "ERR_ACCESS_DENIED", "EACCES", "ENETUNREACH", "EHOSTUNREACH", "ENETDOWN", "EADDRNOTAVAIL"]);
   const probePort = Number(process.argv.find((arg) => arg.startsWith("--probe-port="))?.slice(13));

@@ -1,9 +1,9 @@
+import { accessSync } from "./windows-private-fs.js";
+import { mkdtempSync, lstatSync } from "./windows-private-fs.js";
+import { pathToFileURL } from "node:url";
 import {
-  accessSync,
   chmodSync,
   constants,
-  lstatSync,
-  mkdtempSync,
   readdirSync,
 } from "node:fs";
 import { createServer } from "node:http";
@@ -313,7 +313,7 @@ interface ArtifactSnapshot {
   size: number;
   mtimeMs: number;
   mode: number;
-  ino: number;
+  ino: number | bigint;
 }
 
 const SQLITE_ARTIFACT_LABELS: Record<(typeof SQLITE_SIDECAR_SUFFIXES)[number], string> = {
@@ -689,7 +689,7 @@ async function main(): Promise<void> {
 
 if (
   process.argv[1] !== undefined &&
-  import.meta.url === new URL(process.argv[1], "file:").href
+  import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   try {
     await main();

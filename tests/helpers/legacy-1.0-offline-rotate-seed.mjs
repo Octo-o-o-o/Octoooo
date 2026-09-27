@@ -15,8 +15,7 @@ if (sourceToken === undefined || ownerToken === undefined) {
 }
 
 const dataDir = join(root, "legacy-offline-data");
-mkdirSync(dataDir, { recursive: true, mode: 0o700 });
-chmodSync(dataDir, 0o700);
+if(process.platform === "win32"){const {ensurePrivateDirectory}=await import(pathToFileURL(join(root,"src/private-fs.ts")).href);ensurePrivateDirectory(dataDir);}else{mkdirSync(dataDir, { recursive: true, mode: 0o700 });chmodSync(dataDir, 0o700);}
 
 const config = {
   host: "127.0.0.1",

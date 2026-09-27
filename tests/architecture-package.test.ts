@@ -1,4 +1,4 @@
-import { readFileSync, realpathSync } from "node:fs";
+import { readFileSync, realpathSync, lstatSync } from "../src/test-support/fs-fixtures.js";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { validateContract, normalizeActivity11, type ContractName } from "../src/contracts.js";
@@ -7,6 +7,7 @@ import type { SnapshotPage, DeltaPage } from "../src/sync.js";
 const load = <T>(path: string): T => JSON.parse(readFileSync(join(process.cwd(),path),"utf8")) as T;
 describe("architecture package authority and existing behavior oracles", () => {
   it("shared contract mirror resolves to canonical schemas without changes", () => {
+    if (process.platform === "win32" && lstatSync("surfaces/mobile/shared/contracts").isFile()) { expect(readFileSync("surfaces/mobile/shared/contracts", "utf8")).toBe("../../../docs/contracts/1.2.0"); return; }
     expect(realpathSync("surfaces/mobile/shared/contracts")).toBe(realpathSync("docs/contracts/1.2.0"));
   });
   it("all catalogued legacy validation fixtures preserve their established results", () => {

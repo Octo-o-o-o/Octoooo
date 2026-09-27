@@ -106,6 +106,8 @@ try {
   assert.deepEqual(errors,[]);assert(requests.every(url=>url.startsWith(base+'/')));
   writeFileSync('browser-results.json',JSON.stringify({results,requests,errors},null,2));
   console.log(JSON.stringify({browser:'pass',scenarios:results.length,steps:results.reduce((n,r)=>n+r.steps,0),externalRequests:0}));
+} catch(error) {
+  console.error(JSON.stringify({errors,requests})); throw error;
 } finally {
   await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
 }

@@ -1,6 +1,6 @@
 import { execFileSync, spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
@@ -9,12 +9,15 @@ import { r6Gateway, source } from "./helpers/r6-gateway.js";
 
 const root = process.cwd();
 const shared = join(root, "firmware/shared/octo_assistant");
-const cjson = join(process.env.IDF_PATH ?? join(homedir(), ".espressif/esp-idf-v5.5.5"), "components/json/cJSON");
+const idfCjson = join(process.env.IDF_PATH ?? join(homedir(), ".espressif/esp-idf-v5.5.5"), "components/json/cJSON");
+// Host protocol tests can use the repository's hash-pinned cJSON when ESP-IDF
+// is absent; this does not claim a physical firmware/toolchain build.
+const cjson = existsSync(join(idfCjson,"cJSON.c")) ? idfCjson : join(root,"examples/architecture/c-host/vendor");
 const cc = process.env.CC ?? "cc";
 const compilerReady = spawnSync(cc, ["--version"]).status === 0;
 const available = compilerReady && existsSync(join(cjson, "cJSON.c"));
 const directory = mkdtempSync(join(tmpdir(), "octo-assistant-client-"));
-const binary = join(directory, "client_check");
+const binary = join(directory, "client_check"+(process.platform === "win32" ? ".exe" : ""));
 
 beforeAll(() => {
   if (!available) return;
@@ -22,6 +25,7 @@ beforeAll(() => {
   execFileSync(cc, ["-std=c11", "-O1", "-g", "-w", "-fsanitize=address,undefined", "-c", join(cjson, "cJSON.c"), "-o", object]);
   execFileSync(cc, [
     "-std=c11", "-Wall", "-Wextra", "-Werror", "-O1", "-g", "-fsanitize=address,undefined",
+    ...(process.platform === "win32" ? ["-D_CRT_SECURE_NO_WARNINGS"] : []),
     "-I", shared, "-I", cjson, join(shared, "octo_assistant_client.c"), join(shared, "tests/client_check.c"), object, "-o", binary,
   ]);
 }, 60_000);

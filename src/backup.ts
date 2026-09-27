@@ -1,9 +1,12 @@
 #!/usr/bin/env node
+import { mkdtempSync } from "./windows-private-fs.js";
+import { pathToFileURL } from "node:url";
+import { lstatSync } from "./windows-private-fs.js";
 
 import { createHash, randomBytes } from "node:crypto";
-import { chmodSync, lstatSync, mkdtempSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { chmodSync,  readdirSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import Database from "better-sqlite3";
 import { parse as parseYaml } from "yaml";
 import {
@@ -460,7 +463,8 @@ export function prepareRestore(directory: string, destination: string): {
 } {
   verifyBackup(directory);
   const output = resolve(destination);
-  if (output === resolve(directory) || output.startsWith(`${resolve(directory)}/`)) {
+  const withinBackup = relative(resolve(directory), output);
+  if (!withinBackup || (!isAbsolute(withinBackup) && withinBackup !== ".." && !withinBackup.startsWith(".."+sep))) {
     throw new Error("恢复目标不能位于原备份内");
   }
   inspectPersistentPath(output);
@@ -517,7 +521,7 @@ async function main(): Promise<void> {
 
 if (
   process.argv[1] !== undefined &&
-  import.meta.url === new URL(process.argv[1], "file:").href
+  import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   try {
     await main();

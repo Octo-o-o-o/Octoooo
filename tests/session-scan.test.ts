@@ -1,5 +1,6 @@
+import { windowsProcessList } from "../src/adapters/windows-process-list.js";
 import { afterEach, describe, expect, it } from "vitest";
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
 import { execFileSync, spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -520,8 +521,8 @@ describe("Devin CLI session scan", () => {
     const stale = now - 2 * 60 * 60_000;
     const locks = join(home, ".local", "share", "devin", "cli", "session_locks");
     mkdirSync(locks, { recursive: true });
-    const fake = join(home, "devin");
-    writeFileSync(fake, "#!/bin/sh\nsleep 60\n");
+    const fake = join(home, process.platform === "win32" ? "devin.exe" : "devin");
+    writeFileSync(fake, process.platform === "win32" ? "#!/usr/bin/env node\nsetTimeout(()=>{},60000);\n" : "#!/bin/sh\nsleep 60\n");
     chmodSync(fake, 0o755);
     const child = spawn(fake, { stdio: "ignore" });
     try {
@@ -529,6 +530,7 @@ describe("Devin CLI session scan", () => {
       const pid = child.pid;
       const visible = () => {
         try {
+          if(process.platform === "win32") return windowsProcessList().some(row=>row.pid===pid && row.command.includes("devin"));
           return execFileSync("ps", ["-p", String(pid), "-o", "args="], { encoding: "utf8" }).includes("devin");
         } catch {
           return false;

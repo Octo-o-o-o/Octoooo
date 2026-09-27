@@ -1,5 +1,6 @@
+import { pathToFileURL } from "node:url";
 import { afterEach, expect, it } from "vitest";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CodexControl } from "../src/adapters/codex-control.js";
@@ -10,13 +11,13 @@ import { createHash } from "node:crypto";
 import Database from "better-sqlite3";
 import { AgentInput } from "../src/agent-input.js";
 const dirs:string[]=[]; const adapters:CodexControl[]=[];
-afterEach(async()=>{const list=adapters.splice(0);for(const a of list)a.close();await Promise.all(list.map(a=>a.stopped));for(const d of dirs.splice(0))rmSync(d,{recursive:true,force:true});});
+afterEach(async()=>{const list=adapters.splice(0);for(const a of list)a.close();await Promise.all(list.map(a=>a.stopped));for(const d of dirs.splice(0))rmSync(d,{recursive:true,force:true,maxRetries:10,retryDelay:50});});
 function setup() {
   const dir=realpathSync(mkdtempSync(join(tmpdir(),"anyvia-stdio-"))); dirs.push(dir);
   const home=join(dir,"home"),cwd=join(dir,"project");
   mkdirSync(home,{mode:0o700});mkdirSync(cwd,{mode:0o700});
   writeFileSync(join(home,"config.toml"),"",{mode:0o600});
-  const binary=join(dir,"codex");
+  const binary=join(dir,process.platform==="win32"?"codex.exe":"codex");
   writeFileSync(binary,'#!'+process.execPath+'\n'+`
 const readline=require('node:readline');
 if(['image_generation','goals','multi_agent_v2','memories','tool_suggest'].some(k=>!process.argv.includes('features.'+k+'=false')))process.exit(1);
@@ -32,7 +33,7 @@ readline.createInterface({input:process.stdin}).on('line',line=>{
 `,{mode:0o700});
   const profile=join(dir,"runtime.json");
   writeFileSync(profile,JSON.stringify({executable:binary,home,cwd}),{mode:0o600});
-  const endpoint="stdio://"+profile, control=new CodexControl(endpoint);adapters.push(control);
+  const endpoint=pathToFileURL(profile).href.replace(/^file:/,"stdio:"), control=new CodexControl(endpoint);adapters.push(control);
   return {dir,home,cwd,profile,endpoint,control};
 }
 it("uses a single owned pipe, filters diagnostics, fixes turn policy and releases only after exit",async()=>{

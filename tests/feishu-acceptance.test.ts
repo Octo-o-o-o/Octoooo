@@ -1,5 +1,5 @@
 import type * as ChildProcess from "node:child_process";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -46,7 +46,7 @@ it("rejects a real loopback listener and PID without Gateway-owned child identit
   const installation={appId:"fixture",tenant:"fixture",audiences:[]};
   const project={id:"fixture",name:"fixture",cwd:directory,endpoint:`ws://127.0.0.1:${(listener.address() as {port:number}).port}/`,workspace:"fixture"};
   const receipt={schema_version:2,kind:"owner-reviewed-real-feishu-native-validation",app_id:installation.appId,tenant:installation.tenant,audience_digest:digest(installation.audiences),project_id:project.id,endpoint:project.endpoint,workspace_revision:project.workspace,operation:"new-session",reviewed_at:Date.now()-1000,expires_at:Date.now()+10000,
-    checks:Object.fromEntries(["private_query_revoke","durable_ack","outbox_unknown_recovery","native_readonly_network_disabled","external_tools_disabled","exact_native_turn","exclusive_owned_runtime"].map(key=>[key,true])),runtime:{pid:process.pid,started:actual.execFileSync("ps",["-p",String(process.pid),"-o","lstart="],{encoding:"utf8"}).trim()},artifact:{path:artifact,sha256:createHash("sha256").update("synthetic local listener only").digest("hex")}};
+    checks:Object.fromEntries(["private_query_revoke","durable_ack","outbox_unknown_recovery","native_readonly_network_disabled","external_tools_disabled","exact_native_turn","exclusive_owned_runtime"].map(key=>[key,true])),runtime:{pid:process.pid,started:process.platform === "win32" ? new Date(Date.now()-process.uptime()*1000).toISOString() : actual.execFileSync("ps",["-p",String(process.pid),"-o","lstart="],{encoding:"utf8"}).trim()},artifact:{path:artifact,sha256:createHash("sha256").update("synthetic local listener only").digest("hex")}};
   writeFileSync(path,JSON.stringify(receipt),{mode:0o600});
   try {expect(acceptedNewSession(path,installation,project)).toBe(false);}
   finally {await new Promise<void>((resolve,reject)=>listener.close(error=>error?reject(error):resolve()));}

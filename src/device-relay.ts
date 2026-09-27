@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { createServer, request as httpRequest, type IncomingHttpHeaders, type Server } from "node:http";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { callbackPathAllowed } from "../scripts/callback-proxy.mjs";
@@ -97,7 +98,7 @@ export function startDeviceRelay({ port, upstream, log = () => {} }: DeviceRelay
   });
 }
 
-if (process.argv[1] !== undefined && import.meta.url === new URL(process.argv[1], "file:").href) {
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.argv[2]);
   const upstream = process.argv[3];
   if (!Number.isInteger(port) || port < 1 || port > 65535 || upstream === undefined) {

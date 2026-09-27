@@ -7,6 +7,7 @@ import {
   linkSync,
   lstatSync,
   mkdirSync,
+  namedPipeFixture,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -16,7 +17,7 @@ import {
   symlinkSync,
   writeFileSync,
   writeSync,
-} from "node:fs";
+} from "../src/test-support/fs-fixtures.js";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -57,7 +58,7 @@ function fingerprint(path: string): {
   exists: boolean;
   mode?: number;
   size?: number;
-  ino?: number;
+  ino?: number | bigint;
   mtimeMs?: number;
   nlink?: number;
   isSymbolicLink?: boolean;
@@ -69,7 +70,7 @@ function fingerprint(path: string): {
     exists: boolean;
     mode?: number;
     size?: number;
-    ino?: number;
+    ino?: number | bigint;
     mtimeMs?: number;
     nlink?: number;
     isSymbolicLink?: boolean;
@@ -925,6 +926,7 @@ describe("运维脚本", () => {
     }
 
     function makeFifo(path: string): void {
+      if(process.platform === "win32"){namedPipeFixture(path);return;}
       const result = spawnSync("mkfifo", [path], { encoding: "utf8" });
       expect(result.status).toBe(0);
     }
@@ -1332,6 +1334,19 @@ describe("运维脚本", () => {
         expect(backupSpy).not.toHaveBeenCalled();
         expect(fingerprint(victim)).toEqual(victimBefore);
         expect(readFileSync(victim, "utf8")).toBe("untouched-victim");
+        if(process.platform === "win32") {
+          // Windows rejects the attempted rename while the owned fd is pinned.
+          expect(replaced).toBe(false);
+          expect(movedOwned).not.toBeNull();
+          expect(existsSync(movedOwned!)).toBe(false);
+          expect(partialName).toBeDefined();
+          const retained=join(prepared.backupRoot,partialName!);
+          expectPrivateRetainedDir(retained);
+          expectPrivateRetainedFile(join(retained,"octoooo.sqlite"));
+          expect(readFileSync(join(retained,"octoooo.sqlite"))).toHaveLength(0);
+          expect(owned.paths).toContain(retained);
+          return;
+        }
         expect(movedOwned).not.toBeNull();
         if (movedOwned === null) throw new Error("owned inode was not moved");
         expect(existsSync(movedOwned)).toBe(true);

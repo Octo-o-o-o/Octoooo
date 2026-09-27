@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { pathToFileURL } from "node:url";
 
 import { createHash } from "node:crypto";
 import { hostname as osHostname } from "node:os";
@@ -156,7 +157,7 @@ async function main(): Promise<void> {
 
 if (
   process.argv[1] !== undefined &&
-  import.meta.url === new URL(process.argv[1], "file:").href
+  import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   void main().catch((error: unknown) => {
     process.stderr.write(`${redactErrorMessage(error, "Mac Surface 启动失败")}\n`);

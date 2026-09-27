@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -76,4 +77,4 @@ export async function buildDesktop(): Promise<{ app: string; dmg: string; direct
   writeFileSync(join(directory, "desktop-build.json"), JSON.stringify({ app, dmg, nodeVersion: version, nodeArchiveSha256: checksum, dmgSha256: createHash("sha256").update(readFileSync(dmg)).digest("hex"), platform: process.platform, architecture: process.arch, adHocSigned: !identity, developerIDSigned: Boolean(identity), signingIdentity: identity ?? null, notarized: false, published: false }, null, 2));
   return { app, dmg, directory };
 }
-if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file:").href) console.log(JSON.stringify(await buildDesktop()));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(JSON.stringify(await buildDesktop()));

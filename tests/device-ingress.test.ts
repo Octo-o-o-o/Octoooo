@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, chmodSync, rmSync } from 'node:fs';
+import { mkdtempSync, chmodSync, rmSync } from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { request as tlsRequest } from 'node:https';

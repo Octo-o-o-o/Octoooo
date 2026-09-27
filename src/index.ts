@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { loadConfig } from "./config.js";
 import { Gateway } from "./gateway.js";
 import { redactErrorMessage } from "./redact.js";
@@ -36,7 +37,7 @@ async function main(): Promise<void> {
 
 if (
   process.argv[1] !== undefined &&
-  import.meta.url === new URL(process.argv[1], "file:").href
+  import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   void main().catch((error: unknown) => {
     const message = redactErrorMessage(error, "未知启动错误");

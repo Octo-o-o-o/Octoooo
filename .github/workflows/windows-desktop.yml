@@ -1,0 +1,41 @@
+name: Windows desktop candidate
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.2
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.20.0
+      - run: pnpm install --frozen-lockfile
+      - run: pwsh -File scripts/build-windows.ps1
+      - run: pnpm exec tsx scripts/test-windows-private-fs.ts
+      - run: pnpm exec tsx scripts/test-windows-decoder.ts
+      - run: pwsh -File scripts/test-windows.ps1
+      - run: pnpm exec playwright install chromium
+      - run: python scripts/r6-isolated.py pnpm gate
+      - run: pwsh -File scripts/test-windows-architecture.ps1
+      - run: pwsh -File scripts/test-windows-architecture.ps1 -Firmware
+      - run: pnpm test:delivery
+      - run: pnpm exec tsx scripts/check-architecture-boundaries.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anyvia-windows-unsigned-candidate
+          path: |
+            artifacts/windows-installer/*.exe
+            artifacts/windows-validation/*.json
+            artifacts/windows-validation/*.log
+            artifacts/windows-installed-*/installation-results.json
+            artifacts/windows-installed-*/windows-walkthrough.json
+            artifacts/windows-installed-*/*.png

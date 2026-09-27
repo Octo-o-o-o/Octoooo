@@ -1,0 +1,28 @@
+$ErrorActionPreference = 'Stop'
+Set-Location (Split-Path $PSScriptRoot)
+& "$PSScriptRoot/prepare-windows-tools.ps1"
+$tools = (Resolve-Path artifacts/windows-tools).Path
+$env:PATH = "$tools/node/node-v22.23.2-win-x64;" + $env:PATH
+& "$PSScriptRoot/build-windows-native.ps1"
+& "$tools/node/node-v22.23.2-win-x64/node.exe" node_modules/tsx/dist/cli.mjs scripts/build-windows.ts
+if($LASTEXITCODE -ne 0){throw 'Windows gateway stage failed'}
+& "$tools/dotnet/dotnet.exe" publish surfaces/desktop/windows/Anyvia/Anyvia.csproj -c Release -o artifacts/windows-stage --self-contained true -p:RestoreLockedMode=true
+if($LASTEXITCODE -ne 0){throw '.NET publish failed'}
+$stage = (Resolve-Path artifacts/windows-stage).Path
+if (!(Test-Path "$stage/WebView2")) { Copy-Item -Recurse -LiteralPath "$tools/webview/Microsoft.WebView2.FixedVersionRuntime.154.0.4258.37.x64" -Destination "$stage/WebView2" }
+$eula = Join-Path $tools 'webview-eula.json'
+if (!(Test-Path $eula)) { Invoke-WebRequest 'https://developer.microsoft.com/microsoft-edge/api/eula/webview2?locale=en-us&fixed=true' -OutFile $eula }
+$fixedHtml = (Get-Content -Raw $eula | ConvertFrom-Json).fixedHtml
+[System.IO.File]::WriteAllText("$stage/WEBVIEW2-FIXED-LICENSE.html", $fixedHtml, [System.Text.UTF8Encoding]::new($false))
+if ((Get-FileHash "$stage/WEBVIEW2-FIXED-LICENSE.html").Hash.ToLowerInvariant() -ne '13abe52770be9206cd86a6f4564c2923813d4fbaef8913d6a8704e4ec5c51b03') { throw 'WebView2 license changed; review terms before updating the pinned license' }
+$nugetRoot = if($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget/packages' }
+Copy-Item "$nugetRoot/microsoft.web.webview2/1.0.4191.47/LICENSE.txt" "$stage/WEBVIEW2-SDK-LICENSE.txt"
+Copy-Item "$tools/dotnet/LICENSE.txt" "$stage/DOTNET-LICENSE.txt"
+Copy-Item "$tools/dotnet/ThirdPartyNotices.txt" "$stage/DOTNET-THIRD-PARTY-NOTICES.txt"
+Copy-Item surfaces/desktop/windows/dependencies.json "$stage/windows-dependencies.json"
+Copy-Item surfaces/desktop/windows/README.md "$stage/WINDOWS-README.md"
+# An unsigned candidate is intentional without publisher credentials. Do not
+# replace official Microsoft/Node signatures or manufacture a signing identity.
+& "$tools/Inno Setup/ISCC.exe" "/DStage=$stage" surfaces/desktop/windows/installer.iss
+if($LASTEXITCODE -ne 0){throw 'Inno Setup compilation failed'}
+Get-FileHash artifacts/windows-installer/Anyvia-0.1.0-windows-x64-setup.exe

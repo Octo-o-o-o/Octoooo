@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, realpathSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateContract, validateContractAtVersion, normalizeActivity11 } from '@anyvia/contracts';
 import { validR6Contract } from '@anyvia/contracts/r6';
 const entry = fileURLToPath(import.meta.resolve('@anyvia/contracts'));
 const root = dirname(dirname(entry));
-assert(realpathSync(root).startsWith(realpathSync(process.cwd()) + '/'), 'package must live in consumer cwd');
+assert(realpathSync(root).startsWith(realpathSync(process.cwd()) + sep), 'package must live in consumer cwd');
 const load = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const manifest = load('manifest.json');
 for (const [name, expected] of Object.entries(manifest.outputs)) {

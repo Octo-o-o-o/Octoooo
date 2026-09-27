@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "../src/test-support/fs-fixtures.js";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { deviceSocketAllowed } from "../src/device-ingress.js";

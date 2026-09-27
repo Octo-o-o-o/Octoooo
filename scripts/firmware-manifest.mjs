@@ -14,7 +14,7 @@ import {
   renameSync,
   statSync,
   writeFileSync,
-} from "node:fs";
+} from "./windows-private-io.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 

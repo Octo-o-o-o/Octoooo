@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import ts from "typescript";
 import { build } from "esbuild";
 import { cpSync, existsSync, lstatSync, readlinkSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, readdirSync, writeFileSync } from "node:fs";
@@ -24,6 +25,7 @@ export async function buildDelivery(parent = resolve("artifacts")): Promise<stri
     platform: "node", format: "esm", outExtension: { ".js": ".mjs" }, external: ["better-sqlite3"], target: "node20",
     banner: { js: 'import { createRequire as __createRequire } from "node:module"; const require = __createRequire(import.meta.url);' } });
   for (const name of ["decode-pack.mjs", "inspect-pack.mjs"]) cpSync(join("src/avatars", name), join(gateway, "runtime", name));
+  if (process.platform === "win32") for (const name of ["anyvia-private-fs.node", "anyvia-decoder.exe"]) cpSync(`artifacts/windows-native/${name}`, join(gateway, "runtime", name));
   cpSync("docs/contracts", join(gateway, "docs/contracts"), { recursive: true });
   cpSync("devices.yaml", join(gateway, "devices.yaml"));
   const connector = join(root, "connector");
@@ -83,4 +85,4 @@ for (const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>{void gateway
     protocol: { http: ["v1", "v2"], handshake: ["1.0.0", "1.1.0"], resources: "1.2.0" }, files }, null, 2));
   return root;
 }
-if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file:").href) console.log(await buildDelivery());
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(await buildDelivery());

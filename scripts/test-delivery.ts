@@ -1,9 +1,10 @@
-import { execFileSync } from "node:child_process";
+import { mkdtempSync } from "../src/test-support/temp-directory.js";
+import { execFileSync, spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { extname, join } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
 import { WebSocket, WebSocketServer } from "ws";
@@ -16,8 +17,24 @@ import { encodePng } from "../src/avatars/inspect-pack.mjs";
 import { buildDelivery } from "./build-delivery.js";
 
 const repo = process.cwd();
+if (process.platform === "win32" && !process.env.ANYVIA_TEST_DELIVERY_WORKER) {
+  const directory = mkdtempSync(join(tmpdir(), "anyvia-delivery-consumer-"));
+  const marker = join(repo,"artifacts",`delivery-cleanup-${randomUUID()}.json`);
+  const child = spawnSync(process.execPath,[join(repo,"node_modules/tsx/dist/cli.mjs"),join(repo,"scripts/test-delivery.ts")],{
+    env:{...process.env,ANYVIA_TEST_DELIVERY_WORKER:directory,ANYVIA_TEST_DELIVERY_MARKER:marker},stdio:"inherit",
+  });
+  assert(resolve(directory).startsWith(resolve(tmpdir())+sep));
+  rmSync(directory,{recursive:true,force:true});
+  if(existsSync(marker)) {
+    const value=JSON.parse(readFileSync(marker,"utf8")) as {evidence:string};
+    assert(resolve(value.evidence).startsWith(resolve(repo,"artifacts")+sep));
+    const file=join(value.evidence,"smoke.json");
+    if(existsSync(file)) {const report=JSON.parse(readFileSync(file,"utf8")) as Record<string,unknown>;report.temporaryDirectoryRemoved=!existsSync(directory);report.windowsCleanup="after native-library worker exit";writeFileSync(file,JSON.stringify(report,null,2));}
+  }
+  process.exit(child.status ?? 1);
+}
 const evidence = await buildDelivery();
-const temporary = mkdtempSync(join(tmpdir(), "anyvia-delivery-consumer-"));
+const temporary = process.env.ANYVIA_TEST_DELIVERY_WORKER ?? mkdtempSync(join(tmpdir(), "anyvia-delivery-consumer-"));
 cpSync(evidence, temporary, { recursive: true });
 let gateway: GatewayType | undefined;
 let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
@@ -187,7 +204,9 @@ try {
   for (const socket of native.clients) socket.terminate();
   await new Promise<void>((done) => native.close(() => done()));
   await new Promise<void>((done) => staticServer.close(() => done()));
-  process.chdir(repo); rmSync(temporary, { recursive: true, force: true });
+  process.chdir(repo);
+  if (!process.env.ANYVIA_TEST_DELIVERY_WORKER) rmSync(temporary, { recursive: true, force: true });
   writeFileSync(join(evidence, "smoke.json"), JSON.stringify({ passed, network, failures, nativeSubmissions: sent.length, temporaryDirectoryRemoved: !existsSync(temporary), realAgent: false }, null, 2));
+  if (process.env.ANYVIA_TEST_DELIVERY_MARKER) writeFileSync(process.env.ANYVIA_TEST_DELIVERY_MARKER,JSON.stringify({evidence}));
 }
 console.log(JSON.stringify({ passed, evidence }));

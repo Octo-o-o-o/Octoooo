@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { renameSync } from "node:fs";
@@ -689,7 +690,7 @@ export function parseEnvInitArgs(args: string[]): LocalEnvOptions {
 
 if (
   process.argv[1] !== undefined &&
-  import.meta.url === new URL(process.argv[1], "file:").href
+  import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   try {
     initLocalEnv(parseEnvInitArgs(process.argv.slice(2)));

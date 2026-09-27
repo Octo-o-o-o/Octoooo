@@ -88,7 +88,7 @@ export function splitCommandLine(line: string): string[] {
       hasToken = true;
       continue;
     }
-    if (char === "\\" && index + 1 < line.length) {
+    if (char === "\\" && index + 1 < line.length && (process.platform !== "win32" || /[\s\\'"]/.test(line[index + 1]!))) {
       const escaped = line[index + 1];
       if (escaped !== undefined) {
         current += escaped;

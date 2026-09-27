@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { build } from "esbuild";
 import ts from "typescript";
@@ -24,8 +24,12 @@ function copy(source: string, destination: string): void {
 for (const file of files(join(root, "docs/contracts")).filter((file) => file.endsWith(".schema.json"))) {
   const name = relative(root, file); copy(name, name);
 }
+const sharedLink = join(root, "surfaces/mobile/shared/contracts");
+const sharedContracts = process.platform === "win32" && lstatSync(sharedLink).isFile()
+  ? (() => { assert.equal(readFileSync(sharedLink, "utf8"), "../../../docs/contracts/1.2.0"); return resolve(dirname(sharedLink), "../../../docs/contracts/1.2.0"); })()
+  : sharedLink;
 for (const file of files(join(root, "docs/contracts/1.2.0")).filter((file) => file.endsWith(".schema.json"))) {
-  assert.equal(hash(file), hash(join(root, "surfaces/mobile/shared/contracts", relative(join(root, "docs/contracts/1.2.0"), file))));
+  assert.equal(hash(file), hash(join(sharedContracts, relative(join(root, "docs/contracts/1.2.0"), file))));
 }
 const sharedHashes = JSON.parse(readFileSync(join(root, "surfaces/mobile/shared/fixtures/sha256.json"), "utf8")) as Record<string, string>;
 for (const [name, expected] of Object.entries(sharedHashes)) {
@@ -67,7 +71,7 @@ assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diag
 }));
 assert.equal(program.emit().emitSkipped, false);
 const schemaMap = Object.fromEntries(files(join(output, "docs/contracts")).map((file) =>
-  [relative(join(output, "docs/contracts"), file), readFileSync(file, "utf8")]));
+  [relative(join(output, "docs/contracts"), file).replaceAll("\\", "/"), readFileSync(file, "utf8")]));
 const browserBuild = await build({
   metafile: true, entryPoints: [join(root, "protocol/browser.ts")], outfile: join(output, "browser/index.js"),
   bundle: true, platform: "browser", format: "esm", target: "es2022", legalComments: "eof",
@@ -100,7 +104,7 @@ await build({ entryPoints: [join(root, "examples/architecture/browser/app.ts")],
 copy("examples/architecture/browser/index.html", "examples/browser/index.html");
 for (const name of ["consumer.mjs", "node-check.mjs", "dependencies-lock.json"]) copy(`examples/architecture/${name}`, `examples/${name}`);
 copy("protocol/package.json", "package.json"); copy("protocol/README.md", "README.md");
-const outputs = Object.fromEntries(files(output).map((file) => [relative(output, file), hash(file)]));
+const outputs = Object.fromEntries(files(output).map((file) => [relative(output, file).replaceAll("\\", "/"), hash(file)]));
 writeFileSync(join(output, "manifest.json"), JSON.stringify({ format: 1, origins,
   validatorSources: Object.fromEntries(["src/contracts.ts", "src/contracts-r6.ts"].map((file) => [file, hash(join(root, file))])), outputs }, null, 2) + "\n");
 console.log(JSON.stringify({ output, schemas: Object.keys(schemaMap).length, files: Object.keys(outputs).length, mirrors: "matched", sharedFixtures: "matched" }));

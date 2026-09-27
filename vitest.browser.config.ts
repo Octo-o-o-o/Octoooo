@@ -12,6 +12,7 @@ export default defineConfig({
     fileParallelism: false,
     projects: engines.map((engine, index) => ({
       test: {
+        setupFiles: process.platform === "win32" ? ["./tests/windows-setup.ts"] : [],
         name: engine,
         include: ["tests/browser.test.ts", "tests/browser-ui.test.ts"],
         env: { OCTO_BROWSER_ENGINE: engine },

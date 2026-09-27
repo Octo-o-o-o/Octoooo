@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,14 +18,14 @@ async function main(): Promise<void> {
     console.log("Anyvia Gateway: anyvia [start|init|status|probe|describe|configure|owner-token|cli] [--home <directory>] [arguments]\nconfigure --port <1-65535> --session-scan <true|false>（停止后设置）\nstart 自动初始化并以前台方式运行；Ctrl+C 停止。默认数据目录 ~/.anyvia。\nowner-token 显式显示管理密钥；请仅在自己的终端运行。\nanyvia cli send hello：向本机网关发送一条消息。");
     return;
   }
-  if (!["start", "init", "status", "probe", "describe", "configure", "owner-token", "cli"].includes(command)) throw new Error("未知命令；运行 anyvia --help");
+  if (!["start", "init", "status", "probe", "describe", "configure", "owner-token", "cli", "desktop-state"].includes(command)) throw new Error("未知命令；运行 anyvia --help");
   let requestedHome: string | undefined;
   if (args[0] === "--home") {
     args.shift(); requestedHome = args.shift();
     if (!requestedHome || requestedHome.startsWith("--")) throw new Error("--home 缺少目录");
   }
   if (!["cli", "configure"].includes(command) && args.length !== 0) throw new Error("参数格式：--home <directory>");
-  const home = resolve(requestedHome ?? process.env.ANYVIA_HOME ?? join(homedir(), ".anyvia"));
+  const home = resolve(requestedHome ?? process.env.ANYVIA_HOME ?? (process.platform === "win32" ? join(process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local"), "Anyvia") : join(homedir(), ".anyvia")));
   const root = fileURLToPath(new URL("../", import.meta.url));
   const metadata = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { anyviaRuntime?: { platform: string; arch: string; abi: string } };
   const runtime = metadata.anyviaRuntime;
@@ -55,6 +55,22 @@ async function main(): Promise<void> {
   const localHost = config.host === "0.0.0.0" ? "127.0.0.1" : config.host === "::" ? "[::1]" : config.host.includes(":") ? `[${config.host}]` : config.host;
   const url = `http://${localHost}:${config.port}`;
   const instance = createHash("sha256").update(config.ownerToken).digest("hex");
+  if (command === "desktop-state") {
+    const file = join(home, "windows-desktop.json");
+    const chunks: Buffer[] = [];
+    let size = 0;
+    for await (const chunk of process.stdin) { const bytes = Buffer.from(chunk as Uint8Array); size += bytes.length; if (size > 65536) throw new Error("面板设置过大"); chunks.push(bytes); }
+    const input = Buffer.concat(chunks).toString("utf8").trim();
+    if (!input) { console.log(existsSync(file) ? readPrivateFileSync(file) : JSON.stringify({instance,id:`web-desktop-${randomBytes(16).toString("hex")}`,token:null,preferences:{},run:false})); return; }
+    const value = JSON.parse(input) as Record<string, unknown>;
+    const keys = ["octoooo.skin","octoooo.eink","octoooo.fontStep","octoooo.deviceLabel","octoooo.deskWidgets","octoooo.pages"];
+    if (Object.keys(value).some((key) => !["instance","id","token","preferences","run"].includes(key)) || value.instance !== instance || typeof value.id !== "string" || !/^web-desktop-[a-z0-9-]{16,80}$/u.test(value.id) || (value.token !== null && (typeof value.token !== "string" || value.token.length < 16 || value.token.length > 256)) || typeof value.run !== "boolean" || !value.preferences || typeof value.preferences !== "object" || Array.isArray(value.preferences)) throw new Error("面板设置无效");
+    for (const [key, preference] of Object.entries(value.preferences)) if (!keys.includes(key) || typeof preference !== "string" || Buffer.byteLength(preference) > 8192) throw new Error("外观设置无效");
+    const temporary = join(home, `desktop-${randomBytes(16).toString("hex")}.tmp`);
+    writePrivateFileExclusive(temporary, JSON.stringify(value));
+    if (existsSync(file)) readPrivateFileSync(file);
+    renameSync(temporary, file); console.log('{"saved":true}'); return;
+  }
   if (command === "describe") {
     console.log(JSON.stringify({ home, port: config.port, host: config.host, url, instance, sessionScan: config.sessionScan?.enabled ?? false })); return;
   }

@@ -17,7 +17,8 @@ import {
   symlinkSync,
   writeFileSync,
   writeSync,
-} from "node:fs";
+  namedPipeFixture,
+} from "../src/test-support/fs-fixtures.js";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -81,7 +82,7 @@ function fingerprint(path: string): {
   exists: boolean;
   mode?: number;
   size?: number;
-  ino?: number;
+  ino?: number | bigint;
   mtimeMs?: number;
   nlink?: number;
   isSymbolicLink?: boolean;
@@ -89,13 +90,13 @@ function fingerprint(path: string): {
   isDirectory?: boolean;
   content?: string;
 } {
-  const stats = lstatOptional(path);
+  const stats = (() => { try { return lstatSync(path); } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return null; throw error; } })();
   if (stats === null) return { exists: false };
   const snapshot: {
     exists: boolean;
     mode?: number;
     size?: number;
-    ino?: number;
+    ino?: number | bigint;
     mtimeMs?: number;
     nlink?: number;
     isSymbolicLink?: boolean;
@@ -147,6 +148,9 @@ function nestedErrorMessages(error: AggregateError): string[] {
 }
 
 function makeFifo(path: string): void {
+  // Win32 has named-pipe namespaces rather than POSIX FIFO inodes. Exercise a
+  // real local named pipe behind a filesystem reparse link; no I/O may reach it.
+  if (process.platform === "win32") { namedPipeFixture(path); return; }
   const result = spawnSync("mkfifo", [path], { encoding: "utf8" });
   expect(result.status).toBe(0);
 }
@@ -1294,9 +1298,16 @@ describe("持久化路径安全", () => {
       expect(error.message).toBe("SQLite 文件清理失败");
       expect(nestedErrorMessages(aggregate)).toEqual([
         "SQLite 文件不是普通文件",
-        "SQLite 文件清理失败（changed）",
+        process.platform === "win32" ? "SQLite 文件清理失败（retained）" : "SQLite 文件清理失败（changed）",
       ]);
       expect(aggregate.cause).toBe(aggregate.errors[0]);
+      if (process.platform === "win32") {
+        expect(replacementBefore).toBeNull();
+        expect(existsSync(movedOwned)).toBe(false);
+        expect(readFileSync(destination).length).toBe(0);
+        expect(readFileSync(source,"utf8")).toBe("payload-to-copy");
+        return; // The pinned Windows handle prevented the replacement itself.
+      }
       expect(replacementBefore).not.toBeNull();
       expect(fingerprint(destination)).toEqual(replacementBefore);
       expect(readFileSync(destination, "utf8")).toBe("external-replacement");
@@ -1326,10 +1337,11 @@ describe("持久化路径安全", () => {
       expect(error.message).toBe("SQLite 文件清理失败");
       expect(nestedErrorMessages(aggregate)).toEqual([
         "SQLite 文件不是普通文件",
-        "SQLite 文件清理失败（absent）",
+        process.platform === "win32" ? "SQLite 文件清理失败（retained）" : "SQLite 文件清理失败（absent）",
       ]);
       expect(aggregate.cause).toBe(aggregate.errors[0]);
-      expect(existsSync(destination)).toBe(false);
+      expect(existsSync(destination)).toBe(process.platform === "win32");
+      if (process.platform === "win32") expect(readFileSync(destination).length).toBe(0);
       expect(readdirSync(parent).filter((name) => name.startsWith(".octoooo-recovery-"))).toEqual([]);
     });
 

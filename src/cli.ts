@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { pathToFileURL } from "node:url";
 import { compatibleHookObservation } from "./adapters/compatible-hooks.js";
 import { opencodeAttentionObservation } from "./adapters/opencode-attention.js";
 import { attentionCapabilities } from "./attention-capabilities.js";
@@ -85,7 +86,7 @@ export function summarizeSources(observations: SourceObservation[], health: Sour
 }
 
 function executableFound(command: string, env: NodeJS.ProcessEnv): boolean {
-  const candidates = command.includes("/")
+  const candidates = (command.includes("/") || command.includes("\\"))
     ? [command]
     : (env.PATH ?? "").split(delimiter).filter(Boolean).map((directory) => join(directory, command));
   return candidates.some((candidate) => {
@@ -706,7 +707,7 @@ async function main(): Promise<void> {
 
 if (
   process.argv[1] !== undefined &&
-  import.meta.url === new URL(process.argv[1], "file:").href
+  import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   void main().catch((error: unknown) => {
     defaultIo.error(redactErrorMessage(error, "未知 CLI 错误"));

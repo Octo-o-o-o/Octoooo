@@ -1,3 +1,4 @@
+import { pnpmInvocation } from "../src/test-support/toolchain.js";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import {
@@ -13,7 +14,7 @@ import {
   statSync,
   symlinkSync,
   writeFileSync,
-} from "node:fs";
+} from "../src/test-support/fs-fixtures.js";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -158,7 +159,7 @@ function runPnpm(
   try {
     return {
       status: 0,
-      stdout: execFileSync("pnpm", args, {
+      stdout: execFileSync(...pnpmInvocation(args), {
         cwd: process.cwd(),
         env,
         encoding: "utf8",

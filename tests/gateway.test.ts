@@ -9,7 +9,7 @@ import {
   renameSync,
   rmSync,
   writeFileSync,
-} from "node:fs";
+} from "../src/test-support/fs-fixtures.js";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -1041,7 +1041,7 @@ describe("HTTP + WebSocket 网关", () => {
           exists: boolean;
           mode: number;
           size: number;
-          ino: number;
+          ino: number | bigint;
           mtimeMs: number;
           nlink: number;
           content?: string;
@@ -1364,7 +1364,7 @@ describe("HTTP + WebSocket 网关", () => {
           chmodSync(targetPath, 0o600);
           externalBefore = persistenceSnapshot(
             directory,
-            databasePath,
+            target === "database" ? databasePath : join(dataDir,"snapshot-unused.sqlite"),
             eventLogPath,
           ).files[targetPath];
           throw new Error(`injected-path-replacement-${target}`);
@@ -1372,6 +1372,12 @@ describe("HTTP + WebSocket 网关", () => {
       });
       gateways.push(gateway);
       const error = await captureGatewayRollbackError(gateway);
+      if(process.platform === "win32" && target === "database") {
+        expectGatewayOriginalError(error,/EBUSY|EPERM/);
+        expect(externalBefore).toBeUndefined();expect(existsSync(movedOwned)).toBe(false);
+        expect(existsSync(databasePath)).toBe(true);expectRetainedSqliteArtifacts(databasePath);
+        expect(() => gateway.address()).toThrow("尚未监听");return;
+      }
       expectGatewayOriginalError(error, `injected-path-replacement-${target}`);
       const after = persistenceSnapshot(directory, databasePath, eventLogPath);
       expect(externalBefore).toBeDefined();
@@ -1412,7 +1418,7 @@ describe("HTTP + WebSocket 网关", () => {
         chmodSync(eventLogPath, 0o644);
         externalBefore = persistenceSnapshot(
           directory,
-          databasePath,
+          join(dataDir,"snapshot-unused.sqlite"),
           eventLogPath,
         ).files[eventLogPath];
       },
@@ -1820,11 +1826,13 @@ describe("HTTP + WebSocket 网关", () => {
 
     const originalClose = Database.prototype.close;
     let injectClose = false;
+    const failedCloses: Database.Database[] = [];
     const spy = vi.spyOn(Database.prototype, "close").mockImplementation(function (
       this: Database.Database,
       ...args: Parameters<Database.Database["close"]>
     ) {
       if (injectClose) {
+        failedCloses.push(this);
         throw new Error("injected-close");
       }
       return originalClose.apply(this, args);
@@ -1843,6 +1851,7 @@ describe("HTTP + WebSocket 网关", () => {
       }
     } finally {
       spy.mockRestore();
+      for(const failedClose of failedCloses)if(failedClose.open)originalClose.call(failedClose);
     }
 
     expect(thrown).toBeInstanceOf(AggregateError);

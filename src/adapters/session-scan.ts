@@ -1,3 +1,4 @@
+import { windowsProcessList } from "./windows-process-list.js";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, openSync, readSync, closeSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -935,6 +936,7 @@ function pidAlive(pid: number): boolean {
 
 function devinLivePids(): Set<number> | null {
   try {
+    if (process.platform === "win32") return new Set(windowsProcessList().filter(row => /(?:^|[\s/\\])devin(?:\.exe)?(?=[\s"']|$)/u.test(row.command)).map(row=>row.pid));
     const out = execFileSync("ps", ["-axo", "pid=,args="], { encoding: "utf8", timeout: 5000, maxBuffer: 8 * 1024 * 1024 });
     const pids = new Set<number>();
     for (const line of out.split("\n")) {

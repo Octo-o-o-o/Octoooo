@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   BROWSER_ENGINES,
@@ -147,9 +148,9 @@ describe("浏览器 smoke 失败诊断", () => {
     expect(empty.message).not.toContain("skip 未安装");
     const unset: NodeJS.ProcessEnv = {};
     expect(applyPlaywrightBrowsersPath("/repo", unset)).toBe(
-      `/repo/${DEFAULT_PLAYWRIGHT_BROWSERS_PATH}`,
+      join("/repo", DEFAULT_PLAYWRIGHT_BROWSERS_PATH),
     );
-    expect(unset.PLAYWRIGHT_BROWSERS_PATH).toBe(`/repo/${DEFAULT_PLAYWRIGHT_BROWSERS_PATH}`);
+    expect(unset.PLAYWRIGHT_BROWSERS_PATH).toBe(join("/repo", DEFAULT_PLAYWRIGHT_BROWSERS_PATH));
     expect(
       applyPlaywrightBrowsersPath("/repo", { PLAYWRIGHT_BROWSERS_PATH: "custom-browsers" }),
     ).toBe("custom-browsers");

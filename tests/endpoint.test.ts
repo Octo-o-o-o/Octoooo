@@ -1,5 +1,5 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -715,7 +715,7 @@ describe("共享端口与 endpoint 语义", () => {
     });
     const probed = probe.address() as AddressInfo;
     expect(probed.family).toBe("IPv6");
-    expect(probed.address).toBe("::");
+    expect(probed.address).toBe(process.platform === "win32" ? "::ffff:0.0.0.0" : "::");
     await new Promise<void>((resolve, reject) => {
       probe.close((error) => (error === undefined ? resolve() : reject(error)));
     });
