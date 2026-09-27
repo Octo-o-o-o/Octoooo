@@ -20,6 +20,7 @@ export async function buildDelivery(parent = resolve("artifacts")): Promise<stri
     } }],
     platform: "node", format: "esm", outExtension: { ".js": ".mjs" }, external: ["better-sqlite3"], target: "node20",
     banner: { js: 'import { createRequire as __createRequire } from "node:module"; const require = __createRequire(import.meta.url);' } });
+  for (const name of ["decode-pack.mjs", "inspect-pack.mjs"]) cpSync(join("src/avatars", name), join(gateway, "runtime", name));
   cpSync("docs/contracts", join(gateway, "docs/contracts"), { recursive: true });
   cpSync("devices.yaml", join(gateway, "devices.yaml"));
   const connector = join(root, "connector");

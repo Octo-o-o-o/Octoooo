@@ -1,10 +1,11 @@
 import { dirname, isAbsolute, join } from "node:path";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
-import { realpathSync, statSync } from "node:fs";
+import { realpathSync, statSync, existsSync, readFileSync } from "node:fs";
 import type { ConsumptionTool } from "./contract.js";
 
 export interface ConsumptionConfig {
+  yousage?: { home: string; rulesHash: string };
   executable: string;
   sha256: string;
   providers: ConsumptionTool[];
@@ -35,12 +36,21 @@ export function parseConsumptionConfig(env: NodeJS.ProcessEnv): ConsumptionConfi
   const sourceRoots = [sourceEnvironment.HOME,
     ...(providers.includes("codex") ? [sourceEnvironment.CODEX_HOME, join(sourceEnvironment.CODEX_HOME, "sessions"), join(sourceEnvironment.CODEX_HOME, "archived_sessions")] : []),
     ...(providers.includes("claude") ? [sourceEnvironment.CLAUDE_CONFIG_DIR, join(sourceEnvironment.CLAUDE_CONFIG_DIR, "projects")] : [])];
+  const ledgerHome = env.YOUSAGE_HOME ?? env.HUMANUSAGE_HOME ?? [join(sourceEnvironment.HOME, ".yousage"), join(sourceEnvironment.HOME, ".humanusage")].find(path => existsSync(join(path, "ledger")));
+  if (ledgerHome && !isAbsolute(ledgerHome)) throw new Error("YoUsage 日志根必须是绝对路径");
+  const yousage = ledgerHome ? { home: ledgerHome, rulesHash: ledgerRulesHash(ledgerHome) } : undefined;
+  if (yousage) sourceRoots.push(yousage.home, join(yousage.home, "ledger"));
   const rootsIdentity = sourceRootsIdentity(sourceRoots);
   const sourceIdentity = createHash("sha256").update(JSON.stringify([
-    "codexbar-cost/0.60.5", executable, sha256, sourceEnvironment, rootsIdentity, env.OCTO_CONSUMPTION_DATASET_ID ?? "local-native", timeZone,
+    "codexbar-cost/0.60.5", executable, sha256, sourceEnvironment, rootsIdentity, yousage, env.OCTO_CONSUMPTION_DATASET_ID ?? "local-native", timeZone,
   ])).digest("hex");
-  return { executable, sha256, sourceIdentity, timeZone, sourceRoots, rootsIdentity, sourceEnvironment, providers: [...new Set(providers)] as ConsumptionTool[],
+  return { ...(yousage ? { yousage } : {}), executable, sha256, sourceIdentity, timeZone, sourceRoots, rootsIdentity, sourceEnvironment, providers: [...new Set(providers)] as ConsumptionTool[],
     intervalMs: 300_000, timeoutMs: 90_000, staleMs: 900_000 };
+}
+
+export function ledgerRulesHash(home: string): string {
+  try { return createHash("sha256").update(readFileSync(join(home, "rules-v3.json"))).digest("hex"); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return "missing"; throw error; }
 }
 
 /** Bind missing roots to their nearest existing ancestor without treating normal appends as a new dataset. */
@@ -62,5 +72,6 @@ export function sourceRootsIdentity(roots: string[]): string {
 }
 
 export function assertSourceRoots(config: ConsumptionConfig): void {
+  if (config.yousage && ledgerRulesHash(config.yousage.home) !== config.yousage.rulesHash) throw new Error("source_day_boundary_changed");
   if (sourceRootsIdentity(config.sourceRoots) !== config.rootsIdentity) throw new Error("source_roots_changed");
 }

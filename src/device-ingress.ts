@@ -18,7 +18,7 @@ export function deviceTlsOptions(config: DeviceIngressConfig, ownerHost: string)
 }
 export function deviceHttpAllowed(method: string, target: string): boolean {
   const path = target.split('?')[0];
-  if (method === 'GET' && path === '/v2/consumption') return true;
+  if (method === 'GET' && ['/v2/consumption', '/v2/consumption/glance'].includes(path ?? '')) return true;
   if (method === 'GET' && ['/v2/agent-input/catalog', '/v2/agent-input/queue', '/v2/agent-input/request'].includes(path ?? '')) return true;
   if (method === 'POST' && ['/v2/agent-input/requests', '/v2/agent-input/actions'].includes(path ?? '')) return true;
   if (method === 'GET' && ['/v2/sync/snapshot', '/v2/sync/delta', '/v2/usage', '/v2/source-observations', '/v1/activities', '/v1/quota', '/v1/assistant/status'].includes(path ?? '')) return true;

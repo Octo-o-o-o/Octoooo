@@ -94,6 +94,7 @@ export class SourceObservations {
     private acceptHook: ((event: { changed: boolean; observation: SourceObservation; previous: SourceStatus | null }) => void) | null = null,
   ) {
     store.database.exec(`
+      CREATE TABLE IF NOT EXISTS source_hook_status (source_key TEXT PRIMARY KEY, observed_at INTEGER NOT NULL, status TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS source_health (
         identity_key TEXT PRIMARY KEY, identity_json TEXT NOT NULL, status TEXT NOT NULL, updated_at TEXT NOT NULL
       );
@@ -133,6 +134,23 @@ export class SourceObservations {
   health(): Array<{ identity: SourceIdentity; status: SourceHealth; updated_at: string }> {
     const rows = this.store.database.prepare("SELECT * FROM source_health ORDER BY identity_key").all() as Array<{ identity_json: string; status: SourceHealth; updated_at: string }>;
     return rows.map((row) => ({ identity: JSON.parse(row.identity_json) as SourceIdentity, status: row.status, updated_at: row.updated_at }));
+  }
+  ingestHook(input: ObservationInput): ReturnType<SourceObservations["ingest"]> {
+    return this.store.runInTransaction(() => {
+      const result = this.ingest(input);
+      if (result.changed) {
+        this.store.database.prepare("INSERT INTO source_hook_status VALUES (?,?,?) ON CONFLICT(source_key) DO UPDATE SET observed_at=excluded.observed_at,status=excluded.status")
+          .run(sourceIdentityKey(result.observation, result.observation.native_id), Date.parse(result.observation.source_observed_at), result.observation.status);
+      }
+      return result;
+    });
+  }
+  scanSuperseded(input: ObservationInput, activityAt: number | undefined, historyMs: number): boolean {
+    this.store.database.prepare("DELETE FROM source_hook_status WHERE observed_at<?").run(Date.now() - historyMs);
+    const hook = this.store.database.prepare("SELECT observed_at,status FROM source_hook_status WHERE source_key=?")
+      .get(sourceIdentityKey(input, input.native_id)) as { observed_at: number; status: SourceStatus } | undefined;
+    // Stop can be followed by transcript bookkeeping; only later activity overrides its fact.
+    return hook !== undefined && hook.status !== input.status && activityAt !== undefined && activityAt <= hook.observed_at + 30_000;
   }
   /** `previous` is the status of the observation that was current for this task before this call (null when first seen). */
   ingest(input: ObservationInput, now = new Date().toISOString(), attention = false): { changed: boolean; observation: SourceObservation; previous: SourceStatus | null } {

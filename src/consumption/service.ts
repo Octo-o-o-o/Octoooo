@@ -1,5 +1,5 @@
 import type Database from "better-sqlite3";
-import type { ConsumptionConfig } from "./config.js";
+import { assertSourceRoots, type ConsumptionConfig } from "./config.js";
 import { readCodexBar, readCodexBarAll, readerIdentity, verifyReader } from "./codexbar.js";
 import { consumptionToolLabel, type ConsumptionSnapshot, type ConsumptionTool } from "./contract.js";
 import { ConsumptionStore } from "./store.js";
@@ -21,7 +21,7 @@ export class ConsumptionService {
     this.store = new ConsumptionStore(db, config.sourceIdentity);
   }
   catalog() {
-    return this.toolOrder().map((tool) => ({ key: this.store.key(tool), label: `${consumptionToolLabel(tool)} / 本机原生日志` }));
+    return this.toolOrder().map((tool) => ({ key: this.store.key(tool), label: `${consumptionToolLabel(tool)} / 来源报告` }));
   }
   view(range: { from?: string; to?: string; days: number }, allowed: (key: string) => boolean) {
     return this.toolOrder().filter((tool) => allowed(this.store.key(tool)))
@@ -52,7 +52,7 @@ export class ConsumptionService {
     let identity: string;
     try { identity = await this.reader.verify(this.config, signal); }
     catch {
-      if (!signal.aborted) for (const tool of this.config.providers) this.store.fail(tool, "reader_verification_failed", this.now());
+      if (!signal.aborted) for (const tool of this.toolOrder()) this.store.fail(tool, "reader_verification_failed", this.now());
       return;
     }
     if (this.reader.readAll) {
@@ -65,6 +65,8 @@ export class ConsumptionService {
         try { ledger = await readYousageCosts(this.config, this.now()); } catch { ledger = null; }
         const merged = [...snapshots];
         for (const extra of ledger ?? []) if (!merged.some((item) => item.tool === extra.tool)) merged.push(extra);
+        if (this.config.yousage) assertSourceRoots(this.config);
+        if (signal.aborted) return;
         for (const snapshot of merged) this.store.accept(snapshot, this.now());
         const keep = new Set(merged.map((snapshot) => snapshot.tool));
         if (!ledger) for (const tool of this.store.tools()) if (!snapshots.some((item) => item.tool === tool)) keep.add(tool);

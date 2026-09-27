@@ -153,7 +153,7 @@ var DeviceClient = class {
       headers: { "Content-Type": "application/json", ...this.headers() }
     });
     if (generation !== this.generation) throw new ClientFailure("Obsolete device response", 0);
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === 401 || response.status === 403 || response.status === 423) {
       this.invalidate();
       throw new ClientFailure("\u8BBE\u5907\u6388\u6743\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u8FDE\u63A5", response.status);
     }

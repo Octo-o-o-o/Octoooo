@@ -62,9 +62,10 @@ export class ConsumptionStore {
     const allDays = days.length === (Date.parse(to) - Date.parse(from)) / 86_400_000;
     return {
       key: this.key(tool), dataset_id: this.datasetId, tool,
-      reader: "codexbar-cost", reader_version: "0.60.5", scope: "local_native_logs",
+      reader: snapshot?.reader ?? null, reader_version: snapshot?.reader_version ?? null, scope: snapshot?.scope ?? "reader_reported",
+      ...(snapshot?.day_boundary ? { day_boundary: snapshot.day_boundary } : {}),
       account_id: null, environment_id: this.datasetId, token_quality: "source_reported",
-      cost_basis: "list_price_estimate", day_basis: "source_calendar", time_zone: snapshot?.time_zone ?? "UTC",
+      cost_basis: snapshot?.cost_basis ?? "unknown", day_basis: "source_calendar", time_zone: snapshot?.time_zone ?? "UTC",
       from, to, days, summary: summarize(days), revision: row?.revision ?? 0,
       observed_at: snapshot?.observed_at ?? null, last_success_at: row?.last_success_at ?? null,
       last_attempt_at: row?.last_attempt_at ?? null, failure: row?.failure ?? null,

@@ -49,6 +49,7 @@ if args.platform == 'apple':
 elif args.platform == 'android':
     run('gradle-version', ['./gradlew', '--version'], ROOT / 'mobile/android')
     run('android-build-lint-unit', [py, 'scripts/android-build-run.py'])
+    run('display-native-ui', [py, 'scripts/android-ui-run.py', '--display'])
     run('phone-pad-ui', [py, 'scripts/android-ui-run.py'])
     run('android12-largefont-ui', [py, 'scripts/android-ui-run.py', '--android12', '--large-font'])
 elif args.platform == 'linux':

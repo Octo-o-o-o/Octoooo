@@ -49,7 +49,7 @@ class DisplaySyntheticUiTest {
         compose.onAllNodesWithText("刷新", useUnmergedTree = true).onFirst().assertIsDisplayed().performClick()
         compose.waitUntil(10000) { visible(first) }
         compose.onNodeWithTag(first).performClick()
-        compose.onNodeWithTag("mark-read").performScrollTo().performClick()
+        compose.onNodeWithTag("mark-read").assertHasClickAction().performScrollTo().performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithText("已标为已读").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("dismiss").performScrollTo().performClick()
         compose.waitUntil(10000) { !visible("mark-read") }

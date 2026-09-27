@@ -62,7 +62,7 @@ function sandboxLaunch(extraArgs: string[]): { command: string; args: string[]; 
   if (permission === null) return null;
   const { script, directory, node } = stageDecoder();
   const nodeArgs = [permission, `--allow-fs-read=${directory}`, "--max-old-space-size=64", script, ...extraArgs];
-  if (process.platform === "darwin") {
+  if (process.platform === "darwin" || process.env.ANYVIA_AVATAR_DECODER_IMAGE) {
     // A VM-backed cgroup supplies the hard total-memory limit unavailable through macOS ulimit.
     try {
       const selected = process.env.ANYVIA_AVATAR_DECODER_IMAGE ?? "anyvia-avatar-decoder:1";
@@ -83,7 +83,7 @@ function sandboxLaunch(extraArgs: string[]): { command: string; args: string[]; 
   if (existsSync("/usr/bin/bwrap") && existsSync("/usr/bin/prlimit")) {
       return {
       command: "/usr/bin/bwrap",
-      args: ["--unshare-net", "--die-with-parent", "--ro-bind", directory, directory, "--ro-bind", "/usr", "/usr", "--ro-bind-try", "/lib", "/lib", "--ro-bind-try", "/lib64", "/lib64", "--dev", "/dev", "--proc", "/proc", "/usr/bin/prlimit", "--as=1073741824", "--", node, "--disable-wasm-trap-handler", ...nodeArgs],
+      args: ["--unshare-net", "--die-with-parent", "--ro-bind", directory, directory, "--ro-bind", "/usr", "/usr", "--ro-bind", node, node, "--ro-bind-try", "/lib", "/lib", "--ro-bind-try", "/lib64", "/lib64", "--dev", "/dev", "--proc", "/proc", "/usr/bin/prlimit", "--as=1073741824", "--", node, "--disable-wasm-trap-handler", ...nodeArgs],
       cwd: directory,
     };
   }
@@ -159,7 +159,7 @@ async function checkDecoderSandbox(): Promise<void> {
   });
   try {
     const port = (probe.address() as AddressInfo).port;
-    const message = await runDecoder(["--self-check", `--probe-port=${port}`, "--probe=/etc/hosts", `--probe=${realpathSync(fileURLToPath(new URL("../../package.json", import.meta.url)))}`]);
+    const message = await runDecoder(["--self-check", `--probe-port=${port}`, "--probe=/etc/hosts", `--probe=${realpathSync(fileURLToPath(import.meta.url))}`]);
     const report = message as { fsDenied?: boolean; netDenied?: boolean };
     if (report.fsDenied !== true || report.netDenied !== true) throw new ClientError("解码隔离没有同时挡住文件和网络");
   } finally {

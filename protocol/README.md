@@ -20,7 +20,7 @@ cd protocol/generated
 npm pack --ignore-scripts
 ```
 
-完整仓外重复验证在仓根运行 `pnpm test:architecture-package`。需 Node 20+、声明的 pnpm、npm、C11 compiler 和可用 Chromium；无已设 `PLAYWRIGHT_BROWSERS_PATH` 时自动将 Chromium 安装到本次临时目录。测试使用临时 HOME，不读取真实配置；仓外 npm ci 使用样例锁定的依赖 integrity，本地 tgz 的 integrity 在打包后填入。每次保存 `artifacts/architecture-package-*/` 下的包清单、包/文件 SHA256、各进程退出码、实际浏览器交互与 C 执行日志；结束清理自己的临时消费者和进程。
+完整仓外重复验证在仓根运行 `pnpm test:architecture-package`。开发/构建需 Node 22.13+、声明的 pnpm、npm、C11 compiler 和可用 Chromium；无已设 `PLAYWRIGHT_BROWSERS_PATH` 时自动将 Chromium 安装到本次临时目录。测试使用临时 HOME，不读取真实配置；仓外 npm ci 使用样例锁定的依赖 integrity，本地 tgz 的 integrity 在打包后填入。每次保存 `artifacts/architecture-package-*/` 下的包清单、包/文件 SHA256、各进程退出码、实际浏览器交互与 C 执行日志；结束清理自己的临时消费者和进程。
 
 手动仓外运行：将 tgz 复制到空目录，`npm init -y` 后 `npm install --ignore-scripts ./anyvia-contracts-0.1.0-local.1.tgz playwright@1.62.1`。从安装包 `examples/` 复制 `node-check.mjs` / `consumer.mjs` 至该目录，运行 `node node-check.mjs`、`node consumer.mjs`。后者自行建立仅 loopback 的合成 fixture server，运行 Chromium 操作并关闭；普通页面没有 owner/admin 配置或凭据。`consumer-package-lock.json` 在每次证据目录中保留，可复制为 package-lock.json 后配同名 tgz 使用 `npm ci --ignore-scripts` 重放依赖。
 

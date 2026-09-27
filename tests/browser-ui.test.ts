@@ -200,6 +200,18 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       expect(await page.locator("#consumption-list").innerText()).toContain("$0.12");
       await page.locator("#consumption-sources button", { hasText: "Codex" }).click();
       expect(await page.locator("#consumption-list").innerText()).toContain("110");
+      await page.route("**/v2/consumption?*", async route => {
+        const response = await route.fetch(); const body = await response.json();
+        body.facts = body.facts.map((fact: Record<string, unknown>) => ({ ...fact, stale: true, failure: "read_or_validation_failed", day_boundary: "04:30", source_coverage: { cost: "partial", history: "unknown" } }));
+        await route.fulfill({ response, json: body });
+      });
+      await page.locator("#consumption-refresh").click();
+      await waitFor("旧采样披露", async () => (await page.locator("#consumption-status").innerText()).includes("历史采样"));
+      expect(await page.locator("#consumption-status").innerText()).toContain("已过期");
+      expect(await page.locator("#consumption-status").innerText()).toContain("已计价部分");
+      expect(await page.locator("#consumption-status").innerText()).toContain("04:30");
+      expect(await page.locator("#consumption-list").innerText()).not.toContain("Today");
+      await page.unroute("**/v2/consumption?*");
       mkdirSync("test-results/consumption",{recursive:true});
       await page.screenshot({path:`test-results/consumption/${engine}-desktop.png`,fullPage:true});
       await page.setViewportSize({width:390,height:844});
@@ -366,7 +378,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
 
   it("sprite draft is not granted until explicit publication", async () => {
     const { baseUrl } = await startGateway();
-    const page = await openPage(browser, baseUrl);
+    const page = await openPage(browser, `${baseUrl}/owner`);
     await pairPage(page, baseUrl);
     const calls: string[] = [];
     const id = "a".repeat(32);
@@ -396,7 +408,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
 
   it("publishes a real image pack, grants it, renders it, and reimports its editable project", async () => {
     const { baseUrl } = await startGateway();
-    const page = await openPage(browser, baseUrl);
+    const page = await openPage(browser, `${baseUrl}/owner`);
     try {
       await pairPage(page, baseUrl);
       await page.locator('[data-nav="settings"]').click();
@@ -662,7 +674,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     const directory=mkdtempSync(join(tmpdir(),"octoooo-feishu-ui-"));directories.push(directory);
     let receive:((value:unknown)=>void)|undefined;
     const gateway=new Gateway({...isolatedConfig(directory),feishu:{appId:"ui-app",tenant:"ui-tenant",appSecret:"synthetic-feishu-secret",audiences:[{actor:"ui-actor",chat:"ui-chat"}]}}, {feishuFactory:async()=>({async start(fn){receive=fn;},async send(){return {state:"unknown",reason:"fixture_receipt_lost"};},close(){},status(){return "fixture_connected";}})});
-    gateways.push(gateway);const address=await gateway.start();const page=await openPage(browser,address.url);await pairPage(page,address.url);
+    gateways.push(gateway);const address=await gateway.start();const page=await openPage(browser,`${address.url}/owner`);await pairPage(page,address.url);
     await page.locator('[data-nav="settings"]').click();await page.locator("#owner-token").fill(ownerToken);await page.locator("#owner-form button[type=submit]").click();
     await waitFor("owner解锁",()=>page.locator("#owner-panel").isVisible());await page.locator('[data-nav="devices"]').click();
     const panel=page.locator("#feishu-management");await waitFor("飞书配置",async()=>(await panel.innerText()).includes("ui-app"));

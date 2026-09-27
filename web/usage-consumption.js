@@ -143,11 +143,19 @@ export function mountConsumption(access) {
       button.addEventListener("click", () => { selected = id; focus = -1; render(latest); });
       sources.append(button);
     }
+    const chosen = selected === "all" ? facts : facts.filter(fact => fact.tool === selected);
+    const calendars = [...new Set(chosen.map(fact => `${fact.time_zone ?? "未知时区"} / ${fact.day_boundary ?? "00:00"}`))];
+    const notes = [`统计日界：${calendars.join("；")}`];
+    if (chosen.some(fact => fact.failure)) notes.push("来源读取失败，显示历史采样");
+    if (chosen.some(fact => fact.stale)) notes.push("数据已过期，请核对采样时间");
+    if (chosen.some(fact => fact.source_coverage?.cost !== "complete")) notes.push("金额仅含已计价部分，缺失保持未知");
+    if (calendars.length > 1) notes.push("日界不一致，仅按日期标签汇总，不代表统一24小时");
+    status.textContent = notes.join(" · ");
     const view = project(facts, selected);
     list.replaceChildren();
     const card = node("article", undefined, "consumption-card");
     const figures = node("div", undefined, "consumption-figures");
-    for (const [label, value] of [["Today · Token", count(view.today.tokens)], ["Today · 金额", money(view.today.cost?.toString() ?? null)]]) {
+    for (const [label, value] of [["最近统计日 · Token", count(view.today.tokens)], ["最近统计日 · 参考金额", money(view.today.cost?.toString() ?? null)]]) {
       const item = node("div"); item.append(node("small", label), node("strong", value)); figures.append(item);
     }
     if (focus >= view.series.length) focus = -1;
@@ -172,7 +180,6 @@ export function mountConsumption(access) {
       if (!data.configured) { clear("尚未连接消耗来源"); return; }
       if (!data.facts.length) { clear("尚未授权消耗来源"); return; }
       render(data.facts);
-      status.textContent = "";
     } catch {
       if (current()) clear("无法读取，请检查连接后刷新");
     }

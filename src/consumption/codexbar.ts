@@ -143,11 +143,11 @@ function relaxedSnapshot(value: unknown, timeZone: string, now: number): Consump
         reference_cost_microusd: priced === 0 || (row.totalCost === 0 && (unpriced! > 0 || unmetered! > 0 || estimated! > 0)) ? null : validatedCost };
     }).sort((a, b) => a.day.localeCompare(b.day));
     return { schema_version: "consumption/1", tool, reader: "codexbar-cost", reader_version: "0.60.5",
-      observed_at, from, to, day_basis: "source_calendar", time_zone: timeZone, scope: "local_native_logs",
+      observed_at, from, to, day_basis: "source_calendar", time_zone: timeZone, scope: "reader_reported",
       history_coverage: unmetered! > 0 || estimated! > 0 ? "partial" : "unknown",
       cost_coverage: unpriced! > 0 || unmetered! > 0 || estimated! > 0 ? "partial" :
         days.some((row) => row.reference_cost_microusd === null) ? "unknown" : priced! > 0 ? "complete" : "unknown",
-      cost_basis: "list_price_estimate", days };
+      cost_basis: source.provenance === "listPriceEstimate" ? "list_price_estimate" : "source_reported", days };
   } catch { return null; }
 }
 

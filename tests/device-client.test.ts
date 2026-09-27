@@ -36,7 +36,7 @@ it("registers only real read-only capabilities with an isolated Claude fixture",
   expect(() => new SourceConnectors().register({ id: "bad", version: "1", nativeCompatibility: "test", capabilities: ["control"], handlers: {} })).toThrow();
 });
 
-it.each([401, 403])("invalidates cached authorization before parsing a non-JSON %s", async (status) => {
+it.each([401, 403, 423])("invalidates cached authorization before parsing a non-JSON %s", async (status) => {
   const f = await r6Gateway();
   try {
     const device = await f.pair("non-json"); let denied = false;

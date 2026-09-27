@@ -54,7 +54,7 @@ export class DeviceClient {
     const response = await this.fetcher(url, { ...options, credentials: "omit", cache: "no-store", redirect: "error",
       headers: { "Content-Type": "application/json", ...this.headers() } });
     if (generation !== this.generation) throw new ClientFailure("Obsolete device response", 0);
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === 401 || response.status === 403 || response.status === 423) {
       this.invalidate();
       throw new ClientFailure("设备授权已失效，请重新连接", response.status);
     }

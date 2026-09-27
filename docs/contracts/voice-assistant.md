@@ -37,7 +37,7 @@
 - 旧网关对 `assistant.status` 回 `{"type":"error","error":"未知 WS 消息类型"}`：设备应视为不支持并隐藏或禁用入口，不得显示可用。
 - 同一信息可通过 `GET /v1/assistant/status` 读取：设备 Bearer token + `x-octo-device-id`（需 `activity:view`）返回设备视角；owner token 返回识别命令的可执行文件名、占位符检查、超时与最近成败，不返回命令参数、模型路径或密钥。
 
-TLS 设备入口（`OCTO_DEVICE_TLS_ENABLED`）与设备入口中继共用白名单：HTTP 已放开 `POST /v1/assistant/turns` 与 `POST /v1/assistant/confirmations`；WS 白名单仍不包含 `audio.*` 与 `assistant.*`。
+TLS 设备入口（`OCTO_DEVICE_TLS_ENABLED`）与设备入口中继共用白名单：HTTP 已放开 `POST /v1/assistant/turns` 与 `POST /v1/assistant/confirmations`；WS 仅额外允许受控项目录音 `agent-input.audio.begin`、后续 `audio.chunk/end/cancel` 和 `assistant.cancel`；普通 `audio.begin`、`assistant.turn/status/confirm` 仍不开放，文本助手走上述 HTTP。
 
 ## 2. 音频上传
 

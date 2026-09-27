@@ -23,10 +23,11 @@ export interface ConsumptionSnapshot {
   to: string;
   day_basis: "source_calendar";
   time_zone: string;
-  scope: "local_native_logs";
+  scope: "local_native_logs" | "reader_reported";
+  day_boundary?: string;
   history_coverage: Coverage;
   cost_coverage: Coverage;
-  cost_basis: "list_price_estimate";
+  cost_basis: "list_price_estimate" | "source_reported";
   days: ConsumptionDay[];
 }
 

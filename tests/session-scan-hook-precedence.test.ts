@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { claudeHookObservation } from "../src/adapters/claude-observer.js";
 import { SESSION_HISTORY_MS } from "../src/adapters/session-scan.js";
+import type { GatewayConfig } from "../src/config.js";
 import { Gateway } from "../src/gateway.js";
 
 const owner = "scan-hook-owner-token-0123456789";
@@ -24,13 +25,14 @@ describe("session scan vs hook status", () => {
     mkdirSync(join(transcript, ".."), { recursive: true });
     writeFileSync(transcript, `${JSON.stringify({ type: "user", sessionId: native, timestamp: new Date().toISOString(), message: { role: "user", content: "hi" } })}\n`);
     touch(transcript, Date.now() - 5_000);
-    const gateway = new Gateway({ host: "127.0.0.1", port: 0, databasePath: join(directory, "state.sqlite"), eventLogPath: join(directory, "events.jsonl"),
+    const config: GatewayConfig = { host: "127.0.0.1", port: 0, databasePath: join(directory, "state.sqlite"), eventLogPath: join(directory, "events.jsonl"),
       providerInventoryPath: join(process.cwd(), "devices.yaml"), sourceToken: source, ownerToken: owner, pairingTtlMs: 60000, maxBodyBytes: 32768,
       callback: null, ntfy: null,
-      sessionScan: { enabled: true, intervalMs: 3_600_000, historyMs: SESSION_HISTORY_MS, home: join(directory, "home"), hostId: "test-host", instanceId: "default" } });
-    const address = await gateway.start();
+      sessionScan: { enabled: true, intervalMs: 3_600_000, historyMs: SESSION_HISTORY_MS, home: join(directory, "home"), hostId: "test-host", instanceId: "default" } };
+    let gateway = new Gateway(config);
+    let address = await gateway.start();
     cleanups.push(async () => { await gateway.stop(); rmSync(directory, { recursive: true, force: true }); });
-    const scanner = (gateway as unknown as { sessionScanner: { tick(): Promise<number> } }).sessionScanner;
+    let scanner = (gateway as unknown as { sessionScanner: { tick(): Promise<number> } }).sessionScanner;
     const status = async () => {
       const response = await fetch(`${address.url}/v2/owner/source-observations`, { headers: { Authorization: `Bearer ${owner}` } });
       const body = await response.json() as { observations: Array<{ native_id: string; status: string }> };
@@ -47,6 +49,13 @@ describe("session scan vs hook status", () => {
     expect(await status()).toBe("idle");
 
     // transcript 仍在 2 分钟活跃窗口内，但没有 hook 之后的新写入：扫描不能把它改回 running。
+    await scanner.tick();
+    expect(await status()).toBe("idle");
+
+    await gateway.stop();
+    gateway = new Gateway(config);
+    address = await gateway.start();
+    scanner = (gateway as unknown as { sessionScanner: { tick(): Promise<number> } }).sessionScanner;
     await scanner.tick();
     expect(await status()).toBe("idle");
 

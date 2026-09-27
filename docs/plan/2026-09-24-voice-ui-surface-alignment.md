@@ -1,5 +1,7 @@
 # Anyvia 语音输入 UI 多端对齐方案
 
+> 2026-09-27 状态核对：本方案对应实现已由 `4f62fc5` 收入 main，`573869b` 修复 Apple 验收适配，`198604d` 修复走查问题；`afb0c67` 记录二轮真机边界。架构整合保留 companion/display 语音和最新版 UI；当前验证见 [主线核对](../review/2026-09-27-main-reconciliation.md)。
+
 日期：2026-09-24。范围：各端**语音输入相关界面**向 `anyvia-voice-pad-demo`（单文件 HTML Demo + 5 张概念截图）对齐的**分阶段设计**，含三个已确认的扩展项（Android 伴随端、HarmonyOS 新增语音输入；项目模式扩到固件端）。本文是方案与验收入口，不代表已实施、不 commit。
 
 ## 0. 基线与裁决

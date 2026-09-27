@@ -10,11 +10,13 @@ def record(command,name,timeout=120):
  r=subprocess.run(command,cwd=root,env=env,stdin=subprocess.DEVNULL,capture_output=True,timeout=timeout)
  log=out/(name+'.log');log.write_bytes(r.stdout+r.stderr)
  results.append({'command':command,'exit_code':r.returncode,'log':str(log)});(out/'results.json').write_text(json.dumps(results,indent=2));r.check_returncode();return r.stdout.decode(errors='replace')
-wear='--wear' in sys.argv;pad12='--android12' in sys.argv
+wear='--wear' in sys.argv;pad12='--android12' in sys.argv;display='--display' in sys.argv
+if wear and display:raise ValueError('Choose either wear or display')
+flavor='display' if display else 'companion'
 emulator_sdk=root/'artifacts/r6/android-sdk' if wear or pad12 else sdk
 env['ANDROID_HOME']=str(emulator_sdk);env['ANDROID_SDK_ROOT']=str(emulator_sdk)
-module='wear' if wear else 'app';app_id='org.octoooo.r6.wear' if wear else 'org.octoooo.r6.android';test_count=1 if wear else 6
-matrix=[('wear','OctooooR6Wear01a095b3',5582)] if wear else [('pad12','OctooooR6Pad12_01a095b3',5580)] if pad12 else [('phone','OctooooR6Phone01a095b3',5576),('pad','OctooooR6Pad01a095b3',5578)]
+module='wear' if wear else 'app';app_id='org.octoooo.r6.wear' if wear else 'org.octoooo.r6.display' if display else 'org.octoooo.r6.android';test_count=1 if wear or display else 9
+matrix=[('wear','OctooooR6Wear01a095b3',5582)] if wear else [('pad12','OctooooR6Pad12_01a095b3',5580)] if pad12 else [('display','OctooooR6Pad01a095b3',5578)] if display else [('phone','OctooooR6Phone01a095b3',5576),('pad','OctooooR6Pad01a095b3',5578)]
 for name,avd,port in matrix:
  serial='emulator-'+str(port)
  for p in [port,port+1]:
@@ -47,10 +49,14 @@ for name,avd,port in matrix:
    record([adb,'-s',serial,'shell','settings','put','system','screen_off_timeout','600000'],name+'-fixture-screen-timeout')
    record([adb,'-s',serial,'shell','input','keyevent','KEYCODE_WAKEUP'],name+'-fixture-wake')
    record([adb,'-s',serial,'shell','input','keyevent','KEYCODE_HOME'],name+'-fixture-home')
-  apks=[(root/f'mobile/android/{module}/build/outputs/apk/debug/{module}-debug.apk','app'),(root/f'mobile/android/{module}/build/outputs/apk/androidTest/debug/{module}-debug-androidTest.apk','tests')] if wear else [(root/'mobile/android/app/build/outputs/apk/companion/debug/app-companion-debug.apk','app'),(root/'mobile/android/app/build/outputs/apk/androidTest/companion/debug/app-companion-debug-androidTest.apk','tests')]
+  apks=[(root/f'mobile/android/{module}/build/outputs/apk/debug/{module}-debug.apk','app'),(root/f'mobile/android/{module}/build/outputs/apk/androidTest/debug/{module}-debug-androidTest.apk','tests')] if wear else [(root/f'mobile/android/app/build/outputs/apk/{flavor}/debug/app-{flavor}-debug.apk','app'),(root/f'mobile/android/app/build/outputs/apk/androidTest/{flavor}/debug/app-{flavor}-debug-androidTest.apk','tests')]
+  installed=record([adb,'-s',serial,'shell','pm','list','packages',app_id],name+'-existing-package')
+  if ('package:'+app_id) in installed.splitlines():
+   record([adb,'-s',serial,'shell','pm','clear',app_id],name+'-clear-fixture')
   for package,label in apks:
-   record([adb,'-s',serial,'install','-r',str(package)],name+'-install-'+label)
-  output=record([adb,'-s',serial,'shell','am','instrument','-w',app_id+'.test/androidx.test.runner.AndroidJUnitRunner'],name+'-instrumentation',300)
+   record([adb,'-s',serial,'install','-r',*(['-g'] if display and label=='app' else []),str(package)],name+'-install-'+label)
+  selection=[] if wear else ['-e','class','org.octoooo.r6.DisplaySyntheticUiTest' if display else 'org.octoooo.r6.SurfaceUiTest,org.octoooo.r6.PresentationPlaybackTest']
+  output=record([adb,'-s',serial,'shell','am','instrument','-w',*selection,app_id+'.test/androidx.test.runner.AndroidJUnitRunner'],name+'-instrumentation',300)
   if not re.search(rf'OK \({test_count} tests?\)',output) or 'FAILURES!!!' in output or 'INSTRUMENTATION_FAILED' in output:
    results[-1]['test_verdict']='FAILED';(out/'results.json').write_text(json.dumps(results,indent=2));raise RuntimeError('Native UI tests failed; inspect instrumentation log')
   results[-1]['test_verdict']=f'PASS {test_count} tests';(out/'results.json').write_text(json.dumps(results,indent=2))
@@ -58,6 +64,9 @@ for name,avd,port in matrix:
  finally:
   try:
    if emulator is not None:
+    if not (out/(name+'-screens')).exists():
+     subprocess.run([adb,'-s',serial,'pull','/sdcard/Android/data/'+app_id+'/files/r6-screens',str(out/(name+'-screens'))],capture_output=True,timeout=20)
+    shot=subprocess.run([adb,'-s',serial,'exec-out','screencap','-p'],capture_output=True,timeout=20);(out/(name+'-final.png')).write_bytes(shot.stdout)
     r=subprocess.run([adb,'-s',serial,'logcat','-d','-s','AndroidRuntime:E'],capture_output=True,timeout=20);(out/(name+'-runtime-errors.log')).write_bytes(r.stdout+r.stderr)
    if emulator is not None and wear:
     for sub,label in [(['shell','dumpsys','activity','activities'],'final-activities'),(['shell','uiautomator','dump','/sdcard/r6-window.xml'],'final-window-dump'),(['pull','/sdcard/r6-window.xml',str(out/'wear-window.xml')],'final-window-pull')]:

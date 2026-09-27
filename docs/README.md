@@ -4,11 +4,9 @@
 
 现行实现与运维从本页进入。带日期的评审、交接和原始输入保留其历史语义，不把旧状态当成当前状态，也不把方案当成已实现功能。
 
-本轮架构首轮的公共入口见 [合同二开与本地检查](architecture-development.md)、[本地合同包](../protocol/README.md) 和 [实施记录](review/2026-09-22-architecture-p0-p1-execution.md)。P0/P1 后续见 [复核与修复记录](review/2026-09-22-architecture-p0-p1-review.md)；本轮收敛前置问题与 P2 的当前状态见 [P2 实施记录](review/2026-09-22-architecture-p2-execution.md)，范围依据 [P2 实施交接](review/2026-09-22-architecture-p0-p1-review-IMPL-PROMPT.md)。P2 修复后的当前候选见 [P2 复核](review/2026-09-22-architecture-p2-review.md)，后续范围见 [一次连续实施交接](review/2026-09-22-architecture-p2-review-IMPL-PROMPT.md)。
+当前主线状态见 [09-27 整合与双向审计](review/2026-09-27-main-reconciliation.md)及[逐项清单](review/2026-09-27-main-reconciliation-ledger.md)。开发与贡献从 [合同二开与本地检查](architecture-development.md)、[CONTRIBUTING](../CONTRIBUTING.md)、[合同包](../protocol/README.md)进入；仓外运行与回滚见[发行说明](architecture-delivery.md)。
 
-连续实施的原始结果见 [可靠性、独立交付与平台边界执行记录](review/2026-09-22-architecture-continuation-execution.md)；当前修复后候选见 [连续实施复核](review/2026-09-22-architecture-continuation-review.md)，下一步见 [剩余验收与整合准备](review/2026-09-22-architecture-continuation-review-IMPL-PROMPT.md)。剩余验收后的最新候选见 [验收与整合复核](review/2026-09-22-architecture-acceptance-review.md)，准备方式见 [环境清单](review/2026-09-22-architecture-environment-handoff.md)，后续使用 [最新交接 Prompt](review/2026-09-22-architecture-acceptance-review-IMPL-PROMPT.md)。贡献入口见 [CONTRIBUTING](../CONTRIBUTING.md)，仓外运行与回滚见 [本地发行说明](architecture-delivery.md)。
-
-当前执行策略：先完成模拟器/合成环境调试、目标编译与架构整合，全部物理设备验收集中到对应平台正式发布前。真机待验不阻塞当前开发/整合，也不等于该平台已通过正式发布验收；详见上方环境清单和最新交接 Prompt。
+09-22 架构的[首轮实施](review/2026-09-22-architecture-p0-p1-execution.md)、[P2](review/2026-09-22-architecture-p2-execution.md)、[连续实施复核](review/2026-09-22-architecture-continuation-review.md)和[验收复核](review/2026-09-22-architecture-acceptance-review.md)是历史过程记录；其中“当前候选/下一步整合”不再代表主线尚未合并。后续物理设备、签名和真实服务验收仍遵循[环境清单](review/2026-09-22-architecture-environment-handoff.md)。本次源码整合及模拟器检查不关闭这些平台正式发布前的验收项。
 
 | 入口 | 用途 |
 |---|---|
@@ -16,19 +14,19 @@
 | [Usage AI 消耗接入方案（09-23）](plan/2026-09-23-yousage-borrowing-assessment.md) | YoUsage/开源借鉴裁决、token与参考成本独立域、授权/UI/阶段验收；首批CodexBar + Web已实现、独立复核/完整本地门禁通过；默认关闭未部署 |
 | [Usage AI 消耗启用说明](profiles/usage-consumption.md) / [首批验收](review/2026-09-23-consumption-implementation-result.md) / [多端导航验收](review/2026-09-23-consumption-navigation-result.md) / [设备概览验收](review/2026-09-23-consumption-ambient-result.md) | 固定读取器、明确日志根、OWNER授权、故障回滚及验证边界 |
 | [实时语音运行时接入方案（09-23）](plan/2026-09-23-voice-runtime-borrowing-assessment.md) | Qwen 等六项目源码/文档研究、双 Pro 报告融合、复用现有 AgentInput/PresentationService；已推进内部会话边界候选，尚未装配实时 Provider/UI、未部署 |
-| [多 Agent、多设备架构终稿（09-22）](review/2026-09-22-architecture-consolidated-final.md) · [首轮实施交接](review/2026-09-22-architecture-consolidated-final-IMPL-PROMPT.md) | 两份外部方案与 Fable 建议源码裁决；扩展边界、全平台归属、问题回报、验收/回滚及首轮实施交接；替代同日旧提案，仅设计，未实施 |
+| [多 Agent、多设备架构终稿（09-22）](review/2026-09-22-architecture-consolidated-final.md) · [首轮实施交接](review/2026-09-22-architecture-consolidated-final-IMPL-PROMPT.md) | 两份外部方案与 Fable 建议源码裁决；扩展边界、全平台归属、问题回报、验收/回滚及首轮实施交接；替代同日旧提案；架构候选已于 09-27 合并 main，现行验证见主线整合记录 |
 | [IM 入口融合终稿](review/2026-09-22-im-entry-consolidated-final-Astra.md) / [C0 结果](review/2026-09-22-im-entry-C0-result-Astra.md) / [C0 复核](review/2026-09-22-im-entry-C0-review-Astra.md) / [首版连续实施 Prompt](review/2026-09-22-im-entry-C1-C3-IMPL-PROMPT-Astra.md) | 本主题唯一方案入口；C0 已复核；C1–C3 受限候选已完成[复核与四项修复](review/2026-09-22-im-entry-C1-C3-review-Astra.md)，最新见[收尾复核](review/2026-09-22-im-entry-C1-C3-closure-review-Astra.md)与[真实验收 Prompt / 信息表](review/2026-09-22-im-entry-REAL-ACCEPTANCE-PROMPT-Astra.md)，本轮见[连续收尾结果](review/2026-09-22-im-entry-C1-C3-closure-Astra.md)，原交接为[连续收尾 Prompt](review/2026-09-22-im-entry-C1-C3-CLOSURE-PROMPT-Astra.md)；完整 C3 续问/steer 仍关闭。见[运行合同与手册](profiles/feishu-private-channel.md)及[实施结果](review/2026-09-22-im-entry-C1-C3-result-Astra.md)；[正式应用及部分真实私聊验收](review/2026-09-22-im-entry-real-platform-result-Astra.md)已完成；[stdio 受控实例及协议修复](review/2026-09-23-im-entry-owned-runtime-result-Astra.md)已实现，07:39 最新 gate 1359/48；模型累计 5/8，真实飞书新会话原消息结果闭环、一次性额度拒绝、重启查询与撤权通过；补关 Goals/多代理等默认能力，完整 C3 仍关闭，手机完成显示已由本人确认；合成查询/中文分页/分项撤权已真实补验，未部署常驻 Gateway |
-| [主线整合与双向核对](review/2026-09-13-main-reconciliation.md) | 当前核对范围、缺陷裁决、门禁、review 和发布状态 |
+| [主线整合与双向核对（09-27）](review/2026-09-27-main-reconciliation.md) | 当前核对范围、缺陷裁决、门禁、review 和发布状态 |
 | [r8 验收记录（09-20）](review/2026-09-20-r8-acceptance.md) | 历史记录。当时的三类金额单位没有进入现行合同；现行用量是 `used_percent` 与 `token_count`。该轮 Harmony 运行时、弱端和专用屏边界未关闭 |
 | [资料包对照（09-12）](review/2026-09-12-knowledge-pack-reconciliation.md) · [r6 后复核（09-15）](review/2026-09-15-knowledge-pack-followup.md) | ChatGPT 资料包 24 环节与 Demo 的逐项裁决；09-15 记录 r6 之后仍成立的缺口、本次实施与未采纳项 |
 | [决策与时间线](05-open-questions-and-next.md) | 已定方向及后续修订，以最新日期为准 |
 | [运行手册](08-runbook.md) | 本机启动、配对、授权、备份与恢复 |
 | [可选管理面补齐](plan/2026-09-20-optional-management-console.md) | 设备与 AI 接入清单、暂停/恢复、权限编辑及本轮验收范围；本地候选，未部署 |
-| [全端 TTS 与用户自制形象融合终稿（09-23）](review/2026-09-23-tts-avatar-consolidated-final.md) · [实施结果](review/2026-09-23-tts-avatar-implementation-result.md) · [一次性实施 Prompt](review/2026-09-23-tts-avatar-IMPL-PROMPT.md) | 唯一现行方案；第十七轮已复核 Tab5 性能候选，补验断线恢复与录音/BGM 切换，修复低栈余量，C6 RPC 版本确认为 1.4.1。最终固件、历史长稳与未闭合边界见[现行评审](review/2026-09-23-tts-avatar-code-review.md)。前端适配另行处理；整体仍 NOT_ACCEPTED，未 commit/push |
+| [全端 TTS 与用户自制形象融合终稿（09-23）](review/2026-09-23-tts-avatar-consolidated-final.md) · [实施结果](review/2026-09-23-tts-avatar-implementation-result.md) · [一次性实施 Prompt](review/2026-09-23-tts-avatar-IMPL-PROMPT.md) | 唯一现行方案；第十七轮已复核 Tab5 性能候选，补验断线恢复与录音/BGM 切换，修复低栈余量，C6 RPC 版本确认为 1.4.1。最终固件、历史长稳与未闭合边界见[现行评审](review/2026-09-23-tts-avatar-code-review.md)。前端适配另行处理；历史整体仍 NOT_ACCEPTED；源码已由 `4f62fc5` 收入 main，真机/长稳验收缺口保留 |
 | [GM800 Linux 智慧屏方案](plan/2026-09-21-gm800-linux-display-plan.md) | 已定稿：独立弱屏 + Qt LinuxFB。2026-09-21 真机 LinuxFB 出图、网关可达；能力门未整体通过 |
 | [核心协议](contracts/README.md) | 1.0/1.1 兼容和语音/用量边界 |
 | [语音项目与任务会话方案＋实施 Prompt](plan/2026-09-21-voice-project-conversations.md) | 独立检查、双参考对照、项目新会话/原会话续问、queue/steer；本地候选，隔离原生与 iOS 模拟器已验，未部署 |
-| [语音输入 UI 多端对齐方案（09-24）](plan/2026-09-24-voice-ui-surface-alignment.md) | anyvia-voice-pad-demo 为基线的分阶段对齐：iPad 主目标，Android 智慧屏/GM800 对齐，Android 伴随端、HarmonyOS 新增语音，Tab5/Passport 扩展项目模式；仅设计，未实施 |
+| [语音输入 UI 多端对齐方案（09-24）](plan/2026-09-24-voice-ui-surface-alignment.md) | anyvia-voice-pad-demo 为基线的分阶段对齐：iPad 主目标，Android 智慧屏/GM800 对齐，Android 伴随端、HarmonyOS 新增语音，Tab5/Passport 扩展项目模式；已由 `4f62fc5` 实施，`198604d` 补充走查修复；各端未闭合验收见方案和主线整合记录 |
 | [设备语音助手契约](contracts/voice-assistant.md) | 能力协商、audio 上传与终态、助手查询、确认执行、迟到与隐私 |
 | [语音助手设备接入](profiles/voice-assistant-onboarding.md) | 新设备适配接口、参考实现、诊断与分层验收清单 |
 | [r6 增量协议](contracts/1.2.0/README.md) | 1.2 资源、对象授权、快照和增量 |
@@ -40,4 +38,4 @@
 | [助手用量查询](plan/2026-09-16-assistant-usage-plan.md) · [执行记录](review/2026-09-16-assistant-usage-execution.md) | 文本助手增加只读 `usage.overview`；现网已重启，iPhone Air 已装 1.0.3，HTTP 用量查询已验。2026-09-20 起 CodexBar `devin`、`grok`（Grok Build）与 `zai`（GLM）进入用量投影。2026-09-21 起网关扫描官方 Kimi Code / ZCode 及 DSH、CodeBuddy、OpenCode、Qwen、Qoder 等本机会话；Kimi / GLM 只投影订阅百分比，无订阅的 agent 投影 24h/7d token，同一 agent 内多 Provider 分账户展示 |
 | [P240 可行性](P240_FEASIBILITY.md) | 音频、按键实测与尚不支持的功能 |
 
-`00-inputs/` 是参考输入；`review/` 是带日期的历史证据与新审查；`device-surface-kit/` 和 `image2code/` 是合成设计材料。设计图不能证明原生实现、物理设备或真实来源完成。旧报告中的控制面绝对路径和 ignored artifact 只在当时本机有效，源码仓库不公开私有证据或凭据。最新架构剩余验收与整合准备：见 [连续实施记录追加段](review/2026-09-22-architecture-continuation-execution.md#剩余验收与整合准备2026-09-22-追加)，历史整合候选在 `artifacts/architecture-acceptance-integration/`；代码验收基线在 `artifacts/architecture-acceptance-review/`，包含后续文档与本次 Harmony 顺序补验的最新完整候选在 `artifacts/architecture-simulator-continuation/`。
+`00-inputs/` 是参考输入；`review/` 是带日期的历史证据与新审查；`device-surface-kit/` 和 `image2code/` 是合成设计材料。设计图不能证明原生实现、物理设备或真实来源完成。旧报告中的控制面绝对路径和 ignored artifact 只在当时本机有效，源码仓库不公开私有证据或凭据。历史架构剩余验收与整合准备：见 [连续实施记录追加段](review/2026-09-22-architecture-continuation-execution.md#剩余验收与整合准备2026-09-22-追加)，历史整合候选在 `artifacts/architecture-acceptance-integration/`；代码验收基线在 `artifacts/architecture-acceptance-review/`，包含当时后续文档与 Harmony 顺序补验的历史完整候选在 `artifacts/architecture-simulator-continuation/`。

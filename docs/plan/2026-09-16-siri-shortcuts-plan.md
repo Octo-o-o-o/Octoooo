@@ -1,5 +1,7 @@
 # Siri / 快捷指令接入方案（2026-09-16）
 
+> 2026-09-27 状态核对：下文“未实施”是 09-16 编写时的状态；P0/P1 已由 `d97c26d` 实施，后续用量入口也在主线。实机边界见 [Siri 执行记录](../review/2026-09-16-siri-execution.md)，本轮门禁见 [主线核对](../review/2026-09-27-main-reconciliation.md)。
+
 > 状态：方案定稿（owner 2026-09-16 确认 D‑1 至 D‑6），未实施、未 commit。源码状态以 [docs/README.md](../README.md) 指向的现行核对为准；本文不把方案当成已实现功能。实施交接见 [IMPL-PROMPT](2026-09-16-siri-shortcuts-plan-IMPL-PROMPT.md)。
 
 ## 0. 结论

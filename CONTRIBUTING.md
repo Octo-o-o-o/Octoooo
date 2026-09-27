@@ -2,7 +2,7 @@
 
 Start with [the development guide](docs/architecture-development.md), [contracts](protocol/README.md) and [architecture](docs/review/2026-09-22-architecture-consolidated-final.md). Public license and maintainer assignments await the owner; local examples and private packages do not grant redistribution rights. Preserve third-party notices.
 
-Use Node 20+ (local delivery includes a native SQLite binary and records the exact Node ABI/OS/CPU), pnpm 11.20.0, Python 3, and a C11 compiler. Install project dependencies with `pnpm install --frozen-lockfile`. Prepare Chromium with `pnpm exec playwright install chromium`. Do not copy personal `.env` files or start actual Agent services.
+Use Node 22.13+ (local delivery includes a native SQLite binary and records the exact Node ABI/OS/CPU), pnpm 11.20.0, Python 3, and a C11 compiler. Install project dependencies with `pnpm install --frozen-lockfile`. Prepare Chromium with `pnpm exec playwright install chromium`. Do not copy personal `.env` files or start actual Agent services.
 
 Three runnable entry points:
 

@@ -17,12 +17,34 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 @RunWith(AndroidJUnit4::class)
 class SurfaceUiTest {
-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    val compose=createAndroidComposeRule<MainActivity>()
+    @get:Rule val isolatedActivity: org.junit.rules.TestRule = org.junit.rules.RuleChain.outerRule(object : org.junit.rules.ExternalResource() {
+        override fun before() { CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).clear() }
+    }).around(compose)
     @Before fun stableOwnedDisplay(){
         val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
         automation.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0)
         compose.activityRule.scenario.onActivity{it.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)}
         compose.waitUntil(10000){runCatching{compose.onAllNodesWithTag("settings").fetchSemanticsNodes().isNotEmpty()}.getOrDefault(false)}
+    }
+    private fun hideKeyboard() {
+        compose.activityRule.scenario.onActivity { activity ->
+            val view = activity.currentFocus ?: activity.window.decorView
+            activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(view.windowToken, 0)
+            view.clearFocus()
+        }
+        compose.waitUntil(10000) {
+            androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == false
+        }
+    }
+    private fun returnFromSettings() {
+        try {
+            compose.waitUntil(10000) { runCatching { compose.onAllNodesWithText("刷新并返回").fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
+        } catch (failure: Throwable) {
+            screenshot("settings-failure.png")
+            throw AssertionError(runCatching { compose.onRoot(useUnmergedTree = true).printToString() }.getOrDefault("No compose root"), failure)
+        }
+        compose.onNodeWithText("刷新并返回").performScrollTo().performClick()
     }
     private fun scenario(name:String){compose.onNodeWithTag("settings").performClick();compose.onNodeWithTag("mock-$name").performScrollTo().performClick()}
     @Test fun mockAttentionExplicitReadAndReturn(){
@@ -64,15 +86,21 @@ class SurfaceUiTest {
         scenario("stale");compose.onNodeWithText("旧采样 · 非实时").assertExists()
         screenshot("stale.png")
         compose.onNodeWithTag("settings").performClick();compose.onNodeWithTag("eink").performScrollTo().performClick()
-        compose.onNodeWithText("刷新并返回").performScrollTo().performClick()
+        returnFromSettings()
         compose.onNodeWithText("页面时间 · 手动刷新").assertExists();screenshot("boox.png")
     }
     @Test fun consumptionNavigationAndRevocation(){
         compose.onNodeWithTag("settings").performClick()
         compose.onNodeWithTag("endpoint").performTextInput("http://10.0.2.2:19341")
+        hideKeyboard()
+        compose.onNodeWithTag("pair").performScrollTo().assertIsDisplayed()
+        val approvalsBefore = control("evidence").getInt("pairing_approvals")
+        assertNull(CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load())
         compose.onNodeWithTag("pair").performClick()
+        compose.waitUntil(30000) { control("evidence").getInt("pairing_approvals") > approvalsBefore }
+        compose.waitUntil(10000) { CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load() != null }
         compose.waitUntil(30000){compose.onAllNodesWithText("已同步 · 设备授权范围").fetchSemanticsNodes().isNotEmpty()}
-        compose.onNodeWithText("刷新并返回").performScrollTo().performClick()
+        returnFromSettings()
         compose.onNodeWithTag("tab-3").performClick()
         compose.waitUntil(15000){compose.onAllNodesWithText("$0.24").fetchSemanticsNodes().isNotEmpty()}
         screenshot("consumption-native.png")
@@ -90,9 +118,15 @@ class SurfaceUiTest {
     @Test fun syntheticCorePairingPaginationReadAndGrantRemoval(){
         compose.onNodeWithTag("settings").performClick()
         compose.onNodeWithTag("endpoint").performTextInput("http://10.0.2.2:19341")
+        hideKeyboard()
+        compose.onNodeWithTag("pair").performScrollTo().assertIsDisplayed()
+        val approvalsBefore = control("evidence").getInt("pairing_approvals")
+        assertNull(CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load())
         compose.onNodeWithTag("pair").performClick()
+        compose.waitUntil(30000) { control("evidence").getInt("pairing_approvals") > approvalsBefore }
+        compose.waitUntil(10000) { CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load() != null }
         compose.waitUntil(30000){compose.onAllNodesWithText("已同步 · 设备授权范围").fetchSemanticsNodes().isNotEmpty()}
-        compose.onNodeWithText("刷新并返回").performScrollTo().performClick()
+        returnFromSettings()
         compose.waitUntil(15000){compose.onAllNodesWithTag("usage-value").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("usage-value").assertTextEquals("已用 42%")
         compose.onNodeWithTag("attention-banner").performClick()

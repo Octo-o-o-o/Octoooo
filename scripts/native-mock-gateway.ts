@@ -61,9 +61,10 @@ const timer = setInterval(() => { void (async () => {
       const profile = pairing.requested_profile === null ? {} : JSON.parse(pairing.requested_profile) as Record<string,string>;
       const readonly = ["wearable","ambient","iot"].includes(profile.form_factor ?? "");
       const capabilities = JSON.parse(pairing.requested_capabilities ?? "[]") as string[];
+      const canRead = !readonly || pairing.device_id.startsWith("display-");
       const consumption = !readonly && capabilities.includes("consumption_v1");
       if (consumption) { profile.occasion = "work"; profile.auth_class = "strong"; profile.presentation_cap = "full"; }
-      const approved = await ownerRequest(`/v1/pairings/${pairing.code}/approve`,"POST",{role:"surface",target:"web-surface",scopes:readonly ? ["activity:view","quota:view"] : ["activity:view","activity:read","quota:view",...(consumption ? ["consumption:view"] : [])],profile});
+      const approved = await ownerRequest(`/v1/pairings/${pairing.code}/approve`,"POST",{role:"surface",target:"web-surface",scopes:!canRead ? ["activity:view","quota:view"] : ["activity:view","activity:read","quota:view",...(consumption ? ["consumption:view"] : [])],profile});
       const binding = await approved.json() as {token:string};
       pairingApprovals++;
       await ownerRequest(`/v1/owner/devices/${pairing.device_id}/query-grant`,"PUT",{...grant,source_keys:[...grant.source_keys,...(consumption ? consumptionCatalog.consumption_keys.map(row=>row.key) : [])]});

@@ -47,7 +47,7 @@ python3 scripts/r6-isolated.py pnpm exec tsx scripts/replay-source-fixture.ts te
 
 增量默认 50 项，范围 1–200；超过 10,000 个待追变更、序号缺口、过期、跨设备、旧授权返回 409 `resync_required`。remove 只携带该 cursor 之前见过的对象 ID，未授权 ID 不以 tombstone 泄露。source/usage 投影摘要在同一事务持久化比较；请求时发现时间推进造成过期或优先观测切换，也写入增量序列。重复读取未变化的投影不增加序列，重启保持该比较状态。它是当前状态收敛流，不是每个历史事件的完整重放。变更日志自 2026-09-15 起在每次 snapshot/delta 请求时自动裁剪：先删除已过期的快照与 cursor，再删除序号不超过“最旧未过期 delta cursor 位置与最旧未过期快照水位”中最小值的变更；没有任何存活 cursor/快照时清空到当前水位。序号由 `sqlite_sequence` 单调保持，裁剪不会让存活 cursor 出现缺口；已过期 cursor 本来就以 `expired`/`cursor_invalid` 拒绝并要求全量重取。因此日志最多保留 7 天（cursor 有效期）的变更，运维不需要也不应手工删除该表。
 
-`sync-cache.ts` 在 staging 收完全量前不提交 cursor；中断、错序、重复页或旧 epoch 不覆盖当前缓存。新授权清旧缓存。旧 Web 收到 `authorization_changed` 清投影/详情/草稿并保留有效 token 重连；真正 revoke/auth failure 清 token。旧 socket 和迟到动作响应不能恢复旧投影。Mac 通知客户端在授权/连接失效时取消待处理子进程并清理可移除通知，每次 fallback 前重新取当前允许投影；查询 sync 只同步/清理通知缓存，只有已路由的 activity.created 可创建通知，context 切换的 notification.policy.changed 取消待处理通知；已由系统呈现的 osascript 通知无法保证撤回，不能把取消称为系统通知撤回证明。r6 原生消费者已在 AI_Monitor 等对应项目实现各自平台缓存与生命周期处理；不是复用此 TypeScript reducer，也不代表真实来源/设备已验收。
+`sync-cache.ts` 在 staging 收完全量前不提交 cursor；中断、错序、重复页或旧 epoch 不覆盖当前缓存。新授权清旧缓存。旧 Web 收到 `authorization_changed` 清投影/详情/草稿并保留有效 token 重连；真正 revoke/auth failure 清 token。旧 socket 和迟到动作响应不能恢复旧投影。Mac 通知客户端在授权/连接失效时取消待处理子进程并清理可移除通知，每次 fallback 前重新取当前允许投影；查询 sync 只同步/清理通知缓存，只有已路由的 activity.created 可创建通知，context 切换的 notification.policy.changed 取消待处理通知；已由系统呈现的 osascript 通知无法保证撤回，不能把取消称为系统通知撤回证明。r6 原生消费者已并入本仓 surfaces/ 的对应平台工程，分别实现平台缓存与生命周期处理；不是复用此 TypeScript reducer，也不代表真实来源/设备已验收。
 
 ## 独立验收入口
 

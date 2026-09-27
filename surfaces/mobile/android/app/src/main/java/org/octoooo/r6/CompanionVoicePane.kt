@@ -41,7 +41,7 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("anyvia-agent-input", android.content.Context.MODE_PRIVATE) }
     val pendingKey = remember { "pending-${client.agentStorageKey()}-companion" }
-    val recorder = remember { DisplayRecorder() }
+    val recorder = remember { RecordingPlatform.create(context) }
     val conversation = remember { UUID.randomUUID().toString() }
     val colors = MaterialTheme.colorScheme
 
@@ -269,7 +269,7 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
         if (!recording) return@LaunchedEffect
         while (phase == CompanionPhase.Recording) {
             elapsedMs = recorder.elapsedMs; level = recorder.level
-            if (elapsedMs >= DisplayRecorder.MAX_MS) { finishRecording(); break }
+            if (elapsedMs >= AudioCapture.MAX_MS) { finishRecording(); break }
             delay(80)
         }
     }

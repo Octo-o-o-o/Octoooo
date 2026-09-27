@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { WebSocket } from "ws";
 import { Inbox } from "./helpers/r6-gateway.js";
-import { parseConsumptionConfig, assertSourceRoots } from "../src/consumption/config.js";
+import { parseConsumptionConfig, assertSourceRoots, ledgerRulesHash, sourceRootsIdentity } from "../src/consumption/config.js";
 import { parseCodexBarCost, parseCodexBarCosts } from "../src/consumption/codexbar.js";
 import { readYousageCosts } from "../src/consumption/yousage.js";
 import Database from "better-sqlite3";
@@ -25,6 +25,7 @@ describe("consumption data and authorization",()=>{
       coverage: { priced, unpriced: priced ? 0 : 1, unmetered: 0, estimated: 0 },
       daily: [{ date: today, inputTokens: tokens, outputTokens: 0, cacheReadTokens: 0, cacheCreationTokens: 0, reasoningTokens: 0, totalTokens: tokens, totalCost: cost }],
     });
+    expect(parseCodexBarCosts([provider("cursor", "web", "mixed", 10, 1, 1)], "UTC")[0]).toMatchObject({ cost_basis: "source_reported", scope: "reader_reported" });
     expect(parseCodexBarCosts([
       provider("cursor", "web", "mixed", 10, 1, 1),
       provider("antigravity", "local", "unknown", 5, 0, 0),
@@ -46,14 +47,54 @@ describe("consumption data and authorization",()=>{
         { id: "c", ts, kind: "ai_usage", source: "codex", tokens: { input: 100, output: 1 }, costUsd: 9 },
       ];
       writeFileSync(join(home, "ledger", "2026-09.jsonl"), `${lines.map((line) => JSON.stringify(line)).join("\n")}\n`);
-      const snapshots = await readYousageCosts({ timeZone: "Asia/Shanghai" } as never, now);
+      const sourceRoots = [home, join(home, "ledger")];
+      const snapshots = await readYousageCosts({ ...consumptionConfig, timeZone: "Asia/Shanghai", sourceRoots, rootsIdentity: sourceRootsIdentity(sourceRoots), yousage: { home, rulesHash: ledgerRulesHash(home) } }, now);
       expect(snapshots.map((item) => item.tool)).toEqual(["grok"]);
-      expect(snapshots[0]?.days.at(-1)).toMatchObject({ total_tokens: 17, reference_cost_microusd: "2000000" });
+      expect(snapshots[0]?.days.at(-1)).toMatchObject({ input_tokens: 15, output_tokens: 2, total_tokens: 17, reference_cost_microusd: "2000000" });
     } finally {
       if (previous === undefined) delete process.env.YOUSAGE_HOME;
       else process.env.YOUSAGE_HOME = previous;
       rmSync(home, { recursive: true, force: true });
     }
+  });
+  it("replaces same-day cumulative corrections, freezes cross-day baselines, and preserves missing prices", async () => {
+    const home = mkdtempSync(join(tmpdir(), "ledger-revisions-")); cleanup.push(() => rmSync(home, { recursive: true, force: true }));
+    mkdirSync(join(home, "ledger"));
+    writeFileSync(join(home, "rules-v3.json"), JSON.stringify({ recovery: { dayBoundary: "00:00" } }));
+    const at = Date.parse("2026-09-24T08:00:00Z"), before = at - 86400000;
+    const row = (id: string, source: string, input: number, costUsd: number | undefined, ts: number, supersedes?: string) => ({ kind: "ai_usage", id, source, tokens: { input, output: 0 }, costUsd, ts, supersedes });
+    const rows = [row("a", "grok", 100, 1, at), row("b", "grok", 80, 0.8, at + 1, "a"), row("c", "grok", 120, 1.2, at + 2, "b"),
+      row("d", "kimi", 100, 1, before), row("e", "kimi", 80, 0.8, at, "d"), row("f", "kimi", 120, 1.2, at + 1, "e"),
+      row("g", "devin", 10, 1, at), row("h", "devin", 500, undefined, at + 1),
+      row("i", "qwen", 900, 9, at, "missing"), row("j", "qwen", 910, 9.1, at + 1, "i"),
+      { ...row("k", "zcode", 10, 1, at), costPartial: true }, { ...row("l", "opencode", 0, 1, at), costPartial: true }];
+    writeFileSync(join(home, "ledger", "2026-09.jsonl"), rows.map(r => JSON.stringify(r)).join("\n"));
+    const sourceRoots = [home, join(home, "ledger")];
+    const snapshots = await readYousageCosts({ ...consumptionConfig, timeZone: "UTC", sourceRoots, rootsIdentity: sourceRootsIdentity(sourceRoots), yousage: { home, rulesHash: ledgerRulesHash(home) } }, at + 1000);
+    expect(snapshots.find(s => s.tool === "grok")?.days.at(-1)).toMatchObject({ total_tokens: 120, reference_cost_microusd: "1200000" });
+    expect(snapshots.find(s => s.tool === "kimi")?.days.at(-1)).toMatchObject({ total_tokens: 20, reference_cost_microusd: "200000" });
+    expect(snapshots.find(s => s.tool === "kimi")?.days[0]).toMatchObject({ total_tokens: 100 });
+    expect(snapshots.find(s => s.tool === "devin")).toMatchObject({ cost_coverage: "partial", days: [{ total_tokens: 510, reference_cost_microusd: "1000000" }] });
+    expect(snapshots.find(s => s.tool === "qwen")?.days.at(-1)).toMatchObject({ total_tokens: 10, reference_cost_microusd: "100000" });
+    expect(snapshots.find(s => s.tool === "zcode")?.cost_coverage).toBe("partial");
+    expect(snapshots.find(s => s.tool === "opencode")?.cost_coverage).toBe("partial");
+  });
+  it("pins the YoUsage ledger and day boundary to the dataset instead of rediscovering them", async () => {
+    const home = mkdtempSync(join(tmpdir(), "ledger-identity-")); cleanup.push(() => rmSync(home, { recursive: true, force: true }));
+    const ledgerHome = join(home, "usage"); mkdirSync(join(ledgerHome, "ledger"), { recursive: true });
+    writeFileSync(join(ledgerHome, "rules-v3.json"), JSON.stringify({ recovery: { dayBoundary: "04:30" } }));
+    const env = { OCTO_CONSUMPTION_ENABLED: "true", OCTO_CONSUMPTION_EXECUTABLE: "/reader", OCTO_CONSUMPTION_SHA256: "a".repeat(64), HOME: home, YOUSAGE_HOME: ledgerHome };
+    const config = parseConsumptionConfig(env)!;
+    writeFileSync(join(ledgerHome, "ledger", "2026-09.jsonl"), JSON.stringify({ kind: "ai_usage", id: "one", ts: Date.parse("2026-09-24T04:15:00Z"), source: "grok", tokens: { input: 10, output: 2 }, costUsd: 1 }) + "\n");
+    const snapshots = await readYousageCosts({ ...config, timeZone: "UTC" }, Date.parse("2026-09-24T08:00:00Z"));
+    expect(snapshots[0]?.days[0]?.day).toBe("2026-09-23");
+    const store = new ConsumptionStore(database(), config.sourceIdentity); store.accept(snapshots[0]!, Date.parse("2026-09-24T08:00:00Z"));
+    expect(store.query("grok", { days: 7 }, Date.parse("2026-09-24T08:00:00Z"), 900000)).toMatchObject({ reader: "yousage-ledger", reader_version: "ledger", day_boundary: "04:30" });
+    writeFileSync(join(ledgerHome, "rules-v3.json"), JSON.stringify({ recovery: { dayBoundary: "05:00" } }));
+    await expect(readYousageCosts(config)).rejects.toThrow("source_day_boundary_changed");
+    expect(parseConsumptionConfig(env)!.sourceIdentity).not.toBe(config.sourceIdentity);
+    renameSync(join(ledgerHome, "ledger"), join(ledgerHome, "old")); mkdirSync(join(ledgerHome, "ledger"));
+    expect(parseConsumptionConfig(env)!.sourceIdentity).not.toBe(config.sourceIdentity);
   });
   it("binds source roots across replacement and symlink redirection without following old grants",async()=>{
     const dir=mkdtempSync(join(tmpdir(),"consumption-roots-"));cleanup.push(()=>rmSync(dir,{recursive:true,force:true}));
@@ -169,6 +210,8 @@ describe("consumption data and authorization",()=>{
     expect(withoutConsumption({event:{payload:{data:{scopes:["quota:view","consumption:view"],capabilities:["consumption_v1"]}}}}))
       .toEqual({event:{payload:{data:{scopes:["quota:view"],capabilities:[]}}}});
     expect(deviceHttpAllowed("GET","/v2/consumption?days=7")).toBe(true);
+    expect(deviceHttpAllowed("GET","/v2/consumption/glance")).toBe(true);
+    expect(deviceHttpAllowed("POST","/v2/consumption/glance")).toBe(false);
     expect(deviceHttpAllowed("GET","/v2/owner/consumption")).toBe(false);
     expect(deviceHttpAllowed("POST","/v2/consumption")).toBe(false);
     expect(()=>consumptionRange(new URLSearchParams("days=7&days=90"))).toThrow();

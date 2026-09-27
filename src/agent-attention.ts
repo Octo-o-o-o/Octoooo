@@ -8,6 +8,11 @@ const FRESH_MS = 30 * 60_000;
 type Accepted = { changed: boolean; observation: SourceObservation; previous: SourceStatus | null };
 type Intent = { id: string; observation_json: string; activity_id: string | null; event_id: string | null };
 
+function requestIdentity(o: SourceObservation): string {
+  const toolId = o.attention?.request_id ? `${o.attention.kind}:${o.attention.request_id}` : o.attention?.tool_use_id;
+  return toolId === undefined ? o.observation_id : createHash("sha256").update(JSON.stringify([sourceIdentityKey(o, o.native_id), toolId])).digest("hex");
+}
+
 /** Observation-only requests and durable notification intents. No native answer path. */
 export class AgentAttention {
   private pumping: Promise<void> | null = null;
@@ -26,6 +31,29 @@ export class AgentAttention {
       CREATE INDEX IF NOT EXISTS agent_attention_source ON agent_attention_requests(source_key,state,observed_at);
     `);
   }
+  /** Adopt the earlier architecture outbox without replaying uncertain external delivery. */
+  recoverLegacy(): void {
+    const db = this.store.database;
+    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='attention_intents'").get()) return;
+    this.store.runInTransaction(() => {
+      const rows = db.prepare("SELECT * FROM attention_intents").all() as Array<{
+        observation_json: string; activity_id: string | null; event_id: string | null; delivery_state: string;
+      }>;
+      for (const row of rows) {
+        const o = JSON.parse(row.observation_json) as SourceObservation;
+        const id = requestIdentity(o);
+        const sourceKey = sourceIdentityKey(o, o.native_id);
+        const ended = db.prepare("SELECT ended_at FROM agent_attention_session_ends WHERE source_key=?").get(sourceKey) as { ended_at: string } | undefined;
+        const prior = db.prepare("SELECT state FROM agent_attention_requests WHERE id=?").get(id) as { state: string } | undefined;
+        const superseded = (ended !== undefined && ended.ended_at >= o.source_observed_at) || (prior !== undefined && prior.state !== "observed");
+        const state = superseded ? "superseded" : row.delivery_state === "pending" ? "pending" : row.delivery_state === "completed" ? "published" : "uncertain";
+        db.prepare("INSERT OR IGNORE INTO agent_attention_requests VALUES (?,?,?,?)")
+          .run(id, sourceKey, state === "pending" ? "observed" : "outcome_unknown", o.source_observed_at);
+        db.prepare("INSERT OR IGNORE INTO agent_attention_outbox(id,observation_id,observation_json,activity_id,event_id,state) VALUES (?,?,?,?,?,?)")
+          .run(id, o.observation_id, row.observation_json, row.activity_id, row.event_id, state);
+      }
+    });
+  }
   /** Called inside the observation transaction; no network or JSONL writes here. */
   accept({ changed, observation: o, previous }: Accepted): void {
     const db = this.store.database;
@@ -37,7 +65,7 @@ export class AgentAttention {
       return;
     }
     const toolId = o.attention?.request_id ? `${o.attention.kind}:${o.attention.request_id}` : o.attention?.tool_use_id;
-    const id = toolId === undefined ? o.observation_id : createHash("sha256").update(JSON.stringify([sourceKey, toolId])).digest("hex");
+    const id = requestIdentity(o);
     if (o.attention?.phase === "ended" || o.attention?.phase === "unknown") {
       if (toolId === undefined) return;
       // A terminal tombstone is retained even if PostToolUse arrives before PreToolUse.

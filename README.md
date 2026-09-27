@@ -8,7 +8,7 @@
 
 当前主线包含 v1/1.1 网关、CORE 日用修复、r6 对象授权与一致同步、来源/用量事实、独立设备 TLS 与原生推送服务，以及 Tab5 和 AI Passport 固件。r6 的 `/v2/sync/*` 使用 1.2.0 增量合同，旧 REST/WS 握手仍支持 1.0.0/1.1.0。两种版本维度不能混为一谈。
 
-2026-09-13 正在完成本地版本整合和近 30 天双向核对，验收与提交状态见 [本轮记录](docs/review/2026-09-13-main-reconciliation.md)，文档入口见 [docs/README.md](docs/README.md)。历史阶段的未到货、未实施或门禁结果仅描述当时状态，不能覆盖当前记录。
+2026-09-27 已将本地架构 worktree 和会话扫描候选整合至 main，并完成近两周文档与 commit 双向核对和缺陷修复；验收与提交状态见 [本轮记录](docs/review/2026-09-27-main-reconciliation.md)，文档入口见 [docs/README.md](docs/README.md)。历史阶段的未到货、未实施或门禁结果仅描述当时状态，不能覆盖当前记录。
 
 Tab5 和 Passport 已有各自历史实机记录；本轮构建与软件测试不等于重新刷机验收。r6 手机、手表与专用屏的软件候选分属相应项目，GT3 按既有裁决暂缓；真实来源、签名安装、推送到达、恢复及七天使用仍未完整验收。原生推送和设备 TLS 默认关闭。Watch Lite W0 是合成只读实验，CORE 已并入主线。旧设备回复仍只进入 test-inbox；另有 owner 显式登记专属 Codex 实例、项目及设备控制 grant 后启用的项目提问／同会话续问路径，支持 queue、promote 与另行授权的 steer。它不是任意外部 Desktop/TUI 会话接管，也不提供远程工具审批；当前条件与实测边界见[语音项目会话方案](docs/plan/2026-09-21-voice-project-conversations.md)，最新可靠性收敛见[研究与实施方案](docs/plan/2026-09-22-anyvia-research-convergence.md)。
 
@@ -46,6 +46,8 @@ pnpm exec tsx src/cli.ts send "hello"
 浏览器打开 `http://127.0.0.1:8787/`，核对六位码后运行
 `pnpm exec tsx src/cli.ts pair approve <code> --target web-surface --scopes activity:view,activity:read,reply:create,quota:view`。
 完整配置、Surface、备份、
+Web 设备入口为 `/`；管理入口为 `/owner`，仅在管理入口解锁 OWNER。
+
 恢复、设备 list/revoke/rotate 和 launchd 步骤见 [运行手册](docs/08-runbook.md)。跨设备验收记录用
 `pnpm evidence:devices -- --input docs/device-evidence-template.json --output docs/private/device-evidence`，
 模板见 [docs/device-evidence-template.json](docs/device-evidence-template.json)。模板示例默认是

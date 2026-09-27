@@ -1,10 +1,10 @@
 # 合同二开与本地检查
 
-P0/P1 合同候选及 P2 中立控制端口均已落在当前未提交工作树；总体设计见 [终稿](review/2026-09-22-architecture-consolidated-final.md)，限定范围见 [交接](review/2026-09-22-architecture-consolidated-final-IMPL-PROMPT.md)。包说明是 [protocol/README](../protocol/README.md)，P0/P1 历史结果见 [实施记录](review/2026-09-22-architecture-p0-p1-execution.md)，P2 实施历史见 [实施记录](review/2026-09-22-architecture-p2-execution.md)，修复后的当前结果见 [P2 复核](review/2026-09-22-architecture-p2-review.md)。
+P0/P1 合同候选及 P2 中立控制端口均已于 2026-09-27 整合到 main；总体设计见 [终稿](review/2026-09-22-architecture-consolidated-final.md)，限定范围见 [交接](review/2026-09-22-architecture-consolidated-final-IMPL-PROMPT.md)。包说明是 [protocol/README](../protocol/README.md)，P0/P1 历史结果见 [实施记录](review/2026-09-22-architecture-p0-p1-execution.md)，P2 实施历史见 [实施记录](review/2026-09-22-architecture-p2-execution.md)，P2 历史复核见 [P2 复核](review/2026-09-22-architecture-p2-review.md)，当前整合结果见 [09-27 核对](review/2026-09-27-main-reconciliation.md)。
 
 ## 公共最小入口
 
-需 Node >=20、pnpm 11.20.0、npm、Python 3；pnpm store 固定为候选内 `.pnpm-store`，隔离 HOME 不会将依赖绑定到稍后删除的临时 store。C 样例需 C11 compiler；浏览器样例需 Chromium。项目不依赖全局 IDF 才能验证合同包。不要为合成测试运行 `env:init` 或复制真实 `.env`。
+需 Node >=22.13、pnpm 11.20.0、npm、Python 3；pnpm store 固定为候选内 `.pnpm-store`，隔离 HOME 不会将依赖绑定到稍后删除的临时 store。C 样例需 C11 compiler；浏览器样例需 Chromium。项目不依赖全局 IDF 才能验证合同包。不要为合成测试运行 `env:init` 或复制真实 `.env`。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -15,7 +15,7 @@ python3 scripts/r6-isolated.py pnpm gate
 git diff --check
 ```
 
-`build` 应生成 `dist/cli.js` 与 `dist/index.js`，不是 `dist/src/*`。`gate` 仍为 lint → typecheck → 全 Node 测试 → Chromium → 合成 e2e → build；新增 TS 和 JS 样例已纳入 lint/typecheck，合同索引与既有同步 oracle 纳入根 tests，仓外浏览器和 C 场景由独立 `test:architecture-package` 执行，两个命令都需要通过。样例只启动合成 loopback 服务，不调用真实 Agent。根 `pnpm test` 现明确使用 `vitest run --maxWorkers=2`，因此 `pnpm gate` 同样限制 Node suite 并发；测试发现、断言及 10 秒 hook 超时未删改。前轮默认并发在 browser.close 超时，而限并发全集通过；选择限制峰值资源，代价是可能增加墙钟时间，不宣称修复了所有浏览器清理原因。
+`build` 应生成 `dist/cli.js` 与 `dist/index.js`，不是 `dist/src/*`。`gate` 为 lint → typecheck → Web bundle 一致性 → 全 Node 测试 → Chromium → 合成 e2e → build；新增 TS 和 JS 样例已纳入 lint/typecheck，合同索引与既有同步 oracle 纳入根 tests，仓外浏览器和 C 场景由独立 `test:architecture-package` 执行，两个命令都需要通过。样例只启动合成 loopback 服务，不调用真实 Agent。根 `pnpm test` 现明确使用 `vitest run --maxWorkers=2`，因此 `pnpm gate` 同样限制 Node suite 并发；测试发现、断言及 10 秒 hook 超时未删改。前轮默认并发在 browser.close 超时，而限并发全集通过；选择限制峰值资源，代价是可能增加墙钟时间，不宣称修复了所有浏览器清理原因。
 
 根测试的已有固件 host 项可能查找本机 IDF/cJSON，缺工具链时会 skip；这部分保持原行为并如实记录。新增 C host gate 自带校验过的 cJSON 1.7.19，不 skip，不能用旧测试 skip 抵扣。受控设备、签名、Firefox/WebKit、真实来源、持续使用不由本轮包检查证明。
 
@@ -59,7 +59,7 @@ git diff --check
 
 - Gateway 组合 `src/gateway/composition.ts`，HTTP/WS `transport.ts`，Origin/CORS `origin.ts`，静态托管 `static.ts`，设备续问 HTTP 用例 `agent-input-http.ts`。服务仍由原 Gateway 统一授权和审计，不是第二套业务。
 - 无 DOM TS SDK `src/client` 由生产 Web `web/tasks.js` 消费；旧 `src/sync-cache.ts`、`src/sync.ts` 保持导出兼容。`pnpm build:web-client` 同步浏览器制品。
-- 本地 intent 修复仅涉及 SQLite 迁移、SourceObservations、ActivityService 与 AttentionIntents；JSONL/网络在外层提交后。其他模块搬迁与这项行为修复分开核对。
-- Apple App/Watch 继续共用 OctoCore；SurfaceStore 只依赖 Combine。Android companion/display/wear 共用 `:core`；Firebase 仅 companion，AudioRecord 仅 display。无麦克风权限的 companion 显式不提供录音，不新增权限。
+- 现行注意力提醒由 AgentAttention 负责请求级去重、tombstone 和新鲜期；ActivityService 提供显式事务 API，JSONL/网络在外层提交后。旧 AttentionIntents 的 pending 记录在启动时迁移，sending/uncertain 保持未知且不重播；旧表保留。
+- Apple App/Watch 继续共用 OctoCore；SurfaceStore 只依赖 Combine。Android companion/display/wear 共用 `:core`；Firebase 仅 companion，AudioRecord 由 companion/display 共用，通过运行时麦克风授权开始录音。原架构候选的 companion 无录音边界已被 09-24/25 语音 UI 实施取代；Wear 仍不因此获得录音能力。
 - Claude hook observer、Aindle usage 接入 `src/connectors/registry.ts`；control 沿 `agent-input/port.ts` 注入，InteractionProvider 尚无已授权真实来源，未做空实现。
 - 三类贡献示例及新门禁见 [CONTRIBUTING](../CONTRIBUTING.md)。当前结果与阻塞见 [连续实施记录](review/2026-09-22-architecture-continuation-execution.md)，旧段落中的历史验收不等于当前产品已发布。

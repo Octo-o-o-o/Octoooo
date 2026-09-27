@@ -34,6 +34,41 @@ describe("native-first attention", () => {
     expect(rows).toEqual(expect.arrayContaining([{ state: "ended", count: 2 }, { state: "observed", count: 2 }]));
     expect(JSON.stringify(deliver.mock.calls)).not.toContain("private");
   });
+  it("recovers legacy pending intents once and never replays uncertain deliveries", async () => {
+    const f = await r6Gateway(); fixtures.push(f);
+    const db = f.gateway.store.database;
+    const pending = hook("PreToolUse", "legacy-pending");
+    const uncertain = hook("PreToolUse", "legacy-uncertain");
+    for (const [o, state] of [[pending, "pending"], [uncertain, "sending"]] as const) {
+      db.prepare("INSERT INTO attention_intents(transition_key,observation_json,delivery_state) VALUES (?,?,?)")
+        .run(o.observation_id, JSON.stringify(o), state);
+    }
+    const deliver = vi.fn(async () => {});
+    const attention = new AgentAttention(f.gateway.store, f.gateway.activities, deliver);
+    attention.recoverLegacy(); await attention.pump();
+    attention.recoverLegacy(); await attention.pump();
+    expect(deliver).toHaveBeenCalledTimes(1);
+    expect(attention.activityFor(pending.observation_id)).not.toBeNull();
+    expect(attention.activityFor(uncertain.observation_id)).toBeNull();
+    expect(db.prepare("SELECT COUNT(*) AS n FROM attention_intents").get()).toEqual({ n: 2 });
+  });
+  it("legacy recovery respects ended requests and does not duplicate a later native hook", async () => {
+    const f = await r6Gateway(); fixtures.push(f);
+    const deliver = vi.fn(async () => {});
+    const attention = new AgentAttention(f.gateway.store, f.gateway.activities, deliver);
+    const observations = new SourceObservations(f.gateway.store, f.gateway.authorization);
+    observations.setAcceptHook(event => attention.accept(event));
+    observations.ingest(hook("PostToolUse", "legacy-ended"));
+    for (const id of ["legacy-ended", "legacy-open"]) {
+      const o = hook("PreToolUse", id);
+      f.gateway.store.database.prepare("INSERT INTO attention_intents(transition_key,observation_json,delivery_state) VALUES (?,?,'pending')")
+        .run(o.observation_id, JSON.stringify(o));
+    }
+    attention.recoverLegacy();
+    observations.ingest(hook("PreToolUse", "legacy-open"));
+    await attention.pump();
+    expect(deliver).toHaveBeenCalledTimes(1);
+  });
   it("storage failure in the timer worker is contained and remains retryable", async () => {
     const f = await r6Gateway(); fixtures.push(f);
     const failure = vi.fn();

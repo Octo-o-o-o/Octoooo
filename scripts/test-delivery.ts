@@ -11,6 +11,8 @@ import { chromium } from "playwright";
 import type * as ClientModule from "../src/client/client.js";
 import type { Gateway as GatewayType } from "../src/gateway.js";
 import { testLaunchers } from "./test-delivery-launchers.js";
+import { storeZip } from "../src/avatars/inspect-pack.js";
+import { encodePng } from "../src/avatars/inspect-pack.mjs";
 import { buildDelivery } from "./build-delivery.js";
 
 const repo = process.cwd();
@@ -64,11 +66,20 @@ try {
     providerInventoryPath: join(temporary, "gateway/devices.yaml"), ownerToken: owner, sourceToken: source, pairingTtlMs: 60000, maxBodyBytes: 32768,
     callback: null, ntfy: null, serveWeb: false, allowedOrigins: [origin] });
   gatewayUrl = (await gateway.start()).url;
+  const avatarId = "ca".repeat(16);
+  const avatarPack = Buffer.from(storeZip([
+    { name: "avatar.json", data: Buffer.from(JSON.stringify({ schema: "sprite-v1", id: avatarId, version: 1, tier: "phone", poster: "poster.png", states: { idle: "poster.png" }, anchors: { eyes: [0.5, 0.4], mouth: [0.5, 0.7] }, license: "user-owned" })) },
+    { name: "poster.png", data: encodePng({ w: 1, h: 1, channels: 4, color: 6, pixels: Buffer.from([255, 0, 0, 255]) }) },
+  ]));
+  const uploaded = await fetch(`${gatewayUrl}/v2/owner/presentation/avatars`, {
+    method: "POST", headers: { Authorization: `Bearer ${owner}`, "Content-Type": "application/octet-stream" }, body: avatarPack,
+  });
+  assert.equal(uploaded.status, 201, await uploaded.text());
   const { DeviceClient: BuiltClient } = await import(pathToFileURL(join(temporary, "client/index.js")).href) as typeof ClientModule;
   assert.equal(new BuiltClient({ baseUrl: gatewayUrl }).socketUrl(), gatewayUrl.replace("http", "ws") + "/ws");
   assert.equal((await fetch(gatewayUrl)).status, 404);
   assert.equal((await fetch(`${gatewayUrl}/v1/activities`, { headers: { Origin: "https://wrong.example" } })).status, 403);
-  const preflight = await fetch(`${gatewayUrl}/v2/agent-input/requests`, { method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type,x-octo-device-id,octoooo-protocol-version" } });
+  const preflight = await fetch(`${gatewayUrl}/v2/agent-input/requests`, { method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type,x-octo-device-id,octoooo-protocol-version,octoooo-consumption-version" } });
   assert.equal(preflight.status, 204); assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), origin); assert.equal(preflight.headers.get("Access-Control-Allow-Credentials"), null);
   await new Promise<void>((done, reject) => {
     const socket = new WebSocket(gatewayUrl.replace("http", "ws") + "/ws", { origin: "https://wrong.example" });
@@ -95,13 +106,17 @@ try {
   });
   await page.goto(origin); await page.waitForFunction(() => /^\d{6}$/u.test(document.querySelector("#pairing-code")?.textContent ?? ""));
   const code = await page.locator("#pairing-code").textContent();
-  await admin(`/v1/pairings/${code}/approve`, { role: "surface", target: "web-surface", scopes: ["activity:view", "activity:read", "quota:view", "reply:create"] });
+  await admin(`/v1/pairings/${code}/approve`, { role: "surface", target: "web-surface", scopes: ["activity:view", "activity:read", "quota:view", "reply:create", "consumption:view"], profile: { form_factor: "computer", occasion: "work", presentation_cap: "full", auth_class: "strong" } });
   await page.waitForFunction(() => document.querySelector("#connection")?.textContent === "已连接");
   const deviceId = await page.evaluate(() => localStorage.getItem("octoooo.deviceId"));
   await admin(`/v1/owner/devices/${deviceId}/query-grant`, { source_ids: [], activity_ids: [], source_keys: [sourceKey], include_history: true }, "PUT");
   await admin("/v2/agent-control/grants", { device_id: deviceId, project_id: project.id, steer: false, expires_at: Date.now() + 600000 });
   await page.evaluate(() => sessionStorage.setItem("octoooo.ownerToken", "must-not-be-read-on-device-page"));
   await page.reload(); await page.waitForFunction(() => document.querySelector("#connection")?.textContent === "已连接");
+  await page.locator('[data-nav="consumption"]').click();
+  await page.waitForFunction(() => document.querySelector("#consumption-status")?.textContent?.includes("尚未连接消耗来源"));
+  assert(network.some((entry) => entry.path === "/v2/consumption"));
+  assert(network.some((entry) => entry.path === "/v2/presentation/bootstrap"));
   await page.locator('[data-nav="sources"]').click();
   await page.waitForFunction(() => (document.querySelector("#task-session") as HTMLSelectElement)?.options.length === 1);
   await page.locator("#task-question").fill("只向原会话提交一次"); await page.locator("#task-submit").click();
