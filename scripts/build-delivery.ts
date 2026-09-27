@@ -11,8 +11,11 @@ export async function buildDelivery(parent = resolve("artifacts")): Promise<stri
   const root = mkdtempSync(join(parent, "architecture-delivery-"));
   const gateway = join(root, "gateway"); const web = join(root, "web"); const sdk = join(root, "client");
   mkdirSync(join(gateway, "runtime"), { recursive: true }); mkdirSync(sdk);
-  const bundle = await build({ metafile: true, entryPoints: { gateway: "src/gateway.ts", config: "src/config.ts", "source-connectors": "src/adapters/source-connectors.ts" }, outdir: join(gateway, "runtime"), bundle: true,
+  const bundle = await build({ metafile: true, entryPoints: { gateway: "src/gateway.ts", config: "src/config.ts", installer: "src/installer.ts", cli: "src/cli.ts", "source-connectors": "src/adapters/source-connectors.ts" }, outdir: join(gateway, "runtime"), bundle: true,
     plugins: [{ name: "bundle-contract-formats", setup(builder) {
+      // A bundle shares import.meta.url; do not run the source-only env:init entry inside the installed CLI.
+      builder.onLoad({ filter: /local-env\.ts$/ }, (args) => ({ loader: "ts", resolveDir: resolve("src"),
+        contents: readFileSync(args.path, "utf8").replace(/\nif \(\n {2}process\.argv\[1\][\s\S]*$/u, "\n") }));
       builder.onLoad({ filter: /contracts(-r6)?\.ts$/ }, (args) => ({ loader: "ts", resolveDir: resolve("src"),
         contents: readFileSync(args.path, "utf8").replace('import { createRequire } from "node:module";', '')
           .replace('const require = createRequire(import.meta.url);', '')

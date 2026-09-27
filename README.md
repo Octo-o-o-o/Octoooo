@@ -28,6 +28,8 @@ Tab5 和 Passport 已有各自历史实机记录；本轮构建与软件测试�
 
 ## 本地快速开始
 
+普通 Mac 用户首选[菜单栏 App / DMG 与首次引导](docs/architecture-delivery.md#mac-用户从安装到日常使用)：自带 Node 和网关，点击打开完整管理面板。当前 Apple Silicon DMG 已通过 Developer ID 签名与 Apple 公证，尚未公开发布；干净机器/真实登录周期验收边界见说明。开发者/无桌面主机可用同页的离线 npm 包；下列命令是源码开发方式。
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm env:init -- --env-file .env

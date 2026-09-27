@@ -2,6 +2,7 @@ import { mountConsumption } from "./usage-consumption.js";
 import { DeviceClient } from "./client.js";
 import { taskPanel } from "./tasks.js";
 const ownerMode = location.pathname === "/owner";
+const desktopMode = ownerMode && window.__ANYVIA_DESKTOP__ === true;
 const configuredGateway = document.querySelector('meta[name="anyvia-gateway"]')?.content;
 const client = new DeviceClient({ baseUrl: configuredGateway || location.origin });
 const tasks = taskPanel(client, document.querySelector("#task-panel"));
@@ -14,7 +15,7 @@ import {
   loadOrCreateDeviceId,
   storageKeys,
 } from "./device-id.js";
-import { armSpeechBaseline, bindPresentationSpeak, disarmSpeech, mountPresentation, onSocketSpeech, refreshOwnerDevices, setSpeechActivity } from "./presentation.js";
+import { armSpeechBaseline, bindPresentationSpeak, disarmSpeech, mountPresentation, onSocketSpeech, refreshOwnerDevices, reloadPresentation, setSpeechActivity } from "./presentation.js";
 
 /* ---------- DOM 工具 ---------- */
 
@@ -589,9 +590,10 @@ function handleSocketMessage(message) {
   }
   if (message.type === "pairing.required") {
     state.pairingExpiry = Date.parse(message.expires_at);
-    showView("pairing");
+    if (!(ownerMode && state.view === "settings")) showView("pairing");
     $("#pairing").hidden = false;
     $("#pairing-code").textContent = message.code;
+    updateDesktopOnboarding();
     $("#pair-command").textContent = `octo pair approve ${String(message.code)} --target web-surface`;
     updatePairingExpiry();
     setConnection("等待 owner 批准", "offline");
@@ -606,6 +608,7 @@ function handleSocketMessage(message) {
   if (message.type === "auth.ok") {
     state.reconnectAttempt = 0;
     state.authed = true;
+    updateDesktopOnboarding();
     const device = message.device;
     state.deviceScopes =
       device != null && typeof device === "object" && Array.isArray(device.scopes)
@@ -622,10 +625,16 @@ function handleSocketMessage(message) {
     renderSources();
     if (state.view === "sources") void refreshSources();
     void armSpeechBaseline().catch(() => undefined);
-    if (state.view === "pairing") {
+    void reloadPresentation();
+    void refreshOwnerDevices().catch(() => undefined);
+    if (state.view === "pairing" || (ownerMode && state.view === "settings" && !state.owner.unlocked)) {
       const next = state.pendingView;
       state.pendingView = null;
       showView(next !== null && views.includes(next) && next !== "pairing" ? next : "inbox");
+    }
+    if (desktopMode && state.owner.unlocked) {
+      showView("inbox");
+      void setInboxScope("owner");
     }
     return;
   }
@@ -688,6 +697,10 @@ function handleSocketMessage(message) {
       consumptionPanel.clear(note);
       clearSources(note);
       syncComposerAccess();
+      if (desktopMode) {
+        $("#pairing-code").textContent = "";
+        showView("settings"); updateDesktopOnboarding();
+      }
     }
     // 认证失败不降协议重试绕过；下一轮 hello 再协商。
   }
@@ -834,7 +847,8 @@ function connect() {
 const views = ["inbox", "desk", "sources", "usage", "history", "replies", "devices", "consumption", "settings", "pairing"];
 
 function showView(name) {
-  if (!state.authed && name !== "pairing") {
+  const ownerView = ownerMode && (name === "settings" || (state.owner.unlocked && ["devices", "replies"].includes(name)));
+  if (!state.authed && name !== "pairing" && !ownerView) {
     // 认证前只能停在配对页；记住深链接 / PWA 快捷方式的目标视图，auth.ok 后恢复。
     state.pendingView = name;
     name = "pairing";
@@ -867,7 +881,7 @@ function showView(name) {
 
 function routeFromHash() {
   const name = location.hash.replace(/^#\//, "");
-  showView(views.includes(name) ? name : "inbox");
+  showView(views.includes(name) ? name : ownerMode ? "settings" : "inbox");
 }
 
 /* ---------- 收件箱 ---------- */
@@ -2438,6 +2452,15 @@ function updateOwnerUI() {
   applyPageNav();
   updateContextUI();
   if (state.view === "pairing") renderPendingApprovals();
+  updateDesktopOnboarding();
+}
+
+function updateDesktopOnboarding() {
+  const card = $("#desktop-onboarding");
+  card.hidden = !desktopMode || !state.owner.unlocked || state.authed;
+  const ready = /^[0-9]{6}$/u.test($("#pairing-code").textContent ?? "");
+  $("#desktop-connect").disabled = !ready;
+  $("#desktop-connect-status").textContent = ready ? "点击后授予本面板事项查看、已读与测试回发权限。不会授予 Agent 控制或工具审批。" : "正在准备本机连接…";
 }
 
 function clearOwnerPrivilegedState() {
@@ -2664,6 +2687,10 @@ function updatePairingExpiry() {
 
 function resetIdentity() {
   if (!confirm("将删除本机设备 ID 与登录令牌，并重新配对。确定继续？")) return;
+  if (desktopMode) {
+    window.webkit.messageHandlers.anyviaReset.postMessage({ action: "reset" });
+    return;
+  }
   state.stopped = true;
   disarmSpeech();
   clearInterval(state.pingTimer);
@@ -2678,6 +2705,11 @@ function resetIdentity() {
 }
 
 function bindEvents() {
+  $("#desktop-connect").addEventListener("click", () => {
+    if (!desktopMode || !state.owner.unlocked || state.authed) return;
+    const code = $("#pairing-code").textContent ?? "";
+    if (/^[0-9]{6}$/u.test(code)) void approvePairingCode(code, $("#desktop-connect"), "web-surface", false);
+  });
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => showView(btn.dataset.nav));
   });
@@ -2873,6 +2905,7 @@ function boot() {
 }
 
 function registerServiceWorker() {
+  if (desktopMode) return;
   if (!("serviceWorker" in navigator)) return;
   if (location.protocol !== "http:" && location.protocol !== "https:") return;
   window.addEventListener("load", () => {

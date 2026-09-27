@@ -34,6 +34,10 @@
     "test:architecture-package": "tsx scripts/test-architecture-package.ts",
     "build:web-client": "tsx scripts/build-web-client.ts",
     "build:delivery": "tsx scripts/build-delivery.ts",
+    "build:installer": "tsx scripts/build-installer.ts",
+    "test:installer": "tsx scripts/test-installer.ts",
+    "build:desktop": "tsx scripts/build-desktop.ts",
+    "test:desktop": "tsx scripts/test-desktop.ts",
     "test:delivery": "tsx scripts/test-delivery.ts",
     "check:web-client": "tsx scripts/build-web-client.ts --check"
   },

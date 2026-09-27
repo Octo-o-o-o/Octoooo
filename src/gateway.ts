@@ -22,7 +22,7 @@ import { staticFile as loadStaticFile } from "./gateway/static.js";
 import { applyCors } from "./gateway/origin.js";
 import { classifyIntent, type LlmIntentOutcome } from "./assistant-llm.js";
 import { type QueryAuthorization, parseQueryGrant } from "./authorization.js";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { dirname } from "node:path";
 import {
   createServer,
@@ -1027,6 +1027,15 @@ export class Gateway {
           this.invalidateDeviceSessions(id, "设备可见范围已变化", true);
         }
         this.sendJson(response, 200, { updated: true });
+        return;
+      }
+
+      if (method === "GET" && url.pathname === "/v1/local/identity") {
+        if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(request.socket.remoteAddress ?? "")) throw new HttpError(403, "仅允许本机实例核验");
+        const challenge = url.searchParams.get("challenge") ?? "";
+        if (!/^[a-f0-9]{64}$/u.test(challenge)) throw new HttpError(400, "无效实例挑战");
+        if (this.storeInternal?.ping() !== true) throw new HttpError(503, "存储不可用");
+        this.sendJson(response, 200, { proof: createHmac("sha256", this.config.ownerToken).update(`anyvia-desktop-v1:${challenge}`).digest("hex") });
         return;
       }
 
