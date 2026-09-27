@@ -1,23 +1,28 @@
-import { AgentInput, controlMessageView, controlText } from "./agent-input.js";
-import { createServer as createTlsServer, type Server as TlsServer } from 'node:https';
-import { deviceTlsOptions, deviceHttpAllowed, deviceSocketAllowed } from './device-ingress.js';
+import { composeServices } from "./gateway/composition.js";
+import { agentInputHttp } from "./gateway/agent-input-http.js";
+import { builtinSources } from "./adapters/source-connectors.js";
+import { createTransport } from "./gateway/transport.js";
+import { staticFile as loadStaticFile } from "./gateway/static.js";
+import { applyCors } from "./gateway/origin.js";
+import { AttentionIntents } from "./attention-intents.js";
+import { type AgentInput } from "./agent-input.js";
+import { type Server as TlsServer } from 'node:https';
+import { deviceHttpAllowed, deviceSocketAllowed } from './device-ingress.js';
 import { NativePush, providerPushSender, type PushSender, type PushProvider } from "./native-push.js";
-import { ConsistentSync, SyncReset } from "./sync.js";
-import { UsageFacts, usageKey, aindleUsageInput } from "./usage-facts.js";
-import { SourceObservations, observationInput, sourceIdentityKey, sourceInstanceKey, type SourceObservation, type SourceStatus } from "./source-observations.js";
+import { type ConsistentSync, SyncReset } from "./sync.js";
+import { type UsageFacts, usageKey } from "./usage-facts.js";
+import { type SourceObservations, observationInput, sourceIdentityKey, sourceInstanceKey } from "./source-observations.js";
 import { classifyIntent, type LlmIntentOutcome } from "./assistant-llm.js";
-import { QueryAuthorization, parseQueryGrant } from "./authorization.js";
+import { type QueryAuthorization, parseQueryGrant } from "./authorization.js";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import {
-  createServer,
   type IncomingMessage,
   type Server,
   type ServerResponse,
 } from "node:http";
 import type { AddressInfo } from "node:net";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
-import { ActivityService, type CreateActivityInput, type ReplyEventResult } from "./activity-service.js";
+import { type ActivityService, type CreateActivityInput, type ReplyEventResult } from "./activity-service.js";
 import { projectActivityTo10, projectEventTo10 } from "./contracts.js";
 import { NtfyAdapter } from "./adapters/ntfy.js";
 import { verifyCallback, type CallbackChannel } from "./callbacks.js";
@@ -40,9 +45,9 @@ import {
 import { ClientError } from "./client-error.js";
 import { redactErrorMessage } from "./redact.js";
 import { ProviderRegistry } from "./providers.js";
-import { SessionScanner, defaultSessionRoots, knownClaudeLikeKeys, resolveSessionTitles } from "./adapters/session-scan.js";
+import { SessionScanner } from "./adapters/session-scan.js";
 import { QuotaSampler, buildProjection, type QuotaProjection } from "./quota.js";
-import { RoutingService } from "./routing.js";
+import { type RoutingService } from "./routing.js";
 import { SttError, describeSttCommand, transcribeWithFallback, type SttEngine } from "./stt.js";
 import { ASSISTANT_MAX_TEXT_BYTES, ASSISTANT_PROTOCOL, AssistantService, type AssistantDevice } from "./assistant.js";
 import { assistantIdentityStillValid } from "./assistant-identity.js";
@@ -443,6 +448,7 @@ export class Gateway {
   private agentInputInternal: AgentInput | null = null;
   private assistantInternal: AssistantService | null = null;
   private audioSweepTimer: NodeJS.Timeout | null = null;
+  private attention: AttentionIntents | null = null;
   private started = false;
   private ready = false;
 
@@ -475,36 +481,23 @@ export class Gateway {
       config.ntfy === null
         ? null
         : new NtfyAdapter(config.ntfy, dependencies.fetch ?? fetch);
-    this.server = createServer((request, response) => {
-      void this.handleHttp(request, response);
+    const transport = createTransport(config, this.sockets, {
+      http: (request, response) => { void this.handleHttp(request, response); },
+      deviceHttp: (request, response) => {
+        const method = request.method === "OPTIONS"
+          ? String(request.headers["access-control-request-method"] ?? "")
+          : request.method ?? "GET";
+        if (!deviceHttpAllowed(method, request.url ?? "/")) { this.sendJson(response, 404, { error: "设备入口不支持此请求" }); return; }
+        if (applyCors(request, response, config.allowedOrigins ?? [])) return;
+        try { this.requireDevice(request, "activity:view"); }
+        catch (error) { this.sendJson(response, error instanceof HttpError && error.status === 423 ? 423 : 401, { error: "设备认证失败或接入暂停" }); return; }
+        void this.handleHttp(request, response);
+      },
+      ready: () => this.ready,
+      deviceSocket: (socket) => { this.deviceSockets.add(socket); },
     });
-    this.deviceServer = config.deviceIngress ? createTlsServer(deviceTlsOptions(config.deviceIngress, config.host), (request, response) => {
-      if (!deviceHttpAllowed(request.method ?? 'GET', request.url ?? '/')) { this.sendJson(response, 404, { error: '设备入口不支持此请求' }); return; }
-      try { this.requireDevice(request, 'activity:view'); }
-      catch (error) { this.sendJson(response, error instanceof HttpError && error.status === 423 ? 423 : 401, { error: '设备认证失败或接入暂停' }); return; }
-      void this.handleHttp(request, response);
-    }) : null;
-    this.deviceServer?.on('upgrade', (request, socket, head) => {
-      if (!this.ready || request.url !== '/ws') { socket.destroy(); return; }
-      this.sockets.handleUpgrade(request, socket, head, (webSocket) => {
-        this.deviceSockets.add(webSocket);
-        this.sockets.emit('connection', webSocket, request);
-      });
-    });
-    this.server.on("upgrade", (request, socket, head) => {
-      if (!this.ready) {
-        socket.destroy();
-        return;
-      }
-      const url = new URL(request.url ?? "/", "http://localhost");
-      if (url.pathname !== "/ws") {
-        socket.destroy();
-        return;
-      }
-      this.sockets.handleUpgrade(request, socket, head, (webSocket) => {
-        this.sockets.emit("connection", webSocket, request);
-      });
-    });
+    this.server = transport.server;
+    this.deviceServer = transport.deviceServer;
     this.sockets.on("connection", (socket) => {
       this.acceptSocket(socket);
     });
@@ -577,24 +570,14 @@ export class Gateway {
       );
       this.journal = journal;
       journal.reconcileJsonl();
-      this.activitiesInternal = new ActivityService(store, journal, this.providers);
-      this.routingInternal = new RoutingService(store, journal, this.providers);
-      this.authorizationInternal = new QueryAuthorization(store, this.routingInternal);
-      this.observationsInternal = new SourceObservations(
-        store,
-        this.authorizationInternal,
-        this.config.sessionScan
-          ? (pending) => resolveSessionTitles(pending, defaultSessionRoots(this.config.sessionScan!.home))
-          : undefined,
-        this.config.sessionScan?.enabled
-          ? () => knownClaudeLikeKeys(defaultSessionRoots(this.config.sessionScan!.home))
-          : undefined,
-      );
-      this.agentInputInternal = new AgentInput(store.database, (id) => {
-        const device = store.getDevice(id);
-        return device && device.revoked_at === null && this.authorization.active(id)
-          ? `${device.token_hash}:${this.authorization.fingerprint(id)}` : null;
-      });
+      const services = composeServices(this.config, store, journal, this.providers);
+      this.activitiesInternal = services.activities;
+      this.routingInternal = services.routing;
+      this.authorizationInternal = services.authorization;
+      this.observationsInternal = services.observations;
+      this.agentInputInternal = services.agentInput;
+      this.usageInternal = services.usage;
+      this.syncInternal = services.sync;
       this.assistantInternal = new AssistantService({
         unreadActivities: (deviceId) => this.assistantUnread(deviceId),
         activityForDevice: (deviceId, activityId) => {
@@ -612,16 +595,13 @@ export class Gateway {
         executeActivityAction: (deviceId, action, activityId) => this.executeAssistantAction(deviceId, action, activityId),
         now: () => Date.now(),
       });
-      this.usageInternal = new UsageFacts(store);
-      this.usageInternal.importLegacy(store.listQuotaWindows());
-      this.usageInternal.compactToLatestSample();
-      this.usageInternal.forgetSubscriptionTokens();
-      this.syncInternal = new ConsistentSync(store, this.authorizationInternal, this.observationsInternal, this.usageInternal);
       this.nativePush = new NativePush(store, this.authorizationInternal,
         Object.keys(this.config.nativePush ?? {}) as PushProvider[], this.pushSender,
         (deviceId, activity) => this.ready && this.isDeviceEligible(this.store.getDevice(deviceId)!, activity) &&
           presentationAllowsPublish(this.presentationForDevice(activity, deviceId)) &&
           this.routing.nativePushAllowed(activity, this.store.getDevice(deviceId)!));
+      this.attention = new AttentionIntents(store, this.activitiesInternal, journal,
+        async (result) => { await this.deliverCreated(result); });
       store.commitInitialization();
     } catch (error) {
       this.storeInternal = null;
@@ -725,6 +705,7 @@ export class Gateway {
       }
       throw error;
     }
+    await this.attention?.drain().catch((error: unknown) => this.logInternalError(error));
     return this.address();
   }
 
@@ -735,6 +716,7 @@ export class Gateway {
     this.quotaSampler = null;
     await this.sessionScanner?.stop();
     this.sessionScanner = null;
+    await this.attention?.settle();
     await this.nativePush?.stop();
     this.nativePush = null;
     this.stopAudioSweep();
@@ -776,6 +758,7 @@ export class Gateway {
     response.setHeader("Cache-Control", "no-store");
 
     try {
+      if (applyCors(request, response, this.config.allowedOrigins ?? [])) return;
       if (!this.ready) {
         throw new HttpError(503, "网关尚未就绪");
       }
@@ -883,7 +866,7 @@ export class Gateway {
       }
       if (method === "POST" && url.pathname === "/v2/aindle/usage") {
         this.requireStaticToken(request, this.config.sourceToken);
-        const fact = aindleUsageInput(await this.readJson(request));
+        const fact = builtinSources.handler("aindle-usage", "usage")(await this.readJson(request));
         this.usageInternal!.ingest(fact);
         this.sendJson(response, 200, { accepted: true });
         return;
@@ -899,13 +882,15 @@ export class Gateway {
 
       if (url.pathname === "/v2/source-observations" && method === "POST") {
         this.requireStaticToken(request, this.config.sourceToken);
-        const { previous, ...result } = this.observations.ingest(observationInput(await this.readJson(request)));
+        const ingested = this.observations.ingest(observationInput(await this.readJson(request)), undefined, true);
+        const result = { changed: ingested.changed, observation: ingested.observation };
         // 与 adapter 入库同一口径：成为当前事实的上报证明该来源实例可达；重复与迟到观测不推进健康水位。
         if (result.changed) {
           const { source_id, instance_id, host_id } = result.observation;
           this.observations.setHealth({ source_id, instance_id, host_id }, "healthy", result.observation.source_observed_at);
         }
-        const attention = await this.bridgeAttention(result.changed, result.observation, previous);
+        await this.attention!.drain();
+        const attention = result.changed ? this.attention!.receipt(result.observation) : null;
         this.sendJson(response, result.changed ? 201 : 200, { ...result, ...(attention === null ? {} : { attention }) });
         return;
       }
@@ -918,7 +903,7 @@ export class Gateway {
         return;
       }
 
-      const staticFile = this.staticFile(url.pathname);
+      const staticFile = this.config.serveWeb === false ? null : loadStaticFile(url.pathname, this.config.webRoot ? new URL(this.config.webRoot) : undefined);
       if (method === "GET" && staticFile !== null) {
         response.statusCode = 200;
         response.setHeader("Content-Type", staticFile.contentType);
@@ -1414,24 +1399,11 @@ export class Gateway {
       }
       if (url.pathname.startsWith("/v2/agent-input/")) {
         if (!(request.socket as { encrypted?: boolean }).encrypted && !["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(request.socket.remoteAddress ?? "")) throw new HttpError(403, "项目提问需要设备 TLS 入口");
-        const device = this.requireAssistantHttpDevice(request);
-        const service = this.agentInputInternal!;
-        response.setHeader("Cache-Control", "no-store");
-        if (method === "GET" && url.pathname === "/v2/agent-input/catalog") {
-          this.sendJson(response, 200, { protocol: "anyvia-agent-input/1", projects: service.projects(device.id), sessions: service.sessions(device.id) });
-        } else if (method === "GET" && url.pathname === "/v2/agent-input/queue") {
-          this.sendJson(response, 200, service.messages(device.id, controlText(url.searchParams.get("session_id"))));
-        } else if (method === "GET" && url.pathname === "/v2/agent-input/request") {
-          this.sendJson(response, 200, controlMessageView(service.get(device.id, controlText(url.searchParams.get("request_id")))));
-        } else if (method === "POST" && url.pathname === "/v2/agent-input/requests") {
-          const body = await this.readJson(request);
-          this.requireAssistantHttpDevice(request);
-          this.sendJson(response, 202, controlMessageView(service.submit(device.id, body)));
-        } else if (method === "POST" && url.pathname === "/v2/agent-input/actions") {
-          const body = await this.readJson(request);
-          this.requireAssistantHttpDevice(request);
-          this.sendJson(response, 200, controlMessageView(await service.action(device.id, body)));
-        } else throw new HttpError(404, "接口不存在");
+        const result = await agentInputHttp(method, url, this.agentInputInternal!, {
+          authorize: () => this.requireAssistantHttpDevice(request).id,
+          readJson: () => this.readJson(request),
+        });
+        this.sendJson(response, result.status, result.body);
         return;
       }
 
@@ -2159,6 +2131,12 @@ export class Gateway {
     delivered: Activity; result: ReturnType<ActivityService["create"]>; routing: ReturnType<RoutingService["decide"]>; warnings: string[];
   }> {
     const result = this.activities.create(input);
+    return this.deliverCreated(result);
+  }
+
+  private async deliverCreated(result: ReturnType<ActivityService["create"]>): Promise<{
+    delivered: Activity; result: ReturnType<ActivityService["create"]>; routing: ReturnType<RoutingService["decide"]>; warnings: string[];
+  }> {
     const routing = this.routing.decide(result.activity);
     this.authorization.captureLegacy();
     let delivered = this.broadcastActivity(result.activity, result.event, routing.targets);
@@ -2176,35 +2154,6 @@ export class Gateway {
       }
     }
     return { delivered, result, routing, warnings };
-  }
-
-  /**
-   * Source attention bridge: a task entering needs_attention (from any other status, or first seen) becomes exactly one
-   * Activity that follows the normal routing/notification path. Repeated or out-of-order observations (`changed=false`)
-   * and a task that stays in needs_attention never create a second one; leaving and re-entering does, because that is a
-   * new question. Activity read/dismiss never touches the source observation; the observation title lives in the body so
-   * summary presentations only reveal the generic title.
-   */
-  private async bridgeAttention(changed: boolean, observation: SourceObservation, previous: SourceStatus | null): Promise<{ activity_id: string } | null> {
-    if (!changed || observation.status !== "needs_attention" || previous === "needs_attention") return null;
-    const labels: Record<string, string> = {
-      codex: "Codex", "claude-code": "Claude Code", cursor: "Cursor",
-      grok: "Grok Build", kimi: "Kimi", glm: "GLM", devin: "Devin",
-      dsh: "DeepSeek Harness", codebuddy: "CodeBuddy", workbuddy: "WorkBuddy",
-      opencode: "OpenCode", qwen: "Qwen", qoder: "Qoder",
-    };
-    const label = labels[observation.source_id] ?? observation.source_id;
-    const { delivered } = await this.createAndDeliver({
-      title: `${label} 任务等待你处理`,
-      body: [observation.title, `来源 ${observation.source_id} · 主机 ${observation.host_id} · 会话 ${observation.native_id}`,
-        `请回到原工具处理；来源观测时间 ${observation.source_observed_at}。标记已读或关闭只改变这条事项，不影响原任务。`].join("\n"),
-      sourceId: "webhook",
-      urgency: "high",
-      // Title is generic by construction; the thread name only travels in the body, which summary presentations drop.
-      sensitivity: "low",
-    });
-    this.logVoice({ event: "source.attention_bridged", activity_id: delivered.id, source_id: observation.source_id });
-    return { activity_id: delivered.id };
   }
 
   private broadcastActivity(
@@ -2341,12 +2290,12 @@ export class Gateway {
     const scanner = new SessionScanner({
       config,
       ingest: async (input) => {
-        const { previous, ...result } = this.observations.ingest(input);
+        const result = this.observations.ingest(input, undefined, true);
         if (result.changed) {
           const { source_id, instance_id, host_id } = result.observation;
           this.observations.setHealth({ source_id, instance_id, host_id }, "healthy", result.observation.source_observed_at);
         }
-        await this.bridgeAttention(result.changed, result.observation, previous);
+        await this.attention!.drain();
       },
       ingestUsage: (fact) => {
         this.usageInternal?.ingest(fact);
@@ -2385,6 +2334,7 @@ export class Gateway {
   private startAudioSweep(): void {
     if (this.audioSweepTimer !== null) return;
     this.audioSweepTimer = setInterval(() => {
+      void this.attention?.drain().catch((error: unknown) => this.logInternalError(error));
       const now = Date.now();
       for (const [audioId, session] of this.audioSessions) {
         if (now - session.createdAtMs > AUDIO_SESSION_TTL_MS || now - session.lastActivityMs > AUDIO_IDLE_TIMEOUT_MS) {
@@ -3367,53 +3317,6 @@ export class Gateway {
     );
   }
 
-  private staticFile(
-    pathname: string,
-  ): { contentType: string; content: Buffer } | null {
-    const files: Record<string, { name: string; contentType: string }> = {
-      "/": { name: "index.html", contentType: "text/html; charset=utf-8" },
-      "/offline.html": {
-        name: "offline.html",
-        contentType: "text/html; charset=utf-8",
-      },
-      "/app.js": {
-        name: "app.js",
-        contentType: "text/javascript; charset=utf-8",
-      },
-      "/sw.js": {
-        name: "sw.js",
-        contentType: "text/javascript; charset=utf-8",
-      },
-      "/device-id.js": {
-        name: "device-id.js",
-        contentType: "text/javascript; charset=utf-8",
-      },
-      "/styles.css": {
-        name: "styles.css",
-        contentType: "text/css; charset=utf-8",
-      },
-      "/manifest.webmanifest": {
-        name: "manifest.webmanifest",
-        contentType: "application/manifest+json; charset=utf-8",
-      },
-      "/favicon.svg": { name: "favicon.svg", contentType: "image/svg+xml" },
-      "/icons/icon.svg": { name: "icons/icon.svg", contentType: "image/svg+xml" },
-      "/icons/icon-192.png": { name: "icons/icon-192.png", contentType: "image/png" },
-      "/icons/icon-512.png": { name: "icons/icon-512.png", contentType: "image/png" },
-      "/icons/icon-maskable-512.png": {
-        name: "icons/icon-maskable-512.png",
-        contentType: "image/png",
-      },
-    };
-    const file = files[pathname];
-    if (file === undefined) {
-      return null;
-    }
-    return {
-      contentType: file.contentType,
-      content: readFileSync(new URL(`../web/${file.name}`, import.meta.url)),
-    };
-  }
 
   private sendJson<T>(response: ServerResponse, status: number, body: T): void {
     const protocol = this.optionalRestProtocol(response);

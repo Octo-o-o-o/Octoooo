@@ -31,6 +31,9 @@ export function sourceIdentityKey(value: SourceIdentity, nativeId: string): stri
   return createHash("sha256").update(JSON.stringify([value.source_id, value.instance_id, value.host_id, nativeId])).digest("hex");
 }
 /** 归一化来源身份 key：授权它即授权该 source/instance/host 下的全部任务，包括之后新出现的任务。 */
+export function attentionTransitionKey(value: SourceObservation): string {
+  return createHash("sha256").update(JSON.stringify([value.source_id, value.instance_id, value.host_id, value.native_id, value.observation_id])).digest("hex");
+}
 export function sourceInstanceKey(value: SourceIdentity): string {
   return sourceIdentityKey(value, "");
 }
@@ -118,7 +121,7 @@ export class SourceObservations {
     return rows.map((row) => ({ identity: JSON.parse(row.identity_json) as SourceIdentity, status: row.status, updated_at: row.updated_at }));
   }
   /** `previous` is the status of the observation that was current for this task before this call (null when first seen). */
-  ingest(input: ObservationInput, now = new Date().toISOString()): { changed: boolean; observation: SourceObservation; previous: SourceStatus | null } {
+  ingest(input: ObservationInput, now = new Date().toISOString(), attention = false): { changed: boolean; observation: SourceObservation; previous: SourceStatus | null } {
     const value = observationInput(input);
     if (!this.authorization.enabled("source", value.source_id)) throw new ClientError("来源接入已暂停", 403);
     if (Date.parse(value.source_observed_at) > Date.parse(now) + 300000) throw new ClientError("来源观测时间超前");
@@ -145,6 +148,11 @@ export class SourceObservations {
       this.store.database.prepare("INSERT INTO source_observations VALUES (?,?,?,?,?)")
         .run(value.observation_id, key, value.source_observed_at, now, JSON.stringify(observation));
       if (changed) this.store.database.prepare("INSERT INTO source_current VALUES (?,?) ON CONFLICT(source_key) DO UPDATE SET observation_id=excluded.observation_id").run(key, value.observation_id);
+      if (attention && changed && observation.status === "needs_attention" && previous !== "needs_attention") {
+        const transition = attentionTransitionKey(observation);
+        this.store.database.prepare("INSERT OR IGNORE INTO attention_intents(transition_key,observation_json) VALUES (?,?)")
+          .run(transition, JSON.stringify(observation));
+      }
       return { changed, observation, previous };
     });
   }

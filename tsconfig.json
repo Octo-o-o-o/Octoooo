@@ -10,7 +10,15 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    "types": ["node", "vitest/globals"]
+    "types": [
+      "node",
+      "vitest/globals"
+    ],
+    "paths": {
+      "@anyvia/contracts/browser": [
+        "./protocol/browser.ts"
+      ]
+    }
   },
   "include": [
     "src/**/*.ts",
@@ -20,6 +28,8 @@
     "scripts/**/*.d.mts",
     "web/**/*.d.ts",
     "vitest.config.ts",
-    "vitest.browser.config.ts"
+    "vitest.browser.config.ts",
+    "protocol/*.ts",
+    "examples/architecture/**/*.ts"
   ]
 }

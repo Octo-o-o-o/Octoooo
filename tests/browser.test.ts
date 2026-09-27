@@ -1079,7 +1079,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
     contexts.push(context);
     const page = await context.newPage();
     try {
-      await page.goto(address.url, { waitUntil: "load" });
+      await page.goto(`${address.url}/owner`, { waitUntil: "load" });
       const code = await waitForPairingCode(page);
       extraSecrets.push(await approvePairing(address.url, code));
       await waitForConnected(page);
@@ -1179,7 +1179,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
     contexts.push(context);
     const page = await context.newPage();
     try {
-      await page.goto(address.url, { waitUntil: "load" });
+      await page.goto(`${address.url}/owner`, { waitUntil: "load" });
       extraSecrets.push(await approvePairing(address.url, await waitForPairingCode(page)));
       await waitForConnected(page);
       await postActivity(address.url, "core-shared-draft", { sensitivity: "low" });
@@ -1295,7 +1295,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
     contexts.push(context);
     const page = await context.newPage();
     try {
-      await page.goto(address.url, { waitUntil: "load" });
+      await page.goto(`${address.url}/owner`, { waitUntil: "load" });
       extraSecrets.push(await approvePairing(address.url, await waitForPairingCode(page)));
       await waitForConnected(page);
       await fetch(`${address.url}/v1/context`, {
@@ -1773,7 +1773,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
     contexts.push(context);
     const page = await context.newPage();
     try {
-      await page.goto(address.url, { waitUntil: "load" });
+      await page.goto(`${address.url}/owner`, { waitUntil: "load" });
       extraSecrets.push(await approvePairing(address.url, await waitForPairingCode(page)));
       await waitForConnected(page);
 
@@ -1914,7 +1914,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
     }
 
     try {
-      await page.goto(address.url, { waitUntil: "load" });
+      await page.goto(`${address.url}/owner`, { waitUntil: "load" });
       extraSecrets.push(await approvePairing(address.url, await waitForPairingCode(page)));
       await waitForConnected(page);
       const queryDeviceId = await page.locator("#device-id").textContent();
@@ -2093,7 +2093,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
     }
 
     try {
-      await page.goto(address.url, { waitUntil: "load" });
+      await page.goto(`${address.url}/owner`, { waitUntil: "load" });
       extraSecrets.push(await approvePairing(address.url, await waitForPairingCode(page)));
       await waitForConnected(page);
       const queryDeviceId = await page.locator("#device-id").textContent();
@@ -2484,7 +2484,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
     }
 
     try {
-      await page.goto(address.url, { waitUntil: "load" });
+      await page.goto(`${address.url}/owner`, { waitUntil: "load" });
       extraSecrets.push(await approvePairing(address.url, await waitForPairingCode(page)));
       await waitForConnected(page);
       const queryDeviceId = await page.locator("#device-id").textContent();
@@ -2700,7 +2700,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
     }
 
     try {
-      await page.goto(address.url, { waitUntil: "load" });
+      await page.goto(`${address.url}/owner`, { waitUntil: "load" });
       extraSecrets.push(await approvePairing(address.url, await waitForPairingCode(page)));
       await waitForConnected(page);
       const queryDeviceId = await page.locator("#device-id").textContent();
@@ -2942,7 +2942,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
     contexts.push(noTargetContext);
     const noTargetPage = await noTargetContext.newPage();
     try {
-      await noTargetPage.goto(noTargetAddress.url, { waitUntil: "load" });
+      await noTargetPage.goto(`${noTargetAddress.url}/owner`, { waitUntil: "load" });
       extraSecrets.push(await approvePairing(noTargetAddress.url, await waitForPairingCode(noTargetPage)));
       await waitForConnected(noTargetPage);
       const created = await postActivity(noTargetAddress.url, "core-empty-target-read", {
@@ -2988,7 +2988,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
     contexts.push(noScopeContext);
     const noScopePage = await noScopeContext.newPage();
     try {
-      await noScopePage.goto(noScopeAddress.url, { waitUntil: "load" });
+      await noScopePage.goto(`${noScopeAddress.url}/owner`, { waitUntil: "load" });
       extraSecrets.push(
         await approvePairing(noScopeAddress.url, await waitForPairingCode(noScopePage), {
           role: "observer",

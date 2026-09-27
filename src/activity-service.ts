@@ -82,6 +82,15 @@ export class ActivityService {
   ) {}
 
   create(input: CreateActivityInput): ActivityCreatedResult {
+    if (this.store.database.inTransaction) throw new Error("Use createInTransaction inside an outer transaction");
+    const result = this.store.runInTransaction(() => this.createInTransaction(input));
+    this.publishCreated(result);
+    return result;
+  }
+
+  /** SQLite-only composition; the caller owns the outer commit and subsequent publication. */
+  createInTransaction(input: CreateActivityInput): ActivityCreatedResult {
+    if (!this.store.database.inTransaction) throw new Error("Activity creation requires a transaction");
     const now = new Date().toISOString();
     const drafted: Record<string, unknown> = {
       schema_version: "1.1.0",
@@ -135,13 +144,15 @@ export class ActivityService {
       },
       occurredAt: now,
     });
-    this.store.runInTransaction(() => {
-      this.store.createActivity(activity);
-      this.store.appendEvent(envelope);
-    });
-    this.journal.afterSqliteCommit(envelope);
-    this.journal.writeJsonl(envelope);
+    this.store.createActivity(activity);
+    this.store.appendEvent(envelope);
     return { changed: true, activity, event: envelope };
+  }
+
+  publishCreated(result: ActivityCreatedResult): void {
+    if (this.store.database.inTransaction) throw new Error("Activity publication requires the outer commit");
+    this.journal.afterSqliteCommit(result.event);
+    this.journal.writeJsonl(result.event);
   }
 
   list(includeTerminal = false): Activity[] {

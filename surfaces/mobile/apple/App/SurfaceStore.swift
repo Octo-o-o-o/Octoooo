@@ -1,6 +1,6 @@
 import Foundation
 import CryptoKit
-import SwiftUI
+import Combine
 import OctoCore
 
 private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {

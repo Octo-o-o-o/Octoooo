@@ -1,7 +1,7 @@
 import { ClientError } from "../client-error.js";
 import { type SourceIdentity, type SourceObservations } from "../source-observations.js";
 import { SupersededCodexRead, type CodexObserver } from "./codex-observer.js";
-import { claudeHookObservation } from "./claude-observer.js";
+import { builtinSources } from "./source-connectors.js";
 
 export async function observeCodexTask(store: SourceObservations, identity: SourceIdentity, observer: CodexObserver | null, threadId: string): Promise<boolean> {
   const attemptAt = new Date().toISOString();
@@ -21,7 +21,7 @@ export async function observeCodexTask(store: SourceObservations, identity: Sour
 export function observeClaudeHook(store: SourceObservations, identity: SourceIdentity, input: unknown, observedAt: string, eventId: string): boolean {
   if (!Number.isFinite(Date.parse(observedAt)) || Date.parse(observedAt) > Date.now() + 300000) return false;
   try {
-    const observation = claudeHookObservation(identity, input, observedAt, eventId);
+    const observation = builtinSources.handler("claude-hooks", "observe")(input, { identity, observedAt, eventId });
     const result = store.ingest(observation);
     if (result.changed) store.setHealth(identity, "healthy", observation.source_observed_at);
     return true;

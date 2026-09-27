@@ -1,3 +1,4 @@
+import { NativeRejected } from "../agent-input/port.js";
 import { WebSocket } from "ws";
 import { ClientError } from "../client-error.js";
 
@@ -12,10 +13,7 @@ export interface AgentControl {
   steer(id: string, turn: string, text: string): Promise<string>;
   close(): void;
 }
-export class NativeRejected extends ClientError {
-  constructor() { super("原生接口明确拒绝请求；未确认送达", 409); }
-}
-
+export { NativeRejected } from "../agent-input/port.js";
 /** A separately configured, exclusively managed runtime; never the read observer. */
 export class CodexControl implements AgentControl {
   private readonly socket: WebSocket;

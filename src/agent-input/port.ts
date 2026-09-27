@@ -1,0 +1,98 @@
+import { ClientError } from "../client-error.js";
+
+export interface TargetRef { host: string; instance: string; target: string }
+export interface SessionRef extends TargetRef { id: string }
+export interface TurnRef { session: SessionRef; id: string }
+export interface TurnState {
+  id: string;
+  ref: TurnRef;
+  status: "running" | "completed" | "failed" | "interrupted" | "unknown";
+  result?: string;
+  diagnostic: unknown;
+}
+export interface SessionState {
+  id: string;
+  ref: SessionRef;
+  availability: "loaded" | "unloaded" | "unknown";
+  busy: boolean;
+  interaction: boolean;
+  appendable: boolean;
+  turns: TurnState[];
+  diagnostic: unknown;
+}
+export interface Acceptance { kind: "accepted"; turn: TurnRef }
+export interface ControlHandlers {
+  create(): Promise<SessionState>;
+  inspect(id: string): Promise<SessionState>;
+  resume(id: string): Promise<SessionState>;
+  lookupTurn(id: string, turn: string): Promise<TurnState | null>;
+  append(id: string, text: string): Promise<Acceptance>;
+  steer(id: string, turn: string, text: string): Promise<Acceptance>;
+}
+export type ControlCapability = keyof ControlHandlers;
+export class NativeRejected extends ClientError {
+  constructor() { super("原生接口明确拒绝请求；未确认送达", 409); }
+}
+export class UnsupportedCapability extends ClientError {
+  constructor(capability: string) { super(`Connector 不支持能力: ${capability}`, 409); }
+}
+export interface ControlConnector {
+  id: string;
+  target: TargetRef;
+  capabilities: readonly ControlCapability[];
+  handlers: Partial<ControlHandlers>;
+  checkTarget(): void;
+  matches(session: SessionState, expectedId?: string): boolean;
+  diagnostic(session: SessionState, turn: TurnState | null): unknown;
+  close(): void;
+}
+
+/** Registration is process-local composition, never an implicit provider fallback. */
+export class ConnectorRegistry {
+  private readonly connectors = new Map<string, () => ControlConnector>();
+  register(key: string, factory: () => ControlConnector): void {
+    if (this.connectors.has(key)) throw new ClientError("Connector 重复登记", 409);
+    this.connectors.set(key, factory);
+  }
+  connect(key: string): ControlConnector {
+    const factory = this.connectors.get(key);
+    if (!factory) throw new UnsupportedCapability(key);
+    const connector = factory();
+    try {
+      const known: ControlCapability[] = ["create", "inspect", "resume", "lookupTurn", "append", "steer"];
+      for (const capability of new Set([...connector.capabilities, ...Object.keys(connector.handlers)])) {
+        if (!known.includes(capability as ControlCapability) || !connector.capabilities.includes(capability as ControlCapability)
+          || typeof connector.handlers[capability as ControlCapability] !== "function") throw new UnsupportedCapability(capability);
+      }
+      return connector;
+    } catch (error) { connector.close(); throw error; }
+  }
+}
+export function handler<K extends ControlCapability>(connector: ControlConnector, capability: K): ControlHandlers[K] {
+  const fn = connector.handlers[capability];
+  if (!connector.capabilities.includes(capability) || !fn) throw new UnsupportedCapability(capability);
+  return fn.bind(connector.handlers) as ControlHandlers[K];
+}
+
+export function acceptedTurn(connector: ControlConnector, session: string, receipt: Acceptance, expected?: string): string {
+  const ref = receipt.turn.session;
+  if (receipt.kind !== "accepted" || !receipt.turn.id || (expected !== undefined && receipt.turn.id !== expected)
+    || ref.id !== session || ref.host !== connector.target.host || ref.instance !== connector.target.instance || ref.target !== connector.target.target) {
+    throw new ClientError("原生接受回执与目标不匹配，需要核对", 503);
+  }
+  return receipt.turn.id;
+}
+
+export function matchesTurn(connector: ControlConnector, session: string, turn: TurnState, expected: string): boolean {
+  const ref = turn.ref.session;
+  return turn.id === expected && turn.ref.id === expected && ref.id === session
+    && ref.host === connector.target.host && ref.instance === connector.target.instance && ref.target === connector.target.target;
+}
+
+/** Check routing identity centrally, in addition to the adapter's native target checks. */
+export function matchesSession(connector: ControlConnector, session: SessionState, expected?: string): boolean {
+  const ref = session.ref;
+  return !!session.id && ref.id === session.id && (expected === undefined || session.id === expected)
+    && ref.host === connector.target.host && ref.instance === connector.target.instance && ref.target === connector.target.target
+    && connector.matches(session, expected);
+}

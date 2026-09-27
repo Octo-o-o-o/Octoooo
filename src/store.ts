@@ -578,6 +578,15 @@ export class Store {
       this.assertLegacyActivitiesMigratable();
     }
     this.database.exec(`
+      CREATE TABLE IF NOT EXISTS attention_intents (
+        transition_key TEXT PRIMARY KEY,
+        observation_json TEXT NOT NULL,
+        activity_id TEXT,
+        event_id TEXT,
+        delivery_state TEXT NOT NULL DEFAULT 'pending'
+          CHECK (delivery_state IN ('pending','sending','completed','uncertain'))
+      );
+      CREATE INDEX IF NOT EXISTS attention_pending ON attention_intents(delivery_state);
       CREATE TABLE IF NOT EXISTS devices (
         id TEXT PRIMARY KEY,
         label TEXT NOT NULL,

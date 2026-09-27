@@ -103,8 +103,9 @@ struct InboxPane: View {
             } else {
                 ForEach(visibleActivities) { item in
                     Button { selectedActivity = item.id } label: {
-                        activityRow(item)
+                        activityRow(item).contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier("activity-\(item.id)")
                 }
             }

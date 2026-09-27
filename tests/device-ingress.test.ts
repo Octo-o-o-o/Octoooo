@@ -25,16 +25,23 @@ test('TLS device listener denies owner/source credentials and forbidden WS opera
   const keyFile = join(dir, 'key.pem'), certFile = join(dir, 'cert.pem');
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', keyFile, '-out', certFile, '-days', '1', '-subj', '/CN=localhost'], { stdio: 'ignore' });
   chmodSync(keyFile, 0o600); chmodSync(certFile, 0o600);
-  const f = await r6Gateway(undefined, { ingress: { host: '127.0.0.1', port: 0, keyFile, certFile } }); cleanup.push(f.close);
+  const f = await r6Gateway(undefined, { allowedOrigins: ['https://web.example.test'], ingress: { host: '127.0.0.1', port: 0, keyFile, certFile } }); cleanup.push(f.close);
   const device = await f.pair('tls-native');
   const address = f.gateway.deviceAddress()!;
-  async function request(path: string, token: string, method = 'GET') {
+  async function request(path: string, token: string, method = 'GET', extra: Record<string, string> = {}) {
     return new Promise<{ status: number; body: string }>((resolve, reject) => {
-      const req = tlsRequest(address.url + path, { method, rejectUnauthorized: false, headers: { Authorization: `Bearer ${token}`, 'x-octo-device-id': device.id, 'Octoooo-Protocol-Version': '1.1.0' } }, res => {
+      const req = tlsRequest(address.url + path, { method, rejectUnauthorized: false, headers: { Authorization: `Bearer ${token}`, 'x-octo-device-id': device.id, 'Octoooo-Protocol-Version': '1.1.0', ...extra } }, res => {
         let body = ''; res.on('data', chunk => { body += String(chunk); }); res.on('end', () => resolve({ status: res.statusCode!, body }));
       }); req.on('error', reject); req.end();
     });
   }
+  const preflight = { origin: 'https://web.example.test', 'access-control-request-method': 'GET', 'access-control-request-headers': 'authorization,x-octo-device-id,octoooo-protocol-version' };
+  expect((await request('/v2/sync/snapshot', '', 'OPTIONS', preflight)).status).toBe(204);
+  expect((await request('/v2/device/push', '', 'OPTIONS', { ...preflight, 'access-control-request-method': 'DELETE' })).status).toBe(204);
+  expect((await request('/v1/owner/activities', '', 'OPTIONS', preflight)).status).toBe(404);
+  expect((await request('/v2/sync/snapshot', '', 'OPTIONS', { ...preflight, 'access-control-request-method': 'POST' })).status).toBe(404);
+  expect((await request('/v2/sync/snapshot', '', 'OPTIONS', { ...preflight, origin: 'https://untrusted.example.test' })).status).toBe(403);
+  expect((await request('/v2/sync/snapshot', '', 'OPTIONS', { ...preflight, 'access-control-request-headers': 'x-owner-only' })).status).toBe(403);
   for (const token of [owner, source, 'wrong']) for (const path of ['/v2/sync/snapshot', '/v1/quota', '/v2/device/push']) expect((await request(path, token)).status).toBe(401);
   for (const path of ['/v1/owner/activities', '/v1/context', '/v1/events', '/v1/replies', '/v2/aindle/usage', '/v1/pairings']) expect((await request(path, owner, 'POST')).status).toBe(404);
   expect((await request('/v2/sync/snapshot?limit=50', device.token)).status).toBe(200);

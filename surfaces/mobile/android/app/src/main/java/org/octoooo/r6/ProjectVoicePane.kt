@@ -26,7 +26,7 @@ private fun ProjectVoiceContent(client: SurfaceClient, sourceKey: String?, onReq
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("anyvia-agent-input", android.content.Context.MODE_PRIVATE) }
     val pendingKey = remember { "pending-${client.agentStorageKey()}-${sourceKey ?: "global"}" }
-    val recorder = remember { DisplayRecorder() }
+    val recorder = remember { RecordingPlatform.create(context) }
     val conversation = remember { UUID.randomUUID().toString() }
     var turn by remember { mutableStateOf<String?>(null) }
     var projects by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
@@ -74,11 +74,11 @@ private fun ProjectVoiceContent(client: SurfaceClient, sourceKey: String?, onReq
             delay(2000)
         }
     }
-    DisposableEffect(Unit) { onDispose { recorder.cancel(); onRecordingChange(false); client.cancelAssistant(conversation, turn) } }
+    DisposableEffect(Unit) { onDispose { recorder?.cancel(); onRecordingChange(false); client.cancelAssistant(conversation, turn) } }
     fun stopRecording() {
         if (!recording) return
         recording = false; onRecordingChange(false)
-        val pcm = recorder.stop(); busy = true
+        val pcm = recorder?.stop() ?: return; busy = true
         val id = UUID.randomUUID().toString(); turn = id
         scope.launch {
             try {
@@ -89,7 +89,7 @@ private fun ProjectVoiceContent(client: SurfaceClient, sourceKey: String?, onReq
             finally { busy = false }
         }
     }
-    LaunchedEffect(recording) { if (recording) { delay(DisplayRecorder.MAX_MS.toLong()); stopRecording() } }
+    LaunchedEffect(recording) { if (recording) { delay(AudioCapture.MAX_MS.toLong()); stopRecording() } }
     fun submit() {
         if (busy || recording) return
         val body = pending ?: JSONObject().put("request_id", UUID.randomUUID().toString()).put("text", text).apply {
@@ -136,13 +136,14 @@ private fun ProjectVoiceContent(client: SurfaceClient, sourceKey: String?, onReq
             Button(onClick = {
                 if (recording) stopRecording()
                 else onRequestMic { allowed ->
-                    if (allowed && recorder.start()) { recording = true; onRecordingChange(true) }
+                    if (allowed && recorder?.start() == true) { recording = true; onRecordingChange(true) }
                     else status = "无法开始录音，请检查麦克风权限"
                 }
-            }, enabled = !busy && pending == null && project != null) { Text(if (recording) "结束录音" else "语音输入") }
+            }, enabled = recorder != null && !busy && pending == null && project != null) { Text(if (recording) "结束录音" else "语音输入") }
             Button(onClick = { submit() }, enabled = !busy && !recording && (pending != null || (text.isNotBlank() && project != null)), modifier = Modifier.testTag("project-send")) { Text(if (pending != null) "核对并重试原请求" else if (session == null) "新建会话并发送" else "发送（忙时排队）") }
             
         }
+        if (recorder == null) Text("此产品不提供麦克风录音，可输入文字继续。")
         pending?.let { Text("提交结果尚未确认，请重试原请求或稍后回来核对。关闭页面会保留请求，不代表撤回。请求 ${it.optString("request_id")}") }
         Text("新会话使用只读文件沙箱；已有会话沿用原生权限。关闭页面不会停止已提交的任务。")
         if (session != null && sourceKey == null) TextButton(onClick = { session = null; messages = emptyList(); text = "" }, enabled = !busy && !recording && pending == null) { Text("另开新会话") }

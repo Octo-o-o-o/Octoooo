@@ -54,6 +54,7 @@ elif args.platform == 'android':
 elif args.platform == 'linux':
     run('linux-display-core', [str(ROOT / 'linux/display/compile-tests.sh')])
 elif args.platform == 'harmony':
+    run('harmony-unsigned-preflight', [py, 'scripts/harmony-unsigned-preflight.py', str(ROOT / 'mobile/harmonyos')])
     run('harmony-push-lifecycle-race', ['node', 'scripts/verify-harmony-push-race.mjs'])
     hvigor = '/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw'
     run('hvigor-version', [hvigor, '--version'], ROOT / 'mobile/harmonyos')

@@ -604,7 +604,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
 
   it("可选管理面支持暂停恢复、来源控制与权限配置，锁定后仍可收消息", async () => {
     const { baseUrl, gateway } = await startGateway();
-    const page = await openPage(browser, baseUrl);
+    const page = await openPage(browser, `${baseUrl}/owner`);
     await pairPage(page, baseUrl);
     const companion = await openPage(browser, baseUrl);
     await pairPage(companion, baseUrl);
@@ -660,7 +660,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
 
   it("owner 解锁后切换 context、查看设备并批准新配对", async () => {
     const { baseUrl } = await startGateway();
-    const page = await openPage(browser, baseUrl);
+    const page = await openPage(browser, `${baseUrl}/owner`);
     try {
       await pairPage(page, baseUrl);
       await page.locator('.nav-btn[data-nav="settings"]').click();

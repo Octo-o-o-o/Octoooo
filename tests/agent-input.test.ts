@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import Database from "better-sqlite3";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentInput } from "../src/agent-input.js";
 import { type AgentControl, type NativeThread } from "../src/adapters/codex-control.js";
 
@@ -12,7 +12,7 @@ class Runtime implements AgentControl {
   sent: string[] = [];
   fail = false;
   creates = 0;
-  async create(cwd: string) { this.creates++; const t = { id: randomUUID(), cwd, status: { type: "idle" }, turns: [] }; this.threads.set(t.id, t); return t; }
+  async create(cwd: string): Promise<NativeThread> { this.creates++; const t = { id: randomUUID(), cwd, status: { type: "idle" }, turns: [] }; this.threads.set(t.id, t); return t; }
   async inspect(id: string) { return this.threads.get(id)!; }
   async resume(id: string) { return this.inspect(id); }
   async append(id: string, text: string) {
@@ -26,7 +26,7 @@ class Runtime implements AgentControl {
   complete() { for (const t of this.threads.values()) { t.status = { type: "idle" }; for (const turn of t.turns) { turn.status = "completed"; turn.items = [{ type: "agentMessage", text: "真实来源替身结果" }]; } } }
 }
 const cleanups: Array<() => void> = [];
-afterEach(() => { for (const cleanup of cleanups.splice(0)) cleanup(); });
+afterEach(() => { vi.restoreAllMocks(); for (const cleanup of cleanups.splice(0)) cleanup(); });
 function setup() {
   const directory = mkdtempSync(join(tmpdir(), "anyvia-input-")); const db = new Database(join(directory, "db"));
   const runtime = new Runtime(); let identity: string | null = "binding-1";
@@ -113,6 +113,54 @@ describe("project native input", () => {
     const f = setup(); const create = f.runtime.create.bind(f.runtime);
     f.runtime.create = async (cwd: string) => { const native = await create(cwd); f.revoke(); return native; };
     f.create(); await f.service.settled(); expect(f.runtime.creates).toBe(1); expect(f.runtime.sent).toEqual([]);
+  });
+  it.each(["create", "inspect", "resume"] as const)("input expiring during native %s is not dispatched", async (phase) => {
+    const f = setup();
+    f.service.grant({ device_id: "phone", project_id: f.project.id, steer: true, expires_at: Date.now() + 7 * 86400000 });
+    let sessionId: string | undefined;
+    if (phase !== "create") {
+      const first = f.create(); await f.service.settled();
+      f.runtime.complete(); await f.tick(); sessionId = first.session_id;
+      if (phase === "resume") for (const thread of f.runtime.threads.values()) thread.status = { type: "notLoaded" };
+    }
+    const sentBefore = [...f.runtime.sent];
+    let release!: () => void, entered!: () => void;
+    const waiting = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { entered = resolve; });
+    const original = f.runtime[phase].bind(f.runtime);
+    f.runtime[phase] = async (argument: string) => {
+      const thread = await original(argument);
+      entered(); await waiting;
+      if (phase === "resume") thread.status = { type: "idle" };
+      return thread;
+    };
+    const message = sessionId ? f.append(sessionId, "等待期间到期的输入") : f.create("等待期间到期的输入");
+    try {
+      await started;
+      vi.spyOn(Date, "now").mockReturnValue(message.expires_at);
+    } finally { release(); await f.service.settled(); }
+    expect(f.service.get("phone", message.id)).toMatchObject({ state: "expired", reason: "queue_expired" });
+    expect(f.runtime.sent).toEqual(sentBefore);
+    expect(f.runtime.creates).toBe(1);
+  });
+  it("input expiring while previous turn history loads does not resume or append", async () => {
+    const f = setup();
+    f.service.grant({ device_id: "phone", project_id: f.project.id, steer: true, expires_at: Date.now() + 7 * 86400000 });
+    const first = f.create(); await f.service.settled(); f.runtime.complete();
+    const inspect = f.runtime.inspect.bind(f.runtime), lookup = f.runtime.lookupTurn.bind(f.runtime);
+    f.runtime.inspect = async (id) => ({ ...await inspect(id), status: { type: "notLoaded" }, turns: [] });
+    let release!: () => void, entered!: () => void;
+    const waiting = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { entered = resolve; });
+    f.runtime.lookupTurn = async (id, turn) => { entered(); await waiting; return lookup(id, turn); };
+    const resume = vi.spyOn(f.runtime, "resume");
+    const next = f.append(first.session_id, "历史读取期间到期的输入");
+    try { await started; vi.spyOn(Date, "now").mockReturnValue(next.expires_at); }
+    finally { release(); await f.service.settled(); }
+    expect(f.service.get("phone", first.id).state).toBe("completed");
+    expect(f.service.get("phone", next.id)).toMatchObject({ state: "expired", reason: "queue_expired" });
+    expect(resume).not.toHaveBeenCalled();
+    expect(f.runtime.sent).toEqual(["第一步不要修改文件"]);
   });
   it("dispatching at restart becomes unknown and prevents steer or automatic replay", async () => {
     const f = setup(); const first = f.create(); await f.service.settled();
@@ -211,4 +259,32 @@ describe("project native input", () => {
     expect(connections).toBe(2); expect(f.runtime.sent).toHaveLength(1);
   });
 
+});
+
+it.each(["summary", "notLoaded"])("hydrates a terminal %s before completing a message", async (itemsView) => {
+  const f = setup(); const first = f.create(); await f.service.settled();
+  f.runtime.complete();
+  const inspect = f.runtime.inspect.bind(f.runtime);
+  f.runtime.inspect = async (id) => {
+    const thread = await inspect(id);
+    return { ...thread, turns: thread.turns.map((turn) => ({ ...turn, itemsView, items: [{ type: "agentMessage", text: "partial summary" }] })) };
+  };
+  const lookup = vi.spyOn(f.runtime, "lookupTurn");
+  await f.tick();
+  expect(lookup).toHaveBeenCalled();
+  expect(f.service.get("phone", first.id)).toMatchObject({ state: "completed", result: "真实来源替身结果" });
+});
+
+it("failed summary hydration remains pending and recovers without replay", async () => {
+  const f = setup(); const first = f.create(); await f.service.settled(); f.runtime.complete();
+  const inspect = f.runtime.inspect.bind(f.runtime), lookup = f.runtime.lookupTurn.bind(f.runtime);
+  f.runtime.inspect = async (id) => {
+    const thread = await inspect(id);
+    return { ...thread, turns: thread.turns.map((turn) => ({ ...turn, itemsView: "summary", items: [] })) };
+  };
+  f.runtime.lookupTurn = async () => { throw new Error("history temporarily unavailable"); };
+  await f.tick(); expect(f.service.get("phone", first.id).state).toBe("delivered");
+  f.runtime.lookupTurn = lookup;
+  await f.tick(); expect(f.service.get("phone", first.id)).toMatchObject({ state: "completed", result: "真实来源替身结果" });
+  expect(f.runtime.sent).toEqual(["第一步不要修改文件"]);
 });
