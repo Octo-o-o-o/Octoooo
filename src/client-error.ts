@@ -1,9 +1,2 @@
-export class ClientError extends Error {
-  readonly status: number;
-
-  constructor(message: string, status = 400) {
-    super(message);
-    this.name = "ClientError";
-    this.status = status;
-  }
-}
+// Transitional import facade; implementation belongs to @anyvia/gateway.
+export * from "../apps/gateway/src/client-error.js";

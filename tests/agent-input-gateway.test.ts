@@ -1,3 +1,5 @@
+import { PresentationService } from "../apps/gateway/src/modules/presentation/application/service.js";
+import { Store } from "../src/store.js";
 import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -36,6 +38,21 @@ function lifecycleGateway(afterStore?: () => void) {
 }
 
 describe("C0 Gateway autonomous worker and lifecycle", () => {
+  it("does not start media side effects before initialization commits", async () => {
+    const order: string[] = [];
+    const original = Store.prototype.commitInitialization;
+    vi.spyOn(Store.prototype, "commitInitialization").mockImplementation(function (this: Store) { order.push("commit"); return original.call(this); });
+    vi.spyOn(PresentationService.prototype, "pump").mockImplementation(async () => { order.push("media"); });
+    const gateway = lifecycleGateway().create(); await gateway.start();
+    expect(order).toEqual(["commit", "media"]);
+  });
+  it("a failed initialization commit cannot submit queued media", async () => {
+    vi.spyOn(Store.prototype, "commitInitialization").mockImplementation(() => { throw new Error("injected commit failure"); });
+    const pump = vi.spyOn(PresentationService.prototype, "pump");
+    const gateway = lifecycleGateway().create();
+    await expect(gateway.start()).rejects.toMatchObject({ cause: { message: "injected commit failure" } });
+    expect(pump).not.toHaveBeenCalled();
+  });
   it("dispatches queued input after all clients close, without queries or manual ticks", async () => {
     const f = await setup();
     const first = await f.submit({ project_id: f.project.id, workspace_revision: f.project.workspace });

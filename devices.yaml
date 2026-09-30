@@ -183,6 +183,16 @@ providers:
     integration_mode: native
     integration_reliability: unverified
     allowlisted: false
+  - id: mosaico-01
+    owner: owner
+    kind: ambient
+    always_on: yes
+    input: [touch, voice, button, motion, magnetometer]
+    output: [screen-small, audio, haptic, led]
+    compute: none
+    integration_mode: native
+    integration_reliability: unverified
+    allowlisted: false
   - id: esp32-tbd
     owner: owner
     kind: iot

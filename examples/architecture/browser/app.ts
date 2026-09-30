@@ -1,4 +1,4 @@
-import { assetUrl } from "@anyvia/contracts/browser";
+import { assetUrl, validDeviceHttpContract, type DeviceHttpContract } from "@anyvia/contracts/browser";
 import { Replica } from "./cache.js";
 
 interface Step { op: string; payload?: unknown; epoch?: number; requestedCursor?: string; now: number }
@@ -19,6 +19,9 @@ function render(accepted: boolean, operation: string): void {
 try {
   const schema = await (await fetch(assetUrl("docs/contracts/1.2.0/snapshot-page.schema.json"))).json() as { $id: string };
   if (schema.$id !== "urn:octoooo:schema:snapshot-page:1.2.0") throw new Error("Missing packaged schema");
+  const vectors = await (await fetch(assetUrl("fixtures/architecture/http-responses.json"))).json() as Array<{ contract: DeviceHttpContract; value: unknown; valid: boolean }>;
+  for (const vector of vectors) if (validDeviceHttpContract(vector.contract, vector.value) !== vector.valid) throw new Error(`HTTP contract fixture failed: ${vector.contract}`);
+  output.dataset.httpFixtures = String(vectors.length);
   const catalogue = await (await fetch(assetUrl("fixtures/architecture/scenarios.json"))).json() as Scenario[];
   for (const scenario of catalogue) { const option = document.createElement("option"); option.value = scenario.id; option.textContent = scenario.id; select.append(option); }
   select.onchange = () => { cache = new Replica(); index = 0; output.dataset.step = "0"; next.disabled = false; render(false, "reset"); };

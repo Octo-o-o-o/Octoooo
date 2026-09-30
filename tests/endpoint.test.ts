@@ -715,7 +715,7 @@ describe("共享端口与 endpoint 语义", () => {
     });
     const probed = probe.address() as AddressInfo;
     expect(probed.family).toBe("IPv6");
-    expect(probed.address).toBe("::");
+    expect(canonicalListenHost(probed.address)).toBe("::");
     await new Promise<void>((resolve, reject) => {
       probe.close((error) => (error === undefined ? resolve() : reject(error)));
     });
@@ -953,7 +953,7 @@ describe("Mac Surface 错误出口", () => {
   it("导入 Mac Surface 无运行副作用", () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-mac-import-"));
     directories.push(directory);
-    const script = join(directory, "import-mac.ts");
+    const script = join(directory, "import-mac.mts");
     writeFileSync(
       script,
       [
@@ -976,12 +976,8 @@ describe("Mac Surface 错误出口", () => {
 
   it("build 后 Mac Surface 只输出单行脱敏错误", { timeout: 30_000 }, () => {
     execFileSync(
-      process.execPath,
-      [
-        join(process.cwd(), "node_modules/typescript/bin/tsc"),
-        "-p",
-        join(process.cwd(), "tsconfig.build.json"),
-      ],
+      process.platform === "win32" ? "pnpm.cmd" : "pnpm",
+      ["build"],
       { cwd: process.cwd(), encoding: "utf8" },
     );
     const directory = mkdtempSync(join(tmpdir(), "octoooo-mac-build-"));

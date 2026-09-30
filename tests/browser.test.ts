@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -53,6 +54,7 @@ function allSecrets(extras: string[] = []): string[] {
 
 function isolatedConfig(directory: string): GatewayConfig {
   return {
+    webRoot: pathToFileURL(join(process.cwd(), "apps/web/legacy/")).href,
     host: "127.0.0.1",
     port: 0,
     databasePath: join(directory, "state.sqlite"),

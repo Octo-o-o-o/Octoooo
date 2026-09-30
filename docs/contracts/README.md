@@ -8,6 +8,8 @@
 
 1.2.0 来源、用量、授权与分页同步增量见 [独立合同](1.2.0/README.md)。它不把旧 WS 握手闭集扩展为 1.2.0；旧设备输出同样经过当前对象授权。
 
+消耗响应独立使用 `consumption/1`，由 `Octoooo-Consumption-Version: 1` 显式协商，不改变旧 WS 协议闭集。唯一 schema 在 `protocol/docs/contracts/consumption/response.schema.json`；本目录为受校验镜像。Node 与 browser 的 `validConsumptionContract` 使用同一 schema；公共类型在 `@anyvia/contracts/resources`。金额为非负整数 microusd 字符串或 null，Token 为安全整数或 null；partial/unknown 不补零，来源日界不被改写。
+
 ## 合规校验要求
 
 契约合规不是“任意 JSON Schema validator 返回 true”，而是同时满足：
@@ -189,3 +191,7 @@ client→gateway 音频消息均要求已认证且持 `reply:create` scope（与
 
 其它 WS 业务错误不带 `code`、不因此关闭连接。固件继续读取既有 `error` 字段并忽略额外 `code`。
 版本协商失败（未知协议、未知 capability 等）走单独的协商关闭路径，不是上表认证错误。
+
+### Agent input response schemas
+
+`protocol/docs/contracts/agent-input/{catalog,queue,message}.schema.json` 固定当前 `anyvia-agent-input/1` 读回形状，镜像由 `build-architecture-package.ts --sync-mirrors` 生成。Node/browser 同源编译，公共类型位于 `@anyvia/contracts/resources`。Device SDK 的 catalog/queue/receipt/submit 运行时解码；队列和回执额外核对目标 session/request。设备私有 identity/request_hash/device_id 不在响应中。HTTP 成功但解码或绑定失败仍视为结果未知，不自动重发。状态文本保留可扩展 string，不能将未来状态当成 completed。

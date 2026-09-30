@@ -5,7 +5,11 @@ export default tseslint.config(
   {
     ignores: [
       "dist/**",
+      "packages/*/dist/**",
+      "apps/*/dist/**",
       "protocol/generated/**",
+      "web/client.js",
+      "apps/web/legacy/client.js",
       "coverage/**",
       "artifacts/**",
       "firmware/**",
@@ -25,7 +29,7 @@ export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["src/avatars/**/*.mjs"],
+    files: ["src/avatars/**/*.mjs", "apps/gateway/src/avatars/**/*.mjs"],
     languageOptions: {
       globals: {
         Buffer: "readonly",
@@ -42,7 +46,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["web/**/*.js", "docs/device-surface-kit/html/**/*.js"],
+    files: ["web/**/*.js", "apps/web/legacy/**/*.js", "docs/device-surface-kit/html/**/*.js"],
     languageOptions: {
       globals: {
         AbortController: "readonly",
@@ -84,10 +88,11 @@ export default tseslint.config(
     },
   },
   {
-    files: ["scripts/**/*.mjs", "examples/**/*.mjs", "experiments/**/*.mjs", "tests/**/*.mjs"],
+    files: ["scripts/**/*.mjs", "apps/gateway/src/platform/**/*.mjs", "examples/**/*.mjs", "experiments/**/*.mjs", "tests/**/*.mjs"],
     languageOptions: {
       globals: {
         AbortSignal: "readonly",
+        AbortController: "readonly",
         Buffer: "readonly",
         clearTimeout: "readonly",
         console: "readonly",

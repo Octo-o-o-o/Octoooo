@@ -1,3 +1,4 @@
+import { InputRepository } from "../apps/gateway/src/adapters/sqlite/agent-input.js";
 import { randomUUID } from "node:crypto";
 import Database from "better-sqlite3";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -49,7 +50,7 @@ function setup() {
   // Storage compatibility projection is internal to this test composition; no public registration is added.
   const project = { id: "board-1", name: "test board", cwd: "", endpoint: "ticket:test", workspace: "revision-1" };
   const composition: ControlComposition = { register: () => project, connect: () => registry.connect("ticket"), label: () => ({ provider: "Ticket fixture", host: "test-cloud" }) };
-  const service = new AgentInputService(db, () => identity, composition); service.register({});
+  const service = new AgentInputService(new InputRepository(db), () => identity, composition); service.register({});
   service.grant({ device_id: "phone", project_id: project.id, steer: true, expires_at: Date.now() + 7 * 86400000 });
   cleanup.push(async () => { await service.stop(); db.close(); });
   const submit = (session?: string, text = "first") => service.submit("phone", { request_id: randomUUID(), ...(session ? { session_id: session } : { project_id: project.id, workspace_revision: project.workspace }), text });
@@ -79,6 +80,14 @@ describe("neutral connector use cases", () => {
     expect(f.service.get("phone", next.id).state).toBe("delivered");
     expect(f.runtime.creates).toBe(1); expect(f.runtime.sent).toEqual(["first", "follow-up"]);
     expect(f.service.messages("phone", first.session_id).messages).toHaveLength(2);
+  });
+  it.each(["revoke", "rebind"])("speakable results reauthorize every %s", async change => {
+    const f = setup(); const message = f.submit(); await f.service.settled();
+    f.runtime.complete(); await f.tick();
+    expect(f.service.speakableResults("phone")).toMatchObject([{ messageId: message.id, result: "ticket answer" }]);
+    expect(f.service.speakableResults("other")).toEqual([]);
+    if (change === "revoke") f.service.grant({ device_id: "phone", project_id: f.project.id, revoke: true }); else f.rebind();
+    expect(f.service.speakableResults("phone")).toEqual([]);
   });
   it("provisional submissions and repeated ticks have exactly one writer and creation", async () => {
     const f = setup(); let release!: () => void;
@@ -118,7 +127,7 @@ describe("neutral connector use cases", () => {
     // Simulate crash after persisting a known turn and while a later control write is in flight.
     f.db.prepare("UPDATE agent_messages SET state='dispatching' WHERE id=?").run(first.id);
     await f.service.stop();
-    const recovered = new AgentInputService(f.db, () => "binding-1", f.composition);
+    const recovered = new AgentInputService(new InputRepository(f.db), () => "binding-1", f.composition);
     try {
       recovered.tick(); await recovered.settled(); expect(recovered.get("phone", first.id).state).toBe("delivery_unknown");
       expect(f.runtime.sent).toEqual(["first"]); f.runtime.complete();

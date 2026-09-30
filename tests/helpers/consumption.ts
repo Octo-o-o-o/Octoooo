@@ -21,12 +21,12 @@ export function costFixture(tool: string = "codex", now = Date.now()) {
 }
 export const consumptionReader: ConsumptionReader = { verify: async () => "fixture", identity: async () => "fixture",
   read: async (_config, tool) => costFixture(tool) };
-export async function consumptionGateway() {
+export async function consumptionGateway(allowedOrigins: string[] = [], webRoot?: string) {
   const directory = mkdtempSync(join(tmpdir(), "anyvia-consumption-"));
   const gateway = new Gateway({ host: "127.0.0.1", port: 0, databasePath: join(directory,"state.sqlite"),
     eventLogPath: join(directory,"events.jsonl"), providerInventoryPath: join(process.cwd(),"devices.yaml"),
     sourceToken: source, ownerToken: owner, pairingTtlMs:60000, maxBodyBytes:32768, callback:null, ntfy:null,
-    consumption: consumptionConfig }, { consumptionReader });
+    consumption: consumptionConfig, allowedOrigins, ...(webRoot === undefined ? {} : { webRoot }) }, { consumptionReader });
   const { url } = await gateway.start(); const sockets: WebSocket[] = [];
   async function request(path: string, token = owner, id?: string, method = "GET", body?: unknown, modern = true) {
     return fetch(url+path, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type":"application/json",

@@ -1,0 +1,1569 @@
+{
+  "schemaVersion": 1,
+  "generated": true,
+  "scope": "Canonical schema IDs, byte hashes, validator registry, fixture and consumer source map, and direct operation payload references. Source mapping is not a test execution claim; empty operation references do not mean the schema is unused.",
+  "schemas": [
+    {
+      "id": "urn:octoooo:schema:delta-page:1.2.0",
+      "schema": "../contracts/1.2.0/delta-page.schema.json",
+      "sha256": "0c1566c4ff5a0e55b30b80b2bf1c0bb43f9dc28b155ceb403132f49922c23831",
+      "consumers": [
+        "packages/client/src/cache.ts",
+        "firmware/tab5/main/octo_page.c"
+      ],
+      "fixtureSources": [
+        {
+          "source": "surfaces/mobile/shared/fixtures/snapshot-pages.json",
+          "sha256": "59be5e0c743e7beaa65e76f5fb107b4e16174ba6d1b18e07c9d04df31efbf016"
+        },
+        {
+          "source": "surfaces/mobile/shared/fixtures/delta-read.json",
+          "sha256": "ab56ff9236030985e0c26d1f9d84628ec030bc0c8b25ec1771887ffe819f082c"
+        },
+        {
+          "source": "tests/fixtures/architecture/page-only-catalogue.json",
+          "sha256": "bba950e5b50a3cd9b3b123e15c9cb763f36f83243ebcb77bf5abcaf0cf26e9d6"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/sync.test.ts",
+        "tests/architecture-package.test.ts",
+        "scripts/test-architecture-package.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E012"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:snapshot-page:1.2.0",
+      "schema": "../contracts/1.2.0/snapshot-page.schema.json",
+      "sha256": "c710e9f6a5cbd28d2d8edece90991ce80fdf7d51cebb4a984d0f28f30bc57740",
+      "consumers": [
+        "packages/client/src/cache.ts",
+        "firmware/tab5/main/octo_page.c"
+      ],
+      "fixtureSources": [
+        {
+          "source": "surfaces/mobile/shared/fixtures/snapshot-pages.json",
+          "sha256": "59be5e0c743e7beaa65e76f5fb107b4e16174ba6d1b18e07c9d04df31efbf016"
+        },
+        {
+          "source": "surfaces/mobile/shared/fixtures/delta-read.json",
+          "sha256": "ab56ff9236030985e0c26d1f9d84628ec030bc0c8b25ec1771887ffe819f082c"
+        },
+        {
+          "source": "tests/fixtures/architecture/page-only-catalogue.json",
+          "sha256": "bba950e5b50a3cd9b3b123e15c9cb763f36f83243ebcb77bf5abcaf0cf26e9d6"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/sync.test.ts",
+        "tests/architecture-package.test.ts",
+        "scripts/test-architecture-package.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E011"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:source-observation-input:1.2.0",
+      "schema": "../contracts/1.2.0/source-observation-input.schema.json",
+      "sha256": "dc32388a54ee44e9c52ba00e1985bf5e77e3d9b2ff1c36478315eaf327629089",
+      "consumers": [
+        "apps/gateway/src/modules/sources/application/service.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/r6/codex-thread-read.json",
+          "sha256": "62efc96ae4800c45d312a3f30caa752cda8265a5b767cf43df7c9588af90eaa6"
+        },
+        {
+          "source": "tests/fixtures/r6/claude-hook.json",
+          "sha256": "4f23c01c307cd7ffe8d4612e76a308a90c7f48264fc4231b7a71bb54d0bd963e"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/source-observations.test.ts",
+        "tests/r6-contract.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:source-observation:1.2.0",
+      "schema": "../contracts/1.2.0/source-observation.schema.json",
+      "sha256": "986ad270ed14e20dd2dd1f4cac7c8809ac5e9fbcb9d17e6d0d4724b62bc31b6d",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/cache.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/device-client.test.ts",
+        "tests/r6-contract.test.ts",
+        "tests/source-observations.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:sync-item:1.2.0",
+      "schema": "../contracts/1.2.0/sync-item.schema.json",
+      "sha256": "69f277a5e599e82c6afa8dfca72b035ecda2f060b08698ba253deebf003b5ea6",
+      "consumers": [
+        "packages/client/src/cache.ts",
+        "firmware/tab5/main/octo_page.c"
+      ],
+      "fixtureSources": [
+        {
+          "source": "surfaces/mobile/shared/fixtures/snapshot-pages.json",
+          "sha256": "59be5e0c743e7beaa65e76f5fb107b4e16174ba6d1b18e07c9d04df31efbf016"
+        },
+        {
+          "source": "surfaces/mobile/shared/fixtures/delta-read.json",
+          "sha256": "ab56ff9236030985e0c26d1f9d84628ec030bc0c8b25ec1771887ffe819f082c"
+        },
+        {
+          "source": "tests/fixtures/architecture/page-only-catalogue.json",
+          "sha256": "bba950e5b50a3cd9b3b123e15c9cb763f36f83243ebcb77bf5abcaf0cf26e9d6"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/sync.test.ts",
+        "tests/architecture-package.test.ts",
+        "scripts/test-architecture-package.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:usage-view:1.2.0",
+      "schema": "../contracts/1.2.0/usage-view.schema.json",
+      "sha256": "5848712eda0bd0938354566abea4e5d35eca1d1f512b8986f20601fd21993494",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/cache.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/device-client.test.ts",
+        "tests/r6-contract.test.ts",
+        "tests/source-observations.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:activity:1.1.0",
+      "schema": "../contracts/activity.schema.json",
+      "sha256": "f4c6ca779828ce8c6087c208a32a7a3a3a1c27843703beda2593d7d2cdf5cf8e",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "apps/gateway/src/gateway/protocol.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/validation.json",
+          "sha256": "c5f56aa6569d62b8139d300ac482daa5c98ba76f89420c403c0342c74dc82005"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/contracts.test.ts",
+        "tests/architecture-package.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:agent-input-catalog:1",
+      "schema": "../contracts/agent-input/catalog.schema.json",
+      "sha256": "94b7d80fe5c729b9e9335b3c5002130dae93e0e6c60032180edf808a97ffcf80",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "apps/web/src/device/tasks.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/device-client.test.ts",
+        "tests/agent-input-gateway.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E050"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:agent-input-message:1",
+      "schema": "../contracts/agent-input/message.schema.json",
+      "sha256": "6214fdd121260d5340c0f762536aac2abaad6d4f6ab9c32d9e9fdee409a919ac",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "apps/web/src/device/tasks.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/device-client.test.ts",
+        "tests/agent-input-gateway.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E052",
+        "E053",
+        "E054"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:agent-input-queue:1",
+      "schema": "../contracts/agent-input/queue.schema.json",
+      "sha256": "67c60e0978fc421f914614caf0b0c1dc5e4ee2b328a6dc97bf34fb2738a28be1",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "apps/web/src/device/tasks.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/device-client.test.ts",
+        "tests/agent-input-gateway.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E051"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:assistant-action-result:1",
+      "schema": "../contracts/assistant/action-result.schema.json",
+      "sha256": "6260ec704f720df44978a187f5dac3b1cef02a3f23ddc7db39bb00713022f6f8",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/session.ts",
+        "apps/web/src/device/assistant.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/device-client.test.ts",
+        "tests/assistant-http.test.ts",
+        "tests/voice-assistant.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E056"
+      ],
+      "websocketMessages": [
+        "assistant.action_result"
+      ]
+    },
+    {
+      "id": "urn:octoooo:schema:assistant-reply:1",
+      "schema": "../contracts/assistant/reply.schema.json",
+      "sha256": "a1ae8de86d6c6c96e8c2e3fea805f4f35e4c3b5f217bf128b45f6b90fd2b612f",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/session.ts",
+        "apps/web/src/device/assistant.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/device-client.test.ts",
+        "tests/assistant-http.test.ts",
+        "tests/voice-assistant.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E055"
+      ],
+      "websocketMessages": [
+        "assistant.reply"
+      ]
+    },
+    {
+      "id": "urn:octoooo:schema:audio-result:1",
+      "schema": "../contracts/audio/result.schema.json",
+      "sha256": "7bbfd35bbb621231f2c0c291284fb2468fa41c16cf1e4c50ffd989aeb14920dd",
+      "consumers": [
+        "packages/client/src/session.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/device-session.test.ts",
+        "tests/audio.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": [
+        "audio.result"
+      ]
+    },
+    {
+      "id": "urn:octoooo:schema:consumption-response:1",
+      "schema": "../contracts/consumption/response.schema.json",
+      "sha256": "b4cbc5b2b4c1889bf07523f6b372b41d9592cfc5614a9b61bcc434e535c409b8",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "apps/web/src/device/resources.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/device-client.test.ts",
+        "tests/consumption.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E015",
+        "E016"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:event-envelope:1.1.0",
+      "schema": "../contracts/event-envelope.schema.json",
+      "sha256": "66b04bcf7e0a2f579e4669f5753b3881cbd0031e4b74d035405817dc27aa27ff",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "apps/gateway/src/gateway/protocol.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/validation.json",
+          "sha256": "c5f56aa6569d62b8139d300ac482daa5c98ba76f89420c403c0342c74dc82005"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/contracts.test.ts",
+        "tests/architecture-package.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:activity:1.0.0",
+      "schema": "../contracts/history/activity.1.0.0.schema.json",
+      "sha256": "d25ed012c7ef32ab6a8e9abc7163f5c3de7fcd1871c2ca082cd5f83e2a5d90fc",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "apps/gateway/src/gateway/protocol.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/validation.json",
+          "sha256": "c5f56aa6569d62b8139d300ac482daa5c98ba76f89420c403c0342c74dc82005"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/contracts.test.ts",
+        "tests/architecture-package.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:event-envelope:1.0.0",
+      "schema": "../contracts/history/event-envelope.1.0.0.schema.json",
+      "sha256": "9c6771bbb8b18712f2c97857ae9959ab5ada532872be509a330c7a0c9c508a77",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "apps/gateway/src/gateway/protocol.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/validation.json",
+          "sha256": "c5f56aa6569d62b8139d300ac482daa5c98ba76f89420c403c0342c74dc82005"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/contracts.test.ts",
+        "tests/architecture-package.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:provider-inventory:1.0.0",
+      "schema": "../contracts/history/provider-inventory.1.0.0.schema.json",
+      "sha256": "07c4c801be4559880295763a8043d580b3dcec106cc232724ca6936369113279",
+      "consumers": [
+        "apps/gateway/src/providers.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/validation.json",
+          "sha256": "c5f56aa6569d62b8139d300ac482daa5c98ba76f89420c403c0342c74dc82005"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/contracts.test.ts",
+        "tests/architecture-package.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:http-activities:1",
+      "schema": "../contracts/http/activities.schema.json",
+      "sha256": "fb92d572e68496648bf880e8fc113dedc2fa1390654833d9459b8dfafda5458c",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/presentation.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/http-responses.json",
+          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/http-response-contracts.test.ts",
+        "tests/device-client.test.ts",
+        "tests/presentation-sdk.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E038"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:http-activity-result:1",
+      "schema": "../contracts/http/activity-result.schema.json",
+      "sha256": "fb72ec9acfa5755431ad8d328e63c7ca1cfd065213ba1072bec362771e894ece",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/presentation.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/http-responses.json",
+          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/http-response-contracts.test.ts",
+        "tests/device-client.test.ts",
+        "tests/presentation-sdk.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E039",
+        "E040"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:http-cancel-receipt:1",
+      "schema": "../contracts/http/cancel-receipt.schema.json",
+      "sha256": "76a979f3391957f4460c56a5c81f6d6a26edb1b7bab204bf8de415db74aa4139",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/presentation.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/http-responses.json",
+          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/http-response-contracts.test.ts",
+        "tests/device-client.test.ts",
+        "tests/presentation-sdk.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E074"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:http-energy-envelope:1",
+      "schema": "../contracts/http/energy-envelope.schema.json",
+      "sha256": "594a9fb3f52311ef93eeed81302ebc91dfd44cfb00afac8d8ad1327488770708",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/presentation.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/http-responses.json",
+          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/http-response-contracts.test.ts",
+        "tests/device-client.test.ts",
+        "tests/presentation-sdk.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E071"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:http-playback-receipt:1",
+      "schema": "../contracts/http/playback-receipt.schema.json",
+      "sha256": "a0a36f58a4ad40c6fc198931e329b5a004b045910dde545c16a684a678ba03e7",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/presentation.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/http-responses.json",
+          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/http-response-contracts.test.ts",
+        "tests/device-client.test.ts",
+        "tests/presentation-sdk.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E075"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:http-preferences-receipt:1",
+      "schema": "../contracts/http/preferences-receipt.schema.json",
+      "sha256": "1211622afa03a4ba50146dd3d59a47ae66ebab54d343c003798cf25da1d0d9df",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/presentation.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/http-responses.json",
+          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/http-response-contracts.test.ts",
+        "tests/device-client.test.ts",
+        "tests/presentation-sdk.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E063",
+        "E064"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:http-quota:1",
+      "schema": "../contracts/http/quota.schema.json",
+      "sha256": "dacff1e8a4cc6224d2bc2380f4e8e7e815d65db911e40d0361d774f05a2239f7",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/presentation.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/http-responses.json",
+          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/http-response-contracts.test.ts",
+        "tests/device-client.test.ts",
+        "tests/presentation-sdk.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E042"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:http-sources:1",
+      "schema": "../contracts/http/sources.schema.json",
+      "sha256": "6748fa2ccdfe28909af8bd64064f740c29f8858f2eff1fb5154ffd05c8f6225d",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/presentation.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/http-responses.json",
+          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/http-response-contracts.test.ts",
+        "tests/device-client.test.ts",
+        "tests/presentation-sdk.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E019",
+        "E021"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:http-usage:1",
+      "schema": "../contracts/http/usage.schema.json",
+      "sha256": "7c8d8a91814ff399477392c8576225c8ef68c2f456c9bacafd3615eb98d2f38a",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/presentation.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/http-responses.json",
+          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/http-response-contracts.test.ts",
+        "tests/device-client.test.ts",
+        "tests/presentation-sdk.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E017"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-activity-detail:1",
+      "schema": "../contracts/owner/activity-detail.schema.json",
+      "sha256": "d039bedd3d9183a7fa91b6c4dd26fa2da8a08e9528c98221faca9f76a2c55252",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E060"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-activity-page:1",
+      "schema": "../contracts/owner/activity-page.schema.json",
+      "sha256": "87f7338a380e293de97b22a014d86cfc36d9d187e1aa1f943913eb730d6cf6e2",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E059"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-approval:1",
+      "schema": "../contracts/owner/approval.schema.json",
+      "sha256": "4513b6812f416ee52f8b5e232bfa58b81c6a266bb6a8bf289380718b6687091e",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E030"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-authorization:1",
+      "schema": "../contracts/owner/authorization.schema.json",
+      "sha256": "7d0012eab419c95e2a77582e52199dffbb0ad6021364948dc0a8ed516282d5a6",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E035",
+        "E036",
+        "E037"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-avatar-granted:1",
+      "schema": "../contracts/owner/avatar-granted.schema.json",
+      "sha256": "9465443fcb180bb7e0a41a28eee3ede4616230c10b037db1dc1e82ed15025d87",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E090"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-avatar-published:1",
+      "schema": "../contracts/owner/avatar-published.schema.json",
+      "sha256": "2e8a2691d50abe5a2f9826ba9a6ec0c95b4f5eae662e519af34a89a98d49aa81",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E085"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-avatar-staged:1",
+      "schema": "../contracts/owner/avatar-staged.schema.json",
+      "sha256": "c9c4945fae3931f955621c1ebeee3e9ff33642f0d8f7153b1942d13b49c8bb43",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E088"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-common:1",
+      "schema": "../contracts/owner/common.schema.json",
+      "sha256": "eae3ef278d014fe81b2d12e64dbf1462827b4f62d852a75946ac131099e318f6",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-context-update:1",
+      "schema": "../contracts/owner/context-update.schema.json",
+      "sha256": "2de685d674c2dc5cceb4ae954c60ec8527bc40c6218591acaddcc1ffb9704382",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E028"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-context:1",
+      "schema": "../contracts/owner/context.schema.json",
+      "sha256": "2f115bfdf1451736d5c53d301b0be88efc392b3cbb1d732edf6795696b015d3c",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-devices:1",
+      "schema": "../contracts/owner/devices.schema.json",
+      "sha256": "fc3bd9395a65b137d0f91b4149f58ef57ef1c026e232a18c613117ba3f544e9c",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E032"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-feishu:1",
+      "schema": "../contracts/owner/feishu.schema.json",
+      "sha256": "56a0db4787ccf7ffee29feb113b2ce2516701ad9ab24d670a726fe3a5a37c51b",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E003",
+        "E004"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-granted:1",
+      "schema": "../contracts/owner/granted.schema.json",
+      "sha256": "cfbbaccfe4639b3dd4e7fc5a461c93f5c68dc6cb7e49c0ced126a3d0d9d5df66",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E086"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-hitl:1",
+      "schema": "../contracts/owner/hitl.schema.json",
+      "sha256": "ee383a9f163b9e72baf34b8b031b25e7280c53155c4a4ff20af22c7f731cae76",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E087"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-management:1",
+      "schema": "../contracts/owner/management.schema.json",
+      "sha256": "e2df54675496358f7376cb0584ee5eb133a95079dbfc19c36bda18501076e098",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E005"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-pairings:1",
+      "schema": "../contracts/owner/pairings.schema.json",
+      "sha256": "d8dd2d6f8d57567dfcc63c70421d6b3538df27b2e3388959fcd9f4205c31d932",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E031"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-preferences:1",
+      "schema": "../contracts/owner/preferences.schema.json",
+      "sha256": "ddfe02728a9623facdc3b5c1cbb05338039ebf2a73caddf4e7a8601682738193",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E083",
+        "E084"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-profile-revoked:1",
+      "schema": "../contracts/owner/profile-revoked.schema.json",
+      "sha256": "658d728f6a14f87e1dce792a28d0239d9094556631b26b2e608f4c0e570683be",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E082"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-profile-saved:1",
+      "schema": "../contracts/owner/profile-saved.schema.json",
+      "sha256": "99b55981ef1f827072fce696385c0b70b106ef08b8a54909f01154e3aa37192c",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E079",
+        "E081"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-profiles:1",
+      "schema": "../contracts/owner/profiles.schema.json",
+      "sha256": "b0145174eac483ce174f703562a17d92cf2f17c98c190346fd531e872c53731a",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E078"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-replies:1",
+      "schema": "../contracts/owner/replies.schema.json",
+      "sha256": "e105883086f8937e44838ade116d0ac2d8155d7d363b8465dfeb863fe3a4ba56",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E058"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-revoke:1",
+      "schema": "../contracts/owner/revoke.schema.json",
+      "sha256": "ed840d537c53acd1e28e363851c2ffc7ee9535c007cedfcc6b7a3f8bff482acc",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E033"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-rotate:1",
+      "schema": "../contracts/owner/rotate.schema.json",
+      "sha256": "428df883461d978c785dd7ad26526efcebc4d37d58766c6607bd9f4ad54c2d73",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E034"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-routing:1",
+      "schema": "../contracts/owner/routing.schema.json",
+      "sha256": "1e8b49b53c9fc34218725ee2f35ef0fec7b0e2bffde4471c40722cd3ad7c4b6e",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E029"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-secret-stored:1",
+      "schema": "../contracts/owner/secret-stored.schema.json",
+      "sha256": "c183f89392eacc58adb4cc8b2cc163bbd41555250404900f54bf793dc54e2093",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E080"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-updated:1",
+      "schema": "../contracts/owner/updated.schema.json",
+      "sha256": "bc1d0aa3706243787708ada82bb49736bfb0f8af5603c2871eedddee5cd75c89",
+      "consumers": [
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/owner-response-contracts.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E006",
+        "E007"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:presentation-avatar-manifest:1",
+      "schema": "../contracts/presentation/avatar-manifest.schema.json",
+      "sha256": "826fd4201e794b697ed0363fcb74e90722958535d7179ba5371b87ac1d2418eb",
+      "consumers": [
+        "packages/client/src/presentation.ts",
+        "packages/client/src/session.ts",
+        "apps/web/src/presentation/device.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/presentation-sdk.test.ts",
+        "tests/presentation-gateway.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E076"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:presentation-bootstrap:1",
+      "schema": "../contracts/presentation/bootstrap.schema.json",
+      "sha256": "781355ddd4009f8760a4ddb7d9d7452d8542d824fd28c0c468f3cc7eb75a444b",
+      "consumers": [
+        "packages/client/src/presentation.ts",
+        "packages/client/src/session.ts",
+        "apps/web/src/presentation/device.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/presentation-sdk.test.ts",
+        "tests/presentation-gateway.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E061"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:presentation-job:1",
+      "schema": "../contracts/presentation/job.schema.json",
+      "sha256": "6926175bd79b06845df57efe64e2de54e8ca6cbd98661bd1cb7df81412a5bc7d",
+      "consumers": [
+        "packages/client/src/presentation.ts",
+        "packages/client/src/session.ts",
+        "apps/web/src/presentation/device.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/presentation-sdk.test.ts",
+        "tests/presentation-gateway.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E066",
+        "E068",
+        "E069"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:presentation-jobs:1",
+      "schema": "../contracts/presentation/jobs.schema.json",
+      "sha256": "907caf9b505da31b027d27bc4e57dafde9a60962da6af3f7681a64c9f99abb92",
+      "consumers": [
+        "packages/client/src/presentation.ts",
+        "packages/client/src/session.ts",
+        "apps/web/src/presentation/device.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/presentation-sdk.test.ts",
+        "tests/presentation-gateway.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E067"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:presentation-preferences:1",
+      "schema": "../contracts/presentation/preferences.schema.json",
+      "sha256": "bad403b7be202133f6afb34a979576e59dfb160f586d1267f6ae8619d76b3e52",
+      "consumers": [
+        "packages/client/src/presentation.ts",
+        "packages/client/src/session.ts",
+        "apps/web/src/presentation/device.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/presentation-sdk.test.ts",
+        "tests/presentation-gateway.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E062"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:presentation-references:1",
+      "schema": "../contracts/presentation/references.schema.json",
+      "sha256": "488744fec8c04e4634916b600cb76682adfa6f299d137ee7d86cdb2f4c8f902b",
+      "consumers": [
+        "packages/client/src/presentation.ts",
+        "packages/client/src/session.ts",
+        "apps/web/src/presentation/device.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/presentation-sdk.test.ts",
+        "tests/presentation-gateway.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E065"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:presentation-renew:1",
+      "schema": "../contracts/presentation/renew.schema.json",
+      "sha256": "1a8484f3f5e25c06cd8cceaa290261676b7b54e1b8a02ae3f515a6249a6bcfaf",
+      "consumers": [
+        "packages/client/src/presentation.ts",
+        "packages/client/src/session.ts",
+        "apps/web/src/presentation/device.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/presentation-sdk.test.ts",
+        "tests/presentation-gateway.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E073"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:presentation-speech:1",
+      "schema": "../contracts/presentation/speech.schema.json",
+      "sha256": "3c41e7d468cf957d41441ba4975259363788d204dfab8dae15fe83ae2568c08a",
+      "consumers": [
+        "packages/client/src/presentation.ts",
+        "packages/client/src/session.ts",
+        "apps/web/src/presentation/device.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/presentation-sdk.test.ts",
+        "tests/presentation-gateway.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": [
+        "presentation.speech"
+      ]
+    },
+    {
+      "id": "urn:octoooo:schema:presentation-start:1",
+      "schema": "../contracts/presentation/start.schema.json",
+      "sha256": "22ff75877aca88f076d2a37af83e60ad5e48796c7d40ed8c33df843a132d5e9c",
+      "consumers": [
+        "packages/client/src/presentation.ts",
+        "packages/client/src/session.ts",
+        "apps/web/src/presentation/device.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/presentation-sdk.test.ts",
+        "tests/presentation-gateway.test.ts",
+        "tests/web-products.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E072"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:provider-inventory:1.1.0",
+      "schema": "../contracts/provider-inventory.schema.json",
+      "sha256": "30660e0ce02e6e2b82914c5b5d8a17aa1663d69f26e3b462ddca97859517e478",
+      "consumers": [
+        "apps/gateway/src/providers.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/validation.json",
+          "sha256": "c5f56aa6569d62b8139d300ac482daa5c98ba76f89420c403c0342c74dc82005"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/contracts.test.ts",
+        "tests/architecture-package.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:quota:1.1.0",
+      "schema": "../contracts/quota.schema.json",
+      "sha256": "bfb3e92f9525e4d4caa08f81c7fc3a1b9af87fd5e3364d5f989ebc01e3691e4e",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "apps/gateway/src/gateway/protocol.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/validation.json",
+          "sha256": "c5f56aa6569d62b8139d300ac482daa5c98ba76f89420c403c0342c74dc82005"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/contracts.test.ts",
+        "tests/architecture-package.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    }
+  ]
+}

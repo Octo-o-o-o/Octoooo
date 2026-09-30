@@ -1,7 +1,8 @@
+import { testReactDelivery } from "./test-delivery-react.js";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -46,7 +47,7 @@ native.on("connection", (socket) => socket.on("message", (wire) => {
 }));
 const staticServer = createServer((request, response) => {
   const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
-  const file = join(temporary, "web", pathname === "/" || pathname === "/owner" ? "index.html" : pathname);
+  const file = join(temporary, "web/legacy", pathname === "/" || pathname === "/owner" ? "index.html" : pathname);
   const types: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
   if (!types[extname(file)] || !existsSync(file)) { response.writeHead(404); response.end(); return; }
   let content = readFileSync(file);
@@ -77,6 +78,14 @@ try {
   assert.equal(uploaded.status, 201, await uploaded.text());
   const { DeviceClient: BuiltClient } = await import(pathToFileURL(join(temporary, "client/index.js")).href) as typeof ClientModule;
   assert.equal(new BuiltClient({ baseUrl: gatewayUrl }).socketUrl(), gatewayUrl.replace("http", "ws") + "/ws");
+  const packedSdk = JSON.parse(execFileSync("npm", ["pack", "--offline", "--ignore-scripts", "--json"], { cwd: join(temporary, "client"), encoding: "utf8", timeout: 60_000 })) as Array<{ filename: string }>;
+  const sdkConsumer = join(temporary, "sdk-consumer"); mkdirSync(sdkConsumer);
+  writeFileSync(join(sdkConsumer, "package.json"), JSON.stringify({ private: true, type: "module" }));
+  const installLog = execFileSync("npm", ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", join(temporary, "client", packedSdk[0]!.filename)], { cwd: sdkConsumer, encoding: "utf8", timeout: 60_000 });
+  writeFileSync(join(evidence, "sdk-offline-install.log"), installLog);
+  execFileSync(process.execPath, ["--input-type=module", "-e", "import {DeviceClient} from '@anyvia/client'; import {DeviceSession} from '@anyvia/client/session'; import {SyncCache} from '@anyvia/client/cache'; if (!DeviceClient || !DeviceSession || !SyncCache) throw Error('SDK exports missing');"], { cwd: sdkConsumer, timeout: 30_000 });
+  writeFileSync(join(sdkConsumer, "consumer.ts"), "import {DeviceClient} from '@anyvia/client'; import {DeviceSession} from '@anyvia/client/session'; import type {SnapshotPage} from '@anyvia/client/sync-types'; const client=new DeviceClient({baseUrl:'http://127.0.0.1:1234'}); let page: SnapshotPage | undefined; void [client,DeviceSession,page];\n");
+  execFileSync(join(repo, "node_modules/.bin/tsc"), ["--noEmit", "--strict", "--module", "NodeNext", "--moduleResolution", "NodeNext", "--target", "ES2022", "consumer.ts"], { cwd: sdkConsumer, timeout: 60_000 });
   assert.equal((await fetch(gatewayUrl)).status, 404);
   assert.equal((await fetch(`${gatewayUrl}/v1/activities`, { headers: { Origin: "https://wrong.example" } })).status, 403);
   const preflight = await fetch(`${gatewayUrl}/v2/agent-input/requests`, { method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type,x-octo-device-id,octoooo-protocol-version,octoooo-consumption-version" } });
@@ -174,7 +183,9 @@ try {
   await admin(`/v1/devices/${deviceId}/revoke`, {});
   await page.waitForFunction(() => !localStorage.getItem("octoooo.deviceToken"));
   assert.equal(await page.locator("#task-messages").textContent(), "");
-  assert.deepEqual(failures, []); await context.close(); passed = true;
+  assert.deepEqual(failures, []); await context.close();
+  await testReactDelivery(temporary, evidence);
+  passed = true;
 } finally {
   if (!passed && browser) {
     const page = browser.contexts()[0]?.pages()[0];

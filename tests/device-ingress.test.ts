@@ -1,8 +1,10 @@
 import { afterEach, expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, chmodSync, rmSync } from 'node:fs';
+import { mkdtempSync, chmodSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createServer } from 'node:http';
+import { Gateway } from '../src/gateway.js';
 import { request as tlsRequest } from 'node:https';
 import { WebSocket } from 'ws';
 import { deviceHttpAllowed, deviceIngressConfig, deviceSocketAllowed, deviceTlsOptions } from '../src/device-ingress.js';
@@ -61,3 +63,24 @@ test('TLS device listener denies owner/source credentials and forbidden WS opera
   const revoked = await f.request(`/v1/devices/${device.id}/revoke`, owner, 'POST'); expect(revoked.status).toBe(200);
   expect((await request('/v2/sync/snapshot', device.token)).status).toBe(401);
 }, 20000);
+
+
+test('failed TLS bind releases the main listener without persistence and permits an explicit retry', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'octoooo-tls-bind-')); cleanup.push(() => rmSync(dir, { recursive: true, force: true }));
+  const keyFile = join(dir, 'key.pem'), certFile = join(dir, 'cert.pem');
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', keyFile, '-out', certFile, '-days', '1', '-subj', '/CN=localhost'], { stdio: 'ignore' });
+  chmodSync(keyFile, 0o600); chmodSync(certFile, 0o600);
+  const blocker = createServer(); await new Promise<void>(done => blocker.listen(0, '127.0.0.1', done));
+  cleanup.push(async () => { if (blocker.listening) await new Promise<void>(done => blocker.close(() => done())); });
+  const databasePath = join(dir, 'state.sqlite'), eventLogPath = join(dir, 'events.jsonl');
+  const gateway = new Gateway({ host: '127.0.0.1', port: 0, databasePath, eventLogPath, providerInventoryPath: join(process.cwd(), 'devices.yaml'),
+    sourceToken: source, ownerToken: owner, pairingTtlMs: 60000, maxBodyBytes: 32768, callback: null, ntfy: null,
+    deviceIngress: { host: '127.0.0.1', port: (blocker.address() as { port: number }).port, keyFile, certFile } });
+  cleanup.push(() => gateway.stop());
+  await expect(gateway.start()).rejects.toMatchObject({ code: 'EADDRINUSE' });
+  expect(() => gateway.address()).toThrow('尚未监听'); expect(gateway.deviceAddress()).toBeNull();
+  expect(existsSync(databasePath)).toBe(false); expect(existsSync(eventLogPath)).toBe(false);
+  await new Promise<void>(done => blocker.close(() => done()));
+  const address = await gateway.start(); expect((await fetch(address.url + '/health')).status).toBe(200);
+  expect(gateway.deviceAddress()).not.toBeNull();
+});

@@ -1,6 +1,7 @@
 #pragma once
 #include <QByteArray>
 #include <QDataStream>
+#include <QIODevice>
 #include <QJsonDocument>
 #include <QJsonObject>
 

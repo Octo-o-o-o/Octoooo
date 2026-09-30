@@ -1,5 +1,6 @@
+import { SqliteSourceRepository } from "../apps/gateway/src/adapters/sqlite/sources.js";
 import { randomUUID } from "node:crypto";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Store } from "../src/store.js";
 import { parseQueryGrant, QueryAuthorization } from "../src/authorization.js";
 import { SourceObservations, sourceIdentityKey, sourceInstanceKey } from "../src/source-observations.js";
@@ -389,4 +390,19 @@ describe("device task titles", () => {
       status: "running", title: "Inbox scan · Octoooo",
     });
   });
+});
+
+
+it("live source health failure rolls back the observation, current pointer and hook watermark together", () => {
+  const { store, source } = fixture();
+  const input = codexThreadObservation(identity, { thread: { id: "atomic-health", status: { type: "active" } } }, new Date().toISOString());
+  const health = vi.spyOn(SqliteSourceRepository.prototype, "setHealth").mockImplementationOnce(() => { throw new Error("injected-health"); });
+  try {
+    expect(() => source.ingestHook(input)).toThrow("injected-health");
+    expect(store.database.prepare("SELECT count(*) AS n FROM source_observations").get()).toEqual({ n: 0 });
+    expect(source.list()).toEqual([]); expect(source.health()).toEqual([]);
+    expect(source.ingestHook(input).changed).toBe(true);
+    expect(source.health()[0]?.status).toBe("healthy");
+    expect(source.ingestHook(input).changed).toBe(false);
+  } finally { health.mockRestore(); }
 });

@@ -22,6 +22,7 @@ import type { GatewayConfig } from "../src/config.js";
 import { validateContractAtVersion } from "../src/contracts.js";
 import { EventJournal } from "../src/events.js";
 import { Gateway } from "../src/gateway.js";
+import { ExternalSources } from "../apps/gateway/src/adapters/external-sources.js";
 import { SQLITE_SIDECAR_SUFFIXES, lstatOptional } from "../src/private-fs.js";
 import { hashToken } from "../src/security.js";
 import { Store } from "../src/store.js";
@@ -186,6 +187,44 @@ describe("HTTP + WebSocket 网关", () => {
     }
   });
 
+  it("stop during startup never reopens readiness or creates persistence after the stop request", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-stop-start-")); directories.push(directory);
+    let release!: () => void, entered!: () => void;
+    const paused = new Promise<void>(resolve => { release = resolve; });
+    const listening = new Promise<void>(resolve => { entered = resolve; });
+    const databasePath = join(directory, "state.sqlite");
+    const gateway = new Gateway({ host: "127.0.0.1", port: 0, databasePath, eventLogPath: join(directory, "events.jsonl"),
+      providerInventoryPath: join(process.cwd(), "devices.yaml"), sourceToken: "source-token-0123456789abcdef", ownerToken: "owner-token-0123456789abcdefg",
+      pairingTtlMs: 60_000, maxBodyBytes: 32768, callback: null, ntfy: null }, { afterListen: async () => { entered(); await paused; } });
+    gateways.push(gateway);
+    const starting = gateway.start();
+    await listening; const address = gateway.address(), stopping = gateway.stop();
+    expect((await fetch(address.url + "/health")).status).toBe(503);
+    release(); expect(await starting).toEqual(address);
+    await stopping; expect(existsSync(databasePath)).toBe(false);
+    await expect(fetch(address.url + "/health")).rejects.toThrow();
+  });
+
+  it("drains later services and releases listener/store when one owned service rejects stop", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-stop-failure-")); directories.push(directory);
+    const externalSources = new ExternalSources([], {});
+    const failure = new Error("injected source shutdown failure");
+    const stop = vi.fn(async () => { throw failure; });
+    vi.spyOn(externalSources, "start").mockReturnValue({ stop });
+    const gateway = new Gateway({ host: "127.0.0.1", port: 0, databasePath: join(directory, "state.sqlite"), eventLogPath: join(directory, "events.jsonl"),
+      providerInventoryPath: join(process.cwd(), "devices.yaml"), sourceToken: "source-token-0123456789abcdef", ownerToken: "owner-token-0123456789abcdefg",
+      pairingTtlMs: 60_000, maxBodyBytes: 32768, callback: null, ntfy: null, externalSources });
+    const address = await gateway.start();
+    const closed = vi.spyOn(Store.prototype, "close");
+    try {
+      const results = await Promise.allSettled([gateway.stop(), gateway.stop()]);
+      expect(results.every(result => result.status === "rejected" && result.reason instanceof AggregateError && result.reason.errors.includes(failure))).toBe(true);
+      expect(stop).toHaveBeenCalledTimes(1); expect(closed).toHaveBeenCalledTimes(1);
+      await expect(fetch(`${address.url}/health`, { signal: AbortSignal.timeout(2000) })).rejects.toThrow();
+      await expect(gateway.start()).rejects.toThrow("网关已停止");
+    } finally { closed.mockRestore(); await gateway.stop().catch(() => undefined); }
+  });
+
   it("未批准设备无业务权限，批准后可收显、已读和安全回程", async () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-gateway-"));
     directories.push(directory);
@@ -210,10 +249,13 @@ describe("HTTP + WebSocket 网关", () => {
     expect(pageResponse.headers.get("content-security-policy")).toContain(
       "object-src 'none'",
     );
-    expect(await pageResponse.text()).toContain("<title>Anyvia</title>");
-    const deviceIdScript = await fetch(`${address.url}/device-id.js`);
+    const html = await pageResponse.text();
+    expect(html).toContain("<title>Anyvia · 设备</title>");
+    const script = /src="([^"]+\.js)"/.exec(html)?.[1];
+    expect(script).toBeTruthy();
+    const deviceIdScript = await fetch(new URL(script!, address.url));
     expect(deviceIdScript.status).toBe(200);
-    expect(await deviceIdScript.text()).toContain("getRandomValues");
+    expect(await deviceIdScript.text()).toContain("randomUUID");
     const socket = new WebSocket(address.url.replace("http", "ws") + "/ws");
     sockets.push(socket);
     const inbox = new SocketInbox(socket);
@@ -2691,6 +2733,31 @@ describe("HTTP + WebSocket 网关", () => {
     expect(oldHttp.status).toBe(401);
     expect(gateway.store.listEvents().some((event) => event.type === "device.revoked")).toBe(true);
     expect(readFileSync(config.eventLogPath, "utf8")).not.toContain("device.revoked");
+  });
+
+  it("pairing audit failure rolls back approval; JSONL failure preserves committed credential delivery", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-pair-audit-")); directories.push(directory);
+    const config = isolatedConfig(directory);
+    const gateway = new Gateway(config, { journalHooks: { beforeJsonl: event => { if (event.type === "pairing.approved") throw Error("injected-pair-jsonl"); } } });
+    gateways.push(gateway); const address = await gateway.start();
+    const socket = new WebSocket(`${address.url.replace("http", "ws")}/ws`); sockets.push(socket);
+    const inbox = new SocketInbox(socket); await inbox.next("hello");
+    socket.send(JSON.stringify({ type: "pair.request", device_id: "web-audit-pair", label: "audit" }));
+    const challenge = await inbox.next("pairing.required");
+    const spy = vi.spyOn(Store.prototype, "appendEvent").mockImplementation(() => { throw Error("injected-pair-audit"); });
+    try {
+      expect((await approvePairing(address.url, String(challenge.code), config.ownerToken)).status).toBe(500);
+      expect(gateway.store.getDevice("web-audit-pair")).toBeNull();
+      expect(gateway.store.listPendingPairings(new Date().toISOString()).some(pairing => pairing.code === challenge.code)).toBe(true);
+      expect(inbox.takeQueued("pairing.approved")).toBeUndefined();
+    } finally { spy.mockRestore(); }
+    const approved = await approvePairing(address.url, String(challenge.code), config.ownerToken);
+    expect(approved.status).toBe(200);
+    const body = await approved.json() as { token: string };
+    expect((await inbox.next("pairing.approved")).token).toBe(body.token);
+    expect(gateway.store.listEvents().filter(event => event.type === "pairing.approved")).toHaveLength(1);
+    expect(readFileSync(config.eventLogPath, "utf8")).not.toContain("pairing.approved");
+    expect((await fetch(`${address.url}/v1/activities`, { headers: { Authorization: `Bearer ${body.token}`, "X-Octo-Device-Id": "web-audit-pair" } })).status).toBe(200);
   });
 
   it("rotate SQLite 审计失败会回滚 token 且旧 session 仍可用", async () => {

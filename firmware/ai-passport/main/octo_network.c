@@ -1,3 +1,4 @@
+#include "bounded_text.h"
 #include "../../shared/consumption_glance.h"
 #include "presentation_avatar_esp.h"
 #include "octo_network.h"
@@ -435,11 +436,7 @@ static bool valid_activity_status(const char *status)
 
 static bool valid_activity_text(const char *value, size_t maximum_bytes)
 {
-    if (value == NULL) {
-        return false;
-    }
-    const size_t length = strnlen(value, maximum_bytes + 1);
-    return length > 0 && length <= maximum_bytes;
+    return octo_bounded_text(value, maximum_bytes);
 }
 
 static size_t collect_summaries(octo_ui_activity_summary_t *summaries)

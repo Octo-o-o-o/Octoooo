@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -47,6 +48,7 @@ function allSecrets(extras: string[] = []): string[] {
 
 function isolatedConfig(directory: string): GatewayConfig {
   return {
+    webRoot: pathToFileURL(join(process.cwd(), "apps/web/legacy/")).href,
     host: "127.0.0.1",
     port: 0,
     databasePath: join(directory, "state.sqlite"),
@@ -185,7 +187,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
   }
 
   it.each(["disconnect", "revocation"])("shows separately authorized AI consumption and drops responses after %s", async (end) => {
-    const f = await consumptionGateway();
+    const f = await consumptionGateway([], pathToFileURL(join(process.cwd(), "apps/web/legacy/")).href);
     const device = await f.pair("consumption-browser");
     const catalog = await (await f.request("/v2/owner/management")).json();
     f.gateway.authorization.replace(device.id, { source_ids: [], activity_ids: [], source_keys: [catalog.consumption_keys[0].key], include_history: false });

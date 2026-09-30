@@ -11,7 +11,7 @@ import { loadConfig } from "../src/config.js";
 import { owner, source } from "./helpers/r6-gateway.js";
 const execute=vi.hoisted(()=>vi.fn());
 const runtime=vi.hoisted(()=>vi.fn());
-vi.mock("../src/adapters/codex-stdio.js",()=>({ownedRuntime:runtime}));
+vi.mock("../apps/gateway/src/adapters/codex-stdio.js",()=>({ownedRuntime:runtime}));
 vi.mock("node:child_process",async(importOriginal)=>({...await importOriginal<typeof ChildProcess>(),execFileSync:execute}));
 const directories:string[]=[];
 afterEach(()=>{for(const path of directories.splice(0))rmSync(path,{recursive:true,force:true});execute.mockReset();runtime.mockReset();});

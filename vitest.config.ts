@@ -14,6 +14,7 @@ export default defineConfig({
       ...configDefaults.exclude,
       "**/dist/**",
       "artifacts/**",
+      ".pnpm-store/**",
       ".claude/worktrees/**",
       "surfaces/**",
       ...(requestedBrowser ? [] : ["tests/browser.test.ts"]),

@@ -1,7 +1,2 @@
-export {
-  redactErrorMessage,
-  redactExactSecrets,
-  redactPaths,
-  redactPrivateAddresses,
-  redactSensitiveText,
-} from "../scripts/redact-paths.mjs";
+// Transitional import facade; implementation belongs to @anyvia/gateway.
+export * from "../apps/gateway/src/redact.js";

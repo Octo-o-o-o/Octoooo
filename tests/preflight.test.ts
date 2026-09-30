@@ -186,7 +186,7 @@ function runEnvInit(
         process.execPath,
         [
           join(process.cwd(), "node_modules/tsx/dist/cli.mjs"),
-          join(process.cwd(), "src/local-env.ts"),
+          join(process.cwd(), "scripts/env-init.ts"),
           ...args,
         ],
         { cwd: process.cwd(), env, encoding: "utf8" },

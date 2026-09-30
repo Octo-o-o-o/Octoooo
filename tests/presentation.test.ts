@@ -19,6 +19,7 @@ import { PRODUCTS } from "../src/speech/contract.js";
 // @ts-expect-error web/presentation.js is browser JavaScript without a declaration file
 import { readStoredZip, storeZip as webStoreZip } from "../web/presentation.js";
 import { Store } from "../src/store.js";
+import { quarantineRestoredWork } from "../apps/gateway/src/adapters/sqlite/restore.js";
 import { codexThreadObservation } from "../src/adapters/codex-observer.js";
 import { SourceObservations } from "../src/source-observations.js";
 import { QueryAuthorization } from "../src/authorization.js";
@@ -495,6 +496,24 @@ describe("review regressions: authority, leases and async submission", () => {
     await presentation.pump();
   });
 
+  it("quarantines restored media without replay or claiming playback completion", async () => {
+    const calls: Array<{ headers: Record<string, string> }> = [];
+    const { presentation, store } = service(calls);
+    await ready(presentation);
+    const created = await job(presentation);
+    const started = presentation.start(actor(), created.id, 7);
+    const previousCalls = calls.length;
+    store.runInTransaction(() => quarantineRestoredWork(store.database));
+    presentation.recover(); await presentation.pump();
+    expect(calls).toHaveLength(previousCalls);
+    expect(store.database.prepare("SELECT state,playback,error_code FROM presentation_jobs WHERE id=?").get(created.id))
+      .toEqual({ state: "upstream_unknown", playback: "playback_unknown", error_code: "backup_restore_requires_reconciliation" });
+    expect(() => presentation.audio(actor().id, created.id)).toThrow();
+    expect(() => presentation.renew(actor(), created.id, String(started.fence_id))).toThrow();
+    expect(() => presentation.start(actor(), created.id, 7)).toThrow();
+    expect(store.database.prepare("SELECT count(*) AS n FROM presentation_grants").get()).toEqual({ n: 0 });
+  });
+
   it("blocks download, start and renewal after preferences change", async () => {
     const { presentation } = service();
     await ready(presentation);
@@ -623,4 +642,25 @@ describe("review regression: queued reservation expiry", () => {
     presentation.sweep();
     expect(store.database.prepare("SELECT reserved_calls, reserved_bytes FROM presentation_grants").get()).toEqual({ reserved_calls: 0, reserved_bytes: 0 });
   });
+});
+
+it("media references publish only after the shared outer transaction commits and recheck authorization", () => {
+  const published: Array<{ transaction: boolean }> = [];
+  let device = actor();
+  const { presentation, store } = service([], { device: () => device, onSpeech: () => published.push({ transaction: store.database.inTransaction }) });
+  const note = () => presentation.noteAssistant({ device, channel: "device", voice: true, conversation: "test-conversation", turn: "test-turn", resultKind: "reply", revision: 1, speech: "test", text: "test", bound: false });
+  expect(() => store.runInTransaction(() => { note(); expect(published).toEqual([]); throw new Error("outer failure"); })).toThrow("outer failure");
+  expect(store.database.prepare("SELECT COUNT(*) AS n FROM presentation_refs").get()).toEqual({ n: 0 }); expect(published).toEqual([]);
+  store.runInTransaction(() => { note(); expect(published).toEqual([]); });
+  expect(published).toEqual([{ transaction: false }]);
+  store.runInTransaction(() => { note(); device = actor({ generation: 2 }); });
+  expect(published).toHaveLength(1);
+});
+it("presentation grants roll back profile selection when the actual SQLite grant write fails", () => {
+  const { presentation, store } = service();
+  const profile = presentation.saveProfile({ adapter: "openai-speech-binary-v1", endpoint: "https://speech.example/v1/audio/speech", auth_mode: "bearer", voice: "voice", model: "model" });
+  presentation.bootstrap(actor());
+  store.database.exec("CREATE TRIGGER reject_presentation_grant BEFORE INSERT ON presentation_grants BEGIN SELECT RAISE(ABORT,'synthetic grant failure'); END");
+  expect(() => presentation.grant({ profile_id: profile.id, device_id: actor().id, classes: ["preview"], max_calls: 2, max_bytes: 2000, generation: 1 })).toThrow("synthetic grant failure");
+  expect(store.database.prepare("SELECT profile_id FROM presentation_prefs WHERE device_id=?").get(actor().id)).toEqual({ profile_id: null });
 });

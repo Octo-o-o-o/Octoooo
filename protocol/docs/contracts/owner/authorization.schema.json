@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-authorization:1",
+  "type": "object",
+  "properties": {
+    "authorization": {
+      "$ref": "urn:octoooo:schema:owner-common:1#/$defs/authorization"
+    }
+  },
+  "required": [
+    "authorization"
+  ],
+  "additionalProperties": true
+}

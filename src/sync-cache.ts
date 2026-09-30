@@ -1,1 +1,2 @@
-export { SyncCache } from "./client/cache.js";
+// Transitional import facade; implementation belongs to @anyvia/gateway.
+export * from "../apps/gateway/src/sync-cache.js";

@@ -35,6 +35,12 @@ import { SQLITE_SIDECAR_SUFFIXES, lstatOptional } from "../src/private-fs.js";
 import { Store } from "../src/store.js";
 import { QueryAuthorization, parseQueryGrant } from "../src/authorization.js";
 import type { RoutingService } from "../src/routing.js";
+import { InputRepository } from "../apps/gateway/src/adapters/sqlite/agent-input.js";
+import { InputDispatcher } from "../apps/gateway/src/modules/agent-input/application/dispatcher.js";
+import { SourceObservations } from "../src/source-observations.js";
+import { UsageFacts } from "../src/usage-facts.js";
+import { ConsistentSync } from "../src/sync.js";
+import { ChannelStore } from "../src/channels/feishu/store.js";
 
 interface BackupResult {
   status: string;
@@ -201,6 +207,24 @@ describe("运维脚本", () => {
     source.approvePairing("123456", "surface", "web-surface", ["activity:view", "quota:view"], "old-token-hash", now);
     auth.rebind("phone");
     auth.replace("phone", parseQueryGrant({ source_ids: ["allowed"], activity_ids: [], source_keys: ["account"], include_history: true }));
+    const repository = new InputRepository(source.database);
+    repository.insertProject({ id: "project", name: "owned test", cwd: directory, endpoint: "unused", workspace: "pinned" });
+    repository.insertSession({ id: "session", project_id: "project", native_id: "native-session", source_key: null, title: "task", paused: 0 });
+    for (const [position, state] of ["queued", "dispatching", "delivered", "delivery_unknown", "completed"].entries()) {
+      source.database.prepare("INSERT INTO agent_messages VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)").run(
+        state, "phone", "old-identity", "session", "digest", "synthetic", state, position, 1, "native-turn", "retained result", "prior", Date.now() + 60000);
+    }
+    repository.saveGrant("phone", "project", "old-identity", true, Date.now() + 60000);
+    const sourceObservations = new SourceObservations(source, auth);
+    const sync = new ConsistentSync(source, auth, sourceObservations, new UsageFacts(source));
+    const cursor = sync.snapshot("phone").cursor!;
+    const channel = new ChannelStore(source.database, "isolated-installation");
+    channel.setEnabled(true);
+    channel.receive({ event: "event", message: "message", app: "app", tenant: "tenant", actor: "synthetic", chat: "synthetic",
+      created: Date.now(), text: "synthetic pending input", parent: null }, () => "old-fingerprint");
+    const binding = channel.bindings()[0]!;
+    channel.reply("outgoing", binding, "old-fingerprint", "message", "synthetic pending output");
+    source.database.prepare("INSERT INTO attention_intents VALUES (?,?,?,?,?)").run("old-intent", "{}", null, null, "pending");
     const eventLog = join(directory, "events.jsonl"); writePrivateCopy(eventLog, "");
     try {
       const backup = await createBackup(isolatedBackupEnv(directory, {
@@ -222,6 +246,32 @@ describe("运维脚本", () => {
         expect(restored.getDevice("phone")?.revoked_at).not.toBeNull();
         expect(restored.getPairing("123456")).toBeNull();
         expect(restoredAuth.description("phone").grant.source_keys).toEqual([]);
+        const restoredRepository = new InputRepository(restored.database);
+        for (const state of ["queued", "dispatching", "delivered"]) {
+          expect(restoredRepository.row(state)).toMatchObject({ state: "delivery_unknown", reason: "backup_restore_requires_reconciliation", native_turn: "native-turn", result: "retained result", revision: 2 });
+        }
+        expect(restoredRepository.row("delivery_unknown")).toMatchObject({ state: "delivery_unknown", reason: "prior", revision: 1 });
+        expect(restoredRepository.row("completed").state).toBe("completed");
+        const restoredChannel = new ChannelStore(restored.database, "isolated-installation");
+        expect(restoredChannel.enabled()).toBe(false);
+        expect(restoredChannel.pending()).toBeUndefined();
+        expect(restoredChannel.bindings()[0]).toMatchObject({ state: "revoked", generation: binding.generation + 1 });
+        expect(restored.database.prepare("SELECT state,content FROM feishu_outbox WHERE id='outgoing'").get())
+          .toEqual({ state: "unknown", content: "synthetic pending output" });
+        expect(restored.database.prepare("SELECT state,payload FROM feishu_inbox WHERE event='event'").get())
+          .toMatchObject({ state: "restore_quarantined", payload: expect.stringContaining("synthetic pending input") });
+        expect(restoredRepository.session("session")).toMatchObject({ paused: 1, native_id: "native-session" });
+        expect(restoredRepository.grantRows("phone", "old-identity")).toEqual([]);
+        const adapter = vi.fn(() => { throw Error("must not contact native runtime"); });
+        const dispatcher = new InputDispatcher({ repository: restoredRepository, valid: () => true, readyToSend: () => true, adapter, checkTarget: () => {}, dropAdapter: () => {} });
+        await dispatcher.dispatch(restoredRepository.session("session"));
+        expect(adapter).not.toHaveBeenCalled();
+        expect(restored.database.prepare("SELECT delivery_state FROM attention_intents WHERE transition_key='old-intent'").get()).toEqual({ delivery_state: "uncertain" });
+        const restoredSync = new ConsistentSync(restored, restoredAuth, new SourceObservations(restored, restoredAuth), new UsageFacts(restored));
+        expect(() => restoredSync.delta("phone", cursor)).toThrow();
+        expect(restored.database.prepare("SELECT count(*) AS n FROM sync_cursors").get()).toEqual({ n: 0 });
+        expect(JSON.parse(readFileSync(join(output, "restore.json"), "utf8"))).toMatchObject({ requires_pairing: true, requires_native_reconciliation: true, quarantined: { agent_messages: 3 } });
+
       } finally { restored.close(); }
       expect(statSync(output).mode & 0o077).toBe(0);
       expect(statSync(join(output, "octoooo.sqlite")).mode & 0o077).toBe(0);

@@ -1,7 +1,7 @@
 {
   "home": {
     "protocol_version": 1,
-    "message_id": "msg_c448eb2af1254e75",
+    "message_id": "msg_cc64d30d0a494bfb",
     "session_id": "m1-local",
     "type": "home.summary",
     "sent_at": "2026-09-09T12:00:00Z",
@@ -52,7 +52,7 @@
   },
   "inbox": {
     "protocol_version": 1,
-    "message_id": "msg_ee89a54911254a2f",
+    "message_id": "msg_b91848eb058a41a8",
     "session_id": "m1-local",
     "type": "inbox.page",
     "sent_at": "2026-09-09T12:00:00Z",
@@ -95,7 +95,7 @@
   },
   "tasks": {
     "protocol_version": 1,
-    "message_id": "msg_548062b7311c495d",
+    "message_id": "msg_73f6fe1fee344d59",
     "session_id": "m1-local",
     "type": "tasks.page",
     "sent_at": "2026-09-09T12:00:00Z",
@@ -148,7 +148,7 @@
   },
   "quotas": {
     "protocol_version": 1,
-    "message_id": "msg_85b7e2395113475f",
+    "message_id": "msg_5532bea6e1634157",
     "session_id": "m1-local",
     "type": "quotas.page",
     "sent_at": "2026-09-09T12:00:00Z",
@@ -224,7 +224,7 @@
   },
   "history": {
     "protocol_version": 1,
-    "message_id": "msg_486984d150ca4230",
+    "message_id": "msg_7a708c44dcfe44dc",
     "session_id": "m1-local",
     "type": "history.page",
     "sent_at": "2026-09-09T12:00:00Z",

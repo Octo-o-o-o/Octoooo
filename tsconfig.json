@@ -30,6 +30,9 @@
     "vitest.config.ts",
     "vitest.browser.config.ts",
     "protocol/*.ts",
-    "examples/architecture/**/*.ts"
+    "examples/architecture/**/*.ts",
+    "protocol/src/**/*.ts",
+    "packages/*/src/**/*.ts",
+    "apps/gateway/src/**/*.ts"
   ]
 }

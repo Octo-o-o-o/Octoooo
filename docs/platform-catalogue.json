@@ -1,0 +1,1117 @@
+{
+  "schemaVersion": 1,
+  "status": "implementation inventory; not a public support commitment",
+  "products": [
+    {
+      "id": "gateway",
+      "family": "core",
+      "source": "apps/gateway",
+      "build": "pnpm --filter @anyvia/gateway build",
+      "platform": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_MACOS_ARM64_LINUX_ARM64_MACOS_X64_ROSETTA_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Node runtime/ABI and installation tested separately per OS",
+      "buildCheckpoint": {
+        "status": "PASSED_MACOS_ARM64_LINUX_ARM64_MACOS_X64_ROSETTA_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/continuation-20260930/mac-arm64-v1/results.json",
+          "artifacts/modular-foundation/continuation-20260930/linux-v6/results.json",
+          "artifacts/modular-foundation/continuation-20260930/linux-delivery-v7/results.json",
+          "artifacts/modular-foundation/continuation-20260930/mac-x64-v2/results.json"
+        ],
+        "boundary": "Linux arm64 container full gate and temporary installation; macOS arm64 native and x64 Rosetta delivery/installation. Windows, physical Intel and production OS matrix remain unaccepted."
+      }
+    },
+    {
+      "id": "device-web",
+      "family": "web",
+      "source": "apps/web",
+      "build": "pnpm --filter @anyvia/web build:device",
+      "platform": [
+        "browser"
+      ],
+      "shared": "packages/client",
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_PRODUCTION_BUILD_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Independent React product with Device pairing/session/sync, history/actions/reply, assistant recording, speech/avatar, source/usage/consumption, Agent receipt/unknown recovery, Owner operations/management/Feishu/Studio and native bridge paths. Full legacy assertion parity and remaining accessibility/performance matrices are still open.",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "browserCheckpoints": {
+        "currentProductScenarios": 18,
+        "legacyBrowserAssertions": 62,
+        "latestGate": "artifacts/modular-foundation/protocol-ui-full-gate-v4.log",
+        "nativeWebKit": "artifacts/architecture-delivery-9sjEsy/desktop-walkthrough.json",
+        "humanScreenReader": "NOT_RUN"
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_PRODUCTION_BUILD_AND_BROWSER_LOCAL_CANDIDATE",
+        "evidence": [
+          "artifacts/modular-foundation/protocol-ui-full-gate-v4.log",
+          "artifacts/architecture-delivery-pIPcZK/react-smoke.json",
+          "artifacts/modular-foundation/old-gateway-react-v2/compatibility.json"
+        ],
+        "boundary": "18 current-product Chromium scenarios plus retained62 legacy browser assertions; previous Gateway named flow. Human screen reader, physical audio and full browser/OS matrix are separate."
+      }
+    },
+    {
+      "id": "owner-console",
+      "family": "web",
+      "source": "apps/web",
+      "build": "pnpm --filter @anyvia/web build:owner",
+      "platform": [
+        "browser"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_PRODUCTION_BUILD_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Independent React product with Device pairing/session/sync, history/actions/reply, assistant recording, speech/avatar, source/usage/consumption, Agent receipt/unknown recovery, Owner operations/management/Feishu/Studio and native bridge paths. Full legacy assertion parity and remaining accessibility/performance matrices are still open.",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "browserCheckpoints": {
+        "currentProductScenarios": 18,
+        "legacyBrowserAssertions": 62,
+        "latestGate": "artifacts/modular-foundation/protocol-ui-full-gate-v4.log",
+        "nativeWebKit": "artifacts/architecture-delivery-9sjEsy/desktop-walkthrough.json",
+        "humanScreenReader": "NOT_RUN"
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_PRODUCTION_BUILD_AND_BROWSER_LOCAL_CANDIDATE",
+        "evidence": [
+          "artifacts/modular-foundation/protocol-ui-full-gate-v4.log",
+          "artifacts/architecture-delivery-pIPcZK/react-smoke.json",
+          "artifacts/modular-foundation/old-gateway-react-v2/compatibility.json"
+        ],
+        "boundary": "18 current-product Chromium scenarios plus retained62 legacy browser assertions; previous Gateway named flow. Human screen reader, physical audio and full browser/OS matrix are separate."
+      }
+    },
+    {
+      "id": "macos-desktop-arm64",
+      "family": "desktop",
+      "source": "surfaces/desktop",
+      "build": "pnpm build:desktop",
+      "platform": [
+        "macOS arm64"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_LOCAL_ADHOC_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "New candidate requires new signing evidence",
+      "buildCheckpoint": {
+        "status": "PASSED_LOCAL_ADHOC_CANDIDATE",
+        "evidence": [
+          "artifacts/architecture-delivery-g4puD1/desktop-build.json",
+          "artifacts/architecture-delivery-g4puD1/desktop-walkthrough.json"
+        ],
+        "boundary": "31 native walkthrough checks and actual temporary DMG install; new Developer ID/notarization, clean physical Mac, Intel and real login-cycle are not accepted."
+      }
+    },
+    {
+      "id": "macos-desktop-x64",
+      "family": "desktop",
+      "source": "surfaces/desktop",
+      "build": "pnpm test:desktop (Node22.23.2 darwin-x64 with isolated dependencies)",
+      "platform": [
+        "macOS x64"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_X64_ROSETTA_ADHOC_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Actual x64 Node, SQLite and native DMG under Rosetta on Apple Silicon; physical Intel remains NOT_RUN.",
+      "buildCheckpoint": {
+        "status": "PASSED_X64_ROSETTA_ADHOC_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/continuation-20260930/mac-x64-v1/results.json",
+          "artifacts/modular-foundation/continuation-20260930/mac-x64-v2/results.json",
+          "artifacts/modular-foundation/continuation-20260930/mac-x64-source/artifacts/architecture-delivery-HS0TZc/desktop-build.json",
+          "artifacts/modular-foundation/continuation-20260930/mac-x64-source/artifacts/architecture-delivery-HS0TZc/desktop-walkthrough.json"
+        ],
+        "boundary": "31 native walkthrough checks; temporary DMG installation and no-Node PATH startup under Rosetta. Physical Intel, Developer ID/notarization and clean-machine acceptance are NOT_RUN."
+      }
+    },
+    {
+      "id": "windows-desktop",
+      "family": "desktop",
+      "source": "surfaces/desktop",
+      "build": null,
+      "platform": [
+        "Windows x64"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "NOT_RUN",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "No Windows implementation is present in this candidate checkout. Separate in-progress return package/checkout is not imported or treated as accepted; require reconciled source plus a Windows host, ACL/native lifecycle/signing and clean installation evidence."
+    },
+    {
+      "id": "mac-notification-host",
+      "family": "desktop",
+      "source": "apps/gateway/src/adapters/mac-surface.ts",
+      "build": "pnpm --filter @anyvia/gateway build",
+      "platform": [
+        "macOS"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_GATEWAY_COMPILE_ONLY",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Compiled with Gateway; actual callback notifications NOT_RUN because this is a trusted host tool with a shared callback secret. pnpm surface:mac starts the tool; it is not a build command or normal Device App."
+    },
+    {
+      "id": "ios",
+      "family": "apple",
+      "source": "surfaces/mobile/apple",
+      "build": "xcodebuild -project OctooooSurfaces.xcodeproj -scheme Octoooo -destination \"generic/platform=iOS Simulator\" CODE_SIGNING_ALLOWED=NO build-for-testing (cwd: surfaces/mobile/apple)",
+      "platform": [
+        "ios"
+      ],
+      "shared": "surfaces/mobile/apple/Sources/OctoCore",
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_SIMULATOR_BUILD_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "iOS arm64/x86_64 simulator build; iPad UI shared app coverage does not prove iPhone physical acceptance",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/apple-products-results.json",
+          "artifacts/modular-foundation/platform-builds/results.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_SIMULATOR_BUILD_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/native-conformance-checkpoint-v1/results.json",
+          "artifacts/modular-foundation/platform-builds/apple-products-results.json",
+          "artifacts/modular-foundation/platform-builds/apple-ui/results.json"
+        ],
+        "boundary": "iPad19pass6skip; Watch2pass; physical iPhone/iPad/Watch, distribution signing, background and soak not accepted."
+      },
+      "sourceConstraints": {
+        "minimumOS": "iOS17.0",
+        "language": "Swift6.0",
+        "source": "surfaces/mobile/apple/OctooooSurfaces.xcodeproj/project.pbxproj",
+        "note": "Project settings, not a tested OS/CPU support matrix."
+      }
+    },
+    {
+      "id": "ipados",
+      "family": "apple",
+      "source": "surfaces/mobile/apple",
+      "build": "xcodebuild -project OctooooSurfaces.xcodeproj -scheme Octoooo -destination \"generic/platform=iOS Simulator\" CODE_SIGNING_ALLOWED=NO build-for-testing (cwd: surfaces/mobile/apple)",
+      "platform": [
+        "ipados"
+      ],
+      "shared": "surfaces/mobile/apple/Sources/OctoCore",
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_SIMULATOR_BUILD_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Owned iPad simulator: 19 executed passes, 6 original physical/live-service skips; task simulator removed",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/apple-products-results.json",
+          "artifacts/modular-foundation/platform-builds/results.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_SIMULATOR_BUILD_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/native-conformance-checkpoint-v1/results.json",
+          "artifacts/modular-foundation/platform-builds/apple-products-results.json",
+          "artifacts/modular-foundation/platform-builds/apple-ui/results.json"
+        ],
+        "boundary": "iPad19pass6skip; Watch2pass; physical iPhone/iPad/Watch, distribution signing, background and soak not accepted."
+      },
+      "sourceConstraints": {
+        "minimumOS": "iOS17.0",
+        "language": "Swift6.0",
+        "source": "surfaces/mobile/apple/OctooooSurfaces.xcodeproj/project.pbxproj",
+        "note": "Project settings, not a tested OS/CPU support matrix."
+      }
+    },
+    {
+      "id": "watchos",
+      "family": "apple",
+      "source": "surfaces/mobile/apple",
+      "build": "xcodebuild -project OctooooSurfaces.xcodeproj -scheme OctooooWatch -destination \"generic/platform=watchOS Simulator\" CODE_SIGNING_ALLOWED=NO build-for-testing (cwd: surfaces/mobile/apple)",
+      "platform": [
+        "watchos"
+      ],
+      "shared": "surfaces/mobile/apple/Sources/OctoCore",
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_SIMULATOR_BUILD_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Owned watch simulator: 2 UI tests passed; task simulator removed; no physical/background acceptance",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/apple-products-results.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_SIMULATOR_BUILD_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/native-conformance-checkpoint-v1/results.json",
+          "artifacts/modular-foundation/platform-builds/apple-products-results.json",
+          "artifacts/modular-foundation/platform-builds/apple-ui/results.json"
+        ],
+        "boundary": "iPad19pass6skip; Watch2pass; physical iPhone/iPad/Watch, distribution signing, background and soak not accepted."
+      },
+      "sourceConstraints": {
+        "minimumOS": "watchOS10.0",
+        "language": "Swift6.0",
+        "source": "surfaces/mobile/apple/OctooooSurfaces.xcodeproj/project.pbxproj",
+        "note": "Project settings, not a tested OS/CPU support matrix."
+      }
+    },
+    {
+      "id": "android-companion",
+      "family": "android",
+      "source": "surfaces/mobile/android",
+      "build": "./gradlew --no-daemon :app:assembleCompanionDebug (cwd: surfaces/mobile/android)",
+      "platform": [
+        "android-companion"
+      ],
+      "shared": "surfaces/mobile/android/core",
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_DEBUG_BUILD_LINT_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "assemble/unit/lint plus test APK builds passed; fresh task-owned UI emulators running",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/android.log",
+          "artifacts/modular-foundation/platform-builds/android-owned/results.json",
+          "artifacts/modular-foundation/platform-builds/android-tablet-diagnostic-v1/results.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_DEBUG_BUILD_LINT_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/native-conformance-checkpoint-v1/results.json",
+          "artifacts/modular-foundation/platform-builds/android-owned/results.json"
+        ],
+        "boundary": "Owned emulator evidence only; original tablet/wear failures retained, diagnostic rerun is not a proven tablet failure fix. Physical device, release signing and soak not accepted."
+      },
+      "sourceConstraints": {
+        "minSdk": 26,
+        "compileSdk": 37,
+        "targetSdk": 37,
+        "source": "surfaces/mobile/android/app/build.gradle.kts",
+        "note": "Project settings; emulator evidence does not cover every supported API/ABI."
+      }
+    },
+    {
+      "id": "android-display",
+      "family": "android",
+      "source": "surfaces/mobile/android",
+      "build": "./gradlew --no-daemon :app:assembleDisplayDebug (cwd: surfaces/mobile/android)",
+      "platform": [
+        "android-display"
+      ],
+      "shared": "surfaces/mobile/android/core",
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_DEBUG_BUILD_LINT_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Display product builds/lint passed; fresh task-owned emulator test pending",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/android.log",
+          "artifacts/modular-foundation/platform-builds/android-owned/results.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_DEBUG_BUILD_LINT_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/native-conformance-checkpoint-v1/results.json",
+          "artifacts/modular-foundation/platform-builds/android-owned/results.json"
+        ],
+        "boundary": "Owned emulator evidence only; original tablet/wear failures retained, diagnostic rerun is not a proven tablet failure fix. Physical device, release signing and soak not accepted."
+      },
+      "sourceConstraints": {
+        "minSdk": 26,
+        "compileSdk": 37,
+        "targetSdk": 37,
+        "source": "surfaces/mobile/android/app/build.gradle.kts",
+        "note": "Project settings; emulator evidence does not cover every supported API/ABI."
+      }
+    },
+    {
+      "id": "wear-os",
+      "family": "android",
+      "source": "surfaces/mobile/android",
+      "build": "./gradlew --no-daemon :wear:assembleDebug (cwd: surfaces/mobile/android)",
+      "platform": [
+        "wear-os"
+      ],
+      "shared": "surfaces/mobile/android/core",
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_DEBUG_BUILD_LINT_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Wear product builds/lint passed; fresh task-owned emulator test pending",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/android.log",
+          "artifacts/modular-foundation/platform-builds/android-wear-owned-adb-v1/results.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_DEBUG_BUILD_LINT_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/native-conformance-checkpoint-v1/results.json",
+          "artifacts/modular-foundation/platform-builds/android-owned/results.json"
+        ],
+        "boundary": "Owned emulator evidence only; original tablet/wear failures retained, diagnostic rerun is not a proven tablet failure fix. Physical device, release signing and soak not accepted."
+      },
+      "sourceConstraints": {
+        "minSdk": 30,
+        "compileSdk": 37,
+        "targetSdk": 37,
+        "source": "surfaces/mobile/android/wear/build.gradle.kts",
+        "note": "Project settings; emulator evidence does not cover every supported API/ABI."
+      }
+    },
+    {
+      "id": "harmony-phone",
+      "family": "harmony",
+      "source": "surfaces/mobile/harmonyos",
+      "build": "bash surfaces/scripts/verify-surfaces.sh --platform harmony --mode mock",
+      "platform": [
+        "harmony-phone"
+      ],
+      "shared": "surfaces/mobile/harmonyos/entry",
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_UNSIGNED_EXPORT_BUILD_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Private unsigned source copy preflight and HAP assemble passed; no signature/device acceptance",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/harmony-results.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_UNSIGNED_EXPORT_BUILD_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/harmony-results.json"
+        ],
+        "boundary": "Private unsigned export only; source signing configuration preserved. Installation, physical product behavior and soak not accepted."
+      }
+    },
+    {
+      "id": "harmony-tablet",
+      "family": "harmony",
+      "source": "surfaces/mobile/harmonyos",
+      "build": "bash surfaces/scripts/verify-surfaces.sh --platform harmony --mode mock",
+      "platform": [
+        "harmony-tablet"
+      ],
+      "shared": "surfaces/mobile/harmonyos/entry",
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_UNSIGNED_EXPORT_BUILD_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Shared HAP unsigned build passed; tablet UI/device acceptance not run",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/harmony-results.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_UNSIGNED_EXPORT_BUILD_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/harmony-results.json"
+        ],
+        "boundary": "Private unsigned export only; source signing configuration preserved. Installation, physical product behavior and soak not accepted."
+      }
+    },
+    {
+      "id": "harmony-wearable",
+      "family": "harmony",
+      "source": "surfaces/mobile/harmonyos",
+      "build": "bash surfaces/scripts/verify-surfaces.sh --platform harmony --mode mock",
+      "platform": [
+        "harmony-wearable"
+      ],
+      "shared": "surfaces/mobile/harmonyos/entry",
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_UNSIGNED_EXPORT_BUILD_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Shared HAP unsigned build passed; wearable UI/device acceptance not run",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/harmony-results.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_UNSIGNED_EXPORT_BUILD_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/harmony-results.json"
+        ],
+        "boundary": "Private unsigned export only; source signing configuration preserved. Installation, physical product behavior and soak not accepted."
+      }
+    },
+    {
+      "id": "gt3-lite",
+      "family": "gt3",
+      "source": "surfaces/HuaWei_GT3",
+      "build": "node --test surfaces/HuaWei_GT3/tests/bridge.test.mjs",
+      "platform": [
+        "GT3 Lite"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_HOST_PROTOCOL_TESTS",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Node protocol and Python unit checks passed; native LiteOS build/device not run",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/results.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_HOST_PROTOCOL_TESTS",
+        "evidence": [
+          "artifacts/modular-foundation/native-conformance-checkpoint-v1/results.json"
+        ],
+        "boundary": "Node/Python host tests only; no watch installation, background or physical voice acceptance."
+      }
+    },
+    {
+      "id": "gm800",
+      "family": "linux",
+      "source": "surfaces/linux/display",
+      "build": "sh surfaces/linux/display/compile-tests.sh",
+      "platform": [
+        "GM800 Linux framebuffer"
+      ],
+      "shared": "surfaces/linux/display/src",
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_HOST_CORE_AND_CONTAINER_QT_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Linux ARM64/Qt6.4.2 complete app build; parser/media/reconnect tests after explicit QIODevice include; actual GM800 remains Qt5 until board acceptance",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/results.json",
+          "artifacts/modular-foundation/spikes/qt6-retests-results.json",
+          "artifacts/modular-foundation/spikes/qt5-regression-results.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_HOST_CORE_AND_CONTAINER_QT_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/native-conformance-checkpoint-v1/results.json",
+          "artifacts/modular-foundation/spikes/qt5-regression-results.json"
+        ],
+        "boundary": "Qt5/Qt6 ARM64 container builds and offscreen checks; default Qt5 retained. GM800 board/LinuxFB/ALSA/input/install not accepted."
+      }
+    },
+    {
+      "id": "tab5",
+      "family": "firmware",
+      "source": "firmware/tab5",
+      "build": "idf.py build (cwd: firmware/tab5)",
+      "platform": [
+        "ESP32-P4/C6"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_CONFIGURED_FIRMWARE_BUILD_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Empty credentials scratch sdkconfig; no flash or serial access",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/firmware-results-v2.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_CONFIGURED_FIRMWARE_BUILD_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/firmware-results-v2.json"
+        ],
+        "boundary": "Named product result only; other product REDs in the same file remain. No flash, physical radio/audio/display, memory or soak acceptance."
+      },
+      "sourceConstraints": {
+        "target": "esp32p4",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/firmware-results-v2.json"
+        ],
+        "note": "Actual configured build target; no inference about flashed hardware."
+      }
+    },
+    {
+      "id": "ai-passport",
+      "family": "firmware",
+      "source": "firmware/ai-passport",
+      "build": "idf.py build (cwd: firmware/ai-passport)",
+      "platform": [
+        "ESP32"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_CONFIGURED_FIRMWARE_BUILD_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Shared bounded text fix and ASan/UBSan; scratch sdkconfig build; no flash",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/firmware-results-v2.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_CONFIGURED_FIRMWARE_BUILD_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/firmware-results-v2.json"
+        ],
+        "boundary": "Named product result only; other product REDs in the same file remain. No flash, physical radio/audio/display, memory or soak acceptance."
+      },
+      "sourceConstraints": {
+        "target": "esp32c3",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/firmware-results-v2.json"
+        ],
+        "note": "Actual configured build target; no inference about flashed hardware."
+      }
+    },
+    {
+      "id": "mosaico",
+      "family": "firmware",
+      "source": "firmware/mosaico",
+      "build": "idf.py build (cwd: firmware/mosaico)",
+      "platform": [
+        "ESP32-S31"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "PASSED_CONFIGURED_FIRMWARE_BUILD_CHECKPOINT",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "Board manager defaults applied to fresh IDF6.2 scratch build; no flash",
+      "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
+      "buildCheckpoints": {
+        "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/mosaico-result-v3.json"
+        ],
+        "boundary": "Earlier source checkpoint, not final candidate acceptance. Local core/unsigned build or owned simulator evidence only; physical hardware, background and soak gates remain open."
+      },
+      "buildCheckpoint": {
+        "status": "PASSED_CONFIGURED_FIRMWARE_BUILD_CHECKPOINT",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/mosaico-result-v3.json"
+        ],
+        "boundary": "Original v2 RED retained; v3 explicitly configured esp32s31 build passes. No physical flash/audio/memory/soak acceptance."
+      },
+      "sourceConstraints": {
+        "target": "esp32s31",
+        "evidence": [
+          "artifacts/modular-foundation/platform-builds/mosaico-result-v3.json"
+        ],
+        "note": "Actual configured build target; no inference about flashed hardware."
+      }
+    },
+    {
+      "id": "esp32-round-external",
+      "family": "external-or-unconfirmed",
+      "source": null,
+      "build": null,
+      "platform": [
+        "esp32-round-external"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "NOT_RUN",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "No verified in-repository product/build/maintainer; do not infer support from observer or protocol compatibility"
+    },
+    {
+      "id": "p240",
+      "family": "external-or-unconfirmed",
+      "source": null,
+      "build": null,
+      "platform": [
+        "p240"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "NOT_RUN",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "No verified in-repository product/build/maintainer; do not infer support from observer or protocol compatibility"
+    },
+    {
+      "id": "q10",
+      "family": "external-or-unconfirmed",
+      "source": null,
+      "build": null,
+      "platform": [
+        "q10"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "NOT_RUN",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "No verified in-repository product/build/maintainer; do not infer support from observer or protocol compatibility"
+    },
+    {
+      "id": "kindle",
+      "family": "external-or-unconfirmed",
+      "source": null,
+      "build": null,
+      "platform": [
+        "kindle"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "NOT_RUN",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "No verified in-repository product/build/maintainer; do not infer support from observer or protocol compatibility"
+    },
+    {
+      "id": "boox",
+      "family": "external-or-unconfirmed",
+      "source": null,
+      "build": null,
+      "platform": [
+        "boox"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "NOT_RUN",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "No verified in-repository product/build/maintainer; do not infer support from observer or protocol compatibility"
+    },
+    {
+      "id": "legacy-ipad",
+      "family": "external-or-unconfirmed",
+      "source": null,
+      "build": null,
+      "platform": [
+        "legacy-ipad"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "NOT_RUN",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "No verified in-repository product/build/maintainer; do not infer support from observer or protocol compatibility"
+    },
+    {
+      "id": "aindle-device",
+      "family": "external-or-unconfirmed",
+      "source": null,
+      "build": null,
+      "platform": [
+        "aindle-device"
+      ],
+      "shared": null,
+      "maintenance": {
+        "owner": null,
+        "backupReviewer": null,
+        "status": "UNCONFIRMED"
+      },
+      "acceptance": {
+        "build": "NOT_RUN",
+        "signed": "NOT_RUN",
+        "installed": "NOT_RUN",
+        "device": "NOT_RUN",
+        "background": "NOT_RUN",
+        "offline": "NOT_RUN",
+        "recovery": "NOT_RUN",
+        "soak": "NOT_RUN"
+      },
+      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
+      "notes": "No verified in-repository product/build/maintainer; do not infer support from observer or protocol compatibility"
+    }
+  ],
+  "reviewedOn": "2026-09-30",
+  "currentCandidateEvidence": "artifacts/modular-foundation/final-candidate.json",
+  "protocolAndConsumerIndex": "protocol/docs/api/contract-index.json"
+}

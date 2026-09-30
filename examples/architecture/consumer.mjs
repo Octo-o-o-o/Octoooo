@@ -52,6 +52,7 @@ try {
   await page.route('**/*',route=>{const url=route.request().url();requests.push(url);return url.startsWith(base+'/')?route.continue():route.abort();});
   await page.goto(base,{timeout:10_000});
   await page.waitForFunction(()=>document.querySelector('#state')?.textContent.includes('ready'));
+  assert.equal(await page.locator('#state').getAttribute('data-http-fixtures'), String(load('fixtures/architecture/http-responses.json').length));
   for(const scenario of cases) {
     await page.selectOption('#scenario',scenario.id);
     let stepIndex=0;

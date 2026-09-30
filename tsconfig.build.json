@@ -1,10 +1,11 @@
 {
-  "extends": "./tsconfig.json",
+  "extends": "./apps/gateway/tsconfig.json",
   "compilerOptions": {
-    "outDir": "dist",
-    "declaration": true,
-    "sourceMap": true
+    "rootDir": "apps/gateway/src",
+    "outDir": "dist"
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["tests/**/*.ts", "src/test-support/**"]
+  "include": [
+    "apps/gateway/src/**/*.ts"
+  ],
+  "exclude": []
 }

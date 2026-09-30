@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-hitl:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "const": true
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "enabled",
+        "device_id"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "const": false
+        },
+        "device_id": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "enabled",
+        "device_id"
+      ],
+      "additionalProperties": true
+    }
+  ]
+}

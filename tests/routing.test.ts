@@ -598,6 +598,10 @@ describe("规则路由与 Decision Ledger", () => {
     const routing = new RoutingService(store, journal, registry);
 
     expect(routing.getContext().context).toBe("home");
+    store.database.exec("CREATE TEMP TRIGGER reject_context_event BEFORE INSERT ON events WHEN NEW.type = 'system.context_changed' BEGIN SELECT RAISE(ABORT, 'routing event unavailable'); END");
+    expect(() => routing.setContext("away")).toThrow("routing event unavailable");
+    expect(routing.getContext().context).toBe("home");
+    store.database.exec("DROP TRIGGER reject_context_event");
     routing.setContext("away");
     const created = activities.create({
       title: "路由解释",

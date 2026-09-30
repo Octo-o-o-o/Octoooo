@@ -46,6 +46,14 @@ class SurfaceUiTest {
         }
         compose.onNodeWithText("刷新并返回").performScrollTo().performClick()
     }
+    private fun waitForPairing(approvalsBefore: Int) {
+        try {
+            compose.waitUntil(30000) { control("evidence").getInt("pairing_approvals") > approvalsBefore }
+        } catch (failure: Throwable) {
+            screenshot("pairing-failure.png")
+            throw AssertionError(runCatching { compose.onRoot(useUnmergedTree = true).printToString() }.getOrDefault("No compose root"), failure)
+        }
+    }
     private fun scenario(name:String){compose.onNodeWithTag("settings").performClick();compose.onNodeWithTag("mock-$name").performScrollTo().performClick()}
     @Test fun mockAttentionExplicitReadAndReturn(){
         scenario("attention")
@@ -97,7 +105,7 @@ class SurfaceUiTest {
         val approvalsBefore = control("evidence").getInt("pairing_approvals")
         assertNull(CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load())
         compose.onNodeWithTag("pair").performClick()
-        compose.waitUntil(30000) { control("evidence").getInt("pairing_approvals") > approvalsBefore }
+        waitForPairing(approvalsBefore)
         compose.waitUntil(10000) { CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load() != null }
         compose.waitUntil(30000){compose.onAllNodesWithText("已同步 · 设备授权范围").fetchSemanticsNodes().isNotEmpty()}
         returnFromSettings()
@@ -123,7 +131,7 @@ class SurfaceUiTest {
         val approvalsBefore = control("evidence").getInt("pairing_approvals")
         assertNull(CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load())
         compose.onNodeWithTag("pair").performClick()
-        compose.waitUntil(30000) { control("evidence").getInt("pairing_approvals") > approvalsBefore }
+        waitForPairing(approvalsBefore)
         compose.waitUntil(10000) { CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load() != null }
         compose.waitUntil(30000){compose.onAllNodesWithText("已同步 · 设备授权范围").fetchSemanticsNodes().isNotEmpty()}
         returnFromSettings()

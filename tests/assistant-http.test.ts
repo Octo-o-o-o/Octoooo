@@ -173,6 +173,26 @@ describe("HTTP 文本助手入口", () => {
     }
   });
 
+  it("Assistant unread query does not acknowledge delivery; HTTP inbox records it once", async () => {
+    const f = await boot();
+    const phone = await f.pair("readonly-query");
+    phone.socket.terminate();
+    await new Promise<void>(resolve => phone.socket.once("close", () => resolve()));
+    expect((await f.request("/v1/events", source, "POST", { title: "只读查询事项", body: "正文" })).status).toBe(201);
+    const activity = f.gateway.store.listActivities(false).find(item => item.title === "只读查询事项")!;
+    const before = f.gateway.store.getActivity(activity.id)!.deliveries;
+    const events = f.gateway.store.database.prepare("SELECT count(*) AS n FROM events").get();
+    const response = await f.request("/v1/assistant/turns", phone.token, "POST", turnBody("查看未读事项"), phone.id);
+    expect(response.status).toBe(200);
+    expect(f.gateway.store.getActivity(activity.id)!.deliveries).toEqual(before);
+    expect(f.gateway.store.database.prepare("SELECT count(*) AS n FROM events").get()).toEqual(events);
+    expect((await f.request("/v1/activities", phone.token, "GET", undefined, phone.id)).status).toBe(200);
+    expect(f.gateway.store.getActivity(activity.id)!.deliveries.find(item => item.surface_id === phone.id)?.status).toBe("delivered");
+    const after = f.gateway.store.database.prepare("SELECT count(*) AS n FROM events").get();
+    expect((await f.request("/v1/activities", phone.token, "GET", undefined, phone.id)).status).toBe(200);
+    expect(f.gateway.store.database.prepare("SELECT count(*) AS n FROM events").get()).toEqual(after);
+  });
+
   it("HTTP 确认走同一 HITL，speech 跟 action_result", async () => {
     const f = await boot();
     const phone = await f.pair("http-hitl");

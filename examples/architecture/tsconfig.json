@@ -1,9 +1,18 @@
 {
   "compilerOptions": {
-    "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext",
-    "allowJs": true, "checkJs": true, "noEmit": true, "strict": false,
-    "skipLibCheck": true, "types": ["node"],
-    "paths": { "@anyvia/contracts": ["../../src/contracts.ts"], "@anyvia/contracts/r6": ["../../src/contracts-r6.ts"] }
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "types": [
+      "node"
+    ]
   },
-  "include": ["*.mjs"]
+  "include": [
+    "*.mjs"
+  ]
 }

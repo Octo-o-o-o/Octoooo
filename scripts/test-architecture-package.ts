@@ -78,7 +78,7 @@ try {
         `import(${JSON.stringify(entry)}).then(()=>{process.exitCode=1},e=>{if(e.code!=="ENOENT") throw e; console.log('Expected ENOENT; no producer fallback')})`],consumer);
     } finally { writeFileSync(target,bytes); }
   }
-  const nodeEntry = join(packed,"node/contracts.js");
+  const nodeEntry = join(packed,"node/schema-runtime.js");
   const originalEntry = readFileSync(nodeEntry,"utf8");
   const brokenEntry = originalEntry.replaceAll("../docs/contracts", "../missing/contracts");
   assert.notEqual(brokenEntry,originalEntry);

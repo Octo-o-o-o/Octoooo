@@ -36,8 +36,9 @@ export async function testLaunchers(root: string, owner: string, source: string)
     assert.equal((await fetch(url)).status, 404);
     const web = await launch(join(root, "web/serve.mjs"), { PORT: "0", ANYVIA_GATEWAY_ORIGIN: url });
     const response = await fetch(`http://127.0.0.1:${String(web.port)}/`);
-    assert.equal(response.status, 200); assert((await response.text()).includes(`content="${url}"`));
-    assert.equal((await fetch(`http://127.0.0.1:${String(web.port)}/client.js`)).status, 200);
+    assert.equal(response.status, 200); const html = await response.text(); assert(html.includes(`content="${url}"`));
+    const script = /src="([^"]+\.js)"/.exec(html)?.[1]; assert(script);
+    assert.equal((await fetch(new URL(script, `http://127.0.0.1:${String(web.port)}/`))).status, 200);
   } finally {
     for (const child of children.reverse()) {
       if (child.exitCode !== null || child.signalCode !== null) continue;

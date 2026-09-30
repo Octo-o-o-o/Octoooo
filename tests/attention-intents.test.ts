@@ -89,3 +89,38 @@ it("adds the table to an old temporary database without rewriting existing recor
   const next = f.restart(); next.source.ingest(observation(), undefined, true); await next.intents.drain();
   expect(next.activities.list(true)).toHaveLength(1);
 });
+it("nested activity read does not export rolled-back events", () => {
+  const f = setup();
+  const created = f.activities.create({ sourceId: "webhook", title: "transaction", body: "private" });
+  const before = readFileSync(f.log, "utf8");
+  expect(() => f.store.runInTransaction(() => {
+    f.activities.markRead(created.activity.id, "web-surface");
+    expect(readFileSync(f.log, "utf8")).toBe(before);
+    throw Error("outer rollback");
+  })).toThrow("outer rollback");
+  expect(f.activities.get(created.activity.id)?.status).toBe("unread");
+  expect(readFileSync(f.log, "utf8")).toBe(before);
+  f.store.runInTransaction(() => {
+    f.activities.markRead(created.activity.id, "web-surface");
+    expect(readFileSync(f.log, "utf8")).toBe(before);
+  });
+  expect(f.activities.get(created.activity.id)?.status).toBe("read");
+  expect(readFileSync(f.log, "utf8").trim().split("\n")).toHaveLength(2);
+});
+it("delivery state and event roll back together before any external publication", () => {
+  const f = setup(); const created = f.activities.create({ sourceId: "webhook", title: "delivery", body: "private" });
+  const before = readFileSync(f.log, "utf8");
+  vi.spyOn(f.store, "appendEvent").mockImplementationOnce(() => { throw Error("event write failed"); });
+  expect(() => f.activities.recordDelivery(created.activity.id, "web-surface")).toThrow("event write failed");
+  expect(f.activities.get(created.activity.id)?.deliveries).toEqual([]);
+  expect(readFileSync(f.log, "utf8")).toBe(before);
+});
+it("journal append inside a rolled-back outer transaction publishes nothing", () => {
+  const f = setup(); const before = readFileSync(f.log, "utf8"), activityId = crypto.randomUUID();
+  expect(() => f.store.runInTransaction(() => {
+    f.journal.append({ schemaVersion: "1.0.0", correlationId: crypto.randomUUID(), type: "activity.delivered", source: { id: "gateway", kind: "gateway" }, subject: { kind: "activity", id: activityId }, security: { sourceTrust: "owner", actionRisk: "L0", sideEffectAllowed: false }, payload: { kind: "inline", content_type: "application/json", data: { activity_id: activityId, surface_id: "web-surface", status: "delivered" } } });
+    expect(readFileSync(f.log, "utf8")).toBe(before);
+    throw Error("rollback journal");
+  })).toThrow("rollback journal");
+  expect(f.store.listEvents()).toEqual([]); expect(readFileSync(f.log, "utf8")).toBe(before);
+});

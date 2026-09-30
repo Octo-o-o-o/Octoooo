@@ -6,7 +6,7 @@
 让一条事项在所有设备间共享唯一的权威状态（读没读，只记一次）。
 用薄核心契约 + adapter 组合既有生态实现，不重新造轮子。第一块要点亮的屏：M5Stack Tab5。
 
-当前主线包含 v1/1.1 网关、CORE 日用修复、r6 对象授权与一致同步、来源/用量事实、独立设备 TLS 与原生推送服务，以及 Tab5 和 AI Passport 固件。r6 的 `/v2/sync/*` 使用 1.2.0 增量合同，旧 REST/WS 握手仍支持 1.0.0/1.1.0。两种版本维度不能混为一谈。
+当前主线包含 v1/1.1 网关、CORE 日用修复、r6 对象授权与一致同步、来源/用量事实、独立设备 TLS 与原生推送服务，以及 Tab5、AI Passport 与 ESP-Mosaico（ESP32-S31，构建验证通过、未上真机）固件。r6 的 `/v2/sync/*` 使用 1.2.0 增量合同，旧 REST/WS 握手仍支持 1.0.0/1.1.0。两种版本维度不能混为一谈。
 
 2026-09-27 已将本地架构 worktree 和会话扫描候选整合至 main，并完成近两周文档与 commit 双向核对和缺陷修复；验收与提交状态见 [本轮记录](docs/review/2026-09-27-main-reconciliation.md)，文档入口见 [docs/README.md](docs/README.md)。历史阶段的未到货、未实施或门禁结果仅描述当时状态，不能覆盖当前记录。
 
@@ -27,6 +27,8 @@ Tab5 和 Passport 已有各自历史实机记录；本轮构建与软件测试�
 任何把这条回程接入 shell、文件、网络工具或真实 agent 会话的路径。
 
 ## 本地快速开始
+
+普通 Mac 用户首选[菜单栏 App / DMG 与首次引导](docs/architecture-delivery.md#mac-用户从安装到日常使用)：自带 Node 和网关，点击打开完整管理面板。当前 Apple Silicon DMG 已通过 Developer ID 签名与 Apple 公证，尚未公开发布；干净机器/真实登录周期验收边界见说明。开发者/无桌面主机可用同页的离线 npm 包；下列命令是源码开发方式。
 
 ```sh
 pnpm install --frozen-lockfile
