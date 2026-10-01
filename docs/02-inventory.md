@@ -79,7 +79,7 @@
 | `ai-grok` | Grok Build | CLI/API | 账户积分进入用量投影；任务施工仍走官方 `grok` | 用量经官方路径：`grok agent stdio` 的 `x.ai/billing`，或官方 CLI 登录态的 billing 接口 |
 | `ai-gpt` | GPT (OpenAI) | App/API | 对话研讨、Realtime 语音 | 本项目方案讨论对象 |
 | `ai-kimi` | Kimi | App/API | TBD | |
-| `ai-glm` | GLM | App/API | 账户额度进入用量投影 | 用量经官方路径：`Z_AI_API_KEY` / `BIGMODEL_API_KEY` / `ZHIPU_API_KEY` / `GLM_API_KEY` 或本机 key 文件，标签 GLM；无可用 key 则无窗口 |
+| `ai-glm` | GLM | App/API | 账户额度进入用量投影 | 用量经官方路径：`Z_AI_API_KEY` / `BIGMODEL_API_KEY` / `ZHIPU_API_KEY` / `ZHIPUAI_API_KEY` / `GLM_API_KEY` 或本机 key 文件，标签 GLM；无可用 key 则无窗口 |
 | `ai-deepseek` | DeepSeek | App/API | 高性价比推理 | |
 
 模型观（继承 GPT 方案 §30 并认可）：**所有 AI 都只是 Provider，任何一家都不成为系统本身**。

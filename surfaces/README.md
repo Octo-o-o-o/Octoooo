@@ -10,7 +10,7 @@
 | `linux/display/` | GM800 Ubuntu 智慧屏核心（无 Qt 依赖的身份/恢复/同步/语音轮次/触摸映射）；`cmake --build` + `anyvia-display-tests`。2026-09-21 真机已写 fb，不是 Qt 验收 |
 | `mobile/android/` | 手机/平板 companion（`org.octoooo.r6.android`）、智慧屏 display（`org.octoooo.r6.display`）、Wear OS；`:core` / `:app` / `:wear` |
 | `mobile/harmonyos/` | HarmonyOS 手机 / 平板，`entry@default` / `entry@ohosTest` |
-| `desktop/` | 桌面 App：`macos/` 菜单栏宿主、`windows/` Windows 运行时（`scripts/build-windows.ps1`，2026-10-01 已合入 main） |
+| `desktop/` | 桌面 App：`macos/` 菜单栏宿主、`windows/` Windows 运行时（构建脚本在仓根 `scripts/build-windows.ps1`，2026-10-01 已合入 main） |
 | `mobile/shared/contracts` | **符号链接** → [docs/contracts/1.2.0](../docs/contracts/1.2.0)。合同只在主仓一处维护，不再手工同步 |
 | `mobile/shared/fixtures` | 各平台 golden fixtures（Swift / Gradle 测试按相对路径读取） |
 | `HuaWei_GT3/` | GT3 Lite 页面、伴机桥接协议与 Python 合成宿主；含 `bridge.test.mjs` 与 unittest |

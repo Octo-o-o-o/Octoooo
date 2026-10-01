@@ -64,7 +64,7 @@ function sandboxLaunch(extraArgs: string[]): { command: string; args: string[]; 
   const nodeArgs = [permission, `--allow-fs-read=${directory}`, "--max-old-space-size=64", script, ...extraArgs];
   if (process.platform === "win32") {
     const adjacent = fileURLToPath(new URL("./anyvia-decoder.exe", import.meta.url));
-    const development = fileURLToPath(new URL("../../../artifacts/windows-native/anyvia-decoder.exe", import.meta.url));
+    const development = fileURLToPath(new URL("../../../../artifacts/windows-native/anyvia-decoder.exe", import.meta.url));
     const command = existsSync(adjacent) ? adjacent : development;
     if (!existsSync(command)) { rmSync(directory, { recursive: true, force: true }); return null; }
     copyFileSync(node, join(directory, "node.exe"));

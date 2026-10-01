@@ -163,7 +163,7 @@ pnpm exec tsx src/cli.ts pair approve <code> \
 - Kimi：`KIMI_CODE_API_KEY` 或官方 CLI 未过期 access token。
 - Grok Build：先问 `grok agent stdio` 的 `x.ai/billing`，该方法不存在时改用官方 CLI 登录态的 billing 接口。
 - Cursor / Grok Bot：只读 Cursor 本地会话查询 `cursor.com` 用量接口。
-- GLM / ZCode：`Z_AI_API_KEY` / `BIGMODEL_API_KEY` / `ZHIPU_API_KEY` / `GLM_API_KEY` 或本机一行 key 文件。
+- GLM / ZCode：`Z_AI_API_KEY` / `BIGMODEL_API_KEY` / `ZHIPU_API_KEY` / `ZHIPUAI_API_KEY` / `GLM_API_KEY` 或本机一行 key 文件。
 - Devin 及任何仍靠浏览器 cookie 的来源不再主动抓取；旧窗口保留并标为历史采样。
 
 仅当 `OCTO_QUOTA_OFFICIAL=0` 时才回退 `OCTO_QUOTA_COMMAND` 采样命令（官方读数开启时该命令不会执行）。

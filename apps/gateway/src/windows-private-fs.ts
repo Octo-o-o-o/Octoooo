@@ -21,9 +21,17 @@ function binding(): NativePrivateFs {
     // Fixed package-relative locations; no PATH or environment supplied helper.
     // Literal specifiers keep the workspace boundary checker's no-computed-require rule.
     const adjacent = fileURLToPath(new URL("./anyvia-private-fs.node", import.meta.url));
-    native = (fs.existsSync(adjacent)
-      ? require("./anyvia-private-fs.node")
-      : require("../../artifacts/windows-native/anyvia-private-fs.node")) as NativePrivateFs;
+    if (fs.existsSync(adjacent)) {
+      native = require("./anyvia-private-fs.node") as NativePrivateFs;
+    } else {
+      try {
+        // Development layout: repository-root artifacts/windows-native.
+        native = require("../../../artifacts/windows-native/anyvia-private-fs.node") as NativePrivateFs;
+      } catch {
+        // Archived 1.0 backport layout: archive/src beside archive/artifacts.
+        native = require("../artifacts/windows-native/anyvia-private-fs.node") as NativePrivateFs;
+      }
+    }
   }
   return native;
 }

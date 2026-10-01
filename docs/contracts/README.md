@@ -108,16 +108,16 @@ JSON 进入：
 `OCTO_CLAUDE_USAGE_FILE`）、DeepSeek（官方 API key 读余额）、Kimi（`KIMI_CODE_API_KEY` 或官方 CLI
 未过期 access token）、Grok Build（`grok agent stdio` 的 `x.ai/billing`，缺方法时走官方 CLI 登录态
 billing 接口）、Cursor（本地会话查询 `cursor.com` 用量接口）、GLM / ZCode（`Z_AI_API_KEY` /
-`BIGMODEL_API_KEY` / `ZHIPU_API_KEY` / `GLM_API_KEY` 或本机 key 文件）。Devin 及任何仍靠浏览器
+`BIGMODEL_API_KEY` / `ZHIPU_API_KEY` / `ZHIPUAI_API_KEY` / `GLM_API_KEY` 或本机 key 文件）。Devin 及任何仍靠浏览器
 cookie 的来源不再主动抓取，旧窗口标为历史采样。仅当 `OCTO_QUOTA_OFFICIAL=0` 时才回退
 `OCTO_QUOTA_COMMAND` 采样命令（该命令不会在官方读数开启时执行）；projection 的
-`sampler.configured` 不再等于"配置了命令"，官方读取开启时即为 configured。DeepSeek 余额与当日消费以
+`sampler.configured` 不再等于「配置了命令」，官方读取开启时即为 configured。DeepSeek 余额与当日消费以
 `money:balance:*` / `money:today:*` 前缀窗口进入 usage facts，metric 复用 `token_count`，
 显示层按该前缀格式化 ¥/$。相关协议面：
 
 - scope：`quota:view`（surface role 可持有；只在配对批准时写入，旧 token 需 revoke 后重新配对）。
 - WS 下行：`auth.ok` + `sync` 之后，若设备持 `quota:view`，服务端发 `{type:"quota.sync", quota:<projection>}`；
-  每次采样成功向仍已认证且持该 scope 的会话广播其对象授权范围内的投影 `{type:"quota.updated", quota:<projection>}`。
+  每次采样（无论成功或失败）向仍已认证且持该 scope 的会话广播其对象授权范围内的投影 `{type:"quota.updated", quota:<projection>}`。
   无该 scope 的会话不收任何 quota 帧；无 client→server 的 quota 消息类型。
 - REST：`GET /v1/quota` → `{quota:<projection>}`；设备 Bearer token + `x-octo-device-id` 需持
   `quota:view`（缺失 → 403），或 owner token。官方读取与回退命令都不可用时照常 200，projection 的

@@ -1,6 +1,6 @@
 # Local Gateway, Web and client delivery
 
-> **AF00–AF08 当前候选**：下文 09-27 的 Developer ID / 公证与发布安排是历史制品证据，不能用于本次变更后的制品。本次候选只做本地 ad-hoc 打包和隔离安装走查；完整状态、最新制品路径和缺口见 [AF 执行记录](review/2026-09-29-modular-foundation-execution.md)。未 commit/push/公开发布，也未替换日用实例。
+> **AF00–AF08 当前候选**：下文 09-27 的 Developer ID / 公证与发布安排是历史制品证据，不能用于本次变更后的制品。本次候选只做本地 ad-hoc 打包和隔离安装走查；完整状态、最新制品路径和缺口见 [AF 执行记录](review/2026-09-29-modular-foundation-execution.md)。候选已于 2026-09-30 以 a700203 提交并于 2026-10-01 合入 main（含 Windows 桌面运行时），尚未 push 到 origin/main、未公开发布，也未替换日用实例。
 
 ## 新用户安装（2026-09-27 本地候选）
 
