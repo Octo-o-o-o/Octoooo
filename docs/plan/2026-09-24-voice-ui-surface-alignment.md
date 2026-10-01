@@ -28,7 +28,7 @@
 
 ### 0.2.1 新增端的统一语音路径（已核实可行）
 
-设备入口白名单（`src/device-ingress.ts`）已放行：`GET /v2/agent-input/catalog|queue|request`、`POST /v2/agent-input/requests|actions`，WS 帧含 `agent-input.audio.begin`、`audio.chunk/end/cancel`。网关把 `agent-input.audio.begin` 归一化为 `audio.begin` + `transcribeOnly`（`gateway.ts:1939`），识别后经 `audio.result` 只回文字、不产生助手轮次。
+设备入口白名单（`src/device-ingress.ts`）已放行：`GET /v2/agent-input/catalog|queue|request`、`POST /v2/agent-input/requests|actions`，WS 帧含 `agent-input.audio.begin`、`audio.chunk/end/cancel`。网关把 `agent-input.audio.begin` 归一化为 `audio.begin` + `transcribeOnly`（`gateway.ts:1939`），识别后经 `audio.result` 只回文字、不产生助手轮次。（注：自 a700203 起实际实现位于 `apps/gateway/src/device-ingress.ts:22-31` 与 `apps/gateway/src/gateway/protocol-adapter.ts:503-509`。）
 
 因此所有**新增语音输入的端统一采用「转写 → 自动提交文本」模型**：
 
@@ -270,7 +270,7 @@ Android-D=智慧屏、Android-C=伴随端、Linux-D=GM800、Harmony=HarmonyOS。
 - Demo 的分段更新/图示/公式/附件是能力样例，非既有 API；生产端只按真实增量或队列快照渲染。
 - 截图「停止」按钮、分段+下拉双选择、整页波形为已淘汰方案，不实施。
 
-## 5. 实施与验收记录（2026-09-24 实施完毕，未 commit）
+## 5. 实施与验收记录（2026-09-24 实施完毕，已由 4f62fc5 提交）
 
 各阶段已实施，以下为真实证据与未验证项。
 
@@ -281,7 +281,7 @@ Android-D=智慧屏、Android-C=伴随端、Linux-D=GM800、Harmony=HarmonyOS。
 | 2 Android 智慧屏 | 完成 | `DisplayVoice.kt`/`ProjectVoicePane.kt`：单目标选择器、项目转写自动提交、相位文案对齐；`:app:compileDisplayDebugKotlin` 通过；androidTest 编译通过，`ProjectVoiceLiveTest` 导航已对齐新交互（opt-in，无设备未跑） |
 | 3 Linux GM800 | 完成（真机中断） | `GatewaySession.cpp`/`main.cpp`：去 `project_draft_` 核对步、单目标选择器、自动提交；板上编译部署成功；evdev 注入走查验证聆听/静默检测/项目 chip 选中。设备后续掉线（Tailscale 不可达），队列态真机走查待恢复后补 |
 | 4 Android 伴随端 | 完成 | 新增 `CompanionVoicePane.kt`（选择器+transcript+composer+按住说话+队列），`MainActivity` 加 Voice tab；两 flavor 编译通过 |
-| 5 HarmonyOS | 完成（无真机） | `SurfaceClient.ets` 加 `transcribeAudio`/`assistantTurn`/`agentInput`/`cancelVoice`+`audio.result` 路由；新增 `model/VoiceCapture.ets`（AudioCapturer 16kHz PCM16）；`module.json5` 声明麦克风权限；`Index.ets` 新增语音页；hvigor hap 构建通过 |
+| 5 HarmonyOS | 完成（无真机） | `SurfaceClient.ets` 加 `transcribeAudio`/`assistantTurn`/`agentCatalog`/`agentQueue`/`agentPost`/`cancelVoice`+`audio.result` 路由；新增 `model/VoiceCapture.ets`（AudioCapturer 16kHz PCM16）；`module.json5` 声明麦克风权限；`Index.ets` 新增语音页；hvigor hap 构建通过 |
 | 6 固件 | 完成 | 共享 `octo_assistant_client` 新增 `oac_begin_transcribe_turn`/`OAC_EVENT_TRANSCRIBED`（`client_check.c` 转写断言过，ASan/UBSan+Werror）；Tab5 项目模式全链路+13 态截图走查全过（见下）；AI Passport 项目模式+三键交互，`octoooo_ai_passport.bin` 0x2e2580 进 0x300000 分区（余 4%） |
 
 固件证据细节：

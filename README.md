@@ -8,7 +8,7 @@
 
 当前主线包含 v1/1.1 网关、CORE 日用修复、r6 对象授权与一致同步、来源/用量事实、独立设备 TLS 与原生推送服务，以及 Tab5 和 AI Passport 固件（ESP-Mosaico 固件因设备退货已归档至 artifacts/mosaico-firmware/）。r6 的 `/v2/sync/*` 使用 1.2.0 增量合同，旧 REST/WS 握手仍支持 1.0.0/1.1.0。两种版本维度不能混为一谈。
 
-2026-09-27 已将本地架构 worktree 和会话扫描候选整合至 main，并完成近两周文档与 commit 双向核对和缺陷修复；验收与提交状态见 [本轮记录](docs/review/2026-09-27-main-reconciliation.md)，文档入口见 [docs/README.md](docs/README.md)。历史阶段的未到货、未实施或门禁结果仅描述当时状态，不能覆盖当前记录。
+2026-09-27 已将本地架构 worktree 和会话扫描候选整合至 main，并完成近两周文档与 commit 双向核对和缺陷修复（该轮记录见 [09-27 主线整合](docs/review/2026-09-27-main-reconciliation.md)，现为历史）；当前验收与提交状态入口见 [09-29 模块化底座执行记录](docs/review/2026-09-29-modular-foundation-execution.md)，文档入口见 [docs/README.md](docs/README.md)。历史阶段的未到货、未实施或门禁结果仅描述当时状态，不能覆盖当前记录。
 
 Tab5 和 Passport 已有各自历史实机记录；本轮构建与软件测试不等于重新刷机验收。r6 手机、手表与专用屏的软件候选分属相应项目，GT3 按既有裁决暂缓；真实来源、签名安装、推送到达、恢复及七天使用仍未完整验收。原生推送和设备 TLS 默认关闭。Watch Lite W0 是合成只读实验，CORE 已并入主线。旧设备回复仍只进入 test-inbox；另有 owner 显式登记专属 Codex 实例、项目及设备控制 grant 后启用的项目提问／同会话续问路径，支持 queue、promote 与另行授权的 steer。它不是任意外部 Desktop/TUI 会话接管，也不提供远程工具审批；当前条件与实测边界见[语音项目会话方案](docs/plan/2026-09-21-voice-project-conversations.md)，最新可靠性收敛见[研究与实施方案](docs/plan/2026-09-22-anyvia-research-convergence.md)。
 
@@ -69,12 +69,13 @@ pnpm gate
 - Codex：只读启动 `codex app-server`，调用 `account/rateLimits/read`。登录仍由 Codex 自己保管。
 - Claude：只读本机 Claude Code 钥匙串或 `~/.claude/.credentials.json` 里的 `claudeAiOauth`，请求官方
   `GET /api/oauth/usage`。不刷新 token，不读浏览器 cookie，也不定期拉起 `claude`。没有这份登录态时，才退回已经在跑的状态栏快照
-  （`OCTO_CLAUDE_USAGE_FILE`，超过 15 分钟视为没有会话）。
+  （`OCTO_CLAUDE_USAGE_FILE`，超过 15 分钟视为没有会话）。状态栏快照由 `scripts/claude-usage-statusline.mjs`
+  产生（作为 Claude Code statusLine 命令运行，支持 `OCTO_STATUSLINE_NEXT` 透传）。
 - DeepSeek Harness：用官方 API key 读余额。DeepSeek Harness 自己保存的平台登录若仍然有效，再读当天消费金额。官方余额接口没有按天消费。
 - Kimi Code：`KIMI_CODE_API_KEY`，或只读官方 CLI 尚未过期的 access token。不读浏览器 cookie，也不刷新 token。
 - Grok Build：先问 `grok agent stdio` 的 `x.ai/billing`。这个方法不存在时，改用官方 CLI 登录态调用它自己的 billing 接口，不读浏览器 cookie。
 - Cursor 与 Grok Bot：只读 Cursor 应用自己的本地会话，向 `cursor.com` 的用量接口查询。Grok Bot 是 Cursor 账号上的附加窗口，不是 Grok Build。
-- GLM / ZCode：`Z_AI_API_KEY`，或智谱 `BIGMODEL_API_KEY` / `ZHIPU_API_KEY` / `GLM_API_KEY`，以及本机已有的一行 key 文件。这是编码套餐额度，不是 ZCode 会话里的 token 计数。
+- GLM / ZCode：`Z_AI_API_KEY`，或智谱 `BIGMODEL_API_KEY` / `ZHIPU_API_KEY` / `ZHIPUAI_API_KEY` / `GLM_API_KEY`，以及本机已有的一行 key 文件。这是编码套餐额度，不是 ZCode 会话里的 token 计数。
 - Devin 以及任何仍要靠浏览器 cookie 的来源不再主动抓取。旧窗口留着，并标成历史采样。
 
 `OCTO_QUOTA_OFFICIAL=0` 才改回 `OCTO_QUOTA_COMMAND`。那条命令不会在官方读数开启时执行。

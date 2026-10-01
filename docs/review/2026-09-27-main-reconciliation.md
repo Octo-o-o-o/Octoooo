@@ -4,7 +4,7 @@
 
 源码候选 `e1822a309ea8e4cd73dadc1bfa6d0c1cf6222272` 及其文档收尾提交 `333c41d30861a079f2658e1c34d36607584a687c` 均在干净 HEAD 上通过全部本地门禁并已推送。后一提交的完整门禁是 `closeout-gate`（1521 项 + Chromium 62 项）、`closeout-package`、`closeout-delivery`、`closeout-boundaries` 和 `git diff --check`，全部 exit 0。当前收尾仅修改本记录，源码与该已验提交相同，复用其测试证据并单独检查文档差异和清理状态。
 
-[Actions run 36290748742](https://github.com/Octo-o-o-o/Octoooo/actions/runs/36290748742) 的三个 job 因账户付款/支出额度未开始执行；按本次授权，它不再阻塞此次交付和清理。本次没有修改 GitHub 付款、额度或工作流，也没有安排自动重跑。
+[Actions run 36290748742](https://github.com/Octo-o-o-o/Octoooo/actions/runs/36290748742) 的三个 job 因账户付款/支出额度未开始执行；按本次授权，它不再阻塞此次交付和清理。针对该 blocked run 未再修改 GitHub 付款、额度或工作流配置，也没有安排自动重跑。
 
 ## 范围与逐项清单
 

@@ -1,10 +1,8 @@
 import { isEntrypoint } from "./entrypoint.js";
+import { accessSync, mkdtempSync, lstatSync } from "./windows-private-fs.js";
 import {
-  accessSync,
   chmodSync,
   constants,
-  lstatSync,
-  mkdtempSync,
   readdirSync,
 } from "node:fs";
 import { createServer } from "node:http";
@@ -314,7 +312,7 @@ interface ArtifactSnapshot {
   size: number;
   mtimeMs: number;
   mode: number;
-  ino: number;
+  ino: number | bigint;
 }
 
 const SQLITE_ARTIFACT_LABELS: Record<(typeof SQLITE_SIDECAR_SUFFIXES)[number], string> = {

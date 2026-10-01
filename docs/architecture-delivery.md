@@ -11,7 +11,7 @@
 | macOS App / DMG | 普通用户首选：自带官方 Node、原生 SQLite、网关和 Web；无需终端、源码或用户 Node。当前只实测 Apple Silicon 本地候选 |
 | 按平台构建的 npm `.tgz` | 适合开发者/无桌面主机；仍需 Node 22.13–22.x（含 npm），包内原生依赖必须匹配 OS/CPU/ABI |
 | Homebrew | 后续可用 cask 分发同一个正式签名 App；无需再维护第二套服务生命周期。缺稳定下载地址与正式发布前不生成空 Formula |
-| Windows EXE | 应复用网关/Web并做 Windows 托盘宿主、ACL、进程/登录项、签名及干净机器验证；不能把 POSIX 权限代码或 Mac DMG 当作 Windows 支持 |
+| Windows EXE | 未签名候选已回传（`artifacts/windows-return-327845ce/`）并于 2026-10-01 合入 main（`surfaces/desktop/windows`、`scripts/build-windows.ps1`、CI `windows-desktop.yml`），Windows 11 x64 宿主验证见 [验证记录](2026-09-27-windows-validation.md)；签名与干净机器验收仍未完成。不能把 POSIX 权限代码或 Mac DMG 当作 Windows 支持 |
 | Docker | 适合远程 API 服务；观察本机 Agent 涉及路径/挂载与权限，不作为本机默认入口 |
 
 ### Mac 用户从安装到日常使用
@@ -52,7 +52,7 @@ python3 scripts/r6-isolated.py pnpm test:desktop
 
 最终 DMG：`artifacts/architecture-delivery-GQhaZG/Anyvia-0.1.0-local-arm64.dmg`；同目录 `desktop-build.json` 有 SHA256 和签名/发布状态，`desktop-walkthrough.json` 有逐项结果，`desktop-panel.png` / `desktop-setup.png` 为真实原生走查截图。最终 npm 包在 `artifacts/architecture-delivery-5X9kKy/npm/`。早期 `native-1` 至 `native-3` 的失败日志保留；其导航断言、退出时序及 reset JS 返回值问题已修复并重跑，不抹掉旧 RED。
 
-尚未完成的发布条件：Developer ID/hardened runtime 与公证、正式版本/下载地址/升级分发、Gatekeeper 从下载到安装的干净机器验证、真实登录项生命周期、Intel Mac/Linux 各自制品验证、Windows ACL/托盘/签名实现及验证、远端 TLS/真实设备/模型服务验收。CI 工作流已添加但未推送、未声称远端通过。本次交付未 commit、push、公开发布、注册实际用户登录项或替换现有网关。
+尚未完成的发布条件：Developer ID/hardened runtime 与公证、正式版本/下载地址/升级分发、Gatekeeper 从下载到安装的干净机器验证、真实登录项生命周期、Intel Mac/Linux 各自制品验证、Windows 签名与干净机器验收、远端 TLS/真实设备/模型服务验收。Windows 未签名候选已回传（`artifacts/windows-return-327845ce/`）并于 2026-10-01 合入 main；签名、干净 VM 与物理验收仍未完成，官网与 GitHub Release 仍未发布。CI 工作流已添加但未推送、未声称远端通过。本次交付未 commit、push、公开发布、注册实际用户登录项或替换现有网关。
 
 ### Developer ID 公证制品与 Windows 交接（2026-09-27）
 
@@ -73,7 +73,7 @@ ANYVIA_NOTARY_PROFILE='<existing Keychain profile>' pnpm exec tsx scripts/notari
 python3 scripts/r6-isolated.py pnpm test:desktop --artifact /absolute/path/desktop-build.json
 ```
 
-公证脚本保留提交 ID/Apple log，超时不重复提交未知状态的任务；制品字节发生变化时拒绝复用旧提交。已完成公证不等于公开发布。本轮未 commit/push。用户已明确约定 **Windows 制品回传后**再统一发布官网与 GitHub Release，当前不提前发布 Mac 单端。
+公证脚本保留提交 ID/Apple log，超时不重复提交未知状态的任务；制品字节发生变化时拒绝复用旧提交。已完成公证不等于公开发布。Windows 未签名候选已回传（`artifacts/windows-return-327845ce/`）并于 2026-10-01 合入 main（47e1a8e）；Windows 签名与干净机器验收仍未完成，官网与 GitHub Release 仍未发布，Mac 单端同样未提前发布。
 
 Windows 唯一执行交接见 [Windows 原生打包 Prompt](2026-09-27-windows-desktop-build-prompt.md)。配套 `artifacts/windows-handoff/Anyvia-Windows-handoff-20260927.zip` 包含固定 baseCommit、tracked patch、全部本轮 untracked 源文件与完整候选哈希清单。Windows 端要验证输入完整性并真正实现 ACL/托盘/安装器，不是只在旧 GitHub main 上执行一个命令。回传须包含 EXE、源码增量、哈希及实测证据；共享代码变动后需重新整合、验证和公证 Mac 包再统一发布。签名不明或 required gate 未关闭的 Windows 制品不标成正式验收通过。
 

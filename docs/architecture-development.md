@@ -6,7 +6,7 @@ P0/P1 合同候选及 P2 中立控制端口均已于 2026-09-27 整合到 main�
 
 09-29迁移状态统一见[AF执行记录](review/2026-09-29-modular-foundation-execution.md)。源码权威是 `protocol/src`、`protocol/docs/contracts`、`packages/client/src`、`packages/connector-api/src`、`apps/gateway/src`；根 `src` 仅为迁移期命令/导入 facade。Gateway编译至 `apps/gateway/dist`，根 `dist`由同一输出复制生成。Web源码权威为`apps/web/src`，Device/Owner两个入口分别构建；`apps/web/legacy`仅作为显式回退制品。完整迁移验收状态仍以AF执行记录为准。
 
-`pnpm build:packages`构建三个公共包；`pnpm --filter @anyvia/gateway build`独立构建Gateway；`pnpm --filter @anyvia/web build`输出独立React Device/Owner候选；默认静态服务与本地安装候选使用这两个React制品，仓外Web服务器通过`ANYVIA_WEB_PRODUCT=device|owner`选择产品。旧制品回归显式设置legacy根目录，并且不能替代React验收。`pnpm test:workspace-packages`打包并在无仓库cwd下用npm离线消费client/connector-api及其contracts依赖。`pnpm check:boundaries`检查真实import图、exports、manifest及core禁边；负例纳入tests。
+`pnpm build:packages`构建三个公共包；`pnpm --filter @anyvia/gateway build`独立构建Gateway；`pnpm --filter @anyvia/web build`输出独立React Device/Owner候选；默认静态服务与本地安装候选使用这两个React制品，仓外Web服务器通过`ANYVIA_WEB_PRODUCT=device|owner`选择产品。旧制品回归显式设置legacy根目录，并且不能替代React验收。`pnpm test:workspace-packages`打包并在无仓库cwd下用npm `--prefer-offline`消费client/connector-api及其contracts依赖。`pnpm check:boundaries`检查真实import图、exports、manifest及core禁边；负例纳入tests。
 
 编译CLI采用TS7.0.2，解析工具的兼容API别名保留`@typescript/typescript6@6.0.2`。当前锁定Node22.23.2，Node24+SQLite12原生崩溃及SQLite13最低版本兼容限制详见执行记录；未缩小原Node>=22.13支持范围。
 
@@ -31,7 +31,7 @@ git diff --check
 
 | 内容 | 唯一维护位置 | 生成/校验 |
 |---|---|---|
-| 38 份 schema，含三个 1.0 历史文件及九类 Device HTTP envelope/receipt | `protocol/docs/contracts` | 受控生成mirror至docs/contracts及包；`manifest.json` 逐文件 SHA256；不改 `$id` 或版本 |
+| 68 份 schema（65 份现行 + `history/` 3 份 1.0 历史文件，以 `protocol/docs/contracts` 实际清单及生成索引为准）| `protocol/docs/contracts` | 受控生成mirror至docs/contracts及包；`manifest.json` 逐文件 SHA256；不改 `$id` 或版本 |
 | Node schema/语义实现 | `protocol/src/contracts.ts`、`protocol/src/contracts-r6.ts` | TypeScript 编译；原 import/API 不变 |
 | browser validator | 同一 TS 权威 | 仅将 fs/module 资源装载适配成包内嵌 schema，esbuild 生成 ESM；同一语义逻辑 |
 | 共享 1.2 contracts | `surfaces/mobile/shared/contracts` 既有 symlink | 逐 schema hash 比对；不移动或改写原生引用 |
@@ -56,7 +56,7 @@ git diff --check
 | Linux GM800 显示屏 | `surfaces/linux/display` | `cmake -S surfaces/linux/display -B /tmp/anyvia-display-build`，再 `cmake --build /tmp/anyvia-display-build`；host 核心及 Debian ARM64 容器 Qt5/Qt6 构建、四项 offscreen 测试已运行；GM800 LinuxFB/ALSA/实体输入未验 |
 | Tab5、AI Passport | `firmware/tab5`、`firmware/ai-passport` | `firmware/README.md` 的独立工具链说明；当前已有 parser C host 和各板型配置构建证据；未刷写真机，详见 AF 执行记录 |
 | macOS 通知消费者 | `src/adapters/mac-surface.ts` | `pnpm surface:mac` 是可信宿主工具，依赖 callback secret；本轮不运行，不是普通独立 App |
-| Windows/macOS 独立桌面 App | `surfaces/desktop/macos` 与独立 Windows 交接 | Mac 本地 ad-hoc 原生走查单列；Windows / Intel 缺本候选宿主证据，不能由 Web 测试代验 |
+| Windows/macOS 独立桌面 App | `surfaces/desktop/macos` 与 `surfaces/desktop/windows` | Mac 本地 ad-hoc 原生走查单列；Windows 源码已于 2026-10-01 合入 main（`surfaces/desktop/windows`、`scripts/build-windows.ps1`、CI `windows-desktop.yml`），Windows 11 x64 宿主验证见 [验证记录](2026-09-27-windows-validation.md)（1518 测试），签名、干净 VM 与物理验收仍缺，不能由 Web 测试代验 |
 | 圆形 ESP32、其他外仓设备 | 终稿 §5.3 的外仓/bridge 归属 | Round Agent Monitor 外仓已定位且存在在途 dirty 工作，只读登记；见连续实施记录，不覆盖外仓 |
 
 制品/运行数据仍留原处：根 `dist` 由 build 生成；`artifacts` 保存具名检查/制品记录；设备制品依各原生工程说明生成；`data`、`backups` 的生产者/恢复方式沿用 `scripts/backup.mjs` 与运行手册。本轮没有搬迁、清理或核验私人运行数据。源码、构建、签名、安装、真机与持续使用证据分别记录。

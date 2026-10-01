@@ -86,7 +86,7 @@ export function summarizeSources(observations: SourceObservation[], health: Sour
 }
 
 function executableFound(command: string, env: NodeJS.ProcessEnv): boolean {
-  const candidates = command.includes("/")
+  const candidates = (command.includes("/") || command.includes("\\"))
     ? [command]
     : (env.PATH ?? "").split(delimiter).filter(Boolean).map((directory) => join(directory, command));
   return candidates.some((candidate) => {

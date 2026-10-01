@@ -40,7 +40,7 @@ apps/
   gateway/                 # 唯一业务/SQLite写权威，启动/CLI/HTTP/WS
     src/modules/           # domain/application/ports，按业务模块归属
     src/adapters/          # sqlite/connectors/channels/media/http/ws
-    src/bootstrap/         # 唯一组合与生命周期入口
+    src/bootstrap/         # 唯一组合与生命周期入口（实际落点：组合根在 apps/gateway/src/gateway/composition.ts + workers.ts）
   web/                     # 一个workspace包，两个独立构建/发行目标
     device/                # 设备静态应用
     owner/                 # 管理应用、独立凭据/Origin/SW策略

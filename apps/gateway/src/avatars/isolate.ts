@@ -24,6 +24,7 @@ let sandboxReady: Promise<void> | null = null;
 export let lastDecoderRssBytes = 0;
 
 function noteDecoderRss(pid: number): void {
+  if (process.platform === "win32") return; // The Windows Job enforces committed memory.
   try {
     const text = execFileSync("ps", ["-o", "rss=", "-p", String(pid)], { encoding: "utf8" }).trim();
     const kb = Number(text);
@@ -56,11 +57,19 @@ function permissionFlag(): string | null {
   return null;
 }
 
-function sandboxLaunch(extraArgs: string[]): { command: string; args: string[]; cwd: string; container?: string } | null {
+function sandboxLaunch(extraArgs: string[]): { command: string; args: string[]; cwd: string; container?: string; stdioJson?: boolean } | null {
   const permission = permissionFlag();
   if (permission === null) return null;
   const { script, directory, node } = stageDecoder();
   const nodeArgs = [permission, `--allow-fs-read=${directory}`, "--max-old-space-size=64", script, ...extraArgs];
+  if (process.platform === "win32") {
+    const adjacent = fileURLToPath(new URL("./anyvia-decoder.exe", import.meta.url));
+    const development = fileURLToPath(new URL("../../../artifacts/windows-native/anyvia-decoder.exe", import.meta.url));
+    const command = existsSync(adjacent) ? adjacent : development;
+    if (!existsSync(command)) { rmSync(directory, { recursive: true, force: true }); return null; }
+    copyFileSync(node, join(directory, "node.exe"));
+    return { command, args: [directory, ...extraArgs], cwd: directory, stdioJson: true };
+  }
   if (process.platform === "darwin" || process.env.ANYVIA_AVATAR_DECODER_IMAGE) {
     // A VM-backed cgroup supplies the hard total-memory limit unavailable through macOS ulimit.
     try {
@@ -96,11 +105,19 @@ function runDecoder(extraArgs: string[], stdin?: Buffer): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const child = spawn(launch.command, launch.args, {
       cwd: launch.cwd,
-      stdio: launch.container ? ["pipe", "pipe", "ignore"] : ["pipe", "ignore", "ignore", "ipc"],
+      stdio: launch.stdioJson ? ["pipe", "pipe", "pipe"] : launch.container ? ["pipe", "pipe", "ignore"] : ["pipe", "ignore", "ignore", "ipc"],
+      windowsHide: true,
       serialization: "advanced",
-      env: { PATH: process.env.PATH ?? "" },
+      env: process.platform === "win32"
+        ? Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(ALLUSERSPROFILE|APPDATA|LOCALAPPDATA|PROGRAMDATA|PROGRAMFILES|SYSTEMDRIVE|SYSTEMROOT|TEMP|TMP|USERPROFILE|WINDIR)$/i.test(key)))
+        : { PATH: process.env.PATH ?? "" },
     });
     let settled = false;
+    let stdioResult: string | undefined;
+    child.stderr?.on("data", (data: Buffer) => {
+      const sample = /Anyvia decoder peakRss=(\d+)/.exec(data.toString("utf8"));
+      if (sample) lastDecoderRssBytes = Math.max(lastDecoderRssBytes, Number(sample[1]));
+    });
     const cleanupContainer = () => {
       if (launch.container) {
         const cleanup = spawn("docker", ["rm", "-f", launch.container], { stdio: "ignore" });
@@ -115,18 +132,18 @@ function runDecoder(extraArgs: string[], stdin?: Buffer): Promise<unknown> {
       cleanupContainer();
       reject(new ClientError(message));
     };
-    const timer = setTimeout(() => fail("解码超时"), launch.container ? 8000 : 2000);
+    const timer = setTimeout(() => fail("解码超时"), launch.container || launch.stdioJson ? 8000 : 2000);
     if (child.pid !== undefined) noteDecoderRss(child.pid);
     const receive = (message: unknown) => {
       if (child.pid !== undefined) noteDecoderRss(child.pid);
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      if (!launch.container) child.kill("SIGKILL");
+      if (!launch.container && !launch.stdioJson) child.kill("SIGKILL");
       resolve(message);
     };
     child.once("message", receive);
-    if (launch.container) {
+    if (launch.container || launch.stdioJson) {
       const chunks: Buffer[] = []; let bytes = 0;
       child.stdout?.on("data", (chunk: Buffer) => {
         bytes += chunk.length;
@@ -134,12 +151,16 @@ function runDecoder(extraArgs: string[], stdin?: Buffer): Promise<unknown> {
         chunks.push(chunk);
       });
       child.stdout?.once("end", () => {
+        if (launch.stdioJson) { stdioResult = Buffer.concat(chunks).toString("utf8"); return; }
         try { receive(JSON.parse(Buffer.concat(chunks).toString("utf8"))); } catch { fail("解码进程未返回有效结果"); }
       });
     }
     child.once("error", () => fail("解码进程失败"));
     child.stdin?.on("error", () => fail("解码输入失败"));
     child.once("close", () => {
+      if (launch.stdioJson && stdioResult !== undefined) {
+        try { receive(JSON.parse(stdioResult)); } catch { fail("解码进程未返回有效结果"); }
+      }
       fail("解码进程未返回结果");
       rmSync(launch.cwd, { recursive: true, force: true });
     });
@@ -158,7 +179,9 @@ async function checkDecoderSandbox(): Promise<void> {
   });
   try {
     const port = (probe.address() as AddressInfo).port;
-    const message = await runDecoder(["--self-check", `--probe-port=${port}`, "--probe=/etc/hosts", `--probe=${realpathSync(fileURLToPath(import.meta.url))}`]);
+    const outside = realpathSync(fileURLToPath(import.meta.url));
+    const probes = process.platform === "win32" ? [`--probe=${outside}`] : ["--probe=/etc/hosts", `--probe=${outside}`];
+    const message = await runDecoder(["--self-check", `--probe-port=${port}`, ...probes]);
     const report = message as { fsDenied?: boolean; netDenied?: boolean };
     if (report.fsDenied !== true || report.netDenied !== true) throw new ClientError("解码隔离没有同时挡住文件和网络");
   } finally {

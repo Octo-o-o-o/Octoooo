@@ -4,18 +4,18 @@
 
 现行实现与运维从本页进入。带日期的评审、交接和原始输入保留其历史语义，不把旧状态当成当前状态，也不把方案当成已实现功能。
 
-当前主线状态见 [09-27 整合与双向审计](review/2026-09-27-main-reconciliation.md)及[逐项清单](review/2026-09-27-main-reconciliation-ledger.md)。开发与贡献从 [合同二开与本地检查](architecture-development.md)、[CONTRIBUTING](../CONTRIBUTING.md)、[合同包](../protocol/README.md)进入；菜单栏 App 首次引导、离线 npm 安装、仓外运行与回滚见[发行说明](architecture-delivery.md)。Mac 公证制品和验收边界见同页；Windows 设备执行入口见[Windows 打包 Prompt](2026-09-27-windows-desktop-build-prompt.md)。
+当前主线状态见 [09-29 模块化底座执行记录](review/2026-09-29-modular-foundation-execution.md)；[09-27 整合与双向审计](review/2026-09-27-main-reconciliation.md)及[逐项清单](review/2026-09-27-main-reconciliation-ledger.md)为历史记录。开发与贡献从 [合同二开与本地检查](architecture-development.md)、[CONTRIBUTING](../CONTRIBUTING.md)、[合同包](../protocol/README.md)进入；菜单栏 App 首次引导、离线 npm 安装、仓外运行与回滚见[发行说明](architecture-delivery.md)。Mac 公证制品和验收边界见同页；Windows 源码已合入 main（`pnpm build:windows` / CI `windows-desktop.yml`），宿主验证结果见 [2026-09-27 Windows 验证记录](2026-09-27-windows-validation.md)，Windows 设备执行入口见[Windows 打包 Prompt](2026-09-27-windows-desktop-build-prompt.md)。
 
 09-22 架构的[首轮实施](review/2026-09-22-architecture-p0-p1-execution.md)、[P2](review/2026-09-22-architecture-p2-execution.md)、[连续实施复核](review/2026-09-22-architecture-continuation-review.md)和[验收复核](review/2026-09-22-architecture-acceptance-review.md)是历史过程记录；其中“当前候选/下一步整合”不再代表主线尚未合并。后续物理设备、签名和真实服务验收仍遵循[环境清单](review/2026-09-22-architecture-environment-handoff.md)。本次源码整合及模拟器检查不关闭这些平台正式发布前的验收项。
 
 | 入口 | 用途 |
 |---|---|
 | [模块化与开源工程底座最终方案（09-29）](plan/2026-09-29-modular-open-source-foundation.md) · [完整实施Prompt](plan/2026-09-29-modular-open-source-foundation-IMPL-PROMPT.md) · [交叉审查](review/2026-09-29-modular-foundation-cross-review.md) | 当前源码与旧P0–P8核查；5个workspace单元与AF00–AF08全程路线。三次Pro研究后，经1个subagent交叉审查并由宿主修订；新会话按Prompt连续实施，不逐阶段确认。授权范围内本地候选已实施；补充Linux arm64全量门禁和macOS x64/Rosetta交付、双架构DMG31项走查；实际阶段/证据/外部缺口统一见[AF执行记录](review/2026-09-29-modular-foundation-execution.md)，整体未完成 |
-| [B1 可靠纯通知合同](../protocol/docs/contracts/source-delivery/README.md) | 来源隔离、事务幂等、受理查询与 pending 恢复；默认关闭、本地未提交候选；提供方本地 required 检查已通过，消费方自身准入与真实启用未执行；最新证据见 artifacts/b1-provider/2026-10-01/required-quota |
+| [B1 可靠纯通知合同](../protocol/docs/contracts/source-delivery/README.md) | 来源隔离、事务幂等、受理查询与 pending 恢复；默认关闭、已并入 main（2026-10-01）、未部署；提供方本地 required 检查已通过，消费方自身准入与真实启用未执行；最新证据见 artifacts/b1-provider/2026-10-01/required-quota |
 | [模块化底座 ADR](adr/0001-modular-foundation.md) · [未发布变更](../CHANGELOG.md) · [平台目录](platform-catalogue.json) | 实际技术裁决、兼容/回退、构建与真实设备/签名边界；许可和支持承诺未自动生效 |
 | [HTTP/WS/CLI/IM 入口清单](api-entrypoints.json) | 当前入口、actor、领域写表上界与副作用；运行时权限仍由实现与负例门禁约束，写表为声明的上界，不等于每个授权分支都已执行 |
 | [OpenAPI](../protocol/docs/api/openapi.json) / [AsyncAPI](../protocol/docs/api/asyncapi.json) / [合同索引](../protocol/docs/api/contract-index.json) | 从运行时路由与入口清单生成；未绑定响应 schema 的操作仍明确保留 wire 覆盖缺口 |
-| [多端待确认与交互方案（09-23 定稿）](plan/2026-09-23-native-first-agent-attention.md) · [根因与最小接入增补（09-24）](plan/2026-09-24-agent-attention-root-cause-and-config.md) | 原机优先的观察/答复分离、三档设置；已融合 Fable 增补并修正根因强度。A0/A1 首批本地候选与自检已完成，见 canonical §11/§12（13 来源 HITL 覆盖与缺口）；未启用全局 hook、未部署，真实原生交互和各端后台展示待验 |
+| [多端待确认与交互方案（09-23 定稿）](plan/2026-09-23-native-first-agent-attention.md) · [根因与最小接入增补（09-24）](plan/2026-09-24-agent-attention-root-cause-and-config.md) | 原机优先的观察/答复分离、三档设置；已融合 Fable 增补并修正根因强度。A0/A1 首批本地候选与自检已完成，见 canonical §11/§12（13 来源 HITL 覆盖与缺口）；未启用全局 hook、未部署，真实原生交互和各端后台展示待验；2026-10-01 会话活动时间候选见该方案 §13 |
 | [Usage AI 消耗接入方案（09-23）](plan/2026-09-23-yousage-borrowing-assessment.md) | YoUsage/开源借鉴裁决、token与参考成本独立域、授权/UI/阶段验收；首批CodexBar + Web已实现、独立复核/完整本地门禁通过；默认关闭未部署 |
 | [Usage AI 消耗启用说明](profiles/usage-consumption.md) / [首批验收](review/2026-09-23-consumption-implementation-result.md) / [多端导航验收](review/2026-09-23-consumption-navigation-result.md) / [设备概览验收](review/2026-09-23-consumption-ambient-result.md) | 固定读取器、明确日志根、OWNER授权、故障回滚及验证边界 |
 | [实时语音运行时接入方案（09-23）](plan/2026-09-23-voice-runtime-borrowing-assessment.md) | Qwen 等六项目源码/文档研究、双 Pro 报告融合、复用现有 AgentInput/PresentationService；已推进内部会话边界候选，尚未装配实时 Provider/UI、未部署 |

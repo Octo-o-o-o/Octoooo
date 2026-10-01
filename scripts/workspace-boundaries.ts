@@ -76,6 +76,7 @@ export function checkWorkspaces(root: string): { packages: number; files: number
         edgeCount++;
         assertModuleEdge(file, specifier, specifier.startsWith(".") ? resolve(dirname(file), specifier) : undefined);
         if (specifier.startsWith(".")) {
+          if (specifier.endsWith(".node")) continue; // Native addons are runtime assets, not source edges.
           const destination = resolve(dirname(file), specifier);
           assert(destination.startsWith(resolve(root, unit.path) + "/"), `Cross-package source import: ${relative(root, file)} -> ${specifier}`);
           const candidates = [destination, destination.replace(/\.js$/u, ".ts"), destination.replace(/\.js$/u, ".tsx"), destination.replace(/\.mjs$/u, ".mts")];

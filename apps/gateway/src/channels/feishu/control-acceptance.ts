@@ -2,6 +2,7 @@ import { readFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { ownedRuntime } from "../../adapters/codex-stdio.js";
 import { readPrivateFileSync } from "../../private-fs.js";
+import { lstatSync } from "../../windows-private-fs.js";
 import type { ControlProject } from "../../agent-input.js";
 import { digest, record } from "./protocol.js";
 
@@ -9,7 +10,7 @@ import { digest, record } from "./protocol.js";
 export function acceptedNewSessionKey(path: string | undefined, installation: {appId:string;tenant:string;audiences:Array<{actor:string;chat:string}>}, project: ControlProject): string | null {
   if (!path) return null;
   try {
-    const info=statSync(path); if (!info.isFile() || info.size>32768 || (info.mode & 0o077)!==0 || info.uid!==process.getuid?.()) return null;
+    const info=lstatSync(path); if (!info.isFile() || info.size>32768 || (info.mode & 0o077)!==0 || (process.platform!=="win32" && info.uid!==process.getuid?.())) return null;
     const value=record(JSON.parse(readPrivateFileSync(path)));
     if(value.schema_version!==2 || value.kind!=="owner-reviewed-real-feishu-native-validation" || value.app_id!==installation.appId || value.tenant!==installation.tenant ||
       value.audience_digest!==digest(installation.audiences) || value.project_id!==project.id || value.endpoint!==project.endpoint || value.workspace_revision!==project.workspace || value.operation!=="new-session" ||

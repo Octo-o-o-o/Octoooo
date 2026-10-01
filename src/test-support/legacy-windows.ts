@@ -7,7 +7,7 @@ import { join } from "node:path";
  */
 export function adaptLegacyWindowsFilesystem(archive: string, root: string): void {
   if(process.platform !== "win32")return;
-  for(const name of ["private-fs.ts","windows-private-fs.ts"])copyFileSync(join(root,"src",name),join(archive,"src",name));
+  for(const name of ["private-fs.ts","windows-private-fs.ts"])copyFileSync(join(root,"apps/gateway/src",name),join(archive,"src",name));
   mkdirSync(join(archive,"artifacts/windows-native"),{recursive:true});
   copyFileSync(join(root,"artifacts/windows-native/anyvia-private-fs.node"),join(archive,"artifacts/windows-native/anyvia-private-fs.node"));
 }

@@ -397,3 +397,5 @@ TUI notifications 的 `plan-mode-prompt` 仅是原机补强：目前未设置时
 原生加载、原机可操作性和 §8 故障/延迟矩阵未通过之前不应用上述片段。源码回滚用 `task-code.patch` 的 reverse-check 后逆向应用，仅撤销本轮代码/测试，不使用 git restore/reset 整文件，不删除库、pending intent、tombstone、历史 Activity 或其他 dirty。已在独立目录实测逆向应用，四个修改文件逐字节恢复到开工 dirty 状态，新测试被移除。实际工作区若继续变化需再次 reverse-check，冲突时停止，不强行覆盖。配置未应用，当前无配置回滚动作；未来回退只撤销本次新增条目，恢复本次确实替换的 command，保留其他 hooks 和通知设置。
 
 B1 后续可参考 `modules/attention/application/service.ts` 的请求级幂等/物化/重试、`adapters/sqlite/attention.ts` 的事务 intent/tombstone/恢复、`modules/activity/application/service.ts:createInTransaction` 的 Activity+Event 创建，以及 `gateway.ts` 的提交后发布装配。attention outbox 是待处理观察的责任，不自动构成普通 Activity 的持久路由责任；B1 的来源隔离、受理查询和“Activity 已提交、路由前崩溃”的恢复须独立实现与验收。本轮没有更改 B1 协议。
+
+2026-10-01 后续：B1 required-quota 轮已在隔离固定候选完整 gate 通过（1723 通过/2 既有跳过，含 A1/attention 定向 162/162），证据见 `artifacts/b1-provider/2026-10-01/required-quota/gate-v3.log`。

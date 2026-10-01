@@ -204,8 +204,8 @@
     {
       "id": "windows-desktop",
       "family": "desktop",
-      "source": "surfaces/desktop",
-      "build": null,
+      "source": "surfaces/desktop/windows",
+      "build": "pnpm build:windows",
       "platform": [
         "Windows x64"
       ],
@@ -216,7 +216,7 @@
         "status": "UNCONFIRMED"
       },
       "acceptance": {
-        "build": "NOT_RUN",
+        "build": "PASSED_WINDOWS_11_X64_HOST_CHECKPOINT",
         "signed": "NOT_RUN",
         "installed": "NOT_RUN",
         "device": "NOT_RUN",
@@ -226,7 +226,14 @@
         "soak": "NOT_RUN"
       },
       "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
-      "notes": "No Windows implementation is present in this candidate checkout. Separate in-progress return package/checkout is not imported or treated as accepted; require reconciled source plus a Windows host, ACL/native lifecycle/signing and clean installation evidence."
+      "notes": "Windows desktop source merged into main on 2026-10-01 (surfaces/desktop/windows, scripts/build-windows.ps1, CI .github/workflows/windows-desktop.yml). Unsigned candidate; signing, clean-VM and physical acceptance remain NOT_RUN.",
+      "buildCheckpoint": {
+        "status": "PASSED_WINDOWS_11_X64_HOST_CHECKPOINT",
+        "evidence": [
+          "docs/2026-09-27-windows-validation.md"
+        ],
+        "boundary": "Windows 11 x64 host validation, 1518 tests. Unsigned candidate returned in artifacts/windows-return-327845ce/; signing, clean-VM and physical-device acceptance are NOT_RUN."
+      }
     },
     {
       "id": "mac-notification-host",

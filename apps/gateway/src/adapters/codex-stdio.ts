@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { closeSync, fstatSync, lstatSync, openSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
+import { constants, realpathSync, unlinkSync, writeSync } from "node:fs";
+import { closeSync, fstatSync, lstatSync, openSync } from "../windows-private-fs.js";
 import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
@@ -12,7 +13,7 @@ export interface OwnedRuntime { pid: number; generation: string; profile_digest:
 const live = new Map<string, CodexStdio>();
 function privatePath(path: string, directory: boolean): void {
   const st = lstatSync(path);
-  if (st.isSymbolicLink() || st.uid !== process.getuid?.() || (st.mode & 0o077) !== 0 ||
+  if (st.isSymbolicLink() || (process.platform !== "win32" && st.uid !== process.getuid?.()) || (st.mode & 0o077) !== 0 ||
       (directory ? !st.isDirectory() : !st.isFile() || st.nlink !== 1)) throw new ClientError("控制配置必须为当前用户的私有路径");
 }
 export function stdioProfile(endpoint: string): { profile: Profile; digest: string; path: string } {
@@ -29,8 +30,8 @@ export function stdioProfile(endpoint: string): { profile: Profile; digest: stri
   if (realpathSync(p.home) !== p.home || realpathSync(p.cwd) !== p.cwd || p.home === p.cwd) throw new ClientError("控制目录必须独立且使用真实路径");
   const config = join(p.home, "config.toml"); privatePath(config, false);
   const binary = realpathSync(p.executable), st = lstatSync(binary);
-  if (!st.isFile() || (st.mode & 0o022) !== 0) throw new ClientError("控制程序路径不安全");
-  const digest = createHash("sha256").update(content).update(readPrivateFileSync(config)).update(JSON.stringify([binary,st.dev,st.ino,st.size,st.mtimeMs])).digest("hex");
+  if (!st.isFile() || (st.mode & 0o022) !== 0 || (process.platform === "win32" && !binary.toLowerCase().endsWith(".exe"))) throw new ClientError("控制程序路径不安全");
+  const digest = createHash("sha256").update(content).update(readPrivateFileSync(config)).update(JSON.stringify([binary,st.dev,String(st.ino),st.size,st.mtimeMs])).digest("hex");
   return { profile: p, digest, path };
 }
 export function ownedRuntime(endpoint: string): OwnedRuntime | null {
@@ -42,7 +43,7 @@ export class CodexStdio extends EventEmitter {
   private readonly child: ChildProcessWithoutNullStreams;
   private readonly descriptor: OwnedRuntime;
   private readonly lock: string;
-  private readonly lockIdentity: { dev: number; ino: number };
+  private readonly lockIdentity: { dev: number; ino: number | bigint };
   private readonly digest: string;
   private closing = false;
   private exited = false;
@@ -55,9 +56,8 @@ export class CodexStdio extends EventEmitter {
     if (live.has(endpoint)) throw new ClientError("私有控制实例已被占用",409);
     this.lock = join(profile.home, "anyvia-writer.lock");
     let fd: number;
-    try { fd = openSync(this.lock, "wx", 0o600); } catch { throw new ClientError("控制实例锁已存在；须核对旧进程后人工恢复",409); }
-    this.lockIdentity = fstatSync(fd); closeSync(fd);
-    writeFileSync(this.lock, JSON.stringify({gateway_pid:process.pid,generation:randomUUID()}), {mode:0o600});
+    try { fd = openSync(this.lock, constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL, 0o600); } catch { throw new ClientError("控制实例锁已存在；须核对旧进程后人工恢复",409); }
+    try { this.lockIdentity = fstatSync(fd); writeSync(fd, JSON.stringify({gateway_pid:process.pid,generation:randomUUID()})); } finally { closeSync(fd); }
     const overrides = ["approval_policy=\"never\"","sandbox_mode=\"read-only\"","web_search=\"disabled\"",
       ...["apps","plugins","remote_plugin","shell_tool","unified_exec","hooks","multi_agent","multi_agent_v2","goals","memories","tool_suggest","code_mode","code_mode_host","image_generation"].map(k => "features."+k+"=false")];
     this.child = spawn(profile.executable, ["app-server","--strict-config","--listen","stdio://", ...overrides.flatMap(v => ["-c",v])], {
@@ -72,7 +72,7 @@ export class CodexStdio extends EventEmitter {
         try { const st=lstatSync(this.lock); if (st.dev===this.lockIdentity.dev && st.ino===this.lockIdentity.ino) unlinkSync(this.lock); } catch { /* Retain changed or unavailable locks. */ }
         this.emit("close"); resolve();
       };
-      this.child.once("exit",finish); this.child.once("error",() => { this.emit("error",new Error("控制子进程启动失败")); finish(); });
+      this.child.once("close",finish); this.child.once("error",() => { this.emit("error",new Error("控制子进程启动失败")); finish(); });
     });
     this.child.stderr.resume();
     this.child.stderr.on("error",()=>this.terminate());

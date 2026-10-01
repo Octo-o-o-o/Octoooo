@@ -1,21 +1,15 @@
+import { accessSync } from "./windows-private-fs.js";
 import {
-  accessSync,
-  closeSync,
   constants,
-  fchmodSync,
-  fstatSync,
   fsyncSync,
   ftruncateSync,
-  lstatSync,
-  mkdirSync,
-  openSync,
   readFileSync,
   readSync,
   realpathSync,
   writeSync,
-  type Stats,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { closeSync, fchmodSync, fstatSync, lstatSync, mkdirSync, openSync, inspectWindowsPath, type PrivateStats as Stats } from "./windows-private-fs.js";
 
 export const SQLITE_SIDECAR_SUFFIXES = ["-wal", "-shm", "-journal"] as const;
 type SqliteSidecarSuffix = (typeof SQLITE_SIDECAR_SUFFIXES)[number];
@@ -57,7 +51,7 @@ interface PrivateCreationIdentity {
   path: string;
   kind: "file" | "directory";
   dev: number;
-  ino: number;
+  ino: number | bigint;
 }
 
 export interface PrivateCleanupHooks {
@@ -280,6 +274,7 @@ function pathNames(absPath: string): string[] {
 }
 
 export function inspectPersistentPath(path: string): InspectedPath {
+  if (process.platform === "win32") return inspectWindowsPath(path);
   const lexical = resolve(path);
   if (!lexical.startsWith("/")) {
     throw new Error("持久化路径不安全");
@@ -615,7 +610,7 @@ export function createPrivateFileIfAbsent(
 export interface PrivateSqliteSidecarIdentity {
   readonly path: string;
   readonly dev: number;
-  readonly ino: number;
+  readonly ino: number | bigint;
 }
 
 export function existingSqliteSidecarIdentities(
@@ -714,7 +709,7 @@ interface PathIdentity {
   lexical: string;
   realpath?: string;
   dev?: number;
-  ino?: number;
+  ino?: number | bigint;
 }
 
 function identityFor(role: string, path: string): PathIdentity {
@@ -953,7 +948,7 @@ export function truncatePrivateFile(path: string, size: number): void {
 export interface PrivateFileSnapshot {
   content: Buffer;
   dev: number;
-  ino: number;
+  ino: number | bigint;
   mode: number;
   nlink: number;
   size: number;
@@ -1166,7 +1161,7 @@ export function copyRegularFileNoFollow(
     openSync(absSource, READ_NOFOLLOW_FLAGS),
   );
   let destFd: number | null = null;
-  let destinationIdentity: { dev: number; ino: number } | null = null;
+  let destinationIdentity: { dev: number; ino: number | bigint } | null = null;
   let pendingError: unknown;
   try {
     destFd = wrapFs("SQLite 文件不是普通文件", () =>

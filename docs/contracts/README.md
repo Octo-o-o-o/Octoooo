@@ -10,6 +10,8 @@
 
 消耗响应独立使用 `consumption/1`，由 `Octoooo-Consumption-Version: 1` 显式协商，不改变旧 WS 协议闭集。唯一 schema 在 `protocol/docs/contracts/consumption/response.schema.json`；本目录为受校验镜像。Node 与 browser 的 `validConsumptionContract` 使用同一 schema；公共类型在 `@anyvia/contracts/resources`。金额为非负整数 microusd 字符串或 null，Token 为安全整数或 null；partial/unknown 不补零，来源日界不被改写。
 
+source-delivery（B1）是独立版本线（`anyvia.source-delivery/1`）的可靠纯通知合同，默认关闭、未部署；合同权威在 [protocol/docs/contracts/source-delivery/README.md](../../protocol/docs/contracts/source-delivery/README.md)，本目录下相关 schema 为生成镜像。
+
 ## 合规校验要求
 
 契约合规不是“任意 JSON Schema validator 返回 true”，而是同时满足：
@@ -99,15 +101,26 @@ JSON 进入：
 
 ## 配额投影（quota）
 
-网关可选地用 `OCTO_QUOTA_COMMAND`（CodexBar CLI）周期采样 provider 用量，聚合为配额投影
-（schema `urn:octoooo:schema:quota:1.1.0`）。相关协议面：
+网关默认向本机官方客户端读额度，聚合为配额投影（schema `urn:octoooo:schema:quota:1.1.0`），
+不再用 CodexBar 的自动网页或浏览器 cookie。默认官方本地读取来源：Codex（只读启动
+`codex app-server` 的 `account/rateLimits/read`）、Claude（钥匙串或 `~/.claude/.credentials.json`
+里的 `claudeAiOauth` 请求官方 `GET /api/oauth/usage`，无登录态才退回状态栏快照
+`OCTO_CLAUDE_USAGE_FILE`）、DeepSeek（官方 API key 读余额）、Kimi（`KIMI_CODE_API_KEY` 或官方 CLI
+未过期 access token）、Grok Build（`grok agent stdio` 的 `x.ai/billing`，缺方法时走官方 CLI 登录态
+billing 接口）、Cursor（本地会话查询 `cursor.com` 用量接口）、GLM / ZCode（`Z_AI_API_KEY` /
+`BIGMODEL_API_KEY` / `ZHIPU_API_KEY` / `GLM_API_KEY` 或本机 key 文件）。Devin 及任何仍靠浏览器
+cookie 的来源不再主动抓取，旧窗口标为历史采样。仅当 `OCTO_QUOTA_OFFICIAL=0` 时才回退
+`OCTO_QUOTA_COMMAND` 采样命令（该命令不会在官方读数开启时执行）；projection 的
+`sampler.configured` 不再等于"配置了命令"，官方读取开启时即为 configured。DeepSeek 余额与当日消费以
+`money:balance:*` / `money:today:*` 前缀窗口进入 usage facts，metric 复用 `token_count`，
+显示层按该前缀格式化 ¥/$。相关协议面：
 
 - scope：`quota:view`（surface role 可持有；只在配对批准时写入，旧 token 需 revoke 后重新配对）。
 - WS 下行：`auth.ok` + `sync` 之后，若设备持 `quota:view`，服务端发 `{type:"quota.sync", quota:<projection>}`；
   每次采样成功向仍已认证且持该 scope 的会话广播其对象授权范围内的投影 `{type:"quota.updated", quota:<projection>}`。
   无该 scope 的会话不收任何 quota 帧；无 client→server 的 quota 消息类型。
 - REST：`GET /v1/quota` → `{quota:<projection>}`；设备 Bearer token + `x-octo-device-id` 需持
-  `quota:view`（缺失 → 403），或 owner token。未配置采样命令时照常 200，projection 的
+  `quota:view`（缺失 → 403），或 owner token。官方读取与回退命令都不可用时照常 200，projection 的
   `sampler.configured=false`。
 - projection 的 `used_percent` 为来源原值（可超过 100，null 表示未知），采样失败保留历史窗口行；
   `stale` 由采样超时、未来样本及窗口已重置但未重新采样共同判定；重置不把用量归零。projection 不带 `protocol_version`

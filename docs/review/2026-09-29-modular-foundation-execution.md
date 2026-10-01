@@ -1,5 +1,7 @@
 # AF00–AF08 模块化底座执行记录
 
+> 2026-10-01：a700203 已合入 main；随后 a2cf8a3（B1/官方配额/会话活动时间/Mosaico 归档）与 Windows 桌面合并（47e1a8e）见 git log。
+
 本记录对应[唯一方案](../plan/2026-09-29-modular-open-source-foundation.md)与[已采纳实施范围](../plan/2026-09-29-modular-open-source-foundation-IMPL-PROMPT.md)。状态：继续实施检查点已完成 Linux arm64 容器及 macOS x64/Rosetta 的新增验证；最新 arm64 全量回归和双架构 DMG 走查通过。整体验收仍缺真实 Provider、物理设备/签名、人工与权利条件；详见末节。当前宿主直接实施；不调用额外 Agent。用户于09-30新增授权：补齐可实施缺口、完整刷新UI并复查，通过后commit/push到现有私有GitHub；不公开发行或替换日用实例。
 
 ## 候选与恢复

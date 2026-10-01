@@ -153,18 +153,25 @@ pnpm exec tsx src/cli.ts pair approve <code> \
 
 ### 配额/用量投影（可选）
 
-`.env` 设置 `OCTO_QUOTA_COMMAND`（CodexBar CLI 完整命令行）后，网关按
-`OCTO_QUOTA_INTERVAL_MS`（默认 300000，下限 60000）周期采样，单次超时 `OCTO_QUOTA_TIMEOUT_MS`
+网关默认向本机官方客户端读额度，不再用 CodexBar 的自动网页或浏览器 cookie：
+
+- Codex：只读启动 `codex app-server`，调用 `account/rateLimits/read`；登录仍由 Codex 自己保管。
+- Claude：只读钥匙串或 `~/.claude/.credentials.json` 里的 `claudeAiOauth`，请求官方 `GET /api/oauth/usage`；
+  没有这份登录态时才退回状态栏快照 `OCTO_CLAUDE_USAGE_FILE`（超过 15 分钟视为没有会话）。
+- DeepSeek：官方 API key 读余额，平台登录仍有效时再读当日消费；余额/当日消费以
+  `money:balance:*` / `money:today:*` 前缀窗口进入 usage facts（metric 复用 `token_count`，显示层按前缀格式化 ¥/$）。
+- Kimi：`KIMI_CODE_API_KEY` 或官方 CLI 未过期 access token。
+- Grok Build：先问 `grok agent stdio` 的 `x.ai/billing`，该方法不存在时改用官方 CLI 登录态的 billing 接口。
+- Cursor / Grok Bot：只读 Cursor 本地会话查询 `cursor.com` 用量接口。
+- GLM / ZCode：`Z_AI_API_KEY` / `BIGMODEL_API_KEY` / `ZHIPU_API_KEY` / `GLM_API_KEY` 或本机一行 key 文件。
+- Devin 及任何仍靠浏览器 cookie 的来源不再主动抓取；旧窗口保留并标为历史采样。
+
+仅当 `OCTO_QUOTA_OFFICIAL=0` 时才回退 `OCTO_QUOTA_COMMAND` 采样命令（官方读数开启时该命令不会执行）。
+采样按 `OCTO_QUOTA_INTERVAL_MS`（默认 300000，下限 60000）周期进行，单次超时 `OCTO_QUOTA_TIMEOUT_MS`
 （默认 90000），超过 `OCTO_QUOTA_STALE_MS`（默认 max(3×interval, 900000)）未更新的窗口在投影里
 标 `stale:true`。采样失败只更新 sampler 状态、保留历史窗口；`used_percent` 原样透传不钳制。
-Devin 账户日/周额度走 CodexBar provider `devin`（Chrome 会话）。官方 `devin /usage` 只报会话消耗，
-不能作为账户采样源；在 CodexBar Settings 启用 Devin 后，下一次采样进入用量投影。
-Grok Build 账户积分走 CodexBar provider `grok`（`grok-cli-proxy` / SuperGrok）。官方 `grok usage`
-只报会话 token/cost；CodexBar `xai` 是另一套开发者预付费，不要当成 Grok Build。
-GLM 账户额度走 CodexBar provider `zai`（智谱 / Z.ai），投影标签为 GLM。CodexBar 未配置 Z.ai
-会话时会报 `No available fetch strategy for zai`，采样跳过该条、不写窗口。
-持有 `quota:view` 的 Surface 认证后收 `quota.sync`，采样成功时收 `quota.updated`；
-`GET /v1/quota` 接受设备 token + `quota:view` 或 owner token。未配置命令时这些接口照常工作，
+持有 `quota:view` 的 Surface 认证后收 `quota.sync`，采样成功或失败时收 `quota.updated`；
+`GET /v1/quota` 接受设备 token + `quota:view` 或 owner token。官方读取与回退命令都不可用时这些接口照常工作，
 projection 如实报告 `sampler.configured:false`。
 
 旧设备 token 不含 `quota:view`：不会收到 quota 数据（REST 403），不会崩溃。升级走再批准——
