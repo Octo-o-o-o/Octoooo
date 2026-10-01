@@ -143,7 +143,7 @@ std::vector<std::pair<std::string, UsageWindow>> featured(const std::string& pro
         const double vb = b.has_value ? b.value : -1;
         return va > vb;
     });
-    if (filtered.size() > 2) filtered.resize(2);
+    if (filtered.size() > 3) filtered.resize(3);
     std::sort(filtered.begin(), filtered.end(), [](const UsageWindow& a, const UsageWindow& b) {
         const int ma = a.window_minutes < 0 ? 2147483647 : a.window_minutes;
         const int mb = b.window_minutes < 0 ? 2147483647 : b.window_minutes;
@@ -209,6 +209,14 @@ bool opaque_account_text(const std::string& value) {
 
 std::string usage_label(const UsageWindow& item) {
     if (!item.has_value || !std::isfinite(item.value) || item.value < 0) return "未知";
+    if (item.window.rfind("money:", 0) == 0) {
+        const bool usd = item.window.size() >= 4 && item.window.compare(item.window.size() - 4, 4, ":usd") == 0;
+        std::ostringstream oss;
+        oss.setf(std::ios::fixed);
+        oss.precision(2);
+        oss << (usd ? "$" : "¥") << item.value;
+        return oss.str();
+    }
     if (item.metric == "token_count") return token_label(item.value);
     std::ostringstream oss;
     if (item.value == static_cast<int>(item.value)) oss << static_cast<int>(item.value);
@@ -225,6 +233,8 @@ std::string usage_window_name(const UsageWindow& item) {
     if (item.window == "token:7d") return "7 天";
     const auto titled = trim(item.title);
     if (!titled.empty()) return titled;
+    if (item.window.rfind("money:balance", 0) == 0) return "余额";
+    if (item.window.rfind("money:today", 0) == 0) return "今日";
     const auto duration = minutes_label(item);
     if (lower(item.provider) == "cursor") {
         if (item.window.compare(0, 6, "extra:") == 0) return humanize_extra(item.window);

@@ -70,6 +70,7 @@ export function buildProjection(
       last_success_at: state.last_success_at,
       last_error: state.last_error === null ? null
         : /^部分来源不可用（\d+ 项），保留历史窗口$/u.test(state.last_error)
+          || /^部分来源没有官方读数（[^，]{1,120}），保留历史窗口$/u.test(state.last_error)
           ? state.last_error : QUOTA_FAILURE,
     },
     accounts,

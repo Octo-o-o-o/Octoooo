@@ -6,7 +6,7 @@
 让一条事项在所有设备间共享唯一的权威状态（读没读，只记一次）。
 用薄核心契约 + adapter 组合既有生态实现，不重新造轮子。第一块要点亮的屏：M5Stack Tab5。
 
-当前主线包含 v1/1.1 网关、CORE 日用修复、r6 对象授权与一致同步、来源/用量事实、独立设备 TLS 与原生推送服务，以及 Tab5、AI Passport 与 ESP-Mosaico（ESP32-S31，构建验证通过、未上真机）固件。r6 的 `/v2/sync/*` 使用 1.2.0 增量合同，旧 REST/WS 握手仍支持 1.0.0/1.1.0。两种版本维度不能混为一谈。
+当前主线包含 v1/1.1 网关、CORE 日用修复、r6 对象授权与一致同步、来源/用量事实、独立设备 TLS 与原生推送服务，以及 Tab5 和 AI Passport 固件（ESP-Mosaico 固件因设备退货已归档至 artifacts/mosaico-firmware/）。r6 的 `/v2/sync/*` 使用 1.2.0 增量合同，旧 REST/WS 握手仍支持 1.0.0/1.1.0。两种版本维度不能混为一谈。
 
 2026-09-27 已将本地架构 worktree 和会话扫描候选整合至 main，并完成近两周文档与 commit 双向核对和缺陷修复；验收与提交状态见 [本轮记录](docs/review/2026-09-27-main-reconciliation.md)，文档入口见 [docs/README.md](docs/README.md)。历史阶段的未到货、未实施或门禁结果仅描述当时状态，不能覆盖当前记录。
 
@@ -60,19 +60,29 @@ skipped/warning，不表示本轮已跑过；物理项保持 ⚠️，helper 不
 pnpm gate
 ```
 
-## 配额/用量投影（可选）
+## 配额/用量投影
 
-设置 `OCTO_QUOTA_COMMAND` 后，网关周期性执行 CodexBar CLI（`usage --format json`），把各
-provider 的用量窗口聚合为 quota 投影：认证后向持有 `quota:view` scope 的 Surface 发送
-`quota.sync`，采样成功或失败时广播 `quota.updated`，并提供 `GET /v1/quota`
-（设备 token + `quota:view` scope，或 owner token）。未设置命令时 projection 如实报告
-`sampler.configured:false`。环境键（见 `.env.example`）：
+网关默认向本机官方客户端读额度，不再用 CodexBar 的自动网页或浏览器 cookie。认证后向持有
+`quota:view` 的 Surface 发送 `quota.sync`，采样成功或失败时广播 `quota.updated`，并提供
+`GET /v1/quota`（设备 token + `quota:view`，或 owner token）。
 
-- `OCTO_QUOTA_COMMAND`：完整命令行，支持单双引号拆分，例如
-  `/Applications/CodexBar.app/Contents/Helpers/CodexBarCLI usage --format json`。
+- Codex：只读启动 `codex app-server`，调用 `account/rateLimits/read`。登录仍由 Codex 自己保管。
+- Claude：只读本机 Claude Code 钥匙串或 `~/.claude/.credentials.json` 里的 `claudeAiOauth`，请求官方
+  `GET /api/oauth/usage`。不刷新 token，不读浏览器 cookie，也不定期拉起 `claude`。没有这份登录态时，才退回已经在跑的状态栏快照
+  （`OCTO_CLAUDE_USAGE_FILE`，超过 15 分钟视为没有会话）。
+- DeepSeek Harness：用官方 API key 读余额。DeepSeek Harness 自己保存的平台登录若仍然有效，再读当天消费金额。官方余额接口没有按天消费。
+- Kimi Code：`KIMI_CODE_API_KEY`，或只读官方 CLI 尚未过期的 access token。不读浏览器 cookie，也不刷新 token。
+- Grok Build：先问 `grok agent stdio` 的 `x.ai/billing`。这个方法不存在时，改用官方 CLI 登录态调用它自己的 billing 接口，不读浏览器 cookie。
+- Cursor 与 Grok Bot：只读 Cursor 应用自己的本地会话，向 `cursor.com` 的用量接口查询。Grok Bot 是 Cursor 账号上的附加窗口，不是 Grok Build。
+- GLM / ZCode：`Z_AI_API_KEY`，或智谱 `BIGMODEL_API_KEY` / `ZHIPU_API_KEY` / `GLM_API_KEY`，以及本机已有的一行 key 文件。这是编码套餐额度，不是 ZCode 会话里的 token 计数。
+- Devin 以及任何仍要靠浏览器 cookie 的来源不再主动抓取。旧窗口留着，并标成历史采样。
+
+`OCTO_QUOTA_OFFICIAL=0` 才改回 `OCTO_QUOTA_COMMAND`。那条命令不会在官方读数开启时执行。
+
 - `OCTO_QUOTA_INTERVAL_MS`：采样间隔，默认 300000，下限 60000。
-- `OCTO_QUOTA_TIMEOUT_MS`：单次采样子进程超时，默认 90000。
+- `OCTO_QUOTA_TIMEOUT_MS`：单次采样超时，默认 90000。
 - `OCTO_QUOTA_STALE_MS`：超过该时长未更新则窗口标 `stale:true`，默认 max(3×interval, 900000)。
+- `OCTO_CLAUDE_USAGE_FILE`：Claude 状态栏快照路径。
 
 `used_percent` 原样透传（可超过 100；null 表示来源未知）；采样失败只更新 sampler 状态，
 历史窗口行保留。缺少有效 `usage.updatedAt` 的来源不导入，接收时刻不能冒充采样时刻；旧采样不覆盖

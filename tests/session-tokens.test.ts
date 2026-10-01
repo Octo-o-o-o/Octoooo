@@ -85,7 +85,7 @@ describe("scanSessionTokens", () => {
     const home = tempDir();
     const recent = now - 2 * hour;
     const older = now - 3 * day;
-    writeJsonl(join(home, ".dsh", "sessions", "--Users-demo-App--", "session-dsh-1", "session.v3.jsonl"), [
+    writeJsonl(join(home, ".dsh", "sessions", "--Users-demo-App--", "session-dsh-1", "session.v4.jsonl"), [
       { type: "user/message", data: { text: "SECRET_DSH_PROMPT" }, time: older },
       {
         type: "assistant/message",

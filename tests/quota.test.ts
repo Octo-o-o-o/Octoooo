@@ -135,6 +135,8 @@ function cliPayload(updatedAt: string): unknown {
 function quotaConfig(command: string | null, overrides: Partial<QuotaConfig> = {}): QuotaConfig {
   return {
     command,
+    official: false,
+    claudeUsageFile: null,
     intervalMs: 300_000,
     timeoutMs: 10_000,
     staleMs: 900_000,

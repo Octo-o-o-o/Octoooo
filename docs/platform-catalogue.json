@@ -875,8 +875,8 @@
     {
       "id": "mosaico",
       "family": "firmware",
-      "source": "firmware/mosaico",
-      "build": "idf.py build (cwd: firmware/mosaico)",
+      "source": "artifacts/mosaico-firmware (archived; restore to firmware/mosaico to build)",
+      "build": "archived; see artifacts/mosaico-firmware/ARCHIVE.md",
       "platform": [
         "ESP32-S31"
       ],
@@ -884,7 +884,7 @@
       "maintenance": {
         "owner": null,
         "backupReviewer": null,
-        "status": "UNCONFIRMED"
+        "status": "ARCHIVED"
       },
       "acceptance": {
         "build": "PASSED_CONFIGURED_FIRMWARE_BUILD_CHECKPOINT",
@@ -896,8 +896,8 @@
         "recovery": "NOT_RUN",
         "soak": "NOT_RUN"
       },
-      "supportPolicy": "existing promises unchanged; current candidate not yet accepted",
-      "notes": "Board manager defaults applied to fresh IDF6.2 scratch build; no flash",
+      "supportPolicy": "archived 2026-09-29: device returned by owner; no active support",
+      "notes": "Board manager defaults applied to fresh IDF6.2 scratch build; no flash. Device returned before real-board validation; source tree archived under artifacts/mosaico-firmware/.",
       "evidence": "docs/review/2026-09-29-modular-foundation-execution.md",
       "buildCheckpoints": {
         "status": "PASSED_CHECKPOINT_REVALIDATION_REQUIRED",

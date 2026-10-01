@@ -6,7 +6,7 @@
 |---|---|---|
 | M5Stack Tab5 | [tab5](tab5/README.md) | ESP32-P4 + C6，横屏触摸、语音及 SD 媒体；真机抓屏见该目录「真机抓屏」；实机历史见该目录 |
 | FoloToy AI Passport | [ai-passport](ai-passport/README.md) | ESP32-C3，240×320、三个按键；2026-09-12 已刷入、配对及真实用量同步；修正版物理体验待验 |
-| Espressif ESP-Mosaico | [mosaico](mosaico/README.md) | ESP32-S31NRV16，480×480 AMOLED 触屏 + ES8311 + IMU/磁力计/电量计 + SPI NAND；IDF master v6.2.0 编译已过，真机未验证 |
+| Espressif ESP-Mosaico | 已归档 → [../artifacts/mosaico-firmware/](../artifacts/mosaico-firmware/ARCHIVE.md) | 设备已退货（2026-09-29）；源码保留于归档目录，IDF master v6.2.0 编译已过，真机未验证 |
 | Waveshare ESP32-S3-Touch-AMOLED-1.75C | 现有外部 Round Agent Monitor 仓库 | 以下为整合评估，本次未迁移或刷写微雪 |
 
 ## 微雪项目的整合结论（2026-09-12）

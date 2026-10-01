@@ -207,6 +207,14 @@ void test_usage_board() {
     tokens.has_value = true;
     tokens.value = 15000;
     expect(usage_label(tokens) == "1.5 万 token", "token wan label");
+    UsageWindow balance;
+    balance.window = "money:balance:cny";
+    balance.metric = "token_count";
+    balance.has_value = true;
+    balance.value = 370.72;
+    balance.title = "余额";
+    expect(usage_label(balance) == "¥370.72", "money balance label");
+    expect(usage_window_name(balance) == "余额", "money balance name");
     UsageWindow weekly;
     weekly.window = "token:7d";
     expect(usage_window_name(weekly) == "7 天", "7d window name");

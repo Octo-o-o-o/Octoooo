@@ -1,3 +1,7 @@
+import { createHash } from "node:crypto";
+import { SourceDeliveryService } from "../modules/source-delivery/application/service.js";
+import { sourceDeliveryDeviceCredentialExists, SqliteSourceDeliveryRepository } from "../adapters/sqlite/source-delivery.js";
+import { validateSourceDeliveryConfig } from "../adapters/source-delivery/config.js";
 import type Database from "better-sqlite3";
 import { PresentationService } from "../modules/presentation/application/service.js";
 import type { PresentationContext } from "../modules/presentation/ports/context.js";
@@ -44,4 +48,15 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {
   return new PresentationService(new SqlitePresentationRepository(db), new SqliteAvatarRepository(db), createPresentationMedia(deps), deps);
+}
+
+export function composeSourceDeliveries(config: GatewayConfig, store: Store, activities: ActivityService,
+  authorization: QueryAuthorization, providers: ProviderRegistry, publish: ConstructorParameters<typeof SourceDeliveryService>[3]): SourceDeliveryService | null {
+  if (!config.sourceDeliveries) return null;
+  const sources = validateSourceDeliveryConfig(config.sourceDeliveries).sources;
+  const reserved = [config.ownerToken, config.sourceToken].map(token => createHash("sha256").update(token).digest("hex"));
+  const dedicated = (digest: string) => !reserved.includes(digest) && !sourceDeliveryDeviceCredentialExists(store, digest);
+  if (sources.some(source => !dedicated(source.tokenSha256))) throw new Error("source-delivery credentials must be dedicated");
+  return new SourceDeliveryService(new SqliteSourceDeliveryRepository(store), activities,
+    id => sources.some(source => source.sourceId === id && source.enabled && dedicated(source.tokenSha256)) && providers.get(id)?.allowlisted === true && authorization.enabled("source", id), publish);
 }

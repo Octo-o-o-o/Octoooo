@@ -61,8 +61,9 @@ export class SourceObservations {
   scanSuperseded(input: ObservationInput, activityAt: number | undefined, historyMs: number): boolean {
     this.repository.pruneHooks(Date.now() - historyMs);
     const hook = this.repository.hook(sourceIdentityKey(input, input.native_id));
-    // Stop can be followed by transcript bookkeeping; only later activity overrides its fact.
-    return hook !== undefined && hook.status !== input.status && activityAt !== undefined && activityAt <= hook.observed_at + 30_000;
+    // Dated Claude/Codex activity distinguishes actual input from transcript bookkeeping.
+    const graceMs = ["claude-code", "codex", "kimi", "glm"].includes(input.source_id) ? 0 : 30_000;
+    return hook !== undefined && hook.status !== input.status && (activityAt === undefined || activityAt <= hook.observed_at + graceMs);
   }
   /** `previous` is the status of the observation that was current for this task before this call (null when first seen). */
   ingest(input: ObservationInput, now = new Date().toISOString(), attention = false): { changed: boolean; observation: SourceObservation; previous: SourceStatus | null } {

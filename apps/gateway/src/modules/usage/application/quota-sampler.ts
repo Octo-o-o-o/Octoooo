@@ -1,13 +1,16 @@
 import type { UsageFacts } from "./service.js";
 import type { QuotaRepository, QuotaConfig, QuotaCommand } from "../ports/quota.js";
+import type { OfficialSample } from "../domain/official-quota.js";
 import { parseQuotaCliOutput } from "../domain/quota-parser.js";
 import { QUOTA_FAILURE } from "./quota-projection.js";
+export interface OfficialQuotaSource { collect(signal: AbortSignal): Promise<OfficialSample> }
 export interface QuotaSamplerDeps {
   config: QuotaConfig;
   store: QuotaRepository;
   onUpdate?: () => void;
   facts: UsageFacts;
   command: QuotaCommand;
+  officialSource?: OfficialQuotaSource;
 }
 
 export class QuotaSampler {
@@ -15,6 +18,7 @@ export class QuotaSampler {
   private readonly config: QuotaConfig;
   private readonly store: QuotaRepository;
   private readonly command: QuotaCommand;
+  private readonly officialSource: OfficialQuotaSource | null;
   private readonly onUpdate: () => void;
   private timer: NodeJS.Timeout | null = null;
   private inFlight: Promise<boolean> | null = null;
@@ -25,14 +29,20 @@ export class QuotaSampler {
     this.store = deps.store;
     this.facts = deps.facts;
     this.command = deps.command;
+    this.officialSource = deps.officialSource ?? null;
     this.facts.importLegacy(deps.store.listQuotaWindows());
     this.onUpdate = deps.onUpdate ?? ((): void => {});
   }
 
+  private usesOfficial(): boolean {
+    return this.config.official === true && this.officialSource !== null;
+  }
+
   start(): void {
-    this.store.setQuotaSamplerConfigured(this.config.command !== null);
-    if (this.config.command === null) this.facts.health("codexbar-cli", "unconfigured");
-    if (this.config.command === null || this.timer !== null) return;
+    const configured = this.usesOfficial() || this.config.command !== null;
+    this.store.setQuotaSamplerConfigured(configured);
+    if (!configured) this.facts.health("codexbar-cli", "unconfigured");
+    if (!configured || this.timer !== null) return;
     void this.sampleNow();
     this.timer = setInterval(() => {
       void this.sampleNow();
@@ -50,7 +60,7 @@ export class QuotaSampler {
   }
 
   async sampleNow(): Promise<boolean> {
-    if (this.config.command === null) return false;
+    if (!this.usesOfficial() && this.config.command === null) return false;
     // 并发调用并入进行中的采样，保证等待者拿到的是完成后的状态
     if (this.inFlight !== null) return this.inFlight;
     const run = this.performSample();
@@ -63,6 +73,7 @@ export class QuotaSampler {
   }
 
   private async performSample(): Promise<boolean> {
+    if (this.usesOfficial()) return this.performOfficialSample();
     const command = this.config.command;
     if (command === null) return false;
     const controller = new AbortController();
@@ -99,4 +110,48 @@ export class QuotaSampler {
       if (this.controller === controller) this.controller = null;
     }
   }
+
+  private async performOfficialSample(): Promise<boolean> {
+    const controller = new AbortController();
+    this.controller = controller;
+    this.store.recordQuotaAttempt(new Date().toISOString());
+    try {
+      if (this.officialSource === null) throw new Error("official quota source is not configured");
+      const sample = await this.officialSource.collect(controller.signal);
+      if (controller.signal.aborted) return false;
+      const amounts = sample.amounts ?? [];
+      const refreshed = sample.refreshedProviders ?? [];
+      if (sample.rows.length === 0 && amounts.length === 0 && refreshed.length === 0) {
+        this.facts.health("provider-api", sample.unavailable.length > 0 ? "partial_failure" : "unconfigured");
+        if (sample.unavailable.length === 0) this.store.recordQuotaSuccess(new Date().toISOString());
+        else this.store.recordQuotaFailure(new Date().toISOString(), `部分来源没有官方读数（${sample.unavailable.join("、")}），保留历史窗口`);
+        this.onUpdate();
+        return sample.unavailable.length === 0;
+      }
+      const sampledAt = new Date().toISOString();
+      this.store.runInTransaction(() => {
+        if (sample.rows.length > 0) {
+          this.store.replaceQuotaWindowsFromSample(sample.rows);
+          this.facts.importLegacy(sample.rows, "provider-api");
+          this.facts.forgetExcept(sample.rows);
+        }
+        this.facts.replaceAmounts(refreshed, amounts, sampledAt);
+      });
+      this.facts.health("provider-api", sample.unavailable.length > 0 ? "partial_failure" : "healthy");
+      this.store.recordQuotaSuccess(new Date().toISOString());
+      if (sample.unavailable.length > 0) {
+        this.store.recordQuotaFailure(new Date().toISOString(), `部分来源没有官方读数（${sample.unavailable.join("、")}），保留历史窗口`);
+      }
+      this.onUpdate();
+      return true;
+    } catch {
+      if (controller.signal.aborted) return false;
+      this.facts.health("provider-api", "unreachable");
+      this.store.recordQuotaFailure(new Date().toISOString(), QUOTA_FAILURE);
+      this.onUpdate();
+      return false;
+    } finally {
+      if (this.controller === controller) this.controller = null;
+    }
+    }
 }

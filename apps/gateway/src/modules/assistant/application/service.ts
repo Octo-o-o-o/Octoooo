@@ -683,7 +683,7 @@ export class AssistantService {
     };
     const items = shown.map((item, index) => ({
       ref: index + 1, kind: "usage" as const,
-      title: `${usageProviderLabel(item.value.provider)} ${usageWindowLabel(item.value.window, item.value.window_minutes)} ${formatUsageValue(item.value.metric, item.value.value)}`,
+      title: `${usageProviderLabel(item.value.provider)} ${usageWindowLabel(item.value.window, item.value.window_minutes)} ${formatUsageValue(item.value.metric, item.value.value, item.value.window)}`,
       status: item.value.stale ? "stale" : "fresh", source: item.value.provider, at: item.value.observed_at,
       ...(item.value.stale ? { stale: true } : {}),
     }));
@@ -692,7 +692,7 @@ export class AssistantService {
       const conflict = item.value.conflict ? " · 采样有冲突" : "";
       const inner = item.value.account_label && item.value.account_label.toLowerCase() !== item.value.provider.toLowerCase()
         ? ` · ${item.value.account_label}` : "";
-      return `${index + 1}. ${usageProviderLabel(item.value.provider)}${inner} · ${usageWindowLabel(item.value.window, item.value.window_minutes)} · ${formatUsageValue(item.value.metric, item.value.value)}${stale}${conflict}`;
+      return `${index + 1}. ${usageProviderLabel(item.value.provider)}${inner} · ${usageWindowLabel(item.value.window, item.value.window_minutes)} · ${formatUsageValue(item.value.metric, item.value.value, item.value.window)}${stale}${conflict}`;
     });
     const staleCount = matched.filter((item) => item.value.stale).length;
     const more = matched.length > shown.length ? `，先列出 ${shown.length} 条` : "";
@@ -713,7 +713,7 @@ export class AssistantService {
     const value = fact.value;
     return [
       `${usageProviderLabel(value.provider)} · ${usageWindowLabel(value.window, value.window_minutes)}`,
-      formatUsageValue(value.metric, value.value),
+      formatUsageValue(value.metric, value.value, value.window),
       `账号：${usageAccountLabel(value.account, value.account_label)}`,
       `采样：${ago(value.observed_at, this.deps.now())}`,
       value.stale ? "旧采样 · 非实时" : "采样有效",

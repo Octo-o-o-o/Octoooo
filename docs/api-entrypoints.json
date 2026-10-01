@@ -8,7 +8,8 @@
     "id": "handler-specific device/source/opaque ID and URL decoding",
     "code": "six decimal digits",
     "signature": "64 lowercase hex HMAC",
-    "asset": "[A-Za-z0-9._-]{1,64}"
+    "asset": "[A-Za-z0-9._-]{1,64}",
+    "deliveryId": "lowercase canonical UUID v4"
   },
   "additionalBoundaries": {
     "deviceTLS": "apps/gateway/src/device-ingress.ts deviceHttpAllowed/deviceSocketAllowed are a narrower allowlist, not a separate business implementation",
@@ -20,7 +21,8 @@
     "resourceReads": "apps/gateway/src/gateway/resources-http.ts owns source/usage/consumption/sync GET handlers; core services receive typed actors and query values, not HTTP/SQLite objects.",
     "routeRegistration": "Each HTTP method/path in this index is registered by Fastify from gateway/http-routes.ts; per-route raw onRequest preserves byte limits and protocol validation. Unknown/malformed requests use the same rejection adapter. This registry does not imply all application extraction is finished.",
     "workerLifecycle": "gateway/workers.ts registers construction-owned worker cleanup, before-ready/ready starts and ordered stop/drain; startup failure and stop-during-start share the same cleanup ownership.",
-    "negotiation": "gateway/protocol.ts owns HTTP/WS version and capability/profile parsing plus legacy projections; application authorization remains separate."
+    "negotiation": "gateway/protocol.ts owns HTTP/WS version and capability/profile parsing plus legacy projections; application authorization remains separate.",
+    "sourceDelivery": "Literal loopback socket and exact Host; Origin denied; dedicated source hash credentials and existing management switches. No device TLS or relay admission. Worker source-delivery drains before persistence close. Restore quarantines ledger and rotates receiver epoch; explicit reconciliation needed before reopening."
   },
   "domains": {
     "activity": {
@@ -238,6 +240,19 @@
       "writes": [],
       "effects": [
         "fixed public static file response"
+      ]
+    },
+    "sourceDelivery": {
+      "authority": "apps/gateway/src/modules/source-delivery/application/service.ts",
+      "storage": "apps/gateway/src/adapters/sqlite/source-delivery.ts",
+      "writes": [
+        "source_delivery_receiver",
+        "source_deliveries",
+        "activities",
+        "events"
+      ],
+      "effects": [
+        "commit before Activity routing, broadcast and existing push policies; pending recovery only; unknown never replayed"
       ]
     }
   },
@@ -4472,6 +4487,41 @@
       "id": "E194",
       "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
       "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "id": "http.sourceDelivery.accept",
+      "transport": "HTTP",
+      "method": "PUT",
+      "entry": "/v2/source-deliveries/:uuid",
+      "actor": "source",
+      "useCase": "sourceDelivery.accept",
+      "authority": "apps/gateway/src/modules/source-delivery/application/service.ts",
+      "handler": "apps/gateway/src/gateway/source-delivery-http.ts",
+      "writes": [
+        "source_delivery_receiver",
+        "source_deliveries",
+        "activities",
+        "events"
+      ],
+      "sideEffects": [
+        "pure Activity routing after commit"
+      ],
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
+    },
+    {
+      "id": "http.sourceDelivery.query",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/source-deliveries/:uuid",
+      "actor": "source",
+      "useCase": "sourceDelivery.query",
+      "authority": "apps/gateway/src/modules/source-delivery/application/service.ts",
+      "handler": "apps/gateway/src/gateway/source-delivery-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "closed no-store receipt response; no external action"
+      ],
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
     }
   ]
 }

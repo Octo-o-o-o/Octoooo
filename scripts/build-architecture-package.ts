@@ -75,7 +75,7 @@ copy("tests/firmware/tab5-page.c", "c/tab5-page-test.c");
 for (const file of files(join(root, "examples/architecture/c-host"))) copy(relative(root, file), `c/${relative(join(root, "examples/architecture/c-host"), file)}`);
 const vendor = JSON.parse(readFileSync(join(output, "c/vendor/sources.json"), "utf8")) as { files: Record<string, { sha256: string }> };
 for (const [name, expected] of Object.entries(vendor.files)) assert.equal(hash(join(output, "c/vendor", name)), expected.sha256);
-compileTypeScript([join(root, "protocol/src/contracts.ts"), join(root, "protocol/src/contracts-r6.ts"), join(root, "protocol/src/owner-contracts.ts"), join(root, "protocol/src/sync-types.ts"), join(root, "protocol/src/types.ts"), join(root, "protocol/src/resources.ts")], join(root, "protocol/src"), join(output, "node"));
+compileTypeScript([join(root, "protocol/src/source-delivery.ts"), join(root, "protocol/src/contracts.ts"), join(root, "protocol/src/contracts-r6.ts"), join(root, "protocol/src/owner-contracts.ts"), join(root, "protocol/src/sync-types.ts"), join(root, "protocol/src/types.ts"), join(root, "protocol/src/resources.ts")], join(root, "protocol/src"), join(output, "node"));
 const schemaMap = Object.fromEntries(files(join(output, "docs/contracts")).map((file) =>
   [relative(join(output, "docs/contracts"), file), readFileSync(file, "utf8")]));
 const browserAjv = new Ajv2020({ strict: true, allErrors: true, inlineRefs: false, code: { source: true } });

@@ -8,6 +8,8 @@ export function quarantineRestoredWork(database: Database.Database): Record<stri
       changed[table] = database.prepare(sql).run().changes;
     }
   };
+  apply("source_delivery_receiver", "UPDATE source_delivery_receiver SET available=0, epoch=lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || substr(lower(hex(randomblob(2))),2) || '-8' || substr(lower(hex(randomblob(2))),2) || '-' || lower(hex(randomblob(6)))");
+  apply("source_deliveries", "UPDATE source_deliveries SET state='unknown' WHERE state IN ('pending','sending')");
   apply("agent_messages", `UPDATE agent_messages SET state='delivery_unknown', reason='backup_restore_requires_reconciliation', revision=revision+1
     WHERE state IN ('queued','dispatching','delivered')`);
   apply("agent_sessions", "UPDATE agent_sessions SET paused=1");

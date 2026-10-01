@@ -1,3 +1,4 @@
+import { sourceDeliveryConfigFile, type SourceDeliveryConfig } from "./adapters/source-delivery/config.js";
 import { ExternalConnectors } from "./adapters/external-connectors.js";
 import { ExternalSources } from "./adapters/external-sources.js";
 import { parseFeishuConfig, type FeishuConfig } from "./channels/feishu/protocol.js";
@@ -20,6 +21,7 @@ import type { NtfyConfig } from "./adapters/ntfy.js";
 import type { AssistantLlmConfig } from "./assistant-llm.js";
 
 export interface GatewayConfig {
+  sourceDeliveries?: SourceDeliveryConfig | undefined;
   externalConnectors?: ExternalConnectors | undefined;
   externalSources?: ExternalSources | undefined;
   feishu?: FeishuConfig;
@@ -86,7 +88,15 @@ export function parseQuotaConfig(env: NodeJS.ProcessEnv): QuotaConfig {
     "OCTO_QUOTA_STALE_MS",
     Math.max(3 * intervalMs, QUOTA_MIN_STALE_MS),
   );
-  return { command, intervalMs, timeoutMs, staleMs };
+  const claudeUsageFile = env.OCTO_CLAUDE_USAGE_FILE?.trim();
+  return {
+    command,
+    intervalMs,
+    timeoutMs,
+    staleMs,
+    official: env.OCTO_QUOTA_OFFICIAL !== "0",
+    claudeUsageFile: claudeUsageFile ? claudeUsageFile : null,
+  };
 }
 
 export interface SttConfig {
@@ -295,6 +305,7 @@ export function loadConfig(
   });
 
   return {
+    sourceDeliveries: sourceDeliveryConfigFile(env.OCTO_SOURCE_DELIVERIES_FILE),
     externalConnectors: ExternalConnectors.fromFile(env.OCTO_CONNECTORS_FILE, env),
     externalSources: ExternalSources.fromFile(env.OCTO_SOURCE_CONNECTORS_FILE, env),
     serveWeb: env.OCTO_SERVE_WEB !== "false",

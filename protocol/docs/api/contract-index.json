@@ -1564,6 +1564,118 @@
       "browserEntry": "@anyvia/contracts/browser",
       "httpOperations": [],
       "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:source-delivery:error:1",
+      "schema": "../contracts/source-delivery/error.schema.json",
+      "sha256": "4fe2ce4a92ac78eb6cf5f3f1ad3ab627af1d6361e5dfe27a66c7cd05d1272d2d",
+      "consumers": [
+        "apps/gateway/src/gateway/source-delivery-http.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "protocol/docs/contracts/source-delivery/fixtures.json",
+          "sha256": "99728caf40d683fc1c7e1201a18dca7f4c100feb75fb85fae4d13c4cb343de73"
+        },
+        {
+          "source": "protocol/docs/contracts/source-delivery/jcs-vectors.json",
+          "sha256": "ac68c22c32a31522480e490d2bd9a4119f9bd2a838667930f5cf9f9aec1be4fe"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/source-delivery.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:source-delivery:query:1",
+      "schema": "../contracts/source-delivery/query.schema.json",
+      "sha256": "d91f3ab6ca8a06bec6d583d971f155275e3d9895526d25d0cad8c90b10c45f2d",
+      "consumers": [
+        "apps/gateway/src/gateway/source-delivery-http.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "protocol/docs/contracts/source-delivery/fixtures.json",
+          "sha256": "99728caf40d683fc1c7e1201a18dca7f4c100feb75fb85fae4d13c4cb343de73"
+        },
+        {
+          "source": "protocol/docs/contracts/source-delivery/jcs-vectors.json",
+          "sha256": "ac68c22c32a31522480e490d2bd9a4119f9bd2a838667930f5cf9f9aec1be4fe"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/source-delivery.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "http.sourceDelivery.query"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:source-delivery:receipt:1",
+      "schema": "../contracts/source-delivery/receipt.schema.json",
+      "sha256": "b46e4d5c270bfac4de7d98c2273c6cd3d72d79514cf6fdde0aa9b4ad9a0e762e",
+      "consumers": [
+        "apps/gateway/src/gateway/source-delivery-http.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "protocol/docs/contracts/source-delivery/fixtures.json",
+          "sha256": "99728caf40d683fc1c7e1201a18dca7f4c100feb75fb85fae4d13c4cb343de73"
+        },
+        {
+          "source": "protocol/docs/contracts/source-delivery/jcs-vectors.json",
+          "sha256": "ac68c22c32a31522480e490d2bd9a4119f9bd2a838667930f5cf9f9aec1be4fe"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/source-delivery.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "http.sourceDelivery.accept"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:source-delivery:request:1",
+      "schema": "../contracts/source-delivery/request.schema.json",
+      "sha256": "6d6ba11bfe529a27726003639f0cbb7bc4a7808ed02e63913658d0c419365c6b",
+      "consumers": [
+        "apps/gateway/src/gateway/source-delivery-http.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "protocol/docs/contracts/source-delivery/fixtures.json",
+          "sha256": "99728caf40d683fc1c7e1201a18dca7f4c100feb75fb85fae4d13c4cb343de73"
+        },
+        {
+          "source": "protocol/docs/contracts/source-delivery/jcs-vectors.json",
+          "sha256": "ac68c22c32a31522480e490d2bd9a4119f9bd2a838667930f5cf9f9aec1be4fe"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/source-delivery.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
     }
   ]
 }

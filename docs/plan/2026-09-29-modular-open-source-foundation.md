@@ -157,7 +157,7 @@ Owner/device不得共享sessionStorage键、service worker scope或凭据自动�
 | Tab5 | C协议子集、page-only、LVGL、P4/C6 BSP | 指定固件/硬件组合，真机长稳后supported |
 | AI Passport | C协议/assistant组件、glance、独立BSP/UI | 保留真实旧协议能力，不从Tab5复制全量缓存 |
 | ESP32圆屏/外仓bridge | 公共契约/受控回程 | 由外仓维护者登记，保留已有问答回程 |
-| Mosaico | 当前untracked firmware/mosaico | 新候选，先登记实际能力/来源/许可/构建，不暗纳稳定支持 |
+| Mosaico | 已归档 artifacts/mosaico-firmware（设备2026-09-29退货） | 暂不列支持目标；源码归档未删，恢复见 ARCHIVE.md |
 | P240/Q10/Kindle/BOOX/旧iPad等 | 公共协议或投影profile | 仅在可查实现和维护者时列社区支持，未知就写未验证 |
 
 维护责任与发布成熟度分列：T1官方核心、T2有明确维护人的能力子集、T3实验/参考、U未确认，是建议责任范围；release maturity以及build/sign/install/device/soak另列，社区维护不等于实验质量。当前表均是目标，不是已生效承诺。

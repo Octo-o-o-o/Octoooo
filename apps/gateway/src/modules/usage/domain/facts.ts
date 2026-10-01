@@ -9,8 +9,12 @@ export function subscriptionUsageProvider(provider: string): boolean {
   return SUBSCRIPTION_USAGE_PROVIDERS.has(provider.toLowerCase());
 }
 
-export function formatUsageValue(metric: string, value: number | null): string {
+export function formatUsageValue(metric: string, value: number | null, window = ""): string {
   if (value === null || !Number.isFinite(value)) return "未知";
+  if (window.startsWith("money:")) {
+    const symbol = window.endsWith(":usd") ? "$" : "¥";
+    return `${symbol}${value.toFixed(2)}`;
+  }
   if (metric === "token_count") {
     const n = Math.round(value);
     if (n >= 10_000) {
@@ -26,6 +30,8 @@ export function formatUsageValue(metric: string, value: number | null): string {
 
 export function usageWindowLabel(window: string, windowMinutes?: number | null): string {
   void windowMinutes;
+  if (window.startsWith("money:balance")) return "余额";
+  if (window.startsWith("money:today")) return "今日";
   if (window === "token:24h") return "24 小时";
   if (window === "token:7d") return "7 天";
   return window;

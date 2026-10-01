@@ -8,6 +8,7 @@ interface Entry { id: string; transport: string; method?: string; entry: string;
 type Json = Record<string, unknown>;
 const reference = (name: string) => ({ $ref: `../contracts/${name}.schema.json` });
 const responseContracts: Record<string, string> = {
+  "sourceDelivery.accept": "source-delivery/receipt", "sourceDelivery.query": "source-delivery/query",
   "routing.context": "owner/context",
   "routing.setContext": "owner/context-update",
   "routing.explain": "owner/routing",
@@ -53,7 +54,11 @@ function files(root: string): string[] { return readdirSync(root, { withFileType
 
 function contractLinks(root: string, path: string): Json {
   let consumers: string[], tests: string[], fixtures: string[] = [];
-  if (path.startsWith("owner/")) {
+  if (path.startsWith("source-delivery/")) {
+    consumers = ["apps/gateway/src/gateway/source-delivery-http.ts"];
+    tests = ["tests/source-delivery.test.ts"];
+    fixtures = ["protocol/docs/contracts/source-delivery/fixtures.json", "protocol/docs/contracts/source-delivery/jcs-vectors.json"];
+  } else if (path.startsWith("owner/")) {
     consumers = ["apps/web/src/owner/client.ts", "apps/web/src/owner/responses.ts"];
     tests = ["tests/owner-response-contracts.test.ts", "tests/web-products.test.ts"];
   } else if (path.startsWith("http/")) {
@@ -106,13 +111,20 @@ export function apiDocuments(root: string): Record<string, Json> {
   const paths: Record<string, Json> = {};
   for (const entry of http) {
     const path = entry.entry.replace(/:([A-Za-z0-9_]+)/g, "{$1}"), method = entry.method!.toLowerCase();
-    const parameters = [...entry.entry.matchAll(/:([A-Za-z0-9_]+)/g)].map(match => ({ name: match[1], in: "path", required: true, schema: { type: "string" }, description: inventory.parameterRules[match[1]!] ?? "Public asset name; exact static allowlist applies." }));
+    const parameters: Json[] = [...entry.entry.matchAll(/:([A-Za-z0-9_]+)/g)].map(match => ({ name: match[1], in: "path", required: true, schema: { type: "string" }, description: inventory.parameterRules[match[1]!] ?? "Public asset name; exact static allowlist applies." }));
     const schema = responseContract(entry);
     const operation: Json = { operationId: entry.id, summary: entry.useCase, description: `Actor: ${entry.actor}. Authorization and side-effect rules remain application checks.`,
       parameters, "x-use-case": entry.useCase, "x-actor": entry.actor, "x-authority": entry.authority,
       "x-handler": entry.handler ?? "apps/gateway/src/gateway/protocol-adapter.ts", "x-write-upper-bound": entry.writes, "x-side-effects": entry.sideEffects,
       responses: { "2XX": { description: "Successful response. Protocol version negotiation and projection apply.", ...(schema ? { content: { "application/json": { schema: reference(schema) } } } : {}) }, default: { description: "Rejected request; status and payload are preserved by the application handler. No retry is implied." } },
     };
+    if (entry.useCase.startsWith("sourceDelivery.")) {
+      parameters.push({ name: "Anyvia-Receiver-Epoch", in: "header", required: true, schema: { type: "string", format: "uuid" } });
+      if (entry.method === "PUT") operation.requestBody = { required: true, content: { "application/json": { schema: reference("source-delivery/request") } } };
+      operation.responses = { [entry.method === "PUT" ? "201" : "200"]: { description: "Durably accepted receipt", content: { "application/json": { schema: reference(schema!) } } },
+        ...(entry.method === "PUT" ? { "200": { description: "Original accepted receipt", content: { "application/json": { schema: reference(schema!) } } } } : {}),
+        default: { description: "Closed stable error, no negative acceptance inference", content: { "application/json": { schema: reference("source-delivery/error") } } } };
+    }
     if (entry.actor.startsWith("owner")) operation.security = [{ ownerBearer: [] }];
     else if (entry.actor.startsWith("source")) operation.security = [{ sourceBearer: [] }];
     else if (entry.actor.startsWith("device")) operation.security = [{ deviceBearer: [], deviceId: [] }];

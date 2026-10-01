@@ -366,3 +366,34 @@ TUI notifications 的 `plan-mode-prompt` 仅是原机补强：目前未设置时
 ### 尚未解决的完整性边界
 
 来源适配、hook 安装、网关启用、前端消费、系统权限、锁屏后台送达、原生答复、主设备策略必须分别验收。本轮只推进适配和网关候选。缺失上游合同的四类来源和 Cursor 不伪造等待事件；远程交互走官方同一会话渠道。Web/Apple/Android 的前台候选沿用 §11；Harmony/Linux/嵌入式主动弹窗、系统推送与真实设备证据仍未完成。主设备独占有界等待默认关闭，不能以完善通知之名默认启用同步拦截。
+
+## 13. 会话活动时间与 attention 组合候选（2026-10-01，未启用）
+
+本轮授权终点为本地固定候选，供 A2 串行接续；不实施 B1 新协议，不安装全局配置、不部署、不重启日用网关、不操作真实设备、不 commit/push。**required gates 未全部通过，不能称为已验收或在线修复。** 当前主线源码权威已迁到 `apps/gateway/src`，根 `src` 为 facade。证据与精确候选身份见 [本轮记录](../../artifacts/session-activity-attention/2026-10-01/README.md)及同目录 `candidate-final.json`。
+
+### 修改和归属
+
+开工保留既有 dirty，包括 `session-scan.ts` 的 DSH 标题全量读取、`tests/session-scan.test.ts` 的 DSH v4 fixture、`gateway.ts` 的 quota 默认值和其他 quota/平台工作。本轮未取得这些切片的负责人记录；owner 后续明确允许保留既有切片，只修改独立逻辑。全部继承 diff 的新增/删除行均保留；不重做已有 Stop 修复，不修改 attention 状态机或新建通知协议。
+
+临时 transcript 复现：真实活动已一小时前结束，只追加 custom-title/mode/last-prompt（包括元数据自己的 timestamp）就使 mtime 前移，扫描误报 running。修复以有时间戳的 Claude user/assistant/tool 记录、Codex response_item/执行 event_msg 计算活动时间；标题、模式、last-prompt、session_meta/turn_context 不作为执行活动。缺少窗口内可识别活动时间时显示 unknown，不凭 mtime 制造 running。mtime 仅用于发现/历史窗口。Claude 兼容包装 Kimi/GLM 沿用此解析。
+
+扫描与 hook 使用同 source/instance/host/session 的持久水位：无真实活动时间或活动不晚于 hook 时，不覆盖不同的权威 hook 状态；真实新输入可以立即接管，不再被 Claude/Codex 旧 30 秒 bookkeeping 宽限挡住。其他来源保留原 30 秒规则。Stop 仍映射 idle。扫描不结束精确 attention 请求；重新输入也不证明正在等待的另一请求已经回答。
+
+活动解析复用头 16 KiB + 尾 64 KiB 有界读取，不做全量 transcript 读取。新增 8 MiB transcript 回归核对实际 readSync 读取量不超过 160 KiB。若活动落在被跳过的中段，窗口可能只能得到旧活动或 unknown，这是降级扫描的完整性边界。既有 DSH dirty 的全量读取未改动，此处不声称所有来源均已消除该性能风险。
+
+### 已验证和未验
+
+- 6 文件、42 项定向回归通过；覆盖三类 metadata 误写、缺时间记录、Codex metadata、读取上限、旧 Stop 回归、精确请求关联/并行/重复/迟到、跨 session、无 ID 合并和不误清、重新输入、SQLite 关闭重开、SessionEnd 和迟到 pre。定向 lint 和隔离 build 通过。
+- 编译制品实际进程探针：v2 shell launcher → Python supervisor → 编译 CLI → 临时 loopback HTTP Gateway → SQLite/Activity；重复提问只生成一条 Activity、重启保留、匹配 post 结束、metadata 不覆盖 Stop。单次 launcher 返回 17 ms，stdout/stderr 为空。这是 fixture hook 输入的真实进程链路，不是原生 UI/100 次 p95 或故障矩阵验收。探针首轮错误选择根 gateway facade、次轮误用明文匹配哈希 source_key；修正探针后第三次退出 0，失败日志保留，不算产品通过。
+- Codex CLI：当前查询版本 0.153.3；当前本项目全局 hook 仍为旧 launcher，未配置原生 async 或 request_user_input matcher。未启用候选，也未验证真实提问 UI、信任/加载或原机故障矩阵。
+- Codex Desktop：不从 CLI 版本推断 Desktop 内嵌 runtime。未获取该实际运行对象版本及候选加载证据，原生提问/清除/重新输入/重启链路 NOT_RUN。
+- Claude：owner 表示账号不可用；本轮不尝试登录或真实模型调用。真实 Claude 链路 NOT_RUN，fixture 不替代。历史 §11 的全局配置快照不作为当前安装事实。
+- required gates 的完整结果见记录：quota dirty 的 lint、typecheck、模块边界、E2E 失败，以及缺 avatar decoder 环境导致的测试/交付失败，均保留。未为门禁修改其他人的候选或安装全局环境；不得把 runner 自身退出 0 当作子检查全部成功。
+
+### 配置差异与回滚
+
+同目录 `codex-hooks-additions.json` / `claude-hooks-additions.json` 是未应用的合并片段：分别追加精确 request_user_input PreToolUse/PostToolUse/PostToolUseFailure（失败只转 unknown），及 Claude 四类等待 Notification。保留已有事件和其他插件的 hooks，不整文件覆盖。`/ABS_VERIFIED_INSTALL` 必须替换为通过原生门禁的持久制品根，不能指向未编译的源码或把临时路径当安装方案。环境需匹配目标 Gateway 的 OCTO_HOST/OCTO_PORT/OCTO_URL、来源凭据、OCTO_OBSERVE_HOST/INSTANCE，并具备 Node/Python 3；凭据不写入本记录/配置片段。CLI 本地 notifications 尚无自定义过滤列表，本轮不替换默认；已有过滤列表才合并 plan-mode-prompt 等所需类型。不改 approval_policy/permission mode，不伪造信任 hash。
+
+原生加载、原机可操作性和 §8 故障/延迟矩阵未通过之前不应用上述片段。源码回滚用 `task-code.patch` 的 reverse-check 后逆向应用，仅撤销本轮代码/测试，不使用 git restore/reset 整文件，不删除库、pending intent、tombstone、历史 Activity 或其他 dirty。已在独立目录实测逆向应用，四个修改文件逐字节恢复到开工 dirty 状态，新测试被移除。实际工作区若继续变化需再次 reverse-check，冲突时停止，不强行覆盖。配置未应用，当前无配置回滚动作；未来回退只撤销本次新增条目，恢复本次确实替换的 command，保留其他 hooks 和通知设置。
+
+B1 后续可参考 `modules/attention/application/service.ts` 的请求级幂等/物化/重试、`adapters/sqlite/attention.ts` 的事务 intent/tombstone/恢复、`modules/activity/application/service.ts:createInTransaction` 的 Activity+Event 创建，以及 `gateway.ts` 的提交后发布装配。attention outbox 是待处理观察的责任，不自动构成普通 Activity 的持久路由责任；B1 的来源隔离、受理查询和“Activity 已提交、路由前崩溃”的恢复须独立实现与验收。本轮没有更改 B1 协议。

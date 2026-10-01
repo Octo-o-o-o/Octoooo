@@ -178,11 +178,21 @@ export function openReadonlySqlite(path: string): Database.Database | null {
   }
 }
 
+function decompressZstd(file: string): string {
+  // launchd 的 PATH 只有系统目录，Homebrew 的 zstd 不在其中。
+  const bins = ["zstd", "/opt/homebrew/bin/zstd", "/usr/local/bin/zstd"];
+  for (const bin of bins) {
+    if (bin !== "zstd" && !existsSync(bin)) continue;
+    try {
+      return execFileSync(bin, ["-dc", "--", file], { encoding: "utf8", maxBuffer: MAX_ZSTD_BYTES, timeout: 4000 });
+    } catch { /* 下一个候选 */ }
+  }
+  return "";
+}
+
 export function readTextFile(file: string, maxBytes = MAX_TOKEN_FILE_BYTES): string {
   try {
-    if (file.endsWith(".zstd")) {
-      return execFileSync("zstd", ["-dc", "--", file], { encoding: "utf8", maxBuffer: MAX_ZSTD_BYTES, timeout: 4000 });
-    }
+    if (file.endsWith(".zstd")) return decompressZstd(file);
     const size = statSync(file).size;
     if (size <= 0 || size > maxBytes) return "";
     return readFileSync(file, "utf8");
@@ -234,7 +244,7 @@ export function opencodeDatabasePath(home: string): string | null {
 
 export function listDshSessionFiles(home: string): string[] {
   const root = join(home, "sessions");
-  return walkFiles(root, (name) => name === "session.v3.jsonl" || name === "session.v3.jsonl.zstd");
+  return walkFiles(root, (name) => name === "session.v4.jsonl" || name === "session.v4.jsonl.zstd");
 }
 
 export function listProjectJsonl(root: string, nested?: string): string[] {

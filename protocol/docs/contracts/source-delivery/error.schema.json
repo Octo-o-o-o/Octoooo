@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:source-delivery:error:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "code"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "anyvia.source-delivery/1"
+    },
+    "code": {
+      "enum": [
+        "invalid_request",
+        "authentication_failed",
+        "scope_denied",
+        "source_disabled",
+        "delivery_not_found",
+        "idempotency_conflict",
+        "receiver_epoch_mismatch",
+        "acceptance_expired",
+        "payload_too_large",
+        "unsupported_media_type",
+        "unsupported_protocol",
+        "rate_limited",
+        "history_unavailable",
+        "temporarily_unavailable",
+        "capacity_exhausted"
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import type { Activity, EventEnvelope, PresentationCap } from "@anyvia/contracts/types";
-import type { ActivityService, CreateActivityInput } from "./service.js";
+import type { ActivityService, ActivityCreatedResult, CreateActivityInput } from "./service.js";
 import type { RoutingService } from "../../routing/application/service.js";
 
 export interface ActivityDeliveryPorts {
@@ -13,7 +13,9 @@ export interface ActivityDeliveryPorts {
 export class ActivityDelivery {
   constructor(private readonly activities: ActivityService, private readonly routing: RoutingService, private readonly ports: ActivityDeliveryPorts) {}
   async create(input: CreateActivityInput) {
-    const result = this.activities.create(input);
+    return this.deliver(this.activities.create(input));
+  }
+  async deliver(result: ActivityCreatedResult) {
     const routing = this.routing.decide(result.activity);
     this.ports.captureLegacy();
     let delivered = this.ports.broadcast(result.activity, result.event, routing.targets);

@@ -956,7 +956,7 @@ private:
         p->drawText(QRect(72, usage_top, 480, dim(22)), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("用量 · 7 天"));
         int y = usage_top + dim(34);
         for (const auto& row : saver) {
-            const bool token = row.item.metric == "token_count";
+            const bool token = row.item.metric == "token_count" || row.item.window.rfind("money:", 0) == 0;
             const bool has = row.item.has_value && !token;
             QColor tone = kAccent;
             if (row.item.stale) tone = kMeta;
@@ -1338,7 +1338,7 @@ private:
                 int ry = box.top() + dim(featured ? 86 : 64);
                 for (const auto& line : card.rows) {
                     const auto& item = line.second;
-                    const bool token = item.metric == "token_count";
+                    const bool token = item.metric == "token_count" || item.window.rfind("money:", 0) == 0;
                     const bool has = item.has_value && !token;
                     QColor tone = kAccent;
                     if (item.stale) tone = kMeta;

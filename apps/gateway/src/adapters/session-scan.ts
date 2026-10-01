@@ -15,6 +15,8 @@ import {
   listProjectJsonl,
   openReadonlySqlite,
   opencodeDatabasePath,
+  parseJsonl,
+  readTextFile,
   sessionDirName,
   walkFiles,
   zcodeDatabasePath,
@@ -198,7 +200,7 @@ function observation(
   parentNative?: string,
 ): ObservationInput {
   const live = status === "running" || status === "idle";
-  const source_observed_at = new Date(live ? seenAt : at).toISOString();
+  const source_observed_at = new Date(live || !at ? seenAt : at).toISOString();
   const safeTitle = clipTitle(title).slice(0, TITLE_MAX) || fallbackTitle(identity.source_id);
   const native_id = nativeId(native);
   const parent = parentNative && nativeId(parentNative) !== native_id ? nativeId(parentNative) : undefined;
@@ -215,7 +217,7 @@ function observation(
     availability: "healthy",
     reason: status === "failed" ? "source_failure" : null,
   });
-  activityAt.set(value, at);
+  if (at > 0) activityAt.set(value, at);
   return value;
 }
 
@@ -278,6 +280,20 @@ function fieldTs(raw: unknown): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+function transcriptActivity(records: Record<string, unknown>[], flavor: WaitFlavor): number {
+  let latest = 0;
+  for (const rec of records) {
+    const payload = asRec(rec.payload);
+    const message = asRec(rec.message);
+    const active = flavor === "claude"
+      ? ["user", "assistant", "tool_use", "tool_result"].includes(String(rec.type))
+      : rec.type === "response_item" || (rec.type === "event_msg" &&
+        ["user_message", "agent_message", "agent_reasoning", "token_count", "task_started", "task_complete", "turn_aborted"].includes(String(payload?.type)));
+    if (active) latest = Math.max(latest, fieldTs(rec.timestamp) || fieldTs(message?.timestamp) || fieldTs(payload?.timestamp));
+  }
+  return latest;
+}
+
 function claudeTitle(file: string, project: string, tool = "Claude Code"): string {
   const link = claudeLink(file);
   const label = link.child ? "子会话" : tool;
@@ -285,12 +301,12 @@ function claudeTitle(file: string, project: string, tool = "Claude Code"): strin
   return named ? namedTitle(named, project, label) : fallbackTitle(label, project);
 }
 
-function claudeLink(file: string): { title: string; parent?: string; child: boolean } {
+function claudeLink(file: string, records = parseLines(readHeadTail(file))): { title: string; parent?: string; child: boolean } {
   const stem = basename(file, ".jsonl");
   let title = "";
   let sessionId = "";
   let sidechain = stem.startsWith("agent-");
-  for (const rec of parseLines(readHeadTail(file))) {
+  for (const rec of records) {
     if (rec.type === "custom-title" && typeof rec.customTitle === "string") {
       const named = clipTitle(rec.customTitle);
       if (named) title = named;
@@ -385,10 +401,13 @@ function scanClaudeLike(
         const times = fileTimes(file);
         if (!times || now - times.mtime > historyMs) continue;
         const waiting = wait !== null && now - times.mtime <= SESSION_WAIT_MS && sessionWaiting(file, wait, now);
-        const status = stateFromAge(now - times.mtime, waiting);
-        const link = claudeLink(file);
-        const titled = claudeTitle(file, project.name, sourceId === "claude-code" ? "Claude Code" : tool);
-        out.push(observation(who(sourceId, identity), basename(file, ".jsonl"), times.mtime, status, titled, now, link.parent));
+        const records = parseLines(readHeadTail(file));
+        const at = transcriptActivity(records, "claude");
+        const status = waiting ? "needs_attention" : at ? stateFromAge(now - at, false) : "unknown";
+        const link = claudeLink(file, records);
+        const label = link.child ? "子会话" : tool;
+        const titled = link.title ? namedTitle(link.title, project.name, label) : fallbackTitle(label, project.name);
+        out.push(observation(who(sourceId, identity), basename(file, ".jsonl"), at, status, titled, at ? now : times.mtime, link.parent));
       }
     }
   }
@@ -414,13 +433,14 @@ function scanCodex(
       ?? meta.id ?? basename(file, ".jsonl");
     const waiting = now - times.mtime <= SESSION_WAIT_MS && sessionWaiting(file, "codex", now);
     const title = namedTitle(names.get(threadId) || "", meta.cwd, meta.parentThreadId ? "子会话" : "Codex");
+    const at = transcriptActivity(parseLines(readHeadTail(file)), "codex");
     out.push(observation(
       who("codex", identity),
       threadId,
-      times.mtime,
-      stateFromAge(now - times.mtime, waiting),
+      at,
+      waiting ? "needs_attention" : at ? stateFromAge(now - at, false) : "unknown",
       title,
-      now,
+      at ? now : times.mtime,
       meta.parentThreadId,
     ));
   }
@@ -767,7 +787,7 @@ function scanDsh(
   for (const file of listDshSessionFiles(home)) {
     const at = fileMtime(file);
     const project = basename(dirname(dirname(file)));
-    const title = file.endsWith(".zstd") ? fallbackTitle("DeepSeek Harness", project) : dshTitle(file, project);
+    const title = dshTitle(file, project);
     const item = maybeObserve("dsh", identity, sessionDirName(file), at, now, historyMs, title);
     if (item) out.push(item);
   }
@@ -775,13 +795,16 @@ function scanDsh(
 }
 
 function dshTitle(file: string, project: string): string {
-  for (const rec of parseLines(readHeadTail(file))) {
+  let title = "";
+  for (const rec of parseJsonl(readTextFile(file))) {
     if (rec.type !== "session/title") continue;
     const data = asRec(rec.data);
-    const title = typeof data?.title === "string" ? clipTitle(data.title) : "";
-    if (title && !promptLikeTitle(title)) return namedTitle(title, project, "DeepSeek Harness");
+    // v4 先写一条 fallback，内容就是用户原话；等模型标题到达后再采用。
+    if (asRec(data?.source)?.kind === "fallback") continue;
+    const named = typeof data?.title === "string" ? clipTitle(data.title) : "";
+    if (named && !promptLikeTitle(named)) title = namedTitle(named, project, "DeepSeek Harness");
   }
-  return fallbackTitle("DeepSeek Harness", project);
+  return title || fallbackTitle("DeepSeek Harness", project);
 }
 
 function scanCodebuddy(
@@ -1104,7 +1127,7 @@ export function resolveSessionTitles(
         const native = sessionDirName(file);
         if (!dsh.has(native) && !dsh.has(nativeId(native))) continue;
         const project = basename(dirname(dirname(file)));
-        put("dsh", native, file.endsWith(".zstd") ? fallbackTitle("DeepSeek Harness", project) : dshTitle(file, project));
+        put("dsh", native, dshTitle(file, project));
       }
     }
   }

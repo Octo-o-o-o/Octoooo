@@ -1,3 +1,6 @@
+import { sourceDeliveryHttp, sourceDeliveryPath } from "./gateway/source-delivery-http.js";
+import { type SourceDeliveryService } from "./modules/source-delivery/application/service.js";
+import { composeSourceDeliveries } from "./gateway/composition.js";
 import { DeviceChannelQuery } from "./modules/channel/application/device-query.js";
 import { PairingRequests } from "./modules/identity/application/pairing-request.js";
 import { createPairingCode } from "./security.js";
@@ -125,6 +128,8 @@ export class Gateway {
   private assistantInternal: AssistantService | null = null;
   private presentation: PresentationService | null = null;
   private attention: AgentAttention | null = null;
+  private sourceDeliveries: SourceDeliveryService | null = null;
+  private sourceDeliveryTimer: ReturnType<typeof setInterval> | null = null;
   private attentionTimer: ReturnType<typeof setInterval> | null = null;
   private audioSweepTimer: NodeJS.Timeout | null = null;
   private readonly transportHttp: (request: IncomingMessage, response: ServerResponse) => void;
@@ -137,6 +142,14 @@ export class Gateway {
   private ready = false;
 
   private readonly workers = new GatewayWorkers([
+    { name: "source-delivery", phase: "ready", start: async () => {
+      if (!this.sourceDeliveries) return;
+      this.sourceDeliveryTimer = setInterval(() => { void this.sourceDeliveries?.pump().catch(() => {}); }, 1000); this.sourceDeliveryTimer.unref();
+      await this.sourceDeliveries?.pump();
+    }, stopOrder: 0, stop: async () => {
+      if (this.sourceDeliveryTimer) clearInterval(this.sourceDeliveryTimer); this.sourceDeliveryTimer = null;
+      try { await this.sourceDeliveries?.stop(); } finally { this.sourceDeliveries = null; }
+    } },
     { name: "quota", phase: "before-ready", start: () => this.startQuotaSampler(), stopOrder: 7,
       stop: async () => { try { await this.quotaSampler?.stop(); } finally { this.quotaSampler = null; } } },
     { name: "consumption", phase: "before-ready", start: () => this.consumption?.start(), stopOrder: 6,
@@ -234,7 +247,10 @@ export class Gateway {
       channelOwnsPairing: code => ChannelStore.ownsPairing(this.store.database, code),
     });
     const transport = createTransport(config, this.sockets, {
-      http: (request, response) => { void this.protocol.handleHttp(request, response); },
+      http: (request, response) => {
+        if (sourceDeliveryPath(request.url ?? "")) { void sourceDeliveryHttp(request, response, this.config.sourceDeliveries, this.ready ? this.sourceDeliveries : null); return; }
+        void this.protocol.handleHttp(request, response);
+      },
       deviceHttp: (request, response) => {
         const method = request.method === "OPTIONS"
           ? String(request.headers["access-control-request-method"] ?? "")
@@ -333,6 +349,9 @@ export class Gateway {
       this.agentInputInternal = services.agentInput;
       this.usageInternal = services.usage;
       this.syncInternal = services.sync;
+      this.sourceDeliveries = composeSourceDeliveries(this.config, store, this.activities, this.authorization, this.providers, async (activity, event) => {
+        await this.activityDelivery().deliver({ changed: true, activity, event });
+      });
       this.presentation = composePresentation(store.database, {
         now: () => Date.now(),
         mediaRoot: `${dirname(this.config.databasePath)}/presentation`,
@@ -616,13 +635,17 @@ export class Gateway {
   }
 
   private createAndDeliver(input: CreateActivityInput) {
+    return this.activityDelivery().create(input);
+  }
+
+  private activityDelivery(): ActivityDelivery {
     return new ActivityDelivery(this.activities, this.routing, {
       captureLegacy: () => this.authorization.captureLegacy(),
       broadcast: (activity, event, targets) => this.protocol.broadcastActivity(activity, event, targets),
       push: async (activity, eventId) => { await this.nativePush?.publish(activity, eventId); },
       channel: this.ntfy,
       safeError: (error, fallback) => this.protocol.sanitizeGatewayText(error, fallback),
-    }).create(input);
+    });
   }
 
   private async bridgeAttention(changed: boolean, observation: SourceObservation): Promise<{ activity_id: string } | null> {
@@ -654,6 +677,8 @@ export class Gateway {
       intervalMs: 300_000,
       timeoutMs: 90_000,
       staleMs: 900_000,
+      official: true,
+      claudeUsageFile: null,
     };
     // 未配置采样命令时也创建 sampler，projection 才能如实报告 configured:false
     const sampler = new QuotaSampler({

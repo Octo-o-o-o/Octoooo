@@ -1,5 +1,7 @@
+import { sourceDeliveryHttpEntries } from "./source-delivery-routes.js";
 /** Route ownership for both listeners. Raw handlers retain protocol and body validation. */
 export const httpRoutes = [
+  ...sourceDeliveryHttpEntries.map(entry => ({ method: entry.method, url: entry.path, useCase: entry.useCase })),
   {"method": "GET", "url": "/health", "useCase": "health.readiness"},
   {"method": "GET", "url": "/v1/local/identity", "useCase": "health.desktopInstanceProof"},
   {"method": "GET", "url": "/v2/owner/feishu", "useCase": "im.health"},

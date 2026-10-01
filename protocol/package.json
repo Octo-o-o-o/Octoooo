@@ -51,6 +51,10 @@
     "./browser/owner": {
       "types": "./generated/node/owner-contracts.d.ts",
       "default": "./generated/browser/owner.js"
+    },
+    "./source-delivery": {
+      "types": "./generated/node/source-delivery.d.ts",
+      "node": "./generated/node/source-delivery.js"
     }
   },
   "dependencies": {

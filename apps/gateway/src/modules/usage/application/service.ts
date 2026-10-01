@@ -3,6 +3,7 @@ import { ApplicationError } from "../../shared/error.js";
 import type { UsageFact, UsageView, SourceHealth } from "@anyvia/contracts/resources";
 import type { QuotaWindowRow } from "../domain/quota.js";
 import type { UsageRepository, UsageAuthorization } from "../ports/repository.js";
+import type { MoneyAmount } from "../domain/official-quota.js";
 import { priority, METRICS, subscriptionUsageProvider, usageKey, displayAccountLabel, latestByProviderStamp, opaqueAccountText } from "../domain/facts.js";
 export class UsageFacts {
   constructor(private readonly repository: UsageRepository) {}
@@ -28,13 +29,15 @@ export class UsageFacts {
     }
     this.repository.ingest(usageKey(fact), normalized);
   }
-  importLegacy(rows: QuotaWindowRow[]): void {
+  importLegacy(rows: QuotaWindowRow[], observer: "codexbar-cli" | "provider-api" = "codexbar-cli"): void {
     this.repository.transaction(() => { for (const row of rows) {
       const account_label = displayAccountLabel(row.account, row.provider, row.label);
-      this.ingest({ provider: row.provider, account: row.account,
-      window: row.window_key, metric: "used_percent", observer: "codexbar-cli", observed_at: row.sampled_at,
+      const fact: UsageFact & { title?: string } = { provider: row.provider, account: row.account,
+      window: row.window_key, metric: "used_percent", observer, observed_at: row.sampled_at,
       received_at: row.received_at, value: row.used_percent, resets_at: row.resets_at, window_minutes: row.window_minutes,
-      ...(account_label ? { account_label } : {}) });
+      ...(account_label ? { account_label } : {}) };
+      if (row.provider === "claude" && row.title) fact.title = row.title;
+      this.ingest(fact);
     } });
   }
   forgetExcept(rows: QuotaWindowRow[]): void {
@@ -48,6 +51,21 @@ export class UsageFacts {
       const fact = row.fact;
       if (fact.metric === "token_count") continue;
       if (providers.has(fact.provider) && !keep.has(row.key)) this.repository.delete(row.key);
+    }
+  }
+  replaceAmounts(providers: readonly string[], amounts: readonly MoneyAmount[], observedAt: string): void {
+    const refresh = new Set(providers);
+    for (const row of this.repository.rows()) {
+      const fact = row.fact;
+      if (refresh.has(fact.provider) && fact.window.startsWith("money:")) this.repository.delete(row.key);
+    }
+    for (const amount of amounts) {
+      const fact: UsageFact & { title?: string } = {
+        provider: amount.provider, account: amount.account, window: amount.window, metric: "token_count",
+        observer: "provider-api", observed_at: observedAt, received_at: observedAt, value: amount.value,
+        resets_at: null, window_minutes: amount.windowMinutes, account_label: amount.label, title: amount.title,
+      };
+      this.ingest(fact);
     }
   }
   forgetSubscriptionTokens(): void {
@@ -105,6 +123,13 @@ export class UsageFacts {
     const rows = this.repository.rows();
     const groups = new Map<string, UsageFact[]>();
     for (const row of rows) { const list = groups.get(row.key) ?? []; list.push(row.fact); groups.set(row.key, list); }
+    const moneyProviders = new Set<string>();
+    for (const facts of groups.values()) {
+      if (facts.some((fact) => fact.window.startsWith("money:"))) moneyProviders.add(facts[0]!.provider);
+    }
+    for (const [key, facts] of groups) {
+      if (facts.some((fact) => moneyProviders.has(fact.provider) && (fact.window === "token:24h" || fact.window === "token:7d"))) groups.delete(key);
+    }
     const fresh = (fact: UsageFact): boolean => now >= Date.parse(fact.observed_at) &&
       now - Date.parse(fact.observed_at) <= 300000 &&
       !(fact.resets_at !== null && Date.parse(fact.observed_at) < Date.parse(fact.resets_at) && now >= Date.parse(fact.resets_at));

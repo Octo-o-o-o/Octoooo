@@ -4725,6 +4725,153 @@
         },
         "security": []
       }
+    },
+    "/v2/source-deliveries/{uuid}": {
+      "put": {
+        "operationId": "http.sourceDelivery.accept",
+        "summary": "sourceDelivery.accept",
+        "description": "Actor: source. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific"
+          },
+          {
+            "name": "Anyvia-Receiver-Epoch",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-use-case": "sourceDelivery.accept",
+        "x-actor": "source",
+        "x-authority": "apps/gateway/src/modules/source-delivery/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/source-delivery-http.ts",
+        "x-write-upper-bound": [
+          "source_delivery_receiver",
+          "source_deliveries",
+          "activities",
+          "events"
+        ],
+        "x-side-effects": [
+          "pure Activity routing after commit"
+        ],
+        "responses": {
+          "200": {
+            "description": "Original accepted receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/source-delivery/receipt.schema.json"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Durably accepted receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/source-delivery/receipt.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed stable error, no negative acceptance inference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/source-delivery/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../contracts/source-delivery/request.schema.json"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sourceBearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "http.sourceDelivery.query",
+        "summary": "sourceDelivery.query",
+        "description": "Actor: source. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific"
+          },
+          {
+            "name": "Anyvia-Receiver-Epoch",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-use-case": "sourceDelivery.query",
+        "x-actor": "source",
+        "x-authority": "apps/gateway/src/modules/source-delivery/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/source-delivery-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "closed no-store receipt response; no external action"
+        ],
+        "responses": {
+          "200": {
+            "description": "Durably accepted receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/source-delivery/query.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed stable error, no negative acceptance inference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/source-delivery/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sourceBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {

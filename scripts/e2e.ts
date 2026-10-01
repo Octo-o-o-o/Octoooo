@@ -145,6 +145,7 @@ async function main(): Promise<void> {
     maxBodyBytes: 32 * 1024,
     callback: null,
     ntfy: null,
+    quota: { command: null, official: false, claudeUsageFile: null, intervalMs: 300_000, timeoutMs: 10_000, staleMs: 900_000 },
     // 假 STT：固定回显文本，绝不调用真实 whisper；{wav} 参数被忽略
     stt: {
       command: `${JSON.stringify(process.execPath)} -e "console.log('e2e 语音回发')" {wav}`,

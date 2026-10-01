@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { claudeHookObservation } from "../src/adapters/claude-observer.js";
@@ -60,7 +60,7 @@ describe("session scan vs hook status", () => {
     expect(await status()).toBe("idle");
 
     // hook 之后确有新活动（例如 hook 丢失的新一轮）：扫描照常接管。
-    touch(transcript, Date.now() + 60_000);
+    appendFileSync(transcript, `${JSON.stringify({ type: "user", timestamp: new Date(Date.now() + 1000).toISOString(), message: { role: "user", content: "new input" } })}\n`);
     await scanner.tick();
     expect(await status()).toBe("running");
   });

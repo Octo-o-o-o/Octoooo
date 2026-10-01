@@ -75,13 +75,14 @@ describe("scanSessions", () => {
     const tooOld = now - 4 * day;
     writeSession(join(home, ".claude", "projects", "-Users-demo-Octoooo", "sess-claude.jsonl"), [
       { type: "custom-title", customTitle: "Inbox scan" },
-      { type: "user", message: { role: "user", content: "SECRET_PROMPT" } },
+      { type: "user", timestamp: new Date(older).toISOString(), message: { role: "user", content: "SECRET_PROMPT" } },
     ], older);
     writeSession(join(home, ".claude", "projects", "-Users-demo-Octoooo", "sess-old.jsonl"), [
       { type: "custom-title", customTitle: "Too old" },
     ], tooOld);
     writeSession(join(home, ".codex", "sessions", "2026", "rollout-11111111-1111-4111-8111-111111111111.jsonl"), [
       { payload: { id: "11111111-1111-4111-8111-111111111111", cwd: "/Users/demo/WorkSpace/Octoooo", thread_source: "user" } },
+      { type: "event_msg", timestamp: new Date(recent).toISOString(), payload: { type: "user_message" } },
     ], recent);
     writeFileSync(join(home, ".codex", "session_index.jsonl"), `${JSON.stringify({
       id: "11111111-1111-4111-8111-111111111111",
@@ -121,6 +122,7 @@ describe("scanSessions", () => {
     const home = tempDir();
     writeSession(join(home, ".claude", "projects", "App", "live.jsonl"), [
       { type: "custom-title", customTitle: "Live" },
+      { type: "user", timestamp: new Date(now - 30_000).toISOString(), message: { role: "user", content: "fixture" } },
     ], now - 30_000);
     writeSession(join(home, ".claude", "projects", "App", "wait.jsonl"), [
       {
@@ -416,9 +418,11 @@ describe("official mainland session homes", () => {
       "/Users/demo/WorkSpace/OctoDesk", recent, null,
     );
     zdb.close();
-    writeSession(join(home, ".dsh", "sessions", "--Users-demo-Octoooo--", "session-dsh-1", "session.v3.jsonl"), [
-      { type: "session/title", data: { title: "DSH titled" } },
-      { type: "user/message", data: { text: "SECRET_DSH_PROMPT" } },
+    writeSession(join(home, ".dsh", "sessions", "--Users-demo-Octoooo--", "session-dsh-1", "session.v4.jsonl"), [
+      { type: "session", version: 4, id: "session-dsh-1" },
+      { type: "session/title", data: { title: "SECRET_DSH_PROMPT", source: { kind: "fallback" } } },
+      { type: "user/message", data: { content: [{ type: "text", text: "SECRET_DSH_PROMPT" }], source: { kind: "user" } } },
+      { type: "session/title", data: { title: "DSH titled", source: { kind: "provider" } } },
     ], recent);
     writeSession(join(home, ".codebuddy", "projects", "Octoooo", "cb-1.jsonl"), [
       { type: "message", role: "user", cwd: "/Users/demo/WorkSpace/Octoooo", content: "SECRET_CB_PROMPT" },
