@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -17,8 +17,10 @@ function jsonlLines(logPath: string): string[] {
 
 describe("可靠性回归（journal 增量核对 / why 缓存 / 配对清理）", () => {
   const directories: string[] = [];
+  const stores: Store[] = [];
 
   afterEach(() => {
+    for (const store of stores.splice(0)) store.close();
     for (const directory of directories.splice(0)) {
       rmSync(directory, { recursive: true, force: true });
     }
@@ -34,6 +36,7 @@ describe("可靠性回归（journal 增量核对 / why 缓存 / 配对清理）"
     const directory = mkdtempSync(join(tmpdir(), "octoooo-rel-"));
     directories.push(directory);
     const store = new Store(join(directory, "state.sqlite"));
+    stores.push(store);
     const logPath = join(directory, "events.jsonl");
     const journal = new EventJournal(store, logPath);
     const providers = ProviderRegistry.fromFile(inventoryPath);

@@ -8,9 +8,9 @@ import {
   rmSync,
   statSync,
   writeFileSync,
-} from "node:fs";
+} from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, delimiter } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 const script = join(process.cwd(), "scripts/agent-connection-probe.mjs");
@@ -75,7 +75,7 @@ function createWorkspace() {
 }
 
 function createStub(directory: string, name: string, source: string) {
-  const path = join(directory, name);
+  const path = join(directory, process.platform === "win32" ? name+".exe" : name);
   writeFileSync(path, `#!/usr/bin/env node\n${source}\n`, { mode: 0o755 });
   chmodSync(path, 0o755);
   return path;
@@ -86,7 +86,7 @@ function runProbe(args: string[], cwd: string, pathPrefix?: string | null) {
   if (pathPrefix === null) {
     env.PATH = "";
   } else if (pathPrefix !== undefined) {
-    env.PATH = `${pathPrefix}:${process.env.PATH ?? ""}`;
+    env.PATH = `${pathPrefix}${delimiter}${process.env.PATH ?? ""}`;
   }
   return spawnSync(process.execPath, [script, ...args], {
     cwd,
@@ -98,7 +98,7 @@ function runProbe(args: string[], cwd: string, pathPrefix?: string | null) {
 function codexStub(logPath: string, behavior = "normal") {
   return `
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, delimiter } from "node:path";
 const args = process.argv.slice(2);
 appendFileSync(${JSON.stringify(logPath)}, JSON.stringify({ args, env: Object.keys(process.env).sort() }) + "\\n");
 if (${JSON.stringify(behavior)} === "timeout" && args[0] === "--version") {

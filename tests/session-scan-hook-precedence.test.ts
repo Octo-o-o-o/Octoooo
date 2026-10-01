@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { appendFileSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { claudeHookObservation } from "../src/adapters/claude-observer.js";

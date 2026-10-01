@@ -1,0 +1,19 @@
+# Anyvia Windows candidate
+
+Windows 11 x64, per-user installation, .NET 10 self-contained WinForms + Microsoft Fixed Version WebView2. Node 22.23.2 and ABI 127 better-sqlite3 are bundled. All application paths are absolute; no user Node/.NET/npm/Git is needed at runtime. Build tools: Visual Studio 2022 C++ x64, PowerShell 7, Python 3 and pnpm 11.20.0. Run `pnpm install --frozen-lockfile`, `pwsh -File scripts/build-windows.ps1`, then `pwsh -File scripts/test-windows.ps1`.
+
+Data defaults to `%LOCALAPPDATA%\Anyvia`; explicit `ANYVIA_HOME` or `--home` selects another instance. Install/uninstall never removes it. Login startup is explicit and removable. Source/owner secrets are separate. Only the app's suspended-then-job-assigned gateway is stopped. Matching external gateways remain externally owned. No agent hooks, scans, external listening or paid models are enabled by setup.
+
+The native N-API permission module opens all ancestors without delete-sharing and rejects reparse points, hardlinks, alternate streams, non-owner or broad ACLs. New directories/files receive protected owner-only DACLs at creation. SQLite's owner-only inherited sidecars are protected through their actual open handle before acceptance. POSIX code uses the original Node filesystem APIs. Do not use `chmod` emulation or skip this module on Windows.
+
+Native modules, decoder, Anyvia host and installer require publisher Authenticode signing before public release. This build does not create a self-signed certificate. Microsoft and Node signatures remain intact. See the return package's actual validation report; build success alone is not acceptance.
+
+Runtime versions, sources, hashes and update responsibility are locked in `dependencies.json`. Fixed WebView2 must be serviced by the Anyvia maintainer; it does not auto-update. Preserve Node's LICENSE, the bundled .NET third-party notices, dependency notices, Microsoft WebView2 distribution license and runtime resource/credit files. WebView2 distribution terms: https://developer.microsoft.com/en-us/microsoft-edge/webview2/ and https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/default.aspx . Redistribution eligibility and project license remain the publisher's responsibility.
+
+Uninstall through Windows Installed apps or the Start menu. Data and identity are retained. Back up the entire private home before upgrades; downgrades require compatible database backups. A shared gateway/Web/filesystem change requires the Mac session to rerun its affected gates and re-sign/notarize rebuilt Mac artifacts.
+
+Image import uses an ephemeral LPAC AppContainer, with no network capability, a one-process Job Object, a 256 MiB committed-memory limit and a seven-second deadline. Only staging files receive the container SID; production decoding also uses Node permissions. The self-check deliberately omits Node permissions and verifies real OS denial of outside files and loopback access. Registry-read capability is required for Node/Winsock startup; it does not grant network access.
+
+Run `pnpm gate`, `pnpm test:delivery`, `pwsh -File scripts/test-windows-architecture.ps1`, `pnpm exec tsx scripts/test-windows-private-fs.ts`, and `pnpm exec tsx scripts/test-windows-decoder.ts`. Windows test fixtures create and inspect actual NTFS ACLs; POSIX behavior is retained. Historical 1.0 migration fixtures backport only the NTFS filesystem boundary on Windows; Mac/Linux still execute untouched historical source. No production authorization or schema is replaced by a test mock.
+
+Public release still requires publisher signing and a clean Windows 11 user/machine acceptance run. A developer-host install with developer tools removed from PATH does not establish a clean-machine result. Real LAN/devices/paid models and a full login/logout cycle require separate evidence. Consult `windows-validation.md` in the return archive for the exact scope, UI interactions and remaining checks.

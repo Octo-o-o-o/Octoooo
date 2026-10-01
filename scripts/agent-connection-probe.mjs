@@ -12,7 +12,7 @@ import {
   readFileSync,
   realpathSync,
   writeFileSync,
-} from "node:fs";
+} from "./windows-private-io.mjs";
 import { spawnSync } from "node:child_process";
 import { isIP } from "node:net";
 import { basename, dirname, isAbsolute, join, relative, resolve, win32 as windowsPath } from "node:path";

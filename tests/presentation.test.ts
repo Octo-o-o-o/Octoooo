@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "../src/test-support/fs-fixtures.js";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -447,7 +447,7 @@ describe("jobs, secrets and sprite packs", () => {
     expect(lastDecoderRssBytes).toBeGreaterThan(0);
     expect(lastDecoderRssBytes).toBeLessThan(512 * 1024 * 1024);
     if (!existsSync("/usr/bin/bwrap")) {
-      expect(process.platform === "darwin" || process.platform === "linux").toBe(true);
+      expect(["darwin", "linux", "win32"]).toContain(process.platform);
     }
   });
 

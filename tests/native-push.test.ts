@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { constants, generateKeyPairSync, verify } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { NativePush, nativePushConfig, providerPushSender, type PushNotice, type PushRegistration } from "../src/native-push.js";

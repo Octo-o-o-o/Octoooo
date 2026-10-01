@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "../src/test-support/fs-fixtures.js";
 import { randomUUID } from "node:crypto";
 import { WebSocket } from "ws";
 import { tmpdir } from "node:os";

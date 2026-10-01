@@ -3,22 +3,23 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, resolve, dirname, sep } from "node:path";
 const root = resolve(import.meta.dirname, "..");
 mkdirSync(join(root,"artifacts"), { recursive: true });
 const evidence = mkdtempSync(join(root, "artifacts/architecture-package-"));
 const consumer = mkdtempSync(join(tmpdir(), "anyvia-consumer-"));
 const results: Array<{ name: string; exitCode: number | null; log: string }> = [];
-const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: join(consumer,"home"), CI: "true",
+const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: join(consumer,"home"), CI: "true", SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP, TMP: process.env.TMP,
   npm_config_userconfig: join(consumer,"empty-npmrc"), npm_config_cache: join(consumer,"npm-cache"), npm_config_fetch_timeout: "30000", npm_config_fetch_retries: "0" };
 for (const key of ["HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "https_proxy", "http_proxy", "no_proxy", "NODE_EXTRA_CA_CERTS"]) { if (process.env[key]) env[key] = process.env[key]; }
+if(process.platform === "win32") for(const key of ["INCLUDE","LIB","LIBPATH","VCToolsInstallDir","WindowsSdkDir","UniversalCRTSdkDir"]) { if(process.env[key])env[key]=process.env[key]; }
 mkdirSync(env.HOME!, { recursive: true }); writeFileSync(env.npm_config_userconfig!, "");
 // Browser binaries are toolchain inputs; no gateway/source/config paths are passed to consumers.
 if (process.env.PLAYWRIGHT_BROWSERS_PATH) env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH;
 else if (existsSync(join(root,".playwright-browsers"))) env.PLAYWRIGHT_BROWSERS_PATH = join(root,".playwright-browsers");
 const live = new Set<number>();
 function stopChildren(): void {
-  for (const pid of live) { try { process.kill(-pid,"SIGKILL"); } catch { /* Already exited. */ } }
+  for (const pid of live) { try { process.kill(process.platform === "win32" ? pid : -pid,"SIGKILL"); } catch { /* Already exited. */ } }
 }
 for (const signal of ["SIGTERM","SIGINT"] as const) process.once(signal, () => {
   stopChildren();
@@ -26,11 +27,12 @@ for (const signal of ["SIGTERM","SIGINT"] as const) process.once(signal, () => {
   rmSync(consumer,{recursive:true,force:true}); process.exit(signal === "SIGTERM" ? 143 : 130);
 });
 async function run(name: string, command: string, args: string[], cwd: string, timeout = 120_000): Promise<void> {
-  const child = spawn(command, args, { cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+  if (process.platform === "win32" && command === "npm") { args = [join(dirname(process.execPath), "node_modules/npm/bin/npm-cli.js"), ...args]; command = process.execPath; }
+  const child = spawn(command, args, { cwd, env, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"] });
   if (child.pid) live.add(child.pid);
   const chunks: Buffer[] = [];
   child.stdout.on("data", (data: Buffer) => chunks.push(data)); child.stderr.on("data", (data: Buffer) => chunks.push(data));
-  const kill = (): void => { if (child.pid) { try { process.kill(-child.pid,"SIGKILL"); } catch { /* Already exited. */ } } };
+  const kill = (): void => { if (child.pid) { try { process.kill(process.platform === "win32" ? child.pid : -child.pid,"SIGKILL"); } catch { /* Already exited. */ } } };
   const timer = setTimeout(kill, timeout);
   let exitCode: number | null = null;
   try {
@@ -66,7 +68,7 @@ try {
   await run("install", "npm", ["ci","--ignore-scripts","--no-audit","--no-fund","--loglevel=http","--maxsockets=1"], consumer, 240_000);
   cpSync(join(consumer,"package-lock.json"),join(evidence,"consumer-package-lock.json"));
   const packed = join(consumer,"node_modules/@anyvia/contracts");
-  assert(realpathSync(packed).startsWith(realpathSync(consumer)+"/"));
+  assert(realpathSync(packed).startsWith(realpathSync(consumer)+sep));
   for(const name of ["consumer.mjs","node-check.mjs"]) cpSync(join(packed,"examples",name),join(consumer,name));
   await run("node", process.execPath, ["node-check.mjs"], consumer);
   // Removal counterexamples prove loading does not silently fall back to the producer checkout.
@@ -97,8 +99,9 @@ try {
   const croot=join(packed,"c");
   await run("cjson-compile",cc,["-std=c11","-O1","-g","-fsanitize=address,undefined","-c",join(croot,"vendor/cJSON.c"),"-o","cJSON.o"],consumer);
   for(const [name,source] of [["c-reference","tab5-page-test.c"],["c-consumer","consumer.c"]]) {
-    await run(`${name}-compile`,cc,["-std=c11","-Wall","-Wextra","-Werror","-O1","-g","-fsanitize=address,undefined","-I",croot,"-I",join(croot,"vendor"),join(croot,"octo_page.c"),join(croot,source!),"cJSON.o","-lm","-o",name!],consumer);
-    await run(name!,join(consumer,name!),source==="consumer.c"?[join(packed,"fixtures/architecture/page-only.json")]:[],consumer);
+    const binary=name!+(process.platform === "win32" ? ".exe" : "");
+    await run(`${name}-compile`,cc,["-std=c11","-Wall","-Wextra","-Werror","-O1","-g","-fsanitize=address,undefined","-I",croot,"-I",join(croot,"vendor"),join(croot,"octo_page.c"),join(croot,source!),"cJSON.o",...(process.platform === "win32" ? [] : ["-lm"]),"-o",binary],consumer);
+    await run(name!,join(consumer,binary),source==="consumer.c"?[join(packed,"fixtures/architecture/page-only.json")]:[],consumer);
   }
   passed=true;
 } finally {

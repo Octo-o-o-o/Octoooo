@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -19,7 +19,7 @@ const failing = command("fail.mjs", 'process.stderr.write("upstream down\\n"); p
 const slow = command("slow.mjs", 'setTimeout(() => process.stdout.write("太慢\\n"), 5000);');
 const empty = command("empty.mjs", 'process.stdout.write("\\n");');
 const echo = command("echo.mjs", 'process.stdout.write("详细。\\n");');
-const marker = command("marker.mjs", 'import { writeFileSync } from "node:fs"; writeFileSync(process.argv[2], "ran"); process.stdout.write("兜底结果\\n");');
+const marker = command("marker.mjs", 'import { writeFileSync } from "../src/test-support/fs-fixtures.js"; writeFileSync(process.argv[2], "ran"); process.stdout.write("兜底结果\\n");');
 const pcm = Buffer.alloc(16000);
 const options = { sampleRate: 16000, channels: 1 };
 

@@ -13,9 +13,10 @@ import {
   symlinkSync,
   writeFileSync,
   writeSync,
-} from "node:fs";
+} from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, isAbsolute } from "node:path";
+import { adaptLegacyWindowsFilesystem } from "../src/test-support/legacy-windows.js";
 import Database from "better-sqlite3";
 import { WebSocket } from "ws";
 import { afterEach, describe, expect, it } from "vitest";
@@ -362,6 +363,7 @@ describe("CORE daily", () => {
       cwd: repoRoot,
     });
     execFileSync("tar", ["-xf", tarPath, "-C", archiveRoot]);
+    adaptLegacyWindowsFilesystem(archiveRoot,repoRoot);
     const modules = join(archiveRoot, "node_modules");
     if (!existsSync(modules)) symlinkSync(join(repoRoot, "node_modules"), modules);
     const seedEnv: NodeJS.ProcessEnv = { ...process.env };
@@ -1616,6 +1618,7 @@ describe("CORE daily", () => {
       cwd: repoRoot,
     });
     execFileSync("tar", ["-xf", tarPath, "-C", archiveRoot]);
+    adaptLegacyWindowsFilesystem(archiveRoot,repoRoot);
     const modules = join(archiveRoot, "node_modules");
     if (!existsSync(modules)) symlinkSync(join(repoRoot, "node_modules"), modules);
     const seedEnv: NodeJS.ProcessEnv = { ...process.env };
@@ -2477,6 +2480,7 @@ describe("CORE daily", () => {
       cwd: repoRoot,
     });
     execFileSync("tar", ["-xf", tarPath, "-C", archiveRoot]);
+    adaptLegacyWindowsFilesystem(archiveRoot,repoRoot);
     const modules = join(archiveRoot, "node_modules");
     if (!existsSync(modules)) symlinkSync(join(repoRoot, "node_modules"), modules);
     const seedEnv: NodeJS.ProcessEnv = { ...process.env };
@@ -2808,7 +2812,7 @@ describe("CORE daily", () => {
     expect(backupCreate.status, backupCreate.stderr + backupCreate.stdout).toBe(0);
     const created = JSON.parse(backupCreate.stdout) as { status: string; backup: string };
     expect(created.status).toBe("verified");
-    expect(created.backup.startsWith("/")).toBe(true);
+    expect(isAbsolute(created.backup)).toBe(true);
     expect(created.backup.includes(backupsA)).toBe(true);
     expect(created.backup.includes(backupsB)).toBe(false);
     const bundled = readFileSync(join(created.backup, "devices.yaml"), "utf8");

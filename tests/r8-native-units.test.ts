@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync } from "../src/test-support/fs-fixtures.js";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import ts from "typescript";

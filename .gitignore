@@ -58,3 +58,9 @@ surfaces/**/local.properties
 
 # Local IDE workspace state
 surfaces/**/.idea/
+
+# Windows native build outputs
+surfaces/desktop/windows/**/bin/
+surfaces/desktop/windows/**/obj/
+*.exp
+*.lib

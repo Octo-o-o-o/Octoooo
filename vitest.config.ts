@@ -7,6 +7,7 @@ const requestedBrowser = process.argv.some((arg) => arg.includes("tests/browser.
 
 export default defineConfig({
   test: {
+    setupFiles: process.platform === "win32" ? ["./tests/windows-setup.ts"] : [],
     coverage: {
       reporter: ["text", "json-summary"],
     },

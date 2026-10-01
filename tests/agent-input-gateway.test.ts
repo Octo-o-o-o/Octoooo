@@ -1,7 +1,7 @@
 import { PresentationService } from "../apps/gateway/src/modules/presentation/application/service.js";
 import { Store } from "../src/store.js";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";

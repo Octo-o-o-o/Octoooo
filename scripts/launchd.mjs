@@ -16,7 +16,7 @@ import {
   rmSync,
   statSync,
   writeFileSync,
-} from "node:fs";
+} from "./windows-private-io.mjs";
 import { randomBytes } from "node:crypto";
 import { homedir } from "node:os";
 import { delimiter, dirname, isAbsolute, join, resolve } from "node:path";

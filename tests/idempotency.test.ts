@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { WebSocket } from "ws";
@@ -24,8 +24,10 @@ function serviceFor(store: Store, logPath: string): ActivityService {
 
 describe("read/dismiss 幂等", () => {
   const directories: string[] = [];
+  const stores: Store[] = [];
 
   afterEach(() => {
+    for (const store of stores.splice(0)) store.close();
     for (const directory of directories.splice(0)) {
       rmSync(directory, { recursive: true, force: true });
     }
@@ -35,6 +37,7 @@ describe("read/dismiss 幂等", () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-idem-"));
     directories.push(directory);
     const store = new Store(join(directory, "state.sqlite"));
+    stores.push(store);
     return { service: serviceFor(store, join(directory, "events.jsonl")), store };
   }
 

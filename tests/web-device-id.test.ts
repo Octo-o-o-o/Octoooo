@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync } from "../src/test-support/fs-fixtures.js";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {

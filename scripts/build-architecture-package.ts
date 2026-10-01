@@ -4,7 +4,7 @@ import standaloneModule from "ajv/dist/standalone/index.js";
 import formatsModule, { type FormatsPlugin } from "ajv-formats";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { build } from "esbuild";
 import { compileTypeScript } from "./compile-typescript.js";
@@ -42,8 +42,12 @@ for (const [name, document] of Object.entries(apiDocuments(root))) {
   assert.equal(readFileSync(join(root, source), "utf8"), JSON.stringify(document, null, 2) + "\n", `API index drift: ${name}; run pnpm build:api-index`);
   copy(source, `docs/api/${name}`);
 }
+const sharedLink = join(root, "surfaces/mobile/shared/contracts");
+const sharedContracts = process.platform === "win32" && lstatSync(sharedLink).isFile()
+  ? (() => { assert.equal(readFileSync(sharedLink, "utf8"), "../../../docs/contracts/1.2.0"); return resolve(dirname(sharedLink), "../../../docs/contracts/1.2.0"); })()
+  : sharedLink;
 for (const file of files(join(root, "docs/contracts/1.2.0")).filter((file) => file.endsWith(".schema.json"))) {
-  assert.equal(hash(file), hash(join(root, "surfaces/mobile/shared/contracts", relative(join(root, "docs/contracts/1.2.0"), file))));
+  assert.equal(hash(file), hash(join(sharedContracts, relative(join(root, "docs/contracts/1.2.0"), file))));
 }
 const sharedHashes = JSON.parse(readFileSync(join(root, "surfaces/mobile/shared/fixtures/sha256.json"), "utf8")) as Record<string, string>;
 for (const [name, expected] of Object.entries(sharedHashes)) {
@@ -77,7 +81,7 @@ const vendor = JSON.parse(readFileSync(join(output, "c/vendor/sources.json"), "u
 for (const [name, expected] of Object.entries(vendor.files)) assert.equal(hash(join(output, "c/vendor", name)), expected.sha256);
 compileTypeScript([join(root, "protocol/src/source-delivery.ts"), join(root, "protocol/src/contracts.ts"), join(root, "protocol/src/contracts-r6.ts"), join(root, "protocol/src/owner-contracts.ts"), join(root, "protocol/src/sync-types.ts"), join(root, "protocol/src/types.ts"), join(root, "protocol/src/resources.ts")], join(root, "protocol/src"), join(output, "node"));
 const schemaMap = Object.fromEntries(files(join(output, "docs/contracts")).map((file) =>
-  [relative(join(output, "docs/contracts"), file), readFileSync(file, "utf8")]));
+  [relative(join(output, "docs/contracts"), file).replaceAll("\\", "/"), readFileSync(file, "utf8")]));
 const browserAjv = new Ajv2020({ strict: true, allErrors: true, inlineRefs: false, code: { source: true } });
 (formatsModule as unknown as FormatsPlugin)(browserAjv);
 for (const schema of Object.values(schemaMap)) browserAjv.addSchema(JSON.parse(schema) as object);
@@ -162,7 +166,7 @@ packageMetadata.files = ["node", "browser", "docs/contracts", "docs/api", "fixtu
 delete packageMetadata.scripts;
 writeFileSync(join(output, "package.json"), JSON.stringify(packageMetadata, null, 2) + "\n");
 copy("protocol/README.md", "README.md");
-const outputs = Object.fromEntries(files(output).map((file) => [relative(output, file), hash(file)]));
+const outputs = Object.fromEntries(files(output).map((file) => [relative(output, file).replaceAll("\\", "/"), hash(file)]));
 writeFileSync(join(output, "manifest.json"), JSON.stringify({ format: 1, origins,
   typeSources: Object.fromEntries(["protocol/src/types.ts", "protocol/src/sync-types.ts", "protocol/src/resources.ts"].map((file) => [file, hash(join(root, file))])),
   validatorSources: Object.fromEntries(["protocol/src/contracts.ts", "protocol/src/contracts-r6.ts", "protocol/src/owner-contracts.ts"].map((file) => [file, hash(join(root, file))])), outputs }, null, 2) + "\n");
