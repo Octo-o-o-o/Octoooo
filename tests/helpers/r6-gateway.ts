@@ -1,3 +1,4 @@
+import { closeFixtureSocket } from "./fixture-socket.js";
 import type { NativePushConfig, PushSender } from "../../src/native-push.js";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -49,5 +50,5 @@ export async function r6Gateway(stt?: GatewayConfig["stt"], push: { transport?: 
     await inbox.next("auth.ok"); const sync = await inbox.next("sync");
     return { id, token, socket, inbox, sync };
   }
-  return { url: address.url, gateway, request, pair, reconnect, close: async () => { for (const socket of sockets) socket.terminate(); await gateway.stop(); rmSync(directory, { recursive: true, force: true }); } };
+  return { url: address.url, gateway, request, pair, reconnect, close: async () => { try { await Promise.all(sockets.splice(0).map(closeFixtureSocket)); } finally { await gateway.stop(); rmSync(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } } };
 }

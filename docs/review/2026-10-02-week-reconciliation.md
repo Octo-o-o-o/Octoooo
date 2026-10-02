@@ -120,3 +120,5 @@ Windows run 36964126386 后续定位：Mac错误出口env fixture改真实私有
 两个reviewer增量复核发现并补齐：测试从spawn时记录close，停止超时仍finally清理gateway；缺失env启动夹具用Node --import tsx直接运行，避免tsx wrapper子进程继续持有SQLite。legacy图片保存绑定Owner代际与Gateway，Owner锁定/重新解锁、断连会取消并清除旧草稿；打包后及返回后检查绑定，发布后也先核绑定再授予。真实浏览器新增同Owner锁定再解锁的迟到保存响应回归，不让旧响应恢复新会话草稿。
 
 最终HEAD 0d98794 本机完整gate exit0：117 suites/1732 tests、Chromium62、e2e及build；Public CI36966498258六jobs全部success。Windows36966498275权限/解码/安装走查、架构/固件/delivery均success，root gate只剩WAL备份组合测试默认10秒超时；该例连续执行三次备份及一次verify，还核数据库内容、JSONL、保留数量/删除、权限与manifest脱敏，不是10秒性能合同。仅为该多进程案例设30秒总预算，全部断言及生产备份实现原样保留。Windows root两个平台skip分别属于launchd/plutil与一项macOS适用路径用例，不冒充在Windows执行通过。最终平台结果仍以对应HEAD Actions为准。
+
+597422b在全新依赖隔离worktree的完整gate exit0（isolated-final-head-gate.json/log），临时worktree已干净移除；Public36967761708全部通过。Windows36967761811备份用例通过，但默认10秒总预算又在不同两个组合用例出现超时。Windows测试默认总预算统一为30秒（既有显式预算仍优先、非Windows原样），启动/协议/沙箱/业务内部时限及所有断言不变；缺env启动夹具spawn时记录close并5秒有界硬终止，temp目录清理最多5次100ms retry。R6夹具收束只允许主动终止CONNECTING连接产生的确切预期错误，其他错误仍reject，等待实际close并5秒超时；真实HTTP服务器挂起upgrade回归验证不会发生未处理错误，正常closed可重复收束。继续等待新HEAD完整门禁。

@@ -1,3 +1,4 @@
+import { testChildStopper } from "../src/test-support/stop-child.js";
 import { pathToFileURL } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -330,7 +331,7 @@ describe("持久化路径安全", () => {
       await gateway.stop();
     }
     for (const directory of directories.splice(0)) {
-      rmSync(directory, { recursive: true, force: true });
+      rmSync(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
   });
 
@@ -2026,6 +2027,7 @@ describe("持久化路径安全", () => {
         ],
         { cwd: directory, env, stdio: ["ignore", "pipe", "pipe"] },
       );
+      const stopChild = testChildStopper(child);
       let stdout = "";
       let stderr = "";
       child.stdout?.setEncoding("utf8");
@@ -2056,8 +2058,7 @@ describe("持久化路径安全", () => {
         expect(`${stdout}\n${stderr}`).not.toContain(sourceToken);
         expect(existsSync(join(directory, ".env"))).toBe(false);
       } finally {
-        child.kill("SIGTERM");
-        await new Promise((resolveWait) => child.once("close", resolveWait));
+        await stopChild();
       }
     });
 

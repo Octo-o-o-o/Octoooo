@@ -20,7 +20,7 @@ export default defineConfig({
       "surfaces/**",
       ...(requestedBrowser ? [] : ["tests/browser.test.ts"]),
     ],
-    testTimeout: requestedBrowser ? 60_000 : 10_000,
-    hookTimeout: requestedBrowser ? 60_000 : 10_000,
+    testTimeout: requestedBrowser ? 60_000 : process.platform === "win32" ? 30_000 : 10_000,
+    hookTimeout: requestedBrowser ? 60_000 : process.platform === "win32" ? 30_000 : 10_000,
   },
 });
