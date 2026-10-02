@@ -6,6 +6,7 @@ import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, symlinkSync,
 import { join, resolve } from "node:path";
 import { appendPrivateFile, assertExistingDedicatedDirectory, assertSafeWritableFile, ensurePrivateDirectory, finalizePrivateSqlite, inspectPersistentPath, readPrivateFileSync, writePrivateFileExclusive } from "../src/private-fs.js";
 import Database from "better-sqlite3";
+import { lstatSync as privateLstatSync } from "../src/windows-private-fs.js";
 
 if (process.platform !== "win32") throw new Error("Requires Windows NTFS");
 const root = resolve("artifacts", `windows-acl-${randomUUID()}`);
@@ -43,7 +44,18 @@ check("pin-ancestors-and-file-during-write",()=>{
 });
 check("sqlite-sidecars-owner-acl-and-real-native-abi",()=>{
   const directory=join(root,"sqlite");ensurePrivateDirectory(directory);const path=join(directory,"state.sqlite");writePrivateFileExclusive(path,"");
-  const db=new Database(path);try {db.pragma("journal_mode=WAL");db.exec("CREATE TABLE synthetic(value TEXT); INSERT INTO synthetic VALUES ('ok')");for(const suffix of ["-wal","-shm"]) console.log("synthetic SQLite ACL "+suffix,execFileSync("pwsh.exe",["-NoProfile","-NonInteractive","-File",join(root,"inspect-acl.ps1"),path+suffix],{encoding:"utf8"}).trim());finalizePrivateSqlite(path,new Map());assertSafeWritableFile(path+"-wal");assertSafeWritableFile(path+"-shm");assert.equal((db.prepare("SELECT value FROM synthetic").get() as {value:string}).value,"ok");}finally{db.close();}
+  const db=new Database(path);try {db.pragma("journal_mode=WAL");db.exec("CREATE TABLE synthetic(value TEXT); INSERT INTO synthetic VALUES ('ok')");assert.throws(()=>readPrivateFileSync(path+"-wal"));const initialWal=privateLstatSync(path+"-wal");assert.throws(()=>finalizePrivateSqlite(path,new Map([[path+"-wal",{path:path+"-wal",dev:initialWal.dev,ino:initialWal.ino}]])));for(const suffix of ["-wal","-shm"]) console.log("synthetic SQLite ACL "+suffix,execFileSync("pwsh.exe",["-NoProfile","-NonInteractive","-File",join(root,"inspect-acl.ps1"),path+suffix],{encoding:"utf8"}).trim());finalizePrivateSqlite(path,new Map());assertSafeWritableFile(path+"-wal");assertSafeWritableFile(path+"-shm");assert.equal((db.prepare("SELECT value FROM synthetic").get() as {value:string}).value,"ok");}finally{db.close();}
+});
+check("reject-broad-new-sqlite-sidecar-without-adopting-owner",()=>{
+  const directory=join(root,"sqlite-broad");ensurePrivateDirectory(directory);const path=join(directory,"state.sqlite");writePrivateFileExclusive(path,"");
+  const sidecar=path+"-wal";writeFileSync(sidecar,"preserved");execFileSync("icacls.exe",[sidecar,"/grant","*S-1-5-32-545:(R)"],{stdio:"pipe"});
+  const inspectAcl=()=>execFileSync("pwsh.exe",["-NoProfile","-NonInteractive","-File",join(root,"inspect-acl.ps1"),sidecar],{encoding:"utf8"}).trim();
+  const before=JSON.parse(inspectAcl());assert.throws(()=>finalizePrivateSqlite(path,new Map()));assert.deepEqual(JSON.parse(inspectAcl()),before);assert.equal(readFileSync(sidecar,"utf8"),"preserved");
+});
+check("reject-hardlinked-new-sqlite-sidecar",()=>{
+  const directory=join(root,"sqlite-linked");ensurePrivateDirectory(directory);const path=join(directory,"state.sqlite");writePrivateFileExclusive(path,"");
+  const sidecar=path+"-wal";writePrivateFileExclusive(sidecar,"preserved");linkSync(sidecar,join(directory,"alias"));
+  assert.throws(()=>finalizePrivateSqlite(path,new Map()));assert.equal(readFileSync(sidecar,"utf8"),"preserved");
 });
 check("reject-alternate-data-stream",()=>assert.throws(()=>writePrivateFileExclusive(join(root,"secret.txt:stream"),"denied")));
 const report={platform:process.platform,node:process.version,abi:process.versions.modules,root,results,passed:results.every(r=>r.passed),nativeSha256:createHash("sha256").update(readFileSync("artifacts/windows-native/anyvia-private-fs.node")).digest("hex")};

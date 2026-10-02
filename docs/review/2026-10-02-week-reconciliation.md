@@ -100,3 +100,7 @@ Harmony 补充构建发现新增测试缺少 ArkTS 显式类型，修正为 `Syn
 第三次 Windows run 36960959338 已越过 CLI 与 Gateway/Web 制品构建，但 `build-windows.ts` 写 `windows-validation/delivery-source.json` 前未创建父目录，干净 checkout 的 ENOENT 暴露本地旧产物依赖。已在该写入点创建验证目录；不提交旧 artifacts，不缩减测试步骤。
 
 第四次 Windows run 36961303727 常规 NTFS ACL/拒绝 broad ACL、hardlink、junction、ancestor pinning 检查通过，SQLite sidecars 失败；增加底层 cause 日志继续定位，不放宽判定。独立评审同时发现 Windows OwnerPanel 尚使用旧 storage Owner 凭据、旧 identity 键与 legacy 走查入口，现行 React 已消费一次性内存 bridge 与 Gateway 绑定身份键，正在对齐并等待真实 WebView2 走查。
+
+SQLite 原因由实际 CI owner/ACL 日志确认：提升 runner 的 TokenOwner/新 WAL/SHM owner 为 Administrators，只有 TokenUser FullControl inherited ACE。[Windows 新对象 owner 规则](https://learn.microsoft.com/en-us/windows/win32/secauthz/owner-of-a-new-object)与日志一致。修复只为新观察到的 sidecar 提供专用 pinned open：strict 私有父目录、无 reparse/hardlink/目录、owner 只允许 TokenUser/TokenOwner、全部 ACE 仍为 TokenUser；真实句柄 dev/ino/type 核对后 secure 将 owner 改 TokenUser 并保护 DACL，再 strict 复核。普通文件与之前存在的 sidecar 判定未放宽。两 reviewer 源码复核无阻断；POSIX private-fs/store 162 tests exit 0，Windows 加普通 read/已有 sidecar 拒绝、broad ACE 不修改 owner/ACL、hardlink 拒绝的回归，真实平台结果仍待新 CI。
+
+Windows bridge 独立复核已关闭；实际抽取注入 JavaScript 的 Chromium 合成检查 exit 0（一次性凭据、新身份、吊销、偏好、reset、路径限制），`windows-bootstrap-probe.json`；不等于 C#/WebView2 原生验收。CI 后续独立 gate 使用 build 成功且未取消条件收集多处失败，不使用 continue-on-error，不抹掉前置 RED。

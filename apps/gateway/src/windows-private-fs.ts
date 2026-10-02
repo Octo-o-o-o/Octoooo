@@ -7,6 +7,7 @@ import { randomBytes } from "node:crypto";
 interface NativePrivateFs {
   inspect(path: string): boolean;
   open(path: string, flags: number): number;
+  openSqliteSidecar(path: string): number;
   isPrivate(fd: number): boolean;
   secure(fd: number): void;
   release(fd: number): void;
@@ -68,6 +69,9 @@ export function fstatSync(fd: number): PrivateStats {
 }
 export function openSync(path: string, flags: number, permissions?: number): number {
   return process.platform === "win32" ? binding().open(resolve(path), flags) : fs.openSync(path, flags, permissions);
+}
+export function openNewSqliteSidecar(path: string): number {
+  return process.platform === "win32" ? binding().openSqliteSidecar(resolve(path)) : fs.openSync(path, fs.constants.O_WRONLY | fs.constants.O_NOFOLLOW);
 }
 export function closeSync(fd: number): void {
   if (process.platform === "win32") binding().release(fd);

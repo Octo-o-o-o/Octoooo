@@ -9,7 +9,7 @@ import {
   writeSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { closeSync, fchmodSync, fstatSync, lstatSync, mkdirSync, openSync, inspectWindowsPath, type PrivateStats as Stats } from "./windows-private-fs.js";
+import { closeSync, fchmodSync, fstatSync, lstatSync, mkdirSync, openSync, openNewSqliteSidecar, inspectWindowsPath, type PrivateStats as Stats } from "./windows-private-fs.js";
 
 export const SQLITE_SIDECAR_SUFFIXES = ["-wal", "-shm", "-journal"] as const;
 type SqliteSidecarSuffix = (typeof SQLITE_SIDECAR_SUFFIXES)[number];
@@ -429,7 +429,7 @@ function chmodNewSqliteSidecar(path: string, inspected: Stats): Stats {
     throw new Error("持久化文件不安全");
   }
   return wrapFs("持久化文件不安全", () => {
-    const fd = openSync(path, constants.O_WRONLY | constants.O_NOFOLLOW);
+    const fd = openNewSqliteSidecar(path);
     try {
       const opened = fstatSync(fd);
       if (
