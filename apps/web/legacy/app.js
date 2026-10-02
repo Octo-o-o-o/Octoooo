@@ -15,7 +15,7 @@ import {
   loadOrCreateDeviceId,
   storageKeys,
 } from "./device-id.js";
-import { armSpeechBaseline, bindPresentationSpeak, disarmSpeech, mountPresentation, onSocketSpeech, refreshOwnerDevices, reloadPresentation, setSpeechActivity } from "./presentation.js";
+import { invalidateAvatarStudio, armSpeechBaseline, bindPresentationSpeak, disarmSpeech, mountPresentation, onSocketSpeech, refreshOwnerDevices, reloadPresentation, setSpeechActivity } from "./presentation.js";
 
 /* ---------- DOM 工具 ---------- */
 
@@ -2464,6 +2464,7 @@ function updateDesktopOnboarding() {
 }
 
 function clearOwnerPrivilegedState() {
+  invalidateAvatarStudio();
   state.owner.identityEpoch += 1;
   if (state.owner.abort) {
     state.owner.abort.abort();

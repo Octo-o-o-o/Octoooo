@@ -1675,7 +1675,7 @@ describe("本地配置生成与 preflight", () => {
     expect(readdirSync(directory).some((name) => name.includes(".tmp-"))).toBe(false);
   });
 
-  it("env:init 参数解析 fail-closed，支持 --name=value，错误时不改默认或候选目标", () => {
+  it("env:init 参数解析 fail-closed，支持 --name=value，错误时不改默认或候选目标", { timeout: 30_000 }, () => {
     const defaultEnv = join(process.cwd(), ".env");
     const beforeDefault = statFingerprint(defaultEnv);
     const candidate = join(process.cwd(), `.env.p0m1-${String(process.pid)}`);

@@ -1,5 +1,5 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -18,6 +18,7 @@ import {
   parsePersistentPort,
 } from "../src/endpoint.js";
 import { Gateway } from "../src/gateway.js";
+import { writePrivateFileExclusive } from "../src/private-fs.js";
 
 const sourceToken = "endpoint-source-token-0123456789";
 const ownerToken = "endpoint-owner-token-0123456789ab";
@@ -985,8 +986,7 @@ describe("Mac Surface 错误出口", () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-mac-build-"));
     directories.push(directory);
     const envFile = join(directory, ".env");
-    writeFileSync(envFile, "\n", { mode: 0o600 });
-    chmodSync(envFile, 0o600);
+    writePrivateFileExclusive(envFile, "\n");
     const result = spawnSync(process.execPath, [join(process.cwd(), "dist/adapters/mac-surface.js")], {
       cwd: process.cwd(),
       env: {

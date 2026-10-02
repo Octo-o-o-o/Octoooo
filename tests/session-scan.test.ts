@@ -1,3 +1,4 @@
+import { testChildStopper } from "../src/test-support/stop-child.js";
 import { windowsProcessList } from "../src/adapters/windows-process-list.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
@@ -15,7 +16,7 @@ const stores: Store[] = [];
 const dirs: string[] = [];
 afterEach(() => {
   for (const store of stores.splice(0)) store.close();
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 const now = Date.parse("2026-09-21T03:00:00.000Z");
@@ -529,6 +530,7 @@ describe("Devin CLI session scan", () => {
     writeFileSync(fake, process.platform === "win32" ? "#!/usr/bin/env node\nsetTimeout(()=>{},60000);\n" : "#!/bin/sh\nsleep 60\n");
     chmodSync(fake, 0o755);
     const child = spawn(fake, { stdio: "ignore" });
+    const stopChild = testChildStopper(child);
     try {
       if (!child.pid) throw new Error("devin double failed to spawn");
       const pid = child.pid;
@@ -563,7 +565,7 @@ describe("Devin CLI session scan", () => {
       expect(byNative["dev-junk"]?.status).toBe("completed");
       expect(byNative["dev-none"]?.status).toBe("completed");
     } finally {
-      child.kill("SIGKILL");
+      await stopChild();
     }
   });
 });

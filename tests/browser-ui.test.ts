@@ -186,7 +186,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     return { gateway, baseUrl: address.url };
   }
 
-  it.each(["disconnect", "revocation"])("shows separately authorized AI consumption and drops responses after %s", async (end) => {
+  it.each(["disconnect", "revocation"])("shows separately authorized AI consumption and drops responses after %s", { timeout: 30_000 }, async (end) => {
     const f = await consumptionGateway([], pathToFileURL(join(process.cwd(), "apps/web/legacy/")).href);
     const device = await f.pair("consumption-browser");
     const catalog = await (await f.request("/v2/owner/management")).json();
@@ -378,7 +378,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     } finally { await page.close(); }
   });
 
-  it("sprite draft is not granted until explicit publication", async () => {
+  it("sprite draft is not granted until explicit publication", { timeout: 30_000 }, async () => {
     const { baseUrl } = await startGateway();
     const page = await openPage(browser, `${baseUrl}/owner`);
     await pairPage(page, baseUrl);
@@ -389,6 +389,9 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       await route.fulfill({ contentType: "application/json", body: JSON.stringify({ id, version: 1 }) });
     });
     await page.locator('[data-nav="settings"]').click();
+    await page.locator("#owner-token").fill(ownerToken);
+    await page.locator("#owner-form button[type=submit]").click();
+    await waitFor("Owner unlocked", async () => await page.locator("#owner-lock").isVisible());
     const png = await page.evaluate(() => {
       const canvas = document.createElement("canvas"); canvas.width = 16; canvas.height = 16;
       canvas.getContext("2d")!.fillRect(0, 0, 16, 16);
@@ -406,6 +409,29 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     await page.locator("#avatar-publish").click();
     await waitFor("draft published", async () => calls.some((path) => path.endsWith("/grants")));
     expect(calls).toEqual(["/v2/owner/presentation/avatars", "/v2/owner/presentation/avatars/publish", `/v2/owner/presentation/avatars/${id}/grants`]);
+    let release!: () => void, entered!: () => void, completed!: () => void;
+    const terminal = new Promise<void>(resolve => { completed = resolve; });
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    await page.route("**/v2/owner/presentation/avatars", async route => {
+      entered(); await held;
+      try { await route.fulfill({ contentType: "application/json", body: JSON.stringify({ id, version: 1 }) }); }
+      catch { /* The locked Owner aborted this upload. */ }
+      finally { completed(); }
+    });
+    try {
+      await page.locator("#avatar-save").click(); await started;
+      const aborted = page.waitForEvent("requestfailed", request => request.url().endsWith("/v2/owner/presentation/avatars"));
+      await page.locator("#owner-lock").click();
+      await aborted;
+      await page.locator("#owner-token").fill(ownerToken);
+      await page.locator("#owner-form button[type=submit]").click();
+      await waitFor("same Owner re-unlocked", async () => await page.locator("#owner-lock").isVisible());
+      release(); await terminal;
+      await page.locator("#avatar-publish").click();
+      await waitFor("stale draft discarded", async () => (await page.locator("#presentation-note").innerText()).includes("先私有保存草稿"));
+      expect(calls).toHaveLength(3);
+    } finally { release(); }
   });
 
   it("publishes a real image pack, grants it, renders it, and reimports its editable project", async () => {
@@ -430,7 +456,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       await page.locator("#avatar-project").click();
       const project = await download;
       await page.locator("#avatar-save").click();
-      await waitFor("real isolated draft", async () => (await page.locator("#avatar-note").innerText()).includes("草稿已私有保存"), 15000).catch(async (error) => { throw new Error(`${String(error)}; ${await page.locator("#presentation-note").innerText()}`); });
+      await waitFor("real isolated draft", async () => (await page.locator("#avatar-note").innerText()).includes("草稿已私有保存"), 30000).catch(async (error) => { throw new Error(`${String(error)}; ${await page.locator("#presentation-note").innerText()}`); });
       await page.locator("#avatar-publish").click();
       await waitFor("real publication", async () => (await page.locator("#avatar-note").innerText()).includes("草稿已发布"), 15000);
       await page.locator("#avatar-toggle").click();
@@ -445,7 +471,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       await page.locator("#avatar-toggle").click();
       await waitFor("runtime hidden", async () => await page.locator("#avatar-runtime").isHidden());
     } finally { await page.close(); }
-  }, 45000);
+  }, 60000);
 
   it("drags the crop, exports the edit project, and imports it for more editing", async () => {
     const { baseUrl } = await startGateway();

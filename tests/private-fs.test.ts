@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import {
@@ -2020,7 +2021,7 @@ describe("持久化路径安全", () => {
       const child = spawn(
         process.execPath,
         [
-          join(process.cwd(), "node_modules/tsx/dist/cli.mjs"),
+          "--import", pathToFileURL(join(process.cwd(), "node_modules/tsx/dist/loader.mjs")).href,
           join(process.cwd(), "src/index.ts"),
         ],
         { cwd: directory, env, stdio: ["ignore", "pipe", "pipe"] },

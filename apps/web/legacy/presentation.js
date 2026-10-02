@@ -125,6 +125,15 @@ const studio = {
   cropLocked: false,
 };
 
+let studioEpoch = 0;
+let studioUpload = null;
+export function invalidateAvatarStudio() {
+  studioEpoch++;
+  studioUpload?.abort();
+  studioUpload = null;
+  studio.packId = null;
+}
+
 const runtime = {
   images: {},
   manifest: null,
@@ -322,6 +331,7 @@ let speechConnectionEpoch = 0;
 let speechQueue = [];
 
 export function disarmSpeech() {
+  invalidateAvatarStudio();
   speechConnectionEpoch += 1;
   speechReady = false;
   speechBaseline.clear();
@@ -810,14 +820,26 @@ async function exportPack() {
 }
 
 async function savePack() {
+  invalidateAvatarStudio();
+  const epoch = studioEpoch, url = gatewayUrl("/v2/owner/presentation/avatars"), identity = headers(true);
+  const current = () => epoch === studioEpoch && url === gatewayUrl("/v2/owner/presentation/avatars") && identity.Authorization === headers(true).Authorization;
   const pack = await buildPack();
-  const saved = await request("/v2/owner/presentation/avatars", {
-    method: "POST",
-    headers: { ...headers(true), "content-type": "application/octet-stream" },
-    body: pack.bytes,
-  });
-  studio.packId = saved.id;
-  $("#avatar-note").textContent = "草稿已私有保存，尚未发布，也没有打开形象。";
+  if (!current()) return;
+  const abort = new AbortController();
+  studioUpload?.abort();
+  studioUpload = abort;
+  try {
+    const saved = await request("/v2/owner/presentation/avatars", {
+      method: "POST",
+      headers: { ...identity, "content-type": "application/octet-stream" },
+      body: pack.bytes,
+      signal: AbortSignal.any([abort.signal, AbortSignal.timeout(30000)]),
+    });
+    if (!current() || abort.signal.aborted) return;
+    studio.packId = saved.id;
+    $("#avatar-note").textContent = "草稿已私有保存，尚未发布，也没有打开形象。";
+  } catch (error) { if (current() && !abort.signal.aborted) throw error; }
+  finally { if (studioUpload === abort) studioUpload = null; }
 }
 
 async function sourcePng(image) {
@@ -1031,10 +1053,14 @@ async function trackMouth(audio, jobId, epoch) {
 async function publishPack() {
   const id = studio.packId;
   if (!id) throw new Error("先私有保存草稿");
-  await request("/v2/owner/presentation/avatars/publish", { method: "POST", headers: ownerHeaders(), body: JSON.stringify({ id }) });
+  const epoch = studioEpoch, identity = ownerHeaders(), url = gatewayUrl("/v2/owner/presentation/avatars/publish");
+  const current = () => epoch === studioEpoch && url === gatewayUrl("/v2/owner/presentation/avatars/publish") && identity.Authorization === ownerHeaders().Authorization;
+  await request("/v2/owner/presentation/avatars/publish", { method: "POST", headers: identity, body: JSON.stringify({ id }) });
+  if (!current()) return;
   const deviceId = $("#grant-device").value.trim() || localStorage.getItem(storageKeys.deviceId);
   if (deviceId) {
-    await request(`/v2/owner/presentation/avatars/${id}/grants`, { method: "POST", headers: ownerHeaders(), body: JSON.stringify({ device_id: deviceId }) });
+    await request(`/v2/owner/presentation/avatars/${id}/grants`, { method: "POST", headers: identity, body: JSON.stringify({ device_id: deviceId }) });
   }
+  if (!current()) return;
   $("#avatar-note").textContent = "草稿已发布。形象开关仍然要单独打开。";
 }

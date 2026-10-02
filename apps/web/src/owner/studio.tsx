@@ -33,7 +33,7 @@ export function AvatarStudio({ client }: { client: OwnerClient }) {
   }
   async function save(generation: number) {
     const bytes = await buildStudioPack(model.current); if (generation !== epoch.current) return;
-    const value = await client.request<{ id: string; staged: boolean; version: number }>("/v2/owner/presentation/avatars", { method: "POST", body: bytes });
+    const value = await client.request<{ id: string; staged: boolean; version: number }>("/v2/owner/presentation/avatars", { method: "POST", body: bytes, signal: AbortSignal.timeout(30000) });
     if (generation !== epoch.current) return;
     if (!value || !/^[a-f0-9]{32}$/.test(value.id) || value.staged !== true || !Number.isSafeInteger(value.version)) throw Error(t("owner.studio.message009"));
     setSaved(value.id); setPublished(false); setNotice(t("owner.studio.message010"));

@@ -1,3 +1,4 @@
+import { testChildStopper } from "../src/test-support/stop-child.js";
 import { execFileSync, spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
@@ -30,7 +31,7 @@ beforeAll(() => {
   ]);
 }, 60_000);
 
-afterAll(() => rmSync(directory, { recursive: true, force: true }));
+afterAll(() => rmSync(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
 
 function lines(child: ChildProcessWithoutNullStreams) {
   const queue: Array<Record<string, unknown>> = [];
@@ -63,6 +64,7 @@ describe.skipIf(!available)("固件共用助手协议适配器（Passport 与 Ta
   it("C 构造的帧被真实网关接受，网关响应经 C 解析为正确事件（测试替身 STT）", async () => {
     const fake = { command: `${JSON.stringify(process.execPath)} -e ${JSON.stringify("console.log('查看未读事项')")} {wav}`, timeoutMs: 10_000 };
     const f = await r6Gateway(fake);
+    let stopAdapter: (() => Promise<void>) | undefined;
     try {
       const phone = await f.pair("c-adapter");
       const posted = await f.request("/v1/events", source, "POST", { title: "C 适配器事项", body: "正文" });
@@ -80,10 +82,12 @@ describe.skipIf(!available)("固件共用助手协议适配器（Passport 与 Ta
       expect(frames).toHaveLength(9);
 
       const adapter = spawn(binary, ["replay", conversation, turn, audio]);
+      stopAdapter = testChildStopper(adapter);
+      const replay = adapter;
       const next = lines(adapter);
       phone.socket.on("message", (data) => {
         const message = JSON.parse(data.toString()) as { type: string };
-        if (message.type.startsWith("audio.") || message.type.startsWith("assistant.")) adapter.stdin.write(`${data.toString()}\n`);
+        if (message.type.startsWith("audio.") || message.type.startsWith("assistant.")) replay.stdin.write(`${data.toString()}\n`);
       });
       for (const frame of frames) phone.socket.send(frame);
       expect(await next((value) => value.kind === "ACCEPTED")).toMatchObject({ phase: "recognizing" });
@@ -105,7 +109,7 @@ describe.skipIf(!available)("固件共用助手协议适配器（Passport 与 Ta
       expect(Number(stats.stale_dropped)).toBeGreaterThanOrEqual(1);
       adapter.stdin.end();
     } finally {
-      await f.close();
+      try { await stopAdapter?.(); } finally { await f.close(); }
     }
   });
 });

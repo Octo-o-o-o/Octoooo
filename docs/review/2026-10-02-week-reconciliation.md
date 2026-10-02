@@ -114,3 +114,7 @@ Windows bridge 独立复核已关闭；实际抽取注入 JavaScript 的 Chromiu
 ### 仓外旧恢复副本的补充核对
 
 发现 `/tmp/anyvia-attention-20261001/candidate` 是独立clone恢复材料，非本仓注册worktree。其 `codex/modular-foundation-ui=a700203`、`main=9defe0d` 均为当前main祖先。60个dirty/untracked输入路径逐项对照：54路径字节匹配main历史或删除已在main体现；6文件对a2cf8a3逐行diff确认仅后续B1接入、官方quota依赖注入边界和unused变量清理，未发现被main遗漏的独有实施。`external-candidate-reconciliation.json`保留全路径证据。该历史恢复副本未覆盖回main，也未删除；保留非本任务所有的恢复材料。本仓本地仅main与主worktree，未有待清理的其他注册分支/worktree。
+
+Windows run 36964126386 后续定位：Mac错误出口env fixture改真实私有创建，安全判定和错误断言不变；消费UI多步走查与八次CLI解析用例使用30秒总预算，单步判定不放宽。旧版形象保存8秒HTTP上限小于首次沙箱自检及解码两阶段的各8秒上限，React默认15秒亦不足覆盖：仅图片保存请求使用30秒有界预算，decoder deadline/网络/文件/内存隔离原样保留。真实子进程测试先等待close再清理，Windows临时目录使用有界删除重试，避免可执行文件仍被占用。安装报告改为实际OSVersion与GITHUB_ACTIONS来源字段，移除固定Windows11 developer host误述。继续核验两reviewer及完整门禁。
+
+两个reviewer增量复核发现并补齐：测试从spawn时记录close，停止超时仍finally清理gateway；缺失env启动夹具用Node --import tsx直接运行，避免tsx wrapper子进程继续持有SQLite。legacy图片保存绑定Owner代际与Gateway，Owner锁定/重新解锁、断连会取消并清除旧草稿；打包后及返回后检查绑定，发布后也先核绑定再授予。真实浏览器新增同Owner锁定再解锁的迟到保存响应回归，不让旧响应恢复新会话草稿。

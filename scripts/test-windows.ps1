@@ -60,6 +60,6 @@ try {
 finally {
     $env:PATH=$savedPath
     foreach($id in $started){$p=Get-Process -Id $id -ErrorAction SilentlyContinue;if($p -and $p.Path -eq (Join-Path $installRoot 'Anyvia.exe')){Stop-Process -Id $id}}
-    @{installer=$Installer;installerSHA256=(Get-FileHash -LiteralPath $Installer).Hash.ToLowerInvariant();environment='Existing Windows 11 developer host; runtime PATH excludes developer tools. NOT a clean VM and NOT physical clicks.';results=$results;passed=(@($results|Where-Object {!$_.passed}).Count -eq 0)} | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $Evidence 'installation-results.json')
+    @{installer=$Installer;installerSHA256=(Get-FileHash -LiteralPath $Installer).Hash.ToLowerInvariant();environment='Programmatic Windows host walkthrough; runtime PATH excludes developer tools. NOT a clean-machine or physical-click acceptance.';osVersion=[System.Environment]::OSVersion.VersionString;githubActions=($env:GITHUB_ACTIONS -eq 'true');results=$results;passed=(@($results|Where-Object {!$_.passed}).Count -eq 0)} | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $Evidence 'installation-results.json')
     Write-Output $Evidence
 }
