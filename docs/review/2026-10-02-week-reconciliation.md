@@ -1,6 +1,6 @@
 # 2026-10-02 最近一周双向核对与修复
 
-状态：可判断修复已实施；两个 subagent 独立源码 review 的已报告问题全部关闭。本机检查与 clean HEAD `cf00c58` 的完整 gate 通过，GitHub 同步/CI 在提交后核验；最新远端状态以对应 HEAD 的 Actions 及本次最终回复为准。未公开发行、未替换日用实例。
+状态：可判断修复已实施；两个 subagent 独立源码 review 的已报告问题全部关闭。本机检查与最终源代码 clean HEAD `c5f4a2f` 的完整 gate 通过，GitHub 同步/CI 在提交后核验；最新远端状态以对应 HEAD 的 Actions 及本次最终回复为准。未公开发行、未替换日用实例。
 
 范围从 2026-09-25 00:00:00 +08:00 至输入 HEAD `454c09612d154de09f9e43eea3e166417701ff87`。使用 Git 历史，不用 checkout mtime。20 个 commit（含两次 merge）、1179 个变更路径；247 份文档/结构化资料/CI 路径，其中 104 份 Markdown、2 份文本正文、138 份 JSON、2 份 CI YAML 与 1 份无扩展资料。另有 44 个实现配置/fixture 路径，单列清单与逐路径表，不混入资料计数。merge 逐父展开，故路径数比忽略 merge diff 的初始列表多 3。
 
@@ -58,7 +58,7 @@
 
 | 实际检查 | 结果与证据 |
 |---|---|
-| `pnpm gate` | exit 0，116 文件/1730 测试、Chromium 62 测试、E2E 与构建通过；`full-gate-v4.json/log`。`cf00c58` clean HEAD 再验 exit 0，`clean-head-gate.json/log`；后续唯一源代码差异是 Harmony 回归案例的显式 `SyncItem` 类型，已以真实 ArkTS 编译器复验 |
+| `pnpm gate` | 最终源代码 `c5f4a2f` clean HEAD：exit 0，117 文件/1732 测试、Chromium 62 测试、E2E 与构建通过；`final-shutdown-gate.json/log`。此前 `cf00c58`、`dec6549` 门禁均通过；Harmony 显式类型另以真实 ArkTS 编译器复验 |
 | 合同包、Web delivery、SDK 仓外消费、离线 installer | 修复后复跑全部 exit 0，`post-review/checks.json`；分别覆盖 14、双 Web、9、安装边界步骤 |
 | Mac 桌面 | 31 项 walkthrough 通过、真实 arm64 DMG 生成；`repaired/final-desktop.log`，ad-hoc 候选，不代表公证发行 |
 | Apple | `swift test`，29 tests / 0 failures；`native/apple.log` |
