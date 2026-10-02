@@ -1,6 +1,6 @@
 # 2026-10-02 最近一周双向核对与修复
 
-状态：可判断修复已实施；两个 subagent 持续交叉复核；最新 Windows bridge 与 SQLite 辅助文件反馈正在关闭。本机检查与最终源代码 clean HEAD `c5f4a2f` 的完整 gate 通过，GitHub 同步/CI 在提交后核验；最新远端状态以对应 HEAD 的 Actions 及本次最终回复为准。未公开发行、未替换日用实例。
+状态：可判断修复已实施；两个 subagent 持续交叉复核；最新 Windows bridge 与 SQLite 辅助文件反馈正在关闭。本机检查与完整 gate clean HEAD `6d48d5d` 的完整 gate 通过，GitHub 同步/CI 在提交后核验；最新远端状态以对应 HEAD 的 Actions 及本次最终回复为准。未公开发行、未替换日用实例。
 
 范围从 2026-09-25 00:00:00 +08:00 至输入 HEAD `454c09612d154de09f9e43eea3e166417701ff87`。使用 Git 历史，不用 checkout mtime。20 个 commit（含两次 merge）、1179 个变更路径；247 份文档/结构化资料/CI 路径，其中 104 份 Markdown、2 份文本正文、138 份 JSON、2 份 CI YAML 与 1 份无扩展资料。另有 44 个实现配置/fixture 路径，单列清单与逐路径表，不混入资料计数。merge 逐父展开，故路径数比忽略 merge diff 的初始列表多 3。
 
@@ -104,3 +104,5 @@ Harmony 补充构建发现新增测试缺少 ArkTS 显式类型，修正为 `Syn
 SQLite 原因由实际 CI owner/ACL 日志确认：提升 runner 的 TokenOwner/新 WAL/SHM owner 为 Administrators，只有 TokenUser FullControl inherited ACE。[Windows 新对象 owner 规则](https://learn.microsoft.com/en-us/windows/win32/secauthz/owner-of-a-new-object)与日志一致。修复只为新观察到的 sidecar 提供专用 pinned open：strict 私有父目录、无 reparse/hardlink/目录、owner 只允许 TokenUser/TokenOwner、全部 ACE 仍为 TokenUser；真实句柄 dev/ino/type 核对后 secure 将 owner 改 TokenUser 并保护 DACL，再 strict 复核。普通文件与之前存在的 sidecar 判定未放宽。两 reviewer 源码复核无阻断；POSIX private-fs/store 162 tests exit 0，Windows 加普通 read/已有 sidecar 拒绝、broad ACE 不修改 owner/ACL、hardlink 拒绝的回归，真实平台结果仍待新 CI。
 
 Windows bridge 独立复核已关闭；实际抽取注入 JavaScript 的 Chromium 合成检查 exit 0（一次性凭据、新身份、吊销、偏好、reset、路径限制），`windows-bootstrap-probe.json`；不等于 C#/WebView2 原生验收。CI 后续独立 gate 使用 build 成功且未取消条件收集多处失败，不使用 continue-on-error，不抹掉前置 RED。
+
+`6d48d5d` 本机完整 gate exit 0（`sqlite-final-gate.json/log`）；Windows run 36962759735 已通过真实 sidecar ACL 步骤，后续平台门仍进行。decoder source 确认 stage 默认 owner 与 helper TokenUser ownership 要求不一致，且遗漏 avatar-limits.mjs 的沙箱读取授权：Windows 改用 native 私有 mkdtemp、现有流式 CREATE_EXCL 私有复制；回归 fixture 同样私有创建；helper 仅增加实际 decoder 模块读/执行，不放宽其他文件/网络/Job 边界。POSIX 原复制行为保留。独立源码复核通过，类型/ESLint/头像测试 exit 0；真实 LPAC 执行待 CI。

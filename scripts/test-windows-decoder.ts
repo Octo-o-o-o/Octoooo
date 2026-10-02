@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:net";
-import { ensurePrivateDirectory } from "../src/private-fs.js";
+import { copyRegularFileNoFollow, ensurePrivateDirectory, writePrivateFileExclusive } from "../src/private-fs.js";
 
 if(process.platform!=="win32")throw new Error("Windows sandbox required");
 const root=resolve("artifacts","windows-decoder-"+randomUUID());ensurePrivateDirectory(root);
@@ -15,7 +15,7 @@ const address=server.address();assert(address&&typeof address!=="string");
 const results:unknown[]=[];
 async function probe(name:string,source:string,check:(result:ReturnType<typeof spawnSync>,elapsed:number)=>void){
   const stage=join(root,name);ensurePrivateDirectory(stage);
-  copyFileSync(process.execPath,join(stage,"node.exe"));writeFileSync(join(stage,"decode-pack.mjs"),source);writeFileSync(join(stage,"inspect-pack.mjs"),"");
+  copyRegularFileNoFollow(process.execPath,join(stage,"node.exe"));writePrivateFileExclusive(join(stage,"decode-pack.mjs"),source);writePrivateFileExclusive(join(stage,"inspect-pack.mjs"),"");writePrivateFileExclusive(join(stage,"avatar-limits.mjs"),"");
   const before=Date.now();
   // Self-check mode omits Node's permission flag: these are OS boundary tests.
   const result=spawnSync(resolve("artifacts/windows-native/anyvia-decoder.exe"),[stage,"--self-check"],{encoding:"utf8",env:{...process.env,ANYVIA_TEST_SECRET:"must-not-inherit"},timeout:12_000,windowsHide:true,maxBuffer:65536});

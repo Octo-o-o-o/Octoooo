@@ -38,7 +38,7 @@ struct Container {
   ~Container(){if(sid){FreeSid(sid);DeleteAppContainerProfile(name.c_str());}}
 };
 // Pin each component; reject reparse points and hardlinks before granting the
-// new sandbox SID read/execute on the staging directory and its three files.
+// new sandbox SID read/execute on the staging directory and its decoder modules and Node executable.
 struct Stage {
   std::vector<HANDLE> handles;
   ~Stage(){for(auto h:handles)CloseHandle(h);}
@@ -69,7 +69,7 @@ int wmain(int argc,wchar_t** argv) {
     Container container;Stage stage;
     for(size_t i=3;i<dir.size();++i)if(dir[i]==L'\\')stage.pin(dir.substr(0,i),false);
     stage.grant(stage.pin(dir,true),container.sid);
-    for(auto name:{L"node.exe",L"decode-pack.mjs",L"inspect-pack.mjs"})stage.grant(stage.pin(dir+L"\\"+name,true),container.sid);
+    for(auto name:{L"node.exe",L"decode-pack.mjs",L"inspect-pack.mjs",L"avatar-limits.mjs"})stage.grant(stage.pin(dir+L"\\"+name,true),container.sid);
     bool selfcheck=argc>2&&std::wstring(argv[2])==L"--self-check";
     std::wstring command=quote(dir+L"\\node.exe");
     // The OS selfcheck deliberately omits Node permissions to prove the Windows

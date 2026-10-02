@@ -1,10 +1,12 @@
 import { execFileSync, spawn } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, realpathSync, rmSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { createServer, type AddressInfo } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { mkdtempSync } from "../windows-private-fs.js";
+import { copyRegularFileNoFollow } from "../private-fs.js";
 import { ClientError } from "../client-error.js";
 import type { SpriteVariant } from "./inspect-pack.js";
 
@@ -45,7 +47,9 @@ export function inspectIsolated(bytes: Buffer): Promise<IsolatedPack> {
 function stageDecoder(): { script: string; directory: string; node: string } {
   const directory = realpathSync(mkdtempSync(join(tmpdir(), "anyvia-avatar-decode-")));
   for (const name of ["decode-pack.mjs", "inspect-pack.mjs", "avatar-limits.mjs"]) {
-    copyFileSync(fileURLToPath(new URL(`./${name}`, import.meta.url)), join(directory, name));
+    const source = fileURLToPath(new URL(`./${name}`, import.meta.url));
+    if (process.platform === "win32") copyRegularFileNoFollow(source, join(directory, name));
+    else copyFileSync(source, join(directory, name));
   }
   return { script: join(directory, "decode-pack.mjs"), directory, node: realpathSync(process.execPath) };
 }
@@ -67,7 +71,7 @@ function sandboxLaunch(extraArgs: string[]): { command: string; args: string[]; 
     const development = fileURLToPath(new URL("../../../../artifacts/windows-native/anyvia-decoder.exe", import.meta.url));
     const command = existsSync(adjacent) ? adjacent : development;
     if (!existsSync(command)) { rmSync(directory, { recursive: true, force: true }); return null; }
-    copyFileSync(node, join(directory, "node.exe"));
+    copyRegularFileNoFollow(node, join(directory, "node.exe"));
     return { command, args: [directory, ...extraArgs], cwd: directory, stdioJson: true };
   }
   if (process.platform === "darwin" || process.env.ANYVIA_AVATAR_DECODER_IMAGE) {
