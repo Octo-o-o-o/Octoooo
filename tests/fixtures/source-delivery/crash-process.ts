@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeSync } from "node:fs";
 import { Store } from "../../../apps/gateway/src/store.js";
 import { EventJournal } from "../../../apps/gateway/src/events.js";
 import { ProviderRegistry } from "../../../apps/gateway/src/providers.js";
@@ -26,5 +26,6 @@ if (mode === "capacity") {
 } else {
   service.accept("fixture-source",epoch,id,body);
   if (mode === "after-claim") repository.claim("fixture-source",id);
+  writeSync(1,JSON.stringify({mode,reached:true})+"\n");
   process.kill(process.pid,"SIGKILL");
 }

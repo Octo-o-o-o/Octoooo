@@ -206,11 +206,13 @@ describe("B1 receiver",()=>{
     f.gateway.store.database.prepare("DELETE FROM activities WHERE id=?").run(a.receipt.activityId);
     expect(s.accept("fixture-source",f.epoch,id,f.body).status).toBe(200);expect(f.gateway.activities.list(true)).toHaveLength(0);
   });
-  it.each(["before-routing", "after-claim"])("recovers real SIGKILL at %s without duplicate Activity", async mode => {
+  it.each(["before-routing", "after-claim"])("recovers real hard process termination at %s without duplicate Activity", async mode => {
     const f=await fixture(), id=randomUUID(); writeFileSync(join(f.dir,"request.json"),JSON.stringify(f.body),{mode:0o600});
     await f.gateway.stop();
     const child=spawnSync(process.execPath,["--import","tsx","tests/fixtures/source-delivery/crash-process.ts",f.dir,mode,id],{timeout:10000,env:{PATH:process.env.PATH!,CI:"true"},encoding:"utf8"});
-    expect(child.signal).toBe("SIGKILL"); expect(child.stderr).toBe("");
+    expect(child.error).toBeUndefined();expect(child.stderr).toBe("");expect(JSON.parse(child.stdout)).toEqual({mode,reached:true});
+    if(process.platform === "win32"){expect(child.status).toBe(1);expect(child.signal).toBeNull();}
+    else {expect(child.signal).toBe("SIGKILL");expect(child.status).toBeNull();}
     const reopened=await fixture("node",f.dir);
     const record=reopened.repository.find("fixture-source",id)!;
     expect(record.state).toBe(mode==="before-routing"?"published":"unknown");
@@ -263,7 +265,7 @@ describe("B1 receiver",()=>{
   });
   it("uses the supported backup/prepare-restore flow without rewriting its source",async()=>{
     const f=await fixture(),id=randomUUID();f.service.accept("fixture-source",f.epoch,id,f.body);await f.gateway.stop();
-    const envFile=join(f.dir,".env");writeFileSync(envFile,"\n",{mode:0o600});
+    const envFile=join(f.dir,".env");writePrivateFileExclusive(envFile,"\n");
     const backup=await createBackup({DOTENV_CONFIG_PATH:envFile,OCTO_DB_PATH:join(f.dir,"state.sqlite"),OCTO_EVENT_LOG:join(f.dir,"events.jsonl"),OCTO_DEVICES_PATH:join(f.dir,"inventory.yaml"),OCTO_BACKUP_DIR:join(f.dir,"backups")},process.cwd());
     const before=hash(readFileSync(join(backup.backup,"octoooo.sqlite")).toString("base64"));
     const restored=join(f.dir,"prepared");expect(prepareRestore(backup.backup,restored).status).toBe("prepared");

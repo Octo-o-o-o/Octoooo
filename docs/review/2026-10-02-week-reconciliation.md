@@ -1,6 +1,6 @@
 # 2026-10-02 最近一周双向核对与修复
 
-状态：可判断修复已实施；两个 subagent 持续交叉复核；最新 Windows bridge 与 SQLite 辅助文件反馈正在关闭。本机检查与完整 gate clean HEAD `6d48d5d` 的完整 gate 通过，GitHub 同步/CI 在提交后核验；最新远端状态以对应 HEAD 的 Actions 及本次最终回复为准。未公开发行、未替换日用实例。
+状态：可判断修复已实施；两个 subagent 已交叉复核并关闭已报告的源码问题。本机检查与 clean HEAD `2bc4b01` 的完整 gate 通过，GitHub 同步/CI 在提交后核验；最新远端状态以对应 HEAD 的 Actions 及本次最终回复为准。未公开发行、未替换日用实例。
 
 范围从 2026-09-25 00:00:00 +08:00 至输入 HEAD `454c09612d154de09f9e43eea3e166417701ff87`。使用 Git 历史，不用 checkout mtime。20 个 commit（含两次 merge）、1179 个变更路径；247 份文档/结构化资料/CI 路径，其中 104 份 Markdown、2 份文本正文、138 份 JSON、2 份 CI YAML 与 1 份无扩展资料。另有 44 个实现配置/fixture 路径，单列清单与逐路径表，不混入资料计数。merge 逐父展开，故路径数比忽略 merge diff 的初始列表多 3。
 
@@ -108,3 +108,9 @@ Windows bridge 独立复核已关闭；实际抽取注入 JavaScript 的 Chromiu
 `6d48d5d` 本机完整 gate exit 0（`sqlite-final-gate.json/log`）；Windows run 36962759735 已通过真实 sidecar ACL 步骤，后续平台门仍进行。decoder source 确认 stage 默认 owner 与 helper TokenUser ownership 要求不一致，且遗漏 avatar-limits.mjs 的沙箱读取授权：Windows 改用 native 私有 mkdtemp、现有流式 CREATE_EXCL 私有复制；回归 fixture 同样私有创建；helper 仅增加实际 decoder 模块读/执行，不放宽其他文件/网络/Job 边界。POSIX 原复制行为保留。独立源码复核通过，类型/ESLint/头像测试 exit 0；真实 LPAC 执行待 CI。
 
 `e53345f` Windows run 36963222836 的实际 ACL、decoder OS self-check（包括内存与deadline）与完整安装走查均已通过。root gate 汇总另发现 fixture/build `.cmd` 直启、MinGW 无 sanitizer 链接库、截图 /tmp 与 schema 生成默认 owner 差异；分别使用 pinned pnpmInvocation、既有 VS Clang/vcvars/runtime 形态、标准 tempfile、专用新生成输出句柄收束。schema 专用 API仍 strict private parent、仅 User/TokenOwner + User-only FullControl、拒绝reparse/hardlink，top-down 收束且 strict复核，普通chmod/open不变；已private节点只严格inspect，无额外owner修改。新增generated output目录/文件正例与broad ACL不修改负例。缺CLI路径正确映射ENOENT，存在未知wrapper仍unavailable。6个定向套件313 tests与ESLint/类型检查 exit0，两个reviewer复核后等待新CI。
+
+`2bc4b01` 本机完整 gate exit0（`windows-remainder-full-gate.json/log`）。B1 Windows fixture最后修正硬终止的平台终态表达：同步marker在真实accept/claim后、self SIGKILL前写出，验证无spawn error/stderr、marker与Windows exit1/null signal或POSIX null exit/SIGKILL；重启unknown/published、单Activity与PUT/GET幂等断言全部保留。备份env fixture用真实私有API，生产备份门不放宽。两个reviewer复核无阻断、B1定向测试/ESLint/typecheck exit0；最新HEAD完整Windows门仍以Actions与最终回复核验。
+
+### 仓外旧恢复副本的补充核对
+
+发现 `/tmp/anyvia-attention-20261001/candidate` 是独立clone恢复材料，非本仓注册worktree。其 `codex/modular-foundation-ui=a700203`、`main=9defe0d` 均为当前main祖先。60个dirty/untracked输入路径逐项对照：54路径字节匹配main历史或删除已在main体现；6文件对a2cf8a3逐行diff确认仅后续B1接入、官方quota依赖注入边界和unused变量清理，未发现被main遗漏的独有实施。`external-candidate-reconciliation.json`保留全路径证据。该历史恢复副本未覆盖回main，也未删除；保留非本任务所有的恢复材料。本仓本地仅main与主worktree，未有待清理的其他注册分支/worktree。
