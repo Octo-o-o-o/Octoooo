@@ -13,6 +13,7 @@ const root = resolve("artifacts", `windows-acl-${randomUUID()}`);
 const results: Array<{name:string;passed:boolean;error?:string}> = [];
 function check(name:string, fn:()=>void) { try {fn();results.push({name,passed:true});} catch(error) {results.push({name,passed:false,error:inspect(error, { depth: 6 })});} }
 ensurePrivateDirectory(root);
+function secureNewGeneratedPath(path:string,mode:number){execFileSync(process.execPath,["--input-type=module","-e","import {secureNewGeneratedPath} from './scripts/windows-private-io.mjs';secureNewGeneratedPath(process.argv[1],Number(process.argv[2]));",path,String(mode)],{stdio:"pipe"});}
 check("protected-owner-only-directory-and-file",()=>{
   const file=join(root,"secret.txt");writePrivateFileExclusive(file,"synthetic");assert.equal(readPrivateFileSync(file),"synthetic");assertSafeWritableFile(file);
   const ps=join(root,"inspect-acl.ps1");
@@ -56,6 +57,15 @@ check("reject-hardlinked-new-sqlite-sidecar",()=>{
   const directory=join(root,"sqlite-linked");ensurePrivateDirectory(directory);const path=join(directory,"state.sqlite");writePrivateFileExclusive(path,"");
   const sidecar=path+"-wal";writePrivateFileExclusive(sidecar,"preserved");linkSync(sidecar,join(directory,"alias"));
   assert.throws(()=>finalizePrivateSqlite(path,new Map()));assert.equal(readFileSync(sidecar,"utf8"),"preserved");
+});
+check("secure-new-generated-output-directory-and-file",()=>{
+  const directory=join(root,"generated-output");mkdirSync(directory);secureNewGeneratedPath(directory,0o700);assertExistingDedicatedDirectory(directory);
+  const file=join(directory,"schema.json");writeFileSync(file,"{}");secureNewGeneratedPath(file,0o600);assertSafeWritableFile(file);assert.equal(readPrivateFileSync(file),"{}");
+});
+check("reject-broad-generated-output-without-modifying",()=>{
+  const file=join(root,"broad-schema.json");writeFileSync(file,"preserved");execFileSync("icacls.exe",[file,"/grant","*S-1-5-32-545:(R)"],{stdio:"pipe"});
+  const acl=()=>JSON.parse(execFileSync("pwsh.exe",["-NoProfile","-NonInteractive","-File",join(root,"inspect-acl.ps1"),file],{encoding:"utf8"}));const before=acl();
+  assert.throws(()=>secureNewGeneratedPath(file,0o600));assert.deepEqual(acl(),before);assert.equal(readFileSync(file,"utf8"),"preserved");
 });
 check("reject-alternate-data-stream",()=>assert.throws(()=>writePrivateFileExclusive(join(root,"secret.txt:stream"),"denied")));
 const report={platform:process.platform,node:process.version,abi:process.versions.modules,root,results,passed:results.every(r=>r.passed),nativeSha256:createHash("sha256").update(readFileSync("artifacts/windows-native/anyvia-private-fs.node")).digest("hex")};

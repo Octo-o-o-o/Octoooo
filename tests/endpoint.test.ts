@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { pnpmInvocation } from "../src/test-support/toolchain.js";
 import { runCli } from "../src/cli.js";
 import { loadConfig } from "../src/config.js";
 import {
@@ -975,9 +976,10 @@ describe("Mac Surface 错误出口", () => {
   });
 
   it("build 后 Mac Surface 只输出单行脱敏错误", { timeout: 30_000 }, () => {
+    const [buildCommand, buildArgs] = pnpmInvocation(["build"]);
     execFileSync(
-      process.platform === "win32" ? "pnpm.cmd" : "pnpm",
-      ["build"],
+      buildCommand,
+      buildArgs,
       { cwd: process.cwd(), encoding: "utf8" },
     );
     const directory = mkdtempSync(join(tmpdir(), "octoooo-mac-build-"));

@@ -29,7 +29,7 @@ jobs:
         if: ${{ !cancelled() && steps.windows-build.conclusion == 'success' }}
       - run: pnpm exec playwright install chromium
         if: ${{ !cancelled() && steps.windows-build.conclusion == 'success' }}
-      - run: python scripts/r6-isolated.py pnpm gate
+      - run: pwsh -File scripts/test-windows-gate.ps1
         if: ${{ !cancelled() && steps.windows-build.conclusion == 'success' }}
       - run: pwsh -File scripts/test-windows-architecture.ps1
         if: ${{ !cancelled() && steps.windows-build.conclusion == 'success' }}

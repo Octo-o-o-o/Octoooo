@@ -9,6 +9,7 @@ import os
 import struct
 import sys
 import time
+import tempfile
 import zlib
 from pathlib import Path
 
@@ -122,7 +123,7 @@ def self_test() -> int:
         raise SystemExit("self-test failed: black")
     if rgb[3:9] != rgb565_to_rgb888(0xF800) * 2:
         raise SystemExit("self-test failed: red run")
-    tmp = Path("/tmp/octo-tab5-shot-self-test")
+    tmp = Path(tempfile.gettempdir()) / "octo-tab5-shot-self-test"
     tmp.mkdir(exist_ok=True)
     write_png(tmp / "self.png", 4, 2, rgb)
     write_ppm(tmp / "self.ppm", 4, 2, rgb)

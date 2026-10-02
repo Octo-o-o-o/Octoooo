@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 import {
-  chmodSync,
   closeSync,
   fchmodSync,
   fsyncSync,
@@ -11,6 +10,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  secureNewGeneratedPath,
   writeFileSync,
 } from "./windows-private-io.mjs";
 import { spawnSync } from "node:child_process";
@@ -628,19 +628,14 @@ function protectPrivateTree(directory) {
     const stats = lstatSync(current);
     if (stats.isSymbolicLink()) fail("私有输出目录不能含符号链接");
     if (stats.isDirectory()) {
-      chmodSync(current, 0o700);
+      secureNewGeneratedPath(current, 0o700);
       for (const entry of readdirSync(current, { withFileTypes: true })) {
         visit(join(current, entry.name));
       }
       return;
     }
     if (!stats.isFile()) fail("私有输出目录含不支持的文件类型");
-    const fd = openSync(current, "r+");
-    try {
-      fchmodSync(fd, 0o600);
-    } finally {
-      closeSync(fd);
-    }
+    secureNewGeneratedPath(current, 0o600);
   };
   visit(directory);
 }

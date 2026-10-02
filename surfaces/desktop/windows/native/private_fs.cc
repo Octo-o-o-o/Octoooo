@@ -14,7 +14,7 @@
 // FILE_SHARE_DELETE. Ancestor handles live for the entire Node descriptor life.
 struct Handles {
   std::vector<HANDLE> values;
-  bool newSqliteSidecar = false;
+  bool adoptCreatorOwner = false;
   ~Handles() { for (auto h : values) CloseHandle(h); }
 };
 static std::map<int, Handles*> pins;
@@ -34,13 +34,13 @@ static std::vector<BYTE> defaultOwner() {
   BOOL ok = GetTokenInformation(token, TokenOwner, data.data(), size, &size);
   CloseHandle(token); check(ok); return data;
 }
-static bool privateAcl(HANDLE h, bool strict = true, bool newSqliteSidecar = false) {
+static bool privateAcl(HANDLE h, bool strict = true, bool adoptCreatorOwner = false) {
   PSID owner = nullptr; PACL acl = nullptr; PSECURITY_DESCRIPTOR sd = nullptr;
   check(GetSecurityInfo(h, SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
     &owner, nullptr, &acl, nullptr, &sd) == ERROR_SUCCESS);
   auto current = user(); PSID sid = reinterpret_cast<TOKEN_USER*>(current.data())->User.Sid;
   auto creatorOwner = defaultOwner();
-  bool owns = owner && (EqualSid(owner, sid) || (newSqliteSidecar && EqualSid(owner, reinterpret_cast<TOKEN_OWNER*>(creatorOwner.data())->Owner)));
+  bool owns = owner && (EqualSid(owner, sid) || (adoptCreatorOwner && EqualSid(owner, reinterpret_cast<TOKEN_OWNER*>(creatorOwner.data())->Owner)));
   SECURITY_DESCRIPTOR_CONTROL control; DWORD revision;
   bool valid = GetSecurityDescriptorControl(sd, &control, &revision) &&
     (!strict || (control & SE_DACL_PROTECTED)) && owns && acl;
@@ -116,8 +116,8 @@ static napi_value run(napi_env env, napi_callback_info cb) {
       HANDLE h = reinterpret_cast<HANDLE>(uv_get_osfhandle(fd)); info(h);
       if (op == 3) {
         bool sidecar = false;
-        { std::lock_guard<std::mutex> lock(pinsMutex); auto found = pins.find(fd); sidecar = found != pins.end() && found->second->newSqliteSidecar; }
-        // Only newly observed SQLite sidecars may adopt the creator token's
+        { std::lock_guard<std::mutex> lock(pinsMutex); auto found = pins.find(fd); sidecar = found != pins.end() && found->second->adoptCreatorOwner; }
+        // Only newly observed SQLite sidecars or generated tool output may adopt the creator token's
         // default owner. Their pinned parent and every ACE remain owner-only.
         check(privateAcl(h, false, sidecar));
         PSID owner = nullptr; PACL acl = nullptr; PSECURITY_DESCRIPTOR sd = nullptr;
@@ -136,8 +136,8 @@ static napi_value run(napi_env env, napi_callback_info cb) {
         Descriptor sd; SECURITY_ATTRIBUTES sa{sizeof(sa), sd.value, FALSE};
         check(CreateDirectoryW(path.c_str(), &sa));
       }
-      bool sidecar = op == 7;
-      if (sidecar) { check(!held->values.empty()); check(privateAcl(held->values.back())); held->newSqliteSidecar = true; }
+      bool sidecar = op == 7 || op == 8;
+      if (sidecar) { check(!held->values.empty()); check(privateAcl(held->values.back())); held->adoptCreatorOwner = true; }
       int flags = sidecar ? UV_FS_O_WRONLY : 0; if (op == 1 || op == 6) check(napi_get_value_int32(env, args[1], &flags) == napi_ok);
       bool create = op == 1 && (flags & UV_FS_O_CREAT);
       check(!create || (flags & UV_FS_O_EXCL));
@@ -156,7 +156,7 @@ static napi_value run(napi_env env, napi_callback_info cb) {
           error == ERROR_FILE_EXISTS || error == ERROR_ALREADY_EXISTS ? "EEXIST" : "EACCES", "Windows private open failed"); return nullptr;
       }
       held->values.push_back(h); auto openedInfo = info(h);
-      if (sidecar) check(!(openedInfo.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY));
+      if (op == 7) check(!(openedInfo.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY));
       if (op == 1 || sidecar) {
         if (create || sidecar || (flags & (UV_FS_O_WRONLY | UV_FS_O_RDWR))) check(privateAcl(h, false, sidecar));
         if (flags & UV_FS_O_APPEND) { LARGE_INTEGER offset{}; check(SetFilePointerEx(h, offset, nullptr, FILE_END)); }
@@ -169,8 +169,8 @@ static napi_value run(napi_env env, napi_callback_info cb) {
   } catch (const std::exception& e) { napi_throw_error(env, "EACCES", e.what()); return nullptr; }
 }
 static napi_value init(napi_env env, napi_value exports) {
-  const char* names[] = {"inspect", "open", "isPrivate", "secure", "release", "mkdir", "access", "openSqliteSidecar"};
-  for (intptr_t i = 0; i < 8; ++i) {
+  const char* names[] = {"inspect", "open", "isPrivate", "secure", "release", "mkdir", "access", "openSqliteSidecar", "openGeneratedOutput"};
+  for (intptr_t i = 0; i < 9; ++i) {
     napi_value fn; napi_create_function(env, names[i], NAPI_AUTO_LENGTH, run, reinterpret_cast<void*>(i), &fn);
     napi_set_named_property(env, exports, names[i], fn);
   }

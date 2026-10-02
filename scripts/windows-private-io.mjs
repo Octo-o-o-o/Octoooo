@@ -18,3 +18,15 @@ export function closeSync(fd){native?.release(fd);fs.closeSync(fd);}
 export function fchmodSync(fd,mode){if(native){if(mode!==0o600 && mode!==0o700)throw new Error("Unsupported private mode");native.secure(fd);}else fs.fchmodSync(fd,mode);}
 export function fstatSync(fd){const stats=fs.fstatSync(fd);if(native){stats.ino=fs.fstatSync(fd,{bigint:true}).ino;stats.mode=(stats.mode&~0o777)|(native.isPrivate(fd)?(stats.isDirectory()?0o700:0o600):0o777);}return stats;}
 export function chmodSync(path,mode){if(!native)return fs.chmodSync(path,mode);const fd=openSync(path,fs.constants.O_WRONLY);try{fchmodSync(fd,mode);}finally{closeSync(fd);}}
+
+// Called only for newly generated output under a private staging tree. The
+// native handle pins a strict private parent, rejects reparse/hardlink, and
+// accepts only creator TokenOwner plus current-user-only full-control ACEs.
+export function secureNewGeneratedPath(path,mode){
+  if(!native)return fs.chmodSync(path,mode);
+  if(mode!==0o600 && mode!==0o700)throw new Error("Unsupported private mode");
+  const absolute=resolve(path);
+  if(native.inspect(absolute))return;
+  const fd=native.openGeneratedOutput(absolute);
+  try{native.secure(fd);}finally{closeSync(fd);}
+}

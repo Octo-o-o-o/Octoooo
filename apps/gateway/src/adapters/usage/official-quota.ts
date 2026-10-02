@@ -52,8 +52,9 @@ function officialClientInvocation(command: string, args: string[], env: NodeJS.P
       const script = join(directory, "node_modules/@openai/codex/bin/codex.js");
       if (existsSync(script)) return [process.execPath, [script, ...args]];
     }
+    if (existsSync(join(directory, `${command}.cmd`)) || existsSync(join(directory, `${command}.bat`))) throw new Error(`官方客户端 ${command} 的 wrapper 布局不受支持`);
   }
-  throw new Error(`官方客户端 ${command} 需要 PATH 中的原生 executable${command === "codex" ? " 或官方 npm CLI" : ""}`);
+  throw Object.assign(new Error(`官方客户端 ${command} 需要 PATH 中的原生 executable${command === "codex" ? " 或官方 npm CLI" : ""}`), { code: "ENOENT" });
 }
 
 async function stdioRpc(command: string, args: string[], timeoutMs: number, signal: AbortSignal, env: NodeJS.ProcessEnv, talk: (rpc: Rpc) => Promise<void>): Promise<void> {
