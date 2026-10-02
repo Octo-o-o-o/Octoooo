@@ -118,3 +118,5 @@ Windows bridge 独立复核已关闭；实际抽取注入 JavaScript 的 Chromiu
 Windows run 36964126386 后续定位：Mac错误出口env fixture改真实私有创建，安全判定和错误断言不变；消费UI多步走查与八次CLI解析用例使用30秒总预算，单步判定不放宽。旧版形象保存8秒HTTP上限小于首次沙箱自检及解码两阶段的各8秒上限，React默认15秒亦不足覆盖：仅图片保存请求使用30秒有界预算，decoder deadline/网络/文件/内存隔离原样保留。真实子进程测试先等待close再清理，Windows临时目录使用有界删除重试，避免可执行文件仍被占用。安装报告改为实际OSVersion与GITHUB_ACTIONS来源字段，移除固定Windows11 developer host误述。继续核验两reviewer及完整门禁。
 
 两个reviewer增量复核发现并补齐：测试从spawn时记录close，停止超时仍finally清理gateway；缺失env启动夹具用Node --import tsx直接运行，避免tsx wrapper子进程继续持有SQLite。legacy图片保存绑定Owner代际与Gateway，Owner锁定/重新解锁、断连会取消并清除旧草稿；打包后及返回后检查绑定，发布后也先核绑定再授予。真实浏览器新增同Owner锁定再解锁的迟到保存响应回归，不让旧响应恢复新会话草稿。
+
+最终HEAD 0d98794 本机完整gate exit0：117 suites/1732 tests、Chromium62、e2e及build；Public CI36966498258六jobs全部success。Windows36966498275权限/解码/安装走查、架构/固件/delivery均success，root gate只剩WAL备份组合测试默认10秒超时；该例连续执行三次备份及一次verify，还核数据库内容、JSONL、保留数量/删除、权限与manifest脱敏，不是10秒性能合同。仅为该多进程案例设30秒总预算，全部断言及生产备份实现原样保留。Windows root两个平台skip分别属于launchd/plutil与一项macOS适用路径用例，不冒充在Windows执行通过。最终平台结果仍以对应HEAD Actions为准。

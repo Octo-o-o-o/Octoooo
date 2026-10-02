@@ -279,7 +279,7 @@ describe("运维脚本", () => {
     } finally { source.close(); }
   });
 
-  it("从 WAL 数据库和 JSONL 生成可校验备份并执行受限保留", () => {
+  it("从 WAL 数据库和 JSONL 生成可校验备份并执行受限保留", { timeout: 30_000 }, () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-backup-test-"));
     directories.push(directory);
     seedCanonicalRollbackFiles(directory);
