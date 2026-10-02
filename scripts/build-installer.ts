@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { nativePackages, sqliteBinding } from "./native-runtime.js";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -40,4 +41,4 @@ export async function buildInstaller(): Promise<{ directory: string; tarball: st
   return { directory, tarball };
 }
 
-if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file:").href) console.log(JSON.stringify(await buildInstaller()));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(JSON.stringify(await buildInstaller()));

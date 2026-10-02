@@ -159,7 +159,7 @@ export function apiDocuments(root: string): Record<string, Json> {
     "x-specification": "https://www.asyncapi.com/docs/reference/specification/v3.0.0" };
   const schemas = files(join(root, "protocol/docs/contracts")).filter(file => file.endsWith(".schema.json")).map(file => {
     const bytes = readFileSync(file), schema = JSON.parse(bytes.toString()) as { $id: string };
-    const path = relative(join(root, "protocol/docs/contracts"), file);
+    const path = relative(join(root, "protocol/docs/contracts"), file).replaceAll("\\", "/");
     return { id: schema.$id, schema: `../contracts/${path}`, sha256: createHash("sha256").update(bytes).digest("hex"),
       ...contractLinks(root, path), validatorRegistry: "protocol/src/schema-runtime.ts", nodeEntry: "@anyvia/contracts", browserEntry: "@anyvia/contracts/browser",
       httpOperations: http.filter(entry => `${responseContract(entry)}.schema.json` === path).map(entry => entry.id),

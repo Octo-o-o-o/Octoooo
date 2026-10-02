@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFileSync, writeFileSync } from "node:fs";
-import { extname, join, resolve } from "node:path";
+import { extname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
 import { WebSocketServer } from "ws";
@@ -16,7 +16,8 @@ export async function testReactDelivery(directory: string, evidence: string, com
   const servers = ["device", "owner"].map(product => createServer((request, response) => {
     const root = resolve(directory, "web", product), path = new URL(request.url!, "http://localhost").pathname;
     const file = resolve(root, `.${path === "/" ? "/index.html" : path}`);
-    if (!file.startsWith(root + "/")) { response.writeHead(404).end(); return; }
+    const within = relative(root, file);
+    if (!within || isAbsolute(within) || within === ".." || within.replaceAll("\\", "/").startsWith("../")) { response.writeHead(404).end(); return; }
     const types: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
     try {
       if (!types[extname(file)]) throw Error("Unknown public asset");

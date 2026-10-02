@@ -17,7 +17,7 @@ const host = await startSourceHost(instance, async signal => {
 process.once('SIGTERM', () => { void host.close().catch(() => { process.exitCode = 1; }); });
 ```
 
-Copy this directory into a project with the locally packed `@anyvia/connector-api` and `@anyvia/contracts` installed. The empty example verifies transport only; it is not a working provider integration. `pnpm test:workspace-packages` performs an outside-repository offline tarball installation and actual host/client call.
+Copy this directory into a project with the locally packed `@anyvia/connector-api` and `@anyvia/contracts` installed. The empty example verifies transport only; it is not a working provider integration. `pnpm test:workspace-packages` performs an outside-repository tarball installation with `--prefer-offline` and actual host/client call.
 
 在 Gateway 启动允许列表（普通用户拥有、group/other 不可写的 JSON 文件）登记以下数组，并设置 `OCTO_SOURCE_CONNECTORS_FILE` 为该文件路径。`instance` 必须与上面进程本次启动的完整描述一致；`revision` 每次重启必须更新。秘密只放各进程自己的环境，不能使用 Gateway Owner/Source token。
 

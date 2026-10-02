@@ -16,7 +16,7 @@ export function compileTypeScript(files: string[], rootDir: string, outDir: stri
     files: files.map((file) => resolve(file)),
   }));
   try {
-    execFileSync(process.platform === "win32" ? "pnpm.cmd" : "pnpm", ["exec", "tsc", "-p", config], { stdio: "inherit" });
+    execFileSync(process.execPath, [resolve(import.meta.dirname, "../node_modules/@typescript/native/bin/tsc"), "-p", config], { stdio: "inherit" });
   } finally {
     rmSync(config, { force: true });
   }

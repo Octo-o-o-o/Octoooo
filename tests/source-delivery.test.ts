@@ -1,3 +1,4 @@
+import { writePrivateFileExclusive } from "../src/private-fs.js";
 import { createBackup, prepareRestore } from "../src/backup.js";
 import { Store } from "../src/store.js";
 import { spawnSync } from "node:child_process";
@@ -80,7 +81,7 @@ describe("B1 strict contract and JCS", () => {
   it("parses configuration bytes without replacing invalid UTF-8",()=>{
     const dir=mkdtempSync(join(tmpdir(),"anyvia-b1-config-"));dirs.push(dir);
     const file=join(dir,"sources.json"), bytes=Buffer.from(JSON.stringify({sources}));
-    writeFileSync(file,bytes,{mode:0o600});expect(sourceDeliveryConfigFile(file)).toEqual({sources});
+    writePrivateFileExclusive(file,bytes);expect(sourceDeliveryConfigFile(file)).toEqual({sources});
     bytes[bytes.indexOf("fixture-source")]=0xff;writeFileSync(file,bytes);
     expect(()=>sourceDeliveryConfigFile(file)).toThrow("invalid_request");
   });

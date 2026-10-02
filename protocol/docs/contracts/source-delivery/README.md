@@ -61,3 +61,5 @@ capacity_exhausted 是 prompt 要求的独立持久容量错误：时间流逝�
 绕过受支持流程、手工替换整个数据库/同时删除两表或新建数据库，无法自动发现历史连续性破坏；不能声明对此提供跨备份 exactly-once。不得在旧消费方仍持有 epoch 的情况下启用一个未经核对的新账本。
 
 关闭：移除启动配置文件选择，或关闭该来源配置/management enabled；不删除账本。源码回滚只关闭新能力并保留两表、Activity/events 和 unknown/tombstone；无 down migration。默认关闭候选没有真实通知、grant、设备、global hook、发布或生产重启证据。真实账号、设备前后台/锁屏与原生平台呈现均 NOT_RUN；A1 原生宿主缺口仍保留。提供方本地 required 检查已在隔离固定候选通过（1723 项通过、2 项既有跳过，Chromium 62/62，E2E、package 与 delivery 通过）；decoder 使用已有本地 node:22-bookworm 镜像，不拉取或改全局环境。该结果是提供方本地自检，不是独立验收或真实设备验收。manifest 的 providerLocalRequiredPassed 记录本地门禁；consumerReleaseAllowed=false 表示消费方自身准入、真实启用和发布尚未执行。
+
+Windows 配置文件的私有性通过现有 `windows-private-fs` 原生适配检查 owner/DACL，不使用 Node 模拟 POSIX mode。无法验证 ACL、重解析点或共享访问时仍拒绝加载；实际 Windows 检查见 Windows candidate CI，本机 macOS 自检不代替 Windows 验证。

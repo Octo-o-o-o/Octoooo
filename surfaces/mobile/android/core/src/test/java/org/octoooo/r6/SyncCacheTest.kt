@@ -9,6 +9,12 @@ class SyncCacheTest {
         .put("schema_version","1.2.0").put("snapshot_id","s").put("authorization",auth).put("watermark",4).put("offset",offset).put("total",total)
         .put("items",JSONArray().put(JSONObject().put("kind","activity").put("id",id).put("value",JSONObject().put("title","allowed"))))
         .put("complete",complete).put("next_page",if(complete) JSONObject.NULL else "next").put("cursor",if(complete) "cursor" else JSONObject.NULL).put("expires_at","2030-01-01T00:00:00Z")
+    @Test fun moneyKeepsCurrencyAndDecimals() {
+        val balance = SyncItem("usage", "balance", JSONObject().put("metric", "token_count").put("window", "money:balance:cny").put("value", 12.34))
+        assertEquals("¥12.34", UsageText.label(balance)); assertEquals("余额", UsageText.windowName(balance))
+        val today = SyncItem("usage", "today", JSONObject().put("metric", "token_count").put("window", "money:today:usd").put("value", 0.12))
+        assertEquals("$0.12", UsageText.label(today)); assertEquals("今日费用", UsageText.windowName(today))
+    }
     @Test fun commitsOnlyCompleteAndRejectsDuplicates() {
         val c = SyncCache(); val e = c.invalidate()
         assertTrue(c.snapshot(page(total=2,complete=false),e)); assertNull(c.cursor); assertTrue(c.items().isEmpty())

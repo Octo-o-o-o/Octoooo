@@ -34,7 +34,7 @@ export function Resources({ items, kind }: { items: SyncItem[]; kind: "source" |
   return <section><h1>{kind === "source" ? t("device.resources.message010") : t("device.resources.message011")}</h1><p>{kind === "source" ? t("device.resources.message012") : t("device.resources.message013")}</p>
     {kind === "source" ? <SourceGroups sources={rows.map(item => item.value as Source)} /> : !rows.length ? <p>{t("device.resources.message014")}</p> : <ul className="activity-list">{rows.map(item => {
       const usage = item.value as Usage;
-      return <li key={item.id}><h2>{usage.provider} · {usage.account_label || usage.account}</h2><p>{usage.window}</p><strong>{usage.value === null ? t("device.resources.message020") : usage.metric === "token_count" ? `${usage.value.toLocaleString()} token` : t("device.resources.message021", { p0: usage.value })}</strong>
+      return <li key={item.id}><h2>{usage.provider} · {usage.account_label || usage.account}</h2><p>{usage.window}</p><strong>{usage.value === null ? t("device.resources.message020") : usage.window.startsWith("money:") ? `${usage.window.endsWith(":usd") ? "$" : "¥"}${usage.value.toFixed(2)}` : usage.metric === "token_count" ? `${usage.value.toLocaleString()} token` : t("device.resources.message021", { p0: usage.value })}</strong>
         {usage.stale ? <p>{t("device.resources.message022")}</p> : null}<p className="activity-meta">{t("device.resources.message023")}<time dateTime={usage.observed_at}>{new Date(usage.observed_at).toLocaleString()}</time></p><p>{usage.resets_at ? t("device.resources.message024", { p0: new Date(usage.resets_at).toLocaleString() }) : t("device.resources.message025")}</p></li>;
     })}</ul>}
   </section>;

@@ -39,6 +39,10 @@ describe("Gateway core layer counterexamples", () => {
   it.each(["better-sqlite3", "fastify", "node:http", "node:child_process"])("rejects infrastructure %s", specifier => {
     expect(() => assertModuleEdge("/gateway/modules/input/application/service.ts", specifier)).toThrow(/infrastructure/);
   });
+  it("enforces core layers for Windows paths", () => {
+    expect(() => assertModuleEdge("C:\\gateway\\modules\\input\\domain\\state.ts", "../application/usecase.js", "C:\\gateway\\modules\\input\\application\\usecase.ts")).toThrow(/Inner layer/);
+    expect(() => assertModuleEdge("C:\\gateway\\modules\\input\\application\\service.ts", "node:fs")).toThrow(/infrastructure/);
+  });
   it("rejects direct adapters and inverse domain dependencies", () => {
     expect(() => assertModuleEdge("/gateway/modules/input/application/service.ts", "../../adapter.js", "/gateway/adapters/sqlite.js")).toThrow(/adapter/);
     expect(() => assertModuleEdge("/gateway/modules/input/domain/state.ts", "../application/usecase.js", "/gateway/modules/input/application/usecase.js")).toThrow(/Inner layer/);

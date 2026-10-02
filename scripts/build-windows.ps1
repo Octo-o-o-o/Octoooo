@@ -3,6 +3,8 @@ Set-Location (Split-Path $PSScriptRoot)
 & "$PSScriptRoot/prepare-windows-tools.ps1"
 $tools = (Resolve-Path artifacts/windows-tools).Path
 $env:PATH = "$tools/node/node-v22.23.2-win-x64;" + $env:PATH
+& pnpm build:packages
+if($LASTEXITCODE -ne 0){throw 'Workspace package build failed'}
 & "$PSScriptRoot/build-windows-native.ps1"
 & "$tools/node/node-v22.23.2-win-x64/node.exe" node_modules/tsx/dist/cli.mjs scripts/build-windows.ts
 if($LASTEXITCODE -ne 0){throw 'Windows gateway stage failed'}

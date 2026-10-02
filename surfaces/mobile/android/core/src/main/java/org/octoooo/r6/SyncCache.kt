@@ -131,6 +131,8 @@ object UsageText {
         if (v.isNull("value")) return "未知"
         val n = v.optDouble("value", Double.NaN)
         if (!n.isFinite() || n < 0) return "未知"
+        val window = v.optString("window")
+        if (window.startsWith("money:")) return (if (window.endsWith(":usd")) "$" else "¥") + String.format(java.util.Locale.ROOT, "%.2f", n)
         if (v.optString("metric") == "token_count") return tokenLabel(n)
         val text = if (n % 1 == 0.0) n.toLong().toString() else String.format(java.util.Locale.ROOT, "%.1f", n)
         return "已用 $text%"
@@ -188,6 +190,8 @@ object UsageText {
     }
     fun windowName(item: SyncItem): String {
         val window = item.value.optString("window")
+        if (window.startsWith("money:balance:")) return "余额"
+        if (window.startsWith("money:today:")) return "今日费用"
         if (window == "token:24h") return "24 小时"
         if (window == "token:7d") return "7 天"
         val title = item.value.optString("title").trim()
@@ -314,8 +318,10 @@ object UsageBoard {
             windows.groupBy { it.value.optString("account") }.forEach { (_, accountWindows) ->
                 val account = accountLabel(accountWindows.first())
                 val percents = accountWindows.filter { it.value.optString("metric") != "token_count" }
+                val money = accountWindows.filter { it.value.optString("window").startsWith("money:") }
+                if (money.isNotEmpty()) out.add(Card("$provider:money", displayName(provider), money.sortedBy { it.value.optString("window") }.map { UsageText.windowName(it) to it }, account))
                 val tokens = accountWindows.filter {
-                    it.value.optString("metric") == "token_count" && provider !in subscriptionProviders
+                    it.value.optString("metric") == "token_count" && !it.value.optString("window").startsWith("money:") && provider !in subscriptionProviders
                 }
                 val percentAccount = percents.firstOrNull()?.let { accountLabel(it) } ?: account
                 if (provider == "cursor") {

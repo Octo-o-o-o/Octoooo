@@ -333,6 +333,7 @@ describe("CORE daily", () => {
         [
           join(repoRoot, "node_modules/vitest/vitest.mjs"),
           "list",
+          "--static-parse",
           "tests/core-daily.test.ts",
         ],
         { cwd: repoRoot, encoding: "utf8", env: { ...process.env, CI: "true" } },
@@ -340,7 +341,7 @@ describe("CORE daily", () => {
       expect(listed).toContain("CORE S0 sentinel");
       const allListed = execFileSync(
         process.execPath,
-        [join(repoRoot, "node_modules/vitest/vitest.mjs"), "list"],
+        [join(repoRoot, "node_modules/vitest/vitest.mjs"), "list", "--static-parse"],
         { cwd: repoRoot, encoding: "utf8", env: { ...process.env, CI: "true" } },
       );
       expect(allListed).not.toContain("CORE-SENTINEL-MUST-NOT-RUN");

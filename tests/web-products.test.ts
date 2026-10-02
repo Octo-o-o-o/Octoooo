@@ -1,7 +1,7 @@
 import { sourceIdentityKey } from "../src/source-observations.js";
 import { createServer } from "node:http";
 import { readFileSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import type { AddressInfo } from "node:net";
 import { chromium } from "playwright";
 import { expect, it } from "vitest";
@@ -17,7 +17,8 @@ async function web(product: string, legacy = false) {
       try { const old = readFileSync(resolve("apps/web/legacy", `.${path}`)); response.setHeader("Content-Type", path.endsWith(".js") ? "text/javascript" : path.endsWith(".css") ? "text/css" : "application/octet-stream"); response.end(old); return; } catch { /* Fall through to the new product. */ }
     }
     const file = resolve(root, `.${path === "/" ? "/index.html" : path}`);
-    if (!file.startsWith(root + "/")) { response.writeHead(404).end(); return; }
+    const within = relative(root, file);
+    if (!within || isAbsolute(within) || within === ".." || within.replaceAll("\\", "/").startsWith("../")) { response.writeHead(404).end(); return; }
     try {
       response.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:*; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'");
       response.setHeader("Cache-Control", "no-store");

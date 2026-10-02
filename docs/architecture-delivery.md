@@ -1,6 +1,6 @@
 # Local Gateway, Web and client delivery
 
-> **AF00–AF08 当前候选**：下文 09-27 的 Developer ID / 公证与发布安排是历史制品证据，不能用于本次变更后的制品。本次候选只做本地 ad-hoc 打包和隔离安装走查；完整状态、最新制品路径和缺口见 [AF 执行记录](review/2026-09-29-modular-foundation-execution.md)。候选已于 2026-09-30 以 a700203 提交并于 2026-10-01 合入 main（含 Windows 桌面运行时），尚未 push 到 origin/main、未公开发布，也未替换日用实例。
+> **AF00–AF08 当前候选**：下文 09-27 的 Developer ID / 公证与发布安排是历史制品证据，不能用于本次变更后的制品。本次候选只做本地 ad-hoc 打包和隔离安装走查；完整状态、最新制品路径和缺口见 [AF 执行记录](review/2026-09-29-modular-foundation-execution.md)。候选已于 2026-09-30 以 a700203 提交并于 2026-10-01 合入 main（含 Windows 桌面运行时），已推送 origin/main、未公开发布，也未替换日用实例。
 
 ## 新用户安装（2026-09-27 本地候选）
 
@@ -52,7 +52,7 @@ python3 scripts/r6-isolated.py pnpm test:desktop
 
 最终 DMG：`artifacts/architecture-delivery-GQhaZG/Anyvia-0.1.0-local-arm64.dmg`；同目录 `desktop-build.json` 有 SHA256 和签名/发布状态，`desktop-walkthrough.json` 有逐项结果，`desktop-panel.png` / `desktop-setup.png` 为真实原生走查截图。最终 npm 包在 `artifacts/architecture-delivery-5X9kKy/npm/`。早期 `native-1` 至 `native-3` 的失败日志保留；其导航断言、退出时序及 reset JS 返回值问题已修复并重跑，不抹掉旧 RED。
 
-尚未完成的发布条件：Developer ID/hardened runtime 与公证、正式版本/下载地址/升级分发、Gatekeeper 从下载到安装的干净机器验证、真实登录项生命周期、Intel Mac/Linux 各自制品验证、Windows 签名与干净机器验收、远端 TLS/真实设备/模型服务验收。Windows 未签名候选已回传（`artifacts/windows-return-327845ce/`）并于 2026-10-01 合入 main；签名、干净 VM 与物理验收仍未完成，官网与 GitHub Release 仍未发布。CI 工作流已添加但未推送、未声称远端通过。本次交付未 commit、push、公开发布、注册实际用户登录项或替换现有网关。
+尚未完成的发布条件：Developer ID/hardened runtime 与公证、正式版本/下载地址/升级分发、Gatekeeper 从下载到安装的干净机器验证、真实登录项生命周期、Intel Mac/Linux 各自制品验证、Windows 签名与干净机器验收、远端 TLS/真实设备/模型服务验收。Windows 未签名候选已回传（`artifacts/windows-return-327845ce/`）并于 2026-10-01 合入 main；签名、干净 VM 与物理验收仍未完成，官网与 GitHub Release 仍未发布。该段为 09-27 本地制品检查点。随后源码与 CI 已推送 main；2026-10-02 核对发现最新远端 CI 失败，修复与新结果见[本周双向核对](review/2026-10-02-week-reconciliation.md)。未公开发布、注册实际用户登录项或替换现有网关。
 
 ### Developer ID 公证制品与 Windows 交接（2026-09-27）
 

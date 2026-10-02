@@ -14,7 +14,7 @@ export function copyRuntimeDependencies(sourcePackage: string, destinationModule
       if (seen.has(name)) { if (seen.get(name) !== info.version) throw new Error(`Offline dependency version conflict: ${name}`); continue; }
       seen.set(name, info.version);
       const target = join(destinationModules, name); mkdirSync(dirname(target), { recursive: true });
-      cpSync(realpathSync(dirname(packagePath)), target, { recursive: true, filter: path => !path.includes("/node_modules/" + name + "/node_modules/") });
+      cpSync(realpathSync(dirname(packagePath)), target, { recursive: true, filter: path => !path.replaceAll("\\", "/").includes("/node_modules/" + name + "/node_modules/") });
       copied.push(join(target, "package.json")); visit(packagePath);
     }
   }

@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { lstatSync } from "node:fs";
+import { lstatSync } from "../../windows-private-fs.js";
 import { readRegularFileBuffer } from "../../private-fs.js";
 import { strictSourceJson, SourceDeliveryError } from "@anyvia/contracts/source-delivery";
 export interface SourceDeliveryConfig { sources: Array<{ sourceId: string; tokenSha256: string; enabled: boolean }> }

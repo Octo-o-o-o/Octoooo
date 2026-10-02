@@ -34,7 +34,7 @@
 - 状态词固定：未读 / 已读 / 等待你确认 / 已放入收件箱 / 只读视图。来源写"来自 Claude Code"，不写"AI 说"。
 - 验证层级标签固定三种：真机链路记录 / 软件或模拟器 / 未来方向。不用"支持中""即将支持"。
 - 禁用词：全平台支持、零摩擦、实时触达、你的 AI 操作系统、下一代、革命性、智能生活。
-- 中英对照：所有面向用户的文案同时给 data-zh 与 data-en，英文主口号 "Reach your agents. Any device."，中文主口号"任何设备，触达你的 Agent。"
+- 中英对照：官网双语 HTML 文案使用 data-zh 与 data-en；当前 React 产品使用 `apps/web/src/shared/messages.zh-CN.ts` 的稳定消息键，仅声明 zh-CN，原生端沿各自资源机制，不把双语品牌口号当成已实现英文界面。英文主口号 "Reach your agents. Any device."，中文主口号"任何设备，触达你的 Agent。"
 
 ## 名称
 

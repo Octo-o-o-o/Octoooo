@@ -88,7 +88,7 @@ import WebKit
             try await wait("identity reuse", { (try? await js(panel, "document.querySelector('#connection')?.textContent === '已连接'")) as? Bool == true })
             try require(panel.identity.id == firstIdentity.id && panel.identity.token == firstIdentity.token, "reopened private WebView reuses device identity")
             try require((try await js(panel, "localStorage.getItem('octoooo.fontStep')")) as? String == "1", "visual preferences survive private WebView recreation")
-            _ = try await js(panel, "location.href='http://127.0.0.1:9/steal';")
+            _ = try await js(panel, "location.href='http://127.0.0.1:49152/steal';")
             try await wait("top navigation guard", { panel.blockedNavigations >= 1 })
             _ = try await js(panel, "window.__frameBlocked=false;document.addEventListener('securitypolicyviolation',e=>{if(e.violatedDirective.includes('frame')||e.effectiveDirective.includes('frame'))window.__frameBlocked=true;});const f=document.createElement('iframe');f.src='https://example.invalid/frame';document.body.append(f);")
             try await wait("subframe navigation guard", { ((try? await js(panel, "window.__frameBlocked === true")) as? Bool == true) || panel.blockedNavigations >= 2 })

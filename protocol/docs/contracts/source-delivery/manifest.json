@@ -4,7 +4,7 @@
   "consumerReleaseAllowed": false,
   "algorithm": "SHA-256",
   "files": {
-    "README.md": "48a46948378a032cfcae9c80f362b05beda3f59b59ef802bd598338842c28e0f",
+    "README.md": "28fcce5abe82ad97ca982c52afef881bbef4f198a2e61c0394a0db5ebba7ffdb",
     "config.example.json": "0d3130d2195503bba57b45d8dde899b6fda4a6638b3df2d6ca0ca339f509ff6c",
     "error.schema.json": "4fe2ce4a92ac78eb6cf5f3f1ad3ab627af1d6361e5dfe27a66c7cd05d1272d2d",
     "fixtures.json": "99728caf40d683fc1c7e1201a18dca7f4c100feb75fb85fae4d13c4cb343de73",

@@ -67,6 +67,10 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
     var attemptTarget by remember { mutableStateOf<VoiceTarget?>(null) }
     var attemptCancelled by remember { mutableStateOf(false) }
     var turnId by remember { mutableStateOf<String?>(null) }
+    var held by remember { mutableStateOf(false) }
+    var active by remember { mutableStateOf(true) }
+    var permissionGeneration by remember { mutableLongStateOf(0L) }
+    var permissionPending by remember { mutableStateOf(false) }
 
     val recording = phase == CompanionPhase.Recording
     val busy = phase == CompanionPhase.Recognizing || phase == CompanionPhase.Sending
@@ -115,10 +119,10 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
         }
     }
 
-    DisposableEffect(Unit) { onDispose { recorder.cancel(); client.cancelAssistant(conversation, turnId) } }
+    DisposableEffect(Unit) { onDispose { active = false; held = false; permissionGeneration++; recorder.cancel(); client.cancelAssistant(conversation, turnId) } }
 
     fun submitProject() {
-        if (busy || recording) return
+        if (phase == CompanionPhase.Recognizing || phase == CompanionPhase.Sending || phase == CompanionPhase.Recording) return
         if (pending == null && session == null && target !is VoiceTarget.Project) { status = "暂不可提问，尚无授权目标。"; return }
         if (pending == null && text.isBlank()) return
         val body = pending ?: JSONObject().put("request_id", UUID.randomUUID().toString()).put("text", text.trim()).apply {
@@ -201,6 +205,7 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
                         phase = CompanionPhase.Failed; status = "没有听到有效内容，请再说一次"
                     }
                     else -> {
+                        phase = CompanionPhase.Ready
                         text = ""
                         when (audioTarget) {
                             is VoiceTarget.Project, is VoiceTarget.Session -> { text = recognized; submitProject() }
@@ -226,10 +231,19 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
     fun startRecording() {
         if (phase != CompanionPhase.Ready && phase != CompanionPhase.Failed) return
         if (!live) { status = "尚未连接真实来源，请先在「连接设置」完成配对。"; return }
+        if (permissionPending) return
+        val generation = ++permissionGeneration
+        val selectedTarget = target
+        permissionPending = true
         onRequestMic { allowed ->
+            permissionPending = false
+            if (generation != permissionGeneration || !active) return@onRequestMic
+            if (!held || target != selectedTarget || !client.state.value.connected || client.state.value.mock || (phase != CompanionPhase.Ready && phase != CompanionPhase.Failed)) {
+                status = "请重新按住按钮说话。"; return@onRequestMic
+            }
             if (!allowed) { phase = CompanionPhase.Failed; status = "需要麦克风权限才能说话。"; return@onRequestMic }
             if (!recorder.start()) { phase = CompanionPhase.Failed; status = "麦克风暂时不可用，请稍后重试。"; return@onRequestMic }
-            attempt = UUID.randomUUID().toString(); attemptTarget = target; attemptCancelled = false
+            attempt = UUID.randomUUID().toString(); attemptTarget = selectedTarget; attemptCancelled = false
             elapsedMs = 0; level = 0; cancelHint = false
             phase = CompanionPhase.Recording; status = "正在聆听"
         }
@@ -284,9 +298,15 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
     val listState = rememberLazyListState()
     LaunchedEffect(lines.size) { if (lines.isNotEmpty()) listState.animateScrollToItem(lines.size - 1) }
 
+    val beginVoice by rememberUpdatedState({ startRecording() })
+    val finishVoice by rememberUpdatedState({ finishRecording() })
+    val cancelVoice by rememberUpdatedState({ cancelRecording() })
+    val sendText by rememberUpdatedState({ submitText(text) })
+    val canBeginVoice by rememberUpdatedState(live && !unknownDelivery && targetReady)
+
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { picker = true }, enabled = !recording && !busy, modifier = Modifier.testTag("voice-target")) {
+            TextButton(onClick = { picker = true }, enabled = !permissionPending && !recording && !busy, modifier = Modifier.testTag("voice-target")) {
                 Text("${targetLabel()} ▾")
             }
             Text(
@@ -294,7 +314,7 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
             )
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = { lines = emptyList(); session = null; queue = emptyList(); confirm = null; pending = null; status = "" }, enabled = !recording && !busy) { Text("新会话") }
+            TextButton(onClick = { lines = emptyList(); session = null; queue = emptyList(); confirm = null; pending = null; status = "" }, enabled = !permissionPending && !recording && !busy) { Text("新会话") }
         }
         if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall, color = if (phase == CompanionPhase.Failed) colors.error else colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
         LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -364,11 +384,12 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
                 TextButton(onClick = { cancelRecording() }, enabled = recording) { Text(if (cancelHint) "松开取消" else "取消") }
             }
             if (recording) Text(if (cancelHint) "松开手指即取消本轮" else "松开发送 · 上滑取消", style = MaterialTheme.typography.bodySmall, color = if (cancelHint) colors.error else colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
-        } else {
+        }
+        run {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = text, onValueChange = { text = it },
-                    enabled = !busy && pending == null && !unknownDelivery && live,
+                    enabled = !recording && !busy && pending == null && !unknownDelivery && live,
                     placeholder = { Text("输入问题") },
                     modifier = Modifier.weight(1f).testTag("voice-input"),
                 )
@@ -393,25 +414,32 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
                     Box(
                         Modifier.size(56.dp).clip(CircleShape)
                             .background(if (enabled) colors.primary else colors.surfaceContainerHigh)
-                            .pointerInput(enabled, phase) {
-                                if (!enabled) return@pointerInput
+                            .pointerInput(Unit) {
                                 awaitEachGesture {
                                     awaitFirstDown()
+                                    if (phase == CompanionPhase.Recognizing || phase == CompanionPhase.Sending || !canBeginVoice) return@awaitEachGesture
                                     var dragCancel = false
-                                    if (text.isBlank() && pending == null) startRecording()
-                                    while (true) {
-                                        val event = awaitPointerEvent()
-                                        val change = event.changes.first()
-                                        val dy = change.positionChange().y
-                                        if (phase == CompanionPhase.Recording) {
-                                            if (dy < -8 && change.position.y < -60) { if (!dragCancel) { dragCancel = true; cancelHint = true } }
-                                            else if (dragCancel && change.position.y > -30) { dragCancel = false; cancelHint = false }
+                                    held = true
+                                    try {
+                                        if (text.isBlank() && pending == null) beginVoice()
+                                        while (true) {
+                                            val event = awaitPointerEvent()
+                                            val change = event.changes.first()
+                                            val dy = change.positionChange().y
+                                            if (phase == CompanionPhase.Recording) {
+                                                if (dy < -8 && change.position.y < -60) { if (!dragCancel) { dragCancel = true; cancelHint = true } }
+                                                else if (dragCancel && change.position.y > -30) { dragCancel = false; cancelHint = false }
+                                            }
+                                            if (change.changedToUp()) break
                                         }
-                                        if (change.changedToUp()) break
+                                        held = false; permissionGeneration++
+                                        if (phase == CompanionPhase.Recording) {
+                                            if (dragCancel) cancelVoice() else finishVoice()
+                                        } else if (pending != null || text.isNotBlank()) sendText()
+                                    } finally {
+                                        held = false; permissionGeneration++
+                                        if (phase == CompanionPhase.Recording) cancelVoice()
                                     }
-                                    if (phase == CompanionPhase.Recording) {
-                                        if (dragCancel) cancelRecording() else finishRecording()
-                                    } else if (pending != null || text.isNotBlank()) submitText(text)
                                 }
                             }
                             .testTag("voice-primary"),

@@ -30,6 +30,10 @@ public enum UsageText {
 
     public static func label(_ item: SyncItem) -> String {
         guard let value = item.value.number("value"), value.isFinite, value >= 0 else { return "未知" }
+        let window = item.value.text("window")
+        if window.hasPrefix("money:") {
+            return (window.hasSuffix(":usd") ? "$" : "¥") + String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), value)
+        }
         if item.value.text("metric") == "token_count" { return tokenLabel(value) }
         let text = value.truncatingRemainder(dividingBy: 1) == 0
             ? String(Int(value))
@@ -97,6 +101,8 @@ public enum UsageText {
 
     public static func windowName(_ item: SyncItem) -> String {
         let window = item.value.text("window")
+        if window.hasPrefix("money:balance:") { return "余额" }
+        if window.hasPrefix("money:today:") { return "今日费用" }
         if window == "token:24h" { return "24 小时" }
         if window == "token:7d" { return "7 天" }
         let title = item.value.text("title").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -245,8 +251,12 @@ public enum UsageBoard {
             for accountWindows in byAccount.values {
                 let account = accountLabel(accountWindows[0])
                 let percents = accountWindows.filter { $0.value.text("metric") != "token_count" }
+                let money = accountWindows.filter { $0.value.text("window").hasPrefix("money:") }
+                if !money.isEmpty {
+                    out.append(Card(id: "\(provider):money", name: displayName(provider), rows: money.sorted { $0.value.text("window") < $1.value.text("window") }.map { UsageRow(label: UsageText.windowName($0), item: $0) }, account: account))
+                }
                 let tokens = accountWindows.filter {
-                    $0.value.text("metric") == "token_count" && !subscriptionProviders.contains(provider)
+                    $0.value.text("metric") == "token_count" && !$0.value.text("window").hasPrefix("money:") && !subscriptionProviders.contains(provider)
                 }
                 let percentAccount = percents.first.map(accountLabel) ?? account
                 if provider == "cursor" {

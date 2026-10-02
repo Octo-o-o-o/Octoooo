@@ -36,6 +36,10 @@ QString usage_value_line(const QJsonObject& value) {
     const auto raw = value.value(QLatin1String("value"));
     if (!raw.isDouble()) return QStringLiteral("未知");
     const double number = raw.toDouble();
+    const auto window = value.value(QLatin1String("window")).toString();
+    if (window.startsWith(QLatin1String("money:"))) {
+        return (window.endsWith(QLatin1String(":usd")) ? QStringLiteral("$") : QStringLiteral("¥")) + QString::number(number, 'f', 2);
+    }
     if (metric == QLatin1String("token_count")) {
         return QStringLiteral("%1 token").arg(static_cast<qint64>(number + 0.5));
     }

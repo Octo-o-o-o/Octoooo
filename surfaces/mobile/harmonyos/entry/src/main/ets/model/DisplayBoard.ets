@@ -112,6 +112,8 @@ export function minutesLabel(item: SyncItem): string {
 
 export function windowName(item: SyncItem): string {
   const window = text(item, 'window');
+  if (window.startsWith('money:balance:')) return '余额';
+  if (window.startsWith('money:today:')) return '今日费用';
   if (window === 'token:24h') return '24 小时';
   if (window === 'token:7d') return '7 天';
   const title = text(item, 'title').trim();
@@ -137,6 +139,10 @@ export function usagePercent(item: SyncItem): number {
 }
 
 export function usageValueText(item: SyncItem): string {
+  if (text(item, 'window').startsWith('money:')) {
+    const amount = num(item, 'value');
+    return Number.isFinite(amount) && amount >= 0 ? `${text(item, 'window').endsWith(':usd') ? '$' : '¥'}${amount.toFixed(2)}` : '未知';
+  }
   if (text(item, 'metric') === 'token_count') {
     const n = Math.round(num(item, 'value'));
     if (!Number.isFinite(n) || n < 0) return '未知';
@@ -205,7 +211,7 @@ export function usageCards(items: SyncItem[]): UsageCard[] {
     const provider = boardId(text(windows[0], 'provider') || '订阅');
     const percents = windows.filter((item: SyncItem): boolean => text(item, 'metric') !== 'token_count');
     const tokens = windows.filter((item: SyncItem): boolean =>
-      text(item, 'metric') === 'token_count' && SUBSCRIPTION.indexOf(provider) < 0);
+      text(item, 'metric') === 'token_count' && !text(item, 'window').startsWith('money:') && SUBSCRIPTION.indexOf(provider) < 0);
     const account = accountLabel(windows[0]);
     if (provider === 'cursor') {
       const rows = featured(provider, percents);
@@ -240,6 +246,15 @@ export function usageCards(items: SyncItem[]): UsageCard[] {
         card.rows = rows;
         out.push(card);
       }
+    }
+    const money = windows.filter((item: SyncItem): boolean => text(item, 'window').startsWith('money:'));
+    if (money.length > 0) {
+      const card = new UsageCard();
+      card.id = `${provider}:money`; card.name = displayName(provider); card.account = account;
+      card.rows = money.sort((a: SyncItem, b: SyncItem): number => text(a, 'window').localeCompare(text(b, 'window'))).map((item: SyncItem): UsageRow => {
+        const row = new UsageRow(); row.label = windowName(item); row.item = item; return row;
+      });
+      out.push(card);
     }
     if (tokens.length > 0) {
       const card = new UsageCard();

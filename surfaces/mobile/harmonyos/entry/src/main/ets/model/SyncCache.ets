@@ -103,6 +103,8 @@ export class SyncCache {
 export function usageLabel(item: SyncItem): string {
   const value = item.value.value;
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return '未知';
+  const window = String(item.value.window ?? '');
+  if (window.startsWith('money:')) return `${window.endsWith(':usd') ? '$' : '¥'}${value.toFixed(2)}`;
   const metric = item.value.metric ?? 'used_percent';
   if (metric === 'token_count') {
     const n = Math.round(value);

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { delimiter, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 
 // Launch the actual pnpm JS CLI with Node on Windows, without cmd.exe or shell
 // interpolation (arguments in these tests include paths and invalid options).
@@ -12,4 +12,9 @@ export function pnpmInvocation(args: string[]): [string, string[]] {
   const executable=(process.env.PATH ?? "").split(delimiter).map(p=>join(p,"pnpm.exe")).find(p=>existsSync(p));
   if(executable)return [executable,args];
   throw new Error("Set ANYVIA_TEST_PNPM_CLI to the pinned pnpm.cjs toolchain path");
+}
+
+export function npmInvocation(args: string[]): [string, string[]] {
+  if (process.platform !== "win32") return ["npm", args];
+  return [process.execPath, [join(dirname(process.execPath), "node_modules/npm/bin/npm-cli.js"), ...args]];
 }

@@ -1,3 +1,4 @@
+import { pnpmInvocation } from "../src/test-support/toolchain.js";
 import { nativePackages } from "./native-runtime.js";
 import { copyRuntimeDependencies } from "./copy-runtime-dependencies.js";
 import { compileTypeScript } from "./compile-typescript.js";
@@ -36,7 +37,7 @@ config.serveWeb=false;
 const gateway=new Gateway(config); console.log(JSON.stringify(await gateway.start()));
 for (const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>{void gateway.stop().then(()=>process.exit(0));});
 `);
-  execFileSync("pnpm", ["--filter", "@anyvia/web", "build"], { stdio: "inherit", timeout: 120000 });
+  execFileSync(...pnpmInvocation(["--filter", "@anyvia/web", "build"]), { stdio: "inherit", timeout: 120000 });
   for (const product of ["device", "owner"]) cpSync(`apps/web/dist/${product}`, join(web, product), { recursive: true });
   cpSync("apps/web/legacy", join(web, "legacy"), { recursive: true, filter: (p) => !p.includes("design-demos") });
   const browserBundle = await build({ metafile: true, entryPoints: ["packages/client/src/client.ts"], outfile: join(web, "legacy/client.js"), bundle: true, platform: "browser", format: "esm", target: "es2022" });

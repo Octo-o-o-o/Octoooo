@@ -1,6 +1,7 @@
+import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import tseslint from "typescript-eslint";
 
 const roots = ["protocol", "packages/client", "packages/connector-api", "apps/gateway", "apps/web"];
@@ -42,6 +43,8 @@ export function assertAcyclic(edges: Map<string, Set<string>>): void {
 }
 
 export function assertModuleEdge(source: string, specifier: string, destination?: string): void {
+  source = source.replaceAll("\\", "/");
+  destination = destination?.replaceAll("\\", "/");
   if (!source.includes("/modules/")) return;
   if (specifier.startsWith(".")) {
     assert(destination?.includes("/modules/"), `Core imports adapter or transport: ${source} -> ${specifier}`);
@@ -67,7 +70,7 @@ export function checkWorkspaces(root: string): { packages: number; files: number
   }
   for (const unit of units) {
     const dependencies = new Set<string>(); graph.set(unit.name, dependencies);
-    const sourceFiles = [...files(join(root, unit.path, "src")), ...files(join(root, unit.path, "legacy"))].filter((file) => !file.endsWith("/legacy/client.js"));
+    const sourceFiles = [...files(join(root, unit.path, "src")), ...files(join(root, unit.path, "legacy"))].filter((file) => !file.replaceAll("\\", "/").endsWith("/legacy/client.js"));
     if (unit.path === "protocol") sourceFiles.push(join(root, "protocol/browser.ts"));
     for (const file of sourceFiles) {
       const source = readFileSync(file, "utf8"); count++;
@@ -78,7 +81,8 @@ export function checkWorkspaces(root: string): { packages: number; files: number
         if (specifier.startsWith(".")) {
           if (specifier.endsWith(".node")) continue; // Native addons are runtime assets, not source edges.
           const destination = resolve(dirname(file), specifier);
-          assert(destination.startsWith(resolve(root, unit.path) + "/"), `Cross-package source import: ${relative(root, file)} -> ${specifier}`);
+          const within = relative(resolve(root, unit.path), destination);
+          assert(!isAbsolute(within) && within !== ".." && !within.replaceAll("\\", "/").startsWith("../"), `Cross-package source import: ${relative(root, file)} -> ${specifier}`);
           const candidates = [destination, destination.replace(/\.js$/u, ".ts"), destination.replace(/\.js$/u, ".tsx"), destination.replace(/\.mjs$/u, ".mts")];
           const resolved = candidates.find((path) => existsSync(path));
           if (resolved && /\.(?:ts|tsx|mts|mjs|js)$/u.test(resolved) && !resolved.endsWith(".d.ts")) moduleEdges.add(resolved);
@@ -105,4 +109,4 @@ export function checkWorkspaces(root: string): { packages: number; files: number
   return { packages: units.length, files: count, edges: edgeCount };
 }
 
-if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file:").href) console.log(JSON.stringify(checkWorkspaces(resolve(import.meta.dirname, ".."))));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(JSON.stringify(checkWorkspaces(resolve(import.meta.dirname, ".."))));

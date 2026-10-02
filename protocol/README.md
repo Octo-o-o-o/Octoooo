@@ -2,7 +2,7 @@
 
 仅用于本地 pack/验证；未决定项目公开许可证，没有发布授权。根包和本包均保留 `private: true`。
 
-权威 schema：`docs/contracts`（历史 1.0.0、当前 1.1.0、增量资源 1.2.0）；例外：source-delivery（B1）合同权威在 `protocol/docs/contracts/source-delivery/`（其 README 已声明），`docs/contracts` 下对应 schema 为生成镜像。语义权威：`src/contracts.ts` / `src/contracts-r6.ts`。`protocol/generated` 是确定性生成物，不手工编辑。现有 `surfaces/mobile/shared/contracts` 引用保持原样；构建核对全部 schema 字节及共享 fixtures 的 SHA256。`manifest.json` 记录来源与每个包文件的校验和。
+权威 schema：`protocol/docs/contracts`（历史 1.0.0、当前 1.1.0、增量资源 1.2.0 及 source-delivery B1）；仓根 `docs/contracts` 下对应 schema 为生成镜像。语义权威：`protocol/src/contracts.ts` / `protocol/src/contracts-r6.ts`；仓根 `src` 对应文件为兼容出口。`protocol/generated` 是确定性生成物，不手工编辑。现有 `surfaces/mobile/shared/contracts` 引用保持原样；构建核对全部 schema 字节及共享 fixtures 的 SHA256。`manifest.json` 记录来源与每个包文件的校验和。
 
 - `@anyvia/contracts`：Node 20+ ESM，现有 `validateContract`、normalizer、projection 和语义 API。
 - `@anyvia/contracts/r6`：Node 20+ ESM，`validR6Contract`；仅 schema 校验，不代替同步时序或授权。
@@ -41,4 +41,4 @@ HTTP and WebSocket operation indices are exported as `@anyvia/contracts/openapi.
 
 `validDeviceHttpContract` validates the nine additive HTTP envelope/receipt schemas from both Node `./r6` and browser `./browser/r6`. Portable positive and forbidden-property vectors ship as `fixtures/architecture/http-responses.json`. Activity/Event semantic checks and request/receipt identity binding remain additional SDK checks. The generated contract index links all canonical schemas to consumer, fixture and scenario sources; those links are not execution results.
 
-Owner Console 成功回执使用 `@anyvia/contracts/owner`（Node）和 `@anyvia/contracts/browser/owner`（浏览器）的专用校验入口；Device 的根入口及 `./browser/r6` 不导出或打包这些 Owner 校验器。所有 schema 仍以本目录 `docs/contracts` 为权威；例外为 source-delivery（B1），其合同权威在 `protocol/docs/contracts/source-delivery/`。
+Owner Console 成功回执使用 `@anyvia/contracts/owner`（Node）和 `@anyvia/contracts/browser/owner`（浏览器）的专用校验入口；Device 的根入口及 `./browser/r6` 不导出或打包这些 Owner 校验器。所有 schema 以仓根 `protocol/docs/contracts` 为权威，仓根 `docs/contracts` 为逐字节生成镜像。

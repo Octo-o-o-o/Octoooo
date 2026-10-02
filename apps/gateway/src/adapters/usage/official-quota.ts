@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import Database from "better-sqlite3";
 import type { QuotaWindowRow } from "../../modules/usage/domain/quota.js";
 import {
@@ -37,14 +37,29 @@ interface Rpc {
 
 function clientEnv(base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
-  for (const key of ["PATH", "HOME", "LANG", "LC_ALL", "USER", "LOGNAME", "TMPDIR", "CODEX_HOME", "XDG_CONFIG_HOME"]) {
+  for (const key of ["PATH", "Path", "HOME", "LANG", "LC_ALL", "USER", "LOGNAME", "TMPDIR", "CODEX_HOME", "XDG_CONFIG_HOME", "SystemRoot", "SYSTEMROOT", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP"]) {
     if (base[key]) env[key] = base[key];
   }
   return env;
 }
 
+function officialClientInvocation(command: string, args: string[], env: NodeJS.ProcessEnv): [string, string[]] {
+  if (process.platform !== "win32") return [command, args];
+  for (const directory of (env.PATH ?? env.Path ?? "").split(delimiter).filter(Boolean)) {
+    const executable = join(directory, `${command}.exe`);
+    if (existsSync(executable)) return [executable, args];
+    if (command === "codex") {
+      const script = join(directory, "node_modules/@openai/codex/bin/codex.js");
+      if (existsSync(script)) return [process.execPath, [script, ...args]];
+    }
+  }
+  throw new Error(`官方客户端 ${command} 需要 PATH 中的原生 executable${command === "codex" ? " 或官方 npm CLI" : ""}`);
+}
+
 async function stdioRpc(command: string, args: string[], timeoutMs: number, signal: AbortSignal, env: NodeJS.ProcessEnv, talk: (rpc: Rpc) => Promise<void>): Promise<void> {
-  const child = spawn(command, args, { env: clientEnv(env), stdio: ["pipe", "pipe", "pipe"] });
+  signal.throwIfAborted();
+  const launch = officialClientInvocation(command, args, env);
+  const child = spawn(launch[0], launch[1], { env: clientEnv(env), stdio: ["pipe", "pipe", "pipe"] });
   let buffer = "";
   const waiters = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>();
   let next = 1;
@@ -54,10 +69,15 @@ async function stdioRpc(command: string, args: string[], timeoutMs: number, sign
     for (const waiter of waiters.values()) waiter.reject(error);
     waiters.clear();
   };
+  const pipeError = (error: Error) => { fail(error); kill(); };
+  child.stdin.on("error", pipeError);
+  child.stdout.on("error", pipeError);
+  child.stderr.on("error", pipeError);
+  child.stderr.resume();
   child.stdout.setEncoding("utf8");
   child.stdout.on("data", (chunk: string) => {
     buffer += chunk;
-    if (buffer.length > 1_000_000) fail(new Error("官方客户端输出过大"));
+    if (buffer.length > 1_000_000) { fail(new Error("官方客户端输出过大")); kill(); return; }
     let newline = buffer.indexOf("\n");
     while (newline >= 0) {
       const line = buffer.slice(0, newline);
@@ -87,16 +107,22 @@ async function stdioRpc(command: string, args: string[], timeoutMs: number, sign
     settleClosed();
   });
   const kill = () => { child.kill("SIGTERM"); setTimeout(() => child.kill("SIGKILL"), 1000).unref(); };
-  const timer = setTimeout(kill, timeoutMs);
-  const onAbort = () => kill();
+  const timer = setTimeout(() => { fail(new Error("官方客户端请求超时")); kill(); }, timeoutMs);
+  const onAbort = () => { fail(new Error("官方客户端请求已取消")); kill(); };
   signal.addEventListener("abort", onAbort, { once: true });
   const rpc: Rpc = {
-    notify(method, params) { child.stdin.write(`${JSON.stringify({ method, params: params ?? {} })}\n`); },
+    notify(method, params) {
+      if (failed) throw failed;
+      child.stdin.write(`${JSON.stringify({ method, params: params ?? {} })}\n`);
+    },
     request(method, params) {
       if (failed) return Promise.reject(failed);
       const id = next++;
-      child.stdin.write(`${JSON.stringify({ id, method, params: params ?? {} })}\n`);
-      return new Promise((resolve, reject) => waiters.set(id, { resolve, reject }));
+      return new Promise((resolve, reject) => {
+        waiters.set(id, { resolve, reject });
+        try { child.stdin.write(`${JSON.stringify({ id, method, params: params ?? {} })}\n`); }
+        catch (error) { pipeError(error instanceof Error ? error : new Error(String(error))); }
+      });
     },
   };
   try {
@@ -118,7 +144,8 @@ async function readCodex(deps: OfficialQuotaDeps): Promise<QuotaWindowRow[]> {
     rpc.notify("initialized");
     const identity = await rpc.request("account/read").catch(() => null);
     const record = identity && typeof identity === "object" ? identity as Record<string, unknown> : null;
-    const email = typeof record?.email === "string" ? record.email : null;
+    const identityAccount = asRecord(record?.account);
+    const email = typeof identityAccount?.email === "string" ? identityAccount.email : null;
     if (email) account = email;
     limits = await rpc.request("account/rateLimits/read");
   });
@@ -435,6 +462,7 @@ export async function collectOfficialQuota(deps: OfficialQuotaDeps): Promise<Off
   const rows: QuotaWindowRow[] = [];
   const unavailable: string[] = [];
   for (const [name, read] of readers) {
+    deps.signal.throwIfAborted();
     try {
       rows.push(...await read(deps));
     } catch (error) {
@@ -443,6 +471,7 @@ export async function collectOfficialQuota(deps: OfficialQuotaDeps): Promise<Off
   }
   let amounts: MoneyAmount[] = [];
   const refreshedProviders: string[] = [];
+  deps.signal.throwIfAborted();
   try {
     const deepseek = await readDeepseek(deps);
     amounts = deepseek.amounts;

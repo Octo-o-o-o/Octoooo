@@ -1,0 +1,86 @@
+# 2026-10-02 最近一周双向核对与修复
+
+状态：可判断修复已实施；两个 subagent 独立源码 review 的已报告问题全部关闭。本机检查通过，最终 clean HEAD 门禁与 GitHub CI 待执行。未公开发行、未替换日用实例。
+
+范围从 2026-09-25 00:00:00 +08:00 至输入 HEAD `454c09612d154de09f9e43eea3e166417701ff87`。使用 Git 历史，不用 checkout mtime。20 个 commit（含两次 merge）、1179 个变更路径；247 份文档/结构化资料/CI 路径，其中 104 份 Markdown、2 份文本正文、138 份 JSON、2 份 CI YAML 与 1 份无扩展资料。另有 44 个实现配置/fixture 路径，单列清单与逐路径表，不混入资料计数。merge 逐父展开，故路径数比忽略 merge diff 的初始列表多 3。
+
+完整 SHA、commit 逐路径、文档逐 commit 与当前文件 SHA256 见[输入清单](2026-10-02-week-reconciliation-inventory.json)；[文档逐路径表](2026-10-02-week-reconciliation-ledger.md)覆盖每个资料路径。清单只固定本次输入和覆盖范围，不把路径登记当作逐句正确性或全运行状态证明。
+
+## 整合与清理范围
+
+启动时当前仓库只有 main 和主 worktree，干净且与 origin/main 同 SHA。所有已取回 origin 分支均无 main 之外的 commit，没有待合并的本地变更。已查本聊天附件和本机 Codex worktree 下同仓库 checkout，未发现另一待合并的 Octoooo checkout。desktop-release-9303 的 Octoooo 已被此前任务移除；desktop-release 中的 OctoWorkFlow 属另一项目，不清理。
+
+## 文档 → 实现的裁决
+
+| 主题 | 对照源码/消费者 | 裁决与边界 |
+|---|---|---|
+| 09-22 架构、P0/P1/P2 与 AF00–AF08 | protocol、packages、apps/gateway/src/modules、apps/web、scripts/workspace-boundaries.ts、ADR0001 | 09-29 底座方案及 ADR 为现行；早期实施/复核/Prompt 保留历史。Node24/SQLite13、Qt6 未采用有明确回退依据；不为了“升级完成”缩小 Node 下限 |
+| 合同、SDK 与 API 资料 | protocol/src、protocol/docs/contracts、build-architecture-package、build-api-index、Device/Owner 客户端 | README 错把 schema 镜像及 src facade 当权威，修正到 protocol。实际 68 schema；部分 API 未绑定 payload schema 的缺口仍显式保留 |
+| Windows / Mac 桌面与发行交接 | scripts/build-windows.ps1、compile-typescript、build-delivery、test-delivery、test-workspace-packages、两端原生工程 | Windows 合并后漏包生成及 Windows .cmd 启动兼容，按现有构建合同补齐；Mac walkthrough 使用 WebKit 未提前拒绝的目标端口验证原生导航边界。签名/干净机器门不由源码合并关闭 |
+| 用量与消耗 | official-quota、quota-sampler、usage domain、consumption、React usage 与原生消费者 | 官方 quota 与 CodexBar cost consumption 是不同域，不删除仍有效的 cost reader。修正 Codex 账号读取、已取消采样继续启动子进程、stdout 过大/超时失败收束；新增运行适配器子进程测试。参考金额/partial/unknown 原语义保留 |
+| 观察、注意力与 B1 | session-scan、session-local、AgentAttention、source-delivery service/repository/http、restore | 活动时间不能来自元数据 mtime，hook 水位/优先级及未知不重播沿现行实现。B1 专用来源凭据、epoch/幂等事务/pending/unknown/恢复隔离独立；默认关，消费方准入仍 false |
+| 多端语音/项目/媒体 | Apple/Android/Harmony/Linux/Tab5/Passport、assistant、agent-input、presentation、avatar decoder | 09-24/25 语音对齐取代早期“核对后手动发送”的交互草案；项目输入/媒体取消/Agent取消分别保留。只读 Realtime M1 与未装配 M2–M5 是明确阶段状态，不能把普通 PTT 实现冒充 Realtime |
+| IM | channels/feishu、codex-stdio、受控策略与授予、profiles/feishu-private-channel | 真实平台历史报告与合成测试分列；完整 C3/真实 Provider 缺口保留，不启用旧 Prompt 中未经当次采纳的真实调用 |
+| UI、品牌与治理 | apps/web/src/shared、messages.zh-CN、四主题、贡献/治理/权利资料 | 官网 data-zh/data-en 与 React 消息键机制分开说明；不为了旧品牌文案虚构已支持英文产品。修正 source-host 的 prefer-offline 说明、合并日期、main 已推送状态 |
+| Mosaico/外部输入/许可资料 | firmware 退出、platform catalogue、归档说明、第三方 NOTICE/资产盘点 | Mosaico 已退出且 Git 保留可恢复旧源码；不把另一个项目/输入报告当新增业务授权。公开许可、330 未核资产权利与维护承诺须 owner 决定，私有源码同步不自动公开发行 |
+| CI 与测试发现 | public-checks.yml、windows-desktop.yml、core-daily sentinel、browser-diagnostics | 实际 CI 失败优先于历史本地 PASS。固定 Playwright 安装/运行目录；Android setup 的 packages 不再请求消失的 tools；sentinel 使用 Vitest static parse，保留根测试发现/嵌套排除断言 |
+
+## commit → 文档逐项反查
+
+| commit | 实施内容与对应文档 | 本轮处理 |
+|---|---|---|
+| 4f62fc5 | 多端语音/项目与既有工作集成；voice-ui、TTS、语音会话、消费/IM及原生文档 | 按现行 voice-ui 及 contract 对照；历史真机/长稳未验保留 |
+| 573869b | Apple 门禁跟随翻页布局 | 保留行为断言；原生 gate 单列 |
+| 107f652 | surfaces artifacts 目录 | 与本仓本地 artifacts 归属一致 |
+| 198604d | 三个真机走查缺口 | 与 voice-ui 更新对照；不冒充本轮重新实机走查 |
+| afb0c67 | 二轮真机记录 | 保留历史证据和鸿蒙锁屏限制 |
+| 481d7b5 | 保存架构候选 | 09-27 ledger/架构执行记录；后续 AF 迁移覆盖权威路径 |
+| 62a1ad7 | hook pending 状态优先级 | source observation/attention 与重启负例对照 |
+| b825ea1 | 架构/控制/语音合并 | 09-27 reconciliation；审查现行模块调用而非只看 merge 名称 |
+| 7cfff8c | 合同、消费与交付修复 | consumption/profile、合同与仓外交付；金额/partial 保留 |
+| 5363916 | 浏览器 Anyvia 品牌断言 | 断言随实际制品标题，不重新改产品名 |
+| e1822a3 | 精确出货标题断言 | 同上，保留 exact title 检查 |
+| 333c41d | 当时门禁与 billing blocker | 历史有效；本轮 CI 已实际运行，另记新失败，不覆写旧事实 |
+| 9defe0d | 授权本地验收与清理 | 历史终点，不能推定本轮豁免远端门 |
+| dfcdb8d | pinned 桌面交接恢复 | Windows 验证/desktop-build-prompt；基线身份保留 |
+| b087bbb | Windows NTFS/LPAC/App/安装器 | 现行模块合并完整性、Windows 构建与交付命令；补遗漏 |
+| a700203 | 模块底座、合同/SDK、React、平台与治理 | AF执行记录/ADR/贡献与平台目录；校正文档权威、CI、语言说明 |
+| a2cf8a3 | B1、官方 quota、活动时间、Mosaico 退出 | B1 README/manifest、runbook、attention §13；修正真实 quota 运行边界 |
+| 47e1a8e | Windows 合入底座 | Windows paths/facade及构建入口；不把旧 Windows checkpoint 当现行全绿 |
+| 7f39228 | Windows delta 补迁与文档 | 仍漏 Windows 构建子进程和包前置步骤，补齐；说明按现行权威目录修正 |
+| 454c096 | Windows 路径与文档准确性 | 保留实际路径修复；main 推送状态已变化，更新现行发行说明 |
+
+## 验证与未完成项
+
+本轮实际日志/退出码在 `artifacts/week-audit-20261002/`。初次 baseline 因现有 better-sqlite3 为 Node ABI147，而固定 Node22 使用 ABI127 失败；原二进制已仓外备份，重建后临时 SQLite 启动通过。首轮修复检查的编译器路径受 workspace cwd 影响、随后测试 lint 失败均保留，不能计为 PASS。
+
+已核本周 177 个现存 JSON 均可解析，68 个 schema 镜像字节一致；B1 manifest 所列 8 文件 hash 一致，README 修改后已同步 hash。此检查只证明结构与完整性。
+
+| 实际检查 | 结果与证据 |
+|---|---|
+| `pnpm gate` | exit 0，116 文件/1730 测试、Chromium 62 测试、E2E 与构建通过；`full-gate-v4.json/log`。随后最后的 fixture/文档收束将以 clean HEAD 重验 |
+| 合同包、Web delivery、SDK 仓外消费、离线 installer | 修复后复跑全部 exit 0，`post-review/checks.json`；分别覆盖 14、双 Web、9、安装边界步骤 |
+| Mac 桌面 | 31 项 walkthrough 通过、真实 arm64 DMG 生成；`repaired/final-desktop.log`，ad-hoc 候选，不代表公证发行 |
+| Apple | `swift test`，29 tests / 0 failures；`native/apple.log` |
+| Android | core 单测、Companion/Display/Wear 构建与三 lint exit 0；最后语音目标守卫修复后再跑 exit 0，`post-review/android.log` |
+| Linux | host C++ core 编译与测试 exit 0；`native/linux-core.log`。Qt 会话摘要修复为源码验证，无本机 Qt 完整 App 构建 |
+| GT3 | Python 37 tests 与 Node bridge tests exit 0；`native/gt3-*.log`。测试生成的随机 message_id 已恢复到原输入，未混入提交 |
+| quota/B1/boundaries 定向 | 75 tests / exit 0；`review-focused.log`。最终 Windows fixture 私有写入 API 更改由 clean gate/CI 复核 |
+| HarmonyOS | 金额回归案例已补充；本机未运行 OHOS SDK / 真机测试 |
+| 两个独立源码 reviewer | runtime、安全/语音/恢复及 docs、交付/Windows 两角度交叉；已报告问题关闭。独立 EPIPE 反例修复前 exit 1、后 exit 0；不把源码 review 当完整平台 GREEN |
+| GitHub CI | 初始 main 的两条 run 已失败并核日志；最终候选 run 在同步后填写，pending/RED 不称通过 |
+
+### 第二轮交叉 review 修复
+
+- pipe error 统一失败收束、先登记 RPC waiter，再写 stdin；单个 quota 客户端断管不杀 Gateway。
+- Windows B1 读取实际 ACL metadata；测试首次创建使用 `writePrivateFileExclusive`，不放宽 DACL 判定。Codex quota 支持 PATH 中 `.exe` 或官方 npm JS，保持 shell=false；补 Windows必要环境。未知 Grok npm 布局不猜测，缺 executable 则 unavailable。
+- Web Resources、Linux 会话摘要、Apple/Android/Harmony 金额入口优先识别 `money:*`，保留小数与币种；移动 board 金额单独卡片，余额/今日标签明确，不贴“本机 token”。保持 1.2.0 wire 兼容。
+- Android 项目语音识别成功用实时 phase 交接提交；录音过程中保持手势 host，最新回调收束松手/取消。麦克风权限用 held、生命周期、代际、当前连接与目标快照约束，等待权限期间禁止换目标/新会话。
+- Windows workspace/module 检查正规化路径，静态 server 用 relative containment，CLI 入口用 `pathToFileURL`；API index 路径输出统一 `/`；嵌套依赖过滤兼容原生路径。
+
+### 权威来源核验
+
+官方 Codex [GetAccountResponse](https://raw.githubusercontent.com/openai/codex/main/codex-rs/app-server-protocol/schema/typescript/v2/GetAccountResponse.ts) 与 [Account](https://raw.githubusercontent.com/openai/codex/main/codex-rs/app-server-protocol/schema/typescript/v2/Account.ts) 支持读取嵌套 `account.email`；本轮 adapter fixture 验证只发 initialize、initialized、account/read、account/rateLimits/read。固定 [setup-android action.yml](https://raw.githubusercontent.com/android-actions/setup-android/9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407/action.yml) 的默认 packages 包含 tools，本轮按真实 sdkmanager 失败日志改只请求 platform-tools。
+
+
+实体设备/后台/长稳、真实第二 Agent/Realtime Provider、人工读屏、签名/公证、公开许可及资产权利不由本轮本地合成检查代替。没有修改日用服务、真实授权/配置、全局 hook 或公开下载发布。

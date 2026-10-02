@@ -9,6 +9,15 @@ final class UsageBoardTests: XCTestCase {
         SyncItem(kind: "source", id: id, value: .object(fields))
     }
 
+    func testMoneyKeepsCurrencyAndDecimals() {
+        let item = usage("balance", ["provider": .string("deepseek"), "metric": .string("token_count"), "window": .string("money:balance:cny"), "value": .number(12.34)])
+        XCTAssertEqual(UsageText.label(item), "¥12.34")
+        XCTAssertEqual(UsageText.windowName(item), "余额")
+        let today = usage("today", ["metric": .string("token_count"), "window": .string("money:today:usd"), "value": .number(0.12)])
+        XCTAssertEqual(UsageText.label(today), "$0.12")
+        XCTAssertEqual(UsageText.windowName(today), "今日费用")
+    }
+
     func testFeaturedWindowsAndBoardPack() {
         let claude = [
             usage("c1", ["provider": .string("claude"), "window": .string("primary"), "window_minutes": .number(300), "value": .number(0)]),

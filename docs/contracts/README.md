@@ -37,10 +37,10 @@ pnpm test:contracts
 
 ## 加载规则
 
-- canonical 1.1.0：`docs/contracts/{activity,event-envelope,provider-inventory}.schema.json`；
-  `docs/contracts/quota.schema.json` 只有 1.1.0（无 1.0.0 历史版，配额投影为 1.1 新增资源）。
-- 历史 1.0.0：`docs/contracts/history/{activity,event-envelope,provider-inventory}.1.0.0.schema.json`。
-- `src/contracts.ts` 同时加载两版；Activity 必须在 event-envelope 之前（`$ref` `$id`）。
+- canonical 1.1.0：`protocol/docs/contracts/{activity,event-envelope,provider-inventory}.schema.json`；
+  `protocol/docs/contracts/quota.schema.json` 只有 1.1.0（无 1.0.0 历史版，配额投影为 1.1 新增资源）。本目录为受校验镜像。
+- 历史 1.0.0：`protocol/docs/contracts/history/{activity,event-envelope,provider-inventory}.1.0.0.schema.json`；根目录同名路径为镜像。
+- `protocol/src/contracts.ts` 与 `protocol/src/schema-runtime.ts` 维护两版 validator；`src/contracts.ts` 为兼容 facade。Activity 必须在 event-envelope 之前（`$ref` `$id`）。
 - `ProviderRegistry.fromFile` 解析 YAML 后走 `validateContract("provider-inventory")`：按 inventory 自身 `schema_version` 选择对应校验器，校验失败则拒绝加载。合法历史 1.0 inventory 可被 reference validator 读取；Registry 不拿 canonical const 做比较。
 - 正式发布/部署门禁：根目录 `devices.yaml` 必须与当前 canonical provider-inventory const 一致（`1.1.0`）。这不是 `fromFile` 的加载语义。用指定版本的校验器去校验另一版实例会失败，但加载路径不会对合法 1.0 文件强制 1.1。
 
