@@ -15,7 +15,7 @@ ensurePrivateDirectory(root);
 check("protected-owner-only-directory-and-file",()=>{
   const file=join(root,"secret.txt");writePrivateFileExclusive(file,"synthetic");assert.equal(readPrivateFileSync(file),"synthetic");assertSafeWritableFile(file);
   const ps=join(root,"inspect-acl.ps1");
-  writeFileSync(ps, "param([string]$Target)\n$a=Get-Acl -LiteralPath $Target;@{protected=$a.AreAccessRulesProtected;owner=$a.GetOwner([System.Security.Principal.SecurityIdentifier]).Value;current=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value;rules=@($a.Access | ForEach-Object {$_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value})}|ConvertTo-Json -Compress");
+  writeFileSync(ps, "param([string]$Target)\n$a=Get-Acl -LiteralPath $Target;@{protected=$a.AreAccessRulesProtected;owner=$a.GetOwner([System.Security.Principal.SecurityIdentifier]).Value;current=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value;defaultOwner=[System.Security.Principal.WindowsIdentity]::GetCurrent().Owner.Value;details=@($a.Access | ForEach-Object {@{sid=$_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value;rights=$_.FileSystemRights.ToString();inherited=$_.IsInherited;flags=$_.InheritanceFlags.ToString();propagation=$_.PropagationFlags.ToString()}});rules=@($a.Access | ForEach-Object {$_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value})}|ConvertTo-Json -Compress");
   const report=JSON.parse(execFileSync("pwsh.exe",["-NoProfile","-NonInteractive","-File",ps,file],{encoding:"utf8"}));
   assert.equal(report.protected,true);assert.equal(report.owner,report.current);assert.deepEqual([...new Set(report.rules)],[report.current]);
 });
@@ -43,7 +43,7 @@ check("pin-ancestors-and-file-during-write",()=>{
 });
 check("sqlite-sidecars-owner-acl-and-real-native-abi",()=>{
   const directory=join(root,"sqlite");ensurePrivateDirectory(directory);const path=join(directory,"state.sqlite");writePrivateFileExclusive(path,"");
-  const db=new Database(path);try {db.pragma("journal_mode=WAL");db.exec("CREATE TABLE synthetic(value TEXT); INSERT INTO synthetic VALUES ('ok')");finalizePrivateSqlite(path,new Map());assertSafeWritableFile(path+"-wal");assertSafeWritableFile(path+"-shm");assert.equal((db.prepare("SELECT value FROM synthetic").get() as {value:string}).value,"ok");}finally{db.close();}
+  const db=new Database(path);try {db.pragma("journal_mode=WAL");db.exec("CREATE TABLE synthetic(value TEXT); INSERT INTO synthetic VALUES ('ok')");for(const suffix of ["-wal","-shm"]) console.log("synthetic SQLite ACL "+suffix,execFileSync("pwsh.exe",["-NoProfile","-NonInteractive","-File",join(root,"inspect-acl.ps1"),path+suffix],{encoding:"utf8"}).trim());finalizePrivateSqlite(path,new Map());assertSafeWritableFile(path+"-wal");assertSafeWritableFile(path+"-shm");assert.equal((db.prepare("SELECT value FROM synthetic").get() as {value:string}).value,"ok");}finally{db.close();}
 });
 check("reject-alternate-data-stream",()=>assert.throws(()=>writePrivateFileExclusive(join(root,"secret.txt:stream"),"denied")));
 const report={platform:process.platform,node:process.version,abi:process.versions.modules,root,results,passed:results.every(r=>r.passed),nativeSha256:createHash("sha256").update(readFileSync("artifacts/windows-native/anyvia-private-fs.node")).digest("hex")};
