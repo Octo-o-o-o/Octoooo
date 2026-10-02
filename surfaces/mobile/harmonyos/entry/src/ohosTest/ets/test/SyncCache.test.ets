@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { SyncCache, SnapshotPage, DeltaPage, usageLabel } from '../../../main/ets/model/SyncCache';
+import { SyncCache, SnapshotPage, DeltaPage, SyncItem, usageLabel } from '../../../main/ets/model/SyncCache';
 import { usageValueText, windowName } from '../../../main/ets/model/DisplayBoard';
 import { GT3Protocol } from '../../../main/ets/model/GT3Protocol';
 import { SurfaceState } from '../../../main/ets/model/SurfaceClient';
@@ -7,9 +7,9 @@ import { snapshotText, deltaText } from './GoldenData';
 export default function tests(): void {
   describe('R6SharedContract', (): void => {
     it('moneyKeepsCurrencyAndDecimals',0,():void=>{
-      const balance = {kind:'usage',id:'balance',value:{metric:'token_count',window:'money:balance:cny',value:12.34}};
+      const balance: SyncItem = {kind:'usage',id:'balance',value:{metric:'token_count',window:'money:balance:cny',value:12.34}};
       expect(usageLabel(balance)).assertEqual('¥12.34'); expect(usageValueText(balance)).assertEqual('¥12.34'); expect(windowName(balance)).assertEqual('余额');
-      const today = {kind:'usage',id:'today',value:{metric:'token_count',window:'money:today:usd',value:0.12}};
+      const today: SyncItem = {kind:'usage',id:'today',value:{metric:'token_count',window:'money:today:usd',value:0.12}};
       expect(usageLabel(today)).assertEqual('$0.12'); expect(usageValueText(today)).assertEqual('$0.12'); expect(windowName(today)).assertEqual('今日费用');
     });
     it('gt3RestrictedPaginationAndReceipt',0,():void=>{

@@ -1,6 +1,6 @@
 # 2026-10-02 最近一周双向核对与修复
 
-状态：可判断修复已实施；两个 subagent 独立源码 review 的已报告问题全部关闭。本机检查通过，最终 clean HEAD 门禁与 GitHub CI 待执行。未公开发行、未替换日用实例。
+状态：可判断修复已实施；两个 subagent 独立源码 review 的已报告问题全部关闭。本机检查与 clean HEAD `cf00c58` 的完整 gate 通过，GitHub 同步/CI 在提交后核验；最新远端状态以对应 HEAD 的 Actions 及本次最终回复为准。未公开发行、未替换日用实例。
 
 范围从 2026-09-25 00:00:00 +08:00 至输入 HEAD `454c09612d154de09f9e43eea3e166417701ff87`。使用 Git 历史，不用 checkout mtime。20 个 commit（含两次 merge）、1179 个变更路径；247 份文档/结构化资料/CI 路径，其中 104 份 Markdown、2 份文本正文、138 份 JSON、2 份 CI YAML 与 1 份无扩展资料。另有 44 个实现配置/fixture 路径，单列清单与逐路径表，不混入资料计数。merge 逐父展开，故路径数比忽略 merge diff 的初始列表多 3。
 
@@ -58,17 +58,17 @@
 
 | 实际检查 | 结果与证据 |
 |---|---|
-| `pnpm gate` | exit 0，116 文件/1730 测试、Chromium 62 测试、E2E 与构建通过；`full-gate-v4.json/log`。随后最后的 fixture/文档收束将以 clean HEAD 重验 |
+| `pnpm gate` | exit 0，116 文件/1730 测试、Chromium 62 测试、E2E 与构建通过；`full-gate-v4.json/log`。`cf00c58` clean HEAD 再验 exit 0，`clean-head-gate.json/log`；后续唯一源代码差异是 Harmony 回归案例的显式 `SyncItem` 类型，已以真实 ArkTS 编译器复验 |
 | 合同包、Web delivery、SDK 仓外消费、离线 installer | 修复后复跑全部 exit 0，`post-review/checks.json`；分别覆盖 14、双 Web、9、安装边界步骤 |
 | Mac 桌面 | 31 项 walkthrough 通过、真实 arm64 DMG 生成；`repaired/final-desktop.log`，ad-hoc 候选，不代表公证发行 |
 | Apple | `swift test`，29 tests / 0 failures；`native/apple.log` |
 | Android | core 单测、Companion/Display/Wear 构建与三 lint exit 0；最后语音目标守卫修复后再跑 exit 0，`post-review/android.log` |
 | Linux | host C++ core 编译与测试 exit 0；`native/linux-core.log`。Qt 会话摘要修复为源码验证，无本机 Qt 完整 App 构建 |
 | GT3 | Python 37 tests 与 Node bridge tests exit 0；`native/gt3-*.log`。测试生成的随机 message_id 已恢复到原输入，未混入提交 |
-| quota/B1/boundaries 定向 | 75 tests / exit 0；`review-focused.log`。最终 Windows fixture 私有写入 API 更改由 clean gate/CI 复核 |
-| HarmonyOS | 金额回归案例已补充；本机未运行 OHOS SDK / 真机测试 |
+| quota/B1/boundaries 定向 | 75 tests / exit 0；`review-focused.log`。最终 Windows fixture 私有写入 API 更改包含在 clean gate；Windows 实际 DACL 仍由 CI 复核 |
+| HarmonyOS | 金额回归案例已补充；临时 unsigned 副本应用/default 与 ohosTest 均编译 exit 0，`harmony-unsigned-v2.json`；未运行真机测试，测试 HAP 编译不等于测试执行 |
 | 两个独立源码 reviewer | runtime、安全/语音/恢复及 docs、交付/Windows 两角度交叉；已报告问题关闭。独立 EPIPE 反例修复前 exit 1、后 exit 0；不把源码 review 当完整平台 GREEN |
-| GitHub CI | 初始 main 的两条 run 已失败并核日志；最终候选 run 在同步后填写，pending/RED 不称通过 |
+| GitHub CI | 初始 main 的两条 run 已失败并核日志；最终候选运行状态在 GitHub 对应 HEAD 的 Actions 及本次最终回复中核验，pending/RED 不称通过 |
 
 ### 第二轮交叉 review 修复
 
@@ -82,5 +82,7 @@
 
 官方 Codex [GetAccountResponse](https://raw.githubusercontent.com/openai/codex/main/codex-rs/app-server-protocol/schema/typescript/v2/GetAccountResponse.ts) 与 [Account](https://raw.githubusercontent.com/openai/codex/main/codex-rs/app-server-protocol/schema/typescript/v2/Account.ts) 支持读取嵌套 `account.email`；本轮 adapter fixture 验证只发 initialize、initialized、account/read、account/rateLimits/read。固定 [setup-android action.yml](https://raw.githubusercontent.com/android-actions/setup-android/9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407/action.yml) 的默认 packages 包含 tools，本轮按真实 sdkmanager 失败日志改只请求 platform-tools。
 
+
+Harmony 补充构建发现新增测试缺少 ArkTS 显式类型，修正为 `SyncItem` 后两个 unsigned HAP 构建通过；原签名配置未改，临时副本无签名材料且已清理。
 
 实体设备/后台/长稳、真实第二 Agent/Realtime Provider、人工读屏、签名/公证、公开许可及资产权利不由本轮本地合成检查代替。没有修改日用服务、真实授权/配置、全局 hook 或公开下载发布。
