@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { inspect } from "node:util";
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, symlinkSync, writeFileSync, writeSync } from "node:fs";
@@ -9,7 +10,7 @@ import Database from "better-sqlite3";
 if (process.platform !== "win32") throw new Error("Requires Windows NTFS");
 const root = resolve("artifacts", `windows-acl-${randomUUID()}`);
 const results: Array<{name:string;passed:boolean;error?:string}> = [];
-function check(name:string, fn:()=>void) { try {fn();results.push({name,passed:true});} catch(error) {results.push({name,passed:false,error:String(error)});} }
+function check(name:string, fn:()=>void) { try {fn();results.push({name,passed:true});} catch(error) {results.push({name,passed:false,error:inspect(error, { depth: 6 })});} }
 ensurePrivateDirectory(root);
 check("protected-owner-only-directory-and-file",()=>{
   const file=join(root,"secret.txt");writePrivateFileExclusive(file,"synthetic");assert.equal(readPrivateFileSync(file),"synthetic");assertSafeWritableFile(file);
@@ -46,4 +47,5 @@ check("sqlite-sidecars-owner-acl-and-real-native-abi",()=>{
 });
 check("reject-alternate-data-stream",()=>assert.throws(()=>writePrivateFileExclusive(join(root,"secret.txt:stream"),"denied")));
 const report={platform:process.platform,node:process.version,abi:process.versions.modules,root,results,passed:results.every(r=>r.passed),nativeSha256:createHash("sha256").update(readFileSync("artifacts/windows-native/anyvia-private-fs.node")).digest("hex")};
+mkdirSync("artifacts/windows-validation",{recursive:true});
 writeFileSync("artifacts/windows-validation/windows-acl.json",JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));if(!report.passed)process.exitCode=1;
