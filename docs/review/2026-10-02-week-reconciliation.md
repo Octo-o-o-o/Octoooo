@@ -63,12 +63,12 @@
 | Mac 桌面 | 31 项 walkthrough 通过、真实 arm64 DMG 生成；`repaired/final-desktop.log`，ad-hoc 候选，不代表公证发行 |
 | Apple | `swift test`，29 tests / 0 failures；`native/apple.log` |
 | Android | core 单测、Companion/Display/Wear 构建与三 lint exit 0；最后语音目标守卫修复后再跑 exit 0，`post-review/android.log` |
-| Linux | host C++ core 编译与测试 exit 0；`native/linux-core.log`。Qt 会话摘要修复为源码验证，无本机 Qt 完整 App 构建 |
+| Linux | host C++ core 编译与测试 exit 0；`native/linux-core.log`。隔离 Debian/Qt5 容器完整 App 编译、10 reconnect/6 presentation 测试通过，`linux-qt.json/log`；无 ALSA/板端实机证明，临时容器已清理 |
 | GT3 | Python 37 tests 与 Node bridge tests exit 0；`native/gt3-*.log`。测试生成的随机 message_id 已恢复到原输入，未混入提交 |
 | quota/B1/boundaries 定向 | 75 tests / exit 0；`review-focused.log`。最终 Windows fixture 私有写入 API 更改包含在 clean gate；Windows 实际 DACL 仍由 CI 复核 |
 | HarmonyOS | 金额回归案例已补充；临时 unsigned 副本应用/default 与 ohosTest 均编译 exit 0，`harmony-unsigned-v2.json`；未运行真机测试，测试 HAP 编译不等于测试执行 |
 | 两个独立源码 reviewer | runtime、安全/语音/恢复及 docs、交付/Windows 两角度交叉；已报告问题关闭。独立 EPIPE 反例修复前 exit 1、后 exit 0；不把源码 review 当完整平台 GREEN |
-| GitHub CI | 初始 main 的两条 run 已失败并核日志；最终候选运行状态在 GitHub 对应 HEAD 的 Actions 及本次最终回复中核验，pending/RED 不称通过 |
+| GitHub CI | 初始 main 的两条 run 已失败并核日志；`d9a4fb7` Windows run 36959401821 因 checkout CRLF 触发 avatar decoder byte mirror drift 失败，已按下段修正；最终候选运行状态在 GitHub 对应 HEAD 的 Actions 及本次最终回复中核验，pending/RED 不称通过 |
 
 ### 第二轮交叉 review 修复
 
@@ -86,3 +86,7 @@
 Harmony 补充构建发现新增测试缺少 ArkTS 显式类型，修正为 `SyncItem` 后两个 unsigned HAP 构建通过；原签名配置未改，临时副本无签名材料且已清理。
 
 实体设备/后台/长稳、真实第二 Agent/Realtime Provider、人工读屏、签名/公证、公开许可及资产权利不由本轮本地合成检查代替。没有修改日用服务、真实授权/配置、全局 hook 或公开下载发布。
+
+### Windows 远端反馈修正
+
+`.gitattributes` 设置 `* text=auto eol=lf`，vendored C 上游文件用 `-text` 保持记录的原始字节。不改本机/global Git config，不跳过生成一致性门。实际 `core.autocrlf=true` 仓外 checkout-index 对 2247 个现存普通文件比较字节，0 漂移；临时目录已清理。原 Windows run 的失败日志保存在 `remote/windows-failed.log`，修复后的平台 gate 仍必须重新执行。
