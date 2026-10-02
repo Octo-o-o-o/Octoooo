@@ -833,7 +833,7 @@ async function savePack() {
       method: "POST",
       headers: { ...identity, "content-type": "application/octet-stream" },
       body: pack.bytes,
-      signal: AbortSignal.any([abort.signal, AbortSignal.timeout(30000)]),
+      signal: window.AbortSignal.any([abort.signal, window.AbortSignal.timeout(30000)]),
     });
     if (!current() || abort.signal.aborted) return;
     studio.packId = saved.id;
