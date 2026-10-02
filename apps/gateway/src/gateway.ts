@@ -494,8 +494,9 @@ export class Gateway {
     const listeners = [this.loopbackServer, this.deviceServer, this.server];
     const results = await Promise.allSettled(listeners.map(async listener => {
       if (!listener?.listening) return;
-      if (listener !== this.server) listener.closeAllConnections();
-      await new Promise<void>((resolve, reject) => listener.close(error => error ? reject(error) : resolve()));
+      const closed = new Promise<void>((resolve, reject) => listener.close(error => error ? reject(error) : resolve()));
+      listener.closeAllConnections();
+      await closed;
     }));
     this.loopbackServer = null;
     const errors = results.flatMap(result => result.status === "rejected" ? [result.reason as unknown] : []);

@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from "../src/test-support/fs-fixtures.js";
 import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
+import { createConnection, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import Database from "better-sqlite3";
@@ -184,6 +184,28 @@ describe("HTTP + WebSocket 网关", () => {
     }
     for (const directory of directories.splice(0)) {
       rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("stops while a real HTTP client holds incomplete request headers", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-stop-http-")); directories.push(directory);
+    const gateway = new Gateway({ host: "127.0.0.1", port: 0, databasePath: join(directory, "state.sqlite"), eventLogPath: join(directory, "events.jsonl"),
+      providerInventoryPath: join(process.cwd(), "devices.yaml"), sourceToken: "source-token-0123456789abcdef", ownerToken: "owner-token-0123456789abcdefg",
+      pairingTtlMs: 60_000, maxBodyBytes: 32768, callback: null, ntfy: null });
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const client = createConnection({ host: address.host, port: address.port });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopped: Promise<void> | undefined;
+    try {
+      await new Promise<void>((resolve, reject) => { client.once("connect", resolve); client.once("error", reject); });
+      await new Promise<void>(resolve => client.write("GET /health HTTP/1.1\r\nHost: localhost\r\n", () => resolve()));
+      await new Promise<void>(resolve => setImmediate(resolve));
+      stopped = gateway.stop();
+      const finished = await Promise.race([stopped.then(() => true), new Promise<boolean>(resolve => { timer = setTimeout(() => resolve(false), 1000); })]);
+      expect(finished).toBe(true);
+    } finally {
+      clearTimeout(timer); client.destroy(); await stopped;
     }
   });
 

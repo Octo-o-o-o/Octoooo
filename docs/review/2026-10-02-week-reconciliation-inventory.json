@@ -3059,7 +3059,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "521601413fd3047496b9b07c53902b886bcca2deecbd1b448495b1ba15b9e4a2"
+      "sha256AtChecksumCommit": "521601413fd3047496b9b07c53902b886bcca2deecbd1b448495b1ba15b9e4a2"
     },
     {
       "path": ".github/ISSUE_TEMPLATE/feature_request.md",
@@ -3068,7 +3068,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "ce824de55d5e95c0640e950e7fe2e28596af931e74c29900ae07dd6105f37f49"
+      "sha256AtChecksumCommit": "ce824de55d5e95c0640e950e7fe2e28596af931e74c29900ae07dd6105f37f49"
     },
     {
       "path": ".github/PULL_REQUEST_TEMPLATE.md",
@@ -3077,7 +3077,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "19d2b48d9904f240f73c6d833de3cf791334463a98cec2c7dda9c49b28311fb0"
+      "sha256AtChecksumCommit": "19d2b48d9904f240f73c6d833de3cf791334463a98cec2c7dda9c49b28311fb0"
     },
     {
       "path": ".github/workflows/public-checks.yml",
@@ -3090,7 +3090,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "f7256e1437abd3910db22be4444003bdd49dce09df6b0093839bddca25d29fc7"
+      "sha256AtChecksumCommit": "f7256e1437abd3910db22be4444003bdd49dce09df6b0093839bddca25d29fc7"
     },
     {
       "path": ".github/workflows/windows-desktop.yml",
@@ -3100,7 +3100,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "b087bbb50f0207d4b3b779b818ecc9bcce41c89e"
       ],
-      "currentSha256": "f1714dea49d677f0ae5b33475f403162ddcf8f01cf620cc3602cf70bc32a77ed"
+      "sha256AtChecksumCommit": "f1714dea49d677f0ae5b33475f403162ddcf8f01cf620cc3602cf70bc32a77ed"
     },
     {
       "path": "CHANGELOG.md",
@@ -3110,7 +3110,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "73a700dd536634224aee2e140b578fc63ddb10ee7d1021ff6d76efbc26ef2538"
+      "sha256AtChecksumCommit": "73a700dd536634224aee2e140b578fc63ddb10ee7d1021ff6d76efbc26ef2538"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -3119,7 +3119,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "b2a6388d01f896a8b413c158a8bc69dda0f4e5b547a2f478d4b18009d539d6ff"
+      "sha256AtChecksumCommit": "b2a6388d01f896a8b413c158a8bc69dda0f4e5b547a2f478d4b18009d539d6ff"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -3131,7 +3131,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "d518d006a9d38a39b12a09ac790aff85a956825274dcf8f20241acdcb9520d6f"
+      "sha256AtChecksumCommit": "d518d006a9d38a39b12a09ac790aff85a956825274dcf8f20241acdcb9520d6f"
     },
     {
       "path": "GOVERNANCE.md",
@@ -3140,7 +3140,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "89ed1c59a95d355a73bfae4b8cb1159a9cc1b26b3e695502fa4ccdaa48bd95c3"
+      "sha256AtChecksumCommit": "89ed1c59a95d355a73bfae4b8cb1159a9cc1b26b3e695502fa4ccdaa48bd95c3"
     },
     {
       "path": "README.md",
@@ -3155,7 +3155,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "dc4c336fd8f2a5db315ddb06d2766de3c8c4178a73aae87e7295b0a454a7d88c"
+      "sha256AtChecksumCommit": "dc4c336fd8f2a5db315ddb06d2766de3c8c4178a73aae87e7295b0a454a7d88c"
     },
     {
       "path": "SECURITY.md",
@@ -3164,7 +3164,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "9b45a732b8e9ead624122248a0d347d2ccacd421d85e18cf87dc6c1e502b57bf"
+      "sha256AtChecksumCommit": "9b45a732b8e9ead624122248a0d347d2ccacd421d85e18cf87dc6c1e502b57bf"
     },
     {
       "path": "docs/00-inputs/2026-09-23-tts-avatar/README.md",
@@ -3173,7 +3173,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "a525919dc33261f15f14bba96dc6c78a64eaa3b615608fa5be69f5c17a36267c"
+      "sha256AtChecksumCommit": "a525919dc33261f15f14bba96dc6c78a64eaa3b615608fa5be69f5c17a36267c"
     },
     {
       "path": "docs/00-inputs/2026-09-23-tts-avatar/pro-A.md",
@@ -3182,7 +3182,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "28e260278348c551c7765401cc8f4a63cc44e434cc3e8b4188257e0fb78588f5"
+      "sha256AtChecksumCommit": "28e260278348c551c7765401cc8f4a63cc44e434cc3e8b4188257e0fb78588f5"
     },
     {
       "path": "docs/00-inputs/2026-09-23-tts-avatar/pro-B.md",
@@ -3191,7 +3191,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "90f80bb996c3e7b3fe280170c2bb2bf69ebc5e1efee23309242402329f38cf66"
+      "sha256AtChecksumCommit": "90f80bb996c3e7b3fe280170c2bb2bf69ebc5e1efee23309242402329f38cf66"
     },
     {
       "path": "docs/02-inventory.md",
@@ -3200,7 +3200,7 @@
         "454c09612d154de09f9e43eea3e166417701ff87",
         "7f39228dc5f77b15c4008c722d7effd2517b4756"
       ],
-      "currentSha256": "d5f7227932f44d2d6fcf3fea7b9c533f620f1c693e06a03d1d0dc984383f2b7e"
+      "sha256AtChecksumCommit": "d5f7227932f44d2d6fcf3fea7b9c533f620f1c693e06a03d1d0dc984383f2b7e"
     },
     {
       "path": "docs/05-open-questions-and-next.md",
@@ -3210,7 +3210,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "dc3aab65e3804c1f46005cb5aaf0479dc1ccb4b01cf5109d89bf0292e78ca6a0"
+      "sha256AtChecksumCommit": "dc3aab65e3804c1f46005cb5aaf0479dc1ccb4b01cf5109d89bf0292e78ca6a0"
     },
     {
       "path": "docs/08-runbook.md",
@@ -3220,7 +3220,7 @@
         "7f39228dc5f77b15c4008c722d7effd2517b4756",
         "7cfff8c0e7b851412db906e04d5032816725fab7"
       ],
-      "currentSha256": "b697db3b03681451ff1ef2857f3d48c9550c2735f84fd8e328a56eba4b49cf35"
+      "sha256AtChecksumCommit": "b697db3b03681451ff1ef2857f3d48c9550c2735f84fd8e328a56eba4b49cf35"
     },
     {
       "path": "docs/2026-09-27-windows-desktop-build-prompt.md",
@@ -3229,7 +3229,7 @@
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500",
         "dfcdb8da1ff7880f01973ece3e5d950d97ca3175"
       ],
-      "currentSha256": "824e2dd3fd78695b6281a5c39fe1f660794d284b17c6fc87dce84ae3e551ca79"
+      "sha256AtChecksumCommit": "824e2dd3fd78695b6281a5c39fe1f660794d284b17c6fc87dce84ae3e551ca79"
     },
     {
       "path": "docs/2026-09-27-windows-validation.md",
@@ -3238,7 +3238,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "b087bbb50f0207d4b3b779b818ecc9bcce41c89e"
       ],
-      "currentSha256": "35c6e4aa288826476a1f055eed24f0480a56f455ef877321d2b3604892d6feca"
+      "sha256AtChecksumCommit": "35c6e4aa288826476a1f055eed24f0480a56f455ef877321d2b3604892d6feca"
     },
     {
       "path": "docs/README.md",
@@ -3254,7 +3254,7 @@
         "481d7b599b7961aa2d5753125d8ba1e338914790",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "2297329e31fb974d9def4b9c46e42043a320cc772377905ec789a8fb2515d3fe"
+      "sha256AtChecksumCommit": "2297329e31fb974d9def4b9c46e42043a320cc772377905ec789a8fb2515d3fe"
     },
     {
       "path": "docs/adr/0001-modular-foundation.md",
@@ -3263,7 +3263,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "4aa990ee512e9f6998e362438e651b9aaa5ae87b0dc4450c9b618d52890993ce"
+      "sha256AtChecksumCommit": "4aa990ee512e9f6998e362438e651b9aaa5ae87b0dc4450c9b618d52890993ce"
     },
     {
       "path": "docs/api-entrypoints.json",
@@ -3273,7 +3273,7 @@
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "faa2b5a13dc7c8d6ede296021d387ccd0d8948310da0c6bd7b04dd0dbed98149"
+      "sha256AtChecksumCommit": "faa2b5a13dc7c8d6ede296021d387ccd0d8948310da0c6bd7b04dd0dbed98149"
     },
     {
       "path": "docs/architecture-delivery.md",
@@ -3288,7 +3288,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "3c267b8b242edef73915bf8fafaa489eaffd31083eeea42f8e6658bd29a3c42a"
+      "sha256AtChecksumCommit": "3c267b8b242edef73915bf8fafaa489eaffd31083eeea42f8e6658bd29a3c42a"
     },
     {
       "path": "docs/architecture-development.md",
@@ -3301,7 +3301,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "1b7270693cb69265c5487a700ed224699460efade3ac6198e47c1d63e0ba55f3"
+      "sha256AtChecksumCommit": "1b7270693cb69265c5487a700ed224699460efade3ac6198e47c1d63e0ba55f3"
     },
     {
       "path": "docs/asset-rights-inventory.json",
@@ -3310,7 +3310,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "2241d872ee4b40a23ea3acb2a8c27af74241eb4d352064ec272a7f1f93692e24"
+      "sha256AtChecksumCommit": "2241d872ee4b40a23ea3acb2a8c27af74241eb4d352064ec272a7f1f93692e24"
     },
     {
       "path": "docs/brand/README.md",
@@ -3318,7 +3318,7 @@
       "commits": [
         "7cfff8c0e7b851412db906e04d5032816725fab7"
       ],
-      "currentSha256": "65692b9b34df3f35995bdbc8f27403c3644624e2fdb45519b356b9151a5fc225"
+      "sha256AtChecksumCommit": "65692b9b34df3f35995bdbc8f27403c3644624e2fdb45519b356b9151a5fc225"
     },
     {
       "path": "docs/brand/design-translation.md",
@@ -3327,7 +3327,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "3e90349cdb243d37ff4b47c6f405f00e590e1a86644c75e3f6465dc8d89168a4"
+      "sha256AtChecksumCommit": "3e90349cdb243d37ff4b47c6f405f00e590e1a86644c75e3f6465dc8d89168a4"
     },
     {
       "path": "docs/contracts/1.2.0/README.md",
@@ -3337,7 +3337,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "b85e39402d2136231bf32e239d64bc607afb0d4f8d754c76044d0c078b3d621d"
+      "sha256AtChecksumCommit": "b85e39402d2136231bf32e239d64bc607afb0d4f8d754c76044d0c078b3d621d"
     },
     {
       "path": "docs/contracts/1.2.0/source-observation-input.schema.json",
@@ -3346,7 +3346,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "dc32388a54ee44e9c52ba00e1985bf5e77e3d9b2ff1c36478315eaf327629089"
+      "sha256AtChecksumCommit": "dc32388a54ee44e9c52ba00e1985bf5e77e3d9b2ff1c36478315eaf327629089"
     },
     {
       "path": "docs/contracts/1.2.0/source-observation.schema.json",
@@ -3355,7 +3355,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "986ad270ed14e20dd2dd1f4cac7c8809ac5e9fbcb9d17e6d0d4724b62bc31b6d"
+      "sha256AtChecksumCommit": "986ad270ed14e20dd2dd1f4cac7c8809ac5e9fbcb9d17e6d0d4724b62bc31b6d"
     },
     {
       "path": "docs/contracts/README.md",
@@ -3366,7 +3366,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "763359865b1a413b2b4e9b800198a658cbcfd476565228c55d076a3277dd4c96"
+      "sha256AtChecksumCommit": "763359865b1a413b2b4e9b800198a658cbcfd476565228c55d076a3277dd4c96"
     },
     {
       "path": "docs/contracts/agent-input/catalog.schema.json",
@@ -3375,7 +3375,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "94b7d80fe5c729b9e9335b3c5002130dae93e0e6c60032180edf808a97ffcf80"
+      "sha256AtChecksumCommit": "94b7d80fe5c729b9e9335b3c5002130dae93e0e6c60032180edf808a97ffcf80"
     },
     {
       "path": "docs/contracts/agent-input/message.schema.json",
@@ -3384,7 +3384,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "6214fdd121260d5340c0f762536aac2abaad6d4f6ab9c32d9e9fdee409a919ac"
+      "sha256AtChecksumCommit": "6214fdd121260d5340c0f762536aac2abaad6d4f6ab9c32d9e9fdee409a919ac"
     },
     {
       "path": "docs/contracts/agent-input/queue.schema.json",
@@ -3393,7 +3393,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "67c60e0978fc421f914614caf0b0c1dc5e4ee2b328a6dc97bf34fb2738a28be1"
+      "sha256AtChecksumCommit": "67c60e0978fc421f914614caf0b0c1dc5e4ee2b328a6dc97bf34fb2738a28be1"
     },
     {
       "path": "docs/contracts/assistant/action-result.schema.json",
@@ -3402,7 +3402,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "6260ec704f720df44978a187f5dac3b1cef02a3f23ddc7db39bb00713022f6f8"
+      "sha256AtChecksumCommit": "6260ec704f720df44978a187f5dac3b1cef02a3f23ddc7db39bb00713022f6f8"
     },
     {
       "path": "docs/contracts/assistant/reply.schema.json",
@@ -3411,7 +3411,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "a1ae8de86d6c6c96e8c2e3fea805f4f35e4c3b5f217bf128b45f6b90fd2b612f"
+      "sha256AtChecksumCommit": "a1ae8de86d6c6c96e8c2e3fea805f4f35e4c3b5f217bf128b45f6b90fd2b612f"
     },
     {
       "path": "docs/contracts/audio/result.schema.json",
@@ -3420,7 +3420,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "7bbfd35bbb621231f2c0c291284fb2468fa41c16cf1e4c50ffd989aeb14920dd"
+      "sha256AtChecksumCommit": "7bbfd35bbb621231f2c0c291284fb2468fa41c16cf1e4c50ffd989aeb14920dd"
     },
     {
       "path": "docs/contracts/consumption/response.schema.json",
@@ -3429,7 +3429,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "b4cbc5b2b4c1889bf07523f6b372b41d9592cfc5614a9b61bcc434e535c409b8"
+      "sha256AtChecksumCommit": "b4cbc5b2b4c1889bf07523f6b372b41d9592cfc5614a9b61bcc434e535c409b8"
     },
     {
       "path": "docs/contracts/event-envelope.schema.json",
@@ -3438,7 +3438,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "66b04bcf7e0a2f579e4669f5753b3881cbd0031e4b74d035405817dc27aa27ff"
+      "sha256AtChecksumCommit": "66b04bcf7e0a2f579e4669f5753b3881cbd0031e4b74d035405817dc27aa27ff"
     },
     {
       "path": "docs/contracts/http/activities.schema.json",
@@ -3447,7 +3447,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "fb92d572e68496648bf880e8fc113dedc2fa1390654833d9459b8dfafda5458c"
+      "sha256AtChecksumCommit": "fb92d572e68496648bf880e8fc113dedc2fa1390654833d9459b8dfafda5458c"
     },
     {
       "path": "docs/contracts/http/activity-result.schema.json",
@@ -3456,7 +3456,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "fb72ec9acfa5755431ad8d328e63c7ca1cfd065213ba1072bec362771e894ece"
+      "sha256AtChecksumCommit": "fb72ec9acfa5755431ad8d328e63c7ca1cfd065213ba1072bec362771e894ece"
     },
     {
       "path": "docs/contracts/http/cancel-receipt.schema.json",
@@ -3465,7 +3465,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "76a979f3391957f4460c56a5c81f6d6a26edb1b7bab204bf8de415db74aa4139"
+      "sha256AtChecksumCommit": "76a979f3391957f4460c56a5c81f6d6a26edb1b7bab204bf8de415db74aa4139"
     },
     {
       "path": "docs/contracts/http/energy-envelope.schema.json",
@@ -3474,7 +3474,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "594a9fb3f52311ef93eeed81302ebc91dfd44cfb00afac8d8ad1327488770708"
+      "sha256AtChecksumCommit": "594a9fb3f52311ef93eeed81302ebc91dfd44cfb00afac8d8ad1327488770708"
     },
     {
       "path": "docs/contracts/http/playback-receipt.schema.json",
@@ -3483,7 +3483,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "a0a36f58a4ad40c6fc198931e329b5a004b045910dde545c16a684a678ba03e7"
+      "sha256AtChecksumCommit": "a0a36f58a4ad40c6fc198931e329b5a004b045910dde545c16a684a678ba03e7"
     },
     {
       "path": "docs/contracts/http/preferences-receipt.schema.json",
@@ -3492,7 +3492,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "1211622afa03a4ba50146dd3d59a47ae66ebab54d343c003798cf25da1d0d9df"
+      "sha256AtChecksumCommit": "1211622afa03a4ba50146dd3d59a47ae66ebab54d343c003798cf25da1d0d9df"
     },
     {
       "path": "docs/contracts/http/quota.schema.json",
@@ -3501,7 +3501,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "dacff1e8a4cc6224d2bc2380f4e8e7e815d65db911e40d0361d774f05a2239f7"
+      "sha256AtChecksumCommit": "dacff1e8a4cc6224d2bc2380f4e8e7e815d65db911e40d0361d774f05a2239f7"
     },
     {
       "path": "docs/contracts/http/sources.schema.json",
@@ -3510,7 +3510,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "6748fa2ccdfe28909af8bd64064f740c29f8858f2eff1fb5154ffd05c8f6225d"
+      "sha256AtChecksumCommit": "6748fa2ccdfe28909af8bd64064f740c29f8858f2eff1fb5154ffd05c8f6225d"
     },
     {
       "path": "docs/contracts/http/usage.schema.json",
@@ -3519,7 +3519,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "7c8d8a91814ff399477392c8576225c8ef68c2f456c9bacafd3615eb98d2f38a"
+      "sha256AtChecksumCommit": "7c8d8a91814ff399477392c8576225c8ef68c2f456c9bacafd3615eb98d2f38a"
     },
     {
       "path": "docs/contracts/owner/activity-detail.schema.json",
@@ -3528,7 +3528,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "d039bedd3d9183a7fa91b6c4dd26fa2da8a08e9528c98221faca9f76a2c55252"
+      "sha256AtChecksumCommit": "d039bedd3d9183a7fa91b6c4dd26fa2da8a08e9528c98221faca9f76a2c55252"
     },
     {
       "path": "docs/contracts/owner/activity-page.schema.json",
@@ -3537,7 +3537,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "87f7338a380e293de97b22a014d86cfc36d9d187e1aa1f943913eb730d6cf6e2"
+      "sha256AtChecksumCommit": "87f7338a380e293de97b22a014d86cfc36d9d187e1aa1f943913eb730d6cf6e2"
     },
     {
       "path": "docs/contracts/owner/approval.schema.json",
@@ -3546,7 +3546,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "4513b6812f416ee52f8b5e232bfa58b81c6a266bb6a8bf289380718b6687091e"
+      "sha256AtChecksumCommit": "4513b6812f416ee52f8b5e232bfa58b81c6a266bb6a8bf289380718b6687091e"
     },
     {
       "path": "docs/contracts/owner/authorization.schema.json",
@@ -3555,7 +3555,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "7d0012eab419c95e2a77582e52199dffbb0ad6021364948dc0a8ed516282d5a6"
+      "sha256AtChecksumCommit": "7d0012eab419c95e2a77582e52199dffbb0ad6021364948dc0a8ed516282d5a6"
     },
     {
       "path": "docs/contracts/owner/avatar-granted.schema.json",
@@ -3564,7 +3564,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "9465443fcb180bb7e0a41a28eee3ede4616230c10b037db1dc1e82ed15025d87"
+      "sha256AtChecksumCommit": "9465443fcb180bb7e0a41a28eee3ede4616230c10b037db1dc1e82ed15025d87"
     },
     {
       "path": "docs/contracts/owner/avatar-published.schema.json",
@@ -3573,7 +3573,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "2e8a2691d50abe5a2f9826ba9a6ec0c95b4f5eae662e519af34a89a98d49aa81"
+      "sha256AtChecksumCommit": "2e8a2691d50abe5a2f9826ba9a6ec0c95b4f5eae662e519af34a89a98d49aa81"
     },
     {
       "path": "docs/contracts/owner/avatar-staged.schema.json",
@@ -3582,7 +3582,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "c9c4945fae3931f955621c1ebeee3e9ff33642f0d8f7153b1942d13b49c8bb43"
+      "sha256AtChecksumCommit": "c9c4945fae3931f955621c1ebeee3e9ff33642f0d8f7153b1942d13b49c8bb43"
     },
     {
       "path": "docs/contracts/owner/common.schema.json",
@@ -3591,7 +3591,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "eae3ef278d014fe81b2d12e64dbf1462827b4f62d852a75946ac131099e318f6"
+      "sha256AtChecksumCommit": "eae3ef278d014fe81b2d12e64dbf1462827b4f62d852a75946ac131099e318f6"
     },
     {
       "path": "docs/contracts/owner/context-update.schema.json",
@@ -3600,7 +3600,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "2de685d674c2dc5cceb4ae954c60ec8527bc40c6218591acaddcc1ffb9704382"
+      "sha256AtChecksumCommit": "2de685d674c2dc5cceb4ae954c60ec8527bc40c6218591acaddcc1ffb9704382"
     },
     {
       "path": "docs/contracts/owner/context.schema.json",
@@ -3609,7 +3609,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "2f115bfdf1451736d5c53d301b0be88efc392b3cbb1d732edf6795696b015d3c"
+      "sha256AtChecksumCommit": "2f115bfdf1451736d5c53d301b0be88efc392b3cbb1d732edf6795696b015d3c"
     },
     {
       "path": "docs/contracts/owner/devices.schema.json",
@@ -3618,7 +3618,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "fc3bd9395a65b137d0f91b4149f58ef57ef1c026e232a18c613117ba3f544e9c"
+      "sha256AtChecksumCommit": "fc3bd9395a65b137d0f91b4149f58ef57ef1c026e232a18c613117ba3f544e9c"
     },
     {
       "path": "docs/contracts/owner/feishu.schema.json",
@@ -3627,7 +3627,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "56a0db4787ccf7ffee29feb113b2ce2516701ad9ab24d670a726fe3a5a37c51b"
+      "sha256AtChecksumCommit": "56a0db4787ccf7ffee29feb113b2ce2516701ad9ab24d670a726fe3a5a37c51b"
     },
     {
       "path": "docs/contracts/owner/granted.schema.json",
@@ -3636,7 +3636,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "cfbbaccfe4639b3dd4e7fc5a461c93f5c68dc6cb7e49c0ced126a3d0d9d5df66"
+      "sha256AtChecksumCommit": "cfbbaccfe4639b3dd4e7fc5a461c93f5c68dc6cb7e49c0ced126a3d0d9d5df66"
     },
     {
       "path": "docs/contracts/owner/hitl.schema.json",
@@ -3645,7 +3645,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "ee383a9f163b9e72baf34b8b031b25e7280c53155c4a4ff20af22c7f731cae76"
+      "sha256AtChecksumCommit": "ee383a9f163b9e72baf34b8b031b25e7280c53155c4a4ff20af22c7f731cae76"
     },
     {
       "path": "docs/contracts/owner/management.schema.json",
@@ -3654,7 +3654,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "e2df54675496358f7376cb0584ee5eb133a95079dbfc19c36bda18501076e098"
+      "sha256AtChecksumCommit": "e2df54675496358f7376cb0584ee5eb133a95079dbfc19c36bda18501076e098"
     },
     {
       "path": "docs/contracts/owner/pairings.schema.json",
@@ -3663,7 +3663,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "d8dd2d6f8d57567dfcc63c70421d6b3538df27b2e3388959fcd9f4205c31d932"
+      "sha256AtChecksumCommit": "d8dd2d6f8d57567dfcc63c70421d6b3538df27b2e3388959fcd9f4205c31d932"
     },
     {
       "path": "docs/contracts/owner/preferences.schema.json",
@@ -3672,7 +3672,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "ddfe02728a9623facdc3b5c1cbb05338039ebf2a73caddf4e7a8601682738193"
+      "sha256AtChecksumCommit": "ddfe02728a9623facdc3b5c1cbb05338039ebf2a73caddf4e7a8601682738193"
     },
     {
       "path": "docs/contracts/owner/profile-revoked.schema.json",
@@ -3681,7 +3681,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "658d728f6a14f87e1dce792a28d0239d9094556631b26b2e608f4c0e570683be"
+      "sha256AtChecksumCommit": "658d728f6a14f87e1dce792a28d0239d9094556631b26b2e608f4c0e570683be"
     },
     {
       "path": "docs/contracts/owner/profile-saved.schema.json",
@@ -3690,7 +3690,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "99b55981ef1f827072fce696385c0b70b106ef08b8a54909f01154e3aa37192c"
+      "sha256AtChecksumCommit": "99b55981ef1f827072fce696385c0b70b106ef08b8a54909f01154e3aa37192c"
     },
     {
       "path": "docs/contracts/owner/profiles.schema.json",
@@ -3699,7 +3699,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "b0145174eac483ce174f703562a17d92cf2f17c98c190346fd531e872c53731a"
+      "sha256AtChecksumCommit": "b0145174eac483ce174f703562a17d92cf2f17c98c190346fd531e872c53731a"
     },
     {
       "path": "docs/contracts/owner/replies.schema.json",
@@ -3708,7 +3708,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "e105883086f8937e44838ade116d0ac2d8155d7d363b8465dfeb863fe3a4ba56"
+      "sha256AtChecksumCommit": "e105883086f8937e44838ade116d0ac2d8155d7d363b8465dfeb863fe3a4ba56"
     },
     {
       "path": "docs/contracts/owner/revoke.schema.json",
@@ -3717,7 +3717,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "ed840d537c53acd1e28e363851c2ffc7ee9535c007cedfcc6b7a3f8bff482acc"
+      "sha256AtChecksumCommit": "ed840d537c53acd1e28e363851c2ffc7ee9535c007cedfcc6b7a3f8bff482acc"
     },
     {
       "path": "docs/contracts/owner/rotate.schema.json",
@@ -3726,7 +3726,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "428df883461d978c785dd7ad26526efcebc4d37d58766c6607bd9f4ad54c2d73"
+      "sha256AtChecksumCommit": "428df883461d978c785dd7ad26526efcebc4d37d58766c6607bd9f4ad54c2d73"
     },
     {
       "path": "docs/contracts/owner/routing.schema.json",
@@ -3735,7 +3735,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "1e8b49b53c9fc34218725ee2f35ef0fec7b0e2bffde4471c40722cd3ad7c4b6e"
+      "sha256AtChecksumCommit": "1e8b49b53c9fc34218725ee2f35ef0fec7b0e2bffde4471c40722cd3ad7c4b6e"
     },
     {
       "path": "docs/contracts/owner/secret-stored.schema.json",
@@ -3744,7 +3744,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "c183f89392eacc58adb4cc8b2cc163bbd41555250404900f54bf793dc54e2093"
+      "sha256AtChecksumCommit": "c183f89392eacc58adb4cc8b2cc163bbd41555250404900f54bf793dc54e2093"
     },
     {
       "path": "docs/contracts/owner/updated.schema.json",
@@ -3753,7 +3753,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "bc1d0aa3706243787708ada82bb49736bfb0f8af5603c2871eedddee5cd75c89"
+      "sha256AtChecksumCommit": "bc1d0aa3706243787708ada82bb49736bfb0f8af5603c2871eedddee5cd75c89"
     },
     {
       "path": "docs/contracts/presentation/avatar-manifest.schema.json",
@@ -3762,7 +3762,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "826fd4201e794b697ed0363fcb74e90722958535d7179ba5371b87ac1d2418eb"
+      "sha256AtChecksumCommit": "826fd4201e794b697ed0363fcb74e90722958535d7179ba5371b87ac1d2418eb"
     },
     {
       "path": "docs/contracts/presentation/bootstrap.schema.json",
@@ -3771,7 +3771,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "781355ddd4009f8760a4ddb7d9d7452d8542d824fd28c0c468f3cc7eb75a444b"
+      "sha256AtChecksumCommit": "781355ddd4009f8760a4ddb7d9d7452d8542d824fd28c0c468f3cc7eb75a444b"
     },
     {
       "path": "docs/contracts/presentation/job.schema.json",
@@ -3780,7 +3780,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "6926175bd79b06845df57efe64e2de54e8ca6cbd98661bd1cb7df81412a5bc7d"
+      "sha256AtChecksumCommit": "6926175bd79b06845df57efe64e2de54e8ca6cbd98661bd1cb7df81412a5bc7d"
     },
     {
       "path": "docs/contracts/presentation/jobs.schema.json",
@@ -3789,7 +3789,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "907caf9b505da31b027d27bc4e57dafde9a60962da6af3f7681a64c9f99abb92"
+      "sha256AtChecksumCommit": "907caf9b505da31b027d27bc4e57dafde9a60962da6af3f7681a64c9f99abb92"
     },
     {
       "path": "docs/contracts/presentation/preferences.schema.json",
@@ -3798,7 +3798,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "bad403b7be202133f6afb34a979576e59dfb160f586d1267f6ae8619d76b3e52"
+      "sha256AtChecksumCommit": "bad403b7be202133f6afb34a979576e59dfb160f586d1267f6ae8619d76b3e52"
     },
     {
       "path": "docs/contracts/presentation/references.schema.json",
@@ -3807,7 +3807,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "488744fec8c04e4634916b600cb76682adfa6f299d137ee7d86cdb2f4c8f902b"
+      "sha256AtChecksumCommit": "488744fec8c04e4634916b600cb76682adfa6f299d137ee7d86cdb2f4c8f902b"
     },
     {
       "path": "docs/contracts/presentation/renew.schema.json",
@@ -3816,7 +3816,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "1a8484f3f5e25c06cd8cceaa290261676b7b54e1b8a02ae3f515a6249a6bcfaf"
+      "sha256AtChecksumCommit": "1a8484f3f5e25c06cd8cceaa290261676b7b54e1b8a02ae3f515a6249a6bcfaf"
     },
     {
       "path": "docs/contracts/presentation/speech.schema.json",
@@ -3825,7 +3825,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "3c41e7d468cf957d41441ba4975259363788d204dfab8dae15fe83ae2568c08a"
+      "sha256AtChecksumCommit": "3c41e7d468cf957d41441ba4975259363788d204dfab8dae15fe83ae2568c08a"
     },
     {
       "path": "docs/contracts/presentation/start.schema.json",
@@ -3834,7 +3834,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "22ff75877aca88f076d2a37af83e60ad5e48796c7d40ed8c33df843a132d5e9c"
+      "sha256AtChecksumCommit": "22ff75877aca88f076d2a37af83e60ad5e48796c7d40ed8c33df843a132d5e9c"
     },
     {
       "path": "docs/contracts/source-delivery/error.schema.json",
@@ -3843,7 +3843,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "4fe2ce4a92ac78eb6cf5f3f1ad3ab627af1d6361e5dfe27a66c7cd05d1272d2d"
+      "sha256AtChecksumCommit": "4fe2ce4a92ac78eb6cf5f3f1ad3ab627af1d6361e5dfe27a66c7cd05d1272d2d"
     },
     {
       "path": "docs/contracts/source-delivery/query.schema.json",
@@ -3852,7 +3852,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "d91f3ab6ca8a06bec6d583d971f155275e3d9895526d25d0cad8c90b10c45f2d"
+      "sha256AtChecksumCommit": "d91f3ab6ca8a06bec6d583d971f155275e3d9895526d25d0cad8c90b10c45f2d"
     },
     {
       "path": "docs/contracts/source-delivery/receipt.schema.json",
@@ -3861,7 +3861,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "b46e4d5c270bfac4de7d98c2273c6cd3d72d79514cf6fdde0aa9b4ad9a0e762e"
+      "sha256AtChecksumCommit": "b46e4d5c270bfac4de7d98c2273c6cd3d72d79514cf6fdde0aa9b4ad9a0e762e"
     },
     {
       "path": "docs/contracts/source-delivery/request.schema.json",
@@ -3870,7 +3870,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "6d6ba11bfe529a27726003639f0cbb7bc4a7808ed02e63913658d0c419365c6b"
+      "sha256AtChecksumCommit": "6d6ba11bfe529a27726003639f0cbb7bc4a7808ed02e63913658d0c419365c6b"
     },
     {
       "path": "docs/contracts/voice-assistant.md",
@@ -3878,7 +3878,7 @@
       "commits": [
         "7cfff8c0e7b851412db906e04d5032816725fab7"
       ],
-      "currentSha256": "da1b68227ba84ae9c12cb2e079596f49bfcfd2cc698ee0a053ae8d8364e77415"
+      "sha256AtChecksumCommit": "da1b68227ba84ae9c12cb2e079596f49bfcfd2cc698ee0a053ae8d8364e77415"
     },
     {
       "path": "docs/license-candidate.md",
@@ -3888,7 +3888,7 @@
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "61f4bacb61eb027673ac4614892944a8f2ffe8e43af0387054a5f7bcfb26fe69"
+      "sha256AtChecksumCommit": "61f4bacb61eb027673ac4614892944a8f2ffe8e43af0387054a5f7bcfb26fe69"
     },
     {
       "path": "docs/plan/2026-09-09-personal-multi-surface-integration-plan.md",
@@ -3896,7 +3896,7 @@
       "commits": [
         "7cfff8c0e7b851412db906e04d5032816725fab7"
       ],
-      "currentSha256": "2bce0249ac84810a3b59a6bfb5c8ef9aff808478c3b7f8600cd191bb819a51ad"
+      "sha256AtChecksumCommit": "2bce0249ac84810a3b59a6bfb5c8ef9aff808478c3b7f8600cd191bb819a51ad"
     },
     {
       "path": "docs/plan/2026-09-16-siri-shortcuts-plan.md",
@@ -3904,7 +3904,7 @@
       "commits": [
         "7cfff8c0e7b851412db906e04d5032816725fab7"
       ],
-      "currentSha256": "715edd672fa52999c63ca7c20d529820e9280b8ba3860ab5cff267bfd5502161"
+      "sha256AtChecksumCommit": "715edd672fa52999c63ca7c20d529820e9280b8ba3860ab5cff267bfd5502161"
     },
     {
       "path": "docs/plan/2026-09-20-optional-management-console.md",
@@ -3912,7 +3912,7 @@
       "commits": [
         "7cfff8c0e7b851412db906e04d5032816725fab7"
       ],
-      "currentSha256": "52e43903648d8b24470ff2731f9961890ceae4b4d0cf1fb02c2101eb263980a2"
+      "sha256AtChecksumCommit": "52e43903648d8b24470ff2731f9961890ceae4b4d0cf1fb02c2101eb263980a2"
     },
     {
       "path": "docs/plan/2026-09-21-gm800-linux-display-plan.md",
@@ -3921,7 +3921,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "3241dab6f5c1846204359c451980a3cf74dcda564110c3f7a03d7a0275ee2f8b"
+      "sha256AtChecksumCommit": "3241dab6f5c1846204359c451980a3cf74dcda564110c3f7a03d7a0275ee2f8b"
     },
     {
       "path": "docs/plan/2026-09-21-voice-project-conversations.md",
@@ -3930,7 +3930,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "c9ed2e1c25c2a9cf485b1a5e7f4c47241a8ed579833db660864889849c4b709f"
+      "sha256AtChecksumCommit": "c9ed2e1c25c2a9cf485b1a5e7f4c47241a8ed579833db660864889849c4b709f"
     },
     {
       "path": "docs/plan/2026-09-22-anyvia-research-convergence.md",
@@ -3939,7 +3939,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "35d6ce4c21c5f37a1efaf30b152b88acb38a220f912d07d3a330cf80722e8d74"
+      "sha256AtChecksumCommit": "35d6ce4c21c5f37a1efaf30b152b88acb38a220f912d07d3a330cf80722e8d74"
     },
     {
       "path": "docs/plan/2026-09-22-codex-remote-feishu-borrowing-assessment-Astra.md",
@@ -3948,7 +3948,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "77bccb00f68ed67cc83eb6d9b57d1fcf466520544e63b3af254f1bd271099423"
+      "sha256AtChecksumCommit": "77bccb00f68ed67cc83eb6d9b57d1fcf466520544e63b3af254f1bd271099423"
     },
     {
       "path": "docs/plan/2026-09-22-codex-remote-feishu-borrowing-assessment.fable.md",
@@ -3957,7 +3957,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "a1a2521477af65194a1bda8969ca76fdee47587b794dbc83f7f0fd5ae5216fdb"
+      "sha256AtChecksumCommit": "a1a2521477af65194a1bda8969ca76fdee47587b794dbc83f7f0fd5ae5216fdb"
     },
     {
       "path": "docs/plan/2026-09-22-codex-remote-feishu-file-inventory-Astra.md",
@@ -3966,7 +3966,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "f188e5176fcbd37f944a8657c9c72aa2b2b062bd747badde1e8d5a894342f46b"
+      "sha256AtChecksumCommit": "f188e5176fcbd37f944a8657c9c72aa2b2b062bd747badde1e8d5a894342f46b"
     },
     {
       "path": "docs/plan/2026-09-22-cross-surface-tts-avatar-PRO-REVIEW-PROMPT.md",
@@ -3975,7 +3975,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "067c7cc54f6e19c27e2f1cd24d53d257be71e9caefdf337793b03a9844f5995e"
+      "sha256AtChecksumCommit": "067c7cc54f6e19c27e2f1cd24d53d257be71e9caefdf337793b03a9844f5995e"
     },
     {
       "path": "docs/plan/2026-09-22-cross-surface-tts-avatar.md",
@@ -3984,7 +3984,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "ce47df3f433f18d4fe52286fdb20d42f8558f80546b9308ba37bc13000529c64"
+      "sha256AtChecksumCommit": "ce47df3f433f18d4fe52286fdb20d42f8558f80546b9308ba37bc13000529c64"
     },
     {
       "path": "docs/plan/2026-09-22-modular-architecture.md",
@@ -3993,7 +3993,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "0233e1e483c2944ecc458b45a41effe252ce3bb2e3c917e6128419ab60266856"
+      "sha256AtChecksumCommit": "0233e1e483c2944ecc458b45a41effe252ce3bb2e3c917e6128419ab60266856"
     },
     {
       "path": "docs/plan/2026-09-23-native-first-agent-attention.md",
@@ -4006,7 +4006,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "a390be00e9ee77b9ec45a3c012e18c1991d37e4497ff685049ca4a515720d9cd"
+      "sha256AtChecksumCommit": "a390be00e9ee77b9ec45a3c012e18c1991d37e4497ff685049ca4a515720d9cd"
     },
     {
       "path": "docs/plan/2026-09-23-voice-runtime-borrowing-assessment.md",
@@ -4015,7 +4015,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "f4aa83eee4fcf6c8ffa7a4ba79214aa345fe802987cfc188e77e19e811d55176"
+      "sha256AtChecksumCommit": "f4aa83eee4fcf6c8ffa7a4ba79214aa345fe802987cfc188e77e19e811d55176"
     },
     {
       "path": "docs/plan/2026-09-23-yousage-borrowing-assessment.md",
@@ -4024,7 +4024,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "ea3822323abeebf270a45b26124102242f2e4ddc16fd07ea8e42f0db6e1dde27"
+      "sha256AtChecksumCommit": "ea3822323abeebf270a45b26124102242f2e4ddc16fd07ea8e42f0db6e1dde27"
     },
     {
       "path": "docs/plan/2026-09-24-agent-attention-root-cause-and-config.md",
@@ -4033,7 +4033,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "0dc0df6d7710f1a7f48cea4623359c14e2776686f758270fc665727bb4f30231"
+      "sha256AtChecksumCommit": "0dc0df6d7710f1a7f48cea4623359c14e2776686f758270fc665727bb4f30231"
     },
     {
       "path": "docs/plan/2026-09-24-voice-ui-surface-alignment.md",
@@ -4045,7 +4045,7 @@
         "afb0c67158ffb76be8481a0e94f61eb8dd8529a1",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "4182c52644cc13c5155d44d0197eb7ecf257d198423c922887ea624ccb30b566"
+      "sha256AtChecksumCommit": "4182c52644cc13c5155d44d0197eb7ecf257d198423c922887ea624ccb30b566"
     },
     {
       "path": "docs/plan/2026-09-29-modular-open-source-foundation-IMPL-PROMPT.md",
@@ -4054,7 +4054,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "775afe69eef7583364c40185ac4bed2e8948eaa444bf974b468771d7fb018fd0"
+      "sha256AtChecksumCommit": "775afe69eef7583364c40185ac4bed2e8948eaa444bf974b468771d7fb018fd0"
     },
     {
       "path": "docs/plan/2026-09-29-modular-open-source-foundation.md",
@@ -4065,7 +4065,7 @@
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "60732703150226736780c12c58f38a38a0e450147516e6fba4d7a637ae9aac7c"
+      "sha256AtChecksumCommit": "60732703150226736780c12c58f38a38a0e450147516e6fba4d7a637ae9aac7c"
     },
     {
       "path": "docs/platform-catalogue.json",
@@ -4076,7 +4076,7 @@
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "151ce18c3263cb627f679ddd663b49783645ba9208d2e940a4242ecf833bf70d"
+      "sha256AtChecksumCommit": "151ce18c3263cb627f679ddd663b49783645ba9208d2e940a4242ecf833bf70d"
     },
     {
       "path": "docs/profiles/feishu-private-channel.md",
@@ -4086,7 +4086,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "08c256428a5c5972f59b32ec05fa1a90d2e1300c8ee699fca478d5219c80c738"
+      "sha256AtChecksumCommit": "08c256428a5c5972f59b32ec05fa1a90d2e1300c8ee699fca478d5219c80c738"
     },
     {
       "path": "docs/profiles/usage-consumption.md",
@@ -4096,7 +4096,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "05e4c20b1cd572d87f523361a7eb49ab92e2fbab02ff894abe6cf1939dd279dd"
+      "sha256AtChecksumCommit": "05e4c20b1cd572d87f523361a7eb49ab92e2fbab02ff894abe6cf1939dd279dd"
     },
     {
       "path": "docs/review/2026-09-22-architecture-acceptance-review-IMPL-PROMPT.md",
@@ -4105,7 +4105,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "67a0ad29c495347e79374886929a17a182938a6b508e8a3699a7c0cb05a2698c"
+      "sha256AtChecksumCommit": "67a0ad29c495347e79374886929a17a182938a6b508e8a3699a7c0cb05a2698c"
     },
     {
       "path": "docs/review/2026-09-22-architecture-acceptance-review.md",
@@ -4114,7 +4114,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "0ee9f6d08502a379b62cb2d3101200f1b512283eb9dea3c6fdf0d1c0b78220c8"
+      "sha256AtChecksumCommit": "0ee9f6d08502a379b62cb2d3101200f1b512283eb9dea3c6fdf0d1c0b78220c8"
     },
     {
       "path": "docs/review/2026-09-22-architecture-consolidated-final-IMPL-PROMPT.md",
@@ -4123,7 +4123,7 @@
         "481d7b599b7961aa2d5753125d8ba1e338914790",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "1ec8b97620ddbb5dd0a11bae804bccdeeec48dd7d88652ff41dfeb2c5117b745"
+      "sha256AtChecksumCommit": "1ec8b97620ddbb5dd0a11bae804bccdeeec48dd7d88652ff41dfeb2c5117b745"
     },
     {
       "path": "docs/review/2026-09-22-architecture-consolidated-final.md",
@@ -4133,7 +4133,7 @@
         "481d7b599b7961aa2d5753125d8ba1e338914790",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "99d162f22fcfdaf83a740cf2d486217caf745326421db284a09b9b148e3f70b0"
+      "sha256AtChecksumCommit": "99d162f22fcfdaf83a740cf2d486217caf745326421db284a09b9b148e3f70b0"
     },
     {
       "path": "docs/review/2026-09-22-architecture-continuation-execution.md",
@@ -4142,7 +4142,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "3d575b29368f2f66120735dd699f87c1cac57e9362504c60197845aba8e583a1"
+      "sha256AtChecksumCommit": "3d575b29368f2f66120735dd699f87c1cac57e9362504c60197845aba8e583a1"
     },
     {
       "path": "docs/review/2026-09-22-architecture-continuation-review-IMPL-PROMPT.md",
@@ -4151,7 +4151,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "728cc143070e345f80e9930423daa9a99a938744a722423ccd17ac249bfa4e73"
+      "sha256AtChecksumCommit": "728cc143070e345f80e9930423daa9a99a938744a722423ccd17ac249bfa4e73"
     },
     {
       "path": "docs/review/2026-09-22-architecture-continuation-review.md",
@@ -4160,7 +4160,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "3bc1e94312057fd81826e67e967946975b4d7c7aeb7040a4a0f9f4a562bbfd89"
+      "sha256AtChecksumCommit": "3bc1e94312057fd81826e67e967946975b4d7c7aeb7040a4a0f9f4a562bbfd89"
     },
     {
       "path": "docs/review/2026-09-22-architecture-environment-handoff.md",
@@ -4169,7 +4169,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "fff12edfd817208ce14a1d25dbf8fa60d8a8831f2adde25ac0a77477bef0a064"
+      "sha256AtChecksumCommit": "fff12edfd817208ce14a1d25dbf8fa60d8a8831f2adde25ac0a77477bef0a064"
     },
     {
       "path": "docs/review/2026-09-22-architecture-p0-p1-execution.md",
@@ -4178,7 +4178,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "1dddc2b8c8cdf216afe2469466ca50daaae92d246a88b7bc93578b051c52cf0a"
+      "sha256AtChecksumCommit": "1dddc2b8c8cdf216afe2469466ca50daaae92d246a88b7bc93578b051c52cf0a"
     },
     {
       "path": "docs/review/2026-09-22-architecture-p0-p1-review-IMPL-PROMPT.md",
@@ -4187,7 +4187,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "b0b6e2b191d45c4f093b4ee31bb9d8fbba1135672775e8e0483ed921f602a8c1"
+      "sha256AtChecksumCommit": "b0b6e2b191d45c4f093b4ee31bb9d8fbba1135672775e8e0483ed921f602a8c1"
     },
     {
       "path": "docs/review/2026-09-22-architecture-p0-p1-review.md",
@@ -4196,7 +4196,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "115c28615c7a5a94bd8f407b7f978e4b922b422794719683fabfe1dae7330c08"
+      "sha256AtChecksumCommit": "115c28615c7a5a94bd8f407b7f978e4b922b422794719683fabfe1dae7330c08"
     },
     {
       "path": "docs/review/2026-09-22-architecture-p2-execution.md",
@@ -4205,7 +4205,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "f0f01c260a405a03203026c0d51678f345ded64a28b656138e092a658d0c932d"
+      "sha256AtChecksumCommit": "f0f01c260a405a03203026c0d51678f345ded64a28b656138e092a658d0c932d"
     },
     {
       "path": "docs/review/2026-09-22-architecture-p2-review-IMPL-PROMPT.md",
@@ -4214,7 +4214,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "b72bc6215d15c80389725ab81e78240b875917bfa784aa3a344ca6e96ed6bee0"
+      "sha256AtChecksumCommit": "b72bc6215d15c80389725ab81e78240b875917bfa784aa3a344ca6e96ed6bee0"
     },
     {
       "path": "docs/review/2026-09-22-architecture-p2-review.md",
@@ -4223,7 +4223,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "1e708699f8f313ab396a1a7f543cb9bd494bd81e957319eea136f826d97abea2"
+      "sha256AtChecksumCommit": "1e708699f8f313ab396a1a7f543cb9bd494bd81e957319eea136f826d97abea2"
     },
     {
       "path": "docs/review/2026-09-22-im-entry-C0-result-Astra.md",
@@ -4232,7 +4232,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "577f88e7e276cc5d11611082dc958bf6ff81cc1d5c52d9f59cec1e9bf4edf4e7"
+      "sha256AtChecksumCommit": "577f88e7e276cc5d11611082dc958bf6ff81cc1d5c52d9f59cec1e9bf4edf4e7"
     },
     {
       "path": "docs/review/2026-09-22-im-entry-C0-review-Astra.md",
@@ -4241,7 +4241,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "ea55e087256ee2793b2a4a58e8e9a26d307ad508759eccb0f86bb1ea70c3be5d"
+      "sha256AtChecksumCommit": "ea55e087256ee2793b2a4a58e8e9a26d307ad508759eccb0f86bb1ea70c3be5d"
     },
     {
       "path": "docs/review/2026-09-22-im-entry-C1-C3-CLOSURE-PROMPT-Astra.md",
@@ -4250,7 +4250,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "cb354b1a6e3a92b08d505c10e23f5b365bb19017f63223aadcac12297f485675"
+      "sha256AtChecksumCommit": "cb354b1a6e3a92b08d505c10e23f5b365bb19017f63223aadcac12297f485675"
     },
     {
       "path": "docs/review/2026-09-22-im-entry-C1-C3-IMPL-PROMPT-Astra.md",
@@ -4259,7 +4259,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "8b927aad642660832277b592e6102881eb10ea81109778eabf750101c211d648"
+      "sha256AtChecksumCommit": "8b927aad642660832277b592e6102881eb10ea81109778eabf750101c211d648"
     },
     {
       "path": "docs/review/2026-09-22-im-entry-C1-C3-closure-Astra.md",
@@ -4268,7 +4268,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "58b9b03f9ec4c7f65a228b906c08490007f98dec0e4028e9e22468273fa7798e"
+      "sha256AtChecksumCommit": "58b9b03f9ec4c7f65a228b906c08490007f98dec0e4028e9e22468273fa7798e"
     },
     {
       "path": "docs/review/2026-09-22-im-entry-C1-C3-closure-review-Astra.md",
@@ -4277,7 +4277,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "accd8d8281342407a7e39da844235e8fda67a05c5d1c8db0760023a3749a7155"
+      "sha256AtChecksumCommit": "accd8d8281342407a7e39da844235e8fda67a05c5d1c8db0760023a3749a7155"
     },
     {
       "path": "docs/review/2026-09-22-im-entry-C1-C3-result-Astra.md",
@@ -4286,7 +4286,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "bcb62091455b75d72f455c55a78d6f24eeb4fe83cbaf072c4ccc005645f6877b"
+      "sha256AtChecksumCommit": "bcb62091455b75d72f455c55a78d6f24eeb4fe83cbaf072c4ccc005645f6877b"
     },
     {
       "path": "docs/review/2026-09-22-im-entry-C1-C3-review-Astra.md",
@@ -4295,7 +4295,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "9905ba33c7f8f70fdeb5feb5b7f01c35da0abb6a2c46ebcc6835c099cc00d58a"
+      "sha256AtChecksumCommit": "9905ba33c7f8f70fdeb5feb5b7f01c35da0abb6a2c46ebcc6835c099cc00d58a"
     },
     {
       "path": "docs/review/2026-09-22-im-entry-IMPL-PROMPT-Astra.md",
@@ -4304,7 +4304,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "53805ab2a92aafc14843c554e7503a3cafa692bd05dcdfb94e2df675791ba6a6"
+      "sha256AtChecksumCommit": "53805ab2a92aafc14843c554e7503a3cafa692bd05dcdfb94e2df675791ba6a6"
     },
     {
       "path": "docs/review/2026-09-22-im-entry-REAL-ACCEPTANCE-PROMPT-Astra.md",
@@ -4313,7 +4313,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "e9a5d7f21c601bd647159f21e4b046b268661d2bf97f24f324f22ceb208592b9"
+      "sha256AtChecksumCommit": "e9a5d7f21c601bd647159f21e4b046b268661d2bf97f24f324f22ceb208592b9"
     },
     {
       "path": "docs/review/2026-09-22-im-entry-consolidated-final-Astra.md",
@@ -4322,7 +4322,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "2569c2a7f65a052d7d6ef379e4a982891bb90ccb5782a1ed3b681651065f7545"
+      "sha256AtChecksumCommit": "2569c2a7f65a052d7d6ef379e4a982891bb90ccb5782a1ed3b681651065f7545"
     },
     {
       "path": "docs/review/2026-09-22-im-entry-real-platform-result-Astra.md",
@@ -4331,7 +4331,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "8e6dfd916a6cd394f3fe365ccf973805c0cd2e2cb782808a63f1290dca8286d2"
+      "sha256AtChecksumCommit": "8e6dfd916a6cd394f3fe365ccf973805c0cd2e2cb782808a63f1290dca8286d2"
     },
     {
       "path": "docs/review/2026-09-23-consumption-ambient-result.md",
@@ -4340,7 +4340,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "b2675d23eb6151626f8eef721b9dc54daacfd37513adf464be13100656385e1c"
+      "sha256AtChecksumCommit": "b2675d23eb6151626f8eef721b9dc54daacfd37513adf464be13100656385e1c"
     },
     {
       "path": "docs/review/2026-09-23-consumption-implementation-result.md",
@@ -4349,7 +4349,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "5a5175b335c29efe398a5546f0b565eca7119d25d74fb782d95c3c3569e56e7a"
+      "sha256AtChecksumCommit": "5a5175b335c29efe398a5546f0b565eca7119d25d74fb782d95c3c3569e56e7a"
     },
     {
       "path": "docs/review/2026-09-23-consumption-navigation-result.md",
@@ -4358,7 +4358,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "72d741202c160d98180c7c6a7218e150df4d71ee0648d872ab7328f19d0683dd"
+      "sha256AtChecksumCommit": "72d741202c160d98180c7c6a7218e150df4d71ee0648d872ab7328f19d0683dd"
     },
     {
       "path": "docs/review/2026-09-23-consumption-plan-review.md",
@@ -4367,7 +4367,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "a40798e0ae9082fd281d54fa0a803fb6a4bab86873a5aa07b0292dcd32977e6e"
+      "sha256AtChecksumCommit": "a40798e0ae9082fd281d54fa0a803fb6a4bab86873a5aa07b0292dcd32977e6e"
     },
     {
       "path": "docs/review/2026-09-23-im-entry-owned-runtime-result-Astra.md",
@@ -4376,7 +4376,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "ac98021239c497f680ec6e503d234cf1f816ff1f728dcc55c8910db8f83fd166"
+      "sha256AtChecksumCommit": "ac98021239c497f680ec6e503d234cf1f816ff1f728dcc55c8910db8f83fd166"
     },
     {
       "path": "docs/review/2026-09-23-tts-avatar-IMPL-PROMPT.md",
@@ -4385,7 +4385,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "a3d9e4fc70c193f35511a16a585f7497e29d77acf7a596b6df970d6d98a4d665"
+      "sha256AtChecksumCommit": "a3d9e4fc70c193f35511a16a585f7497e29d77acf7a596b6df970d6d98a4d665"
     },
     {
       "path": "docs/review/2026-09-23-tts-avatar-REMEDIATION-PROMPT.md",
@@ -4394,7 +4394,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "2331f0eea2c40509611e9a9f173b8b3d25a48f79d59484fddf8c769bfc371f8b"
+      "sha256AtChecksumCommit": "2331f0eea2c40509611e9a9f173b8b3d25a48f79d59484fddf8c769bfc371f8b"
     },
     {
       "path": "docs/review/2026-09-23-tts-avatar-code-review.md",
@@ -4403,7 +4403,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "e934ea384b8bf83ce5a49d75d5aeb929215d39923c92432edf5450885c6d2cb6"
+      "sha256AtChecksumCommit": "e934ea384b8bf83ce5a49d75d5aeb929215d39923c92432edf5450885c6d2cb6"
     },
     {
       "path": "docs/review/2026-09-23-tts-avatar-consolidated-final.md",
@@ -4412,7 +4412,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "eaac08ea5ac7c0c418d784ec00846ee1b287e17509e2085437729d190281944b"
+      "sha256AtChecksumCommit": "eaac08ea5ac7c0c418d784ec00846ee1b287e17509e2085437729d190281944b"
     },
     {
       "path": "docs/review/2026-09-23-tts-avatar-implementation-result.md",
@@ -4421,7 +4421,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "5156651d55305e4ecc293d537f3630571430f43cab90e33c4cb43f0b0c67e0bc"
+      "sha256AtChecksumCommit": "5156651d55305e4ecc293d537f3630571430f43cab90e33c4cb43f0b0c67e0bc"
     },
     {
       "path": "docs/review/2026-09-24-native-first-attention-implementation.md",
@@ -4430,7 +4430,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "bc3864d46d32f7dc628df73f1d6f6ee1c06bb383857af776fce3f257b908d4cb"
+      "sha256AtChecksumCommit": "bc3864d46d32f7dc628df73f1d6f6ee1c06bb383857af776fce3f257b908d4cb"
     },
     {
       "path": "docs/review/2026-09-27-main-reconciliation-inventory.json",
@@ -4438,7 +4438,7 @@
       "commits": [
         "7cfff8c0e7b851412db906e04d5032816725fab7"
       ],
-      "currentSha256": "0b6d37d6277095789f7d0237934cec1c87382dd2766408510c6f51b8cea531ef"
+      "sha256AtChecksumCommit": "0b6d37d6277095789f7d0237934cec1c87382dd2766408510c6f51b8cea531ef"
     },
     {
       "path": "docs/review/2026-09-27-main-reconciliation-ledger.md",
@@ -4446,7 +4446,7 @@
       "commits": [
         "7cfff8c0e7b851412db906e04d5032816725fab7"
       ],
-      "currentSha256": "38280706171b3bfc2d079eafe680422b8b47a8e3b64cd4cb8c02fd4488c1ca6a"
+      "sha256AtChecksumCommit": "38280706171b3bfc2d079eafe680422b8b47a8e3b64cd4cb8c02fd4488c1ca6a"
     },
     {
       "path": "docs/review/2026-09-27-main-reconciliation.md",
@@ -4459,7 +4459,7 @@
         "5363916b6afd73b3d066f371f0a455a573745864",
         "7cfff8c0e7b851412db906e04d5032816725fab7"
       ],
-      "currentSha256": "7573902d58716ff3345cdb2b87a3818d8d55380f66c43e9d9a5de99756db6d8a"
+      "sha256AtChecksumCommit": "7573902d58716ff3345cdb2b87a3818d8d55380f66c43e9d9a5de99756db6d8a"
     },
     {
       "path": "docs/review/2026-09-29-modular-foundation-cross-review.md",
@@ -4468,7 +4468,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "3655bb0f3380ee09d4252ad4299288b531af6c517e5640459838b7bbb8307480"
+      "sha256AtChecksumCommit": "3655bb0f3380ee09d4252ad4299288b531af6c517e5640459838b7bbb8307480"
     },
     {
       "path": "docs/review/2026-09-29-modular-foundation-execution.md",
@@ -4478,7 +4478,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "dd31ca4b1ec3b9febc3e97dd79d71e37b229658cf1bc58f77daec58acfe61404"
+      "sha256AtChecksumCommit": "dd31ca4b1ec3b9febc3e97dd79d71e37b229658cf1bc58f77daec58acfe61404"
     },
     {
       "path": "docs/third-party-licenses/abstract-logging-2.0.1.txt",
@@ -4487,7 +4487,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "af128b943225bc9740716e077e7aedae2f1804bce7106c4b28021f2cc24a0ebf"
+      "sha256AtChecksumCommit": "af128b943225bc9740716e077e7aedae2f1804bce7106c4b28021f2cc24a0ebf"
     },
     {
       "path": "docs/third-party-licenses/index.json",
@@ -4496,7 +4496,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "7f3e81874ef0ae2cdff2f7b25472c860b102af60d1e006a98e1904a0e42fc344"
+      "sha256AtChecksumCommit": "7f3e81874ef0ae2cdff2f7b25472c860b102af60d1e006a98e1904a0e42fc344"
     },
     {
       "path": "examples/connector-host/README.md",
@@ -4505,7 +4505,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "de747dfe1f3d9c729de9c7e94eb97ea330d14612a7e894c053d20ec102777e28"
+      "sha256AtChecksumCommit": "de747dfe1f3d9c729de9c7e94eb97ea330d14612a7e894c053d20ec102777e28"
     },
     {
       "path": "examples/source-host/README.md",
@@ -4514,7 +4514,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "af6c497804b98e8c4e08c8d60f55f1456b274e89ad5dbdd4276a8583a4bb9257"
+      "sha256AtChecksumCommit": "af6c497804b98e8c4e08c8d60f55f1456b274e89ad5dbdd4276a8583a4bb9257"
     },
     {
       "path": "experiments/usage-consumption/README.md",
@@ -4523,7 +4523,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "e405464aadbf9f836ed318ba0f679c4b5409643717f2ac1cf3576b2c79beced6"
+      "sha256AtChecksumCommit": "e405464aadbf9f836ed318ba0f679c4b5409643717f2ac1cf3576b2c79beced6"
     },
     {
       "path": "firmware/README.md",
@@ -4533,7 +4533,7 @@
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "fa82611c0eed4b4651bbebc0cd31eca09d4eb0f2ac842f084cb48c8f7c181ad9"
+      "sha256AtChecksumCommit": "fa82611c0eed4b4651bbebc0cd31eca09d4eb0f2ac842f084cb48c8f7c181ad9"
     },
     {
       "path": "firmware/ai-passport/README.md",
@@ -4542,7 +4542,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "26c32a67dc76487f6c05d75fd37e24ab06cefa35cdc0073259c856d4a92cff0e"
+      "sha256AtChecksumCommit": "26c32a67dc76487f6c05d75fd37e24ab06cefa35cdc0073259c856d4a92cff0e"
     },
     {
       "path": "firmware/mosaico/README.md",
@@ -4551,7 +4551,7 @@
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": null
+      "sha256AtChecksumCommit": null
     },
     {
       "path": "firmware/shared/fonts/OFL.txt",
@@ -4560,7 +4560,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+      "sha256AtChecksumCommit": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
     },
     {
       "path": "firmware/tab5/README.md",
@@ -4569,7 +4569,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "3a826e141ea68154e957c5791b4ba32a1fc5e70db5a3824d7a16d92a1a3c8c79"
+      "sha256AtChecksumCommit": "3a826e141ea68154e957c5791b4ba32a1fc5e70db5a3824d7a16d92a1a3c8c79"
     },
     {
       "path": "packages/client/README.md",
@@ -4578,7 +4578,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "dd88dd4e6c8f528d036ea714abb02c99028c2aa00669f7d2f384996501c1c2b6"
+      "sha256AtChecksumCommit": "dd88dd4e6c8f528d036ea714abb02c99028c2aa00669f7d2f384996501c1c2b6"
     },
     {
       "path": "packages/connector-api/README.md",
@@ -4587,7 +4587,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "31ebc5a123a2e7233b8db4e4b55213f64bbf8b6f3fc91cd3489771a17d2bc83e"
+      "sha256AtChecksumCommit": "31ebc5a123a2e7233b8db4e4b55213f64bbf8b6f3fc91cd3489771a17d2bc83e"
     },
     {
       "path": "protocol/README.md",
@@ -4600,7 +4600,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "812f4acc60d091224e9afcba50be4ee91031f927dba53a9f799519f7fe823a1f"
+      "sha256AtChecksumCommit": "812f4acc60d091224e9afcba50be4ee91031f927dba53a9f799519f7fe823a1f"
     },
     {
       "path": "protocol/docs/api/asyncapi.json",
@@ -4609,7 +4609,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "5e5ca306c9d375f19a0616a7b5a24366634acdfa1422852e667f1f0fcca26cc7"
+      "sha256AtChecksumCommit": "5e5ca306c9d375f19a0616a7b5a24366634acdfa1422852e667f1f0fcca26cc7"
     },
     {
       "path": "protocol/docs/api/contract-index.json",
@@ -4619,7 +4619,7 @@
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "4f800359083429bfe4d87d521ff0970d5b75816c2082ec8d37736d6f472123b8"
+      "sha256AtChecksumCommit": "4f800359083429bfe4d87d521ff0970d5b75816c2082ec8d37736d6f472123b8"
     },
     {
       "path": "protocol/docs/api/openapi.json",
@@ -4629,7 +4629,7 @@
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "cde16b6aa842ff0f1de2fb545701c2d22457ae57a9adc719288d8ae5152c2f57"
+      "sha256AtChecksumCommit": "cde16b6aa842ff0f1de2fb545701c2d22457ae57a9adc719288d8ae5152c2f57"
     },
     {
       "path": "protocol/docs/contracts/1.2.0/delta-page.schema.json",
@@ -4638,7 +4638,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "0c1566c4ff5a0e55b30b80b2bf1c0bb43f9dc28b155ceb403132f49922c23831"
+      "sha256AtChecksumCommit": "0c1566c4ff5a0e55b30b80b2bf1c0bb43f9dc28b155ceb403132f49922c23831"
     },
     {
       "path": "protocol/docs/contracts/1.2.0/snapshot-page.schema.json",
@@ -4647,7 +4647,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "c710e9f6a5cbd28d2d8edece90991ce80fdf7d51cebb4a984d0f28f30bc57740"
+      "sha256AtChecksumCommit": "c710e9f6a5cbd28d2d8edece90991ce80fdf7d51cebb4a984d0f28f30bc57740"
     },
     {
       "path": "protocol/docs/contracts/1.2.0/source-observation-input.schema.json",
@@ -4656,7 +4656,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "dc32388a54ee44e9c52ba00e1985bf5e77e3d9b2ff1c36478315eaf327629089"
+      "sha256AtChecksumCommit": "dc32388a54ee44e9c52ba00e1985bf5e77e3d9b2ff1c36478315eaf327629089"
     },
     {
       "path": "protocol/docs/contracts/1.2.0/source-observation.schema.json",
@@ -4665,7 +4665,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "986ad270ed14e20dd2dd1f4cac7c8809ac5e9fbcb9d17e6d0d4724b62bc31b6d"
+      "sha256AtChecksumCommit": "986ad270ed14e20dd2dd1f4cac7c8809ac5e9fbcb9d17e6d0d4724b62bc31b6d"
     },
     {
       "path": "protocol/docs/contracts/1.2.0/sync-item.schema.json",
@@ -4674,7 +4674,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "69f277a5e599e82c6afa8dfca72b035ecda2f060b08698ba253deebf003b5ea6"
+      "sha256AtChecksumCommit": "69f277a5e599e82c6afa8dfca72b035ecda2f060b08698ba253deebf003b5ea6"
     },
     {
       "path": "protocol/docs/contracts/1.2.0/usage-view.schema.json",
@@ -4683,7 +4683,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "5848712eda0bd0938354566abea4e5d35eca1d1f512b8986f20601fd21993494"
+      "sha256AtChecksumCommit": "5848712eda0bd0938354566abea4e5d35eca1d1f512b8986f20601fd21993494"
     },
     {
       "path": "protocol/docs/contracts/activity.schema.json",
@@ -4692,7 +4692,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "f4c6ca779828ce8c6087c208a32a7a3a3a1c27843703beda2593d7d2cdf5cf8e"
+      "sha256AtChecksumCommit": "f4c6ca779828ce8c6087c208a32a7a3a3a1c27843703beda2593d7d2cdf5cf8e"
     },
     {
       "path": "protocol/docs/contracts/agent-input/catalog.schema.json",
@@ -4701,7 +4701,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "94b7d80fe5c729b9e9335b3c5002130dae93e0e6c60032180edf808a97ffcf80"
+      "sha256AtChecksumCommit": "94b7d80fe5c729b9e9335b3c5002130dae93e0e6c60032180edf808a97ffcf80"
     },
     {
       "path": "protocol/docs/contracts/agent-input/message.schema.json",
@@ -4710,7 +4710,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "6214fdd121260d5340c0f762536aac2abaad6d4f6ab9c32d9e9fdee409a919ac"
+      "sha256AtChecksumCommit": "6214fdd121260d5340c0f762536aac2abaad6d4f6ab9c32d9e9fdee409a919ac"
     },
     {
       "path": "protocol/docs/contracts/agent-input/queue.schema.json",
@@ -4719,7 +4719,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "67c60e0978fc421f914614caf0b0c1dc5e4ee2b328a6dc97bf34fb2738a28be1"
+      "sha256AtChecksumCommit": "67c60e0978fc421f914614caf0b0c1dc5e4ee2b328a6dc97bf34fb2738a28be1"
     },
     {
       "path": "protocol/docs/contracts/assistant/action-result.schema.json",
@@ -4728,7 +4728,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "6260ec704f720df44978a187f5dac3b1cef02a3f23ddc7db39bb00713022f6f8"
+      "sha256AtChecksumCommit": "6260ec704f720df44978a187f5dac3b1cef02a3f23ddc7db39bb00713022f6f8"
     },
     {
       "path": "protocol/docs/contracts/assistant/reply.schema.json",
@@ -4737,7 +4737,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "a1ae8de86d6c6c96e8c2e3fea805f4f35e4c3b5f217bf128b45f6b90fd2b612f"
+      "sha256AtChecksumCommit": "a1ae8de86d6c6c96e8c2e3fea805f4f35e4c3b5f217bf128b45f6b90fd2b612f"
     },
     {
       "path": "protocol/docs/contracts/audio/result.schema.json",
@@ -4746,7 +4746,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "7bbfd35bbb621231f2c0c291284fb2468fa41c16cf1e4c50ffd989aeb14920dd"
+      "sha256AtChecksumCommit": "7bbfd35bbb621231f2c0c291284fb2468fa41c16cf1e4c50ffd989aeb14920dd"
     },
     {
       "path": "protocol/docs/contracts/consumption/response.schema.json",
@@ -4755,7 +4755,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "b4cbc5b2b4c1889bf07523f6b372b41d9592cfc5614a9b61bcc434e535c409b8"
+      "sha256AtChecksumCommit": "b4cbc5b2b4c1889bf07523f6b372b41d9592cfc5614a9b61bcc434e535c409b8"
     },
     {
       "path": "protocol/docs/contracts/event-envelope.schema.json",
@@ -4764,7 +4764,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "66b04bcf7e0a2f579e4669f5753b3881cbd0031e4b74d035405817dc27aa27ff"
+      "sha256AtChecksumCommit": "66b04bcf7e0a2f579e4669f5753b3881cbd0031e4b74d035405817dc27aa27ff"
     },
     {
       "path": "protocol/docs/contracts/history/activity.1.0.0.schema.json",
@@ -4773,7 +4773,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "d25ed012c7ef32ab6a8e9abc7163f5c3de7fcd1871c2ca082cd5f83e2a5d90fc"
+      "sha256AtChecksumCommit": "d25ed012c7ef32ab6a8e9abc7163f5c3de7fcd1871c2ca082cd5f83e2a5d90fc"
     },
     {
       "path": "protocol/docs/contracts/history/event-envelope.1.0.0.schema.json",
@@ -4782,7 +4782,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "9c6771bbb8b18712f2c97857ae9959ab5ada532872be509a330c7a0c9c508a77"
+      "sha256AtChecksumCommit": "9c6771bbb8b18712f2c97857ae9959ab5ada532872be509a330c7a0c9c508a77"
     },
     {
       "path": "protocol/docs/contracts/history/provider-inventory.1.0.0.schema.json",
@@ -4791,7 +4791,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "07c4c801be4559880295763a8043d580b3dcec106cc232724ca6936369113279"
+      "sha256AtChecksumCommit": "07c4c801be4559880295763a8043d580b3dcec106cc232724ca6936369113279"
     },
     {
       "path": "protocol/docs/contracts/http/activities.schema.json",
@@ -4800,7 +4800,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "fb92d572e68496648bf880e8fc113dedc2fa1390654833d9459b8dfafda5458c"
+      "sha256AtChecksumCommit": "fb92d572e68496648bf880e8fc113dedc2fa1390654833d9459b8dfafda5458c"
     },
     {
       "path": "protocol/docs/contracts/http/activity-result.schema.json",
@@ -4809,7 +4809,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "fb72ec9acfa5755431ad8d328e63c7ca1cfd065213ba1072bec362771e894ece"
+      "sha256AtChecksumCommit": "fb72ec9acfa5755431ad8d328e63c7ca1cfd065213ba1072bec362771e894ece"
     },
     {
       "path": "protocol/docs/contracts/http/cancel-receipt.schema.json",
@@ -4818,7 +4818,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "76a979f3391957f4460c56a5c81f6d6a26edb1b7bab204bf8de415db74aa4139"
+      "sha256AtChecksumCommit": "76a979f3391957f4460c56a5c81f6d6a26edb1b7bab204bf8de415db74aa4139"
     },
     {
       "path": "protocol/docs/contracts/http/energy-envelope.schema.json",
@@ -4827,7 +4827,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "594a9fb3f52311ef93eeed81302ebc91dfd44cfb00afac8d8ad1327488770708"
+      "sha256AtChecksumCommit": "594a9fb3f52311ef93eeed81302ebc91dfd44cfb00afac8d8ad1327488770708"
     },
     {
       "path": "protocol/docs/contracts/http/playback-receipt.schema.json",
@@ -4836,7 +4836,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "a0a36f58a4ad40c6fc198931e329b5a004b045910dde545c16a684a678ba03e7"
+      "sha256AtChecksumCommit": "a0a36f58a4ad40c6fc198931e329b5a004b045910dde545c16a684a678ba03e7"
     },
     {
       "path": "protocol/docs/contracts/http/preferences-receipt.schema.json",
@@ -4845,7 +4845,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "1211622afa03a4ba50146dd3d59a47ae66ebab54d343c003798cf25da1d0d9df"
+      "sha256AtChecksumCommit": "1211622afa03a4ba50146dd3d59a47ae66ebab54d343c003798cf25da1d0d9df"
     },
     {
       "path": "protocol/docs/contracts/http/quota.schema.json",
@@ -4854,7 +4854,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "dacff1e8a4cc6224d2bc2380f4e8e7e815d65db911e40d0361d774f05a2239f7"
+      "sha256AtChecksumCommit": "dacff1e8a4cc6224d2bc2380f4e8e7e815d65db911e40d0361d774f05a2239f7"
     },
     {
       "path": "protocol/docs/contracts/http/sources.schema.json",
@@ -4863,7 +4863,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "6748fa2ccdfe28909af8bd64064f740c29f8858f2eff1fb5154ffd05c8f6225d"
+      "sha256AtChecksumCommit": "6748fa2ccdfe28909af8bd64064f740c29f8858f2eff1fb5154ffd05c8f6225d"
     },
     {
       "path": "protocol/docs/contracts/http/usage.schema.json",
@@ -4872,7 +4872,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "7c8d8a91814ff399477392c8576225c8ef68c2f456c9bacafd3615eb98d2f38a"
+      "sha256AtChecksumCommit": "7c8d8a91814ff399477392c8576225c8ef68c2f456c9bacafd3615eb98d2f38a"
     },
     {
       "path": "protocol/docs/contracts/owner/activity-detail.schema.json",
@@ -4881,7 +4881,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "d039bedd3d9183a7fa91b6c4dd26fa2da8a08e9528c98221faca9f76a2c55252"
+      "sha256AtChecksumCommit": "d039bedd3d9183a7fa91b6c4dd26fa2da8a08e9528c98221faca9f76a2c55252"
     },
     {
       "path": "protocol/docs/contracts/owner/activity-page.schema.json",
@@ -4890,7 +4890,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "87f7338a380e293de97b22a014d86cfc36d9d187e1aa1f943913eb730d6cf6e2"
+      "sha256AtChecksumCommit": "87f7338a380e293de97b22a014d86cfc36d9d187e1aa1f943913eb730d6cf6e2"
     },
     {
       "path": "protocol/docs/contracts/owner/approval.schema.json",
@@ -4899,7 +4899,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "4513b6812f416ee52f8b5e232bfa58b81c6a266bb6a8bf289380718b6687091e"
+      "sha256AtChecksumCommit": "4513b6812f416ee52f8b5e232bfa58b81c6a266bb6a8bf289380718b6687091e"
     },
     {
       "path": "protocol/docs/contracts/owner/authorization.schema.json",
@@ -4908,7 +4908,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "7d0012eab419c95e2a77582e52199dffbb0ad6021364948dc0a8ed516282d5a6"
+      "sha256AtChecksumCommit": "7d0012eab419c95e2a77582e52199dffbb0ad6021364948dc0a8ed516282d5a6"
     },
     {
       "path": "protocol/docs/contracts/owner/avatar-granted.schema.json",
@@ -4917,7 +4917,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "9465443fcb180bb7e0a41a28eee3ede4616230c10b037db1dc1e82ed15025d87"
+      "sha256AtChecksumCommit": "9465443fcb180bb7e0a41a28eee3ede4616230c10b037db1dc1e82ed15025d87"
     },
     {
       "path": "protocol/docs/contracts/owner/avatar-published.schema.json",
@@ -4926,7 +4926,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "2e8a2691d50abe5a2f9826ba9a6ec0c95b4f5eae662e519af34a89a98d49aa81"
+      "sha256AtChecksumCommit": "2e8a2691d50abe5a2f9826ba9a6ec0c95b4f5eae662e519af34a89a98d49aa81"
     },
     {
       "path": "protocol/docs/contracts/owner/avatar-staged.schema.json",
@@ -4935,7 +4935,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "c9c4945fae3931f955621c1ebeee3e9ff33642f0d8f7153b1942d13b49c8bb43"
+      "sha256AtChecksumCommit": "c9c4945fae3931f955621c1ebeee3e9ff33642f0d8f7153b1942d13b49c8bb43"
     },
     {
       "path": "protocol/docs/contracts/owner/common.schema.json",
@@ -4944,7 +4944,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "eae3ef278d014fe81b2d12e64dbf1462827b4f62d852a75946ac131099e318f6"
+      "sha256AtChecksumCommit": "eae3ef278d014fe81b2d12e64dbf1462827b4f62d852a75946ac131099e318f6"
     },
     {
       "path": "protocol/docs/contracts/owner/context-update.schema.json",
@@ -4953,7 +4953,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "2de685d674c2dc5cceb4ae954c60ec8527bc40c6218591acaddcc1ffb9704382"
+      "sha256AtChecksumCommit": "2de685d674c2dc5cceb4ae954c60ec8527bc40c6218591acaddcc1ffb9704382"
     },
     {
       "path": "protocol/docs/contracts/owner/context.schema.json",
@@ -4962,7 +4962,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "2f115bfdf1451736d5c53d301b0be88efc392b3cbb1d732edf6795696b015d3c"
+      "sha256AtChecksumCommit": "2f115bfdf1451736d5c53d301b0be88efc392b3cbb1d732edf6795696b015d3c"
     },
     {
       "path": "protocol/docs/contracts/owner/devices.schema.json",
@@ -4971,7 +4971,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "fc3bd9395a65b137d0f91b4149f58ef57ef1c026e232a18c613117ba3f544e9c"
+      "sha256AtChecksumCommit": "fc3bd9395a65b137d0f91b4149f58ef57ef1c026e232a18c613117ba3f544e9c"
     },
     {
       "path": "protocol/docs/contracts/owner/feishu.schema.json",
@@ -4980,7 +4980,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "56a0db4787ccf7ffee29feb113b2ce2516701ad9ab24d670a726fe3a5a37c51b"
+      "sha256AtChecksumCommit": "56a0db4787ccf7ffee29feb113b2ce2516701ad9ab24d670a726fe3a5a37c51b"
     },
     {
       "path": "protocol/docs/contracts/owner/granted.schema.json",
@@ -4989,7 +4989,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "cfbbaccfe4639b3dd4e7fc5a461c93f5c68dc6cb7e49c0ced126a3d0d9d5df66"
+      "sha256AtChecksumCommit": "cfbbaccfe4639b3dd4e7fc5a461c93f5c68dc6cb7e49c0ced126a3d0d9d5df66"
     },
     {
       "path": "protocol/docs/contracts/owner/hitl.schema.json",
@@ -4998,7 +4998,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "ee383a9f163b9e72baf34b8b031b25e7280c53155c4a4ff20af22c7f731cae76"
+      "sha256AtChecksumCommit": "ee383a9f163b9e72baf34b8b031b25e7280c53155c4a4ff20af22c7f731cae76"
     },
     {
       "path": "protocol/docs/contracts/owner/management.schema.json",
@@ -5007,7 +5007,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "e2df54675496358f7376cb0584ee5eb133a95079dbfc19c36bda18501076e098"
+      "sha256AtChecksumCommit": "e2df54675496358f7376cb0584ee5eb133a95079dbfc19c36bda18501076e098"
     },
     {
       "path": "protocol/docs/contracts/owner/pairings.schema.json",
@@ -5016,7 +5016,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "d8dd2d6f8d57567dfcc63c70421d6b3538df27b2e3388959fcd9f4205c31d932"
+      "sha256AtChecksumCommit": "d8dd2d6f8d57567dfcc63c70421d6b3538df27b2e3388959fcd9f4205c31d932"
     },
     {
       "path": "protocol/docs/contracts/owner/preferences.schema.json",
@@ -5025,7 +5025,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "ddfe02728a9623facdc3b5c1cbb05338039ebf2a73caddf4e7a8601682738193"
+      "sha256AtChecksumCommit": "ddfe02728a9623facdc3b5c1cbb05338039ebf2a73caddf4e7a8601682738193"
     },
     {
       "path": "protocol/docs/contracts/owner/profile-revoked.schema.json",
@@ -5034,7 +5034,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "658d728f6a14f87e1dce792a28d0239d9094556631b26b2e608f4c0e570683be"
+      "sha256AtChecksumCommit": "658d728f6a14f87e1dce792a28d0239d9094556631b26b2e608f4c0e570683be"
     },
     {
       "path": "protocol/docs/contracts/owner/profile-saved.schema.json",
@@ -5043,7 +5043,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "99b55981ef1f827072fce696385c0b70b106ef08b8a54909f01154e3aa37192c"
+      "sha256AtChecksumCommit": "99b55981ef1f827072fce696385c0b70b106ef08b8a54909f01154e3aa37192c"
     },
     {
       "path": "protocol/docs/contracts/owner/profiles.schema.json",
@@ -5052,7 +5052,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "b0145174eac483ce174f703562a17d92cf2f17c98c190346fd531e872c53731a"
+      "sha256AtChecksumCommit": "b0145174eac483ce174f703562a17d92cf2f17c98c190346fd531e872c53731a"
     },
     {
       "path": "protocol/docs/contracts/owner/replies.schema.json",
@@ -5061,7 +5061,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "e105883086f8937e44838ade116d0ac2d8155d7d363b8465dfeb863fe3a4ba56"
+      "sha256AtChecksumCommit": "e105883086f8937e44838ade116d0ac2d8155d7d363b8465dfeb863fe3a4ba56"
     },
     {
       "path": "protocol/docs/contracts/owner/revoke.schema.json",
@@ -5070,7 +5070,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "ed840d537c53acd1e28e363851c2ffc7ee9535c007cedfcc6b7a3f8bff482acc"
+      "sha256AtChecksumCommit": "ed840d537c53acd1e28e363851c2ffc7ee9535c007cedfcc6b7a3f8bff482acc"
     },
     {
       "path": "protocol/docs/contracts/owner/rotate.schema.json",
@@ -5079,7 +5079,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "428df883461d978c785dd7ad26526efcebc4d37d58766c6607bd9f4ad54c2d73"
+      "sha256AtChecksumCommit": "428df883461d978c785dd7ad26526efcebc4d37d58766c6607bd9f4ad54c2d73"
     },
     {
       "path": "protocol/docs/contracts/owner/routing.schema.json",
@@ -5088,7 +5088,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "1e8b49b53c9fc34218725ee2f35ef0fec7b0e2bffde4471c40722cd3ad7c4b6e"
+      "sha256AtChecksumCommit": "1e8b49b53c9fc34218725ee2f35ef0fec7b0e2bffde4471c40722cd3ad7c4b6e"
     },
     {
       "path": "protocol/docs/contracts/owner/secret-stored.schema.json",
@@ -5097,7 +5097,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "c183f89392eacc58adb4cc8b2cc163bbd41555250404900f54bf793dc54e2093"
+      "sha256AtChecksumCommit": "c183f89392eacc58adb4cc8b2cc163bbd41555250404900f54bf793dc54e2093"
     },
     {
       "path": "protocol/docs/contracts/owner/updated.schema.json",
@@ -5106,7 +5106,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "bc1d0aa3706243787708ada82bb49736bfb0f8af5603c2871eedddee5cd75c89"
+      "sha256AtChecksumCommit": "bc1d0aa3706243787708ada82bb49736bfb0f8af5603c2871eedddee5cd75c89"
     },
     {
       "path": "protocol/docs/contracts/presentation/avatar-manifest.schema.json",
@@ -5115,7 +5115,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "826fd4201e794b697ed0363fcb74e90722958535d7179ba5371b87ac1d2418eb"
+      "sha256AtChecksumCommit": "826fd4201e794b697ed0363fcb74e90722958535d7179ba5371b87ac1d2418eb"
     },
     {
       "path": "protocol/docs/contracts/presentation/bootstrap.schema.json",
@@ -5124,7 +5124,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "781355ddd4009f8760a4ddb7d9d7452d8542d824fd28c0c468f3cc7eb75a444b"
+      "sha256AtChecksumCommit": "781355ddd4009f8760a4ddb7d9d7452d8542d824fd28c0c468f3cc7eb75a444b"
     },
     {
       "path": "protocol/docs/contracts/presentation/job.schema.json",
@@ -5133,7 +5133,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "6926175bd79b06845df57efe64e2de54e8ca6cbd98661bd1cb7df81412a5bc7d"
+      "sha256AtChecksumCommit": "6926175bd79b06845df57efe64e2de54e8ca6cbd98661bd1cb7df81412a5bc7d"
     },
     {
       "path": "protocol/docs/contracts/presentation/jobs.schema.json",
@@ -5142,7 +5142,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "907caf9b505da31b027d27bc4e57dafde9a60962da6af3f7681a64c9f99abb92"
+      "sha256AtChecksumCommit": "907caf9b505da31b027d27bc4e57dafde9a60962da6af3f7681a64c9f99abb92"
     },
     {
       "path": "protocol/docs/contracts/presentation/preferences.schema.json",
@@ -5151,7 +5151,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "bad403b7be202133f6afb34a979576e59dfb160f586d1267f6ae8619d76b3e52"
+      "sha256AtChecksumCommit": "bad403b7be202133f6afb34a979576e59dfb160f586d1267f6ae8619d76b3e52"
     },
     {
       "path": "protocol/docs/contracts/presentation/references.schema.json",
@@ -5160,7 +5160,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "488744fec8c04e4634916b600cb76682adfa6f299d137ee7d86cdb2f4c8f902b"
+      "sha256AtChecksumCommit": "488744fec8c04e4634916b600cb76682adfa6f299d137ee7d86cdb2f4c8f902b"
     },
     {
       "path": "protocol/docs/contracts/presentation/renew.schema.json",
@@ -5169,7 +5169,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "1a8484f3f5e25c06cd8cceaa290261676b7b54e1b8a02ae3f515a6249a6bcfaf"
+      "sha256AtChecksumCommit": "1a8484f3f5e25c06cd8cceaa290261676b7b54e1b8a02ae3f515a6249a6bcfaf"
     },
     {
       "path": "protocol/docs/contracts/presentation/speech.schema.json",
@@ -5178,7 +5178,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "3c41e7d468cf957d41441ba4975259363788d204dfab8dae15fe83ae2568c08a"
+      "sha256AtChecksumCommit": "3c41e7d468cf957d41441ba4975259363788d204dfab8dae15fe83ae2568c08a"
     },
     {
       "path": "protocol/docs/contracts/presentation/start.schema.json",
@@ -5187,7 +5187,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "22ff75877aca88f076d2a37af83e60ad5e48796c7d40ed8c33df843a132d5e9c"
+      "sha256AtChecksumCommit": "22ff75877aca88f076d2a37af83e60ad5e48796c7d40ed8c33df843a132d5e9c"
     },
     {
       "path": "protocol/docs/contracts/provider-inventory.schema.json",
@@ -5196,7 +5196,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "30660e0ce02e6e2b82914c5b5d8a17aa1663d69f26e3b462ddca97859517e478"
+      "sha256AtChecksumCommit": "30660e0ce02e6e2b82914c5b5d8a17aa1663d69f26e3b462ddca97859517e478"
     },
     {
       "path": "protocol/docs/contracts/quota.schema.json",
@@ -5205,7 +5205,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "bfb3e92f9525e4d4caa08f81c7fc3a1b9af87fd5e3364d5f989ebc01e3691e4e"
+      "sha256AtChecksumCommit": "bfb3e92f9525e4d4caa08f81c7fc3a1b9af87fd5e3364d5f989ebc01e3691e4e"
     },
     {
       "path": "protocol/docs/contracts/source-delivery/README.md",
@@ -5214,7 +5214,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "28fcce5abe82ad97ca982c52afef881bbef4f198a2e61c0394a0db5ebba7ffdb"
+      "sha256AtChecksumCommit": "28fcce5abe82ad97ca982c52afef881bbef4f198a2e61c0394a0db5ebba7ffdb"
     },
     {
       "path": "protocol/docs/contracts/source-delivery/SHA256SUMS",
@@ -5223,7 +5223,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "0e497054cdc22400f140f807f0a5cc2abdba7ddf0cdb264f0c9932efbe2435b5"
+      "sha256AtChecksumCommit": "0e497054cdc22400f140f807f0a5cc2abdba7ddf0cdb264f0c9932efbe2435b5"
     },
     {
       "path": "protocol/docs/contracts/source-delivery/config.example.json",
@@ -5232,7 +5232,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "0d3130d2195503bba57b45d8dde899b6fda4a6638b3df2d6ca0ca339f509ff6c"
+      "sha256AtChecksumCommit": "0d3130d2195503bba57b45d8dde899b6fda4a6638b3df2d6ca0ca339f509ff6c"
     },
     {
       "path": "protocol/docs/contracts/source-delivery/error.schema.json",
@@ -5241,7 +5241,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "4fe2ce4a92ac78eb6cf5f3f1ad3ab627af1d6361e5dfe27a66c7cd05d1272d2d"
+      "sha256AtChecksumCommit": "4fe2ce4a92ac78eb6cf5f3f1ad3ab627af1d6361e5dfe27a66c7cd05d1272d2d"
     },
     {
       "path": "protocol/docs/contracts/source-delivery/fixtures.json",
@@ -5250,7 +5250,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "99728caf40d683fc1c7e1201a18dca7f4c100feb75fb85fae4d13c4cb343de73"
+      "sha256AtChecksumCommit": "99728caf40d683fc1c7e1201a18dca7f4c100feb75fb85fae4d13c4cb343de73"
     },
     {
       "path": "protocol/docs/contracts/source-delivery/jcs-vectors.json",
@@ -5259,7 +5259,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "ac68c22c32a31522480e490d2bd9a4119f9bd2a838667930f5cf9f9aec1be4fe"
+      "sha256AtChecksumCommit": "ac68c22c32a31522480e490d2bd9a4119f9bd2a838667930f5cf9f9aec1be4fe"
     },
     {
       "path": "protocol/docs/contracts/source-delivery/manifest.json",
@@ -5268,7 +5268,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "a6682bc474a2979abf42c7af22d94a00cc3ec7995de84e0d3aa2ac9391919303"
+      "sha256AtChecksumCommit": "a6682bc474a2979abf42c7af22d94a00cc3ec7995de84e0d3aa2ac9391919303"
     },
     {
       "path": "protocol/docs/contracts/source-delivery/query.schema.json",
@@ -5277,7 +5277,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "d91f3ab6ca8a06bec6d583d971f155275e3d9895526d25d0cad8c90b10c45f2d"
+      "sha256AtChecksumCommit": "d91f3ab6ca8a06bec6d583d971f155275e3d9895526d25d0cad8c90b10c45f2d"
     },
     {
       "path": "protocol/docs/contracts/source-delivery/receipt.schema.json",
@@ -5286,7 +5286,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "b46e4d5c270bfac4de7d98c2273c6cd3d72d79514cf6fdde0aa9b4ad9a0e762e"
+      "sha256AtChecksumCommit": "b46e4d5c270bfac4de7d98c2273c6cd3d72d79514cf6fdde0aa9b4ad9a0e762e"
     },
     {
       "path": "protocol/docs/contracts/source-delivery/request.schema.json",
@@ -5295,7 +5295,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061"
       ],
-      "currentSha256": "6d6ba11bfe529a27726003639f0cbb7bc4a7808ed02e63913658d0c419365c6b"
+      "sha256AtChecksumCommit": "6d6ba11bfe529a27726003639f0cbb7bc4a7808ed02e63913658d0c419365c6b"
     },
     {
       "path": "surfaces/README.md",
@@ -5307,7 +5307,7 @@
         "481d7b599b7961aa2d5753125d8ba1e338914790",
         "107f65293a5b336ed44dcc31e19013fad4987561"
       ],
-      "currentSha256": "9b69ad48bca215feeb869a7599caa785204cc51d38a206a8c579fa6ef1790be2"
+      "sha256AtChecksumCommit": "9b69ad48bca215feeb869a7599caa785204cc51d38a206a8c579fa6ef1790be2"
     },
     {
       "path": "surfaces/desktop/windows/README.md",
@@ -5316,7 +5316,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "b087bbb50f0207d4b3b779b818ecc9bcce41c89e"
       ],
-      "currentSha256": "0095ca453200a5eac872cc66dbeaccf833c2afbaadbce6ad6969a8a0d688156e"
+      "sha256AtChecksumCommit": "0095ca453200a5eac872cc66dbeaccf833c2afbaadbce6ad6969a8a0d688156e"
     },
     {
       "path": "surfaces/linux/display/README.md",
@@ -5326,7 +5326,7 @@
         "481d7b599b7961aa2d5753125d8ba1e338914790",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "035cf877a7e41f5c81686b148d47677f4c00fa795b204852e11f37df098f6b65"
+      "sha256AtChecksumCommit": "035cf877a7e41f5c81686b148d47677f4c00fa795b204852e11f37df098f6b65"
     },
     {
       "path": "tools/avatar-decoder/README.md",
@@ -5335,7 +5335,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "d9e1b7106c41d070555979547002fd23e6773b7ba454e5da48de13c63171a027"
+      "sha256AtChecksumCommit": "d9e1b7106c41d070555979547002fd23e6773b7ba454e5da48de13c63171a027"
     }
   ],
   "changedPathCount": 1179,
@@ -5348,7 +5348,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "13e0a3ec33962133ee3838d189f513fb5d31bce8379d90a4eca26bac49cea6a1"
+      "sha256AtChecksumCommit": "13e0a3ec33962133ee3838d189f513fb5d31bce8379d90a4eca26bac49cea6a1"
     },
     {
       "path": "apps/gateway/tsconfig.json",
@@ -5356,7 +5356,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "84a39513958b9f6b52e8b47f0d7ced6a087640c515dd77bdd97ab4d25da719e6"
+      "sha256AtChecksumCommit": "84a39513958b9f6b52e8b47f0d7ced6a087640c515dd77bdd97ab4d25da719e6"
     },
     {
       "path": "apps/web/package.json",
@@ -5364,7 +5364,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "b2f54ac5ebf55b571c72ae3e8443ec0012e652c66cf3b5abdc0dc7c7c856edd8"
+      "sha256AtChecksumCommit": "b2f54ac5ebf55b571c72ae3e8443ec0012e652c66cf3b5abdc0dc7c7c856edd8"
     },
     {
       "path": "apps/web/tsconfig.json",
@@ -5372,7 +5372,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "e2481be21aa255f9f758a63eecb92807e9f208f536f6ef29dfd7b340e2ba8587"
+      "sha256AtChecksumCommit": "e2481be21aa255f9f758a63eecb92807e9f208f536f6ef29dfd7b340e2ba8587"
     },
     {
       "path": "devices.yaml",
@@ -5380,7 +5380,7 @@
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "d83ba3c325463ba845d14da3f14d2e1e1e7c4c4bff9c4a0d40a284d107678715"
+      "sha256AtChecksumCommit": "d83ba3c325463ba845d14da3f14d2e1e1e7c4c4bff9c4a0d40a284d107678715"
     },
     {
       "path": "examples/architecture/c-host/vendor/sources.json",
@@ -5388,7 +5388,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "cd6ebd2e09df29330c06779cd92407ab0d832a3244138171a70c0c134fab9499"
+      "sha256AtChecksumCommit": "cd6ebd2e09df29330c06779cd92407ab0d832a3244138171a70c0c134fab9499"
     },
     {
       "path": "examples/architecture/dependencies-lock.json",
@@ -5396,7 +5396,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "d9ef993f8ce82f3796c6bc58faf86c4bcebec74b6afee696ecf55236eae0c116"
+      "sha256AtChecksumCommit": "d9ef993f8ce82f3796c6bc58faf86c4bcebec74b6afee696ecf55236eae0c116"
     },
     {
       "path": "examples/architecture/tsconfig.json",
@@ -5406,7 +5406,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "2fa690a76dc16c29254e1c51e1484361e55e547c6c6d43ddad06a6157c1d5c42"
+      "sha256AtChecksumCommit": "2fa690a76dc16c29254e1c51e1484361e55e547c6c6d43ddad06a6157c1d5c42"
     },
     {
       "path": "firmware/mosaico/main/idf_component.yml",
@@ -5414,7 +5414,7 @@
         "a2cf8a3c26886d97e235e74ce580cbf8f233d061",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": null
+      "sha256AtChecksumCommit": null
     },
     {
       "path": "firmware/shared/fonts/consumption-generation.json",
@@ -5422,7 +5422,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "0b839ed4bafa4e298390926c04297340ea474c9d2314ce782b2075f6dfebb441"
+      "sha256AtChecksumCommit": "0b839ed4bafa4e298390926c04297340ea474c9d2314ce782b2075f6dfebb441"
     },
     {
       "path": "package.json",
@@ -5436,7 +5436,7 @@
         "481d7b599b7961aa2d5753125d8ba1e338914790",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "9864f106e93a17061c211633760934ca4ebb5c7e60fe47f1790a0075bdacfa51"
+      "sha256AtChecksumCommit": "9864f106e93a17061c211633760934ca4ebb5c7e60fe47f1790a0075bdacfa51"
     },
     {
       "path": "packages/client/package.json",
@@ -5444,7 +5444,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "a6ef8294b9154856a9acd03adc2bcd5cbbb09357eef296dd89e7d193387b5b85"
+      "sha256AtChecksumCommit": "a6ef8294b9154856a9acd03adc2bcd5cbbb09357eef296dd89e7d193387b5b85"
     },
     {
       "path": "packages/client/tsconfig.json",
@@ -5452,7 +5452,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "a43af070f394803f4b8e21d574c901e5a76642e483539d4360dfb2d19a8f63b9"
+      "sha256AtChecksumCommit": "a43af070f394803f4b8e21d574c901e5a76642e483539d4360dfb2d19a8f63b9"
     },
     {
       "path": "packages/connector-api/package.json",
@@ -5460,7 +5460,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "cf611e2456608c6ad47ac39b5e0de2481222b642ba50a33d10643203c579c578"
+      "sha256AtChecksumCommit": "cf611e2456608c6ad47ac39b5e0de2481222b642ba50a33d10643203c579c578"
     },
     {
       "path": "packages/connector-api/tsconfig.json",
@@ -5468,7 +5468,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "a43af070f394803f4b8e21d574c901e5a76642e483539d4360dfb2d19a8f63b9"
+      "sha256AtChecksumCommit": "a43af070f394803f4b8e21d574c901e5a76642e483539d4360dfb2d19a8f63b9"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -5479,7 +5479,7 @@
         "481d7b599b7961aa2d5753125d8ba1e338914790",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "331990cb55b2c8ce8d4eba76a570580b3ccd4f4a21c32204227cf27fd4b5f01b"
+      "sha256AtChecksumCommit": "331990cb55b2c8ce8d4eba76a570580b3ccd4f4a21c32204227cf27fd4b5f01b"
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -5490,7 +5490,7 @@
         "481d7b599b7961aa2d5753125d8ba1e338914790",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "0e233dc19f25f4e2fd7b8b332ccf24a1ccdf887528ae56248e8258d6ff746071"
+      "sha256AtChecksumCommit": "0e233dc19f25f4e2fd7b8b332ccf24a1ccdf887528ae56248e8258d6ff746071"
     },
     {
       "path": "protocol/package.json",
@@ -5501,7 +5501,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "8595ca5ff50bfdc3351ad1b0b7d3faad25f808ef94ded98ad4164aa7321de22e"
+      "sha256AtChecksumCommit": "8595ca5ff50bfdc3351ad1b0b7d3faad25f808ef94ded98ad4164aa7321de22e"
     },
     {
       "path": "protocol/tsconfig.json",
@@ -5509,7 +5509,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "2ce14f628162c9f732cbe72e8e076d9ffb9480188cfa4e845f18d14442705d4c"
+      "sha256AtChecksumCommit": "2ce14f628162c9f732cbe72e8e076d9ffb9480188cfa4e845f18d14442705d4c"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/empty_all.json",
@@ -5517,7 +5517,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "d6971c4642fb58957ebf3359b4aa66fda6ac51b7ccde6c15e779bdcc6331ce94"
+      "sha256AtChecksumCommit": "d6971c4642fb58957ebf3359b4aa66fda6ac51b7ccde6c15e779bdcc6331ce94"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/gone_source.json",
@@ -5525,7 +5525,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "43cf8c6a9e44672c0eb7b7c04807942dce8862af0357a30ab3d5aa55913236f6"
+      "sha256AtChecksumCommit": "43cf8c6a9e44672c0eb7b7c04807942dce8862af0357a30ab3d5aa55913236f6"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/history_mixed.json",
@@ -5533,7 +5533,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "b4caeffb622fd0e7057a44e5425e8a800e43da897be07ac14a2eb40f2d947555"
+      "sha256AtChecksumCommit": "b4caeffb622fd0e7057a44e5425e8a800e43da897be07ac14a2eb40f2d947555"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/host_offline.json",
@@ -5541,7 +5541,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "5c4c221e87e75ebdb0c6d25aa8af1c0a94ef6b0e0f04373dce229be049097912"
+      "sha256AtChecksumCommit": "5c4c221e87e75ebdb0c6d25aa8af1c0a94ef6b0e0f04373dce229be049097912"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/identity_collision.json",
@@ -5549,7 +5549,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "b4d7465b12cf46bd04c4266d8f5b7a5745eb1075f9c33c7ecdaee1cea77fd1ba"
+      "sha256AtChecksumCommit": "b4d7465b12cf46bd04c4266d8f5b7a5745eb1075f9c33c7ecdaee1cea77fd1ba"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/offline_desktop.json",
@@ -5557,7 +5557,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "efab1f66731980645f84acdbfa8bf1f3c0dd5702892df0b28eeb6e7f32808d7d"
+      "sha256AtChecksumCommit": "efab1f66731980645f84acdbfa8bf1f3c0dd5702892df0b28eeb6e7f32808d7d"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/offline_source.json",
@@ -5565,7 +5565,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "a239ebc6d7f85c9db954a3f92fc213550f222b2c713daa45992f8acd30971666"
+      "sha256AtChecksumCommit": "a239ebc6d7f85c9db954a3f92fc213550f222b2c713daa45992f8acd30971666"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/pending_home.json",
@@ -5573,7 +5573,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "3643c0252e272f0e5463269b5a42618ff4763259917630b4ad508126bdc24841"
+      "sha256AtChecksumCommit": "3643c0252e272f0e5463269b5a42618ff4763259917630b4ad508126bdc24841"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/quota_edges.json",
@@ -5581,7 +5581,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "e7d68e91f0584083dfd82e6df8d10776df7d1b08844ced17ae1244efb7c7bf3f"
+      "sha256AtChecksumCommit": "e7d68e91f0584083dfd82e6df8d10776df7d1b08844ced17ae1244efb7c7bf3f"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/shared_quota.json",
@@ -5589,7 +5589,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "3754c91f74b94850396b1c165dff9f1c57239ed06b0a358a13fdaca5f5c9ad18"
+      "sha256AtChecksumCommit": "3754c91f74b94850396b1c165dff9f1c57239ed06b0a358a13fdaca5f5c9ad18"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/stale.json",
@@ -5597,7 +5597,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "1ea3f47dc19ee7bdc50889802b95df905a5403169323d56f32961d50ea9449c7"
+      "sha256AtChecksumCommit": "1ea3f47dc19ee7bdc50889802b95df905a5403169323d56f32961d50ea9449c7"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/tasks_0.json",
@@ -5605,7 +5605,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "78d6a74d6d92a4a80289f34118658f9466cdeb288eb488142d5a79cd0eff1e0d"
+      "sha256AtChecksumCommit": "78d6a74d6d92a4a80289f34118658f9466cdeb288eb488142d5a79cd0eff1e0d"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/tasks_1.json",
@@ -5613,7 +5613,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "0f5e8bfe47f264e3dbb600681390c57be669ca30df0b1a4cc0a94dbe7281a94c"
+      "sha256AtChecksumCommit": "0f5e8bfe47f264e3dbb600681390c57be669ca30df0b1a4cc0a94dbe7281a94c"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/tasks_10.json",
@@ -5621,7 +5621,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "77a603ca4c9cab6b34292b2fb5c2199718fde096a07ce62f6b278cac440cf62f"
+      "sha256AtChecksumCommit": "77a603ca4c9cab6b34292b2fb5c2199718fde096a07ce62f6b278cac440cf62f"
     },
     {
       "path": "surfaces/HuaWei_GT3/protocol/fixtures/tasks_3.json",
@@ -5629,7 +5629,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "8afc38d3027a1eb9bf76e017744a976399fbc09eb2d2c4801d52837c3e43cb97"
+      "sha256AtChecksumCommit": "8afc38d3027a1eb9bf76e017744a976399fbc09eb2d2c4801d52837c3e43cb97"
     },
     {
       "path": "surfaces/desktop/windows/Anyvia/packages.lock.json",
@@ -5637,7 +5637,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "b087bbb50f0207d4b3b779b818ecc9bcce41c89e"
       ],
-      "currentSha256": "da81446ea7bfe69b9216e393c5dea8e305bc66b43cae4a6afa88d44936ed615f"
+      "sha256AtChecksumCommit": "da81446ea7bfe69b9216e393c5dea8e305bc66b43cae4a6afa88d44936ed615f"
     },
     {
       "path": "surfaces/desktop/windows/dependencies.json",
@@ -5645,7 +5645,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "b087bbb50f0207d4b3b779b818ecc9bcce41c89e"
       ],
-      "currentSha256": "7ebea74b4dcd1dd7d376fbf05dc490adaae457607f847fa288332f3d39541d77"
+      "sha256AtChecksumCommit": "7ebea74b4dcd1dd7d376fbf05dc490adaae457607f847fa288332f3d39541d77"
     },
     {
       "path": "surfaces/mobile/apple/project.yml",
@@ -5653,7 +5653,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "ab6570af3c205dff13670d701e1216740fc627f778e07781a0f77fc75844a3a3"
+      "sha256AtChecksumCommit": "ab6570af3c205dff13670d701e1216740fc627f778e07781a0f77fc75844a3a3"
     },
     {
       "path": "surfaces/mobile/harmonyos/entry/src/main/resources/base/element/string.json",
@@ -5661,7 +5661,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "4f62fc5d4592ae2677d0d71d0087b3991ab02d25"
       ],
-      "currentSha256": "9e60c2adfecc8314ce0153aed48d378bce25f9f1713524750ee16df636906681"
+      "sha256AtChecksumCommit": "9e60c2adfecc8314ce0153aed48d378bce25f9f1713524750ee16df636906681"
     },
     {
       "path": "tests/fixtures/architecture/http-responses.json",
@@ -5669,7 +5669,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+      "sha256AtChecksumCommit": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
     },
     {
       "path": "tests/fixtures/architecture/page-only-catalogue.json",
@@ -5677,7 +5677,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "bba950e5b50a3cd9b3b123e15c9cb763f36f83243ebcb77bf5abcaf0cf26e9d6"
+      "sha256AtChecksumCommit": "bba950e5b50a3cd9b3b123e15c9cb763f36f83243ebcb77bf5abcaf0cf26e9d6"
     },
     {
       "path": "tests/fixtures/architecture/scenarios.json",
@@ -5685,7 +5685,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "f17ca558620644cf43ea19edd05fa4fdd9fe4da859a26701ea4e27369668bf3a"
+      "sha256AtChecksumCommit": "f17ca558620644cf43ea19edd05fa4fdd9fe4da859a26701ea4e27369668bf3a"
     },
     {
       "path": "tests/fixtures/architecture/validation.json",
@@ -5693,7 +5693,7 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "c5f56aa6569d62b8139d300ac482daa5c98ba76f89420c403c0342c74dc82005"
+      "sha256AtChecksumCommit": "c5f56aa6569d62b8139d300ac482daa5c98ba76f89420c403c0342c74dc82005"
     },
     {
       "path": "tsconfig.build.json",
@@ -5701,7 +5701,7 @@
         "47e1a8e6d35bd3fe140610645d2bfc014eeffe53",
         "a700203f54d7c8c9ffff3f5f9e92ab3871d11500"
       ],
-      "currentSha256": "c6500a340d3700b1760f9af136938b69f7d61bfb64aac85d70def3f77b7f83d3"
+      "sha256AtChecksumCommit": "c6500a340d3700b1760f9af136938b69f7d61bfb64aac85d70def3f77b7f83d3"
     },
     {
       "path": "tsconfig.json",
@@ -5711,7 +5711,9 @@
         "b825ea18c2b574f39016917cb2a449a0b6f58887",
         "481d7b599b7961aa2d5753125d8ba1e338914790"
       ],
-      "currentSha256": "745e520d86a12aae37fa00eb1b6a66a62a7269570f1bf27b13d9f7b3fd585137"
+      "sha256AtChecksumCommit": "745e520d86a12aae37fa00eb1b6a66a62a7269570f1bf27b13d9f7b3fd585137"
     }
-  ]
+  ],
+  "checksumCommit": "cf00c58500d6e914e90a4c20e0f90f5485ce3470",
+  "checksumScope": "Document/data bytes at the first repaired candidate; all hashes verified against this actual Git commit. Later CI-driven amendments are visible in Git history."
 }

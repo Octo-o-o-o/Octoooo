@@ -4,7 +4,7 @@
 
 范围从 2026-09-25 00:00:00 +08:00 至输入 HEAD `454c09612d154de09f9e43eea3e166417701ff87`。使用 Git 历史，不用 checkout mtime。20 个 commit（含两次 merge）、1179 个变更路径；247 份文档/结构化资料/CI 路径，其中 104 份 Markdown、2 份文本正文、138 份 JSON、2 份 CI YAML 与 1 份无扩展资料。另有 44 个实现配置/fixture 路径，单列清单与逐路径表，不混入资料计数。merge 逐父展开，故路径数比忽略 merge diff 的初始列表多 3。
 
-完整 SHA、commit 逐路径、文档逐 commit 与当前文件 SHA256 见[输入清单](2026-10-02-week-reconciliation-inventory.json)；[文档逐路径表](2026-10-02-week-reconciliation-ledger.md)覆盖每个资料路径。清单只固定本次输入和覆盖范围，不把路径登记当作逐句正确性或全运行状态证明。
+完整 SHA、commit 逐路径、文档逐 commit 与首批修复 commit `cf00c58` 的固定快照 SHA256（全部对真实 Git blob 复核一致） 见[输入清单](2026-10-02-week-reconciliation-inventory.json)；[文档逐路径表](2026-10-02-week-reconciliation-ledger.md)覆盖每个资料路径。清单只固定本次输入和覆盖范围，不把路径登记当作逐句正确性或全运行状态证明。
 
 ## 整合与清理范围
 
@@ -92,3 +92,7 @@ Harmony 补充构建发现新增测试缺少 ArkTS 显式类型，修正为 `Syn
 `.gitattributes` 设置 `* text=auto eol=lf`，vendored C 上游文件用 `-text` 保持记录的原始字节。不改本机/global Git config，不跳过生成一致性门。实际 `core.autocrlf=true` 仓外 checkout-index 对 2247 个现存普通文件比较字节，0 漂移；临时目录已清理。原 Windows run 的失败日志保存在 `remote/windows-failed.log`，修复后的平台 gate 仍必须重新执行。
 
 第二次 Windows run 36959714042 已通过 workspace/合同包与原生 addon 编译，但制品构建的直接 Node 调用没有 `npm_execpath`。按固定 [pnpm/action-setup 源码](https://raw.githubusercontent.com/pnpm/action-setup/b906affcce14559ad1aafd4ab0e942779e9f58b1/src/install-pnpm/run.ts) 的 `PNPM_HOME=node_modules/.bin` 布局，resolver 增加 `../pnpm/bin/pnpm.cjs`，保持 Node + 参数数组，不解析 `.cmd` 或启用 shell。真实 Node 假 CLI 验证参数字面完整性，独立源码复核无阻断；实际平台门仍重跑。
+
+### Public CI 停止竞态修正
+
+`d9a4fb7` Public run 36959401838 的 Chromium 离线/重连两用例等待 Gateway.stop 超时；同源下一版 `d2cbef8` Public run 36959714029 全部成功，属于需收束的真实连接竞态，不能用后次成功抹掉先次失败。真实 TCP incomplete HTTP headers 反例修复前 exit 1，证明 main listener stop 仍等待活动连接。修复为所有 listener 先 close 拒绝新连接、再 closeAllConnections、最后等待 close callback；worker/readiness/持久化收束顺序保留。修复后 65 Gateway tests 与两离线浏览器用例通过，独立源码复核无阻断；19 个浏览器 skipped 为这次定向 -t 过滤，完整 gate 另验。HTTP 响应丢失不回滚已提交事务，仍由现有幂等/unknown 机制核对。日志：`http-stop-before.log`、`http-stop-after.log`、`offline-browser-focused.log`。
