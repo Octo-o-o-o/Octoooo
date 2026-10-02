@@ -96,3 +96,5 @@ Harmony 补充构建发现新增测试缺少 ArkTS 显式类型，修正为 `Syn
 ### Public CI 停止竞态修正
 
 `d9a4fb7` Public run 36959401838 的 Chromium 离线/重连两用例等待 Gateway.stop 超时；同源下一版 `d2cbef8` Public run 36959714029 全部成功，属于需收束的真实连接竞态，不能用后次成功抹掉先次失败。真实 TCP incomplete HTTP headers 反例修复前 exit 1，证明 main listener stop 仍等待活动连接。修复为所有 listener 先 close 拒绝新连接、再 closeAllConnections、最后等待 close callback；worker/readiness/持久化收束顺序保留。修复后 65 Gateway tests 与两离线浏览器用例通过，独立源码复核无阻断；19 个浏览器 skipped 为这次定向 -t 过滤，完整 gate 另验。HTTP 响应丢失不回滚已提交事务，仍由现有幂等/unknown 机制核对。日志：`http-stop-before.log`、`http-stop-after.log`、`offline-browser-focused.log`。
+
+第三次 Windows run 36960959338 已越过 CLI 与 Gateway/Web 制品构建，但 `build-windows.ts` 写 `windows-validation/delivery-source.json` 前未创建父目录，干净 checkout 的 ENOENT 暴露本地旧产物依赖。已在该写入点创建验证目录；不提交旧 artifacts，不缩减测试步骤。

@@ -14,5 +14,6 @@ cpSync("artifacts/windows-tools/node/node-v22.23.2-win-x64/node.exe", join(stage
 cpSync("artifacts/windows-tools/node/node-v22.23.2-win-x64/LICENSE", join(stage, "NODE-LICENSE.txt"));
 const metadata = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
 writeFileSync(join(stage, "gateway/package.json"), JSON.stringify({name:"@anyvia/windows-gateway",version:metadata.version,type:"module",anyviaRuntime:{platform:process.platform,arch:process.arch,abi:process.versions.modules}},null,2));
+mkdirSync("artifacts/windows-validation", { recursive: true });
 writeFileSync("artifacts/windows-validation/delivery-source.json", JSON.stringify({ directory, stage }, null, 2));
 console.log(stage);
