@@ -90,3 +90,5 @@ Harmony 补充构建发现新增测试缺少 ArkTS 显式类型，修正为 `Syn
 ### Windows 远端反馈修正
 
 `.gitattributes` 设置 `* text=auto eol=lf`，vendored C 上游文件用 `-text` 保持记录的原始字节。不改本机/global Git config，不跳过生成一致性门。实际 `core.autocrlf=true` 仓外 checkout-index 对 2247 个现存普通文件比较字节，0 漂移；临时目录已清理。原 Windows run 的失败日志保存在 `remote/windows-failed.log`，修复后的平台 gate 仍必须重新执行。
+
+第二次 Windows run 36959714042 已通过 workspace/合同包与原生 addon 编译，但制品构建的直接 Node 调用没有 `npm_execpath`。按固定 [pnpm/action-setup 源码](https://raw.githubusercontent.com/pnpm/action-setup/b906affcce14559ad1aafd4ab0e942779e9f58b1/src/install-pnpm/run.ts) 的 `PNPM_HOME=node_modules/.bin` 布局，resolver 增加 `../pnpm/bin/pnpm.cjs`，保持 Node + 参数数组，不解析 `.cmd` 或启用 shell。真实 Node 假 CLI 验证参数字面完整性，独立源码复核无阻断；实际平台门仍重跑。

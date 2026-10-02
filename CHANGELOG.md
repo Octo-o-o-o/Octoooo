@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-02 — 周更新核对修复
+
+- 修复官方 quota 子进程失败收束、账号与 Windows CLI/环境；补齐 B1 私有配置 ACL 入口。
+- 修复多端余额/今日费用的币种与小数、Android 项目语音提交/松手/权限晚回调。
+- 修复 Windows 构建前置包、工具链定位、路径与 LF 字节门禁；统一合同权威说明。
+- 两个独立源码 reviewer 的发现已关闭；完整覆盖、实际检查与平台边界见 [核对报告](docs/review/2026-10-02-week-reconciliation.md)。
+
 ## Unreleased — source-delivery B1 / official quota / Windows desktop (2026-10-01)
 
 These entries are committed on main and unpublished; they are not releases or public support announcements.
