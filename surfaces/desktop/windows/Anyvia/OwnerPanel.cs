@@ -25,7 +25,7 @@ public sealed class OwnerPanel : Form
         };
         core.WebResourceRequested+=redirect;
         try {
-            await Evaluate("fetch('/__anyvia-redirect-test',{headers:{Authorization:'Bearer '+sessionStorage.getItem('octoooo.ownerToken')}}).catch(()=>{})");
+            await Evaluate("fetch('/__anyvia-redirect-test',{headers:{Authorization:'Bearer '+"+JsonSerializer.Serialize(host.OwnerToken)+"}}).catch(()=>{})");
             await Task.Delay(700);
         } finally {core.WebResourceRequested-=redirect;}
         EventHandler<CoreWebView2WebResourceRequestedEventArgs> mainRedirect=(_,e)=>{
@@ -127,19 +127,25 @@ public sealed class OwnerPanel : Form
         var script = $$$$"""
         if(window.top===window && location.origin==={{{{Json(host.Origin)}}}} && location.pathname==='/owner') {
           Object.defineProperty(window,'__ANYVIA_DESKTOP__',{value:true});
-          sessionStorage.setItem('octoooo.ownerToken',{{{{Json(host.OwnerToken)}}}});
+          let credential={{{{Json(host.OwnerToken)}}}};
+          const send=value=>window.chrome.webview.postMessage(value);
+          Object.defineProperty(window,'__ANYVIA_DESKTOP_BRIDGE__',{value:Object.freeze({
+            takeOwnerToken:()=>{const value=credential;credential='';return value;},
+            reset:()=>send({kind:'reset'})
+          })});
+          const identityKey='anyvia.device.v1:'+location.origin;
+          localStorage.setItem(identityKey,JSON.stringify({id:{{{{Json(host.State.id)}}}},token:{{{{Json(host.State.token)}}}}}));
           localStorage.setItem('octoooo.deviceId',{{{{Json(host.State.id)}}}});
           const token={{{{Json(host.State.token)}}}};
           if(token) localStorage.setItem('octoooo.deviceToken',token); else localStorage.removeItem('octoooo.deviceToken');
           const keys={{{{Json(PreferenceKeys)}}}};
           const prefs={{{{Json(host.State.preferences)}}}};
           for(const key of keys) { if(Object.hasOwn(prefs,key)) localStorage.setItem(key,prefs[key]); else localStorage.removeItem(key); }
-          const send=value=>window.chrome.webview.postMessage(value);
-          window.webkit={messageHandlers:{anyviaReset:{postMessage:()=>send({kind:'reset'})}}};
+
           const put=Storage.prototype.setItem, remove=Storage.prototype.removeItem, clear=Storage.prototype.clear;
           function report(key){
             if(keys.includes(key))send({kind:'preference',key,value:localStorage.getItem(key)});
-            if(key==='octoooo.deviceToken'||key==='octoooo.deviceId')send({kind:'identity',id:localStorage.getItem('octoooo.deviceId'),token:localStorage.getItem('octoooo.deviceToken')});
+            if(key===identityKey){try{const value=JSON.parse(localStorage.getItem(identityKey));if(value)send({kind:'identity',id:value.id,token:value.token??null});}catch{}}
           }
           Storage.prototype.setItem=function(key,value){put.call(this,key,value);if(this===localStorage)report(key);};
           Storage.prototype.removeItem=function(key){remove.call(this,key);if(this===localStorage)report(key);};

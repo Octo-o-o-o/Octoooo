@@ -1,6 +1,6 @@
 # 2026-10-02 最近一周双向核对与修复
 
-状态：可判断修复已实施；两个 subagent 独立源码 review 的已报告问题全部关闭。本机检查与最终源代码 clean HEAD `c5f4a2f` 的完整 gate 通过，GitHub 同步/CI 在提交后核验；最新远端状态以对应 HEAD 的 Actions 及本次最终回复为准。未公开发行、未替换日用实例。
+状态：可判断修复已实施；两个 subagent 持续交叉复核；最新 Windows bridge 与 SQLite 辅助文件反馈正在关闭。本机检查与最终源代码 clean HEAD `c5f4a2f` 的完整 gate 通过，GitHub 同步/CI 在提交后核验；最新远端状态以对应 HEAD 的 Actions 及本次最终回复为准。未公开发行、未替换日用实例。
 
 范围从 2026-09-25 00:00:00 +08:00 至输入 HEAD `454c09612d154de09f9e43eea3e166417701ff87`。使用 Git 历史，不用 checkout mtime。20 个 commit（含两次 merge）、1179 个变更路径；247 份文档/结构化资料/CI 路径，其中 104 份 Markdown、2 份文本正文、138 份 JSON、2 份 CI YAML 与 1 份无扩展资料。另有 44 个实现配置/fixture 路径，单列清单与逐路径表，不混入资料计数。merge 逐父展开，故路径数比忽略 merge diff 的初始列表多 3。
 
@@ -98,3 +98,5 @@ Harmony 补充构建发现新增测试缺少 ArkTS 显式类型，修正为 `Syn
 `d9a4fb7` Public run 36959401838 的 Chromium 离线/重连两用例等待 Gateway.stop 超时；同源下一版 `d2cbef8` Public run 36959714029 全部成功，属于需收束的真实连接竞态，不能用后次成功抹掉先次失败。真实 TCP incomplete HTTP headers 反例修复前 exit 1，证明 main listener stop 仍等待活动连接。修复为所有 listener 先 close 拒绝新连接、再 closeAllConnections、最后等待 close callback；worker/readiness/持久化收束顺序保留。修复后 65 Gateway tests 与两离线浏览器用例通过，独立源码复核无阻断；19 个浏览器 skipped 为这次定向 -t 过滤，完整 gate 另验。HTTP 响应丢失不回滚已提交事务，仍由现有幂等/unknown 机制核对。日志：`http-stop-before.log`、`http-stop-after.log`、`offline-browser-focused.log`。
 
 第三次 Windows run 36960959338 已越过 CLI 与 Gateway/Web 制品构建，但 `build-windows.ts` 写 `windows-validation/delivery-source.json` 前未创建父目录，干净 checkout 的 ENOENT 暴露本地旧产物依赖。已在该写入点创建验证目录；不提交旧 artifacts，不缩减测试步骤。
+
+第四次 Windows run 36961303727 常规 NTFS ACL/拒绝 broad ACL、hardlink、junction、ancestor pinning 检查通过，SQLite sidecars 失败；增加底层 cause 日志继续定位，不放宽判定。独立评审同时发现 Windows OwnerPanel 尚使用旧 storage Owner 凭据、旧 identity 键与 legacy 走查入口，现行 React 已消费一次性内存 bridge 与 Gateway 绑定身份键，正在对齐并等待真实 WebView2 走查。

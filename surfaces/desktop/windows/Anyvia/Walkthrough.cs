@@ -28,6 +28,7 @@ internal static class Walkthrough
         async Task Check(string name,Func<Task> action){try{await action();results.Add(new{name,passed=true});}catch(Exception e){results.Add(new{name,passed=false,error=e.Message});throw;}}
         static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
         async Task<string> Eval(string js)=>await panel!.Evaluate(js);
+        async Task WaitFor(string expression){for(int i=0;i<120;i++){if(await Eval("Boolean("+expression+")")=="true")return;await Task.Delay(250);}throw new InvalidOperationException("Panel condition timed out: "+expression);}
         fixture.Shown+=async(_,_)=>{
             int exit=0;
             try{
@@ -42,19 +43,21 @@ internal static class Walkthrough
                     for(int i=0;i<120;i++){await Task.Delay(250);if(panel.Loaded && (await Eval("String(!!document.querySelector('#desktop-connect'))")).Contains("true"))break;}
                     Require(panel.Loaded,"Panel did not load");
                     await Task.Delay(1500);
-                    Require((await Eval("String(window.__ANYVIA_DESKTOP__===true && sessionStorage.getItem('octoooo.ownerToken')?.length>20)")).Contains("true"),"Owner bootstrap missing");
+                    Require((await Eval("String(window.__ANYVIA_DESKTOP__===true && sessionStorage.getItem('octoooo.ownerToken')===null && localStorage.getItem('octoooo.ownerToken')===null && window.__ANYVIA_DESKTOP_BRIDGE__.takeOwnerToken()==='')")).Contains("true"),"Owner bootstrap missing");
                 });
                 await Check("programmatic-first-connect",async()=>{
                     string response=await Eval("JSON.stringify([...document.querySelectorAll('button')].map(b=>({id:b.id,text:b.textContent})))");
                     File.WriteAllText(Path.Combine(output,"panel-buttons.json"),response);
-                    string clicked=await Eval("(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('连接本机面板'));if(!b)return false;b.click();return true;})()");
+                    string clicked=await Eval("(()=>{const b=document.querySelector('#desktop-connect');if(!b||b.disabled)return false;b.click();return true;})()");
                     Require(clicked=="true","Connect button not found");
                     for(int i=0;i<80;i++){await Task.Delay(250);if(host.State.token is not null)break;}
                     Require(host.State.token is not null,"No paired device credential");
                 });
                 await Check("synthetic-message-rendered",async()=>{
                     await host.Tool("cli",null,"send","Windows 安装验收合成消息","--title","本机连接已就绪");
-                    await Eval("document.querySelector('[data-nav=inbox]').click();document.querySelector('#inbox-scope-owner').click()");
+                    await Eval("[...document.querySelectorAll('button')].find(b=>b.textContent==='打开 Owner Console').click()");
+                    await WaitFor("document.querySelector('[data-nav=studio]')");
+                    await Eval("document.querySelector('[data-nav=history]').click()");
                     for(int i=0;i<60;i++){await Task.Delay(250);if((await Eval("document.body.innerText")).Contains("本机连接已就绪")){await panel!.CapturePanel(Path.Combine(output,"installed-panel-message.png"));return;}}
                     File.WriteAllText(Path.Combine(output,"panel-text-failure.json"),await Eval("document.body.innerText"));
                     throw new InvalidOperationException("Synthetic message not rendered");
@@ -93,12 +96,12 @@ internal static class Walkthrough
                     for(int i=0;i<80 && host.State.token is not null;i++)await Task.Delay(250);
                     Require(host.State.token is null,"Revoked device token persisted");
                     await Eval("location.reload()");await Task.Delay(1500);
-                    Require(await Eval("localStorage.getItem('octoooo.deviceToken')")=="null","Revoked token resurrected on reload");
+                    Require(await Eval("JSON.parse(localStorage.getItem('anyvia.device.v1:'+location.origin)).token??null")=="null","Revoked token resurrected on reload");
                 });
                 await Check("reset-reload-does-not-restore-token",async()=>{
-                    await Eval("window.chrome.webview.postMessage({kind:'reset'})");await Task.Delay(2000);
+                    await Eval("window.__ANYVIA_DESKTOP_BRIDGE__.reset()");await Task.Delay(2000);
                     Require(host.State.token is null,"Reset token retained");
-                    Require(await Eval("localStorage.getItem('octoooo.deviceToken')")=="null","Old token restored after reload");
+                    Require(await Eval("JSON.parse(localStorage.getItem('anyvia.device.v1:'+location.origin)).token??null")=="null","Old token restored after reload");
                 });
                 await panel!.CapturePanel(Path.Combine(output,"installed-panel-reset.png"));
                 panel.Close();
