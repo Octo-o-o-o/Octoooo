@@ -2,13 +2,13 @@
 
 范围：2026-09-27 00:00:00 +08:00 至输入 main `f08e18ccff193dfeda09d52f338b54dfeb7ad084`，另纳入本机未提交 Linux 待机工作。Git author/committer 日期及 merge 逐父展开用于追踪，不用 checkout mtime。34 commit、1193变更路径、299份Markdown/文本/JSON/YAML资料和配置（其中106 Markdown），完整双向关系见[逐路径表](2026-10-04-week-reconciliation-ledger.md)与[固定输入清单](2026-10-04-week-reconciliation-inventory.json)。
 
-状态：本机适用工程门已通过；固定候选57c31c2的两个fresh只读subagent均发现2个Linux P2；已实施修复并复跑Linux全组检查，增量独立复核待执行，GitHub本轮候选CI尚待推送后验证。此状态不表示发布、真机或全部历史路线完成。
+状态：可判断工程修复已完成；两个fresh只读subagent初轮发现的P2及验收缺口已修复，增量复核无成立的剩余阻断。两个固定候选、覆盖边界及逐clone裁决见[独立复核记录](2026-10-04-cross-review-and-clone-reconciliation.md)。本机适用检查通过；最终候选GitHub同步及CI以对应提交Actions终态核验，清理在同步确认后执行。不是实体设备、全部历史路线或公开发行验收。
 
 ## 整合裁决
 
-检查主工作区、WorkSpace、Codex/Cursor worktrees及/tmp中排除依赖/构建目录的Git checkout。本仓仅main和主worktree；取回origin后全部已知refs均为main祖先，无额外待合并commit。当前未提交Linux工作保留并纳入候选。
+检查主工作区、WorkSpace、Codex/Cursor worktrees及/tmp；随后扩大扫描Codex tasks、Documents、Desktop及artifacts内导出clone，共检查951个Git仓库并匹配17个本项目checkout。本仓仅main和主worktree；取回origin后全部已知refs均为main祖先，无额外待合并commit。当前未提交Linux工作保留并纳入候选。
 
-`/tmp/anyvia-attention-20261001/candidate`独立clone的两个分支也是main祖先。60个dirty/untracked输入逐项核对：26文件字节匹配已合入`a2cf8a3`的历史内容、28个删除已有main体现、6文件diff只涉及后来B1接线、official quota依赖注入或unused清理；无独有实现需要覆盖回main。恢复备份位于仓外`Octoooo-task-artifacts/reconciliation-20261004`，清理只在push确认后执行。`.playwright-browsers`等缓存不视为源码或待合并功能。
+`/tmp/anyvia-attention-20261001/candidate`独立clone的两个分支也是main祖先。60个dirty/untracked输入逐项核对：26文件字节匹配已合入`a2cf8a3`的历史内容、28个删除已有main体现、6文件diff只涉及后来B1接线、official quota依赖注入或unused清理；无独有实现需要覆盖回main。随后发现15个旧artifacts导出clone（32661文件），全部分支祖先、32040文件匹配历史，其余621文件归并为70变体经两个reviewer逐项判断为已被后续完善替代/空白/独有参考网页，没有有效产品更新需回填。完整备份及一次真实恢复已验证，见独立复核记录。恢复备份位于仓外`Octoooo-task-artifacts/reconciliation-20261004`，清理只在push确认后执行。`.playwright-browsers`等缓存不视为源码或待合并功能。
 
 ## 方案与实施的裁决
 
