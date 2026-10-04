@@ -19,6 +19,12 @@ struct Handle {
 static void require(bool ok, const char* what) {
   if (!ok) throw std::runtime_error(std::string(what) + ": " + std::to_string(GetLastError()));
 }
+static ULONGLONG decoderStarted = 0;
+static void phase(const char* name) {
+  fprintf(stderr,"Anyvia decoder phase=%s elapsedMs=%llu\n",name,
+    static_cast<unsigned long long>(GetTickCount64()-decoderStarted));
+  fflush(stderr);
+}
 static std::wstring quote(const std::wstring& s) {
   std::wstring out=L"\""; unsigned slashes=0;
   for (wchar_t c:s) {
@@ -35,7 +41,7 @@ struct Container {
     wchar_t value[40];StringFromGUID2(id,value,40);name=L"Anyvia.Decoder."+std::wstring(value);
     require(SUCCEEDED(CreateAppContainerProfile(name.c_str(),L"Anyvia isolated decoder",L"Ephemeral decoder",nullptr,0,&sid)),"create sandbox");
   }
-  ~Container(){if(sid){FreeSid(sid);DeleteAppContainerProfile(name.c_str());}}
+  ~Container(){if(sid){FreeSid(sid);phase("profile-cleanup-start");DeleteAppContainerProfile(name.c_str());phase("profile-cleanup-end");}}
 };
 // Pin each component; reject reparse points and hardlinks before granting the
 // new sandbox SID read/execute on the staging directory and its decoder modules and Node executable.
@@ -62,14 +68,16 @@ struct Stage {
   }
 };
 int wmain(int argc,wchar_t** argv) {
+  decoderStarted=GetTickCount64();phase("helper-start");
   try {
     require(argc>=2&&argc<=8,"arguments");std::wstring dir=argv[1];
     require(dir.size()>3&&dir[1]==L':'&&dir[2]==L'\\'&&dir.find(L':',2)==std::wstring::npos,"stage path");
     require(dir.find(L"..") == std::wstring::npos&&dir.back()!=L'\\',"canonical stage");
-    Container container;Stage stage;
+    Container container;phase("profile-created");Stage stage;
     for(size_t i=3;i<dir.size();++i)if(dir[i]==L'\\')stage.pin(dir.substr(0,i),false);
     stage.grant(stage.pin(dir,true),container.sid);
     for(auto name:{L"node.exe",L"decode-pack.mjs",L"inspect-pack.mjs",L"avatar-limits.mjs"})stage.grant(stage.pin(dir+L"\\"+name,true),container.sid);
+    phase("stage-granted");
     bool selfcheck=argc>2&&std::wstring(argv[2])==L"--self-check";
     std::wstring command=quote(dir+L"\\node.exe");
     // The OS selfcheck deliberately omits Node permissions to prove the Windows
@@ -104,12 +112,15 @@ int wmain(int argc,wchar_t** argv) {
     environment.push_back(0);
     PROCESS_INFORMATION process{};
     require(CreateProcessW((dir+L"\\node.exe").c_str(),command.data(),nullptr,nullptr,TRUE,CREATE_SUSPENDED|CREATE_NO_WINDOW|CREATE_UNICODE_ENVIRONMENT|EXTENDED_STARTUPINFO_PRESENT,environment.data(),dir.c_str(),&startup.StartupInfo,&process),"create decoder");
+    phase("child-created");
     Handle child,thread;child.h=process.hProcess;thread.h=process.hThread;
     if(!AssignProcessToJobObject(job.h,child.h)){TerminateProcess(child.h,1);throw std::runtime_error("assign decoder job");}
     Handle token;require(OpenProcessToken(child.h,TOKEN_QUERY,&token.h),"child token");DWORD appContainer=0,returned=0;
     require(GetTokenInformation(token.h,TokenIsAppContainer,&appContainer,sizeof(appContainer),&returned)&&appContainer==1,"sandbox token");
     require(ResumeThread(thread.h)!=DWORD(-1),"resume decoder");
+    phase("child-resumed");
     if(WaitForSingleObject(child.h,7000)!=WAIT_OBJECT_0){TerminateJobObject(job.h,1);WaitForSingleObject(child.h,2000);throw std::runtime_error("decoder timeout");}
+    phase("child-exited");
     PROCESS_MEMORY_COUNTERS memory{};memory.cb=sizeof(memory);
     require(GetProcessMemoryInfo(child.h,&memory,sizeof(memory)),"decoder memory");
     fprintf(stderr,"Anyvia decoder peakRss=%llu\n",static_cast<unsigned long long>(memory.PeakWorkingSetSize));

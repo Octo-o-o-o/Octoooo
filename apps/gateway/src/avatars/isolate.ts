@@ -107,6 +107,7 @@ function runDecoder(extraArgs: string[], stdin?: Buffer): Promise<unknown> {
   const launch = sandboxLaunch(extraArgs);
   if (launch === null) return Promise.reject(new ClientError(permissionFlag() === null ? "解码隔离需要 Node.js 20 或更新版本，已关闭图片包导入" : "图片包导入需要受限解码环境：macOS 请准备本地 anyvia-avatar-decoder:1 Docker 镜像；Linux 需要 bwrap 和 prlimit"));
   return new Promise((resolve, reject) => {
+    const started = performance.now();
     const child = spawn(launch.command, launch.args, {
       cwd: launch.cwd,
       stdio: launch.stdioJson ? ["pipe", "pipe", "pipe"] : launch.container ? ["pipe", "pipe", "ignore"] : ["pipe", "ignore", "ignore", "ipc"],
@@ -118,10 +119,35 @@ function runDecoder(extraArgs: string[], stdin?: Buffer): Promise<unknown> {
     });
     let settled = false;
     let stdioResult: string | undefined;
+    let outputBytes = 0;
+    let diagnosticTail = "";
+    let nativePhase = "not-observed";
+    let nativeElapsedMs = 0;
+    let inputFinished = false;
+    let outputEnded = false;
+    let helperExited = false;
+    let failureReason: string | undefined;
+    const phasesAllowed = new Set(["helper-start", "profile-created", "stage-granted", "child-created", "child-resumed", "child-exited", "profile-cleanup-start", "profile-cleanup-end"]);
+    const phaseTimes: Record<string, number> = {};
     child.stderr?.on("data", (data: Buffer) => {
       const sample = /Anyvia decoder peakRss=(\d+)/.exec(data.toString("utf8"));
       if (sample) lastDecoderRssBytes = Math.max(lastDecoderRssBytes, Number(sample[1]));
+      if (process.platform === "win32") {
+        diagnosticTail = (diagnosticTail + data.toString("utf8")).slice(-8192);
+        const phases = [...diagnosticTail.matchAll(/^Anyvia decoder phase=([a-z-]{1,40}) elapsedMs=(\d{1,12})\r?\n/gm)];
+        for (const sample of phases) if (phasesAllowed.has(sample[1]!)) {
+          nativePhase = sample[1]!; nativeElapsedMs = Number(sample[2]);
+          phaseTimes[nativePhase] = nativeElapsedMs;
+        }
+      }
     });
+    const diagnose = (event: string, exitCode?: number | null) => {
+      if (process.platform === "win32") console.warn(JSON.stringify({ event, reason: failureReason,
+        mode: extraArgs.includes("--self-check") ? "self-check" : "pack", elapsedMs: Math.round(performance.now() - started),
+        nativePhase, nativeElapsedMs, phaseTimes, inputFinished, outputBytes, outputEnded, helperExited, exitCode }));
+    };
+    child.stdin?.once("finish", () => { inputFinished = true; });
+    child.once("exit", () => { helperExited = true; });
     const cleanupContainer = () => {
       if (launch.container) {
         const cleanup = spawn("docker", ["rm", "-f", launch.container], { stdio: "ignore" });
@@ -132,6 +158,8 @@ function runDecoder(extraArgs: string[], stdin?: Buffer): Promise<unknown> {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      failureReason = message;
+      diagnose("avatar.decoder.failed");
       child.kill("SIGKILL");
       cleanupContainer();
       reject(new ClientError(message));
@@ -143,6 +171,7 @@ function runDecoder(extraArgs: string[], stdin?: Buffer): Promise<unknown> {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      if (performance.now() - started >= 4000) diagnose("avatar.decoder.slow-complete");
       if (!launch.container && !launch.stdioJson) child.kill("SIGKILL");
       resolve(message);
     };
@@ -151,21 +180,24 @@ function runDecoder(extraArgs: string[], stdin?: Buffer): Promise<unknown> {
       const chunks: Buffer[] = []; let bytes = 0;
       child.stdout?.on("data", (chunk: Buffer) => {
         bytes += chunk.length;
+        outputBytes = bytes;
         if (bytes > 48 * 1024 * 1024) { fail("解码输出过大"); return; }
         chunks.push(chunk);
       });
       child.stdout?.once("end", () => {
+        outputEnded = true;
         if (launch.stdioJson) { stdioResult = Buffer.concat(chunks).toString("utf8"); return; }
         try { receive(JSON.parse(Buffer.concat(chunks).toString("utf8"))); } catch { fail("解码进程未返回有效结果"); }
       });
     }
     child.once("error", () => fail("解码进程失败"));
     child.stdin?.on("error", () => fail("解码输入失败"));
-    child.once("close", () => {
+    child.once("close", (code) => {
       if (launch.stdioJson && stdioResult !== undefined) {
         try { receive(JSON.parse(stdioResult)); } catch { fail("解码进程未返回有效结果"); }
       }
       fail("解码进程未返回结果");
+      if (failureReason) diagnose("avatar.decoder.closed-after-failure", code);
       rmSync(launch.cwd, { recursive: true, force: true });
     });
     if (stdin !== undefined) {

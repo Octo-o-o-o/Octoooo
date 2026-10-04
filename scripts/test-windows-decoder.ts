@@ -19,7 +19,15 @@ async function probe(name:string,source:string,check:(result:ReturnType<typeof s
   const before=Date.now();
   // Self-check mode omits Node's permission flag: these are OS boundary tests.
   const result=spawnSync(resolve("artifacts/windows-native/anyvia-decoder.exe"),[stage,"--self-check"],{encoding:"utf8",env:{...process.env,ANYVIA_TEST_SECRET:"must-not-inherit"},timeout:12_000,windowsHide:true,maxBuffer:65536});
-  try{check(result,Date.now()-before);results.push({name,passed:true,elapsedMs:Date.now()-before,exitCode:result.status});}finally{rmSync(stage,{recursive:true,force:true,maxRetries:10,retryDelay:50});}
+  try{
+    check(result,Date.now()-before);
+    const phases=[...String(result.stderr).matchAll(/^Anyvia decoder phase=([a-z-]+) elapsedMs=(\d+)\r?\n/gm)].map(match=>({phase:match[1],elapsedMs:Number(match[2])}));
+    assert.equal(phases[0]?.phase,"helper-start");
+    assert.equal(phases.at(-1)?.phase,"profile-cleanup-end");
+    for(let i=1;i<phases.length;i++)assert(phases[i]!.elapsedMs>=phases[i-1]!.elapsedMs);
+    assert(phases.some(p=>p.phase==="child-resumed"));
+    results.push({name,passed:true,elapsedMs:Date.now()-before,exitCode:result.status,phases});
+  }finally{rmSync(stage,{recursive:true,force:true,maxRetries:10,retryDelay:50});}
 }
 try{
   await probe("os-boundaries",`import fs from 'node:fs';import net from 'node:net';
