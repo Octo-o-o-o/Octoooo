@@ -20,6 +20,8 @@ struct AmbientPrefs {
     bool shuffle = false;
     bool want_play = false;
     bool minimal = false;
+    // 待机页背景预设：photos / none / tide / drift / orbit / chimes / lanterns / loop，与照片轮播互斥，详见 ui/StandbyMotion.h。
+    std::string motion = "photos";
     // 字体大小档位：-1 紧凑 / 0 默认 / +1~+3 放大。
     int font_step = 0;
     // 页面配置：order 存用户排过的页面 id（空 = 注册表默认顺序）；

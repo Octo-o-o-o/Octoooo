@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(anyvia_display_core STATIC
   src/assistant/RoundState.cpp
+  src/audio/HitlChime.cpp
   src/audio/PcmMix.cpp
   src/identity/Identity.cpp
   src/platform/Endpoint.cpp

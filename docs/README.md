@@ -44,3 +44,5 @@
 | [P240 可行性](P240_FEASIBILITY.md) | 音频、按键实测与尚不支持的功能 |
 
 `00-inputs/` 是参考输入；`review/` 是带日期的历史证据与新审查；`device-surface-kit/` 和 `image2code/` 是合成设计材料。设计图不能证明原生实现、物理设备或真实来源完成。旧报告中的控制面绝对路径和 ignored artifact 只在当时本机有效，源码仓库不公开私有证据或凭据。历史架构剩余验收与整合准备：见 [连续实施记录追加段](review/2026-09-22-architecture-continuation-execution.md#剩余验收与整合准备2026-09-22-追加)，历史整合候选在 `artifacts/architecture-acceptance-integration/`；代码验收基线在 `artifacts/architecture-acceptance-review/`，包含当时后续文档与 Harmony 顺序补验的历史完整候选在 `artifacts/architecture-simulator-continuation/`。
+
+最近一次一周源码整合、双向追踪、修复与验证见[10月4日核对报告](review/2026-10-04-week-reconciliation.md)。历史方案/设备/发布状态保持其各自证据边界。

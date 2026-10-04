@@ -16,6 +16,7 @@
 #include "ui/AgentMark.h"
 #include "ui/ConsumptionPanel.h"
 #include "ui/DisplaySkin.h"
+#include "ui/StandbyMotion.h"
 #include "ui/AdjustmentHud.h"
 #include "platform/AdjustmentKeyMode.h"
 
@@ -29,6 +30,7 @@
 #include <QLinearGradient>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPolygonF>
 #include <QPen>
 #include <QRasterWindow>
@@ -309,6 +311,7 @@ void apply_cw270(QPainter* p, int fb_h) {
 }
 
 class ShellWindow : public QRasterWindow {
+    friend class ShellWindowTest;
 public:
     explicit ShellWindow(anyvia::display::Identity identity, QString endpoint, anyvia::display::KeyPad* keys)
         : identity_(std::move(identity)), endpoint_(std::move(endpoint)), keys_(keys),
@@ -344,13 +347,14 @@ public:
             }
             if (recording_) level_ = anyvia::display::smooth_level(level_, capture_.level());
             else if (!voice_open_) level_ = 0;
-            if (!voice_open_ && page_ != Page::Standby && session_->paired() && idle_sec_ > 0) {
+            if (!voice_open_ && !motion_picker_ && !pages_editor_ && page_ != Page::Standby && session_->paired() && idle_sec_ > 0) {
                 idle_ticks_ += clock_.interval();
                 if (idle_ticks_ >= idle_sec_ * 1000 && page_index(Page::Standby) >= 0) {
                     page_ = Page::Standby;
                 }
             }
-            if (page_ == Page::Standby && prefs_.photos && photos_.size() > 1) {
+            if (page_ == Page::Standby && prefs_.photos && photos_.size() > 1 &&
+                effective_motion() == anyvia::display::StandbyMotion::Photos) {
                 const qint64 now_ms = QDateTime::currentMSecsSinceEpoch();
                 if (photo_anchor_ == 0) photo_anchor_ = now_ms;
                 if (now_ms - photo_anchor_ >= anyvia::display::kPhotoIntervalMs) {
@@ -362,13 +366,16 @@ public:
                 photo_anchor_ = 0;
             }
             const bool toast = QDateTime::currentMSecsSinceEpoch() < volume_until_;
-            const bool animate = voice_open_ || recording_ || dragging_ || music_.status().playing;
-            clock_.setInterval(animate || toast ? (music_.status().playing && !voice_open_ && !recording_ ? 100 : 33)
+            const bool motion_anim = page_ == Page::Standby && !screen_off_ &&
+                                     anyvia::display::motion_animated(effective_motion());
+            const bool animate = voice_open_ || recording_ || dragging_ || music_.status().playing || motion_anim;
+            clock_.setInterval(animate || toast ? (music_.status().playing && !voice_open_ && !recording_ && !motion_anim ? 100 : 33)
                                                 : 1000);
             update();
         });
         clock_.start();
         QObject::connect(session_, &anyvia::display::GatewaySession::changed, this, [this] {
+            if (!session_->paired()) preview_active_ = false;
             consider_hitl();
             update();
         });
@@ -425,6 +432,10 @@ protected:
             draw_pages_editor(&p, w, h);
             return;
         }
+        if (motion_picker_) {
+            draw_motion_picker(&p, w, h);
+            return;
+        }
         if (can_swipe() && drag_dx_ != 0) {
             const auto order = ordered_visible();
             const int idx = page_index_in(order, page_);
@@ -442,6 +453,7 @@ protected:
             return;
         }
         draw_page(&p, page_, w, h);
+        if (preview_active_) draw_preview_overlay(&p, w, h);
     }
 
     void mousePressEvent(QMouseEvent* event) override {
@@ -453,7 +465,8 @@ protected:
         drag_dx_ = 0;
         dragging_ = false;
         pressed_ = true;
-        const bool overlay = voice_open_ || pages_editor_ || !hitl_focus_.isEmpty();
+        const bool overlay =
+            voice_open_ || pages_editor_ || motion_picker_ || preview_active_ || !hitl_focus_.isEmpty();
         press_in_dock_ = !overlay && page_ == Page::Standby && press_.y >= orient.logical_height() - kDock - 12;
         if (press_in_dock_) {
             hit_lock(QPoint(press_.x, press_.y));
@@ -601,8 +614,8 @@ private:
     }
 
     bool can_swipe() const {
-        return session_->paired() && !voice_open_ && !pages_editor_ && selected_.isEmpty() &&
-               hitl_focus_.isEmpty() && !screen_off_;
+        return session_->paired() && !voice_open_ && !pages_editor_ && !motion_picker_ && !preview_active_ &&
+               selected_.isEmpty() && hitl_focus_.isEmpty() && !screen_off_;
     }
 
     std::vector<Page> ordered_visible() const { return visible_pages(prefs_); }
@@ -652,6 +665,26 @@ private:
         if (pages_editor_) {
             hit_pages_editor(pt);
             return;
+        }
+        if (motion_picker_) {
+            hit_motion_picker(pt);
+            return;
+        }
+        if (preview_active_) {
+            if (preview_apply_.contains(pt)) {
+                prefs_.motion = preview_motion_;
+                if (prefs_.motion == "photos") { prefs_.photos = true; reload_cover(); }
+                preview_active_ = false;
+                persist_prefs();
+                return;
+            }
+            if (preview_back_.contains(pt)) {
+                preview_active_ = false;
+                motion_picker_ = true;
+                page_ = Page::Settings;
+                return;
+            }
+            return;  // 预览中吞掉其他触摸，只能 应用/返回
         }
         if (page_ == Page::Standby) {
             hit_lock(pt);
@@ -716,6 +749,10 @@ private:
         }
         else draw_settings(p, w, h);
         draw_nav(p, w, h, page);
+    }
+
+    anyvia::display::StandbyMotion effective_motion() const {
+        return anyvia::display::motion_from_id(preview_active_ ? preview_motion_ : prefs_.motion);
     }
 
     void persist_prefs() {
@@ -879,7 +916,16 @@ private:
     }
 
     void draw_lock(QPainter* p, int w, int h) {
-        const bool with_photo = prefs_.photos && !cover_.isNull();
+        const auto motion = effective_motion();
+        // 待机背景预设互斥：照片只在「照片轮播」预设下出现。
+        const bool with_photo = prefs_.photos && !cover_.isNull() && motion == anyvia::display::StandbyMotion::Photos;
+        if (anyvia::display::motion_animated(motion)) {
+            anyvia::display::draw_standby_motion(p, w, h, motion, QDateTime::currentMSecsSinceEpoch() / 1000.0,
+                                                 anyvia::display::display_palette(prefs_.skin));
+            // 动效预设使用各自的 demo 版式（见 draw_lock_themed）。
+            draw_lock_themed(p, w, h, motion);
+            return;
+        }
         const bool minimal_on = prefs_.minimal && with_photo;
         QColor ink = kInk;
         QColor secondary = kSecondary;
@@ -900,6 +946,8 @@ private:
             side.setColorAt(0.42, Qt::transparent);
             side.setColorAt(1.0, QColor(0, 0, 0, 66));
             p->fillRect(0, 0, w, h, side);
+        }
+        if (with_photo) {
             ink = QColor(255, 255, 255);
             secondary = QColor(255, 255, 255, 214);
             meta = QColor(255, 255, 255, 158);
@@ -984,59 +1032,7 @@ private:
         }
         }
 
-        QVector<anyvia::display::ActivityRow> tasks;
-        {
-            QSet<QString> child_ids;
-            QHash<QString, QVector<anyvia::display::ActivityRow>> kids;
-            const auto key = [](const QString& source, const QString& native) { return source + QLatin1Char(':') + native; };
-            for (const auto& item : session_->sources()) {
-                if (item.parent_native_id.isEmpty()) continue;
-                const anyvia::display::ActivityRow* parent = nullptr;
-                for (const auto& candidate : session_->sources()) {
-                    if (candidate.source == item.source && candidate.native_id == item.parent_native_id) {
-                        parent = &candidate;
-                        break;
-                    }
-                }
-                if (parent == nullptr) continue;
-                kids[key(parent->source, parent->native_id)].push_back(item);
-                child_ids.insert(item.id);
-            }
-            auto rank = [](const QString& s) {
-                if (s == QLatin1String("needs_attention")) return 0;
-                if (s == QLatin1String("running")) return 1;
-                if (s == QLatin1String("completed")) return 2;
-                return 3;
-            };
-            for (const auto& item : session_->sources()) {
-                if (child_ids.contains(item.id)) continue;
-                const auto children = kids.value(key(item.source, item.native_id));
-                int best = rank(item.status);
-                QString status = item.status;
-                QString observed = item.observed_at;
-                bool wanted = best < 3;
-                for (const auto& child : children) {
-                    const int cr = rank(child.status);
-                    if (cr < 3) wanted = true;
-                    if (cr < best) {
-                        best = cr;
-                        status = child.status;
-                    }
-                    if (child.observed_at > observed) observed = child.observed_at;
-                }
-                if (!wanted) continue;
-                auto row = item;
-                row.status = status;
-                row.observed_at = observed;
-                tasks.push_back(row);
-            }
-            std::sort(tasks.begin(), tasks.end(), [&](const auto& a, const auto& b) {
-                const int ra = rank(a.status);
-                const int rb = rank(b.status);
-                if (ra != rb) return ra < rb;
-                return a.observed_at > b.observed_at;
-            });
-        }
+        QVector<anyvia::display::ActivityRow> tasks = standby_tasks();
         task_hit_ = QRect();
         if (!tasks.isEmpty() && !minimal_on) {
             const int task_top = 48;
@@ -1058,15 +1054,20 @@ private:
             for (int i = 0; i < tasks.size(); ++i) {
                 if (i > 0) p->fillRect(task_hit_.left() + 28, ty - dim(8), task_hit_.width() - 56, 1, QColor(stroke.red(), stroke.green(), stroke.blue(), 165));
                 const auto title = tasks[i].title.split(QStringLiteral(" · "));
+                const auto display = task_display_title(tasks[i]);
                 draw_mark(p, QRect(task_hit_.left() + 28, ty + dim(8), dim(20), dim(20)), tasks[i].source);
                 p->setFont(face(17));
                 p->setPen(ink);
-                p->drawText(QRect(task_hit_.left() + 56, ty, 300, dim(22)), Qt::AlignVCenter | Qt::AlignLeft,
-                            title.value(0, QStringLiteral("来源任务")));
+                p->drawText(QRect(task_hit_.left() + 56, ty, 300, dim(22)), Qt::AlignVCenter | Qt::AlignLeft, display);
                 p->setFont(face(14));
                 p->setPen(meta);
+                // 主标题已含后续段落时（来源前缀被剥离）不再重复副标题。
+                QString sub = display == title.value(0) ? title.value(1) : QString();
+                if (!tasks[i].observed_at.isEmpty()) {
+                    sub += (sub.isEmpty() ? QString() : QStringLiteral(" · ")) + relative_of(tasks[i].observed_at);
+                }
                 p->drawText(QRect(task_hit_.left() + 56, ty + dim(22), 300, dim(18)), Qt::AlignVCenter | Qt::AlignLeft,
-                            title.value(1) + (tasks[i].observed_at.isEmpty() ? QString() : QStringLiteral(" · ") + relative_of(tasks[i].observed_at)));
+                            sub);
                 const QString label = tasks[i].status == QLatin1String("completed")      ? QStringLiteral("已完成")
                                       : tasks[i].status == QLatin1String("needs_attention") ? QStringLiteral("待确认")
                                                                                            : QStringLiteral("进行中");
@@ -1078,6 +1079,69 @@ private:
             }
         }
 
+        draw_lock_dock(p, w, h, with_photo, ink, secondary, meta, stroke);
+    }
+
+    // 待机任务聚合：父子任务折叠、按 待确认/进行中/已完成 排序。
+    QVector<anyvia::display::ActivityRow> standby_tasks() {
+        QVector<anyvia::display::ActivityRow> tasks;
+        QSet<QString> child_ids;
+        QHash<QString, QVector<anyvia::display::ActivityRow>> kids;
+        const auto key = [](const QString& source, const QString& native) { return source + QLatin1Char(':') + native; };
+        for (const auto& item : session_->sources()) {
+            if (item.parent_native_id.isEmpty()) continue;
+            const anyvia::display::ActivityRow* parent = nullptr;
+            for (const auto& candidate : session_->sources()) {
+                if (candidate.source == item.source && candidate.native_id == item.parent_native_id) {
+                    parent = &candidate;
+                    break;
+                }
+            }
+            if (parent == nullptr) continue;
+            kids[key(parent->source, parent->native_id)].push_back(item);
+            child_ids.insert(item.id);
+        }
+        auto rank = [](const QString& s) {
+            if (s == QLatin1String("needs_attention")) return 0;
+            if (s == QLatin1String("running")) return 1;
+            if (s == QLatin1String("completed")) return 2;
+            return 3;
+        };
+        for (const auto& item : session_->sources()) {
+            if (child_ids.contains(item.id)) continue;
+            const auto children = kids.value(key(item.source, item.native_id));
+            int best = rank(item.status);
+            QString status = item.status;
+            QString observed = item.observed_at;
+            bool wanted = best < 3;
+            for (const auto& child : children) {
+                const int cr = rank(child.status);
+                if (cr < 3) wanted = true;
+                if (cr < best) {
+                    best = cr;
+                    status = child.status;
+                }
+                if (child.observed_at > observed) observed = child.observed_at;
+            }
+            if (!wanted) continue;
+            auto row = item;
+            row.status = status;
+            row.observed_at = observed;
+            tasks.push_back(row);
+        }
+        std::sort(tasks.begin(), tasks.end(), [&](const auto& a, const auto& b) {
+            const int ra = rank(a.status);
+            const int rb = rank(b.status);
+            if (ra != rb) return ra < rb;
+            return a.observed_at > b.observed_at;
+        });
+        return tasks;
+    }
+
+    // 底部音乐坞：经典布局与主题布局共用。
+    void draw_lock_dock(QPainter* p, int w, int h, bool with_photo, const QColor& ink, const QColor& secondary,
+                        const QColor& meta, const QColor& stroke) {
+        const bool minimal_on = prefs_.minimal && with_photo;
         const auto music = music_.status();
         music_hit_ = QRect();
         music_play_hit_ = QRect();
@@ -1122,6 +1186,319 @@ private:
                             music.playing ? "正在播放" : "已暂停",
                         })));
         }
+    }
+
+    // ---------- 主题版式（对齐 artifacts/standby-motion-20261002 的 demo） ----------
+
+    struct LockTone {
+        QColor ink, secondary, meta, quiet;
+    };
+
+    // 插画场景主题（暮色风铃/夜灯列）用照片式反白；皮肤自适应主题跟随皮肤。
+    LockTone lock_tone(bool scene) const {
+        if (scene) {
+            return {QColor(255, 255, 255), QColor(255, 255, 255, 214), QColor(255, 255, 255, 158),
+                    QColor(255, 255, 255, 110)};
+        }
+        return {kInk, kSecondary, kMeta, kQuiet};
+    }
+
+    void draw_brandmark(QPainter* p, const QRect& rect, bool centered, const QColor& color) {
+        QFont f = face(13);
+        f.setLetterSpacing(QFont::AbsoluteSpacing, 5.0);
+        p->setFont(f);
+        p->setPen(color);
+        p->drawText(rect, (centered ? Qt::AlignHCenter : Qt::AlignLeft) | Qt::AlignVCenter,
+                    QStringLiteral("A N Y V I A"));
+    }
+
+    QColor colon_pulse(const QColor& base) {
+        const double t = QDateTime::currentMSecsSinceEpoch() / 1000.0;
+        QColor c = base;
+        c.setAlpha(90 + static_cast<int>(120 * (0.5 + 0.5 * std::sin(6.283185307179586 * t / 2.4))));
+        return c;
+    }
+
+    // 大时钟：小时/分钟细体 + 冒号呼吸。center_x >= 0 时水平居中于该点。
+    void draw_big_clock(QPainter* p, int x, int y, int px, const QColor& ink, const QColor& colon_base, int center_x) {
+        const auto now = now_sh();
+        QFont clock_font = raw_face(px);
+        clock_font.setLetterSpacing(QFont::AbsoluteSpacing, -3);
+        QFont colon_font = raw_face(std::max(10, static_cast<int>(px * 0.72)));
+        const QString hour = now.toString(QStringLiteral("HH"));
+        const QString minute = now.toString(QStringLiteral("mm"));
+        const int hour_w = QFontMetrics(clock_font).horizontalAdvance(hour);
+        const int colon_w = QFontMetrics(colon_font).horizontalAdvance(QStringLiteral(":"));
+        const int minute_w = QFontMetrics(clock_font).horizontalAdvance(minute);
+        const int total = hour_w + 4 + colon_w + 8 + minute_w;
+        if (center_x >= 0) x = center_x - total / 2;
+        p->setFont(clock_font);
+        p->setPen(ink);
+        p->drawText(QRect(x, y, hour_w + 4, px + 12), Qt::AlignLeft | Qt::AlignVCenter, hour);
+        p->setFont(colon_font);
+        p->setPen(colon_pulse(colon_base));
+        p->drawText(QRect(x + hour_w + 4, y + px / 16, colon_w + 2, px), Qt::AlignHCenter | Qt::AlignVCenter,
+                    QStringLiteral(":"));
+        p->setFont(clock_font);
+        p->setPen(ink);
+        p->drawText(QRect(x + hour_w + 4 + colon_w + 8, y, minute_w + 4, px + 12), Qt::AlignLeft | Qt::AlignVCenter,
+                    minute);
+    }
+
+    // 面板标题：小号加宽字距 + 右侧发丝线。
+    void draw_panel_title(QPainter* p, const QRect& rect, const QString& text, const QColor& meta,
+                          const QColor& rule) {
+        QFont f = face(14);
+        f.setLetterSpacing(QFont::AbsoluteSpacing, 3.2);
+        p->setFont(f);
+        p->setPen(meta);
+        p->drawText(rect, Qt::AlignLeft | Qt::AlignVCenter, text);
+        const int text_w = p->fontMetrics().horizontalAdvance(text);
+        const int line_y = rect.center().y();
+        p->fillRect(rect.left() + text_w + 14, line_y, std::max(0, rect.right() - text_w - 14 - rect.left()), 1,
+                    QColor(rule.red(), rule.green(), rule.blue(), 70));
+    }
+
+    QColor task_status_tone(const QString& status, const LockTone& tone) {
+        if (status == QLatin1String("needs_attention")) return kAmber;
+        if (status == QLatin1String("completed")) return tone.meta;
+        return kAccent;
+    }
+
+    // 发丝用量列表：品牌色点 + 名称 + 细进度条 + 百分比（demo 版式）。
+    void draw_motion_usage(QPainter* p, const QRect& area, const LockTone& tone) {
+        std::vector<anyvia::display::UsageWindow> windows;
+        for (const auto& row : session_->usages()) windows.push_back(to_window(row));
+        const auto cards = anyvia::display::usage_cards(windows);
+        const auto saver = anyvia::display::saver_usage_rows(cards, 4);
+        if (saver.empty()) return;
+        usage_hit_ = area;
+        draw_panel_title(p, QRect(area.left(), area.top(), area.width(), dim(20)),
+                         QStringLiteral("用量"), tone.meta, tone.quiet);
+        int y = area.top() + dim(30);
+        const int row_h = dim(33);
+        for (const auto& row : saver) {
+            if (y + row_h > area.bottom()) break;
+            const bool token = row.item.metric == "token_count" || row.item.window.rfind("money:", 0) == 0;
+            const bool has = row.item.has_value && !token;
+            const QColor brand = brand_color(QString::fromStdString(row.id));
+            p->setRenderHint(QPainter::Antialiasing, true);
+            p->setPen(Qt::NoPen);
+            p->setBrush(brand);
+            p->drawEllipse(QPointF(area.left() + 3, y + row_h / 2 - dim(4)), 3, 3);
+            p->setRenderHint(QPainter::Antialiasing, false);
+            p->setFont(face(15));
+            p->setPen(row.item.stale ? tone.meta : tone.secondary);
+            const auto name = QString::fromStdString(row.name) +
+                              (row.account.empty() ? QString() : QStringLiteral(" · ") + QString::fromStdString(row.account)) +
+                              QStringLiteral(" · ") + QString::fromStdString(row.window);
+            const QString value = token ? QString::fromStdString(anyvia::display::usage_label(row.item))
+                                        : has ? QStringLiteral("%1%").arg(static_cast<int>(row.item.value))
+                                              : QStringLiteral("—");
+            const QFont value_font = face(13);
+            const int value_w = std::min(area.width() / 2, std::max(dim(46), QFontMetrics(value_font).horizontalAdvance(value) + 8));
+            const int name_w = token ? area.width() - value_w - 22 : dim(96);
+            p->drawText(QRect(area.left() + 14, y, name_w, row_h), Qt::AlignVCenter | Qt::AlignLeft,
+                        p->fontMetrics().elidedText(name, Qt::ElideRight, name_w));
+            const int bar_l = area.left() + dim(116);
+            const int bar_r = area.right() - value_w - 8;
+            if (!token && bar_r > bar_l) {
+                fill_round(p, QRect(bar_l, y + row_h / 2 - dim(4), bar_r - bar_l, 2),
+                           QColor(tone.quiet.red(), tone.quiet.green(), tone.quiet.blue(), 60), 1);
+                if (has) {
+                    const int fill = std::max(4, static_cast<int>((bar_r - bar_l) * std::min(1.0, row.item.value / 100.0)));
+                    fill_round(p, QRect(bar_l, y + row_h / 2 - dim(4), fill, 2), brand, 1);
+                }
+            }
+            p->setFont(value_font);
+            p->setPen(tone.meta);
+            p->drawText(QRect(area.right() - value_w, y, value_w, row_h), Qt::AlignVCenter | Qt::AlignRight, value);
+            y += row_h;
+        }
+    }
+
+    // 极简任务列表：每状态取第一条，状态色点 + 标题 + 右侧时间/标签（demo 版式）。
+    void draw_motion_tasks_list(QPainter* p, const QRect& area, const LockTone& tone) {
+        const auto tasks = standby_tasks();
+        QVector<anyvia::display::ActivityRow> picked;
+        for (const auto& want : {QStringLiteral("running"), QStringLiteral("needs_attention"),
+                                 QStringLiteral("completed")}) {
+            for (const auto& task : tasks) {
+                if (task.status != want) continue;
+                picked.push_back(task);
+                break;
+            }
+        }
+        if (picked.isEmpty()) return;
+        task_hit_ = area;
+        draw_panel_title(p, QRect(area.left(), area.top(), area.width(), dim(20)), QStringLiteral("事项"),
+                         tone.meta, tone.quiet);
+        int y = area.top() + dim(30);
+        const int row_h = dim(33);
+        for (const auto& task : picked) {
+            if (y + row_h > area.bottom()) break;
+            const bool done = task.status == QLatin1String("completed");
+            p->setRenderHint(QPainter::Antialiasing, true);
+            p->setPen(Qt::NoPen);
+            p->setBrush(task_status_tone(task.status, tone));
+            p->drawEllipse(QPointF(area.left() + 3, y + row_h / 2 - dim(4)), 2.5, 2.5);
+            p->setRenderHint(QPainter::Antialiasing, false);
+            p->setFont(face(15));
+            p->setPen(done ? tone.quiet : tone.secondary);
+            const int tw = area.width() - dim(96) - 14;
+            p->drawText(QRect(area.left() + 14, y, tw, row_h), Qt::AlignVCenter | Qt::AlignLeft,
+                        p->fontMetrics().elidedText(task_display_title(task), Qt::ElideRight, tw));
+            p->setFont(face(12));
+            p->setPen(done ? tone.quiet : tone.meta);
+            const QString right =
+                done ? relative_of(task.observed_at)
+                     : (task.status == QLatin1String("needs_attention") ? QStringLiteral("待确认") : relative_of(task.observed_at));
+            p->drawText(QRect(area.right() - dim(96), y, dim(96), row_h), Qt::AlignVCenter | Qt::AlignRight, right);
+            y += row_h;
+        }
+    }
+
+    // 玻璃任务卡（左版式用）：分组 进行中/待确认/已完成。
+    void draw_motion_tasks_card(QPainter* p, const QRect& rect, const LockTone& tone, bool scene) {
+        auto tasks = standby_tasks();
+        if (tasks.isEmpty()) return;
+        task_hit_ = rect;
+        const QColor panel = scene ? QColor(10, 10, 20, 96) : QColor(kCard.red(), kCard.green(), kCard.blue(), 178);
+        const QColor stroke = scene ? QColor(255, 255, 255, 40) : kLine;
+        fill_round(p, rect, panel, 22);
+        p->setPen(stroke);
+        p->setBrush(Qt::NoBrush);
+        p->drawRoundedRect(rect, 22, 22);
+        // 标题 + 活体点
+        const double t = QDateTime::currentMSecsSinceEpoch() / 1000.0;
+        QColor live = kAccent;
+        live.setAlpha(120 + static_cast<int>(135 * (0.5 + 0.5 * std::sin(6.283185307179586 * t / 2.8))));
+        p->setRenderHint(QPainter::Antialiasing, true);
+        p->setPen(Qt::NoPen);
+        p->setBrush(live);
+        p->drawEllipse(QPointF(rect.left() + 26, rect.top() + 27), 3, 3);
+        p->setRenderHint(QPainter::Antialiasing, false);
+        QFont title_f = face(14);
+        title_f.setLetterSpacing(QFont::AbsoluteSpacing, 3.2);
+        p->setFont(title_f);
+        p->setPen(tone.meta);
+        p->drawText(QRect(rect.left() + 38, rect.top() + 14, 200, dim(24)), Qt::AlignVCenter | Qt::AlignLeft,
+                    QStringLiteral("事项"));
+        const int row_h = dim(34);
+        int y = rect.top() + dim(50);
+        int shown = 0;
+        const int cap = std::max(1, (rect.bottom() - dim(14) - y) / row_h);
+        for (const auto& task : tasks) {
+            if (shown >= cap) break;
+            const bool done = task.status == QLatin1String("completed");
+            p->setRenderHint(QPainter::Antialiasing, true);
+            p->setPen(Qt::NoPen);
+            p->setBrush(task_status_tone(task.status, tone));
+            p->drawEllipse(QPointF(rect.left() + 27, y + row_h / 2 - dim(3)), 2.5, 2.5);
+            p->setRenderHint(QPainter::Antialiasing, false);
+            p->setFont(face(15));
+            p->setPen(done ? tone.quiet : tone.ink);
+            const int tw = rect.width() - dim(116) - 56;
+            p->drawText(QRect(rect.left() + 38, y, tw, row_h), Qt::AlignVCenter | Qt::AlignLeft,
+                        p->fontMetrics().elidedText(task_display_title(task), Qt::ElideRight, tw));
+            p->setFont(face(12));
+            p->setPen(done ? tone.quiet : task_status_tone(task.status, tone));
+            const QString label = task.status == QLatin1String("completed") ? relative_of(task.observed_at)
+                                  : task.status == QLatin1String("needs_attention") ? QStringLiteral("待确认")
+                                                                                    : relative_of(task.observed_at);
+            p->drawText(QRect(rect.right() - dim(116), y, dim(92), row_h), Qt::AlignVCenter | Qt::AlignRight, label);
+            y += row_h;
+            shown += 1;
+        }
+    }
+
+    // 动效预设的 demo 版式：潮汐/晨雾=左版式，轨道仪/环线球=居中，风铃/夜灯=底部版式。
+    void draw_lock_themed(QPainter* p, int w, int h, anyvia::display::StandbyMotion motion) {
+        const bool scene = anyvia::display::motion_scene(motion);
+        const LockTone tone = lock_tone(scene);
+        const QColor stroke = scene ? QColor(255, 255, 255, 51) : kLine;
+        const int content_bottom = h - kDock - kDockGap;
+        const auto now = now_sh();
+        const QString weather = weather_.text();
+        const QString date_line = lock_date(now) + QStringLiteral("  ") + weekday_cn(now.date());
+        usage_hit_ = QRect();
+        task_hit_ = QRect();
+
+        if (motion == anyvia::display::StandbyMotion::Tide || motion == anyvia::display::StandbyMotion::Drift) {
+            draw_brandmark(p, QRect(72, 40, 300, 26), false, tone.quiet);
+            p->setFont(face(20));
+            p->setPen(tone.meta);
+            p->drawText(QRect(72, 112, 560, 30), Qt::AlignLeft | Qt::AlignVCenter, date_line);
+            if (!weather.isEmpty()) {
+                const int date_w = p->fontMetrics().horizontalAdvance(date_line);
+                p->setPen(tone.secondary);
+                p->drawText(QRect(72 + date_w + 26, 112, 360, 30), Qt::AlignLeft | Qt::AlignVCenter, weather);
+            }
+            draw_big_clock(p, 72, 148, 150, tone.ink, kAccent, -1);
+            // 秒针流光
+            const double frac =
+                (now.time().second() + QDateTime::currentMSecsSinceEpoch() % 1000 / 1000.0) / 60.0;
+            const int sec_y = 148 + 150 + 34;
+            fill_round(p, QRect(72, sec_y, 360, 2), QColor(kAccent.red(), kAccent.green(), kAccent.blue(), 26), 1);
+            const int tip_x = 72 + static_cast<int>(frac * 360);
+            QLinearGradient runner(72, sec_y, tip_x, sec_y);
+            runner.setColorAt(0.0, Qt::transparent);
+            runner.setColorAt(1.0, kAccent);
+            if (frac > 0.005) {
+                QPen pen(QBrush(runner), 2);
+                pen.setCapStyle(Qt::RoundCap);
+                p->setPen(pen);
+                p->drawLine(QPoint(72, sec_y + 1), QPoint(tip_x, sec_y + 1));
+            }
+            p->setRenderHint(QPainter::Antialiasing, true);
+            p->setPen(Qt::NoPen);
+            p->setBrush(kAccent);
+            p->drawEllipse(QPointF(tip_x, sec_y + 1), 2.5, 2.5);
+            p->setRenderHint(QPainter::Antialiasing, false);
+            draw_motion_usage(p, QRect(72, content_bottom - dim(168), 400, dim(168)), tone);
+            draw_motion_tasks_card(p, QRect(w - 72 - 404, 112, 404, content_bottom - 112), tone, scene);
+        } else if (motion == anyvia::display::StandbyMotion::Orbit || motion == anyvia::display::StandbyMotion::Loop) {
+            draw_brandmark(p, QRect(0, 40, w, 26), true, tone.quiet);
+            if (!weather.isEmpty()) {
+                p->setFont(face(15));
+                p->setPen(tone.meta);
+                p->drawText(QRect(w - 72 - 320, 38, 320, 26), Qt::AlignRight | Qt::AlignVCenter, weather);
+            }
+            draw_big_clock(p, 0, static_cast<int>(h * 0.44) - 80, 132, tone.ink, kAmber, w / 2);
+            QFont date_f = face(17);
+            date_f.setLetterSpacing(QFont::AbsoluteSpacing, 3.0);
+            p->setFont(date_f);
+            p->setPen(tone.meta);
+            p->drawText(QRect(0, static_cast<int>(h * 0.44) + 78, w, 28), Qt::AlignHCenter, date_line);
+            draw_motion_tasks_list(p, QRect(88, content_bottom - dim(150), 330, dim(150)), tone);
+            draw_motion_usage(p, QRect(w - 88 - 330, content_bottom - dim(150), 330, dim(150)), tone);
+        } else {
+            draw_brandmark(p, QRect(72, 40, 300, 26), false, tone.quiet);
+            if (!weather.isEmpty()) {
+                p->setFont(face(15));
+                p->setPen(tone.meta);
+                p->drawText(QRect(w - 72 - 320, 38, 320, 26), Qt::AlignRight | Qt::AlignVCenter, weather);
+            }
+            p->setFont(face(19));
+            p->setPen(tone.meta);
+            p->drawText(QRect(72, content_bottom - dim(216), 480, 28), Qt::AlignLeft | Qt::AlignVCenter, date_line);
+            draw_big_clock(p, 72, content_bottom - dim(196), 128, tone.ink, scene ? kAmber : kAccent, -1);
+            draw_motion_usage(p, QRect(540, content_bottom - dim(150), 310, dim(150)), tone);
+            draw_motion_tasks_list(p, QRect(w - 72 - 330, content_bottom - dim(150), 330, dim(150)), tone);
+        }
+        draw_lock_dock(p, w, h, false, tone.ink, tone.secondary, tone.meta, stroke);
+    }
+
+
+    // 任务标题去来源前缀：网关在拿不到真会话标题时写入「工具名 · 目录叶名」（如 Devin · 00-devin-attempt-1），
+    // 首段等于来源名时去掉首段，展示更有信息量的部分。
+    QString task_display_title(const anyvia::display::ActivityRow& row) {
+        const auto parts = row.title.split(QStringLiteral(" · "));
+        if (parts.size() > 1 && !row.source.isEmpty() &&
+            parts.first().compare(row.source, Qt::CaseInsensitive) == 0) {
+            return parts.mid(1).join(QStringLiteral(" · "));
+        }
+        return parts.value(0, QStringLiteral("来源任务"));
     }
 
     void draw_layers(QPainter* p, const QRect& box, bool crossed, const QColor& color) {
@@ -1244,6 +1621,9 @@ private:
             return;
         }
         if (hitl.id == hitl_opened_) return;
+        // A new attention request interrupts the background preview without saving it.
+        preview_active_ = false;
+        motion_picker_ = false;
         hitl_opened_ = hitl.id;
         hitl_focus_ = hitl.id;
         music_.play_alert(QString::fromStdString(prefs_.hitl_chime));
@@ -1774,13 +2154,19 @@ private:
                                                                      : QStringLiteral("配对需在电脑确认");
         p->drawText(QRect(left.left(), h - kNav - 36, left.width(), 24), Qt::AlignLeft | Qt::AlignVCenter, footnote);
 
-        fill_round(p, QRect(left.left(), left.top() + 352, left.width(), dim(56)), kCard, 18);
-        font_btn_ = QRect(left.left() + 8, left.top() + 352 + dim(10), left.width() - 16, dim(36));
+        fill_round(p, QRect(left.left(), left.top() + 344, left.width(), 56), kCard, 18);
+        font_btn_ = QRect(left.left() + 8, left.top() + 344 + 10, left.width() - 16, 36);
         draw_setting_row(p, font_btn_, QStringLiteral("字体大小"), font_step_label(prefs_.font_step), true);
 
-        fill_round(p, QRect(left.left(), left.top() + 352 + dim(56) + 8, left.width(), dim(56)), kCard, 18);
-        pages_btn_ = QRect(left.left() + 8, left.top() + 352 + dim(56) + 8 + dim(10), left.width() - 16, dim(36));
+        fill_round(p, QRect(left.left(), left.top() + 344 + 56 + 8, left.width(), 56), kCard, 18);
+        pages_btn_ = QRect(left.left() + 8, left.top() + 344 + 56 + 8 + 10, left.width() - 16, 36);
         draw_setting_row(p, pages_btn_, QStringLiteral("页面"), QStringLiteral("显示与顺序"), true);
+
+        fill_round(p, QRect(left.left(), left.top() + 344 + 2 * (56 + 8), left.width(), 56), kCard, 18);
+        motion_btn_ = QRect(left.left() + 8, left.top() + 344 + 2 * (56 + 8) + 10, left.width() - 16, 36);
+        draw_setting_row(p, motion_btn_, QStringLiteral("待机背景"),
+                         QString::fromUtf8(anyvia::display::motion_title(effective_motion())),
+                         true);
 
         // 设置页为固定版面：几何保持 0 档布局，只放大字体，避免大档把音乐卡挤出屏幕。
         fill_round(p, QRect(right.left(), right.top(), right.width(), 168), kCard, kRadius);
@@ -1913,6 +2299,8 @@ private:
         }
         if (photos_btn_.contains(pt) && !photos_.isEmpty()) {
             prefs_.photos = !prefs_.photos;
+            if (!prefs_.photos && prefs_.motion == "photos") prefs_.motion = "none";
+            else if (prefs_.photos && prefs_.motion == "none") prefs_.motion = "photos";
             reload_cover();
             persist_prefs();
             return;
@@ -1940,12 +2328,152 @@ private:
             pages_editor_ = true;
             return;
         }
+        if (motion_btn_.contains(pt)) {
+            motion_picker_ = true;
+            update();
+            return;
+        }
         if (music_prev_.contains(pt)) music_.prev_folder();
         else if (music_next_.contains(pt)) music_.next_folder();
         else if (music_shuffle_.contains(pt)) music_.toggle_shuffle();
         else if (music_play_.contains(pt)) music_.toggle();
         else if (music_down_.contains(pt)) music_.volume_down();
         else if (music_up_.contains(pt)) music_.volume_up();
+    }
+
+    // 待机背景选择器：八宫格预览图多选一，点选进入全屏预览，「应用」生效、「返回」还原。
+    static constexpr int kMotionPresetCount = 8;
+
+    static const anyvia::display::StandbyMotion* motion_presets() {
+        static const anyvia::display::StandbyMotion presets[kMotionPresetCount] = {
+            anyvia::display::StandbyMotion::Photos, anyvia::display::StandbyMotion::Tide,
+            anyvia::display::StandbyMotion::Drift,  anyvia::display::StandbyMotion::Orbit,
+            anyvia::display::StandbyMotion::Chimes, anyvia::display::StandbyMotion::Lanterns,
+            anyvia::display::StandbyMotion::Loop,   anyvia::display::StandbyMotion::None,
+        };
+        return presets;
+    }
+
+    void draw_motion_picker(QPainter* p, int w, int h) {
+        draw_chrome(p, w);
+        p->setFont(face(38, QFont::DemiBold));
+        p->setPen(kInk);
+        p->drawText(QRect(kGutter, kChrome + 28, 300, dim(60)), Qt::AlignVCenter | Qt::AlignLeft,
+                    QStringLiteral("待机背景"));
+        p->setFont(face(16));
+        p->setPen(kMeta);
+        p->drawText(QRect(kGutter + 260, kChrome + 28, w - kGutter * 2 - 420, dim(60)),
+                    Qt::AlignVCenter | Qt::AlignLeft, QStringLiteral("点选进入全屏预览，应用后生效"));
+        motion_done_ = QRect(w - kGutter - 140, kChrome + 30, 140, dim(56));
+        fill_round(p, motion_done_, kButtonFill, 18);
+        p->setFont(face(19));
+        p->setPen(kButtonText);
+        p->drawText(motion_done_, Qt::AlignCenter, QStringLiteral("完成"));
+
+        const auto current = anyvia::display::motion_from_id(prefs_.motion);
+        // 自适应行列：列数随宽度增长（目标卡宽 ≥274，宽屏多列、窄屏少列），
+        // 行高放不下时加列压行，8 张预览始终全部可见（对齐 artifacts 索引页的 auto-fit 网格）。
+        const int gap = 24;
+        const int avail_w = w - kGutter * 2;
+        const int grid_top = kChrome + 116;
+        const int grid_h = h - grid_top - kNav - 16;
+        int cols = std::max(2, (avail_w + gap) / (274 + gap));
+        while (cols < kMotionPresetCount) {
+            const int try_w = (avail_w - gap * (cols - 1)) / cols;
+            const int try_h = qRound(try_w * 171.0 / 274.0) + dim(46);
+            const int rows = (kMotionPresetCount + cols - 1) / cols;
+            if (rows * try_h + (rows - 1) * gap <= grid_h) break;
+            ++cols;
+        }
+        const int card_w = (avail_w - gap * (cols - 1)) / cols;
+        const int thumb_h = qRound(card_w * 171.0 / 274.0);
+        const int card_h = thumb_h + dim(46);
+        const int x0 = kGutter + (avail_w - (card_w * cols + gap * (cols - 1))) / 2;
+        for (int i = 0; i < kMotionPresetCount; ++i) {
+            const auto preset = motion_presets()[i];
+            const QRect card(x0 + (i % cols) * (card_w + gap), grid_top + (i / cols) * (card_h + gap), card_w, card_h);
+            motion_cards_[i] = card;
+            fill_round(p, card, kCard, 18);
+            const QRect thumb(card.left() + 10, card.top() + 10, card_w - 20, thumb_h - 20);
+            QImage img = anyvia::display::motion_preview_image(preset);
+            if (img.isNull() && preset == anyvia::display::StandbyMotion::Photos && !cover_.isNull()) img = cover_;
+            if (!img.isNull()) {
+                const QImage scaled = img.scaled(thumb.size(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+                p->save();
+                QPainterPath clip;
+                clip.addRoundedRect(thumb, 12, 12);
+                p->setClipPath(clip);
+                p->drawImage(thumb, scaled);
+                p->restore();
+            } else {
+                fill_round(p, thumb, kBg, 12);
+            }
+            const bool selected = preset == current;
+            if (selected) {
+                p->setPen(QPen(kAccent, 2));
+                p->setBrush(Qt::NoBrush);
+                p->drawRoundedRect(card, 18, 18);
+            }
+            p->setFont(face(16));
+            p->setPen(selected ? kAccent : kSecondary);
+            p->drawText(QRect(card.left(), thumb.bottom() + 2, card_w, card_h - thumb_h - 20),
+                        Qt::AlignHCenter | Qt::AlignVCenter,
+                        QString::fromUtf8(anyvia::display::motion_title(preset)));
+        }
+    }
+
+    void hit_motion_picker(const QPoint& pt) {
+        if (motion_done_.contains(pt)) {
+            motion_picker_ = false;
+            return;
+        }
+        for (int i = 0; i < kMotionPresetCount; ++i) {
+            if (!motion_cards_[i].contains(pt)) continue;
+            if (!session_->paired() || page_index(Page::Standby) < 0) {
+                // 未配对或待机页被隐藏时没有待机页可预览，保持即时生效。
+                prefs_.motion = anyvia::display::motion_id(motion_presets()[i]);
+                if (prefs_.motion == "photos") { prefs_.photos = true; reload_cover(); }
+                persist_prefs();
+                motion_picker_ = false;
+                return;
+            }
+            // 点选只进入全屏预览并切到待机页；「应用」才保存，「返回」还原并回到选择器。
+            preview_motion_ = anyvia::display::motion_id(motion_presets()[i]);
+            motion_picker_ = false;
+            preview_active_ = true;
+            page_ = coerce_page(Page::Standby);
+            return;
+        }
+    }
+
+    // 全屏预览浮层：底部居中「应用/返回」胶囊；预览期间其他触摸被吞掉。
+    void draw_preview_overlay(QPainter* p, int w, int h) {
+        const auto motion = effective_motion();
+        const int btn_w = 150;
+        const int btn_h = dim(56);
+        const int pad = 14;
+        const int btn_gap = 16;
+        const int pill_w = pad * 2 + btn_w * 2 + btn_gap;
+        const int pill_h = pad * 2 + btn_h;
+        const int pill_x = (w - pill_w) / 2;
+        const int pill_y = h - kNav - 14 - pill_h - 30;
+        p->setFont(face(15));
+        p->setPen(kInk);
+        p->drawText(QRect(pill_x, pill_y - 28, pill_w, 22), Qt::AlignHCenter | Qt::AlignVCenter,
+                    QStringLiteral("正在预览待机背景 · ") + QString::fromUtf8(anyvia::display::motion_title(motion)));
+        fill_round(p, QRect(pill_x, pill_y, pill_w, pill_h), QColor(7, 11, 18, 208), 26);
+        p->setPen(QPen(QColor(255, 255, 255, 36), 1));
+        p->setBrush(Qt::NoBrush);
+        p->drawRoundedRect(QRect(pill_x, pill_y, pill_w, pill_h), 26, 26);
+        preview_back_ = QRect(pill_x + pad, pill_y + pad, btn_w, btn_h);
+        preview_apply_ = QRect(preview_back_.right() + 1 + btn_gap, pill_y + pad, btn_w, btn_h);
+        fill_round(p, preview_back_, QColor(255, 255, 255, 26), btn_h / 2);
+        p->setFont(face(19));
+        p->setPen(kInk);
+        p->drawText(preview_back_, Qt::AlignCenter, QStringLiteral("返回"));
+        fill_round(p, preview_apply_, kAccent, btn_h / 2);
+        p->setPen(kOnAccent);
+        p->drawText(preview_apply_, Qt::AlignCenter, QStringLiteral("应用"));
     }
 
     // 页面编辑器：每行 [序号][名称][上移][下移][显示/隐藏]，遍历页面注册表生成。
@@ -2351,6 +2879,7 @@ private:
     QRect wake_btn_;
     QRect hitl_chime_btn_;
     QRect font_btn_;
+    QRect motion_btn_;
     int consumption_source_ = -1;
     int consumption_focus_ = -1;
     int consumption_span_ = 0;
@@ -2385,6 +2914,14 @@ private:
     QSet<QString> expanded_sources_;
     static constexpr size_t kPageRowsCap = 16;
     bool pages_editor_ = false;
+    bool motion_picker_ = false;
+    QRect motion_cards_[8];
+    QRect motion_done_;
+    // 待机背景全屏预览：预览中的动效只写内存，「应用」落盘、「返回」还原。
+    bool preview_active_ = false;
+    std::string preview_motion_;
+    QRect preview_apply_;
+    QRect preview_back_;
     QRect pages_done_;
     QRect pages_btn_;
     QRect page_up_[kPageRowsCap];

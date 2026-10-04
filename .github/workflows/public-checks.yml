@@ -111,3 +111,11 @@ jobs:
       - run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
       - run: ./gradlew --no-daemon :core:testDebugUnitTest :app:assembleCompanionDebug :app:assembleDisplayDebug :wear:assembleDebug :app:lintCompanionDebug :app:lintDisplayDebug :wear:lintDebug
         working-directory: surfaces/mobile/android
+
+  linux-display:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: docker build -t anyvia-linux-display-tests surfaces/linux/display/tests
+      - run: docker run --rm --mount type=bind,src="$GITHUB_WORKSPACE",dst=/repo,readonly anyvia-linux-display-tests

@@ -1,0 +1,67 @@
+// Exercise the actual ShellWindow handlers in an isolated Qt offscreen environment.
+#define main anyvia_display_application_main
+#include "../src/app/main.cpp"
+#undef main
+
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+class ShellWindowTest {
+    static void check(bool ok, const char* message) {
+        if (!ok) throw std::runtime_error(message);
+    }
+public:
+    static void run() {
+        anyvia::display::KeyPad keys;
+        const auto identity = anyvia::display::load_or_create_identity("/var/lib/anyvia-display/identity.json");
+        ShellWindow window(identity, QStringLiteral("http://192.168.1.2:8787"), &keys);
+        window.clock_.stop();
+        window.page_ = Page::Settings;
+        window.prefs_.motion = "photos";
+        window.preview_motion_ = "tide";
+        window.preview_active_ = true;
+        window.sync_music_prefs();
+        check(anyvia::display::load_ambient_prefs("/var/lib/anyvia-display/prefs.json").motion == "photos",
+              "music event must not persist a preview");
+        check(window.effective_motion() == anyvia::display::StandbyMotion::Tide, "preview must render selected motion");
+        QImage image(1280, 800, QImage::Format_ARGB32_Premultiplied);
+        QPainter painter(&image);
+        window.draw_preview_overlay(&painter, 1280, 800);
+        window.handle_tap(window.preview_back_.center(), 1280, 800);
+        check(!window.preview_active_ && window.prefs_.motion == "photos" && window.motion_picker_,
+              "back must discard preview and restore picker");
+        window.motion_picker_ = false;
+        window.preview_active_ = true;
+        window.handle_tap(window.preview_apply_.center(), 1280, 800);
+        check(!window.preview_active_ && window.prefs_.motion == "tide", "apply must commit preview");
+        check(anyvia::display::load_ambient_prefs("/var/lib/anyvia-display/prefs.json").motion == "tide",
+              "apply must persist motion");
+        for (int step = -1; step <= 3; ++step) {
+            window.prefs_.font_step = step;
+            apply_font_scale(step);
+            window.draw_settings(&painter, 1280, 800);
+            check(window.motion_btn_.bottom() < 800 - kNav, "background setting must remain above navigation");
+            window.draw_motion_picker(&painter, 1280, 800);
+            for (const auto& card : window.motion_cards_) {
+                check(card.width() > 0 && card.height() > 0 && card.bottom() < 800 - kNav,
+                      "all motion presets must remain inside picker");
+            }
+        }
+        for (int i = 0; i < 8; ++i) {
+            const auto motion = window.motion_presets()[i];
+            window.prefs_.motion = anyvia::display::motion_id(motion);
+            image.fill(Qt::black);
+            window.draw_lock(&painter, 1280, 800);
+            check(!anyvia::display::motion_preview_image(motion).isNull(), "packaged preview image must decode");
+        }
+        std::cout << "motion handlers, persistence, layouts and assets passed\n";
+    }
+};
+}
+int main(int argc, char** argv) {
+    QGuiApplication app(argc, argv);
+    try { ShellWindowTest::run(); }
+    catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+    return 0;
+}

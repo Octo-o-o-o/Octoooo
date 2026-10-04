@@ -1968,6 +1968,111 @@
       "noticeCandidates": []
     },
     {
+      "path": "surfaces/linux/display/assets/motion/dusk-sky.png",
+      "bytes": 1079922,
+      "sha256": "2ce4d93156d0f3923d513809678c04a64ad6b89abed333753305ea9788b2ce4b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/furin-amber.png",
+      "bytes": 168908,
+      "sha256": "86d335c43a20e1e8dd80644b825408d8de3bb0ab25ddf97d6dc7388dd960e702",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/furin-pink.png",
+      "bytes": 171376,
+      "sha256": "dfed73b5c2d3d3f35c501a7e04ebbc826c113143b240d19710044dd0df923ca6",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/furin-teal.png",
+      "bytes": 172152,
+      "sha256": "fdab5fd0c35f21de0145a9eec8f06473459a0a2edf11e9afd74dfb09ac906863",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/lantern.png",
+      "bytes": 68150,
+      "sha256": "d8c28ba631485a300f193db3e74b9450cd388d1c13a1b3268c5f98bc601d795e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/moon.png",
+      "bytes": 335257,
+      "sha256": "e40e9d9c359c055f43c9ea48ddbe68e7f6c44d34355fbdbe462acb8517d725c5",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/previews/chimes.png",
+      "bytes": 1149884,
+      "sha256": "ae123b725f540e11475c8a39852efeefc10badcd3ce1d1714697fa55ee30ac4f",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/previews/drift.png",
+      "bytes": 59349,
+      "sha256": "73303005229d7dcd1a7f3f9c6870fe749b427d8dc6360380b08b8513e3168959",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/previews/lanterns.png",
+      "bytes": 1244742,
+      "sha256": "b2ec6949b08a2cceb607e643e0301f9f5dadf63833e87c1d357b5e1bb63c7370",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/previews/loop.png",
+      "bytes": 70528,
+      "sha256": "6c3188176b53571c7194f133632ff5adfeb07806f3a7eccab84a42e6d43556a3",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/previews/none.png",
+      "bytes": 40347,
+      "sha256": "31b86c36520ba70bf18c6dac1c7c5377b4e6faadd19fe8e65ead6ee26dcf9f62",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/previews/orbit.png",
+      "bytes": 91485,
+      "sha256": "f88b59c73ae437b9fc55f91bba738bfda91790899eaef9971643b67715969eb1",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/previews/photos.png",
+      "bytes": 106818,
+      "sha256": "581b87b26d0befa52fe9b75f6ec2c77cc1ac8ca61786a7b0140438557681c058",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/previews/tide.png",
+      "bytes": 51987,
+      "sha256": "64ff31a256351247bacf7c348ebc1a75f36d82eacc36cb18a261301dc61f5743",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/motion/summer-night.png",
+      "bytes": 1040145,
+      "sha256": "e98ba6fdd0fdcb533dddd3f6b60e8e0d00aa516011ea2c4fea3015dc920c1368",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
       "path": "surfaces/mobile/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-1024-dark.png",
       "bytes": 39339,
       "sha256": "64d3c466edda4f90bbb9d2fe87a1fa523285575c9f072652e580fa06f3791a78",

@@ -8,7 +8,8 @@ HEADERS += \
     src/audio/MusicPlayer.h \
     src/media/WeatherClient.h \
     src/platform/KeyPad.h \
-    src/session/GatewaySession.h
+    src/session/GatewaySession.h \
+    src/ui/StandbyMotion.h
 SOURCES += \
     src/app/main.cpp \
     src/audio/AlsaCapture.cpp \
@@ -30,5 +31,12 @@ SOURCES += \
     src/sync/DisplayAmbient.cpp \
     src/sync/UsageBoard.cpp \
     src/ui/AgentMark.cpp \
-    src/ui/DisplaySkin.cpp
+    src/ui/DisplaySkin.cpp \
+    src/ui/StandbyMotion.cpp
 TARGET = anyvia-display
+
+# make install also carries the optional backgrounds and selector previews.
+target.path = /usr/local/bin
+motionAssets.files = $$PWD/assets/motion/*
+motionAssets.path = /var/lib/anyvia-display/motion
+INSTALLS += target motionAssets

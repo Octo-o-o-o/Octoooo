@@ -2,7 +2,7 @@
 
 GM800 Ubuntu 侧的独立弱屏客户端。规格见 [`docs/plan/2026-09-21-gm800-linux-display-plan.md`](../../../docs/plan/2026-09-21-gm800-linux-display-plan.md)。
 
-当前仓库交付**无 Qt 依赖的核心库**：地址、身份、弱屏 scope 检查、恢复表、同步 staging、语音轮次、触摸坐标映射。这不是 Qt 全屏或录音验收。
+当前仓库包含 Qt 全屏客户端及**无 Qt 依赖的核心库**；核心库覆盖：地址、身份、弱屏 scope 检查、恢复表、同步 staging、语音轮次、触摸坐标映射。这不是 Qt 全屏或录音验收。
 
 2026-09-21 Ubuntu `eth0` 已上网。`anyvia` 跑过 `src/app/fb_probe.cpp`（Qt 5.15 LinuxFB），fb 像素已核。`hw:0,0` 可采 4ch PCM，空闲近静音。能力门未整体通过。详见方案 §9。
 
@@ -34,10 +34,21 @@ octo pair approve <code> --target web-surface --preset weak-display
 
 ```sh
 qmake anyvia-display.pro && make
+# 安装应用、背景素材及选择器预览图；需目标设备安装权限
+sudo make install
 su -s /bin/bash anyvia -c /path/to/anyvia-display
 ```
 
-身份写在 `/var/lib/anyvia-display/identity.json`，凭据写在同目录 `credentials.json`（0600），皮肤/待机/媒体偏好写在 `prefs.json`（0600）。四页壳会自己 `pair.request` / `auth`，再拉完整 `/v2/sync/snapshot`。已配对后四页可左右侧滑（语音层、事项详情不滑）。皮肤 Night / Mist / Matrix 与 Android 同名同色。锁屏照片和音乐扫 `octoooo/photos`、`octoooo/music/<专辑>/`，默认种子在 `/var/lib/anyvia-display/octoooo/`。天气默认关闭；仅当 `ANYVIA_WEATHER_ENABLED=1` 且显式设置有效的 `ANYVIA_WEATHER_LAT`、`ANYVIA_WEATHER_LON` 时调用 Open-Meteo。右上角「语音」：`hw:0,0` 16 kHz 4ch 下混成单声道后走助手 `audio.begin/chunk/end`，录音时暂停背景音乐。物理音量键调背景音乐；电源键只做应用内熄屏，不改内核休眠。本地候选默认网关 `http://127.0.0.1:8787`，可用 `ANYVIA_ENDPOINT` 覆盖。
+身份写在 `/var/lib/anyvia-display/identity.json`，凭据写在同目录 `credentials.json`（0600），皮肤/待机/媒体偏好写在 `prefs.json`（0600）。四页壳会自己 `pair.request` / `auth`，再拉完整 `/v2/sync/snapshot`。已配对后四页可左右侧滑（语音层、事项详情不滑）。皮肤 Night / Mist / Matrix 与 Android 同名同色。待机页背景在设置 →「待机背景」里点按打开选择器：照片轮播 / 夜海潮汐 / 晨雾流动 / 轨道仪 / 暮色风铃 / 夜灯列 / 环线球 / 关闭，互斥切换（动效为纯 QPainter 时间函数渲染，无 GL/模糊；选中动效时代替照片并把待机页刷新提到 33ms），实现在 `src/ui/StandbyMotion.cpp`，视觉参数基于 `artifacts/standby-motion-20261002/` 的 HTML 稿（环线球轨道已整体放大）。选择器为自适应网格：列数随屏宽增减、行高放不下时自动加列压行，在目标 1280×800 的全部字体档位下，8 张预览全部可见；每张预览是按真实待机版式（对应预设的时钟/用量/事项组件位置）渲染的 1280×800 示意图，由 `tools/gen_motion_previews` 离屏生成到 `assets/motion/previews/`（版式改动时须同步该工具并重出图），缺失时退化为纯色卡。点选预设进入全屏预览（直接切到待机页看实际效果），「应用」落盘生效、「返回」丢弃预览并回到选择器；预览不修改已保存配置，音乐变化不会提前保存预览，新待确认事项或断连会取消预览。未配对或待机页被隐藏时选择直接生效；旧配置没有该字段时按照片开关推导，升级前后表现一致。暮色风铃 / 夜灯列依赖插画素材（`assets/motion/`，设备上安装到 `/var/lib/anyvia-display/motion/`，选择器预览图在同目录 `previews/`，缺失时退化为程序渐变背景），可用 `ANYVIA_MOTION_DIR` 覆盖路径。锁屏照片和音乐扫 `octoooo/photos`、`octoooo/music/<专辑>/`，默认种子在 `/var/lib/anyvia-display/octoooo/`。天气默认关闭；仅当 `ANYVIA_WEATHER_ENABLED=1` 且显式设置有效的 `ANYVIA_WEATHER_LAT`、`ANYVIA_WEATHER_LON` 时调用 Open-Meteo。右上角「语音」：`hw:0,0` 16 kHz 4ch 下混成单声道后走助手 `audio.begin/chunk/end`，录音时暂停背景音乐。物理音量键调背景音乐；电源键只做应用内熄屏，不改内核休眠。本地候选默认网关 `http://127.0.0.1:8787`，可用 `ANYVIA_ENDPOINT` 覆盖。
+
+重出选择器预览图（Qt 环境里）：
+
+```sh
+mkdir -p /tmp/gen && cd /tmp/gen
+qmake /path/to/display/tools/gen_motion_previews.pro && make -j4
+QT_QPA_PLATFORM=offscreen ./gen_motion_previews \
+  /path/to/display/assets/motion /path/to/display/assets/motion/previews
+```
 
 ## 网络恢复
 
@@ -70,3 +81,7 @@ make -j4
 完整目标用 `qmake anyvia-display.pro && make` 构建。`tests/presentation.pro` 覆盖实际 Qt 网络、许可过期、历史 HITL、取消及静态形象；测试的音频子进程为替身，不能证明 ALSA 扬声器可用。Linux 容器 Qt 5.15.8 完整构建已通过，GM800 Ubuntu 22.04 / Qt 5.15.3 仍需板上兼容构建。
 
 播报使用独立的 ALSA 配置 `speech-asound.conf` 加载系统定义和 Anyvia softvol，播放期间让出音乐输出，结束后按原播放意愿恢复；音量沿用现有控件。解析测试：`qmake tests/tts.pro`（在单独构建目录运行）；回复/取消关联见 `tests/test_reconnect.cpp`。
+
+## 待机动效回归
+
+`tests/motion.pro` 离屏执行实际 ShellWindow 的预览/返回/应用、音乐状态保存、五档字体布局和八组素材解码检查。该测试会写 `/var/lib/anyvia-display`，只能在独立容器/测试设备运行，不能对日用实例执行。完整 Qt、核心 CMake、reconnect/presentation/consumption/tts/motion 及预览工具纳入 Linux CI；离屏通过仍不能证明 GM800 的帧率、温度、ALSA 或触控实机效果。新增插画及预览已进入资产权利清单，公开再分发仍未获批准。

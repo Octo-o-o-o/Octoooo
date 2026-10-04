@@ -17,6 +17,7 @@
 #include "sync/StagingStore.h"
 #include "sync/UsageBoard.h"
 #include "ui/DisplaySkin.h"
+#include "ui/StandbyMotion.h"
 #include "audio/SpeechMode.h"
 
 #include <cstdlib>
@@ -274,9 +275,25 @@ void test_ambient_and_skin() {
     expect(display_palette(DisplaySkin::Night).accent == 0x52e5ea, "night accent");
     expect(display_palette(DisplaySkin::Mist).bg == 0xf4f1ea, "mist bg");
     expect(display_palette(DisplaySkin::Matrix).radius == 4, "matrix radius");
+    using anyvia::display::StandbyMotion;
+    using anyvia::display::cycle_motion;
+    using anyvia::display::motion_animated;
+    using anyvia::display::motion_from_id;
+    using anyvia::display::motion_scene;
+    expect(motion_from_id("chimes") == StandbyMotion::Chimes && motion_from_id("lanterns") == StandbyMotion::Lanterns &&
+               motion_from_id("loop") == StandbyMotion::Loop && motion_from_id("photos") == StandbyMotion::Photos,
+           "motion ids");
+    expect(cycle_motion(StandbyMotion::Photos) == StandbyMotion::Tide &&
+               cycle_motion(StandbyMotion::Loop) == StandbyMotion::None &&
+               cycle_motion(StandbyMotion::None) == StandbyMotion::Photos,
+           "motion cycle wraps");
+    expect(!motion_animated(StandbyMotion::Photos) && motion_animated(StandbyMotion::Chimes) &&
+               motion_scene(StandbyMotion::Lanterns) && !motion_scene(StandbyMotion::Loop),
+           "motion flags");
 }
 
 void test_prefs_and_library() {
+    expect(anyvia::display::AmbientPrefs{}.motion == "photos", "new prefs retain photo background default");
     using anyvia::display::AmbientPrefs;
     using anyvia::display::DisplaySkin;
     using anyvia::display::load_ambient_prefs;
@@ -299,6 +316,7 @@ void test_prefs_and_library() {
     prefs.hitl_chime = "knock";
     prefs.page_order = {"inbox", "usage", "consumption", "settings", "standby"};
     prefs.page_hidden = {"standby"};
+    prefs.motion = "orbit";
     save_ambient_prefs(prefs_file, prefs);
     struct stat st {};
     expect(::stat(prefs_file.c_str(), &st) == 0 && (st.st_mode & 0777) == 0600, "prefs 0600");
@@ -306,6 +324,7 @@ void test_prefs_and_library() {
     expect(loaded.skin == DisplaySkin::Mist && loaded.idle_sec == 90 && !loaded.photos && loaded.volume == 45 &&
                loaded.folder == "piano" && loaded.shuffle && loaded.hitl_chime == "knock",
            "prefs roundtrip");
+    expect(loaded.motion == "orbit", "motion roundtrip");
     expect(loaded.page_order.size() == 5 && loaded.page_order.front() == "inbox" &&
                loaded.page_order.back() == "standby" && loaded.page_hidden.size() == 1 &&
                loaded.page_hidden.front() == "standby",
@@ -321,6 +340,18 @@ void test_prefs_and_library() {
         std::ofstream(prefs_file) << "{\"hitl_chime\":\"nope\"}\n";
     }
     expect(load_ambient_prefs(prefs_file).hitl_chime == "bell", "unknown chime falls back");
+    {
+        std::ofstream(prefs_file) << "{\"motion\":\"nope\"}\n";
+    }
+    expect(load_ambient_prefs(prefs_file).motion == "none", "unknown motion falls back");
+    {
+        std::ofstream(prefs_file) << "{\"photos\":true}\n";
+    }
+    expect(load_ambient_prefs(prefs_file).motion == "photos", "legacy prefs default to photos preset");
+    {
+        std::ofstream(prefs_file) << "{\"photos\":false}\n";
+    }
+    expect(load_ambient_prefs(prefs_file).motion == "none", "legacy prefs without photos stay off");
     const auto photos = dir / "octoooo" / "photos";
     const auto music = dir / "octoooo" / "music" / "ambient";
     std::filesystem::create_directories(photos);

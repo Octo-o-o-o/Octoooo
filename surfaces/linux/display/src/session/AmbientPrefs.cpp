@@ -1,6 +1,7 @@
 #include "session/AmbientPrefs.h"
 
 #include "audio/HitlChime.h"
+#include "ui/StandbyMotion.h"
 
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -136,6 +137,12 @@ AmbientPrefs load_ambient_prefs(const std::filesystem::path& file) {
     prefs.shuffle = json_bool(json, "shuffle", false);
     prefs.want_play = json_bool(json, "want_play", false);
     prefs.minimal = json_bool(json, "minimal", false);
+    if (json.find("\"motion\":") == std::string::npos) {
+        // 旧配置没有 motion 字段：按照片开关推导预设，保持升级前行为。
+        prefs.motion = prefs.photos ? "photos" : "none";
+    } else {
+        prefs.motion = motion_id(motion_from_id(json_string(json, "motion")));
+    }
     const int font_step = json_int(json, "font_step", 0);
     prefs.font_step = font_step >= -1 && font_step <= 3 ? font_step : 0;
     prefs.page_order = json_string_list(json, "page_order");
@@ -156,6 +163,7 @@ void save_ambient_prefs(const std::filesystem::path& file, const AmbientPrefs& p
          << ",\"folder\":\"" << prefs.folder << "\",\"shuffle\":" << (prefs.shuffle ? "true" : "false")
          << ",\"want_play\":" << (prefs.want_play ? "true" : "false")
          << ",\"minimal\":" << (prefs.minimal ? "true" : "false")
+         << ",\"motion\":\"" << motion_id(motion_from_id(prefs.motion)) << "\""
          << ",\"font_step\":" << prefs.font_step;
     write_string_list(json, "page_order", prefs.page_order);
     write_string_list(json, "page_hidden", prefs.page_hidden);

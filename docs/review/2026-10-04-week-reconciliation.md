@@ -1,0 +1,43 @@
+# 2026-10-04 最近一周整合与双向核对
+
+范围：2026-09-27 00:00:00 +08:00 至输入 main `f08e18ccff193dfeda09d52f338b54dfeb7ad084`，另纳入本机未提交 Linux 待机工作。Git author/committer 日期及 merge 逐父展开用于追踪，不用 checkout mtime。34 commit、1193变更路径、299份Markdown/文本/JSON/YAML资料和配置（其中106 Markdown），完整双向关系见[逐路径表](2026-10-04-week-reconciliation-ledger.md)与[固定输入清单](2026-10-04-week-reconciliation-inventory.json)。
+
+状态：本机适用工程门已通过；已固定独立review候选，两个fresh只读subagent交叉复核尚待完成，GitHub本轮候选CI尚待推送后验证。此状态不表示发布、真机或全部历史路线完成。
+
+## 整合裁决
+
+检查主工作区、WorkSpace、Codex/Cursor worktrees及/tmp中排除依赖/构建目录的Git checkout。本仓仅main和主worktree；取回origin后全部已知refs均为main祖先，无额外待合并commit。当前未提交Linux工作保留并纳入候选。
+
+`/tmp/anyvia-attention-20261001/candidate`独立clone的两个分支也是main祖先。60个dirty/untracked输入逐项核对：26文件字节匹配已合入`a2cf8a3`的历史内容、28个删除已有main体现、6文件diff只涉及后来B1接线、official quota依赖注入或unused清理；无独有实现需要覆盖回main。恢复备份位于仓外`Octoooo-task-artifacts/reconciliation-20261004`，清理只在push确认后执行。`.playwright-browsers`等缓存不视为源码或待合并功能。
+
+## 方案与实施的裁决
+
+- 现行权威保持09-29模块化方案、ADR0001、protocol合同与packages/apps实现；09-22旧架构/IM/语音/消费评审及原始输入保持历史，不能用旧Prompt覆写已修复main。逐路径表将历史、现行、生成、配置分开解释，生成hash只证明完整性。
+- 9月27日至10月2日的架构合并、Windows迁移、B1/quota/注意力、HTTP停止、Owner保存/迟到响应及WindowsACL/decoder修复，按各commit路径对照现行模块、负例及交付门。此前核对证据见[10月2日报告](2026-10-02-week-reconciliation.md)，本轮重新执行适用工程门，未把其旧PASS当新验收。
+- Windows组合测试30秒是多子进程用例总预算，业务/解码/网络内部时限未放宽；生命周期fixtures等待实际close且有有界兜底。输入HEAD的Public CI36969309490和Windows36969309347实际为success，不以历史pending抹掉其后终态；本轮新HEAD仍另验。
+- AF06-B真实第二Provider、Realtime M2–M5、人工读屏、完整Schema覆盖、签名/干净物理机器、后台与长稳仍是明确开放条件，不能通过改文档/合成测试宣称完成。按现行阶段说明保留；本次源码同步不启用真实Provider、不替换日用实例、不公开发行。
+
+## 本轮修复
+
+| 问题 | 选择与实施 | 验证 |
+|---|---|---|
+| Linux预览污染持久化偏好 | 预览单独保存选择值，已提交prefs保持原背景；仅应用写入，返回/断连/新HITL丢弃预览，音乐同步不提前保存 | 实际ShellWindow离屏handler回归 |
+| 新配置默认none与旧照片默认不一致 | 默认photos；旧配置仍按photos推导，未知预设仍none；选照片时启用照片，旧照片开关在photos/none间同步 | 核心回归、Qt实际handler |
+| idle关闭选择器、大字体背景入口越界 | 编辑器排除idle跳页；设置固定几何，选择器按高度调整列数 | 1280×800五档字体几何断言 |
+| 动效用量错误窗口/单位截断 | 去掉统一“近7天”；显示实际窗口；金额/token沿现有usage_label，不画百分比进度，数值栏按字宽 | 完整Qt构建及既有UsageBoard行为回归 |
+| CMake核心漏HitlChime链接 | 补实际源文件，不引入Qt依赖 | 实际CMake编译/ctest |
+| 图素材安装与CI遗漏 | qmake install同时安装binary、7插画及8预览；可重现一次性Linux测试容器加入CI，逐文件cmp安装字节 | 完整App/五组Qt测试/素材解码及DESTDIR安装检查 |
+| 预览工具不能创建输出目录 | 显式mkpath并检查失败；同步示意图标题、重出8图 | 实际离屏工具执行 |
+| 资产清单落后于新增图片 | 重生成345资产清单，仍UNVERIFIED，不编造许可 | inventory/check:assets |
+
+## 本机实际证据
+
+日志与逐项exit code在`artifacts/week-audit-20261004/`，runner有硬时限和完整终态。初轮Linux构建/各测试通过后预览工具因不存在输出目录失败，保留`linux-qt.log/json`；修复后`linux-native.log`整体exit0。
+
+- 完整gate：118 suites /1733 tests、Chromium62、E2E及build exit0。
+- 合同包、双Web交付、仓外SDK、离线installer、Mac DMG原生走查：逐项exit0，`checks.json`；Mac仍ad-hoc候选。
+- Linux：完整Qt5.15 App、CMake/ctest、reconnect10、presentation6、tts8、consumption、实际ShellWindow回归、8图生成与安装cmp全部通过。目标为Debian arm64容器；没有重跑GM800真机帧率/ALSA/触控。
+- 本周178个现存JSON可解析、现行Markdown本地相对文件链接无断链；历史绝对artifact/外部链接未当作实时存在证明。资产345项结构/hash一致。
+- 两个独立subagent：待固定候选复核；不得把本机作者测试称为独立验收。
+
+公开许可、维护承诺、真实模型/实体设备/读屏与长稳需要相应owner决定、环境及证据。保留其未验或BLOCKED状态；没有随本次GitHub源码提交自动放行。
