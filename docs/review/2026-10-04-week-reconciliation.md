@@ -2,7 +2,7 @@
 
 范围：2026-09-27 00:00:00 +08:00 至输入 main `f08e18ccff193dfeda09d52f338b54dfeb7ad084`，另纳入本机未提交 Linux 待机工作。Git author/committer 日期及 merge 逐父展开用于追踪，不用 checkout mtime。34 commit、1193变更路径、299份Markdown/文本/JSON/YAML资料和配置（其中106 Markdown），完整双向关系见[逐路径表](2026-10-04-week-reconciliation-ledger.md)与[固定输入清单](2026-10-04-week-reconciliation-inventory.json)。
 
-状态：本机适用工程门已通过；已固定独立review候选，两个fresh只读subagent交叉复核尚待完成，GitHub本轮候选CI尚待推送后验证。此状态不表示发布、真机或全部历史路线完成。
+状态：本机适用工程门已通过；固定候选57c31c2的两个fresh只读subagent均发现2个Linux P2；已实施修复并复跑Linux全组检查，增量独立复核待执行，GitHub本轮候选CI尚待推送后验证。此状态不表示发布、真机或全部历史路线完成。
 
 ## 整合裁决
 
@@ -38,6 +38,9 @@
 - 合同包、双Web交付、仓外SDK、离线installer、Mac DMG原生走查：逐项exit0，`checks.json`；Mac仍ad-hoc候选。
 - Linux：完整Qt5.15 App、CMake/ctest、reconnect10、presentation6、tts8、consumption、实际ShellWindow回归、8图生成与安装cmp全部通过。目标为Debian arm64容器；没有重跑GM800真机帧率/ALSA/触控。
 - 本周178个现存JSON可解析、现行Markdown本地相对文件链接无断链；历史绝对artifact/外部链接未当作实时存在证明。资产345项结构/hash一致。
-- 两个独立subagent：待固定候选复核；不得把本机作者测试称为独立验收。
+- 两个独立subagent：独立确认普通断连仍保留paired token、Drift缓存8槽耗尽。实际新Qt回归在修复前exit1并分别输出两条FAIL，修复后实际ShellWindow断连及三皮肤连续渲染像素回归通过，`motion-regressions-before-v2.log` / `linux-post-review.log`。首次回归编译缺Credentials头失败，保留原日志，不计语义反例。
+- 预览取消改用真实认证状态；Drift缓存改为四光斑各一有界槽，palette变化即替换，不跳过绘制。
+- 文档review还发现固定输入hash误混入后来修复字节，改全部从声明输入HEAD Git blob计算；补当前候选fresh source export，离线frozen install、全build、workspace typecheck全部exit0。输入HEAD字段记录来源，导出的当前文件hash标明dirty候选，不能冒充release HEAD。
+- reviewer明确为风险导向源码交叉复核；原始大型输入/历史报告有选段，不能称106份逐句全量或1193路径全量运行验收。
 
 公开许可、维护承诺、真实模型/实体设备/读屏与长稳需要相应owner决定、环境及证据。保留其未验或BLOCKED状态；没有随本次GitHub源码提交自动放行。

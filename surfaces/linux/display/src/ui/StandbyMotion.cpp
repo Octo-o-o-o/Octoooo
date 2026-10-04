@@ -140,8 +140,9 @@ void draw_drift(QPainter* p, int w, int h, double t, const DisplayPalette& pal, 
         {538, -200, 640, 480, 150, 60, 88, .12, true, 0xe9eef2, .80, pal.wave, .06},
     };
     // 光斑是无特征径向渐变：按 颜色+透明度 缓存 160×160 小图，绘制时拉伸到目标尺寸。
-    static QImage tinted[8];
-    static std::uint64_t tinted_key[8] = {};
+    static QImage tinted[4];
+    static std::uint64_t tinted_key[4] = {};
+    int blob_index = 0;
     if (!light) p->setCompositionMode(QPainter::CompositionMode_Plus);
     const double sx = w / 1280.0, sy = h / 800.0;
     for (const auto& b : blobs) {
@@ -149,14 +150,10 @@ void draw_drift(QPainter* p, int w, int h, double t, const DisplayPalette& pal, 
         const double alpha = light ? b.alpha_light : b.alpha_dark;
         const std::uint64_t key =
             (static_cast<std::uint64_t>(hex) << 8) ^ static_cast<std::uint64_t>(alpha * 100) ^ (light ? 0xa5 : 0);
-        int slot_i = -1, free_i = -1;
-        for (int i = 0; i < 8; ++i) {
-            if (tinted_key[i] == key) slot_i = i;
-            if (tinted_key[i] == 0 && free_i < 0) free_i = i;
-        }
-        if (slot_i < 0) {
-            if (free_i < 0) continue;
-            slot_i = free_i;
+        // One bounded slot per blob: replacing its color cannot exhaust the cache
+        // when users switch palettes, and drawing is independent of visit order.
+        const int slot_i = blob_index++;
+        if (tinted[slot_i].isNull() || tinted_key[slot_i] != key) {
             QImage img(160, 160, QImage::Format_ARGB32_Premultiplied);
             img.fill(Qt::transparent);
             QPainter ip(&img);

@@ -375,7 +375,7 @@ public:
         });
         clock_.start();
         QObject::connect(session_, &anyvia::display::GatewaySession::changed, this, [this] {
-            if (!session_->paired()) preview_active_ = false;
+            if (!session_->is_authenticated()) preview_active_ = false;
             consider_hitl();
             update();
         });
@@ -2429,8 +2429,8 @@ private:
         }
         for (int i = 0; i < kMotionPresetCount; ++i) {
             if (!motion_cards_[i].contains(pt)) continue;
-            if (!session_->paired() || page_index(Page::Standby) < 0) {
-                // 未配对或待机页被隐藏时没有待机页可预览，保持即时生效。
+            if (!session_->is_authenticated() || page_index(Page::Standby) < 0) {
+                // 未连接认证或待机页被隐藏时没有已同步的待机页可预览，保持即时生效。
                 prefs_.motion = anyvia::display::motion_id(motion_presets()[i]);
                 if (prefs_.motion == "photos") { prefs_.photos = true; reload_cover(); }
                 persist_prefs();

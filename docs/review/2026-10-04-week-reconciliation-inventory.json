@@ -4090,7 +4090,7 @@
     },
     ".github/workflows/public-checks.yml": {
       "status": "present",
-      "sha256": "180cdc7725a6c5701805fe201941aaa421a5d619779dceb039a580aca5d4963f"
+      "sha256": "f7256e1437abd3910db22be4444003bdd49dce09df6b0093839bddca25d29fc7"
     },
     "CONTRIBUTING.md": {
       "status": "present",
@@ -4246,7 +4246,7 @@
     },
     "docs/asset-rights-inventory.json": {
       "status": "present",
-      "sha256": "4815f0635dd67af97ea4a9e157cea3eeedac93ed8342b49f35a04c317042cda9"
+      "sha256": "2241d872ee4b40a23ea3acb2a8c27af74241eb4d352064ec272a7f1f93692e24"
     },
     "docs/contracts/agent-input/catalog.schema.json": {
       "status": "present",
@@ -5034,7 +5034,7 @@
     },
     "surfaces/linux/display/README.md": {
       "status": "present",
-      "sha256": "f4840b88a179ae6a0be3147ac559b84d0fa692bb61f4b4f10b1d307226b7bcc7"
+      "sha256": "035cf877a7e41f5c81686b148d47677f4c00fa795b204852e11f37df098f6b65"
     },
     "tests/fixtures/architecture/page-only-catalogue.json": {
       "status": "present",
@@ -5268,5 +5268,6 @@
       "status": "present",
       "sha256": "1ec8b97620ddbb5dd0a11bae804bccdeeec48dd7d88652ff41dfeb2c5117b745"
     }
-  }
+  },
+  "documentEvidenceSource": "Git blobs at input head; hashes do not refer to later repaired files"
 }

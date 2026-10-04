@@ -3,6 +3,7 @@
 #include "../src/app/main.cpp"
 #undef main
 
+#include "session/Credentials.h"
 #include <iostream>
 #include <stdexcept>
 
@@ -55,7 +56,37 @@ public:
             window.draw_lock(&painter, 1280, 800);
             check(!anyvia::display::motion_preview_image(motion).isNull(), "packaged preview image must decode");
         }
-        std::cout << "motion handlers, persistence, layouts and assets passed\n";
+        int regression_failures = 0;
+        // Rendering must not depend on which other skin filled a cache first.
+        for (const auto skin : {anyvia::display::DisplaySkin::Night, anyvia::display::DisplaySkin::Mist,
+                                anyvia::display::DisplaySkin::Matrix, anyvia::display::DisplaySkin::Night}) {
+            QImage frame(1280, 800, QImage::Format_ARGB32_Premultiplied);
+            frame.fill(Qt::transparent);
+            QPainter fp(&frame);
+            anyvia::display::draw_standby_motion(&fp, 1280, 800, anyvia::display::StandbyMotion::Drift, 31.0,
+                                                 anyvia::display::display_palette(skin));
+            fp.end();
+            int visible = 0;
+            for (int y = 0; y < frame.height(); ++y)
+                for (int x = 0; x < frame.width(); ++x) if (qAlpha(frame.pixel(x, y)) > 0) ++visible;
+            if (visible < 1000) { ++regression_failures; std::cerr << "FAIL drift skin cache exhaustion\n"; }
+        }
+        // Invoke the actual disconnect slot, retaining the stored pairing token.
+        anyvia::display::save_credentials("/var/lib/anyvia-display/credentials.json",
+            {"http://192.168.1.2:8787", identity.device_id, "synthetic-motion-test-token"});
+        window.session_->start(QStringLiteral("http://192.168.1.2:8787"));
+        check(window.session_->paired(), "disconnect regression requires retained pairing");
+        window.prefs_.motion = "photos";
+        window.persist_prefs();
+        window.preview_active_ = true;
+        window.preview_motion_ = "tide";
+        check(QMetaObject::invokeMethod(window.session_, "on_closed", Qt::DirectConnection), "actual disconnect slot");
+        check(window.session_->paired(), "ordinary disconnect must retain pairing token");
+        if (window.preview_active_) { ++regression_failures; std::cerr << "FAIL disconnect must discard preview\n"; }
+        check(anyvia::display::load_ambient_prefs("/var/lib/anyvia-display/prefs.json").motion == "photos",
+              "disconnect must not save preview");
+        check(regression_failures == 0, "motion regression failures");
+        std::cout << "motion handlers, persistence, layouts, assets, skin switching and disconnect passed\n";
     }
 };
 }
