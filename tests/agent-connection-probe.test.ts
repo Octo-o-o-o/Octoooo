@@ -1,3 +1,4 @@
+import { runCheck } from "../scripts/agent-connection-probe.mjs";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -327,7 +328,7 @@ const URL_SENSITIVE_CROSS_PRODUCT = URL_SENSITIVE_CROSS_CASES.flatMap(([variant,
   URL_CROSS_FIELD_PLACEMENTS.map(([placement, mutate]) => [variant + " / " + placement, value, mutate] as const),
 );
 
-function writeMatrix(root: string, value: TestMatrix) {
+function writeMatrix(root: string, value: unknown) {
   const path = join(root, "matrix.json");
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
   return path;
@@ -498,9 +499,7 @@ describe("agent connection probe", () => {
     };
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
-
-    expect(result.status, result.stderr).toBe(0);
+    expect(runCheck({ matrix, cwd: root }).status).toBe("valid");
   });
 
   it("接受候选内、具备连续性与项目集成证据的 verified 记录", () => {
@@ -523,9 +522,7 @@ describe("agent connection probe", () => {
     };
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
-
-    expect(result.status, result.stderr).toBe(0);
+    expect(runCheck({ matrix, cwd: root }).status).toBe("valid");
   });
 
   it("接受 official-handoff、resume-idle 和 live-control 的完整合成证据", () => {
@@ -537,9 +534,7 @@ describe("agent connection probe", () => {
     setVerifiedRow(matrixValue.rows[2]!, "live-control");
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
-
-    expect(result.status, result.stderr).toBe(0);
+    expect(runCheck({ matrix, cwd: root }).status).toBe("valid");
   });
 
   it("保留合法官方 URL、普通 URL 和中文斜杠文本", () => {
@@ -553,9 +548,7 @@ describe("agent connection probe", () => {
     ];
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
-
-    expect(result.status, result.stderr).toBe(0);
+    expect(runCheck({ matrix, cwd: root }).status).toBe("valid");
   });
 
   it.each([
@@ -571,9 +564,7 @@ describe("agent connection probe", () => {
     row.official_sources = [source];
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
-
-    expect(result.status, result.stderr).toBe(0);
+    expect(runCheck({ matrix, cwd: root }).status).toBe("valid");
   });
 
   it.each([
@@ -593,9 +584,7 @@ describe("agent connection probe", () => {
     row.official_sources = [source];
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
-
-    expect(result.status).not.toBe(0);
+    expect(() => runCheck({ matrix, cwd: root })).toThrow();
   });
 
   it.each([
@@ -619,9 +608,7 @@ describe("agent connection probe", () => {
     mutate(row.inspect_evidence!);
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
-
-    expect(result.status).not.toBe(0);
+    expect(() => runCheck({ matrix, cwd: root })).toThrow();
   });
 
   it.each([
@@ -644,9 +631,7 @@ describe("agent connection probe", () => {
     });
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
-
-    expect(result.status, result.stderr).toBe(0);
+    expect(runCheck({ matrix, cwd: root }).status).toBe("valid");
   });
 
   it.each([
@@ -665,9 +650,7 @@ describe("agent connection probe", () => {
     mutate(matrixValue);
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
-
-    expect(result.status).not.toBe(0);
+    expect(() => runCheck({ matrix, cwd: root })).toThrow();
   });
 
   it.each(JSON_SENSITIVE_CROSS_PRODUCT)(
@@ -679,9 +662,7 @@ describe("agent connection probe", () => {
       mutate(matrixValue, value);
       const matrix = writeMatrix(root, matrixValue);
 
-      const result = runProbe(["check", "--matrix", matrix], root);
-
-      expect(result.status).not.toBe(0);
+      expect(() => runCheck({ matrix, cwd: root })).toThrow();
     },
   );
 
@@ -694,9 +675,7 @@ describe("agent connection probe", () => {
       mutate(matrixValue, value);
       const matrix = writeMatrix(root, matrixValue);
 
-      const result = runProbe(["check", "--matrix", matrix], root);
-
-      expect(result.status).not.toBe(0);
+      expect(() => runCheck({ matrix, cwd: root })).toThrow();
     },
   );
 
@@ -719,9 +698,7 @@ describe("agent connection probe", () => {
     mutate(matrixValue, value);
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
-
-    expect(result.status).not.toBe(0);
+    expect(() => runCheck({ matrix, cwd: root })).toThrow();
   });
 
   it.each([
@@ -737,9 +714,7 @@ describe("agent connection probe", () => {
     matrixValue.rows[0]!.next_verification = `参考 ${value}`;
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
-
-    expect(result.status).not.toBe(0);
+    expect(() => runCheck({ matrix, cwd: root })).toThrow();
   });
 
   it.each([
@@ -757,9 +732,16 @@ describe("agent connection probe", () => {
     matrixValue.rows[0]!.next_verification = `参考 ${value}`;
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
+    expect(() => runCheck({ matrix, cwd: root })).toThrow();
+  });
 
-    expect(result.status).not.toBe(0);
+  it("matrix CLI rejects invalid input without echoing it", () => {
+    const { root } = createWorkspace(); workspaces.push(root);
+    const matrix = writeMatrix(root, { private_sentinel: "never-echo-this-value" });
+    const result = runProbe(["check", "--matrix", matrix], root);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).not.toContain("never-echo-this-value");
   });
 
   it("仓库矩阵通过自身结构检查", () => {
@@ -923,8 +905,6 @@ describe("agent connection probe", () => {
     mutate(matrixValue);
     const matrix = writeMatrix(root, matrixValue);
 
-    const result = runProbe(["check", "--matrix", matrix], root);
-
-    expect(result.status).not.toBe(0);
+    expect(() => runCheck({ matrix, cwd: root })).toThrow();
   });
 });

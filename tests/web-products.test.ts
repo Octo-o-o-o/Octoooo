@@ -1,3 +1,4 @@
+import { captureScreenshot } from "./helpers/screenshots.js";
 import { sourceIdentityKey } from "../src/source-observations.js";
 import { createServer } from "node:http";
 import { readFileSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
@@ -55,7 +56,7 @@ it("renders authorized consumption with exact microusd, partial warnings and key
     expect(await date.getAttribute("aria-pressed")).toBe("true");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     mkdirSync("test-results/web-products", { recursive: true });
-    await page.screenshot({ path: "test-results/web-products/consumption-mobile.png", fullPage: true });
+    await captureScreenshot(page, { path: "test-results/web-products/consumption-mobile.png", fullPage: true });
     gateway.gateway.authorization.replace(paired.id, { source_ids: [], activity_ids: [], source_keys: [], include_history: false });
     await page.getByRole("button", { name: "刷新消耗", exact: true }).click();
     await page.getByText("暂无获授权的活跃消耗数据。").waitFor();
@@ -150,8 +151,8 @@ it("independent React origins pair, read, revoke and isolate owner credentials u
     await screen.setViewportSize({ width: 390, height: 844 });
     expect(await screen.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     mkdirSync("test-results/web-products", { recursive: true });
-    await screen.screenshot({ path: "test-results/web-products/device-mobile.png", fullPage: true });
-    await consolePage.screenshot({ path: "test-results/web-products/owner-desktop.png", fullPage: true });
+    await captureScreenshot(screen, { path: "test-results/web-products/device-mobile.png", fullPage: true });
+    await captureScreenshot(consolePage, { path: "test-results/web-products/owner-desktop.png", fullPage: true });
     expect(await screen.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }))).not.toContain(owner);
     expect(await consolePage.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }))).not.toContain(owner);
     expect((await gateway.request("/v1/events", source, "POST", { title: "授权变更后的未读事项", body: "独立待办", sensitivity: "low" })).status).toBe(201);
@@ -167,7 +168,7 @@ it("independent React origins pair, read, revoke and isolate owner credentials u
     await screen.getByRole("heading", { name: "授权变更后的未读事项" }).waitFor();
     await screen.waitForFunction(() => [...document.querySelectorAll("button")].some(button => button.textContent === "标为已读" && button.disabled));
     await consolePage.locator("summary").click();
-    await consolePage.screenshot({ path: "test-results/web-products/owner-management.png", fullPage: true });
+    await captureScreenshot(consolePage, { path: "test-results/web-products/owner-management.png", fullPage: true });
     await consolePage.getByRole("button", { name: "配对与设备", exact: true }).click();
     const revokeResponse = consolePage.waitForResponse(response => /\/v1\/devices\/[^/]+\/revoke$/.test(new URL(response.url()).pathname) && response.request().method() === "POST");
     await consolePage.getByRole("button", { name: "撤销此设备" }).click();
@@ -257,7 +258,7 @@ it("Owner can choose pairing target/quota and rotate a device credential without
     await consolePage.getByRole("button", { name: "确认轮换此设备", exact: true }).click();
     await consolePage.setViewportSize({ width: 390, height: 844 });
     const revealed = consolePage.getByLabel("新设备 token", { exact: true }); await revealed.waitFor(); const token = await revealed.inputValue();
-    await consolePage.screenshot({ path: "test-results/web-products/owner-rotation-mobile.png", fullPage: true });
+    await captureScreenshot(consolePage, { path: "test-results/web-products/owner-rotation-mobile.png", fullPage: true });
     expect(await consolePage.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(token).not.toBe(identity.token);
     expect((await gateway.request("/v1/activities", identity.token, "GET", undefined, identity.id)).status).toBe(401);
@@ -300,7 +301,7 @@ it("React Feishu management approves an empty query grant and requires explicit 
     await page.getByRole("button", { name: "停用飞书", exact: true }).click();
     const recovery = page.getByRole("button", { name: /^放弃投递/ }); await recovery.waitFor(); await recovery.click();
     expect((gateway.gateway.store.database.prepare("SELECT state FROM feishu_outbox").get() as { state: string }).state).toBe("unknown");
-    await page.screenshot({ path: "test-results/web-products/owner-feishu-mobile.png", fullPage: true });
+    await captureScreenshot(page, { path: "test-results/web-products/owner-feishu-mobile.png", fullPage: true });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.getByRole("button", { name: "已核对，执行恢复操作", exact: true }).click();
     await recovery.waitFor({ state: "detached" }); expect(sends).toBe(1);
@@ -343,7 +344,7 @@ it("React microphone produces a draft via bounded SDK audio; cancellation never 
     await page.getByRole("button", { name: "取消录音", exact: true }).click();
     await page.getByText("录音已取消，未发送回复。", { exact: true }).waitFor();
     expect(await page.getByLabel("对助手说", { exact: true }).inputValue()).toBe("有哪些未读事项");
-    await page.screenshot({ path: "test-results/web-products/voice-draft-mobile.png", fullPage: true });
+    await captureScreenshot(page, { path: "test-results/web-products/voice-draft-mobile.png", fullPage: true });
     await page.getByRole("button", { name: "发送给助手", exact: true }).click();
     await page.getByRole("heading", { name: "助手回复", exact: true }).waitFor();
   } catch (error) {
@@ -387,7 +388,7 @@ it("Owner speech configuration, credentials, grants and preferences stay separat
     await page.getByRole("button", { name: "保存目标设备偏好", exact: true }).click();
     await page.getByText("目标设备偏好已更新。", { exact: true }).waitFor();
     expect(gateway.gateway.store.database.prepare("SELECT desired_tts,desired_avatar FROM presentation_prefs WHERE device_id=?").get(paired.id)).toEqual({ desired_tts: 0, desired_avatar: 0 });
-    await page.screenshot({ path: "test-results/web-products/owner-speech-mobile.png", fullPage: true });
+    await captureScreenshot(page, { path: "test-results/web-products/owner-speech-mobile.png", fullPage: true });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.getByRole("button", { name: "撤销语音配置", exact: true }).click();
     await page.getByText("配置已撤销。", { exact: true }).waitFor(); expect(syntheses).toBe(0);
@@ -445,7 +446,7 @@ it("React speech obtains one start permit, renews actual audio and stops media w
     await page.getByText("播放续约失败，已停止且不会重播。", { exact: true }).waitFor();
     expect(syntheses).toBe(2); expect(actions.filter(path => path.endsWith("/start"))).toHaveLength(2);
     expect(errors).toEqual([]); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: "test-results/web-products/speech-mobile.png", fullPage: true });
+    await captureScreenshot(page, { path: "test-results/web-products/speech-mobile.png", fullPage: true });
   } catch (error) {
     mkdirSync("test-results/web-products/diagnostics", { recursive: true });
     const stamp = Date.now();
@@ -497,14 +498,14 @@ it("React Avatar Studio restores original crop projects and separately saves, pu
     await page.getByLabel("形象目标设备", { exact: true }).selectOption(paired.id); await page.getByRole("button", { name: "分配到所选设备", exact: true }).click();
     await page.getByText("形象已分配；设备或 Owner 仍需单独打开形象开关。", { exact: true }).waitFor(); expect((await bootstrap()).effective_enabled).toBe(false);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: "test-results/web-products/avatar-studio-mobile.png", fullPage: true });
+    await captureScreenshot(page, { path: "test-results/web-products/avatar-studio-mobile.png", fullPage: true });
     const device = await browser.newPage({ viewport: { width: 390, height: 844 } }); device.on("pageerror", error => errors.push(error.message));
     await device.addInitScript(({ base, id, token }) => { sessionStorage.setItem("anyvia.gateway.v1", base); localStorage.setItem(`anyvia.device.v1:${base}`, JSON.stringify({ id, token })); }, { base: gateway.url, id: paired.id, token: paired.token });
     await device.goto(deviceWeb.url); await device.getByRole("heading", { name: "收件箱", exact: true }).waitFor(); await device.getByRole("button", { name: "设置", exact: true }).click();
     await device.getByLabel("启用此设备形象", { exact: true }).check();
     await device.getByLabel("已授权设备形象", { exact: true }).waitFor(); expect((await bootstrap()).effective_enabled).toBe(true);
     const color = await device.getByLabel("已授权设备形象", { exact: true }).evaluate(node => Array.from((node as HTMLCanvasElement).getContext("2d")!.getImageData(1, 1, 1, 1).data)); expect(color[3]).toBe(255);
-    await device.screenshot({ path: "test-results/web-products/avatar-runtime-mobile.png", fullPage: true });
+    await captureScreenshot(device, { path: "test-results/web-products/avatar-runtime-mobile.png", fullPage: true });
     expect((await gateway.request(`/v1/devices/${paired.id}/revoke`, owner, "POST", {})).status).toBe(200);
     await device.getByLabel("已授权设备形象", { exact: true }).waitFor({ state: "hidden" }); expect(errors).toEqual([]);
   } catch (error) {
@@ -549,10 +550,10 @@ it("React settings preserve legacy preferences, keyboard details, associated rep
     expect(await page.locator("html").getAttribute("data-skin")).toBe("phosphor"); expect(await page.locator("html").getAttribute("data-fontstep")).toBe("3");
     await page.getByRole("button", { name: "用量", exact: true }).click(); await page.getByText("网关未配置用量采样", { exact: false }).waitFor();
     await page.evaluate(() => { document.documentElement.style.zoom = "2"; }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: "test-results/web-products/settings-200-percent.png", fullPage: true });
+    await captureScreenshot(page, { path: "test-results/web-products/settings-200-percent.png", fullPage: true });
     await page.getByRole("button", { name: "设置", exact: true }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: "test-results/web-products/preferences-200-percent.png", fullPage: true });
+    await captureScreenshot(page, { path: "test-results/web-products/preferences-200-percent.png", fullPage: true });
   } catch (error) {
     mkdirSync("test-results/web-products/diagnostics", { recursive: true });
     const stamp = Date.now();
@@ -584,7 +585,7 @@ it("React source views preserve authorization, status counts, folded sessions, e
     await page.getByRole("button", { name: "刷新来源任务", exact: true }).click(); await page.getByText("进行中 3 · 等待处理 0 · 无法确认 1", { exact: true }).waitFor();
     expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain("source-private");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: "test-results/web-products/source-groups-mobile.png", fullPage: true });
+    await captureScreenshot(page, { path: "test-results/web-products/source-groups-mobile.png", fullPage: true });
     expect((await gateway.request(`/v1/devices/${paired.id}/revoke`, owner, "POST", {})).status).toBe(200);
     await expect.poll(() => page.locator("body").innerText()).not.toContain("source-private");
   } catch (error) {
@@ -847,7 +848,7 @@ it("React exposes labelled keyboard dialogs, restores focus, and reflows both pr
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       mkdirSync("test-results/web-products", { recursive: true });
       writeFileSync(`test-results/web-products/a11y-${index}.txt`, await page.locator("body").ariaSnapshot());
-      await page.screenshot({ path: `test-results/web-products/a11y-${index}-200-percent.png`, fullPage: true });
+      await captureScreenshot(page, { path: `test-results/web-products/a11y-${index}-200-percent.png`, fullPage: true });
     }
   } finally { await browser.close(); await gateway.close(); await Promise.all([deviceWeb.close(), ownerWeb.close()]); }
 });
@@ -900,7 +901,7 @@ it("all product pages keep readable geometry across desktop, narrow screens and 
           expect(geometry.tooSmall, `${product}/${id}/${width}: touch targets`).toEqual([]);
           expect(geometry.misaligned, `${product}/${id}/${width}: setting rows`).toBe(0);
           expect(geometry.sidebarAligned, `${product}/${id}/${width}: sidebar`).toBe(true);
-          await screen.screenshot({ path: `${directory}/${product}-${id}-${width}.png`, fullPage: true });
+          await captureScreenshot(screen, { path: `${directory}/${product}-${id}-${width}.png`, fullPage: true });
         }
       }
       await screen.locator("[data-nav='settings']").click();
@@ -918,25 +919,25 @@ it("all product pages keep readable geometry across desktop, narrow screens and 
           return (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05);
         });
         expect(contrast, `${product}/${skin}: selected hover contrast`).toBeGreaterThanOrEqual(4.5);
-        await screen.screenshot({ path: `${directory}/${product}-${skin}.png`, fullPage: true });
+        await captureScreenshot(screen, { path: `${directory}/${product}-${skin}.png`, fullPage: true });
       }
       await screen.getByLabel("墨水屏低刷新模式", { exact: true }).check();
-      await screen.screenshot({ path: `${directory}/${product}-eink.png`, fullPage: true });
+      await captureScreenshot(screen, { path: `${directory}/${product}-eink.png`, fullPage: true });
       await screen.getByLabel("墨水屏低刷新模式", { exact: true }).uncheck();
       await screen.getByRole("button", { name: "搜索事项与页面", exact: true }).click();
       await screen.getByRole("dialog").waitFor();
       expect(await screen.getByRole("dialog").evaluate(element => element.getBoundingClientRect().right <= innerWidth && element.getBoundingClientRect().left >= 0)).toBe(true);
-      await screen.screenshot({ path: `${directory}/${product}-search-mobile.png`, fullPage: true });
+      await captureScreenshot(screen, { path: `${directory}/${product}-search-mobile.png`, fullPage: true });
       await screen.keyboard.press("Escape"); await screen.getByRole("dialog").waitFor({ state: "hidden" });
       await screen.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
       expect(await screen.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${product}: 200% text`).toBe(true);
-      await screen.screenshot({ path: `${directory}/${product}-200-percent.png`, fullPage: true });
+      await captureScreenshot(screen, { path: `${directory}/${product}-200-percent.png`, fullPage: true });
       await screen.evaluate(() => { document.documentElement.style.removeProperty("font-size"); });
     }
     await consolePage.setViewportSize({ width: 1440, height: 1000 });
     await consolePage.locator("[data-nav='device']").click();
     await consolePage.getByRole("heading", { name: "收件箱", exact: true }).waitFor();
-    await consolePage.screenshot({ path: `${directory}/owner-embedded-device.png`, fullPage: true });
+    await captureScreenshot(consolePage, { path: `${directory}/owner-embedded-device.png`, fullPage: true });
     await consolePage.locator(".header-tools").getByRole("button").first().click();
     await consolePage.locator("[data-nav='devices']").waitFor();
     expect(errors).toEqual([]);

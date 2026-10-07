@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join, resolve, dirname, sep } from "node:path";
 const root = resolve(import.meta.dirname, "..");
 mkdirSync(join(root,"artifacts"), { recursive: true });
@@ -10,7 +10,7 @@ const evidence = mkdtempSync(join(root, "artifacts/architecture-package-"));
 const consumer = mkdtempSync(join(tmpdir(), "anyvia-consumer-"));
 const results: Array<{ name: string; exitCode: number | null; log: string }> = [];
 const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: join(consumer,"home"), CI: "true", SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP, TMP: process.env.TMP,
-  npm_config_userconfig: join(consumer,"empty-npmrc"), npm_config_cache: join(consumer,"npm-cache"), npm_config_fetch_timeout: "30000", npm_config_fetch_retries: "0" };
+  npm_config_userconfig: join(consumer,"empty-npmrc"), npm_config_cache: process.env.npm_config_cache ?? join(homedir(), ".npm"), npm_config_fetch_timeout: "30000", npm_config_fetch_retries: "0" };
 for (const key of ["HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "https_proxy", "http_proxy", "no_proxy", "NODE_EXTRA_CA_CERTS"]) { if (process.env[key]) env[key] = process.env[key]; }
 if(process.platform === "win32") for(const key of ["INCLUDE","LIB","LIBPATH","VCToolsInstallDir","WindowsSdkDir","UniversalCRTSdkDir"]) { if(process.env[key])env[key]=process.env[key]; }
 mkdirSync(env.HOME!, { recursive: true }); writeFileSync(env.npm_config_userconfig!, "");
@@ -65,7 +65,7 @@ try {
   };
   dependencyLock.packages["node_modules/@anyvia/contracts"]!.integrity = `sha512-${createHash("sha512").update(readFileSync(archive)).digest("base64")}`;
   writeFileSync(join(consumer,"package-lock.json"),JSON.stringify(dependencyLock,null,2));
-  await run("install", "npm", ["ci","--ignore-scripts","--no-audit","--no-fund","--loglevel=http","--maxsockets=1"], consumer, 240_000);
+  await run("install", "npm", ["ci","--prefer-offline","--ignore-scripts","--no-audit","--no-fund","--loglevel=http","--maxsockets=1"], consumer, 240_000);
   cpSync(join(consumer,"package-lock.json"),join(evidence,"consumer-package-lock.json"));
   const packed = join(consumer,"node_modules/@anyvia/contracts");
   assert(realpathSync(packed).startsWith(realpathSync(consumer)+sep));

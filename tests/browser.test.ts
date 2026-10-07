@@ -1,3 +1,4 @@
+import { captureScreenshot } from "./helpers/screenshots.js";
 import { pathToFileURL } from "node:url";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
@@ -1121,7 +1122,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
       expect(await page.locator("#detail").isVisible()).toBe(true);
       expect(await page.locator("#detail-body").textContent()).toContain("core-owner-hidden");
       expect(await page.locator("article.activity button.primary").isDisabled()).toBe(false);
-      await page.screenshot({ path: coreShot("owner-detail"), fullPage: true });
+      await captureScreenshot(page, { path: coreShot("owner-detail"), fullPage: true });
       await page.locator("#detail-close").click();
       await page.locator('.nav-btn[data-nav="settings"]').click();
       await page.locator("#owner-lock").click();
@@ -1164,7 +1165,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
       expect(await page.locator(".activity h3").allTextContents()).not.toContain(
         "core-owner-hidden",
       );
-      await page.screenshot({ path: coreShot("owner-lock"), fullPage: true });
+      await captureScreenshot(page, { path: coreShot("owner-lock"), fullPage: true });
     } catch (error) {
       const diagnostic = await pageText(page).catch(() => "无法读取页面");
       throw browserSmokeFailure(error, diagnostic, allSecrets(), "CORE owner 查阅失败");
@@ -1674,8 +1675,8 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
       await pageA.locator("article.activity button.primary", { hasText: "标为已读" }).click();
       await waitForEmpty(pageA, "A 已读消失");
       await waitForEmpty(pageB, "B 读态收敛");
-      await pageA.screenshot({ path: coreShot("dual-read-a"), fullPage: true });
-      await pageB.screenshot({ path: coreShot("dual-read-b"), fullPage: true });
+      await captureScreenshot(pageA, { path: coreShot("dual-read-a"), fullPage: true });
+      await captureScreenshot(pageB, { path: coreShot("dual-read-b"), fullPage: true });
     } catch (error) {
       const diagnostic = `${await pageText(pageA).catch(() => "")}\n${await pageText(pageB).catch(() => "")}`;
       throw browserSmokeFailure(error, diagnostic, allSecrets(), "CORE 两端读态失败");
@@ -1698,7 +1699,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
       await postActivity(address.url, "core-high-secret", { sensitivity: "high" });
       await waitForTitle(page, "有敏感事项", "high 公开标题");
       expect(await page.locator(".activity").innerText()).not.toContain("core-high-secret");
-      await page.screenshot({ path: coreShot("high-privacy"), fullPage: true });
+      await captureScreenshot(page, { path: coreShot("high-privacy"), fullPage: true });
     } catch (error) {
       const diagnostic = await pageText(page).catch(() => "无法读取页面");
       throw browserSmokeFailure(error, diagnostic, allSecrets(), "CORE high 隐私失败");
@@ -1736,13 +1737,13 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
       expect(await page.locator("#toast").innerText()).toContain("操作未提交");
       expect(await page.locator("#last-error").textContent()).toContain("连接断开");
       expect(await page.locator(".activity h3").allTextContents()).toContain("core-offline-keep");
-      await page.screenshot({ path: coreShot("offline"), fullPage: true });
+      await captureScreenshot(page, { path: coreShot("offline"), fullPage: true });
       const restarted = new Gateway({ ...isolatedConfig(directory), port: address.port });
       gateways.push(restarted);
       await restarted.start();
       await waitForConnected(page, "重连");
       await waitForTitle(page, "core-offline-keep", "重连后仍可见");
-      await page.screenshot({ path: coreShot("reconnect"), fullPage: true });
+      await captureScreenshot(page, { path: coreShot("reconnect"), fullPage: true });
     } catch (error) {
       const diagnostic = await pageText(page).catch(() => "无法读取页面");
       throw browserSmokeFailure(error, diagnostic, allSecrets(), "CORE 离线/重连失败");
@@ -2039,7 +2040,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
         .click();
       await waitOwnerStatus("core-history-list-dismiss", "dismissed", "core-history-list-dismiss-body");
       expect((await fetchOwnerActivity(address.url, historyItem.activity.id)).status).toBe("dismissed");
-      await page.screenshot({ path: coreShot("owner-action-readback"), fullPage: true });
+      await captureScreenshot(page, { path: coreShot("owner-action-readback"), fullPage: true });
     } catch (error) {
       const diagnostic = await pageText(page).catch(() => "无法读取页面");
       throw browserSmokeFailure(error, diagnostic, allSecrets(), "CORE owner 动作回读失败");
@@ -2393,7 +2394,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
         await lockHold.unroute();
       }
 
-      await page.screenshot({ path: coreShot("owner-action-readback-race"), fullPage: true });
+      await captureScreenshot(page, { path: coreShot("owner-action-readback-race"), fullPage: true });
     } catch (error) {
       const diagnostic = await pageText(page).catch(() => "无法读取页面");
       throw browserSmokeFailure(error, diagnostic, allSecrets(), "CORE owner WS 回读竞态失败");
@@ -2664,7 +2665,7 @@ describe(`真实 ${engineLabel} Web Surface`, () => {
         await page.unrouteAll({ behavior: "wait" });
       }
 
-      await page.screenshot({ path: coreShot("owner-initial-detail-race"), fullPage: true });
+      await captureScreenshot(page, { path: coreShot("owner-initial-detail-race"), fullPage: true });
     } catch (error) {
       const diagnostic = await pageText(page).catch(() => "无法读取页面");
       throw browserSmokeFailure(error, diagnostic, allSecrets(), "CORE owner 初始详情 GET 竞态失败");

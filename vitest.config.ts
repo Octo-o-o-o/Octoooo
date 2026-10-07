@@ -1,26 +1,22 @@
-import { configDefaults, defineConfig } from "vitest/config";
-import { applyPlaywrightBrowsersPath } from "./src/test-support/browser-diagnostics.js";
+import { defineConfig } from "vitest/config";
 
-applyPlaywrightBrowsersPath();
-
-const requestedBrowser = process.argv.some((arg) => arg.includes("tests/browser.test.ts"));
+const native = ["tests/firmware-assistant-client.test.ts", "tests/firmware-text.test.ts"];
+const tooling = ["tests/agent-connection-probe.test.ts", "tests/device-evidence.test.ts", "tests/firmware-manifest.test.ts"];
+const smoke = ["tests/build-smoke.test.ts"];
+const browser = ["tests/browser.test.ts", "tests/browser-ui.test.ts", "tests/web-products.test.ts"];
+const shared = {
+  setupFiles: process.platform === "win32" ? ["./tests/windows-setup.ts"] : [],
+  testTimeout: process.platform === "win32" ? 30_000 : 10_000,
+  hookTimeout: process.platform === "win32" ? 30_000 : 10_000,
+};
 
 export default defineConfig({
   test: {
-    setupFiles: process.platform === "win32" ? ["./tests/windows-setup.ts"] : [],
-    coverage: {
-      reporter: ["text", "json-summary"],
-    },
-    exclude: [
-      ...configDefaults.exclude,
-      "**/dist/**",
-      "artifacts/**",
-      ".pnpm-store/**",
-      ".claude/worktrees/**",
-      "surfaces/**",
-      ...(requestedBrowser ? [] : ["tests/browser.test.ts"]),
+    projects: [
+      { test: { ...shared, name: "node", include: ["tests/**/*.test.ts"], exclude: [...native, ...smoke, ...browser, ...tooling] } },
+      { test: { ...shared, name: "native", include: native, testTimeout: 60_000, hookTimeout: 60_000 } },
+      { test: { ...shared, name: "smoke", include: smoke } },
+      { test: { ...shared, name: "tooling", include: tooling } },
     ],
-    testTimeout: requestedBrowser ? 60_000 : process.platform === "win32" ? 30_000 : 10_000,
-    hookTimeout: requestedBrowser ? 60_000 : process.platform === "win32" ? 30_000 : 10_000,
   },
 });

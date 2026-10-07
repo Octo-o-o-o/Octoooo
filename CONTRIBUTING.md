@@ -10,13 +10,29 @@ Three runnable entry points:
 2. Connector: the same delivery exports `connector/examples/connector.mjs`; `node examples/connector.mjs` from that connector directory checks captured Claude hook and Aindle usage normalization, missing/unknown values and denied control. Public control contracts and pinned HTTP instances live in `packages/connector-api`; register external hosts through the owner-approved startup file described in `examples/connector-host/README.md`. Core queue authority remains in `apps/gateway/src/modules/agent-input`. Hooks do not imply resume/write support. Do not read transcripts or credentials for fixtures.
 3. Platform product: `pnpm test:architecture-package` exports and compiles the production Tab5 page parser in a C host, with sanitizer and bounded page memory, and runs the shared behavior vectors. Swift `swift test` in `surfaces/mobile/apple` and Android `:core:testDebugUnitTest` use existing shared golden fixtures. UI, sensors, push and lifecycle belong to their products.
 
-Run focused tests while editing. Before delivery run `python3 scripts/r6-isolated.py pnpm gate`, `python3 scripts/r6-isolated.py pnpm test:architecture-package`, `python3 scripts/r6-isolated.py pnpm test:delivery`, `pnpm test:workspace-packages`, `pnpm check:boundaries`, and `git diff --check`. Each command must succeed independently. Required CI is described in `.github/workflows/public-checks.yml`; writing that file does not prove remote checks ran. Native/device gates remain additional requirements when affected.
+Run focused tests while editing (`pnpm test tests/<name>.test.ts`). Run `pnpm build` once after dependency or contract changes to prepare workspace exports. The checks are split by their prerequisites:
+
+| Command | Purpose / prerequisites |
+| --- | --- |
+| `pnpm gate` | Daily check: one complete build, lint, types, generated Web client, workspace boundaries and Node tests. No browser or C compiler required. |
+| `pnpm gate:full` | Core CI: daily check plus evidence-tool tests, built entrypoint smoke, native C sanitizer tests, Chromium tests and gateway end-to-end. Requires Chromium and a C11 compiler. |
+| `pnpm test:browser` | Legacy Web and React products in Chromium; requires `pnpm build` and installed Chromium. |
+| `pnpm test:browser:all` | Adds Firefox/WebKit for the legacy Web; React tests currently use Chromium only. Install these engines first. |
+| `pnpm test:tooling` | Evidence/manifest tools and the historical connection-probe matrix; included in `gate:full`. |
+| `pnpm test:native` | Shared firmware protocol and bounded text under sanitizers. |
+| `pnpm test:smoke` | Executes existing build outputs; run `pnpm build` first. |
+
+Success screenshots are optional: set `ANYVIA_TEST_SCREENSHOTS=1` when running browser tests to capture review images. Behavior, geometry and contrast assertions always run; screenshots are not pixel-diff checks.
+
+Use `python3 scripts/r6-isolated.py` before a check when the shell contains personal runtime settings. Public core CI runs `gate:full` plus external package-consumer checks on PRs and main pushes. Unrelated feature-branch pushes no longer duplicate PR jobs; superseded runs are cancelled. `test:architecture-package`, `test:delivery` and `test:workspace-packages` validate distinct distributed products; run them when changing contracts, SDK exports or packaging, and before releasing those products. The public CI retains these consumer checks.
+
+Native surface CI runs for surface/shared-contract changes; Windows candidate CI runs for Windows and shared runtime/build changes. npm installer and macOS DMG validation are manual through **Package candidates** (`workflow_dispatch`), or `pnpm test:installer` / `pnpm test:desktop` locally. Run the affected installer before distributing a package. Asset-rights inventory is a release check, not a daily code gate. Local checks do not prove remote CI, installation, signing or physical-device acceptance. Finish with `git diff --check`. Historical plans and evidence describe older gates; the commands above define the current development workflow. `scripts/verify-r6.py` provides per-command logs for the current checks; its old concept-demo screenshot sweep now requires explicit `--surface-lab`.
 
 Keep HTTP paths, handshake versions and resource schema versions separate. Do not edit generated validators or `web/client.js`; run `pnpm build:web-client` after changing the TS client and include its resulting bytes. `pnpm gate` checks that `web/client.js` matches its TS source. Keep old exports usable. Changes to shared contracts always run all public checks, regardless of the apparent size of a diff.
 
 Release and rollback instructions: [local delivery](docs/architecture-delivery.md). Never delete pending attention intents, unknown commands, native bindings, backups or someone else's work to make a migration pass. Submit reviewable source changes with exact tests, untested conditions and build/sign/install/device evidence separated; never call fixture results real Agent acceptance.
 
-Repository snapshots and validation outputs under `artifacts/` are not root test inputs. Run a snapshot's checks from that snapshot's own root; the main Vitest run excludes `artifacts/**` and dependency snapshots under `.pnpm-store/**` so it cannot mix candidates or count the same tests repeatedly.
+Repository snapshots and validation outputs under `artifacts/` are not root test inputs. Run a snapshot's checks from that snapshot's own root; the main Vitest run includes only `tests/**/*.test.ts` so it cannot mix candidates or count the same tests repeatedly.
 
 `apps/web` builds separate React Device and Owner products. The local candidate defaults to the React artifacts; `apps/web/legacy` remains an explicitly selected rollback artifact. Full AF05 acceptance still follows the execution record. Production builds use the dedicated Node runner to force `NODE_ENV=production`, including when invoked from a test process. Test the two static origins with `tests/web-products.test.ts`; a different URL path is not an origin boundary.
 

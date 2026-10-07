@@ -1,0 +1,19 @@
+{
+  "sourceRevision": "91abbe099988f81ae06805687503e47ff1b9cbc3",
+  "sourceHelper": "legacy-1.0-offline-rotate-seed.mjs",
+  "originalToken": "HfBf7mnMrXw0Sx8dnbbKPMTB6GjLQnWog-vCM7ZjvkA",
+  "rotatedToken": "j9QRLWOOo-2BCG0JqPNLWB49f170iO3gdXIHOCabyrk",
+  "activityId": "51607c3c-accf-4f2a-85ba-1703ec1d5af7",
+  "deliveryCount": 0,
+  "routingEvents": [
+    {
+      "event_id": "28d31e6d-efc9-4a08-ac76-5f6bc213a5df",
+      "activity_id": "51607c3c-accf-4f2a-85ba-1703ec1d5af7",
+      "sha256": "d8f0c35158e62e9e32412732588439045b1f7d9dc5b529259d5a48800e64c59c",
+      "targets": [
+        "web-surface",
+        "mac-notification"
+      ]
+    }
+  ]
+}

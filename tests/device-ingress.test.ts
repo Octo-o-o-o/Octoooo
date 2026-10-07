@@ -24,8 +24,8 @@ test('device ingress opt-in and exact operation allowlist', () => {
   expect(deviceHttpAllowed('GET', '/v2/owner/presentation/profiles')).toBe(false);
   expect(deviceHttpAllowed('POST', '/v2/owner/presentation/profiles')).toBe(false);
   expect(deviceHttpAllowed('GET', '/v2/presentation/bootstrap/extra')).toBe(false);
-  for (const type of ['reply.submit', 'audio.begin', 'owner.auth']) expect(deviceSocketAllowed(type)).toBe(false);
-  expect(deviceSocketAllowed('agent-input.audio.begin')).toBe(true);
+  for (const type of ['reply.submit', 'audio.begin', 'owner.auth', 'assistant.status', 'assistant.turn', 'assistant.confirm']) expect(deviceSocketAllowed(type)).toBe(false);
+  for (const type of ['agent-input.audio.begin', 'audio.chunk', 'audio.end', 'audio.cancel', 'assistant.cancel']) expect(deviceSocketAllowed(type)).toBe(true);
 });
 test('TLS device listener denies owner/source credentials and forbidden WS operations', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'octoooo-tls-fixture-')); cleanup.push(() => rmSync(dir, { recursive: true, force: true }));

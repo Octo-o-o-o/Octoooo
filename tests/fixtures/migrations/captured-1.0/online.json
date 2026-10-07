@@ -1,0 +1,38 @@
+{
+  "sourceRevision": "91abbe099988f81ae06805687503e47ff1b9cbc3",
+  "sourceHelper": "legacy-1.0-seed.mjs",
+  "originalToken": "a4u6uqP_oSkz99u-yV-XrUAPa-Z_9rWmo4oahcZV-S8",
+  "peerToken": "IknS-BjyfmI8vfySJIkTEZqFsjHkp9GWlaRxcULAz0o",
+  "unreadId": "b56d6699-3bd2-418c-820d-ae5b0e7c23e6",
+  "readId": "22527ae7-dedb-4146-a708-d0a51b85d870",
+  "dismissedId": "a13cbab7-3247-47a0-aaa6-bf7576197953",
+  "routingEvents": [
+    {
+      "event_id": "fb23b0b4-5273-4ea9-afd7-f6c8ad6ce44d",
+      "activity_id": "b56d6699-3bd2-418c-820d-ae5b0e7c23e6",
+      "sha256": "d4913e498ee4a94c21fc154edd5a92fcfeae0f3e46d422c6acacaa366168df9d",
+      "targets": [
+        "web-surface",
+        "mac-notification"
+      ]
+    },
+    {
+      "event_id": "c5c63d1b-342e-4d68-9e50-668e2a1ce2b6",
+      "activity_id": "22527ae7-dedb-4146-a708-d0a51b85d870",
+      "sha256": "afe856ae07db704d4a02c27d7116e3d2973539087fcc91a2086244ee5a5b38cc",
+      "targets": [
+        "web-surface",
+        "mac-notification"
+      ]
+    },
+    {
+      "event_id": "1dcc2a32-3b0d-4b3f-a953-afec2691f540",
+      "activity_id": "a13cbab7-3247-47a0-aaa6-bf7576197953",
+      "sha256": "cd844df392576a66f9cfdbfccfc9a840e7e59deba4a1057f719f421d5f87ab91",
+      "targets": [
+        "web-surface",
+        "mac-notification"
+      ]
+    }
+  ]
+}

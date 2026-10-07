@@ -1,4 +1,4 @@
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -6,7 +6,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { pnpmInvocation } from "../src/test-support/toolchain.js";
 import { runCli } from "../src/cli.js";
 import { loadConfig } from "../src/config.js";
 import {
@@ -18,7 +17,6 @@ import {
   parsePersistentPort,
 } from "../src/endpoint.js";
 import { Gateway } from "../src/gateway.js";
-import { writePrivateFileExclusive } from "../src/private-fs.js";
 
 const sourceToken = "endpoint-source-token-0123456789";
 const ownerToken = "endpoint-owner-token-0123456789ab";
@@ -976,33 +974,5 @@ describe("Mac Surface 错误出口", () => {
     expect(output).toContain('{"imported":true}');
   });
 
-  it("build 后 Mac Surface 只输出单行脱敏错误", { timeout: 30_000 }, () => {
-    const [buildCommand, buildArgs] = pnpmInvocation(["build"]);
-    execFileSync(
-      buildCommand,
-      buildArgs,
-      { cwd: process.cwd(), encoding: "utf8" },
-    );
-    const directory = mkdtempSync(join(tmpdir(), "octoooo-mac-build-"));
-    directories.push(directory);
-    const envFile = join(directory, ".env");
-    writePrivateFileExclusive(envFile, "\n");
-    const result = spawnSync(process.execPath, [join(process.cwd(), "dist/adapters/mac-surface.js")], {
-      cwd: process.cwd(),
-      env: {
-        ...withoutOcto(),
-        DOTENV_CONFIG_PATH: envFile,
-      },
-      encoding: "utf8",
-      timeout: 8_000,
-    });
-    const output = `${result.stdout}\n${result.stderr}`;
-    expect(result.status).not.toBe(0);
-    expect(output).not.toContain("file://");
-    expect(output).not.toMatch(/mac-surface\.(ts|js)/);
-    expect(output).not.toContain("/Users/");
-    expect(output).not.toMatch(/\s+at\s+/);
-    expect(output.trim().split("\n")).toHaveLength(1);
-    expect(output).toMatch(/缺少环境变量|Mac Surface 启动失败|十进制|OCTO_/);
-  });
+
 });

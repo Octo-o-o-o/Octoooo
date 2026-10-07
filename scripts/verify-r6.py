@@ -12,10 +12,10 @@ stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 out = root / 'artifacts' / 'r6' / ('software-' + stamp)
 out.mkdir(parents=True)
 results = []
-commands = [['pnpm', name] for name in ['lint', 'typecheck', 'test', 'test:contracts', 'test:browser:all', 'e2e', 'build']]
-if '--core' in sys.argv:
-    commands = [command for command in commands if command != ['pnpm', 'test:browser:all']]
-else:
+commands = [['pnpm', 'gate']]
+if '--core' not in sys.argv:
+    commands.extend([['pnpm', name] for name in ['test:tooling', 'test:smoke', 'test:native', 'test:browser:all', 'e2e']])
+if '--surface-lab' in sys.argv:
     commands.append(['node', 'scripts/verify-surface-lab.mjs'])
 for index, command in enumerate(commands):
     log = out / ('%02d.log' % index)
