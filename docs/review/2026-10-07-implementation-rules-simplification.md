@@ -26,6 +26,8 @@ The decoder log showed child creation at 7344 ms and the existing 8-second deadl
 
 ## Validation
 
+A subsequent Windows run passed the Node and native groups, then failed delivery on `EBUSY` while deleting the decoder's temporary `node.exe` after child close. Cleanup now uses Node's built-in recursive removal retries on Windows (five retries, 100 ms linear backoff); exhaustion still throws. The delay is per failed filesystem operation, not a whole-directory wall-clock bound, and synchronous retries can delay the event loop. The decoder's configured deadline and sandbox limits are unchanged. Both fresh reviewers cross-checked this narrow follow-up; actual Windows delivery remains the acceptance check.
+
 | Check | Result |
 | --- | --- |
 | Full core gate after removal | 1327 Node + 311 tooling + 1 smoke + 3 native C + 79 Chromium tests, plus gateway end-to-end: passed |

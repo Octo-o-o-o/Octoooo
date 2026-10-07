@@ -198,7 +198,11 @@ function runDecoder(extraArgs: string[], stdin?: Buffer): Promise<unknown> {
       }
       fail("解码进程未返回结果");
       if (failureReason) diagnose("avatar.decoder.closed-after-failure", code);
-      rmSync(launch.cwd, { recursive: true, force: true });
+      // Windows can retain a transient lock on the copied executable after close.
+      rmSync(launch.cwd, {
+        recursive: true, force: true,
+        maxRetries: process.platform === "win32" ? 5 : 0, retryDelay: 100,
+      });
     });
     if (stdin !== undefined) {
       child.stdin?.end(stdin);
