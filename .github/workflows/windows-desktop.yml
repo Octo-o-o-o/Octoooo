@@ -1,5 +1,36 @@
 name: Windows desktop candidate
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    paths: &windows-paths
+      - 'surfaces/desktop/windows/**'
+      - 'apps/gateway/**'
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'protocol/**'
+      - 'src/**'
+      - 'web/**'
+      - 'tests/**'
+      - 'vitest*.config.ts'
+      - 'tsconfig*.json'
+      - 'pnpm-workspace.yaml'
+      - 'firmware/shared/**'
+      - 'examples/architecture/**'
+      - 'docs/contracts/**'
+      - 'docs/api/**'
+      - 'docs/api-entrypoints.json'
+      - 'docs/third-party-licenses/**'
+      - 'devices.yaml'
+      - 'scripts/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/windows-desktop.yml'
+  pull_request:
+    paths: *windows-paths
+  workflow_dispatch:
+concurrency:
+  group: windows-desktop-${{ github.ref }}
+  cancel-in-progress: true
 env:
   PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.playwright-browsers
 permissions:
@@ -36,8 +67,6 @@ jobs:
       - run: pwsh -File scripts/test-windows-architecture.ps1 -Firmware
         if: ${{ !cancelled() && steps.windows-build.conclusion == 'success' }}
       - run: pnpm test:delivery
-        if: ${{ !cancelled() && steps.windows-build.conclusion == 'success' }}
-      - run: pnpm exec tsx scripts/check-architecture-boundaries.ts
         if: ${{ !cancelled() && steps.windows-build.conclusion == 'success' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

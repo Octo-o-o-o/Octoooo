@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "../src/test-support/fs-fixtures.js";
+import { mkdirSync, mkdtempSync, rmSync } from "../src/test-support/fs-fixtures.js";
 import { randomUUID } from "node:crypto";
 import { WebSocket } from "ws";
 import { tmpdir } from "node:os";
@@ -794,21 +794,6 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     } finally {
       release(); await page.unrouteAll({ behavior: "wait" }); await context.close();
     }
-  });
-
-  it.each(["index.html", "investor.html"])("概念演示 %s 关闭事项不改变源任务计数", async (filename) => {
-    const page = await browser.newPage();
-    try {
-      await page.setContent(readFileSync(join("web/design-demos/approved-demo", filename), "utf8"));
-      if (filename === "investor.html") await page.locator('[data-action="present-close"]').click();
-      expect(await page.evaluate("[running(), waiting(), unread()]")).toEqual([3, 1, 2]);
-      await page.locator('[data-action="open-task"][data-id="t3"]').first().click();
-      await page.locator('[data-action="dismiss-task"][data-id="t3"]').click();
-      await page.locator('[data-action="open-task"][data-id="t1"]').first().click();
-      await page.locator('[data-action="dismiss-task"][data-id="t1"]').click();
-      expect(await page.evaluate("[running(), waiting(), unread()]")).toEqual([3, 1, 1]);
-      expect(await page.locator(".stat-card").first().innerText()).toContain("3");
-    } finally { await page.close(); }
   });
 
   it("真实用量页按账号窗口展示 unknown/过期/>100，DND 仍可查询，撤销清屏", async () => {

@@ -12,7 +12,7 @@
 
 Tab5 和 Passport 已有各自历史实机记录；本轮构建与软件测试不等于重新刷机验收。r6 手机、手表与专用屏的软件候选分属相应项目，GT3 按既有裁决暂缓；真实来源、签名安装、推送到达、恢复及七天使用仍未完整验收。原生推送和设备 TLS 默认关闭。Watch Lite W0 是合成只读实验，CORE 已并入主线。旧设备回复仍只进入 test-inbox；另有 owner 显式登记专属 Codex 实例、项目及设备控制 grant 后启用的项目提问／同会话续问路径，支持 queue、promote 与另行授权的 steer。它不是任意外部 Desktop/TUI 会话接管，也不提供远程工具审批；当前条件与实测边界见[语音项目会话方案](docs/plan/2026-09-21-voice-project-conversations.md)，最新可靠性收敛见[研究与实施方案](docs/plan/2026-09-22-anyvia-research-convergence.md)。
 
-`pnpm gate` 包含 Chromium，`pnpm test:browser:all` 包含 Chromium、Firefox 和 WebKit。WebKit 兼容测试不是 Safari/iPad 真机验收。真实配置与凭据保留在 gitignored 的私有层。
+`pnpm gate` 是日常 Node 门禁；`pnpm gate:full` 包含 Chromium 和原生 C 检查，`pnpm test:browser:all` 包含 Chromium、Firefox 和 WebKit。WebKit 兼容测试不是 Safari/iPad 真机验收。真实配置与凭据保留在 gitignored 的私有层。
 
 ## v1 已具备的链路
 
@@ -54,10 +54,10 @@ Web 设备入口为 `/`；管理入口为 `/owner`，仅在管理入口解锁 OW
 `pnpm evidence:devices -- --input docs/device-evidence-template.json --output docs/private/device-evidence`，
 模板见 [docs/device-evidence-template.json](docs/device-evidence-template.json)。模板示例默认是
 skipped/warning，不表示本轮已跑过；物理项保持 ⚠️，helper 不会自动标成 ✅。
-`pnpm gate` 含 Chromium smoke；三引擎用 `pnpm test:browser:all`。一条本地 CI 等价门禁为：
+日常使用 `pnpm gate`；完整核心门禁包含制品 smoke、原生 C 和 Chromium，三引擎用 `pnpm test:browser:all`。测试分层与按需打包检查见 [贡献指南](CONTRIBUTING.md)。完整核心门禁：
 
 ```sh
-pnpm gate
+python3 scripts/r6-isolated.py pnpm gate:full
 ```
 
 ## 配额/用量投影

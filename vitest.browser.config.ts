@@ -14,7 +14,7 @@ export default defineConfig({
       test: {
         setupFiles: process.platform === "win32" ? ["./tests/windows-setup.ts"] : [],
         name: engine,
-        include: ["tests/browser.test.ts", "tests/browser-ui.test.ts"],
+        include: ["tests/browser.test.ts", "tests/browser-ui.test.ts", ...(engine === "chromium" ? ["tests/web-products.test.ts"] : [])],
         env: { OCTO_BROWSER_ENGINE: engine },
         testTimeout: 60_000,
         hookTimeout: 60_000,

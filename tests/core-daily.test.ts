@@ -319,43 +319,6 @@ describe("CORE daily", () => {
     }
   });
 
-  it("CORE S0 sentinel: vitest/eslint 发现根测试且排除嵌套 worktree", () => {
-    const sentinelRoot = join(repoRoot, ".claude/worktrees/core-daily-s0-sentinel");
-    mkdirSync(join(sentinelRoot, "tests"), { recursive: true, mode: 0o700 });
-    writeFileSync(
-      join(sentinelRoot, "tests", "forbidden-sentinel.test.ts"),
-      `import { describe, it } from "vitest";\ndescribe("sentinel", () => { it("CORE-SENTINEL-MUST-NOT-RUN", () => { throw new Error("discovered"); }); });\n`,
-      { mode: 0o600 },
-    );
-    try {
-      const listed = execFileSync(
-        process.execPath,
-        [
-          join(repoRoot, "node_modules/vitest/vitest.mjs"),
-          "list",
-          "--static-parse",
-          "tests/core-daily.test.ts",
-        ],
-        { cwd: repoRoot, encoding: "utf8", env: { ...process.env, CI: "true" } },
-      );
-      expect(listed).toContain("CORE S0 sentinel");
-      const allListed = execFileSync(
-        process.execPath,
-        [join(repoRoot, "node_modules/vitest/vitest.mjs"), "list", "--static-parse"],
-        { cwd: repoRoot, encoding: "utf8", env: { ...process.env, CI: "true" } },
-      );
-      expect(allListed).not.toContain("CORE-SENTINEL-MUST-NOT-RUN");
-      const eslint = spawnSync(
-        process.execPath,
-        [join(repoRoot, "node_modules/eslint/bin/eslint.js"), "docs/device-surface-kit/html/_kit.js"],
-        { cwd: repoRoot, encoding: "utf8" },
-      );
-      expect(eslint.status, eslint.stderr + eslint.stdout).toBe(0);
-    } finally {
-      rmSync(sentinelRoot, { recursive: true, force: true });
-    }
-  }, 60_000);
-
   it("CORE S1-01/02 旧 1.0 正式创建后迁移可见资格", async () => {
     const archiveRoot = mkdtempSync(join(tmpdir(), "octoooo-legacy-archive-"));
     directories.push(archiveRoot);

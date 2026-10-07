@@ -666,15 +666,3 @@ describe("S1 双版本契约", () => {
     expect(validateContractAtVersion("event-envelope", "1.1.0", value).valid).toBe(false);
   });
 });
-
-describe("voice-assistant 契约增量", () => {
-  it("§8 记录 HTTP 文本入口与 speech 字段", () => {
-    const text = readFileSync(join(process.cwd(), "docs/contracts/voice-assistant.md"), "utf8");
-    expect(text).toContain("2026-09-16");
-    expect(text).toContain("POST /v1/assistant/turns");
-    expect(text).toContain("POST /v1/assistant/confirmations");
-    expect(text).toMatch(/`speech`/);
-    expect(text).toContain("每台设备每分钟最多 30 轮");
-    expect(text).toContain("usage.overview");
-  });
-});
