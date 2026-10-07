@@ -3,12 +3,6 @@ import type { DeviceActivityCommands } from "../modules/activity/application/dev
 import type { ActivityChangedResult } from "../modules/activity/application/service.js";
 import type { Device, DeviceScope } from "../types.js";
 
-export const activityHttpEntries = [
-  { method: "GET", path: "/v1/activities", actor: "device", scope: "activity:view", useCase: "activity.query" },
-  { method: "POST", path: "/v1/activities/:uuid/read", actor: "device", scope: "activity:read", useCase: "activity.markRead" },
-  { method: "POST", path: "/v1/activities/:uuid/dismiss", actor: "device", scope: "activity:read", useCase: "activity.dismiss" },
-  { method: "POST", path: "/v1/replies", actor: "device", scope: "reply:create", useCase: "activity.recordReply" },
-] as const;
 export type ActivityHttpRoute = { kind: "inbox" | "reply" } | { kind: "read" | "dismiss"; id: string };
 export function activityHttpRoute(method: string, path: string): ActivityHttpRoute | null {
   if (method === "GET" && path === "/v1/activities") return { kind: "inbox" };

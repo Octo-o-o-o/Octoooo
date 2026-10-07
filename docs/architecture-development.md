@@ -1,6 +1,6 @@
 # 合同二开与本地检查
 
-P0/P1 合同候选及 P2 中立控制端口均已于 2026-09-27 整合到 main；总体设计见 [终稿](review/2026-09-22-architecture-consolidated-final.md)，限定范围见 [交接](review/2026-09-22-architecture-consolidated-final-IMPL-PROMPT.md)。包说明是 [protocol/README](../protocol/README.md)，P0/P1 历史结果见 [实施记录](review/2026-09-22-architecture-p0-p1-execution.md)，P2 实施历史见 [实施记录](review/2026-09-22-architecture-p2-execution.md)，P2 历史复核见 [P2 复核](review/2026-09-22-architecture-p2-review.md)，当前整合结果见 [09-27 核对](review/2026-09-27-main-reconciliation.md)。
+P0/P1 合同候选及 P2 中立控制端口均已于 2026-09-27 整合到 main；历史设计见 [终稿](review/2026-09-22-architecture-consolidated-final.md) 与 [交接](review/2026-09-22-architecture-consolidated-final-IMPL-PROMPT.md)。日常检查以 [CONTRIBUTING](../CONTRIBUTING.md) 的现行命令为准，不叠加历史执行清单。包说明是 [protocol/README](../protocol/README.md)，P0/P1 历史结果见 [实施记录](review/2026-09-22-architecture-p0-p1-execution.md)，P2 实施历史见 [实施记录](review/2026-09-22-architecture-p2-execution.md)，P2 历史复核见 [P2 复核](review/2026-09-22-architecture-p2-review.md)，当前整合结果见 [09-27 核对](review/2026-09-27-main-reconciliation.md)。
 
 ## 当前 workspace 候选
 
@@ -16,14 +16,14 @@ P0/P1 合同候选及 P2 中立控制端口均已于 2026-09-27 整合到 main�
 
 ```sh
 pnpm install --frozen-lockfile
-python3 scripts/r6-isolated.py pnpm build
 PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" pnpm exec playwright install chromium
-python3 scripts/r6-isolated.py pnpm test:architecture-package
 python3 scripts/r6-isolated.py pnpm gate:full
+# 修改合同包或其导出时，再验证仓外消费者：
+python3 scripts/r6-isolated.py pnpm test:architecture-package
 git diff --check
 ```
 
-`build` 生成 `dist/cli.js` 与 `dist/index.js`。日常 `gate` 只完整构建一次，再运行 lint、typecheck、Web bundle/依赖边界检查和 Node 测试；浏览器、原生 C 与制品测试各有入口，完整核心门禁为 `gate:full`。Node 测试保持 2 worker；浏览器测试串行运行，不混入日常测试。分层、前置条件和按需打包验证见 [CONTRIBUTING](../CONTRIBUTING.md)。
+`build` 生成 `dist/cli.js` 与 `dist/index.js`。日常 `gate` 只完整构建一次，再运行 lint、typecheck、Web bundle/依赖边界检查和 Node 测试；浏览器、原生 C 与制品测试各有入口，完整核心门禁为 `gate:full`。Node 测试保持 2 worker；浏览器文件最多使用 2 worker 并行，多引擎保持顺序，不混入日常测试。分层、前置条件和按需打包验证见 [CONTRIBUTING](../CONTRIBUTING.md)。
 
 原生 C host 使用仓库固定的 cJSON；显式运行 `test:native` 时缺编译器或输入会失败，不静默跳过。旧 1.0 迁移测试消费实际旧 Gateway 生成的[固定快照](../tests/fixtures/migrations/captured-1.0/README.md)，不再要求完整 Git 历史或在 Windows 回补旧文件系统实现。受控设备、签名、真实来源与持续运行仍需相应环境验证。
 
@@ -61,7 +61,7 @@ git diff --check
 
 制品/运行数据仍留原处：根 `dist` 由 build 生成；`artifacts` 保存具名检查/制品记录；设备制品依各原生工程说明生成；`data`、`backups` 的生产者/恢复方式沿用 `scripts/backup.mjs` 与运行手册。本轮没有搬迁、清理或核验私人运行数据。源码、构建、签名、安装、真机与持续使用证据分别记录。
 
-贡献从受影响合同/fixture 和消费者开始：不直接编辑 generated；先运行定向检查再运行上述两项完整门禁。当前没有项目公开许可证，不推定再分发权利；本地包内第三方 license 单独保留。P2 已衔接前序 TTL 修复；中立端口位于 `packages/connector-api/src/index.ts`，Codex适配位于 `apps/gateway/src/adapters/codex-connector.ts`。`src/agent-input.ts` 保留旧导入与构造器 facade，生产组合在 Gateway。外部 Connector 注册、生命周期、source/instance/host 绑定及权限由 `adapters/external-connectors.ts` 承载；Ticket fixture 仍不是第二真实 Agent 验收。
+贡献从受影响合同/fixture 和消费者开始：不直接编辑 generated；先运行定向检查，提交前运行日常 `gate`；共享协议、浏览器或原生行为改动再运行相应完整检查。独立打包消费者按受影响产物运行，公开 CI 保留其完整验证。当前没有项目公开许可证，不推定再分发权利；本地包内第三方 license 单独保留。P2 已衔接前序 TTL 修复；中立端口位于 `packages/connector-api/src/index.ts`，Codex适配位于 `apps/gateway/src/adapters/codex-connector.ts`。`src/agent-input.ts` 保留旧导入与构造器 facade，生产组合在 Gateway。外部 Connector 注册、生命周期、source/instance/host 绑定及权限由 `adapters/external-connectors.ts` 承载；Ticket fixture 仍不是第二真实 Agent 验收。
 
 ## 连续实施后的模块入口
 

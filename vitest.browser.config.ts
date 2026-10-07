@@ -9,7 +9,7 @@ export default defineConfig({
   test: {
     testTimeout: 60_000,
     hookTimeout: 60_000,
-    fileParallelism: false,
+    maxWorkers: 2,
     projects: engines.map((engine, index) => ({
       test: {
         setupFiles: process.platform === "win32" ? ["./tests/windows-setup.ts"] : [],
@@ -18,7 +18,7 @@ export default defineConfig({
         env: { OCTO_BROWSER_ENGINE: engine },
         testTimeout: 60_000,
         hookTimeout: 60_000,
-        fileParallelism: false,
+        maxWorkers: 2,
         sequence: { groupOrder: index + 1 },
       },
     })),

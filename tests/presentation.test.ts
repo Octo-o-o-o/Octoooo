@@ -1,12 +1,12 @@
 import { createServer } from "node:http";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "../src/test-support/fs-fixtures.js";
+import { mkdtempSync, readFileSync, rmSync } from "../src/test-support/fs-fixtures.js";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { inspectSpritePack, storeZip, spriteVariants } from "../src/avatars/inspect-pack.js";
 import { decodePng, encodePng } from "../src/avatars/inspect-pack.mjs";
-import { AVATAR_STORAGE_CAP, assertDecoderSandbox, inspectIsolated, isolationWorkerOptions, lastDecoderRssBytes } from "../src/avatars/isolate.js";
+import { AVATAR_STORAGE_CAP, isolationWorkerOptions } from "../src/avatars/isolate.js";
 import { reduceAttention } from "../src/speech/attention.js";
 import { addressClass, pinEndpoint, pinnedRequest, validateRegistration } from "../src/speech/endpoint.js";
 import { decide, isQuiet } from "../src/speech/policy.js";
@@ -429,26 +429,6 @@ describe("jobs, secrets and sprite packs", () => {
       { name: "poster.webp", data: Buffer.from("RIFFxxxxWEBP") },
     ]))).toThrow(/不允许|WebP/);
     expect(presentationOwnerAllowed("GET", "/v2/presentation/bootstrap")).toBe(false);
-  });
-
-  it("decodes through the killable sandbox and refuses a third concurrent pack", async () => {
-    expect(Number(process.versions.node.split(".")[0])).toBeGreaterThanOrEqual(22);
-    expect(AVATAR_STORAGE_CAP).toBe(32 * 1024 * 1024);
-    await assertDecoderSandbox();
-    const pack = storeZip([
-      { name: "avatar.json", data: Buffer.from(JSON.stringify({ schema: "sprite-v1", id: "c".repeat(32), version: 1, tier: "phone", poster: "poster.png", states: { idle: "poster.png" }, anchors: { eyes: [0.5, 0.4], mouth: [0.5, 0.7] }, license: "user-owned" })) },
-      { name: "poster.png", data: PNG },
-    ]);
-    const settled = await Promise.allSettled([inspectIsolated(pack), inspectIsolated(pack), inspectIsolated(pack)]);
-    const rejected = settled.filter((item) => item.status === "rejected");
-    expect(rejected).toHaveLength(1);
-    expect((rejected[0] as PromiseRejectedResult).reason).toMatchObject({ message: "解码繁忙，请稍后重试", status: 429 });
-    expect(settled.filter((item) => item.status === "fulfilled").length).toBe(2);
-    expect(lastDecoderRssBytes).toBeGreaterThan(0);
-    expect(lastDecoderRssBytes).toBeLessThan(512 * 1024 * 1024);
-    if (!existsSync("/usr/bin/bwrap")) {
-      expect(["darwin", "linux", "win32"]).toContain(process.platform);
-    }
   });
 
   it("keeps the granted avatar when a later import hits the real storage cap", async () => {

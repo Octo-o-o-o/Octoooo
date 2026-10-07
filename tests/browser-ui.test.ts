@@ -132,8 +132,8 @@ async function pageText(page: Page, extras: string[] = []): Promise<string> {
   return sanitizeBrowserText(await page.locator("body").innerText(), allSecrets(extras));
 }
 
-async function openPage(browser: Browser, baseUrl: string): Promise<Page> {
-  const page = await browser.newPage();
+async function openPage(browser: Browser, baseUrl: string, options: Parameters<Browser["newPage"]>[0] = {}): Promise<Page> {
+  const page = await browser.newPage(options);
   await page.goto(baseUrl, { waitUntil: "load" });
   return page;
 }
@@ -192,7 +192,8 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     const device = await f.pair("consumption-browser");
     const catalog = await (await f.request("/v2/owner/management")).json();
     f.gateway.authorization.replace(device.id, { source_ids: [], activity_ids: [], source_keys: [catalog.consumption_keys[0].key], include_history: false });
-    const page = await browser.newPage();
+    // Route injection must own these requests, independently of Service Worker control.
+    const page = await browser.newPage({ serviceWorkers: "block" });
     try {
       await page.addInitScript(({id,token}) => { localStorage.setItem("octoooo.deviceId",id);localStorage.setItem("octoooo.deviceToken",token); }, {id:device.id,token:device.token});
       await page.goto(f.url); await waitFor("消费端已连接",async()=> (await page.locator("#connection").innerText()).includes("已连接"));
@@ -381,7 +382,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
 
   it("sprite draft is not granted until explicit publication", { timeout: 30_000 }, async () => {
     const { baseUrl } = await startGateway();
-    const page = await openPage(browser, `${baseUrl}/owner`);
+    const page = await openPage(browser, `${baseUrl}/owner`, { serviceWorkers: "block" });
     await pairPage(page, baseUrl);
     const calls: string[] = [];
     const id = "a".repeat(32);
@@ -653,7 +654,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
 
   it("preview Blob audio reaches the real browser media player under gateway CSP", async () => {
     const { baseUrl } = await startGateway();
-    const page = await openPage(browser, baseUrl);
+    const page = await openPage(browser, baseUrl, { serviceWorkers: "block" });
     await pairPage(page, baseUrl);
     await page.evaluate(`window.__realSpeechStarted = false;
       const NativeAudio = window.Audio;
@@ -677,7 +678,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
 
   it("presentation stops at the local lease deadline without another server response", async () => {
     const { baseUrl } = await startGateway();
-    const page = await openPage(browser, baseUrl);
+    const page = await openPage(browser, baseUrl, { serviceWorkers: "block" });
     await pairPage(page, baseUrl);
     await page.evaluate(`window.__speechPlayed = 0; window.__speechPaused = 0;
       window.Audio = class { src = ''; async play() { window.__speechPlayed++; } pause() { window.__speechPaused++; } };`);

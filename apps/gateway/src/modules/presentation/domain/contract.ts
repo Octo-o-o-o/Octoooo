@@ -75,6 +75,3 @@ export const PRODUCTS: ProductRow[] = [
   { id: "watch-lite", path: "experiments/watch-lite/", audio: "unsupported", avatar: "none", note: "实验端不接真实 token，没有形象渲染器" },
   { id: "im", path: "src/channels/feishu/", audio: "unsupported", avatar: "none", note: "不上传 TTS 音频" },
 ];
-
-export const CUBISM_ENABLED = false;
-export const AI_STUDIO_ENABLED = false;

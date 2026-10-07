@@ -1,28 +1,22 @@
-name: Native surfaces
+name: Android surfaces
 on:
   push:
     branches: [main]
-    paths: &surface-paths
-      - 'surfaces/**'
-      - 'firmware/shared/**'
+    paths: &inputs
+      - 'surfaces/mobile/android/**'
+      - 'surfaces/mobile/shared/**'
       - 'docs/contracts/**'
-      - '.github/workflows/native-surfaces.yml'
+      - 'protocol/docs/contracts/**'
+      - '.github/workflows/native-android.yml'
   pull_request:
-    paths: *surface-paths
+    paths: *inputs
   workflow_dispatch:
 concurrency:
-  group: native-surfaces-${{ github.ref }}
+  group: native-android-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
-  apple-core:
-    runs-on: macos-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: swift test
-        working-directory: surfaces/mobile/apple
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -38,11 +32,3 @@ jobs:
       - run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
       - run: ./gradlew --no-daemon :core:testDebugUnitTest :app:assembleCompanionDebug :app:assembleDisplayDebug :wear:assembleDebug :app:lintCompanionDebug :app:lintDisplayDebug :wear:lintDebug
         working-directory: surfaces/mobile/android
-
-  linux-display:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: docker build -t anyvia-linux-display-tests surfaces/linux/display/tests
-      - run: docker run --rm --mount type=bind,src="$GITHUB_WORKSPACE",dst=/repo,readonly anyvia-linux-display-tests

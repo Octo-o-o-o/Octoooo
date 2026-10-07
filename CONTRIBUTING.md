@@ -1,8 +1,8 @@
 # Contributing to Anyvia
 
-Start with [the development guide](docs/architecture-development.md), [contracts](protocol/README.md) and [architecture](docs/review/2026-09-22-architecture-consolidated-final.md). Public license and maintainer assignments await the owner; local examples and private packages do not grant redistribution rights. Preserve third-party notices.
+Start with [the development guide](docs/architecture-development.md) and the affected package or product. [Contracts](protocol/README.md) describe shared wire inputs; [architecture decisions](docs/adr/0001-modular-foundation.md) explain the current boundaries. Historical execution plans are reference material, not additional daily gates. Public license and maintainer assignments await the owner; local examples and private packages do not grant redistribution rights. Preserve third-party notices.
 
-Use the exact development runtime in `.node-version` (currently 22.23.2; the existing runtime floor remains 22.13, and local delivery records the native SQLite ABI/OS/CPU), pnpm 11.20.0, Python 3, and a C11 compiler. Install project dependencies with `pnpm install --frozen-lockfile`. Prepare Chromium with `PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" pnpm exec playwright install chromium`. Do not copy personal `.env` files or start actual Agent services.
+Use the exact development runtime in `.node-version` (currently 22.23.2; the existing runtime floor remains 22.13, and local delivery records the native SQLite ABI/OS/CPU), pnpm 11.20.0, Python 3. A C11 compiler and browser engines are needed only for their explicit checks. Install project dependencies with `pnpm install --frozen-lockfile`. Prepare Chromium with `PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" pnpm exec playwright install chromium`. Do not copy personal `.env` files or start actual Agent services.
 
 Three runnable entry points:
 
@@ -15,18 +15,18 @@ Run focused tests while editing (`pnpm test tests/<name>.test.ts`). Run `pnpm bu
 | Command | Purpose / prerequisites |
 | --- | --- |
 | `pnpm gate` | Daily check: one complete build, lint, types, generated Web client, workspace boundaries and Node tests. No browser or C compiler required. |
-| `pnpm gate:full` | Core CI: daily check plus evidence-tool tests, built entrypoint smoke, native C sanitizer tests, Chromium tests and gateway end-to-end. Requires Chromium and a C11 compiler. |
+| `pnpm gate:full` | Core CI: daily check plus evidence-tool tests, built entrypoint smoke, native C sanitizer and decoder isolation tests, Chromium tests and gateway end-to-end. Requires Chromium and a C11 compiler. |
 | `pnpm test:browser` | Legacy Web and React products in Chromium; requires `pnpm build` and installed Chromium. |
 | `pnpm test:browser:all` | Adds Firefox/WebKit for the legacy Web; React tests currently use Chromium only. Install these engines first. |
 | `pnpm test:tooling` | Evidence/manifest tools and the historical connection-probe matrix; included in `gate:full`. |
-| `pnpm test:native` | Shared firmware protocol and bounded text under sanitizers. |
+| `pnpm test:native` | Shared firmware protocol, bounded text and the real decoder pressure check; files run serially. Requires the platform decoder sandbox as well as a C compiler. |
 | `pnpm test:smoke` | Executes existing build outputs; run `pnpm build` first. |
 
 Success screenshots are optional: set `ANYVIA_TEST_SCREENSHOTS=1` when running browser tests to capture review images. Behavior, geometry and contrast assertions always run; screenshots are not pixel-diff checks.
 
 Use `python3 scripts/r6-isolated.py` before a check when the shell contains personal runtime settings. Public core CI runs `gate:full` plus external package-consumer checks on PRs and main pushes. Unrelated feature-branch pushes no longer duplicate PR jobs; superseded runs are cancelled. `test:architecture-package`, `test:delivery` and `test:workspace-packages` validate distinct distributed products; run them when changing contracts, SDK exports or packaging, and before releasing those products. The public CI retains these consumer checks.
 
-Native surface CI runs for surface/shared-contract changes; Windows candidate CI runs for Windows and shared runtime/build changes. npm installer and macOS DMG validation are manual through **Package candidates** (`workflow_dispatch`), or `pnpm test:installer` / `pnpm test:desktop` locally. Run the affected installer before distributing a package. Asset-rights inventory is a release check, not a daily code gate. Local checks do not prove remote CI, installation, signing or physical-device acceptance. Finish with `git diff --check`. Historical plans and evidence describe older gates; the commands above define the current development workflow. `scripts/verify-r6.py` provides per-command logs for the current checks; its old concept-demo screenshot sweep now requires explicit `--surface-lab`.
+Native CI has separate Apple, Android and Linux workflows: each runs for its own product or shared-contract changes, with shared mobile fixtures also triggering Apple/Android; Windows candidate CI runs for Windows and shared runtime/build changes. npm installer and macOS DMG validation are manual through **Package candidates** (`workflow_dispatch`), or `pnpm test:installer` / `pnpm test:desktop` locally. Run the affected installer before distributing a package. Asset-rights inventory is a release check, not a daily code gate. Local checks do not prove remote CI, installation, signing or physical-device acceptance. Finish with `git diff --check`. Historical plans and evidence describe older gates; the commands above define the current development workflow. `scripts/verify-r6.py` provides per-command logs for the same Chromium-based core checks; `--all-browsers` explicitly adds Firefox/WebKit, `--core` selects only the daily gate (mutually exclusive with `--all-browsers`), and `--surface-lab` adds the historical concept-demo screenshot sweep. Browser files use at most two workers; full multi-engine runs retain engine ordering.
 
 Keep HTTP paths, handshake versions and resource schema versions separate. Do not edit generated validators or `web/client.js`; run `pnpm build:web-client` after changing the TS client and include its resulting bytes. `pnpm gate` checks that `web/client.js` matches its TS source. Keep old exports usable. Changes to shared contracts always run all public checks, regardless of the apparent size of a diff.
 

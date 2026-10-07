@@ -20,6 +20,3 @@ export interface AgentControl {
   steer(id: string, turn: string, text: string): Promise<string>;
   close(): void;
 }
-export function restrictedPolicy(policy: ControlPolicy | undefined): boolean {
-  return policy?.filesystem === "read-only" && policy.approval === "never" && policy.network === "disabled";
-}

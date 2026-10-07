@@ -1,0 +1,26 @@
+name: Apple core
+on:
+  push:
+    branches: [main]
+    paths: &inputs
+      - 'surfaces/mobile/apple/**'
+      - 'surfaces/mobile/shared/**'
+      - 'docs/contracts/**'
+      - 'protocol/docs/contracts/**'
+      - '.github/workflows/native-apple.yml'
+  pull_request:
+    paths: *inputs
+  workflow_dispatch:
+concurrency:
+  group: native-apple-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  apple-core:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: swift test
+        working-directory: surfaces/mobile/apple
