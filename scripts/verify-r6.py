@@ -15,6 +15,7 @@ results = []
 commands = [['pnpm', 'gate']]
 if '--core' not in sys.argv:
     commands.extend([['pnpm', name] for name in ['test:smoke', 'test:native', 'test:browser:all', 'e2e']])
+if '--surface-lab' in sys.argv:
     commands.append(['node', 'scripts/verify-surface-lab.mjs'])
 for index, command in enumerate(commands):
     log = out / ('%02d.log' % index)

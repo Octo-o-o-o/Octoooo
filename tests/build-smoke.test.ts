@@ -21,7 +21,9 @@ it("built Mac Surface emits a single redacted startup error", () => {
       timeout: 8_000,
     });
     const output = `${result.stdout}\n${result.stderr}`;
-    expect(result.status).not.toBe(0);
+    expect(result.error).toBeUndefined();
+    expect(result.signal).toBeNull();
+    expect(result.status).toBe(1);
     expect(output).not.toContain("file://");
     expect(output).not.toMatch(/mac-surface\.(ts|js)/);
     expect(output).not.toContain("/Users/");

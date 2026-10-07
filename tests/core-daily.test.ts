@@ -10,13 +10,11 @@ import {
   readFileSync,
   rmSync,
   statSync,
-  symlinkSync,
   writeFileSync,
   writeSync,
 } from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
 import { join, isAbsolute } from "node:path";
-import { adaptLegacyWindowsFilesystem } from "../src/test-support/legacy-windows.js";
 import Database from "better-sqlite3";
 import { WebSocket } from "ws";
 import { afterEach, describe, expect, it } from "vitest";
@@ -46,7 +44,6 @@ import {
 const repoRoot = process.cwd();
 const sourceToken = "core-daily-source-token-01234567";
 const ownerToken = "core-daily-owner-token-012345678";
-const legacyCommit = "91abbe099988f81ae06805687503e47ff1b9cbc3";
 const migrationsDir = join(repoRoot, "tests/fixtures/migrations");
 
 interface Message {
@@ -206,6 +203,15 @@ function writeLegacy10(databasePath: string, fixtureName?: string): void {
   chmodSync(databasePath, 0o600);
 }
 
+// Captured by the actual 1.0 Gateway. Tests exercise today's migration, not Git history.
+function restoreCapturedLegacy(directory: string, name: "online" | "offline-rotate"): void {
+  const fixture = join(migrationsDir, "captured-1.0", name);
+  const database = new Database(join(directory, "state.sqlite"));
+  try { database.exec(readFileSync(`${fixture}.sql`, "utf8")); }
+  finally { database.close(); }
+  copyFileSync(`${fixture}.jsonl`, join(directory, "events.jsonl"));
+}
+
 async function approvePairing(
   baseUrl: string,
   code: string,
@@ -320,37 +326,7 @@ describe("CORE daily", () => {
   });
 
   it("CORE S1-01/02 旧 1.0 正式创建后迁移可见资格", async () => {
-    const archiveRoot = mkdtempSync(join(tmpdir(), "octoooo-legacy-archive-"));
-    directories.push(archiveRoot);
-    const tarPath = join(archiveRoot, "legacy.tar");
-    execFileSync("git", ["archive", "--format=tar", `-o${tarPath}`, legacyCommit], {
-      cwd: repoRoot,
-    });
-    execFileSync("tar", ["-xf", tarPath, "-C", archiveRoot]);
-    adaptLegacyWindowsFilesystem(archiveRoot,repoRoot);
-    const modules = join(archiveRoot, "node_modules");
-    if (!existsSync(modules)) symlinkSync(join(repoRoot, "node_modules"), modules);
-    const seedEnv: NodeJS.ProcessEnv = { ...process.env };
-    delete seedEnv.DOTENV_CONFIG_PATH;
-    for (const key of Object.keys(seedEnv)) {
-      if (key.startsWith("OCTO_")) delete seedEnv[key];
-    }
-    const seedOut = execFileSync(
-      process.execPath,
-      [join(repoRoot, "node_modules/tsx/dist/cli.mjs"), join(repoRoot, "tests/helpers/legacy-1.0-seed.mjs")],
-      {
-        cwd: archiveRoot,
-        encoding: "utf8",
-        env: {
-          ...seedEnv,
-          OCTO_SOURCE_TOKEN: sourceToken,
-          OCTO_OWNER_TOKEN: ownerToken,
-        },
-      },
-    );
-    const seed = JSON.parse(seedOut) as {
-      databasePath: string;
-      eventLogPath: string;
+    const seed = JSON.parse(readFileSync(join(migrationsDir, "captured-1.0/online.json"), "utf8")) as {
       originalToken: string;
       peerToken: string;
       unreadId: string;
@@ -373,8 +349,7 @@ describe("CORE daily", () => {
     const runtime = mkdtempSync(join(tmpdir(), "octoooo-legacy-now-"));
     directories.push(runtime);
     chmodSync(runtime, 0o700);
-    copyFileSync(seed.databasePath, join(runtime, "state.sqlite"));
-    copyFileSync(seed.eventLogPath, join(runtime, "events.jsonl"));
+    restoreCapturedLegacy(runtime, "online");
     chmodPrivate(join(runtime, "state.sqlite"));
     chmodPrivate(join(runtime, "events.jsonl"));
     const config = isolatedConfig(runtime);
@@ -1575,40 +1550,7 @@ describe("CORE daily", () => {
   }, 60_000);
 
   it("CORE S1-01 rotate 后仍保留离线批准的旧 channel 资格，再批准不继承", async () => {
-    const archiveRoot = mkdtempSync(join(tmpdir(), "octoooo-legacy-rotate-archive-"));
-    directories.push(archiveRoot);
-    const tarPath = join(archiveRoot, "legacy.tar");
-    execFileSync("git", ["archive", "--format=tar", `-o${tarPath}`, legacyCommit], {
-      cwd: repoRoot,
-    });
-    execFileSync("tar", ["-xf", tarPath, "-C", archiveRoot]);
-    adaptLegacyWindowsFilesystem(archiveRoot,repoRoot);
-    const modules = join(archiveRoot, "node_modules");
-    if (!existsSync(modules)) symlinkSync(join(repoRoot, "node_modules"), modules);
-    const seedEnv: NodeJS.ProcessEnv = { ...process.env };
-    delete seedEnv.DOTENV_CONFIG_PATH;
-    for (const key of Object.keys(seedEnv)) {
-      if (key.startsWith("OCTO_")) delete seedEnv[key];
-    }
-    const seedOut = execFileSync(
-      process.execPath,
-      [
-        join(repoRoot, "node_modules/tsx/dist/cli.mjs"),
-        join(repoRoot, "tests/helpers/legacy-1.0-offline-rotate-seed.mjs"),
-      ],
-      {
-        cwd: archiveRoot,
-        encoding: "utf8",
-        env: {
-          ...seedEnv,
-          OCTO_SOURCE_TOKEN: sourceToken,
-          OCTO_OWNER_TOKEN: ownerToken,
-        },
-      },
-    );
-    const seed = JSON.parse(seedOut) as {
-      databasePath: string;
-      eventLogPath: string;
+    const seed = JSON.parse(readFileSync(join(migrationsDir, "captured-1.0/offline-rotate.json"), "utf8")) as {
       originalToken: string;
       rotatedToken: string;
       activityId: string;
@@ -1628,8 +1570,7 @@ describe("CORE daily", () => {
     const runtime = mkdtempSync(join(tmpdir(), "octoooo-legacy-rotate-now-"));
     directories.push(runtime);
     chmodSync(runtime, 0o700);
-    copyFileSync(seed.databasePath, join(runtime, "state.sqlite"));
-    copyFileSync(seed.eventLogPath, join(runtime, "events.jsonl"));
+    restoreCapturedLegacy(runtime, "offline-rotate");
     chmodPrivate(join(runtime, "state.sqlite"));
     chmodPrivate(join(runtime, "events.jsonl"));
     const config = isolatedConfig(runtime);
@@ -2437,37 +2378,7 @@ describe("CORE daily", () => {
   }, 120_000);
 
   it("CORE S1-01/02 撤销重批后 read/dismiss 不得凭 updated_at 复活旧资格", async () => {
-    const archiveRoot = mkdtempSync(join(tmpdir(), "octoooo-legacy-reapprove-archive-"));
-    directories.push(archiveRoot);
-    const tarPath = join(archiveRoot, "legacy.tar");
-    execFileSync("git", ["archive", "--format=tar", `-o${tarPath}`, legacyCommit], {
-      cwd: repoRoot,
-    });
-    execFileSync("tar", ["-xf", tarPath, "-C", archiveRoot]);
-    adaptLegacyWindowsFilesystem(archiveRoot,repoRoot);
-    const modules = join(archiveRoot, "node_modules");
-    if (!existsSync(modules)) symlinkSync(join(repoRoot, "node_modules"), modules);
-    const seedEnv: NodeJS.ProcessEnv = { ...process.env };
-    delete seedEnv.DOTENV_CONFIG_PATH;
-    for (const key of Object.keys(seedEnv)) {
-      if (key.startsWith("OCTO_")) delete seedEnv[key];
-    }
-    const seedOut = execFileSync(
-      process.execPath,
-      [join(repoRoot, "node_modules/tsx/dist/cli.mjs"), join(repoRoot, "tests/helpers/legacy-1.0-seed.mjs")],
-      {
-        cwd: archiveRoot,
-        encoding: "utf8",
-        env: {
-          ...seedEnv,
-          OCTO_SOURCE_TOKEN: sourceToken,
-          OCTO_OWNER_TOKEN: ownerToken,
-        },
-      },
-    );
-    const seed = JSON.parse(seedOut) as {
-      databasePath: string;
-      eventLogPath: string;
+    const seed = JSON.parse(readFileSync(join(migrationsDir, "captured-1.0/online.json"), "utf8")) as {
       originalToken: string;
       peerToken: string;
       unreadId: string;
@@ -2479,8 +2390,7 @@ describe("CORE daily", () => {
     const runtime = mkdtempSync(join(tmpdir(), "octoooo-legacy-reapprove-now-"));
     directories.push(runtime);
     chmodSync(runtime, 0o700);
-    copyFileSync(seed.databasePath, join(runtime, "state.sqlite"));
-    copyFileSync(seed.eventLogPath, join(runtime, "events.jsonl"));
+    restoreCapturedLegacy(runtime, "online");
     chmodPrivate(join(runtime, "state.sqlite"));
     chmodPrivate(join(runtime, "events.jsonl"));
     const config = isolatedConfig(runtime);

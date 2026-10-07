@@ -147,7 +147,7 @@ SDK send UUID 固定来自 outbox ID，但平台幂等窗口未经真实验证�
 
 ## 验证与真实收尾
 
-本地：`pnpm exec vitest run tests/feishu-channel.test.ts tests/feishu-transport.test.ts tests/feishu-acceptance.test.ts tests/agent-input.test.ts tests/codex-control.test.ts tests/codex-protocol-lifecycle.test.ts tests/agent-input-gateway.test.ts`；UI 在现有 `tests/browser-ui.test.ts` 内，完整 required gate 使用 `python3 scripts/r6-isolated.py pnpm gate`。测试只用合成账号、临时 SQLite 和本机 WS/HTTP fixture，不发真实飞书、不调用模型。
+本地：`pnpm exec vitest run tests/feishu-channel.test.ts tests/feishu-transport.test.ts tests/feishu-acceptance.test.ts tests/agent-input.test.ts tests/codex-control.test.ts tests/codex-protocol-lifecycle.test.ts tests/agent-input-gateway.test.ts`；UI 在现有 `tests/browser-ui.test.ts` 内，完整核心门禁使用 `python3 scripts/r6-isolated.py pnpm gate:full`。测试只用合成账号、临时 SQLite 和本机 WS/HTTP fixture，不发真实飞书、不调用模型。
 
 真实收尾需要一次性给定 app_id、tenant_key、该应用的 actor open_id、p2p chat_id、发送/订阅测试范围、凭据本机路径，以及专用原生实例与明确模型调用额度。步骤为：
 

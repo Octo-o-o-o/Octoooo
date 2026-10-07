@@ -1,8 +1,8 @@
 import { testChildStopper } from "../src/test-support/stop-child.js";
-import { execFileSync, spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { execFileSync, spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
-import { homedir, tmpdir } from "node:os";
+import { mkdtempSync, rmSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -10,18 +10,13 @@ import { r6Gateway, source } from "./helpers/r6-gateway.js";
 
 const root = process.cwd();
 const shared = join(root, "firmware/shared/octo_assistant");
-const idfCjson = join(process.env.IDF_PATH ?? join(homedir(), ".espressif/esp-idf-v5.5.5"), "components/json/cJSON");
-// Host protocol tests can use the repository's hash-pinned cJSON when ESP-IDF
-// is absent; this does not claim a physical firmware/toolchain build.
-const cjson = existsSync(join(idfCjson,"cJSON.c")) ? idfCjson : join(root,"examples/architecture/c-host/vendor");
+// A host test uses the pinned repository dependency, never a developer's ESP-IDF.
+const cjson = join(root, "examples/architecture/c-host/vendor");
 const cc = process.env.CC ?? "cc";
-const compilerReady = spawnSync(cc, ["--version"]).status === 0;
-const available = compilerReady && existsSync(join(cjson, "cJSON.c"));
 const directory = mkdtempSync(join(tmpdir(), "octo-assistant-client-"));
 const binary = join(directory, "client_check"+(process.platform === "win32" ? ".exe" : ""));
 
 beforeAll(() => {
-  if (!available) return;
   const object = join(directory, "cJSON.o");
   execFileSync(cc, ["-std=c11", "-O1", "-g", "-w", "-fsanitize=address,undefined", "-c", join(cjson, "cJSON.c"), "-o", object]);
   execFileSync(cc, [
@@ -56,7 +51,7 @@ function lines(child: ChildProcessWithoutNullStreams) {
     });
 }
 
-describe.skipIf(!available)("固件共用助手协议适配器（Passport 与 Tab5 同一份 C 源码）", () => {
+describe("固件共用助手协议适配器（Passport 与 Tab5 同一份 C 源码）", () => {
   it("C 单元自检：帧、关联、迟到丢弃、确认、状态与断连", () => {
     expect(execFileSync(binary, ["selftest"]).toString()).toContain("PASS");
   });

@@ -19,13 +19,13 @@ pnpm install --frozen-lockfile
 python3 scripts/r6-isolated.py pnpm build
 PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" pnpm exec playwright install chromium
 python3 scripts/r6-isolated.py pnpm test:architecture-package
-python3 scripts/r6-isolated.py pnpm gate
+python3 scripts/r6-isolated.py pnpm gate:full
 git diff --check
 ```
 
-`build` 应生成 `dist/cli.js` 与 `dist/index.js`，不是 `dist/src/*`。`gate` 为公共包build → 两Web产品build → lint → typecheck → Web bundle与边界一致性 → 全 Node 测试 → Chromium → 合成 e2e → build；新增 TS 和 JS 样例已纳入 lint/typecheck，合同索引与既有同步 oracle 纳入根 tests，仓外浏览器和 C 场景由独立 `test:architecture-package` 执行，两个命令都需要通过。样例只启动合成 loopback 服务，不调用真实 Agent。根 `pnpm test` 现明确使用 `vitest run --maxWorkers=2`，因此 `pnpm gate` 同样限制 Node suite 并发；测试发现、断言及 10 秒 hook 超时未删改。前轮默认并发在 browser.close 超时，而限并发全集通过；选择限制峰值资源，代价是可能增加墙钟时间，不宣称修复了所有浏览器清理原因。
+`build` 生成 `dist/cli.js` 与 `dist/index.js`。日常 `gate` 只完整构建一次，再运行 lint、typecheck、Web bundle/依赖边界检查和 Node 测试；浏览器、原生 C 与制品测试各有入口，完整核心门禁为 `gate:full`。Node 测试保持 2 worker；浏览器测试串行运行，不混入日常测试。分层、前置条件和按需打包验证见 [CONTRIBUTING](../CONTRIBUTING.md)。
 
-根测试的已有固件 host 项可能查找本机 IDF/cJSON，缺工具链时会 skip；这部分保持原行为并如实记录。新增 C host gate 自带校验过的 cJSON 1.7.19，不 skip，不能用旧测试 skip 抵扣。受控设备、签名、Firefox/WebKit、真实来源、持续使用不由本轮包检查证明。
+原生 C host 使用仓库固定的 cJSON；显式运行 `test:native` 时缺编译器或输入会失败，不静默跳过。旧 1.0 迁移测试消费实际旧 Gateway 生成的[固定快照](../tests/fixtures/migrations/captured-1.0/README.md)，不再要求完整 Git 历史或在 Windows 回补旧文件系统实现。受控设备、签名、真实来源与持续运行仍需相应环境验证。
 
 ## 权威与生成
 

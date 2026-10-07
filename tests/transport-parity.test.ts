@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { presentationRoute } from "../apps/gateway/src/speech/routes.js";
 import { httpRoutes } from "../apps/gateway/src/gateway/http-routes.js";
 import { expect, it } from "vitest";
 import { owner, r6Gateway } from "./helpers/r6-gateway.js";
@@ -57,6 +58,12 @@ it("registers every inventoried HTTP entry exactly once, including embedded prod
 });
 
 it("every registered business operation reaches the same explicit public/authentication boundary on both transports", async () => {
+  const inventory = JSON.parse(readFileSync(new URL("../docs/api-entrypoints.json", import.meta.url), "utf8")) as {
+    entries: Array<{ transport: string; method: string; entry: string; actor: string }>;
+  };
+  const protectedRoutes = new Set(inventory.entries
+    .filter(entry => entry.transport === "HTTP" && entry.actor !== "public" && entry.method !== "OPTIONS" && entry.entry !== "/v1/local/identity")
+    .map(entry => `${entry.method} ${entry.entry}`));
   const routes = httpRoutes.filter(route => !route.useCase.startsWith("static."));
   const results: unknown[][] = [];
   for (const transport of ["node", "fastify"] as const) {
@@ -74,6 +81,10 @@ it("every registered business operation reaches the same explicit public/authent
         expect(body.error, `${route.method} ${route.url}`).not.toBe("未找到接口");
         if (route.useCase === "health.readiness") expect(response.status).toBe(200);
         else if (route.useCase === "health.desktopInstanceProof") expect(response.status).toBe(400);
+        else if (protectedRoutes.has(`${route.method} ${route.url}`)) {
+          expect([401, 403], `${route.method} ${route.url}: ${JSON.stringify(body)}`).toContain(response.status);
+          if (path.startsWith("/v2/presentation/") || path.startsWith("/v2/owner/presentation/")) expect(presentationRoute(route.method, path)).not.toBeNull();
+        }
         else expect([400, 401, 403], `${route.method} ${route.url}: ${JSON.stringify(body)}`).toContain(response.status);
         rows.push({ entry: `${route.method} ${route.url}`, status: response.status, body });
       }
