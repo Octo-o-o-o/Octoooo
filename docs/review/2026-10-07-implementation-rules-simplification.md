@@ -18,11 +18,18 @@ The resulting workflow YAML is longer because three independent triggers replace
 
 The first all-engine run had 194 passes and five WebKit failures in existing route-injection tests. The same five failed under the original serial configuration, excluding the new file concurrency as their cause. The controlled pages allowed Service Worker registration while tests depended on Playwright routing. Only those five cases now block Service Workers in their test contexts; original response/assertion/media/CSP checks and timeouts remain. Other contexts keep their normal Service Worker behavior. The SW did not cache these APIs; the issue was routing visibility for controlled pages. The five fixed cases passed, followed by a full all-engine pass.
 
+## Windows CI follow-up
+
+The first Windows run failed a handwritten RPC fixture and the native decoder stress test. The former spawned its own protocol client and never invoked the product adapter; its stderr observation raced with stdout on Windows. It was removed because `official-quota-runtime.test.ts` already exercises the actual collector and checks the complete four-method sequence with a synchronous request log.
+
+The decoder log showed child creation at 7344 ms and the existing 8-second deadline being reached. That establishes startup delay, not a proven cause. Its entire stress case, including three simultaneous requests, one 429, two successes, RSS checks and its original test timeout, moved to `avatar-isolation.test.ts` in the required native group. Native files now run serially in both the package command and direct Windows project invocation. Production deadlines, memory limits, sandbox boundaries and other tests using real decoding are unchanged; this is scheduling isolation, not a claim that all decoder work is exclusive or that arbitrary startup delays are solved.
+
 ## Validation
 
 | Check | Result |
 | --- | --- |
 | Full core gate after removal | 1327 Node + 311 tooling + 1 smoke + 3 native C + 79 Chromium tests, plus gateway end-to-end: passed |
+| CI follow-up local checks | 49 affected Node tests and all 4 native tests passed; lint/typecheck/actionlint/diff checks passed |
 | Final browser run | 199 tests across Chromium, Firefox and WebKit: passed |
 | Runner selection | Eight isolated script-execution cases: default/core/all/surface selection and zero-child help/error handling passed; child commands were recorded rather than executed in this matrix |
 | Distributed package consumers | Architecture contracts, delivery and workspace packages: passed |

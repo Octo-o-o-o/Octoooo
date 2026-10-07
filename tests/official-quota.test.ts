@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -91,56 +90,6 @@ describe("官方用量窗口", () => {
       ["zai", "GLM", "primary", 30],
       ["zai", "GLM", "extra:mcp", 12],
     ]);
-  });
-
-  it("stdio 只发 initialize 和 rateLimits，不启动回合", async () => {
-    const seen: string[] = [];
-    const server = `${JSON.stringify(process.execPath)}`;
-    const directory = mkdtempSync(join(tmpdir(), "official-quota-"));
-    const script = join(directory, "rpc.mjs");
-    writeFileSync(script, `
-      import readline from "node:readline";
-      const rl = readline.createInterface({ input: process.stdin });
-      rl.on("line", (line) => {
-        const message = JSON.parse(line);
-        if (message.method) process.stderr.write(message.method + "\\n");
-        if (message.id === undefined) return;
-        const result = message.method === "account/rateLimits/read"
-          ? { rateLimits: { primary: { usedPercent: 5, windowDurationMins: 300, resetsAt: 1780000000 } } }
-          : {};
-        process.stdout.write(JSON.stringify({ id: message.id, result }) + "\\n");
-      });
-    `);
-    const child = spawn(process.execPath, [script], { stdio: ["pipe", "pipe", "pipe"] });
-    child.stderr.setEncoding("utf8");
-    child.stderr.on("data", (chunk: string) => seen.push(...chunk.trim().split("\n").filter(Boolean)));
-    let buffer = "";
-    const pending = new Map<number, (value: unknown) => void>();
-    child.stdout.setEncoding("utf8");
-    child.stdout.on("data", (chunk: string) => {
-      buffer += chunk;
-      let at = buffer.indexOf("\n");
-      while (at >= 0) {
-        const line = buffer.slice(0, at);
-        buffer = buffer.slice(at + 1);
-        at = buffer.indexOf("\n");
-        const message = JSON.parse(line) as { id: number; result: unknown };
-        pending.get(message.id)?.(message.result);
-      }
-    });
-    let id = 1;
-    const request = (method: string, params = {}) => new Promise((resolve) => {
-      const current = id++;
-      pending.set(current, resolve);
-      child.stdin.write(`${JSON.stringify({ id: current, method, params })}\n`);
-    });
-    await request("initialize", { clientInfo: { name: "octoooo" } });
-    child.stdin.write(`${JSON.stringify({ method: "initialized", params: {} })}\n`);
-    const limits = await request("account/rateLimits/read");
-    child.kill();
-    expect(codexWindows(limits, "default", now)[0]?.used_percent).toBe(5);
-    expect(seen).toEqual(["initialize", "initialized", "account/rateLimits/read"]);
-    expect(server).toContain("node");
   });
 
   it("Kimi 把秒级 expires_at 当成未过期", async () => {

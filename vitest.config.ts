@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 
-const native = ["tests/firmware-assistant-client.test.ts", "tests/firmware-text.test.ts"];
+const native = ["tests/avatar-isolation.test.ts", "tests/firmware-assistant-client.test.ts", "tests/firmware-text.test.ts"];
 const tooling = ["tests/agent-connection-probe.test.ts", "tests/device-evidence.test.ts", "tests/firmware-manifest.test.ts"];
 const smoke = ["tests/build-smoke.test.ts"];
 const browser = ["tests/browser.test.ts", "tests/browser-ui.test.ts", "tests/web-products.test.ts"];
@@ -14,7 +14,7 @@ export default defineConfig({
   test: {
     projects: [
       { test: { ...shared, name: "node", include: ["tests/**/*.test.ts"], exclude: [...native, ...smoke, ...browser, ...tooling] } },
-      { test: { ...shared, name: "native", include: native, testTimeout: 60_000, hookTimeout: 60_000 } },
+      { test: { ...shared, name: "native", include: native, fileParallelism: false, testTimeout: 60_000, hookTimeout: 60_000 } },
       { test: { ...shared, name: "smoke", include: smoke } },
       { test: { ...shared, name: "tooling", include: tooling } },
     ],
