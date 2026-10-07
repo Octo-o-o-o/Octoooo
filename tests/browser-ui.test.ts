@@ -1125,18 +1125,22 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     }
   });
 
-  it("详情浮层展示全文并可直接标已读", async () => {
+  it("详情浮层按纯文本展示不可信 HTML 全文并可直接标已读", async () => {
     const { baseUrl } = await startGateway();
     const page = await openPage(browser, baseUrl);
     try {
       await pairPage(page, baseUrl);
-      await postActivity(baseUrl, "ui-detail", { sensitivity: "low" });
+      const payload = '<img data-untrusted-fixture="true" src="invalid" onerror="document.body.dataset.injected=1">';
+      await postActivity(baseUrl, payload, { sensitivity: "low" });
       await waitFor("卡片可见", async () =>
-        (await page.locator(".activity h3").textContent()) === "ui-detail" ? true : null,
+        (await page.locator(".activity h3").textContent()) === payload ? true : null,
       );
+      expect(await page.locator("[data-untrusted-fixture]").count()).toBe(0);
       await page.locator(".activity h3").click();
       expect(await page.locator("#detail").isVisible()).toBe(true);
-      expect(await page.locator("#detail-body").innerText()).toContain("ui-detail 正文");
+      expect(await page.locator("#detail-title").textContent()).toBe(payload);
+      expect(await page.locator("#detail-body").textContent()).toBe(`${payload} 正文`);
+      expect(await page.locator("[data-untrusted-fixture]").count()).toBe(0);
       await page.locator("#detail-read").click();
       await waitFor("详情关闭且已读", async () =>
         (await page.locator("#detail").isHidden()) &&

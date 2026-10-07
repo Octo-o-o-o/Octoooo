@@ -24,6 +24,13 @@ it("native acceptance fails closed on missing, changed, expired, insecure or for
   expect(acceptedNewSession(path,{...installation,tenant:"other"},project)).toBe(false);
   expect(acceptedNewSession(path,{...installation,audiences:[{actor:"another",chat:"c"}]},project)).toBe(false);
   chmodSync(path,0o644);expect(acceptedNewSession(path,installation,project)).toBe(false);save();
+  const owned={pid:12345,generation:"fixture-generation",profile_digest:"fixture-digest",cwd:directory};
+  for (const mismatch of [{pid:12346},{generation:"another-generation"},{profile_digest:"another-profile"},{cwd:join(directory,"other")}]) {
+    runtime.mockReturnValue({...owned,...mismatch});
+    expect(acceptedNewSession(path,installation,project), JSON.stringify(mismatch)).toBe(false);
+    runtime.mockReturnValue(owned);
+    expect(acceptedNewSession(path,installation,project)).toBe(true);
+  }
   runtime.mockReturnValue(null);expect(acceptedNewSession(path,installation,project)).toBe(false);
   runtime.mockReturnValue({pid:12345,generation:"fixture-generation",profile_digest:"fixture-digest",cwd:directory});
   receipt.expires_at=1;save();expect(acceptedNewSession(path,installation,project)).toBe(false);

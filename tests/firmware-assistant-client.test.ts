@@ -18,12 +18,12 @@ const binary = join(directory, "client_check"+(process.platform === "win32" ? ".
 
 beforeAll(() => {
   const object = join(directory, "cJSON.o");
-  execFileSync(cc, ["-std=c11", "-O1", "-g", "-w", "-fsanitize=address,undefined", "-c", join(cjson, "cJSON.c"), "-o", object]);
+  execFileSync(cc, ["-std=c11", "-O1", "-g", "-w", "-fsanitize=address,undefined", "-c", join(cjson, "cJSON.c"), "-o", object], { timeout: 30_000, killSignal: "SIGKILL" });
   execFileSync(cc, [
     "-std=c11", "-Wall", "-Wextra", "-Werror", "-O1", "-g", "-fsanitize=address,undefined",
     ...(process.platform === "win32" ? ["-D_CRT_SECURE_NO_WARNINGS"] : []),
     "-I", shared, "-I", cjson, join(shared, "octo_assistant_client.c"), join(shared, "tests/client_check.c"), object, "-o", binary,
-  ]);
+  ], { timeout: 30_000, killSignal: "SIGKILL" });
 }, 60_000);
 
 afterAll(() => rmSync(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
@@ -53,7 +53,7 @@ function lines(child: ChildProcessWithoutNullStreams) {
 
 describe("固件共用助手协议适配器（Passport 与 Tab5 同一份 C 源码）", () => {
   it("C 单元自检：帧、关联、迟到丢弃、确认、状态与断连", () => {
-    expect(execFileSync(binary, ["selftest"]).toString()).toContain("PASS");
+    expect(execFileSync(binary, ["selftest"], { timeout: 10_000, killSignal: "SIGKILL" }).toString()).toContain("PASS");
   });
 
   it("C 构造的帧被真实网关接受，网关响应经 C 解析为正确事件（测试替身 STT）", async () => {
@@ -73,7 +73,7 @@ describe("固件共用助手协议适配器（Passport 与 Tab5 同一份 C 源�
       for (let index = 0; index < pcm.length / 2; index += 1) pcm.writeInt16LE(Math.round(9_000 * Math.sin(index / 5)), index * 2);
       const pcmPath = join(directory, "tone.pcm");
       writeFileSync(pcmPath, pcm);
-      const frames = execFileSync(binary, ["frames", conversation, turn, audio, pcmPath, "2880", "15000"]).toString().trim().split("\n");
+      const frames = execFileSync(binary, ["frames", conversation, turn, audio, pcmPath, "2880", "15000"], { timeout: 10_000, killSignal: "SIGKILL" }).toString().trim().split("\n");
       expect(frames).toHaveLength(9);
 
       const adapter = spawn(binary, ["replay", conversation, turn, audio]);
