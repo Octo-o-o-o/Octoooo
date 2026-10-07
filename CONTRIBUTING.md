@@ -15,11 +15,14 @@ Run focused tests while editing (`pnpm test tests/<name>.test.ts`). Run `pnpm bu
 | Command | Purpose / prerequisites |
 | --- | --- |
 | `pnpm gate` | Daily check: one complete build, lint, types, generated Web client, workspace boundaries and Node tests. No browser or C compiler required. |
-| `pnpm gate:full` | Core CI: daily check plus built entrypoint smoke, native C sanitizer tests, Chromium tests and gateway end-to-end. Requires Chromium and a C11 compiler. |
+| `pnpm gate:full` | Core CI: daily check plus evidence-tool tests, built entrypoint smoke, native C sanitizer tests, Chromium tests and gateway end-to-end. Requires Chromium and a C11 compiler. |
 | `pnpm test:browser` | Legacy Web and React products in Chromium; requires `pnpm build` and installed Chromium. |
 | `pnpm test:browser:all` | Adds Firefox/WebKit for the legacy Web; React tests currently use Chromium only. Install these engines first. |
+| `pnpm test:tooling` | Evidence/manifest tools and the historical connection-probe matrix; included in `gate:full`. |
 | `pnpm test:native` | Shared firmware protocol and bounded text under sanitizers. |
 | `pnpm test:smoke` | Executes existing build outputs; run `pnpm build` first. |
+
+Success screenshots are optional: set `ANYVIA_TEST_SCREENSHOTS=1` when running browser tests to capture review images. Behavior, geometry and contrast assertions always run; screenshots are not pixel-diff checks.
 
 Use `python3 scripts/r6-isolated.py` before a check when the shell contains personal runtime settings. Public core CI runs `gate:full` plus external package-consumer checks on PRs and main pushes. Unrelated feature-branch pushes no longer duplicate PR jobs; superseded runs are cancelled. `test:architecture-package`, `test:delivery` and `test:workspace-packages` validate distinct distributed products; run them when changing contracts, SDK exports or packaging, and before releasing those products. The public CI retains these consumer checks.
 

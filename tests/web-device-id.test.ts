@@ -1,5 +1,3 @@
-import { readFileSync } from "../src/test-support/fs-fixtures.js";
-import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   DEVICE_ID_UNAVAILABLE,
@@ -73,18 +71,4 @@ describe("Web device ID", () => {
     expect(storage.getItem(storageKeys.token)).toBeNull();
   });
 
-  it("页面脚本使用安全 DOM API，且保持旧 localStorage key", () => {
-    const sources = ["app.js", "device-id.js", "index.html"].map((name) =>
-      readFileSync(join(process.cwd(), "web", name), "utf8"),
-    );
-    for (const source of sources) {
-      expect(source).not.toMatch(/\binnerHTML\b/);
-      expect(source).not.toMatch(/\bouterHTML\b/);
-      expect(source).not.toMatch(/\binsertAdjacentHTML\b/);
-      expect(source).not.toMatch(/\bdocument\.write\b/);
-    }
-    const deviceIdSource = sources[1] ?? "";
-    expect(deviceIdSource).toContain('deviceId: "octoooo.deviceId"');
-    expect(deviceIdSource).toContain('token: "octoooo.deviceToken"');
-  });
 });

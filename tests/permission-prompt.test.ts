@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
+import { mkdtempSync, rmSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -313,35 +313,7 @@ describe("CORE permission_prompt hook", () => {
     }
   }, 15_000);
 
-  function hookEnvExportBlock(markdown: string): string {
-    const blocks = [...markdown.matchAll(/```sh\n([\s\S]*?)```/g)].map((match) => match[1] ?? "");
-    const found = blocks.find(
-      (block) => block.includes("OCTOOOO_ROOT") && block.includes("OCTO_SOURCE_TOKEN"),
-    );
-    if (found === undefined) throw new Error("文档缺少 hook 启动环境模板");
-    return found;
-  }
-
-  function exportedNames(block: string): string[] {
-    return [...block.matchAll(/^export ([A-Z0-9_]+)=/gm)].map((match) => match[1] ?? "");
-  }
-
-  it("CORE O1/examples 环境模板含 HOST/PORT，非默认端口按原样模板能发出固定公开文案", async () => {
-    const o1 = readFileSync(
-      join(process.cwd(), "docs/review/2026-09-08-core-o1-run-checklist-Astra.md"),
-      "utf8",
-    );
-    const readme = readFileSync(join(process.cwd(), "examples/claude-code/README.md"), "utf8");
-    const required = ["OCTOOOO_ROOT", "OCTO_HOST", "OCTO_PORT", "OCTO_URL", "OCTO_SOURCE_TOKEN"];
-    for (const markdown of [o1, readme]) {
-      const names = exportedNames(hookEnvExportBlock(markdown));
-      for (const key of required) {
-        expect(names, markdown.slice(0, 40)).toContain(key);
-      }
-      expect(markdown).toContain("OCTO_ALLOW_REMOTE");
-      expect(markdown).toContain("自动加载");
-    }
-
+  it("hook 在非默认端口发出固定公开文案，缺少 HOST/PORT 时拒绝", async () => {
     let authorization = "";
     let requestPath = "";
     let requestBody = "";

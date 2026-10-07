@@ -15,6 +15,7 @@ on:
       - 'tsconfig*.json'
       - 'pnpm-workspace.yaml'
       - 'firmware/shared/**'
+      - 'firmware/tab5/main/**'
       - 'examples/architecture/**'
       - 'docs/contracts/**'
       - 'docs/api/**'

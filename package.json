@@ -52,7 +52,8 @@
     "check:api-index": "tsx scripts/build-api-index.ts --check",
     "test:native": "vitest run --project native --maxWorkers=2",
     "test:smoke": "vitest run --project smoke",
-    "gate:full": "pnpm gate && pnpm test:smoke && pnpm test:native && pnpm test:browser && pnpm e2e"
+    "gate:full": "pnpm gate && pnpm test:tooling && pnpm test:smoke && pnpm test:native && pnpm test:browser && pnpm e2e",
+    "test:tooling": "vitest run --project tooling --maxWorkers=2"
   },
   "dependencies": {
     "@larksuiteoapi/node-sdk": "1.74.0",

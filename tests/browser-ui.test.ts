@@ -1,3 +1,4 @@
+import { captureScreenshot } from "./helpers/screenshots.js";
 import { pathToFileURL } from "node:url";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -215,9 +216,9 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       expect(await page.locator("#consumption-list").innerText()).not.toContain("Today");
       await page.unroute("**/v2/consumption?*");
       mkdirSync("test-results/consumption",{recursive:true});
-      await page.screenshot({path:`test-results/consumption/${engine}-desktop.png`,fullPage:true});
+      await captureScreenshot(page, {path:`test-results/consumption/${engine}-desktop.png`,fullPage:true});
       await page.setViewportSize({width:390,height:844});
-      await page.screenshot({path:`test-results/consumption/${engine}-mobile.png`,fullPage:true});
+      await captureScreenshot(page, {path:`test-results/consumption/${engine}-mobile.png`,fullPage:true});
       expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       let release!:()=>void; const held = new Promise<void>(resolve=>{release=resolve;}); let entered!:()=>void;
       const started = new Promise<void>(resolve=>{entered=resolve;});
@@ -467,7 +468,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       expect(await page.locator("#avatar-runtime").isVisible()).toBe(true);
       const evidence = join(process.cwd(), "artifacts", "tts-avatar-completion-20260923");
       mkdirSync(evidence, { recursive: true });
-      await page.screenshot({ path: join(evidence, `web-avatar-journey-${engineLabel}.png`), fullPage: true });
+      await captureScreenshot(page, { path: join(evidence, `web-avatar-journey-${engineLabel}.png`), fullPage: true });
       await page.locator("#avatar-toggle").click();
       await waitFor("runtime hidden", async () => await page.locator("#avatar-runtime").isHidden());
     } finally { await page.close(); }
@@ -715,10 +716,10 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     await panel.getByRole("button",{name:"停用飞书"}).click();await waitFor("恢复入口",()=>panel.getByRole("button",{name:/放弃投递/}).isVisible());
     page.on("dialog",dialog=>void dialog.accept());await panel.getByRole("button",{name:/放弃投递/}).click();await waitFor("投递放弃",async()=>(await panel.getByRole("button",{name:/放弃投递/}).count())===0);
     const output=await panel.innerText();expect(output).not.toContain("synthetic-feishu-secret");expect(output).not.toContain(ownerToken);
-    mkdirSync("test-results/feishu",{recursive:true});await page.screenshot({path:`test-results/feishu/${engine}-owner.png`,fullPage:true});
+    mkdirSync("test-results/feishu",{recursive:true});await captureScreenshot(page, {path:`test-results/feishu/${engine}-owner.png`,fullPage:true});
     await page.setViewportSize({width:390,height:844});await panel.scrollIntoViewIfNeeded();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-    await page.screenshot({path:`test-results/feishu/${engine}-owner-mobile.png`,fullPage:true});
+    await captureScreenshot(page, {path:`test-results/feishu/${engine}-owner-mobile.png`,fullPage:true});
     await panel.getByRole("button",{name:"撤销此绑定"}).click();await waitFor("撤权",async()=>(await panel.innerText()).includes("revoked"));
     await page.locator('[data-nav="settings"]').click();await page.locator("#owner-lock").click();expect(await panel.isVisible()).toBe(false);
   });
@@ -830,7 +831,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       await page.evaluate(() => { document.documentElement.dataset.skin = "daylight"; });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       mkdirSync("test-results", { recursive: true });
-      await page.screenshot({ path: `test-results/knowledge-usage-${engine}.png`, fullPage: true });
+      await captureScreenshot(page, { path: `test-results/knowledge-usage-${engine}.png`, fullPage: true });
       const persisted = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
       expect(persisted).not.toContain("demo-account");
       const deviceId = await page.evaluate(() => localStorage.getItem("octoooo.deviceId"));
@@ -924,7 +925,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       await page.setViewportSize({ width: 390, height: 844 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       mkdirSync("test-results", { recursive: true });
-      await page.screenshot({ path: `test-results/knowledge-sources-${engine}.png`, fullPage: true });
+      await captureScreenshot(page, { path: `test-results/knowledge-sources-${engine}.png`, fullPage: true });
       const persisted = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
       expect(persisted).not.toContain("ui-secret");
 
@@ -1193,11 +1194,11 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     await page.locator("#toast").waitFor({ state: "hidden" });
     await page.setViewportSize({ width: 1360, height: 1050 });
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.screenshot({ path: join(evidence, `${engine}-desktop.png`), fullPage: true });
+    await captureScreenshot(page, { path: join(evidence, `${engine}-desktop.png`), fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => window.scrollTo(0, 0));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    await page.screenshot({ path: join(evidence, `${engine}-mobile.png`), fullPage: true });
+    await captureScreenshot(page, { path: join(evidence, `${engine}-mobile.png`), fullPage: true });
     await page.locator('[data-nav="settings"]').click(); await page.locator("#owner-lock").click();
     expect(await page.locator("#managed-sources").textContent()).toBe("");
     await page.locator('[data-nav="inbox"]').click();
@@ -1522,7 +1523,7 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       expect(meta).toContain("敏感度");
       const shotDir = join(process.cwd(), "test-results/core-daily");
       mkdirSync(shotDir, { recursive: true });
-      await page.screenshot({
+      await captureScreenshot(page, {
         path: join(shotDir, `${engine}-ui-source.png`),
         fullPage: true,
       });
