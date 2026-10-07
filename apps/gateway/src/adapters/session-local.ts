@@ -277,10 +277,6 @@ export function walkFiles(root: string, test: (name: string) => boolean): string
   return out;
 }
 
-export function kimiWireFiles(sessionDir: string): string[] {
-  return walkFiles(join(sessionDir, "agents"), (name) => name === "wire.jsonl");
-}
-
 export function fileMtime(file: string): number {
   try { return statSync(file).mtimeMs; } catch { return 0; }
 }
