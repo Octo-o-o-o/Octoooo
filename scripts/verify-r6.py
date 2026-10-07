@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run each software gate with a distinct log and exit code in this candidate."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -7,15 +8,22 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
+parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+scope = parser.add_mutually_exclusive_group()
+scope.add_argument('--core', action='store_true', help='Run only the daily gate')
+scope.add_argument('--all-browsers', action='store_true', help='Include Firefox and WebKit alongside Chromium')
+parser.add_argument('--surface-lab', action='store_true', help='Also capture the historical concept-demo sweep')
+arguments = parser.parse_args()
+
 root = Path(__file__).resolve().parents[1]
 stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 out = root / 'artifacts' / 'r6' / ('software-' + stamp)
 out.mkdir(parents=True)
 results = []
 commands = [['pnpm', 'gate']]
-if '--core' not in sys.argv:
-    commands.extend([['pnpm', name] for name in ['test:tooling', 'test:smoke', 'test:native', 'test:browser:all' if '--all-browsers' in sys.argv else 'test:browser', 'e2e']])
-if '--surface-lab' in sys.argv:
+if not arguments.core:
+    commands.extend([['pnpm', name] for name in ['test:tooling', 'test:smoke', 'test:native', 'test:browser:all' if arguments.all_browsers else 'test:browser', 'e2e']])
+if arguments.surface_lab:
     commands.append(['node', 'scripts/verify-surface-lab.mjs'])
 for index, command in enumerate(commands):
     log = out / ('%02d.log' % index)
