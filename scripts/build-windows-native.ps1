@@ -4,7 +4,7 @@ Set-Location $root
 $tools = Join-Path $root 'artifacts/windows-tools'
 $out = Join-Path $root 'artifacts/windows-native'
 New-Item -ItemType Directory -Force $out | Out-Null
-$vs = & 'C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe' -latest -property installationPath
+$vs = & 'C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe' -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if (!$vs) { throw 'Visual Studio C++ build tools required' }
 $vc = Join-Path $vs 'VC/Auxiliary/Build/vcvars64.bat'
 $source = Join-Path $root 'surfaces/desktop/windows/native/private_fs.cc'
