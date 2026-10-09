@@ -1,3 +1,4 @@
+import type { PersonalCases } from "../adapters/sqlite/personal-cases.js";
 import type { PairingRequests } from "../modules/identity/application/pairing-request.js";
 import { DeviceActivityCommands } from "../modules/activity/application/device-commands.js";
 import { ConnectorError } from "@anyvia/connector-api";
@@ -150,6 +151,7 @@ export interface GatewayProtocolContext {
   readonly personalAttachments: PersonalAttachments | null;
   readonly personal: PersonalVault | null;
   readonly personalDispatch: PersonalDispatch | null;
+  readonly personalCases: PersonalCases | null;
   readonly activities: ActivityService;
   readonly agentInputInternal: AgentInput | null;
   readonly assistantInternal: AssistantService | null;
@@ -330,7 +332,7 @@ export class GatewayProtocolAdapter {
       })) return;
 
       if (await personalHttp(method, url, {
-        exporter: this.context.personalExport, localUnlock: this.context.personalLocalUnlock, attachments: this.context.personalAttachments, request, response,
+        cases: this.context.personalCases, exporter: this.context.personalExport, localUnlock: this.context.personalLocalUnlock, attachments: this.context.personalAttachments, request, response,
         owner: () => this.requireStaticToken(request, this.context.config.ownerToken), vault: this.context.personal, dispatch: this.context.personalDispatch, importer: this.context.personalImport,
         // Owner authentication occurs before this reader. JSON escaping can expand the bounded plaintext.
         readJson: () => this.readJson(request, url.pathname.endsWith("/import") ? 7 * 1024 * 1024

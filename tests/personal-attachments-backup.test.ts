@@ -20,6 +20,9 @@ it("UPGRADE.T11.301 backup pins survive concurrent deletion and restore exact au
     await vault.initialize(passphrase);
     const pending = files.prepareUpload({ spaceId: "unified", fileName: "private-origin.bin", mimeType: "application/octet-stream", byteLength: bytes.length, uploadId: randomUUID() });
     const ready = await files.upload("unified", pending.id, 1, (async function* () { yield bytes.subarray(0, 1024 * 1024); yield bytes.subarray(1024 * 1024); })());
+    const sourceBlob = (store.database.prepare("SELECT blob_id FROM personal_attachments WHERE id=?").get(ready.id) as { blob_id: string }).blob_id;
+    const sourceLedger = store.database.prepare("SELECT * FROM personal_attachment_files WHERE blob_id=? ORDER BY chunk_index").all(sourceBlob);
+    const sourceFrames = readdirSync(join(dbPath + ".attachments", sourceBlob)).map(name => ({ name, bytes: readFileSync(join(dbPath + ".attachments", sourceBlob, name)) }));
     const env = { DOTENV_CONFIG_PATH: join(root, ".env"), OCTO_DB_PATH: dbPath, OCTO_EVENT_LOG: join(root, "events.jsonl"), OCTO_BACKUP_DIR: join(root, "backups") };
     await expect(createBackup(env, process.cwd(), { exclusiveWrite: { writeSync: () => {
       expect(store.database.prepare("SELECT count(*) AS n FROM personal_attachment_pins").get()).toEqual({ n: 1 });
@@ -39,9 +42,14 @@ it("UPGRADE.T11.301 backup pins survive concurrent deletion and restore exact au
     });
     expect(deletedDuringSnapshotCopy).toBe(true); expect(verifyBackup(backup.backup).status).toBe("verified");
     expect(store.database.prepare("SELECT count(*) AS n FROM personal_attachment_pins").get()).toEqual({ n: 0 });
-    // Production backup release must reclaim now-unpinned deleted ciphertext
-    // without requiring a later unrelated delete or a test-only GC call.
-    expect(readdirSync(dbPath + ".attachments")).toEqual([]);
+    // Windows handle-bound deletion reclaims bytes; POSIX fails closed and retains
+    // the exact encrypted frames and ledger rather than claiming unsafe removal.
+    const remainingLedger = store.database.prepare("SELECT * FROM personal_attachment_files WHERE blob_id=? ORDER BY chunk_index").all(sourceBlob);
+    if (process.platform === "win32") { expect(readdirSync(dbPath + ".attachments")).toEqual([]); expect(remainingLedger).toEqual([]); }
+    else {
+      expect(remainingLedger).toEqual(sourceLedger); expect(sourceLedger.length).toBe(2);
+      for (const frame of sourceFrames) expect(readFileSync(join(dbPath + ".attachments", sourceBlob, frame.name))).toEqual(frame.bytes);
+    }
     expect(() => files.download("unified", ready.id, 1)).toThrow();
     const destination = join(root, "restored"); expect(prepareRestore(backup.backup, destination).status).toBe("prepared");
     const restored = new Store(join(destination, "octoooo.sqlite")), restoredVault = new PersonalVault(restored.database);

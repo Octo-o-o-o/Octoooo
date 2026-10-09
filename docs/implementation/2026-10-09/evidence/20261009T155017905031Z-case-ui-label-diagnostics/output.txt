@@ -1,0 +1,24 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-cases-ui.test.ts (3 tests | 1 failed | 2 skipped) 13275ms
+   × UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review 13274ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-cases-ui.test.ts > UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review
+TimeoutError: locator.inputValue: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('修订说明', { exact: true })[22m
+
+ ❯ tests/personal-cases-ui.test.ts:83:52
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  23:50:20
+   Duration  17.23s (transform 1.39s, setup 130ms, import 3.64s, tests 13.27s, environment 0ms)
+

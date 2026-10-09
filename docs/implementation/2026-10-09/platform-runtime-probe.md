@@ -1,86 +1,63 @@
-# 跨平台运行环境只读预检
+# Mac arm64 隔离 W03 检查点运行验证
 
-记录时间：2026-10-09。状态：**环境发现；不是 Anyvia 平台验证通过**。没有安装运行时、创建远端任务目录、修改 OctoDesk、系统、账户、钥匙串、SSH 配置或启动业务服务。
+状态：**精确070de009归档构建失败；确认12个schema索引CRLF哈希问题后，仅在Mac副本重生成派生API索引，构建通过。25个局部测试文件中22通过、2失败、1跳过；149项通过、7失败、10跳过。** 这不是完整Mac验收，也不是当前W04源码回归。
 
-按用户维护的 `C:\Users\satan\Documents\Codex\2026-10-08\ssh-mac-windows-linux\outputs\Mac连接Windows与Linux指南.md` 操作，使用既有 `mac-octodesk-tail` 别名，显式 `BatchMode=yes`、`StrictHostKeyChecking=yes`、`ConnectTimeout=8`。未读取 shell 历史、账户秘密、SSH 私钥内容或钥匙串内容。
+## 源码与隔离范围
 
-## 主线先前实际探测（由主 agent 提供，不冒称本 agent 重测）
+已阅读用户远程访问指南，通过既有 `mac-octodesk` LAN 别名、BatchMode和StrictHostKeyChecking连接。目标macOS27.2、arm64。任务根为 `/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009`；未访问OctoDesk日用项目、Keychain、签名账户或launchd，不执行全平台测试。
 
-| 环境 | 实际发现 | 不构成的结论 |
-|---|---|---|
-| Mac | 严格主机校验、BatchMode SSH 成功；macOS 27.2、arm64、Xcode 27.0、Swift 6.4 | 不证明已签名应用、Keychain、Anyvia 或原生模块运行通过 |
-| Mac 非交互 PATH | 默认无 node/pnpm；两个明确候选 Node 路径中有一个报告 v26.8.2，当时未绑定路径 | 下方追加路径归属实测；不更改 PATH |
-| WSL Ubuntu，用户 octoooo | Node v24.21.0；gcc、pkg-config、dbus-send 存在；libsecret-1.pc 不存在；当前 session `NameHasOwner org.freedesktop.secrets=false` | 不证明所有 Linux 桌面均无 Secret Service；不证明 Secret Service 正例可用 |
+完整传输文件 `anyvia-070de009-source-lan.tar` 为331161600B，Mac端流式SHA256核对为 `9b33e2a22629c2c35f67e5a9dc5d608d4bfb3582d839cb43ad889baf884f54a9`。精确Git归档HEAD为 `070de009a99a602ec1414a177544ce14a3ea4a80`。保留此前Tailnet传输partial文件，未覆盖或删除。
 
-本表来源是主 agent 本轮工具实测的任务交接；原始日志由主线保存。下表和输出是本 agent 新的独立只读探测。
+解压前检查3521项，拒绝绝对路径、`..`文件路径和特殊项。首次严格检查拒绝仓库内symlink，尚未创建目标；只读确认唯一链接 `surfaces/mobile/shared/contracts → ../../../docs/contracts/1.2.0` 的规范化目标是归档内部目录、且没有通过链接写入的子项后，才允许该精确链接并解压至不存在的 `source-070de009`。没有关闭路径检查。
 
-## Mac 追加实测
+Node22.23.2 arm64、Corepack0.34.6、pnpm11.20.0均来自任务内runtime；每条命令单独设置PATH/COREPACK_HOME/cache/store，没有改全局PATH或HOME。使用既有loopback代理，未降低TLS验证。依赖安装严格 `--frozen-lockfile`，只允许workspace既有better-sqlite3/esbuild构建规则。
 
-远端报告 UTC `2026-10-09T14:12:52Z`，用户 `wangyixiao`。
+**隔离例外必须保留**：初次native构建遗漏专用node-gyp devdir，macOS工具未服从XDG_CACHE_HOME，实际写入 `~/Library/Caches/node-gyp/22.23.2`，安装log的common.gypi/node_root_dir证明该事实。未删除或修改共享缓存。后续runner显式设置任务内devdir、TMPDIR/TMP/TEMP；另运行node-gyp install headers时明确 `--devdir=<task>/runtime/node-gyp`，真实成功且该目录common.gypi存在。后续修正不能追溯把首次安装称为全程目录隔离；没有因此重编译或覆盖既有Mac日用模块。
 
-| 检查 | 实测结果 |
-|---|---|
-| `/opt/homebrew/bin/node --version` | `v26.8.2` |
-| `/usr/local/bin/node` | 不存在或不可执行；没有读取目标内容 |
-| `/Users/wangyixiao/.local/share/fnm/node-versions` | 目录不存在 |
-| `/Users/wangyixiao/Library/Application Support/fnm/node-versions` | 目录不存在 |
-| `/Users/wangyixiao/.fnm/node-versions` | 目录不存在 |
-| `/Users/wangyixiao/.nvm/versions/node` | 目录不存在 |
-| `/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009` | 不存在，也未创建 |
-| `/Users/wangyixiao/WorkSpace` 所在磁盘 | `/dev/disk3s5`，Data 卷；可用 `260017504 KiB`，约 `248 GiB` |
+## 运行与故障证据
 
-Node 22 在以上明确的标准 fnm/nvm 版本目录内**没有被发现**。这不等于全机没有 Node 22；没有递归扫描家目录或读取用户配置来扩大结论。版本目录若存在，只会枚举一级子目录名。本轮四个目录均不存在。
+| 阶段（UTC目录前缀） | exit | 真实结果 |
+|---|---:|---|
+| 153411Z-install | 0 | 40.78s；SQLite预编译下载TLS连接失败，按既有规则fallback本机node-gyp编译成功 |
+| 153518Z-build | 1 | 精确归档API index drift，不能称checkpoint原样构建通过 |
+| 153629Z-api-diff | 0 | 仅12个contract-index schema.sha256不同 |
+| 153722Z-api-regenerate | 0 | 仅副本执行既有build:api-index；原/新index均保存 |
+| 153724Z-build | 0 | 4.19s；contracts/client/web/gateway与legacy入口完整构建通过 |
+| 153800Z-personal | 1 | 17.73s；25files，149pass/7fail/10skip |
+| 153930Z-native-headers | 0 | 显式任务devdir实际下载/校验headers成功 |
+| 153947Z-runtime | 0 | SQLite内存查询与实际native加载路径/hash记录 |
 
-第一次通过 PowerShell 标准输入发送只读 shell 脚本。Node、目录和目标路径结果均正常输出；最后 `df` 因尾行 CR 字符进入路径而返回 1。保留失败事实，不能把该整次执行记录成退出 0。随后用独立远端命令重试 `df`，退出 0，取得上述磁盘结果；未重试任何修改操作。
+12项哈希差异全部由 `hash(LF → CRLF)==committedHash` 精确解释，涉及attachment/deletion/links/list、dispatch/grant/list、import、local-unlock、history/search/version schemas。原Git归档是LF，而索引绑定Windows工作树CRLF字节。schema正文和测试oracle没有改动。主线已接手LF守卫及索引修复；本Mac记录仍标记 **070de009 + 本机派生索引重生成**，不能冒称后续修复已在Mac验证。
 
-第一次执行输出（工具 chunk `b1c1a0`，退出 1；末行错误的 `\r` 为显式展示）：
+实际runtime为Node22.23.2，better-sqlite3包12.11.1，SQLite3.53.2。Mac本地编译addon1931376B，SHA256=`08648688d454a9147ac9600fada1b7eb845a976d940f17f62d1a279951a4aaad`。Node executable、lockfile及每阶段log SHA亦在原始result.json中。未复用WindowsSQLite二进制。
 
-```text
-probe_utc=2026-10-09T14:12:52Z
-user=wangyixiao
-node_path=/opt/homebrew/bin/node v26.8.2
-node_path=/usr/local/bin/node not_executable_or_absent
-version_directory=/Users/wangyixiao/.local/share/fnm/node-versions
-absent
-version_directory=/Users/wangyixiao/Library/Application Support/fnm/node-versions
-absent
-version_directory=/Users/wangyixiao/.fnm/node-versions
-absent
-version_directory=/Users/wangyixiao/.nvm/versions/node
-absent
-isolated_target=/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009
-target=absent
-workspace_parent_disk_kib
-df: /Users/wangyixiao/WorkSpace\r: No such file or directory
-```
+## 局部测试结果边界
 
-独立重试命令：
+通过范围包括vault/clock、dispatch、import、历史与历史backup、search服务/HTTP/lifecycle、export服务/HTTP，以及附件HTTP/rejection/独立安全review。仅选择personal相关测试，没有launchd、系统入口或全平台测试。测试临时目录设置在任务根tmp。
 
-```powershell
-& 'C:\Windows\System32\OpenSSH\ssh.exe' -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=8 mac-octodesk-tail '/bin/df -k /Users/wangyixiao/WorkSpace'
-```
+7项失败保持原样：
 
-输出（工具 chunk `df4eb9`，退出 0）：
+- `T11.301`及`T02.804/805/806/809/818`断言附件目录清空，但POSIX生产安全设计保留无法可靠原子删除的密文。这暴露测试与跨平台物理删除能力边界，不能直接降低断言或伪称removed。
+- `T02.808`通过 `readdir(root)[0]`选“新”frame；旧blob保留时可能读到旧frame。此次该断言失败不能单独证明实际复用了加密key，也不能冒称该场景已通过。
 
-```text
-Filesystem   1024-blocks      Used Available Capacity iused      ifree %iused  Mounted on
-/dev/disk3s5   971298980 680281756 260017504    73% 7271369 2600175040    0%   /System/Volumes/Data
-```
+10项skip由local-unlock服务8项和gateway2项Windows分支组成，**不代表Mac本地解锁/Keychain通过**。gateway另有2项通过也只覆盖当前接口边界。原测试未改动、未skip失败项重跑制造全绿。
 
-## 后续环境方案与未验证项
+后续主线history跨连接删除竞态等W04修复不在此旧检查点内；不得将本结果当最新工作树或最终四角度review验收。
 
-当前本地冻结验证组合使用 Node 22；Mac 的 Node 26 与 WSL 的 Node 24 仅被发现，不是本工程已验证的运行组合。后续平台任务应在独立任务目录建立明确版本的工具链和依赖，并在对应平台重建原生依赖；不可复制 Windows SQLite/原生二进制当作跨平台制品。此方案尚未执行。
+## 持久归档
 
-Mac 隔离目标未占用且当前磁盘空间足以安排后续隔离环境准备，但未创建目录、复制源码、安装 Node/pnpm 或执行构建。空闲空间是瞬时观测，写入前需重新核查。没有触碰既有 `/Users/wangyixiao/WorkSpace/OctoDesk`。
+[mac-w03-probe-evidence.zip](evidence/mac-runtime/mac-w03-probe-evidence.zip)，44356B，SHA256=`8843b1f4a26053e925590410f3a3661444a8cd28690cea77f550f9e8021508f0`；[逐成员索引](evidence/mac-runtime/mac-w03-probe-index.json)。远端及回传Windows后均校验ZIP CRC和每成员SHA。
 
-Mac Keychain 仍需真实实现、签名/entitlements、运行账户及 GUI session 条件验证；本次没有调用任何 Keychain 操作。Linux 当前 WSL session 无 `org.freedesktop.secrets` owner，可作为不可用环境线索，不能替代真实 Secret Service 的解锁、取消、恢复和失败测试。未安装 libsecret 或 D-Bus 服务。桌面/移动系统入口、真机和完整 W03 验收均保持未完成。
+归档包含源码归档校验、路径审查、12项CRLF诊断、原/新派生索引、全部阶段日志/退出码/哈希和任务脚本；不包含完整源码tar、node_modules、数据库、env、账号或私钥。远端任务目录和失败证据保留，方便后续精确新检查点复验。
 
-## 主线追加：Mac 隔离 Node 22 已准备（2026-10-09 22:22）
+## 七项平台断言修正复验（15:49 UTC）
 
-在已确认不存在的新目录 `/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/runtime` 中下载并解压官方 macOS arm64 Node 22.23.2 tar.gz。使用原 SSH 别名、BatchMode 和 StrictHostKeyChecking，curl 采用指南既有本机代理；未执行全局 installer、未更改 PATH/default、未改 OctoDesk。
+只修改 `tests/personal-attachments.test.ts` 和 `tests/personal-attachments-backup.test.ts`，生产代码未改。已提交附件的删除、最后引用删除及 backup pin 释放后：Windows 断言密文物理消失且 files ledger 清空；POSIX 断言每个原始密文 frame 字节不变、原 files ledger 完整保留，同时业务下载被拒绝，pin 确实释放。没有 skip 删除安全语义。
 
-发行来源：<https://nodejs.org/download/release/v22.23.2/>；官方校验清单：<https://nodejs.org/download/release/v22.23.2/SHASUMS256.txt>。目标 tar.gz SHA256 `61130f394c1630d211dd50aecc4353d379480f36d3ac913cd85dbba1aed585c6`，远端 `shasum -a 256 -c` 实际 OK。此处是 HTTPS 官方来源与 SHA256 校验，不冒称已验证 GPG 签名或最终 RC 供应链验收。
+失败上传单独断言 pending 不可下载及 files ledger 事务回滚为空。POSIX 会保留失败 blob 目录（长度不足时为空；已 flush 时为加密 frame），pending.blob_id 仍指向该尝试；它并没有已提交 files ledger。重试替换 blob 后旧密文留存属于当前平台清理限制，不宣称已经物理擦除或完整纳入持久文件台账。T02.808 改为从该附件的实际 blob_id 读取新旧 frame，断言身份不同、密文不同且重启后下载正文完全相等，避免 readdir 首项误选旧文件。
 
-执行命令退出0，真实运行输出 version=v22.23.2、arch=arm64、platform=darwin、ABI=127；execPath=`/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/runtime/node-v22.23.2-darwin-arm64/bin/node`。该目录目前仅运行时，不存在已安装/验收的 Anyvia 服务或签名 App；依赖、构建、Keychain、回归及真机交互仍未执行。
+- Mac `20261009T154902Z-personal`：25 文件，156 pass / 10 原有 Windows DPAPI skip，0 fail，exit 0。原 7 fail 日志完整保留。此次是 **070de009 + 派生 API index 重生成 + 两测试补丁**，不是精确 HEAD 或最新 W04 验收。
+- 同阶段新旧测试字节、API index、Node executable 和实际 SQLite addon SHA 在补丁报告中绑定，运行期间上述指纹未变。
+- Windows `20261009T154910888639Z-mac-platform-assertions-windows`：2 文件 20/20 pass，exit 0；制品稳定，sourceChanged=true，逐文件差异仅主线并行的 `scripts/api-index.ts` 与 `tests/api-index.test.ts`。不声称冻结源码运行。两测试定向 ESLint exit 0。
 
-主线另只读执行 WSL `fnm list`，仅见 v24.21.0(default,lts-latest) 和 system；尚未准备 WSL 的 Node22。发现现有运行时不等于已验证完整Linux profile。
+[补丁与原始结果归档](evidence/mac-runtime/mac-attachment-platform-patch.zip)，22305B，SHA256=`bd2397c2206497a68148fc4a0260ea0d6f3abfdcabe29cc84849db186f3c5be2`；[逐成员索引](evidence/mac-runtime/mac-attachment-platform-patch-index.json)。Mac 和回传 Windows 均验证 ZIP CRC 与全部成员 SHA。包括两测试修改前后精确字节、补丁运行脚本、结果和完整日志，无数据库/env。

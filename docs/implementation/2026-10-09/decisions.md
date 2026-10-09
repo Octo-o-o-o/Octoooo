@@ -15,3 +15,10 @@
 恢复工作：先检查主台账、git 状态与本目录候选绑定。源码、配置、schema、签名或制品变化时评估并作废受影响证据；保留旧记录并设置 invalidated，不能改历史结果。修改 mandatory scope 必须引用用户明确裁决，再同步校验规则；本次没有删减范围裁决。
 
 校验入口：`node scripts/check-upgrade-traceability.mjs`。负例测试：`pnpm exec vitest run --project node tests/upgrade-traceability.test.ts`。这两个命令通过只表明追踪工具可用，不关闭 W00/W01 或任何产品验收。
+
+## W03/W04 实施裁决（2026-10-09 23:52）
+
+- DEC-008：canonical schema 继续对实际字节 SHA256，不对哈希输入静默做换行替换。源文件和镜像统一LF，api-index遇CR直接失败，防Windows工作区与Git归档产生不同契约索引。Mac精确检查点失败与补丁后通过分别保留；T01.426真实临时文件验证拒绝CRLF。
+- DEC-009：Case HTTP mutation必须携带编辑时捕获的PersonalWriteBoundary（nodeId/authorityEpoch/vaultGeneration/restrictionSequence），事务内与当前权威比较。网络重试不得自动取得新边界复活旧意图；Case revision与权限代次各自校验。T03.425真实延迟请求跨锁定解锁；T03.427所有本地变更路径的缺失/格式/过期边界反例。
+- DEC-010：POSIX原生安全清理尚无可靠原语时，保留密文并诚实登记retained_for_safety；测试验证留存、不可下载及对应台账，不以Windows物理删除预期误判POSIX。失败上传事务回滚可能只有pending blob身份而无files ledger，保留孤儿清理限制，不伪造完整台账。
+- DEC-011：本地Case暂停/接管/关闭只收紧Anyvia已有Grant与本地待发送队列；admitted变unknown且保留预算，不充当远端取消或未执行回执。完整Obligation/Mandate/native request仍按合同逐项实现，当前local executionConnected=false。

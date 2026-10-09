@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 const native = ["tests/avatar-isolation.test.ts", "tests/firmware-assistant-client.test.ts", "tests/firmware-text.test.ts"];
 const tooling = ["tests/agent-connection-probe.test.ts", "tests/device-evidence.test.ts", "tests/firmware-manifest.test.ts"];
 const smoke = ["tests/build-smoke.test.ts"];
-const browser = ["tests/browser.test.ts", "tests/browser-ui.test.ts", "tests/web-products.test.ts", "tests/personal-vault-ui.test.ts", "tests/personal-import-ui.test.ts", "tests/personal-history-ui.test.ts", "tests/personal-search-ui.test.ts", "tests/personal-locked-poll-ui.test.ts", "tests/personal-attachments-ui.test.ts", "tests/personal-local-unlock-ui.test.ts", "tests/personal-export-ui.test.ts", "tests/personal-export-large-ui.test.ts"];
+const browser = ["tests/browser.test.ts", "tests/browser-ui.test.ts", "tests/web-products.test.ts", "tests/personal-vault-ui.test.ts", "tests/personal-import-ui.test.ts", "tests/personal-history-ui.test.ts", "tests/personal-search-ui.test.ts", "tests/personal-locked-poll-ui.test.ts", "tests/personal-attachments-ui.test.ts", "tests/personal-local-unlock-ui.test.ts", "tests/personal-export-ui.test.ts", "tests/personal-export-large-ui.test.ts", "tests/personal-cases-ui.test.ts"];
 const shared = {
   setupFiles: process.platform === "win32" ? ["./tests/windows-setup.ts"] : [],
   testTimeout: process.platform === "win32" ? 30_000 : 10_000,

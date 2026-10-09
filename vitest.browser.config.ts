@@ -14,7 +14,7 @@ export default defineConfig({
       test: {
         setupFiles: process.platform === "win32" ? ["./tests/windows-setup.ts"] : [],
         name: engine,
-        include: ["tests/browser.test.ts", "tests/browser-ui.test.ts", "tests/personal-vault-ui.test.ts", "tests/personal-import-ui.test.ts", "tests/personal-history-ui.test.ts", "tests/personal-search-ui.test.ts", "tests/personal-locked-poll-ui.test.ts", "tests/personal-attachments-ui.test.ts", "tests/personal-local-unlock-ui.test.ts", "tests/personal-export-ui.test.ts", "tests/personal-export-large-ui.test.ts", ...(engine === "chromium" ? ["tests/web-products.test.ts"] : [])],
+        include: ["tests/browser.test.ts", "tests/browser-ui.test.ts", "tests/personal-vault-ui.test.ts", "tests/personal-import-ui.test.ts", "tests/personal-history-ui.test.ts", "tests/personal-search-ui.test.ts", "tests/personal-locked-poll-ui.test.ts", "tests/personal-attachments-ui.test.ts", "tests/personal-local-unlock-ui.test.ts", "tests/personal-export-ui.test.ts", "tests/personal-export-large-ui.test.ts", "tests/personal-cases-ui.test.ts", ...(engine === "chromium" ? ["tests/web-products.test.ts"] : [])],
         env: { OCTO_BROWSER_ENGINE: engine },
         testTimeout: 60_000,
         hookTimeout: 60_000,

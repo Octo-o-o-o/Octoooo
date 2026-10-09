@@ -1,3 +1,4 @@
+import { PersonalCases } from "../adapters/sqlite/personal-cases.js";
 import { createHash } from "node:crypto";
 import { PersonalLocalUnlock } from "../adapters/sqlite/personal-local-unlock.js";
 import { PersonalExport } from "../adapters/sqlite/personal-export.js";
@@ -50,12 +51,13 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   usage.importLegacy(store.listQuotaWindows()); usage.compactToLatestSample(); usage.forgetSubscriptionTokens();
   const sync = new ConsistentSync(new SqliteSyncRepository(store), authorization, observations, usage);
   const personal = new PersonalVault(store.database);
+  const personalCases = new PersonalCases(store.database, personal);
   const personalDispatch = new PersonalDispatch(store.database, personal);
   const personalImport = new PersonalImport(store.database, personal);
   const personalAttachments = new PersonalAttachments(store.database, personal, `${config.databasePath}.attachments`);
   const personalLocalUnlock = new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
   const personalExport = new PersonalExport(store.database, personal);
-  return { personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
+  return { personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
 }
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {

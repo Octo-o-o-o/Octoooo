@@ -5,7 +5,7 @@
 
 ## 恢复与基线
 
-- 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。检索检查点：`27dae030706dc9994dd311ab61316a91256c4b94`。附件检查点：`218b56e93d6a3d8b47c4c873b1750ceadedf7642`；后续本机解锁/导出及修复仍在工作区，检查点不是验收候选或 RC。
+- 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。检索检查点：`27dae030706dc9994dd311ab61316a91256c4b94`。附件检查点：`218b56e93d6a3d8b47c4c873b1750ceadedf7642`；本机解锁/导出检查点 `070de009a99a602ec1414a177544ce14a3ea4a80`；后续 W04 与审查修复仍在工作区，检查点不是验收候选或 RC。
 - 开始时已有未跟踪目录：`design-demos/`、`docs/plan/2026-10-09-complete-implementation/`，保留原状。
 - 源码恢复包：`artifacts/complete-upgrade-recovery/20261009/source.bundle`，SHA256 `8B0B39A60DB16977627CC83D04A464BD8FB0C5BF0B1545440E138B8C9ED551DB`。
 - 用户输入恢复包：`artifacts/complete-upgrade-recovery/20261009/user-inputs.tar`，SHA256 `D9608F7E835638571DDF471887CD8F7DEEC0634FF1370A935F99C9E8491EACDF`。
@@ -22,7 +22,7 @@
 | W01 | in_progress | 领域合同、安全不变量与威胁模型 |
 | W02 | in_progress | legacy 入口依赖解析/参考原型 lint 修复；工具链隔离实测；持久出站底座 |
 | W03 | in_progress | 已接生产 Owner API 的加密资料、来源/候选/删除/空间；TXT/Markdown/JSON 候选导入接线；完整性能、密钥和历史往返仍待完成 |
-| W04 | in_progress | 最终出站授权/预算底座；Case/委托/本人请求尚未实现 |
+| W04 | in_progress | Case 加密聚合、历史/控制、唯一 Grant 关联及 Owner HTTP/全页已接线；Obligation/Mandate/原生本人请求未完成 |
 | W05 | not_started | 等待处理/披露合同与受控 MCP 接线 |
 | W06 | in_progress | 正式 React 个人资料与文件导入页面接真实 API，尚非完整首页/onboarding/成果 |
 | W07—W17 | not_started | 按冻结依赖推进，未以历史证据结项 |
@@ -126,3 +126,20 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - W04仍为ignored未运行草案。审查已补未编译硬约束拒绝派发、控制收紧的最大理由预算预留、跨连接读取水位；接线草案待正式合入。离线加密草稿盘点发现Apple UserDefaults与Android SharedPreferences旧pending为明文路径，迁移与新隔离存储待实施，不能称已有加密离线恢复。
 - 原始证据归档192条，包含失败与诊断，不是通过数。W03仍in_progress，后续工作包、真实平台依赖、最终四角度review及统一验收继续保留。
 - 23:20整合gate `151651266051Z`通过：132文件1522pass/2平台skip，build/lint/typecheck/client/boundaries/traceability全部通过；sourceChanged=false，artifactChanged=true为构建。首次 `151542374091Z` lint发现新增JSON catch未保留cause，已补cause后复跑完整gate；失败原证据保留。现归档194条，继续新副本五冷/6000温压测和未完成工作，不是最终验收。
+
+## 当前持续推进点（2026-10-09 23:47）
+
+- W03 五冷+6000温查询完整实测 `152152284922Z`：五次21.64–22.20秒，6000查询p95 55.25ms、错误/不正确/未ready均0。最大RSS615612416B。证据见 personal-search-benchmark.md；28.8GiB Windows主机，不是8GiB参考机，也不是10GiB附件联合压力或清OS缓存测试。
+- W04正式Case服务、迁移/备份登记、DTO/schema、Owner HTTP与完整事项页面已合入工作区；仅本地事项，external executionConnected=false。稳定创建ID、原话/候选/完整规则、CAS/不可变历史、暂停/接管/恢复、删除、原子撤销关联Grant与unknown预算保留已实现。初次服务/HTTP14项、初版三浏览器3项通过，未代表W04完整完成。
+- 独立增量审查发现并复现：旧轮询失败清空新草稿、保存失败清空编辑、慢请求跨锁定解锁仍创建Case。前两项UI已修待绿色复验；第三项Node/Fastify红测均200，新增强制expected节点/epoch/代次/限制水位且事务内核验后 `154028336466Z` 16/16稳定通过。
+- 历史读取并发删除曾返回已解码旧正文；真实双SQLite连接红测复现，读取前后水位复核后 `153424960410Z` 定向回归通过。没有宣称外部或旧备份已擦除。
+- Mac精确070de009构建失败：12个Windows CRLF schema字节哈希与Git归档LF不同。仅隔离重生成索引后构建通过，25文件149pass/7fail/10skip，7项与POSIX保守密文留存测试预期有关。旧失败保留；主线已统一schema LF并加构建拒绝CR检查，`154501019167Z`完整build通过。Mac新修复仍待复验，DPAPI跳过不代表Mac解锁可用。
+- 下一步复验Case三引擎失败恢复、修正并实测POSIX留存断言、完成Obligation/关闭重开与有界委托，继续W03离线加密草稿及其余依赖。最终四角度review、全部provider真实往返、真机/云备份/试用/7天观察、签名RC与上线均未完成。
+
+## 当前持续推进点（2026-10-10 00:07）
+
+- W04 Case本地聚合的失败编辑保留、明确版本核对、可访问标签与旧轮询竞态已修复；`155819491926Z`三引擎422/423/424共9/9通过，source/artifact稳定。390px截图与红时序诊断已压缩归档并CRC/SHA复核，见case-ui-review.md。是桌面浏览器移动视口，不是真机。
+- 整合gate首次 `160045260317Z`在测试诊断类型收窄失败，保留真实失败；窄修后 `160240685082Z`通过：136文件1542pass/2平台skip，build/lint/typecheck/client/boundaries/traceability全部通过，source/artifact均稳定。UI9/9绑定窄修前测试字节，诊断类型窄修没有改产品或断言，指纹差异如实记录。
+- Mac原7项平台测试失败已复验：070de009+派生index修复+两测试补丁，156pass/10原DPAPI skip；不是当前W04或Mac解锁验收。四项Mac构建/测试观察分别纳入证据索引，保留精确检查点构建失败和首轮7fail。
+- 下一增量：Obligation/责任历史、Owner逐项验收、异步有界结项核对凭据、关闭/重开及删除传播；ignored 27文件草案已审查，重启/恢复/1万责任项及竞态测试尚未运行。发现终态Case还可能允许amend，已在草案补反例等待实测，不提前记修复通过。
+- 并行仅ignored继续：加密离线草稿真实冷启动/恢复接线；Mac签名宿主broker与OS保护（生产签名/Keychain真实访问仍blocked_external）；Mandate共享预算与唯一主持权威。完整后续工作包、四角度最终review、真实provider/设备/云备份、试用/7天观察、签名RC与上线均未完成。

@@ -1,0 +1,53 @@
+{
+  "archive": "mac-attachment-platform-patch.zip",
+  "bytes": 22305,
+  "sha256": "bd2397c2206497a68148fc4a0260ea0d6f3abfdcabe29cc84849db186f3c5be2",
+  "members": [
+    {
+      "path": "evidence/20261009T154902Z-attachment-platform-patch/before-personal-attachments-backup.test.ts",
+      "bytes": 6043,
+      "sha256": "1e6149847b3eff1b8e85bf3639bcc099700b6db433ad7d7fba37d5b760af9201"
+    },
+    {
+      "path": "evidence/20261009T154902Z-attachment-platform-patch/report.json",
+      "bytes": 2385,
+      "sha256": "0d33ce918be1f80ee98ace707fcc0259a98e28892dd5e0603ff6db9c5b640b4d"
+    },
+    {
+      "path": "evidence/20261009T154902Z-attachment-platform-patch/after-personal-attachments.test.ts",
+      "bytes": 26966,
+      "sha256": "a762ace133e5e34acd8e43ad40449efeac3fcb66b5f6fc623c7e04be87d35b21"
+    },
+    {
+      "path": "evidence/20261009T154902Z-attachment-platform-patch/runner-output.log",
+      "bytes": 159,
+      "sha256": "679899dca91127ccc3bd21f81b5a290a9596970c65fd5c7ea99445aa99aba9d9"
+    },
+    {
+      "path": "evidence/20261009T154902Z-attachment-platform-patch/before-personal-attachments.test.ts",
+      "bytes": 24651,
+      "sha256": "1ec571b1a65aeffe7fd6695631e928385b405a47cc7ca05af90936bfacc1d74d"
+    },
+    {
+      "path": "evidence/20261009T154902Z-attachment-platform-patch/after-personal-attachments-backup.test.ts",
+      "bytes": 6994,
+      "sha256": "e603b6d3a914ba7e7207320ffeb1453f79966445095747b0c88050f8aff2ee89"
+    },
+    {
+      "path": "evidence/20261009T154902Z-attachment-platform-patch/attachment-test-patch.py",
+      "bytes": 2690,
+      "sha256": "ec5b9c8d5023d3c39a161593d4f805888263414e0c74b3fb38ba44c2971e17c0"
+    },
+    {
+      "path": "evidence/20261009T154902Z-personal/result.json",
+      "bytes": 2512,
+      "sha256": "40ef37d009dcc715d0fe3e60e6e3d0906bfb38c86f4f75807c9a479466196876"
+    },
+    {
+      "path": "evidence/20261009T154902Z-personal/output.log",
+      "bytes": 5765,
+      "sha256": "c2a220f0366ddbefe0024781a78dfbd43618c052090236a0a32adaf4253c74f6"
+    }
+  ],
+  "crcAndEveryMemberShaVerified": true
+}

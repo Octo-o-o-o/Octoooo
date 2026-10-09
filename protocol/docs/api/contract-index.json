@@ -1102,7 +1102,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-attachment-deletion:1",
       "schema": "../contracts/owner/personal-attachment-deletion.schema.json",
-      "sha256": "f36350e1fa6718ffd3e79891f46dcecc40c4a544e7104211ed95fee6ac82a4d5",
+      "sha256": "966e1c81b59d8338ebab2c718d2b422a50a02fc8f6c6270ca7d12ba9985340b2",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1126,7 +1126,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-attachment-links:1",
       "schema": "../contracts/owner/personal-attachment-links.schema.json",
-      "sha256": "7291e44cdc7f042ac91a48cb0535f41533bdec175738a727cd3083d0b636c928",
+      "sha256": "747556c9614259a3069eabf783115b3fbb2c717d4bee3bbe81445bcfc44d434b",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1151,7 +1151,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-attachment:1",
       "schema": "../contracts/owner/personal-attachment.schema.json",
-      "sha256": "8585e2710a673a5f45d9fb8e51455cd3cda1a6f71ff15d6d2176223f7c246d5e",
+      "sha256": "14f9c6327389a870aed71da7a7e1a72fad7d21e450425433f5eb58df0ba1da24",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1176,7 +1176,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-attachments:1",
       "schema": "../contracts/owner/personal-attachments.schema.json",
-      "sha256": "88b469bd94b7dc2623fafb5db42f827138cd199dd147a1bdd54d18f208d0deff",
+      "sha256": "b721f2a521d0a6541b729c6fb79eba5c313105d3fc3a5dae7ac210e399039ff4",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1194,6 +1194,131 @@
       "browserEntry": "@anyvia/contracts/browser",
       "httpOperations": [
         "personal.attachments"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-case-action:1",
+      "schema": "../contracts/owner/personal-case-action.schema.json",
+      "sha256": "3c7770a8f7eb7cbfddbdfd649abe266fe71ca55f021166041e720562341567d1",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-cases.test.ts",
+        "tests/personal-cases-gateway.test.ts",
+        "tests/personal-cases-boundary.test.ts",
+        "tests/personal-cases-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.caseAction"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-case-history:1",
+      "schema": "../contracts/owner/personal-case-history.schema.json",
+      "sha256": "8d444bffc9cbb2b1c5275746c84bf75e971db5890ab138bac36c328afdd71d41",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-cases.test.ts",
+        "tests/personal-cases-gateway.test.ts",
+        "tests/personal-cases-boundary.test.ts",
+        "tests/personal-cases-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.caseHistory"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-case-version:1",
+      "schema": "../contracts/owner/personal-case-version.schema.json",
+      "sha256": "a068544d725792ae5b628a897a57714bdc89aef39e7355027bde3c0f260c7ff0",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-cases.test.ts",
+        "tests/personal-cases-gateway.test.ts",
+        "tests/personal-cases-boundary.test.ts",
+        "tests/personal-cases-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.caseVersion"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-case:1",
+      "schema": "../contracts/owner/personal-case.schema.json",
+      "sha256": "6865fe377b66ef101b36dd228b88c8d825090f9b7af3b969c8ae2c9d9f319469",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-cases.test.ts",
+        "tests/personal-cases-gateway.test.ts",
+        "tests/personal-cases-boundary.test.ts",
+        "tests/personal-cases-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.createCase"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-cases:1",
+      "schema": "../contracts/owner/personal-cases.schema.json",
+      "sha256": "3edb8f72aa20099e653c61391a5368406f1e09ffffc25a7b3a3f2729f2345348",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-cases.test.ts",
+        "tests/personal-cases-gateway.test.ts",
+        "tests/personal-cases-boundary.test.ts",
+        "tests/personal-cases-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.cases"
       ],
       "websocketMessages": []
     },
@@ -1246,7 +1371,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-dispatch-grant:1",
       "schema": "../contracts/owner/personal-dispatch-grant.schema.json",
-      "sha256": "7c70f997bc9f74efd7fa23b0744fbbfd08f0ba2e20ba08069f02e8d1deaaba2c",
+      "sha256": "e9cf59eaec1d5896e2b47b24e5bf3e9adf1a7ffa2b7afa5ecb15a768f5a1ccbe",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1269,7 +1394,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-dispatch:1",
       "schema": "../contracts/owner/personal-dispatch.schema.json",
-      "sha256": "ef9befc0a54c229945d1e0b275b54db0ac1663ec9071b0e122471f45f86b0423",
+      "sha256": "eb3b32f0609f2ccbd7337ac236eb9d521628490c1edaa7d1c98afd726a6f1eed",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1292,7 +1417,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-dispatches:1",
       "schema": "../contracts/owner/personal-dispatches.schema.json",
-      "sha256": "f27508a2f66e4cfa95902aff09b4cab2d7d3300e9ae819fe3c31ff0a8a8a7c3d",
+      "sha256": "4be6d41da849ee70b4c9d296e873fc1e6368550bca0463231f3de4c6b7fb5ca5",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1340,7 +1465,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-import:1",
       "schema": "../contracts/owner/personal-import.schema.json",
-      "sha256": "08cac689106c761fbc6a427a80cfe73ec0361111deda4657a961960ac45be2d8",
+      "sha256": "180eab1b7ec34767a581049787ff4ff1a0e362fa118fac1cee8d7f16d5b565c3",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1365,7 +1490,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-local-unlock:1",
       "schema": "../contracts/owner/personal-local-unlock.schema.json",
-      "sha256": "b9db41caac6e04439e46f9ab1235d546edcc95bb3e64b83af517e5cac330626a",
+      "sha256": "ff3330d096be108a7f92834576d8ec784e50bcdd7dd26c612f9a89aaa59e80a3",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1390,7 +1515,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-record-history:1",
       "schema": "../contracts/owner/personal-record-history.schema.json",
-      "sha256": "6f4a72e724b7cdb5f19a055ef9178ae7a46e8506e72ad285b8976e4e7413b80b",
+      "sha256": "4d047087fed644c946643628e565d2ddbb54d2b27d32d5732890b7d906fbb1fb",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1414,7 +1539,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-record-search:1",
       "schema": "../contracts/owner/personal-record-search.schema.json",
-      "sha256": "a9eaabed334c9501d1034a0934732188804e1bf9a82135072102cc98a1d96be7",
+      "sha256": "02e3d8c2cd0ea80c7fa9dca992f543063514b3cca7765ebbc432c14870e94e26",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1439,7 +1564,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-record-version:1",
       "schema": "../contracts/owner/personal-record-version.schema.json",
-      "sha256": "0233d4f47bea2a8a7a441e72989f0d6c47ea2451178a1ef0d50afb930651ac2b",
+      "sha256": "76563024c069140c6d23ae8f49e9b20ad3ab63e688eda9dc70123a6f02b46153",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",

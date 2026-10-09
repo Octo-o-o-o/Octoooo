@@ -1,0 +1,170 @@
+import { timingSafeEqual } from "node:crypto";
+import type Database from "better-sqlite3";
+import { tightenCaseDispatches, redactCaseDispatchPayloads } from "./personal-dispatch.js";
+import { ClientError } from "../../modules/shared/client-error.js";
+import type { PersonalVault } from "./personal-vault.js";
+import type { PersonalCase, PersonalCaseInput, PersonalCaseState, PersonalWriteBoundary } from "@anyvia/contracts/types";
+export type { PersonalCase } from "@anyvia/contracts/types";
+type CaseInput = PersonalCaseInput;
+type CaseState = PersonalCaseState;
+type Projection = { hard_constraints_count:number; input_digest: string; state: CaseState | "deleted"; id: string; space_id: string; revision: number; control_generation: number; hard_constraints_revision: number };
+/** Encrypted local aggregate; native execution facts arrive through separate authenticated adapters. */
+export class PersonalCases {
+  constructor(private readonly db: Database.Database, private readonly vault: PersonalVault) {
+    if (!vault.usesDatabase(db)) throw new Error("Case service must share vault database");
+  }
+  private owner(actor: string) { if (actor !== "owner") throw new ClientError("需要本人操作", 403); }
+  private boundary(expected?: PersonalWriteBoundary): void {
+    if (expected === undefined) return; // Trusted in-process callers; HTTP always requires this binding.
+    const current = this.vault.status();
+    if (current.state !== "unlocked") throw new ClientError("请先解锁个人资料库", 423);
+    if (expected.nodeId !== current.nodeId || expected.authorityEpoch !== current.authorityEpoch ||
+      expected.vaultGeneration !== current.vaultGeneration || expected.restrictionSequence !== current.restrictionSequence)
+      throw new ClientError("事项请求的节点或权限代次已变化，请重新核对", 409);
+  }
+  private text(value: unknown, max = 8192): string { if (typeof value !== "string" || !value.trim() || Buffer.byteLength(value,"utf8") > max || value.includes("\0")) throw new ClientError("事项文本无效"); return value; }
+  private lines(value: unknown): string[] { if (!Array.isArray(value) || value.length > 64) throw new ClientError("事项规则列表无效"); return value.map(v => this.text(v, 2048)); }
+  /** Reserve the largest allowed future control, including JSON escapes and safe-integer growth. */
+  private reserveControlCapacity(value: PersonalCase): void {
+    const worst = { ...value, state: "abandoned", revision: Number.MAX_SAFE_INTEGER,
+      controlGeneration: Number.MAX_SAFE_INTEGER, hardConstraintsRevision: Number.MAX_SAFE_INTEGER,
+      createdAt: Number.MAX_SAFE_INTEGER, updatedAt: Number.MAX_SAFE_INTEGER,
+      latestAmendment: value.latestAmendment ? {...value.latestAmendment,revision:Number.MAX_SAFE_INTEGER} : null,
+      // A one-byte control character serializes as six ASCII bytes. This is the maximum
+      // JSON expansion for any valid 2048-byte UTF8 reason, and NUL is already forbidden.
+      lastControlReason: "\u0001".repeat(2048) };
+    if (Buffer.byteLength(JSON.stringify(worst), "utf8") > 32768)
+      throw new ClientError("事项正文须为完整控制理由预留空间，请缩减后提交",413);
+  }
+  private write(value: PersonalCase, operation: string, inputDigest?: string) {
+    if (Buffer.byteLength(JSON.stringify(value),"utf8") > 32768) throw new ClientError("事项正文超出32KiB预算，请缩减后提交",413);
+    this.vault.writeCaseObject(value.spaceId, value.id, value.revision, value);
+    // Immutable encrypted snapshot per observed revision, not plaintext event/audit payload.
+    const objectId = `case-revision:${value.id}:${value.revision}`;
+    this.vault.writeCaseObject(value.spaceId, objectId, 1, value);
+    this.db.prepare("INSERT INTO personal_case_revisions VALUES(?,?,?,?)").run(value.id, value.revision, objectId, value.updatedAt);
+    this.db.prepare("INSERT INTO personal_cases VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,state=excluded.state,control_generation=excluded.control_generation,hard_constraints_revision=excluded.hard_constraints_revision,hard_constraints_count=excluded.hard_constraints_count,updated_at=excluded.updated_at").run(value.id, value.spaceId, value.revision, value.state, value.controlGeneration, value.hardConstraintsRevision, value.hardConstraints.length, value.createdAt, value.updatedAt, inputDigest ?? (this.db.prepare("SELECT input_digest FROM personal_cases WHERE id=?").get(value.id) as {input_digest:string}).input_digest);
+    this.db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES(?,?,?,?)").run(operation, value.id, value.revision, value.updatedAt);
+  }
+  create(input: CaseInput, actor: string, expected?: PersonalWriteBoundary): PersonalCase {
+    this.owner(actor);
+    if (!input || typeof input !== "object" || Object.keys(input).some(k=>!["clientId","spaceId","rawStatement","interpretation","expectations","hardConstraints"].includes(k)) || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(input.clientId)) throw new ClientError("事项创建身份无效");
+    const rawStatement = this.text(input.rawStatement), expectations = this.lines(input.expectations), hardConstraints = this.lines(input.hardConstraints);
+    const interpretation = input.interpretation === undefined ? null : { text: this.text(input.interpretation), status: "candidate" as const };
+    this.vault.attachmentScope(input.spaceId);
+    return this.vault.withObservedTime(time => this.db.transaction(() => {
+      this.boundary(expected);
+      const digest = this.vault.attachmentCursor(JSON.stringify(["case-create-v1",input.spaceId,rawStatement,interpretation,expectations,hardConstraints]));
+      const existing = this.db.prepare("SELECT * FROM personal_cases WHERE id=?").get(input.clientId) as Projection | undefined;
+      if (existing) {
+        if (existing.state === "deleted" || existing.space_id !== input.spaceId || existing.input_digest !== digest) throw new ClientError("事项提交标识已使用或内容不同",409);
+        return this.get(input.spaceId,input.clientId);
+      }
+      const status = this.vault.status();
+      const value: PersonalCase = { id: input.clientId, spaceId: input.spaceId, revision: 1, state: "open", controlGeneration: 1, hardConstraintsRevision: 1,
+        originOwner: { kind: "anyvia", nodeId: status.nodeId! }, communicationHost: "owner", rawStatement, interpretation, expectations, hardConstraints,
+        latestAmendment: null, lastControlReason: null, remote: { state: "unknown", nativeRef: null }, executionConnected: false, createdAt: time, updatedAt: time };
+      this.reserveControlCapacity(value); this.write(value, "case.created", digest); return value;
+    }).immediate());
+  }
+  get(spaceId: string, id: string): PersonalCase {
+    this.vault.attachmentScope(spaceId);
+    const readWatermark = JSON.stringify(this.watermark(spaceId));
+    const row = this.db.prepare("SELECT * FROM personal_cases WHERE id=? AND space_id=?").get(id, spaceId) as Projection | undefined;
+    if (!row || row.state === "deleted") throw new ClientError("事项不存在", 404);
+    const value = this.vault.readCaseObject<PersonalCase>(spaceId, id);
+    if (!value || value.revision !== row.revision || value.value.id !== id || value.value.spaceId !== spaceId || value.value.controlGeneration !== row.control_generation || value.value.hardConstraintsRevision !== row.hard_constraints_revision || value.value.state !== row.state || value.value.hardConstraints.length !== row.hard_constraints_count) throw new ClientError("事项身份或版本损坏", 422);
+    if (readWatermark !== JSON.stringify(this.watermark(spaceId))) throw new ClientError("事项读取期间已变化",409);
+    return value.value;
+  }
+  amend(spaceId: string, id: string, revision: number, input: { statement: string; expectations: string[]; hardConstraints: string[] }, actor: string, expected?: PersonalWriteBoundary) {
+    this.owner(actor); if (!input || Object.keys(input).some(k=>!["statement","expectations","hardConstraints"].includes(k))) throw new ClientError("事项修订字段无效"); const statement = this.text(input.statement), expectations = this.lines(input.expectations), hardConstraints = this.lines(input.hardConstraints);
+    return this.change(spaceId, id, revision, "case.amended", (value) => {
+      value.latestAmendment = { revision: value.revision, text: statement }; value.expectations = expectations; value.hardConstraints = hardConstraints;
+      value.controlGeneration++; value.hardConstraintsRevision++; value.interpretation = null;
+      this.reserveControlCapacity(value);
+    }, expected);
+  }
+  control(spaceId: string, id: string, revision: number, action: "pause" | "takeover" | "resume", reason: string, actor: string, expected?: PersonalWriteBoundary) {
+    this.owner(actor); this.text(reason, 2048);
+    if (!["pause", "takeover", "resume"].includes(action)) throw new ClientError("未知事项操作");
+    return this.change(spaceId, id, revision, `case.${action}`, value => {
+      if (value.state === "closed" || value.state === "abandoned") throw new ClientError("终态事项需显式重开", 409);
+      if (action !== "resume" && value.state === "paused") throw new ClientError("事项已暂停",409);
+      if (action === "resume" && value.state !== "paused") throw new ClientError("仅能恢复已暂停事项", 409);
+      value.state = action === "resume" ? "open" : "paused"; value.controlGeneration++; value.lastControlReason = reason;
+      // Resume does not restore any grant or assert native execution.
+    }, expected);
+  }
+  private watermark(spaceId: string) {
+    const status = this.vault.attachmentScope(spaceId);
+    const sequence = (this.db.prepare("SELECT sequence FROM personal_case_state WHERE singleton=1").get() as {sequence:number}).sequence;
+    return [status.nodeId,spaceId,status.vaultGeneration,status.restrictionSequence,sequence];
+  }
+  private decode(cursor: string | undefined, binding: unknown[], fallback: string | number): string | number {
+    if (cursor === undefined) return fallback;
+    if (typeof cursor !== "string" || cursor.length > 2048 || !/^[A-Za-z0-9_-]+\.[a-f0-9]{64}$/.test(cursor)) throw new ClientError("事项游标无效",409);
+    const [encoded,signature] = cursor.split(".") as [string,string];
+    if (!timingSafeEqual(Buffer.from(this.vault.attachmentCursor(encoded),"hex"),Buffer.from(signature,"hex"))) throw new ClientError("事项游标无效",409);
+    let data: unknown;try{data=JSON.parse(Buffer.from(encoded,"base64url").toString());}catch{throw new ClientError("事项游标无效",409);}
+    if (!Array.isArray(data) || data.length !== binding.length+1 || JSON.stringify(data.slice(0,-1)) !== JSON.stringify(binding) || typeof data.at(-1) !== typeof fallback) throw new ClientError("事项游标已失效",409);
+    const after = data.at(-1) as string|number;
+    if ((typeof after === "string" && after.length > 200) || (typeof after === "number" && (!Number.isSafeInteger(after) || after < 1))) throw new ClientError("事项游标无效",409);
+    return after;
+  }
+  private cursor(binding:unknown[],after:string|number) { const encoded=Buffer.from(JSON.stringify([...binding,after])).toString("base64url");return `${encoded}.${this.vault.attachmentCursor(encoded)}`; }
+  private limit(value:number) { if(!Number.isSafeInteger(value)||value<1||value>50)throw new ClientError("分页数量无效"); }
+  list(spaceId:string,limit=20,cursor?:string):{cases:PersonalCase[];nextCursor:string|null} {
+    this.limit(limit);if(this.db.inTransaction)throw new ClientError("不能读取未提交事项",409);
+    const binding=["case-list-v1",...this.watermark(spaceId)],after=this.decode(cursor,binding,"");
+    const result=this.db.transaction(()=>{
+      const rows=this.db.prepare("SELECT id FROM personal_cases WHERE space_id=? AND state!='deleted' AND id>? ORDER BY id LIMIT ?").all(spaceId,after,limit+1) as Array<{id:string}>;
+      return {cases:rows.slice(0,limit).map(r=>this.get(spaceId,r.id)),nextCursor:rows.length>limit?this.cursor(binding,rows[limit-1]!.id):null};
+    })();
+    if(JSON.stringify(binding)!==JSON.stringify(["case-list-v1",...this.watermark(spaceId)]))throw new ClientError("事项已变化",409);return result;
+  }
+  history(spaceId:string,id:string,limit=20,cursor?:string):{caseId:string;highestRevision:number;entries:Array<{revision:number;recordedAt:number}>;nextCursor:string|null} {
+    this.limit(limit);if(this.db.inTransaction)throw new ClientError("不能读取未提交事项",409);
+    const current=this.get(spaceId,id),binding=["case-history-v1",...this.watermark(spaceId),id,current.revision],before=this.decode(cursor,binding,current.revision+1);
+    const rows=this.db.prepare("SELECT revision,recorded_at FROM personal_case_revisions WHERE case_id=? AND revision<? ORDER BY revision DESC LIMIT ?").all(id,before,limit+1) as Array<{revision:number;recorded_at:number}>;
+    const result={caseId:id,highestRevision:current.revision,entries:rows.slice(0,limit).map(r=>({revision:r.revision,recordedAt:r.recorded_at})),nextCursor:rows.length>limit?this.cursor(binding,rows[limit-1]!.revision):null};
+    if(JSON.stringify(binding)!==JSON.stringify(["case-history-v1",...this.watermark(spaceId),id,this.get(spaceId,id).revision]))throw new ClientError("事项已变化",409);return result;
+  }
+  version(spaceId:string,id:string,revision:number):{historical:true;case:PersonalCase} {
+    if(this.db.inTransaction)throw new ClientError("不能读取未提交事项",409);
+    const watermark=JSON.stringify(this.watermark(spaceId));
+    const current=this.get(spaceId,id);if(!Number.isSafeInteger(revision)||revision<1||revision>current.revision)throw new ClientError("事项版本不存在",404);
+    const row=this.db.prepare("SELECT object_id FROM personal_case_revisions WHERE case_id=? AND revision=?").get(id,revision) as {object_id:string}|undefined;
+    if(!row)throw new ClientError("事项版本不存在",404);
+    const item=this.vault.readCaseObject<PersonalCase>(spaceId,row.object_id);
+    if(!item||item.revision!==1||item.value.id!==id||item.value.spaceId!==spaceId||item.value.revision!==revision)throw new ClientError("事项历史身份损坏",422);
+    if(watermark!==JSON.stringify(this.watermark(spaceId)))throw new ClientError("事项已变化",409);
+    return {historical:true,case:item.value};
+  }
+  delete(spaceId:string,id:string,revision:number,actor:string,expected?:PersonalWriteBoundary):{deleted:true;remoteState:"unknown";externalRetention:"not_erased"} {
+    this.owner(actor);
+    return this.vault.withObservedTime(time=>this.db.transaction(()=>{
+      this.boundary(expected);
+      const value=this.get(spaceId,id);if(value.revision!==revision)throw new ClientError("事项已变化",409);
+      tightenCaseDispatches(this.db,this.vault,id,time);redactCaseDispatchPayloads(this.db,this.vault,id,time);
+      const refs=this.db.prepare("SELECT object_id FROM personal_case_revisions WHERE case_id=?").all(id) as Array<{object_id:string}>;
+      for(const ref of refs)this.vault.eraseCaseObject(spaceId,ref.object_id);
+      this.vault.eraseCaseObject(spaceId,id);
+      this.db.prepare("DELETE FROM personal_case_revisions WHERE case_id=?").run(id);
+      this.db.prepare("UPDATE personal_cases SET state='deleted',revision=revision+1,control_generation=control_generation+1,updated_at=? WHERE id=?").run(time,id);
+      this.db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('case.deleted',?,?,?)").run(id,revision+1,time);
+      return {deleted:true as const,remoteState:"unknown" as const,externalRetention:"not_erased" as const};
+    }).immediate());
+  }
+  private change(spaceId: string, id: string, revision: number, operation: string, apply: (value: PersonalCase) => void, expected?: PersonalWriteBoundary) {
+    if (!Number.isSafeInteger(revision) || revision < 1) throw new ClientError("事项版本无效");
+    return this.vault.withObservedTime(time => this.db.transaction(() => {
+      this.boundary(expected);
+      const value = this.get(spaceId, id); if (value.revision !== revision) throw new ClientError("事项已变化", 409);
+      value.revision++; value.updatedAt = time; apply(value);
+      tightenCaseDispatches(this.db, this.vault, value.id, time);
+      // Local cancellation is not evidence that an external native action stopped.
+      this.write(value, operation); return value;
+    }).immediate());
+  }
+}

@@ -5005,6 +5005,91 @@
       "sideEffects": [
         "Explicit readable plaintext export of one current space; no-store attachment response; bounded keyset/record streaming; abort on lock or changed snapshot; no external upload; not a recovery archive"
       ]
+    },
+    {
+      "id": "personal.cases",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/cases",
+      "actor": "owner",
+      "useCase": "personal.cases",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+      "handler": "apps/gateway/src/gateway/personal-case-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+      ]
+    },
+    {
+      "id": "personal.createCase",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/cases",
+      "actor": "owner",
+      "useCase": "personal.createCase",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+      "handler": "apps/gateway/src/gateway/personal-case-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_cases",
+        "personal_case_revisions",
+        "personal_case_state",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+      ]
+    },
+    {
+      "id": "personal.caseAction",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/case-actions",
+      "actor": "owner",
+      "useCase": "personal.caseAction",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+      "handler": "apps/gateway/src/gateway/personal-case-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_cases",
+        "personal_case_revisions",
+        "personal_case_state",
+        "personal_audit",
+        "personal_dispatches"
+      ],
+      "sideEffects": [
+        "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+      ]
+    },
+    {
+      "id": "personal.caseHistory",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/case-history",
+      "actor": "owner",
+      "useCase": "personal.caseHistory",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+      "handler": "apps/gateway/src/gateway/personal-case-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+      ]
+    },
+    {
+      "id": "personal.caseVersion",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/case-version",
+      "actor": "owner",
+      "useCase": "personal.caseVersion",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+      "handler": "apps/gateway/src/gateway/personal-case-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+      ]
     }
   ]
 }

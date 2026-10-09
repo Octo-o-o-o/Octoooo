@@ -185,3 +185,28 @@ export interface PersonalAttachmentLinks {
   }>;
   nextCursor: string | null;
 }
+
+export type PersonalCaseState = "open" | "active" | "waiting" | "paused" | "closed" | "abandoned";
+export interface PersonalWriteBoundary {
+  nodeId: string;
+  authorityEpoch: number;
+  vaultGeneration: number;
+  restrictionSequence: number;
+}
+export interface PersonalCase {
+  id: string; spaceId: string; revision: number; state: PersonalCaseState; controlGeneration: number; hardConstraintsRevision: number;
+  originOwner: { kind: "anyvia"; nodeId: string }; communicationHost: "owner";
+  rawStatement: string; interpretation: { text: string; status: "candidate" } | null;
+  expectations: string[]; hardConstraints: string[];
+  latestAmendment: { revision: number; text: string } | null;
+  lastControlReason: string | null;
+  remote: { state: "unknown"; nativeRef: null }; executionConnected: false;
+  createdAt: number; updatedAt: number;
+}
+export type PersonalCaseInput = { clientId: string; spaceId: string; rawStatement: string; interpretation?: string; expectations: string[]; hardConstraints: string[] };
+
+export interface PersonalCaseList { cases: PersonalCase[]; nextCursor: string | null }
+export interface PersonalCaseHistory { caseId: string; highestRevision: number; entries: Array<{revision:number;recordedAt:number}>; nextCursor:string|null }
+export interface PersonalCaseVersion { historical:true; case:PersonalCase }
+export interface PersonalCaseDeletion { deleted:true; remoteState:"unknown"; externalRetention:"not_erased" }
+export interface PersonalCaseGrantBinding { caseId:string;spaceId:string;controlGeneration:number;hardConstraintsRevision:number }

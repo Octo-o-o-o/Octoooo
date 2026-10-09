@@ -1,0 +1,79 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-cases-ui.test.ts (3 tests | 1 failed) 39103ms
+   × UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review 13070ms
+ ❯ |firefox| tests/personal-cases-ui.test.ts (3 tests | 1 failed) 46067ms
+   × UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review 15038ms
+ ❯ |webkit| tests/personal-cases-ui.test.ts (3 tests | 2 failed) 45001ms
+   × UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review 14132ms
+   × UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session 21280ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-cases-ui.test.ts > UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review
+TimeoutError: locator.inputValue: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('修订说明', { exact: true })[22m
+
+ ❯ tests/personal-cases-ui.test.ts:76:52
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |firefox| tests/personal-cases-ui.test.ts > UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review
+TimeoutError: locator.inputValue: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('修订说明', { exact: true })[22m
+
+ ❯ tests/personal-cases-ui.test.ts:76:52
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |webkit| tests/personal-cases-ui.test.ts > UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review
+TimeoutError: locator.inputValue: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('修订说明', { exact: true })[22m
+
+ ❯ tests/personal-cases-ui.test.ts:76:52
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |webkit| tests/personal-cases-ui.test.ts > UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session
+TimeoutError: locator.fill: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('事项原话')[22m
+[2m    - locator resolved to <textarea required=""></textarea>[22m
+[2m    - fill("新轮询后的草稿不能被旧失败擦除")[22m
+[2m  - attempting fill action[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying fill action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying fill action[22m
+[2m      - waiting 100ms[22m
+[2m    23 × waiting for element to be visible, enabled and editable[22m
+[2m       - element is not enabled[22m
+[2m     - retrying fill action[22m
+[2m       - waiting 500ms[22m
+
+ ❯ tests/personal-cases-ui.test.ts:114:32
+    112|  await expect.poll(()=>held!==null,{timeout:12000}).toBe(true);
+    113|  const newer=page.waitForResponse(r=>r.url().endsWith("/spaces")&&r.re…
+    114|  await page.getByLabel("事项原话").fill("新轮询后的草稿不能被旧失败擦除");
+       |                                ^
+    115|  const failed=page.waitForEvent("requestfailed",{predicate:r=>r.url().…
+    116|  // A real UI action provides a DOM turn after the rejected request's …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  4 failed | 5 passed (9)
+   Start at  23:45:49
+   Duration  143.19s (transform 4.28s, setup 350ms, import 12.13s, tests 130.17s, environment 0ms)
+

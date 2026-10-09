@@ -2,6 +2,12 @@ import type Database from "better-sqlite3";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+  { table: "personal_cases", content: "metadata_only", restore: "retain" },
+  { table: "personal_case_revisions", content: "metadata_only", restore: "retain" },
+  { table: "personal_case_grants", content: "metadata_only", restore: "retain" },
+  { table: "personal_case_dispatches", content: "metadata_only", restore: "retain" },
+  { table: "personal_case_state", content: "metadata_only", restore: "retain" },
+
   { table: "personal_local_unlock", content: "metadata_only", restore: "quarantine" },
   { table: "personal_vault", content: "wrapped_key", restore: "quarantine" },
   { table: "personal_objects", content: "encrypted", restore: "retain" },
@@ -23,6 +29,24 @@ export const personalObjects = [
 
 export function migratePersonalSchema(db: Database.Database): void {
   db.exec(`
+    CREATE TABLE IF NOT EXISTS personal_cases (
+      id TEXT PRIMARY KEY, space_id TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>=1),
+      state TEXT NOT NULL CHECK(state IN ('open','active','waiting','paused','closed','abandoned','deleted')),
+      control_generation INTEGER NOT NULL CHECK(control_generation>=1), hard_constraints_revision INTEGER NOT NULL CHECK(hard_constraints_revision>=1),
+      hard_constraints_count INTEGER NOT NULL CHECK(hard_constraints_count BETWEEN 0 AND 64), created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,input_digest TEXT NOT NULL CHECK(length(input_digest)=64)
+    );
+    CREATE INDEX IF NOT EXISTS personal_cases_scope ON personal_cases(space_id,id);
+    CREATE TABLE IF NOT EXISTS personal_case_revisions(case_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),object_id TEXT NOT NULL UNIQUE,recorded_at INTEGER NOT NULL,PRIMARY KEY(case_id,revision));
+    CREATE TABLE IF NOT EXISTS personal_case_grants(grant_id TEXT PRIMARY KEY,case_id TEXT NOT NULL,space_id TEXT NOT NULL,control_generation INTEGER NOT NULL,hard_constraints_revision INTEGER NOT NULL);
+    CREATE INDEX IF NOT EXISTS personal_case_grants_case ON personal_case_grants(case_id,grant_id);
+    CREATE TABLE IF NOT EXISTS personal_case_dispatches(dispatch_id TEXT PRIMARY KEY,case_id TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS personal_case_dispatches_case ON personal_case_dispatches(case_id,dispatch_id);
+    CREATE TABLE IF NOT EXISTS personal_case_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1),sequence INTEGER NOT NULL CHECK(sequence>=0 AND sequence<=9007199254740991));
+    INSERT INTO personal_case_state VALUES(1,0) ON CONFLICT(singleton) DO NOTHING;
+    CREATE TRIGGER IF NOT EXISTS personal_cases_insert AFTER INSERT ON personal_cases BEGIN UPDATE personal_case_state SET sequence=sequence+1 WHERE singleton=1; END;
+    CREATE TRIGGER IF NOT EXISTS personal_cases_update AFTER UPDATE ON personal_cases BEGIN UPDATE personal_case_state SET sequence=sequence+1 WHERE singleton=1; END;
+    CREATE TRIGGER IF NOT EXISTS personal_cases_no_resurrection BEFORE UPDATE ON personal_cases WHEN OLD.state='deleted' OR NEW.id!=OLD.id OR NEW.space_id!=OLD.space_id OR NEW.input_digest!=OLD.input_digest OR NEW.created_at!=OLD.created_at BEGIN SELECT RAISE(ABORT,'immutable case identity/tombstone'); END;
+    CREATE TRIGGER IF NOT EXISTS personal_cases_no_delete BEFORE DELETE ON personal_cases BEGIN SELECT RAISE(ABORT,'case submission tombstone required'); END;
     CREATE TABLE IF NOT EXISTS personal_local_unlock (
       singleton INTEGER PRIMARY KEY CHECK(singleton=1), registration_id TEXT NOT NULL,
       node_id TEXT NOT NULL, owner_id TEXT NOT NULL, revision INTEGER NOT NULL,

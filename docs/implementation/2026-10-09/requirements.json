@@ -764,7 +764,7 @@
           ],
           "observedResult": "pass",
           "observedTestSourceHash": "dddcd3ccaedd5abe2f1d464c8f3a79b6fa4bf2bfa9ebd34176b37b36bedcc7e6",
-          "currentTestSourceMatchesObserved": true,
+          "currentTestSourceMatchesObserved": false,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
         },
@@ -785,7 +785,7 @@
           ],
           "observedResult": "pass",
           "observedTestSourceHash": "1e6149847b3eff1b8e85bf3639bcc099700b6db433ad7d7fba37d5b760af9201",
-          "currentTestSourceMatchesObserved": true,
+          "currentTestSourceMatchesObserved": false,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
         },
@@ -1238,6 +1238,24 @@
           "observedTestSourceHash": "7caa6bc92c335c1e97fbb84cfca7a64eedd384f32b9e85a8f60788acea4f8308",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.556",
+          "path": "tests/personal-history-concurrency.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T153424960410Z-history-concurrent-deletion-green"
+          ],
+          "observedTestSourceHash": "16e89beaf9996723811e41692a77308a5035ba380ca74fe725d6c5531dd5e6ed",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -1290,7 +1308,9 @@
         "20261009T145818881199Z-owner-binary-error-rebind-green",
         "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines",
         "20261009T150855104975Z-personal-export-large-chromium-limit-fixed",
-        "20261009T151418613849Z-search-referenced-lifecycle"
+        "20261009T151418613849Z-search-referenced-lifecycle",
+        "20261009T153424960410Z-history-concurrent-deletion-green",
+        "20261009T152152284922Z-search-ref-full-measure"
       ],
       "blockers": [],
       "implementationNote": "已生产装配 Owner 加密资料库、空间/用途、候选确认/冲突、来源版本与派生删除抑制、TXT/Markdown/Anyvia JSON 预览/原子导入和可读导出。最新独立 CLOCK 8项通过：持久时间水位跨失败业务/预览回滚保留，旧 dispatch 时钟迁移、损坏时钟关闭及单次取时已检查。旧导入/API/UI证据仅证明对应历史快照；源码变更后不自动继承通过。候选/制品验收字段仍为空。",
@@ -1311,7 +1331,8 @@
       "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
       "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。",
       "localUnlockExportNote": "Windows默认off/强Owner显式本节点便利解锁与有界JSON/Markdown导出已接生产；真实后端/HTTP/逐版备份通过，六文件三引擎42/42通过。真实36,120,645B超限发现cancel异常覆盖提示，修复后Chromium984通过且无下载。两处OwnerClient取消/换绑竞态已有真实HTTP红绿证据。Mac/Linux、跨账户机器、原生大文件直接保存、完整门禁仍待验。见personal-unlock-export-increment.md。",
-      "attachmentLargeRunNote": "10×1GiB真实HTTP上传/下载、完整备份与恢复原件SHA已通过；同100k副本核对100000 current/104000 history/20space。faults-v2连接重置真实fail保留，修复后v3稳定pass。上传RSS约2.38GB是同进程客户端+服务，非128MiB硬限制；不代表8GiB参考机、联合负载、POSIX物理GC或云后端验收。"
+      "attachmentLargeRunNote": "10×1GiB真实HTTP上传/下载、完整备份与恢复原件SHA已通过；同100k副本核对100000 current/104000 history/20space。faults-v2连接重置真实fail保留，修复后v3稳定pass。上传RSS约2.38GB是同进程客户端+服务，非128MiB硬限制；不代表8GiB参考机、联合负载、POSIX物理GC或云后端验收。",
+      "fullSearchMeasurementNote": "五冷21.64–22.20秒；6000温查询p95 55.25ms且0错误/不正确/未ready。28.8GiB Windows主机，不代表8GiB参考机/附件联合负载；详情personal-search-benchmark.md。"
     },
     {
       "id": "R04",
@@ -1353,7 +1374,7 @@
       "id": "R05",
       "title": "事项与委托",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/00-总方案与完成定义.md",
@@ -1375,21 +1396,345 @@
         "T15"
       ],
       "dependsOn": [],
-      "code": [],
-      "composition": [],
-      "tests": [],
+      "code": [
+        "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/web/src/owner/personal-cases.tsx"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-case-http.ts",
+        "apps/web/src/owner/main.tsx"
+      ],
+      "tests": [
+        {
+          "id": "UPGRADE.T03.410",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.411",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.412",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.413",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.414",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.415",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.416",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.417",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.418",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.420",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.419",
+          "path": "tests/personal-cases-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "c232d7ca7243f8776ea2519ed388a9b56e6ef4cb6345b50e4e01ed0a3ef4659c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.421",
+          "path": "tests/personal-cases-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "c232d7ca7243f8776ea2519ed388a9b56e6ef4cb6345b50e4e01ed0a3ef4659c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.427",
+          "path": "tests/personal-cases-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实隔离HTTP/SQLite或独立临时schema文件",
+          "precondition": "锁定Node22组合，无真实外部副作用",
+          "action": "验证缺失/格式/过期权限边界或canonical原始字节哈希",
+          "faultPoint": "慢HTTP/跨锁定解锁/错误边界，或CRLF与LF差异",
+          "expectedLocalState": "拒绝过期变更且历史不变；拒绝无法复现的契约索引",
+          "expectedRemoteEffect": "none",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T155001298439Z-cases-boundary-and-schema-regression"
+          ],
+          "observedTestSourceHash": "e9f457c66f3c619673891ba29cd4b494cd1c45e29733d85c977bb278f0824882",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.425",
+          "path": "tests/personal-cases-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实隔离HTTP/SQLite或独立临时schema文件",
+          "precondition": "锁定Node22组合，无真实外部副作用",
+          "action": "验证缺失/格式/过期权限边界或canonical原始字节哈希",
+          "faultPoint": "慢HTTP/跨锁定解锁/错误边界，或CRLF与LF差异",
+          "expectedLocalState": "拒绝过期变更且历史不变；拒绝无法复现的契约索引",
+          "expectedRemoteEffect": "none",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T155001298439Z-cases-boundary-and-schema-regression"
+          ],
+          "observedTestSourceHash": "e9f457c66f3c619673891ba29cd4b494cd1c45e29733d85c977bb278f0824882",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.422",
+          "path": "tests/personal-cases-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实Gateway/SQLite与三引擎390px页面",
+          "precondition": "Owner认证、已初始化Vault，无外部Agent",
+          "action": "实际创建/历史/控制、413/409保留编辑、真实提交丢ACK、旧轮询晚失败",
+          "faultPoint": "实际HTTP失败和请求屏障；没有伪造成功响应",
+          "expectedLocalState": "完整编辑保留且须显式核对；无重复创建；锁定清除敏感内存",
+          "expectedRemoteEffect": "none；没有真实provider或手机验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T155819491926Z-case-ui-review-verified-three-engines"
+          ],
+          "observedTestSourceHash": "9a1432985b0db3f1168b18210501f3cc4339f03264fc4bb1910f191f3c8cce25",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only",
+          "note": "后续仅诊断HTMLTextAreaElement类型收窄，已通过整合gate；9/9仍绑定原测试字节。"
+        },
+        {
+          "id": "UPGRADE.T03.423",
+          "path": "tests/personal-cases-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实Gateway/SQLite与三引擎390px页面",
+          "precondition": "Owner认证、已初始化Vault，无外部Agent",
+          "action": "实际创建/历史/控制、413/409保留编辑、真实提交丢ACK、旧轮询晚失败",
+          "faultPoint": "实际HTTP失败和请求屏障；没有伪造成功响应",
+          "expectedLocalState": "完整编辑保留且须显式核对；无重复创建；锁定清除敏感内存",
+          "expectedRemoteEffect": "none；没有真实provider或手机验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T155819491926Z-case-ui-review-verified-three-engines"
+          ],
+          "observedTestSourceHash": "9a1432985b0db3f1168b18210501f3cc4339f03264fc4bb1910f191f3c8cce25",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only",
+          "note": "后续仅诊断HTMLTextAreaElement类型收窄，已通过整合gate；9/9仍绑定原测试字节。"
+        },
+        {
+          "id": "UPGRADE.T03.424",
+          "path": "tests/personal-cases-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实Gateway/SQLite与三引擎390px页面",
+          "precondition": "Owner认证、已初始化Vault，无外部Agent",
+          "action": "实际创建/历史/控制、413/409保留编辑、真实提交丢ACK、旧轮询晚失败",
+          "faultPoint": "实际HTTP失败和请求屏障；没有伪造成功响应",
+          "expectedLocalState": "完整编辑保留且须显式核对；无重复创建；锁定清除敏感内存",
+          "expectedRemoteEffect": "none；没有真实provider或手机验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T155819491926Z-case-ui-review-verified-three-engines"
+          ],
+          "observedTestSourceHash": "9a1432985b0db3f1168b18210501f3cc4339f03264fc4bb1910f191f3c8cce25",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only",
+          "note": "后续仅诊断HTMLTextAreaElement类型收窄，已通过整合gate；9/9仍绑定原测试字节。"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261009T154028336466Z-cases-delayed-body-green",
+        "20261009T155001298439Z-cases-boundary-and-schema-regression",
+        "20261009T155819491926Z-case-ui-review-verified-three-engines",
+        "20261009T160240685082Z-case-integrated-gate-type-fixed"
+      ],
+      "blockers": [],
+      "caseIncrementNote": "本地Case生产接线；服务双HTTP/历史/控制/权限边界通过，三引擎422–424共9/9通过；整合gate1542pass2平台skip。Obligation/Mandate/native refs及完整W04未完成。"
     },
     {
       "id": "R06",
       "title": "数据与行动授权",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/00-总方案与完成定义.md",
@@ -1416,15 +1761,280 @@
         "T10"
       ],
       "dependsOn": [],
-      "code": [],
-      "composition": [],
-      "tests": [],
+      "code": [
+        "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/web/src/owner/personal-cases.tsx"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-case-http.ts",
+        "apps/web/src/owner/main.tsx"
+      ],
+      "tests": [
+        {
+          "id": "UPGRADE.T03.410",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.411",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.412",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.413",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.414",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.415",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.416",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.417",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.418",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.420",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.419",
+          "path": "tests/personal-cases-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "c232d7ca7243f8776ea2519ed388a9b56e6ef4cb6345b50e4e01ed0a3ef4659c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.421",
+          "path": "tests/personal-cases-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "c232d7ca7243f8776ea2519ed388a9b56e6ef4cb6345b50e4e01ed0a3ef4659c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.427",
+          "path": "tests/personal-cases-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实隔离HTTP/SQLite或独立临时schema文件",
+          "precondition": "锁定Node22组合，无真实外部副作用",
+          "action": "验证缺失/格式/过期权限边界或canonical原始字节哈希",
+          "faultPoint": "慢HTTP/跨锁定解锁/错误边界，或CRLF与LF差异",
+          "expectedLocalState": "拒绝过期变更且历史不变；拒绝无法复现的契约索引",
+          "expectedRemoteEffect": "none",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T155001298439Z-cases-boundary-and-schema-regression"
+          ],
+          "observedTestSourceHash": "e9f457c66f3c619673891ba29cd4b494cd1c45e29733d85c977bb278f0824882",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.425",
+          "path": "tests/personal-cases-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实隔离HTTP/SQLite或独立临时schema文件",
+          "precondition": "锁定Node22组合，无真实外部副作用",
+          "action": "验证缺失/格式/过期权限边界或canonical原始字节哈希",
+          "faultPoint": "慢HTTP/跨锁定解锁/错误边界，或CRLF与LF差异",
+          "expectedLocalState": "拒绝过期变更且历史不变；拒绝无法复现的契约索引",
+          "expectedRemoteEffect": "none",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T155001298439Z-cases-boundary-and-schema-regression"
+          ],
+          "observedTestSourceHash": "e9f457c66f3c619673891ba29cd4b494cd1c45e29733d85c977bb278f0824882",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261009T154028336466Z-cases-delayed-body-green",
+        "20261009T155001298439Z-cases-boundary-and-schema-regression"
+      ],
+      "blockers": [],
+      "caseIncrementNote": "本地Case已生产接线、服务及双HTTP16项通过；UI复验中；Obligation/Mandate/native refs/完整W04未完成。HTTP所有mutation强制捕获expected权限边界并事务内校验；未编译硬规则不得派发。"
     },
     {
       "id": "R07",
@@ -1851,7 +2461,7 @@
           ],
           "observedResult": "pass",
           "observedTestSourceHash": "dddcd3ccaedd5abe2f1d464c8f3a79b6fa4bf2bfa9ebd34176b37b36bedcc7e6",
-          "currentTestSourceMatchesObserved": true,
+          "currentTestSourceMatchesObserved": false,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
         },
@@ -1872,7 +2482,7 @@
           ],
           "observedResult": "pass",
           "observedTestSourceHash": "1e6149847b3eff1b8e85bf3639bcc099700b6db433ad7d7fba37d5b760af9201",
-          "currentTestSourceMatchesObserved": true,
+          "currentTestSourceMatchesObserved": false,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
         },
@@ -2216,7 +2826,7 @@
       "id": "R22",
       "title": "发布与长期维护",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/00-总方案与完成定义.md",
@@ -2243,12 +2853,33 @@
       "dependsOn": [],
       "code": [],
       "composition": [],
-      "tests": [],
+      "tests": [
+        {
+          "id": "UPGRADE.T01.426",
+          "path": "tests/api-index.test.ts",
+          "result": "pass",
+          "fixture": "真实隔离HTTP/SQLite或独立临时schema文件",
+          "precondition": "锁定Node22组合，无真实外部副作用",
+          "action": "验证缺失/格式/过期权限边界或canonical原始字节哈希",
+          "faultPoint": "慢HTTP/跨锁定解锁/错误边界，或CRLF与LF差异",
+          "expectedLocalState": "拒绝过期变更且历史不变；拒绝无法复现的契约索引",
+          "expectedRemoteEffect": "none",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T155001298439Z-cases-boundary-and-schema-regression"
+          ],
+          "observedTestSourceHash": "d1ba6878940ccc86be7c1e2afc4d0b2488bb99ce1dafc31985169aa0c433a99b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
+      "evidence": [
+        "20261009T155001298439Z-cases-boundary-and-schema-regression"
+      ],
       "blockers": []
     },
     {
@@ -2281,7 +2912,12 @@
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
+      "evidence": [
+        "20261009T153518000000Z-mac-build-exact",
+        "20261009T153724000000Z-mac-build-index-patched",
+        "20261009T153800000000Z-mac-personal-first",
+        "20261009T154902000000Z-mac-personal-platform-patched"
+      ],
       "blockers": []
     },
     {
@@ -2386,14 +3022,39 @@
         "apps/gateway/src/gateway/composition.ts",
         "apps/gateway/src/gateway/personal-http.ts"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "id": "UPGRADE.T01.426",
+          "path": "tests/api-index.test.ts",
+          "result": "pass",
+          "fixture": "真实隔离HTTP/SQLite或独立临时schema文件",
+          "precondition": "锁定Node22组合，无真实外部副作用",
+          "action": "验证缺失/格式/过期权限边界或canonical原始字节哈希",
+          "faultPoint": "慢HTTP/跨锁定解锁/错误边界，或CRLF与LF差异",
+          "expectedLocalState": "拒绝过期变更且历史不变；拒绝无法复现的契约索引",
+          "expectedRemoteEffect": "none",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T155001298439Z-cases-boundary-and-schema-regression"
+          ],
+          "observedTestSourceHash": "d1ba6878940ccc86be7c1e2afc4d0b2488bb99ce1dafc31985169aa0c433a99b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": "isolated-fixture-v1",
       "artifactHash": null,
       "platform": [
         "Windows x64"
       ],
-      "evidence": [],
+      "evidence": [
+        "20261009T155001298439Z-cases-boundary-and-schema-regression",
+        "20261009T153518000000Z-mac-build-exact",
+        "20261009T153724000000Z-mac-build-index-patched",
+        "20261009T153800000000Z-mac-personal-first",
+        "20261009T154902000000Z-mac-personal-platform-patched"
+      ],
       "blockers": []
     },
     {
@@ -2974,7 +3635,7 @@
           ],
           "observedResult": "pass",
           "observedTestSourceHash": "dddcd3ccaedd5abe2f1d464c8f3a79b6fa4bf2bfa9ebd34176b37b36bedcc7e6",
-          "currentTestSourceMatchesObserved": true,
+          "currentTestSourceMatchesObserved": false,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
         },
@@ -2995,7 +3656,7 @@
           ],
           "observedResult": "pass",
           "observedTestSourceHash": "1e6149847b3eff1b8e85bf3639bcc099700b6db433ad7d7fba37d5b760af9201",
-          "currentTestSourceMatchesObserved": true,
+          "currentTestSourceMatchesObserved": false,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
         },
@@ -3448,6 +4109,24 @@
           "observedTestSourceHash": "7caa6bc92c335c1e97fbb84cfca7a64eedd384f32b9e85a8f60788acea4f8308",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.556",
+          "path": "tests/personal-history-concurrency.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T153424960410Z-history-concurrent-deletion-green"
+          ],
+          "observedTestSourceHash": "16e89beaf9996723811e41692a77308a5035ba380ca74fe725d6c5531dd5e6ed",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -3500,7 +4179,13 @@
         "20261009T145818881199Z-owner-binary-error-rebind-green",
         "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines",
         "20261009T150855104975Z-personal-export-large-chromium-limit-fixed",
-        "20261009T151418613849Z-search-referenced-lifecycle"
+        "20261009T151418613849Z-search-referenced-lifecycle",
+        "20261009T153424960410Z-history-concurrent-deletion-green",
+        "20261009T152152284922Z-search-ref-full-measure",
+        "20261009T153518000000Z-mac-build-exact",
+        "20261009T153724000000Z-mac-build-index-patched",
+        "20261009T153800000000Z-mac-personal-first",
+        "20261009T154902000000Z-mac-personal-platform-patched"
       ],
       "blockers": [],
       "implementationNote": "已生产装配 Owner 加密资料库、空间/用途、候选确认/冲突、来源版本与派生删除抑制、TXT/Markdown/Anyvia JSON 预览/原子导入和可读导出。最新独立 CLOCK 8项通过：持久时间水位跨失败业务/预览回滚保留，旧 dispatch 时钟迁移、损坏时钟关闭及单次取时已检查。旧导入/API/UI证据仅证明对应历史快照；源码变更后不自动继承通过。候选/制品验收字段仍为空。",
@@ -3521,7 +4206,8 @@
       "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
       "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。",
       "localUnlockExportNote": "Windows默认off/强Owner显式本节点便利解锁与有界JSON/Markdown导出已接生产；真实后端/HTTP/逐版备份通过，六文件三引擎42/42通过。真实36,120,645B超限发现cancel异常覆盖提示，修复后Chromium984通过且无下载。两处OwnerClient取消/换绑竞态已有真实HTTP红绿证据。Mac/Linux、跨账户机器、原生大文件直接保存、完整门禁仍待验。见personal-unlock-export-increment.md。",
-      "attachmentLargeRunNote": "10×1GiB真实HTTP上传/下载、完整备份与恢复原件SHA已通过；同100k副本核对100000 current/104000 history/20space。faults-v2连接重置真实fail保留，修复后v3稳定pass。上传RSS约2.38GB是同进程客户端+服务，非128MiB硬限制；不代表8GiB参考机、联合负载、POSIX物理GC或云后端验收。"
+      "attachmentLargeRunNote": "10×1GiB真实HTTP上传/下载、完整备份与恢复原件SHA已通过；同100k副本核对100000 current/104000 history/20space。faults-v2连接重置真实fail保留，修复后v3稳定pass。上传RSS约2.38GB是同进程客户端+服务，非128MiB硬限制；不代表8GiB参考机、联合负载、POSIX物理GC或云后端验收。",
+      "fullSearchMeasurementNote": "五冷21.64–22.20秒；6000温查询p95 55.25ms且0错误/不正确/未ready。28.8GiB Windows主机，不代表8GiB参考机/附件联合负载；详情personal-search-benchmark.md。"
     },
     {
       "id": "W04",
@@ -3555,21 +4241,341 @@
         "W03"
       ],
       "code": [
-        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts"
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "apps/web/src/owner/personal-cases.tsx"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
-        "apps/gateway/src/gateway/personal-http.ts"
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/gateway/src/gateway/personal-case-http.ts",
+        "apps/web/src/owner/main.tsx"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "id": "UPGRADE.T03.410",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.411",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.412",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.413",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.414",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.415",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.416",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.417",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.418",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.420",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.419",
+          "path": "tests/personal-cases-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "c232d7ca7243f8776ea2519ed388a9b56e6ef4cb6345b50e4e01ed0a3ef4659c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.421",
+          "path": "tests/personal-cases-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "c232d7ca7243f8776ea2519ed388a9b56e6ef4cb6345b50e4e01ed0a3ef4659c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.427",
+          "path": "tests/personal-cases-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实隔离HTTP/SQLite或独立临时schema文件",
+          "precondition": "锁定Node22组合，无真实外部副作用",
+          "action": "验证缺失/格式/过期权限边界或canonical原始字节哈希",
+          "faultPoint": "慢HTTP/跨锁定解锁/错误边界，或CRLF与LF差异",
+          "expectedLocalState": "拒绝过期变更且历史不变；拒绝无法复现的契约索引",
+          "expectedRemoteEffect": "none",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T155001298439Z-cases-boundary-and-schema-regression"
+          ],
+          "observedTestSourceHash": "e9f457c66f3c619673891ba29cd4b494cd1c45e29733d85c977bb278f0824882",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.425",
+          "path": "tests/personal-cases-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实隔离HTTP/SQLite或独立临时schema文件",
+          "precondition": "锁定Node22组合，无真实外部副作用",
+          "action": "验证缺失/格式/过期权限边界或canonical原始字节哈希",
+          "faultPoint": "慢HTTP/跨锁定解锁/错误边界，或CRLF与LF差异",
+          "expectedLocalState": "拒绝过期变更且历史不变；拒绝无法复现的契约索引",
+          "expectedRemoteEffect": "none",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T155001298439Z-cases-boundary-and-schema-regression"
+          ],
+          "observedTestSourceHash": "e9f457c66f3c619673891ba29cd4b494cd1c45e29733d85c977bb278f0824882",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.422",
+          "path": "tests/personal-cases-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实Gateway/SQLite与三引擎390px页面",
+          "precondition": "Owner认证、已初始化Vault，无外部Agent",
+          "action": "实际创建/历史/控制、413/409保留编辑、真实提交丢ACK、旧轮询晚失败",
+          "faultPoint": "实际HTTP失败和请求屏障；没有伪造成功响应",
+          "expectedLocalState": "完整编辑保留且须显式核对；无重复创建；锁定清除敏感内存",
+          "expectedRemoteEffect": "none；没有真实provider或手机验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T155819491926Z-case-ui-review-verified-three-engines"
+          ],
+          "observedTestSourceHash": "9a1432985b0db3f1168b18210501f3cc4339f03264fc4bb1910f191f3c8cce25",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only",
+          "note": "后续仅诊断HTMLTextAreaElement类型收窄，已通过整合gate；9/9仍绑定原测试字节。"
+        },
+        {
+          "id": "UPGRADE.T03.423",
+          "path": "tests/personal-cases-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实Gateway/SQLite与三引擎390px页面",
+          "precondition": "Owner认证、已初始化Vault，无外部Agent",
+          "action": "实际创建/历史/控制、413/409保留编辑、真实提交丢ACK、旧轮询晚失败",
+          "faultPoint": "实际HTTP失败和请求屏障；没有伪造成功响应",
+          "expectedLocalState": "完整编辑保留且须显式核对；无重复创建；锁定清除敏感内存",
+          "expectedRemoteEffect": "none；没有真实provider或手机验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T155819491926Z-case-ui-review-verified-three-engines"
+          ],
+          "observedTestSourceHash": "9a1432985b0db3f1168b18210501f3cc4339f03264fc4bb1910f191f3c8cce25",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only",
+          "note": "后续仅诊断HTMLTextAreaElement类型收窄，已通过整合gate；9/9仍绑定原测试字节。"
+        },
+        {
+          "id": "UPGRADE.T03.424",
+          "path": "tests/personal-cases-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实Gateway/SQLite与三引擎390px页面",
+          "precondition": "Owner认证、已初始化Vault，无外部Agent",
+          "action": "实际创建/历史/控制、413/409保留编辑、真实提交丢ACK、旧轮询晚失败",
+          "faultPoint": "实际HTTP失败和请求屏障；没有伪造成功响应",
+          "expectedLocalState": "完整编辑保留且须显式核对；无重复创建；锁定清除敏感内存",
+          "expectedRemoteEffect": "none；没有真实provider或手机验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T155819491926Z-case-ui-review-verified-three-engines"
+          ],
+          "observedTestSourceHash": "9a1432985b0db3f1168b18210501f3cc4339f03264fc4bb1910f191f3c8cce25",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only",
+          "note": "后续仅诊断HTMLTextAreaElement类型收窄，已通过整合gate；9/9仍绑定原测试字节。"
+        }
+      ],
       "candidate": null,
       "configVersion": "isolated-fixture-v1",
       "artifactHash": null,
       "platform": [
         "Windows x64"
       ],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261009T154028336466Z-cases-delayed-body-green",
+        "20261009T155001298439Z-cases-boundary-and-schema-regression",
+        "20261009T155819491926Z-case-ui-review-verified-three-engines",
+        "20261009T160240685082Z-case-integrated-gate-type-fixed"
+      ],
+      "blockers": [],
+      "caseIncrementNote": "本地Case生产接线；服务双HTTP/历史/控制/权限边界通过，三引擎422–424共9/9通过；整合gate1542pass2平台skip。Obligation/Mandate/native refs及完整W04未完成。"
     },
     {
       "id": "W05",
@@ -3653,14 +4659,75 @@
         "apps/gateway/src/gateway/composition.ts",
         "apps/gateway/src/gateway/personal-http.ts"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "id": "UPGRADE.T03.422",
+          "path": "tests/personal-cases-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实Gateway/SQLite与三引擎390px页面",
+          "precondition": "Owner认证、已初始化Vault，无外部Agent",
+          "action": "实际创建/历史/控制、413/409保留编辑、真实提交丢ACK、旧轮询晚失败",
+          "faultPoint": "实际HTTP失败和请求屏障；没有伪造成功响应",
+          "expectedLocalState": "完整编辑保留且须显式核对；无重复创建；锁定清除敏感内存",
+          "expectedRemoteEffect": "none；没有真实provider或手机验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T155819491926Z-case-ui-review-verified-three-engines"
+          ],
+          "observedTestSourceHash": "9a1432985b0db3f1168b18210501f3cc4339f03264fc4bb1910f191f3c8cce25",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only",
+          "note": "后续仅诊断HTMLTextAreaElement类型收窄，已通过整合gate；9/9仍绑定原测试字节。"
+        },
+        {
+          "id": "UPGRADE.T03.423",
+          "path": "tests/personal-cases-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实Gateway/SQLite与三引擎390px页面",
+          "precondition": "Owner认证、已初始化Vault，无外部Agent",
+          "action": "实际创建/历史/控制、413/409保留编辑、真实提交丢ACK、旧轮询晚失败",
+          "faultPoint": "实际HTTP失败和请求屏障；没有伪造成功响应",
+          "expectedLocalState": "完整编辑保留且须显式核对；无重复创建；锁定清除敏感内存",
+          "expectedRemoteEffect": "none；没有真实provider或手机验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T155819491926Z-case-ui-review-verified-three-engines"
+          ],
+          "observedTestSourceHash": "9a1432985b0db3f1168b18210501f3cc4339f03264fc4bb1910f191f3c8cce25",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only",
+          "note": "后续仅诊断HTMLTextAreaElement类型收窄，已通过整合gate；9/9仍绑定原测试字节。"
+        },
+        {
+          "id": "UPGRADE.T03.424",
+          "path": "tests/personal-cases-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实Gateway/SQLite与三引擎390px页面",
+          "precondition": "Owner认证、已初始化Vault，无外部Agent",
+          "action": "实际创建/历史/控制、413/409保留编辑、真实提交丢ACK、旧轮询晚失败",
+          "faultPoint": "实际HTTP失败和请求屏障；没有伪造成功响应",
+          "expectedLocalState": "完整编辑保留且须显式核对；无重复创建；锁定清除敏感内存",
+          "expectedRemoteEffect": "none；没有真实provider或手机验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T155819491926Z-case-ui-review-verified-three-engines"
+          ],
+          "observedTestSourceHash": "9a1432985b0db3f1168b18210501f3cc4339f03264fc4bb1910f191f3c8cce25",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only",
+          "note": "后续仅诊断HTMLTextAreaElement类型收窄，已通过整合gate；9/9仍绑定原测试字节。"
+        }
+      ],
       "candidate": null,
       "configVersion": "isolated-fixture-v1",
       "artifactHash": null,
       "platform": [
         "Windows x64"
       ],
-      "evidence": [],
+      "evidence": [
+        "20261009T155819491926Z-case-ui-review-verified-three-engines",
+        "20261009T160240685082Z-case-integrated-gate-type-fixed"
+      ],
       "blockers": []
     },
     {
@@ -4121,7 +5188,7 @@
       "id": "T01",
       "title": "身份授权",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/05-完整实施步骤与测试验收.md",
@@ -4147,12 +5214,33 @@
       "dependsOn": [],
       "code": [],
       "composition": [],
-      "tests": [],
+      "tests": [
+        {
+          "id": "UPGRADE.T01.426",
+          "path": "tests/api-index.test.ts",
+          "result": "pass",
+          "fixture": "真实隔离HTTP/SQLite或独立临时schema文件",
+          "precondition": "锁定Node22组合，无真实外部副作用",
+          "action": "验证缺失/格式/过期权限边界或canonical原始字节哈希",
+          "faultPoint": "慢HTTP/跨锁定解锁/错误边界，或CRLF与LF差异",
+          "expectedLocalState": "拒绝过期变更且历史不变；拒绝无法复现的契约索引",
+          "expectedRemoteEffect": "none",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T155001298439Z-cases-boundary-and-schema-regression"
+          ],
+          "observedTestSourceHash": "d1ba6878940ccc86be7c1e2afc4d0b2488bb99ce1dafc31985169aa0c433a99b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
+      "evidence": [
+        "20261009T155001298439Z-cases-boundary-and-schema-regression"
+      ],
       "blockers": []
     },
     {
@@ -4784,7 +5872,7 @@
           ],
           "observedResult": "pass",
           "observedTestSourceHash": "dddcd3ccaedd5abe2f1d464c8f3a79b6fa4bf2bfa9ebd34176b37b36bedcc7e6",
-          "currentTestSourceMatchesObserved": true,
+          "currentTestSourceMatchesObserved": false,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
         },
@@ -4805,7 +5893,7 @@
           ],
           "observedResult": "pass",
           "observedTestSourceHash": "1e6149847b3eff1b8e85bf3639bcc099700b6db433ad7d7fba37d5b760af9201",
-          "currentTestSourceMatchesObserved": true,
+          "currentTestSourceMatchesObserved": false,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
         },
@@ -5258,6 +6346,24 @@
           "observedTestSourceHash": "7caa6bc92c335c1e97fbb84cfca7a64eedd384f32b9e85a8f60788acea4f8308",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.556",
+          "path": "tests/personal-history-concurrency.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T153424960410Z-history-concurrent-deletion-green"
+          ],
+          "observedTestSourceHash": "16e89beaf9996723811e41692a77308a5035ba380ca74fe725d6c5531dd5e6ed",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -5307,7 +6413,13 @@
         "20261009T145818881199Z-owner-binary-error-rebind-green",
         "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines",
         "20261009T150855104975Z-personal-export-large-chromium-limit-fixed",
-        "20261009T151418613849Z-search-referenced-lifecycle"
+        "20261009T151418613849Z-search-referenced-lifecycle",
+        "20261009T153424960410Z-history-concurrent-deletion-green",
+        "20261009T152152284922Z-search-ref-full-measure",
+        "20261009T153518000000Z-mac-build-exact",
+        "20261009T153724000000Z-mac-build-index-patched",
+        "20261009T153800000000Z-mac-personal-first",
+        "20261009T154902000000Z-mac-personal-platform-patched"
       ],
       "blockers": [],
       "implementationNote": "已生产装配 Owner 加密资料库、空间/用途、候选确认/冲突、来源版本与派生删除抑制、TXT/Markdown/Anyvia JSON 预览/原子导入和可读导出。最新独立 CLOCK 8项通过：持久时间水位跨失败业务/预览回滚保留，旧 dispatch 时钟迁移、损坏时钟关闭及单次取时已检查。旧导入/API/UI证据仅证明对应历史快照；源码变更后不自动继承通过。候选/制品验收字段仍为空。",
@@ -5328,13 +6440,14 @@
       "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
       "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。",
       "localUnlockExportNote": "Windows默认off/强Owner显式本节点便利解锁与有界JSON/Markdown导出已接生产；真实后端/HTTP/逐版备份通过，六文件三引擎42/42通过。真实36,120,645B超限发现cancel异常覆盖提示，修复后Chromium984通过且无下载。两处OwnerClient取消/换绑竞态已有真实HTTP红绿证据。Mac/Linux、跨账户机器、原生大文件直接保存、完整门禁仍待验。见personal-unlock-export-increment.md。",
-      "attachmentLargeRunNote": "10×1GiB真实HTTP上传/下载、完整备份与恢复原件SHA已通过；同100k副本核对100000 current/104000 history/20space。faults-v2连接重置真实fail保留，修复后v3稳定pass。上传RSS约2.38GB是同进程客户端+服务，非128MiB硬限制；不代表8GiB参考机、联合负载、POSIX物理GC或云后端验收。"
+      "attachmentLargeRunNote": "10×1GiB真实HTTP上传/下载、完整备份与恢复原件SHA已通过；同100k副本核对100000 current/104000 history/20space。faults-v2连接重置真实fail保留，修复后v3稳定pass。上传RSS约2.38GB是同进程客户端+服务，非128MiB硬限制；不代表8GiB参考机、联合负载、POSIX物理GC或云后端验收。",
+      "fullSearchMeasurementNote": "五冷21.64–22.20秒；6000温查询p95 55.25ms且0错误/不正确/未ready。28.8GiB Windows主机，不代表8GiB参考机/附件联合负载；详情personal-search-benchmark.md。"
     },
     {
       "id": "T03",
       "title": "委托",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/05-完整实施步骤与测试验收.md",
@@ -5359,15 +6472,339 @@
         "T03"
       ],
       "dependsOn": [],
-      "code": [],
-      "composition": [],
-      "tests": [],
+      "code": [
+        "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/web/src/owner/personal-cases.tsx"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-case-http.ts",
+        "apps/web/src/owner/main.tsx"
+      ],
+      "tests": [
+        {
+          "id": "UPGRADE.T03.410",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.411",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.412",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.413",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.414",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.415",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.416",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.417",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.418",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.420",
+          "path": "tests/personal-cases.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "7cfcfd46a9b7a55c8b71b941c73eab71610e2051f295d2de5f084fe614e840bb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.419",
+          "path": "tests/personal-cases-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "c232d7ca7243f8776ea2519ed388a9b56e6ef4cb6345b50e4e01ed0a3ef4659c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.421",
+          "path": "tests/personal-cases-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/加密Vault，实际Node/Fastify HTTP；公开测试数据",
+          "precondition": "锁定Node22组合；Owner认证；无外部provider",
+          "action": "执行真实事务、历史、控制和权限边界断言",
+          "faultPoint": "并发变更/删除、审计失败、旧Grant、过期权限边界、慢HTTP正文",
+          "expectedLocalState": "原子持久化；失败无旁路授权或已删除正文返回；unknown保留预算",
+          "expectedRemoteEffect": "none；没有真实外部执行证明",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T154028336466Z-cases-delayed-body-green"
+          ],
+          "observedTestSourceHash": "c232d7ca7243f8776ea2519ed388a9b56e6ef4cb6345b50e4e01ed0a3ef4659c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.427",
+          "path": "tests/personal-cases-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实隔离HTTP/SQLite或独立临时schema文件",
+          "precondition": "锁定Node22组合，无真实外部副作用",
+          "action": "验证缺失/格式/过期权限边界或canonical原始字节哈希",
+          "faultPoint": "慢HTTP/跨锁定解锁/错误边界，或CRLF与LF差异",
+          "expectedLocalState": "拒绝过期变更且历史不变；拒绝无法复现的契约索引",
+          "expectedRemoteEffect": "none",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T155001298439Z-cases-boundary-and-schema-regression"
+          ],
+          "observedTestSourceHash": "e9f457c66f3c619673891ba29cd4b494cd1c45e29733d85c977bb278f0824882",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.425",
+          "path": "tests/personal-cases-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实隔离HTTP/SQLite或独立临时schema文件",
+          "precondition": "锁定Node22组合，无真实外部副作用",
+          "action": "验证缺失/格式/过期权限边界或canonical原始字节哈希",
+          "faultPoint": "慢HTTP/跨锁定解锁/错误边界，或CRLF与LF差异",
+          "expectedLocalState": "拒绝过期变更且历史不变；拒绝无法复现的契约索引",
+          "expectedRemoteEffect": "none",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T155001298439Z-cases-boundary-and-schema-regression"
+          ],
+          "observedTestSourceHash": "e9f457c66f3c619673891ba29cd4b494cd1c45e29733d85c977bb278f0824882",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.422",
+          "path": "tests/personal-cases-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实Gateway/SQLite与三引擎390px页面",
+          "precondition": "Owner认证、已初始化Vault，无外部Agent",
+          "action": "实际创建/历史/控制、413/409保留编辑、真实提交丢ACK、旧轮询晚失败",
+          "faultPoint": "实际HTTP失败和请求屏障；没有伪造成功响应",
+          "expectedLocalState": "完整编辑保留且须显式核对；无重复创建；锁定清除敏感内存",
+          "expectedRemoteEffect": "none；没有真实provider或手机验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T155819491926Z-case-ui-review-verified-three-engines"
+          ],
+          "observedTestSourceHash": "9a1432985b0db3f1168b18210501f3cc4339f03264fc4bb1910f191f3c8cce25",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only",
+          "note": "后续仅诊断HTMLTextAreaElement类型收窄，已通过整合gate；9/9仍绑定原测试字节。"
+        },
+        {
+          "id": "UPGRADE.T03.423",
+          "path": "tests/personal-cases-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实Gateway/SQLite与三引擎390px页面",
+          "precondition": "Owner认证、已初始化Vault，无外部Agent",
+          "action": "实际创建/历史/控制、413/409保留编辑、真实提交丢ACK、旧轮询晚失败",
+          "faultPoint": "实际HTTP失败和请求屏障；没有伪造成功响应",
+          "expectedLocalState": "完整编辑保留且须显式核对；无重复创建；锁定清除敏感内存",
+          "expectedRemoteEffect": "none；没有真实provider或手机验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T155819491926Z-case-ui-review-verified-three-engines"
+          ],
+          "observedTestSourceHash": "9a1432985b0db3f1168b18210501f3cc4339f03264fc4bb1910f191f3c8cce25",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only",
+          "note": "后续仅诊断HTMLTextAreaElement类型收窄，已通过整合gate；9/9仍绑定原测试字节。"
+        },
+        {
+          "id": "UPGRADE.T03.424",
+          "path": "tests/personal-cases-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实Gateway/SQLite与三引擎390px页面",
+          "precondition": "Owner认证、已初始化Vault，无外部Agent",
+          "action": "实际创建/历史/控制、413/409保留编辑、真实提交丢ACK、旧轮询晚失败",
+          "faultPoint": "实际HTTP失败和请求屏障；没有伪造成功响应",
+          "expectedLocalState": "完整编辑保留且须显式核对；无重复创建；锁定清除敏感内存",
+          "expectedRemoteEffect": "none；没有真实provider或手机验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T155819491926Z-case-ui-review-verified-three-engines"
+          ],
+          "observedTestSourceHash": "9a1432985b0db3f1168b18210501f3cc4339f03264fc4bb1910f191f3c8cce25",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only",
+          "note": "后续仅诊断HTMLTextAreaElement类型收窄，已通过整合gate；9/9仍绑定原测试字节。"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261009T154028336466Z-cases-delayed-body-green",
+        "20261009T155001298439Z-cases-boundary-and-schema-regression",
+        "20261009T155819491926Z-case-ui-review-verified-three-engines",
+        "20261009T160240685082Z-case-integrated-gate-type-fixed"
+      ],
+      "blockers": [],
+      "caseIncrementNote": "本地Case生产接线；服务双HTTP/历史/控制/权限边界通过，三引擎422–424共9/9通过；整合gate1542pass2平台skip。Obligation/Mandate/native refs及完整W04未完成。"
     },
     {
       "id": "T04",
@@ -5688,7 +7125,7 @@
           ],
           "observedResult": "pass",
           "observedTestSourceHash": "1e6149847b3eff1b8e85bf3639bcc099700b6db433ad7d7fba37d5b760af9201",
-          "currentTestSourceMatchesObserved": true,
+          "currentTestSourceMatchesObserved": false,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
         },
@@ -5877,7 +7314,11 @@
         "20261009T140435709669Z-attachments-large-backup-v2",
         "20261009T141514042805Z-attachments-large-restore-v2",
         "20261009T143317184073Z-attachments-large-faults-v3",
-        "20261009T145137538488Z-history-expired-backup-roundtrip-fixed"
+        "20261009T145137538488Z-history-expired-backup-roundtrip-fixed",
+        "20261009T153518000000Z-mac-build-exact",
+        "20261009T153724000000Z-mac-build-index-patched",
+        "20261009T153800000000Z-mac-personal-first",
+        "20261009T154902000000Z-mac-personal-platform-patched"
       ],
       "blockers": [],
       "attachmentImplementationNote": "独立分块AEAD原件已生产装配Owner HTTP/UI/私有文件/备份pin与恢复复核；74pass/1平台skip稳定快照。关联管理正在实现，不能继承旧测试。10GiB、1GiB原生保存、解析隔离、硬崩溃pin、真实云端和恢复新鲜度仍未完成。详见personal-attachments.md。 关联12项三引擎与旧资料9项已验证；父页snapshot恢复先红后绿，source漂移仅benchmark脚本。取消真实socket12项及服务17项稳定通过；新增事务内审计仍在实施，后续验证不能继承。",

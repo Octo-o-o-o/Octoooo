@@ -1,3 +1,5 @@
+import type { PersonalCases } from "../adapters/sqlite/personal-cases.js";
+import { personalCaseHttp } from "./personal-case-http.js";
 import type { PersonalRecordInput } from "@anyvia/contracts/types";
 import { PersonalImportError, type PersonalImport, type PersonalImportBinding } from "../adapters/sqlite/personal-import.js";
 import type { PersonalVault } from "../adapters/sqlite/personal-vault.js";
@@ -16,6 +18,7 @@ import { personalHttpRoutes } from "./personal-routes.js";
 export async function personalHttp(method: string, url: URL, context: {
   owner(): void; importer: PersonalImport | null; vault: PersonalVault | null; dispatch: PersonalDispatch | null; readJson(): Promise<unknown>; reply(status: number, body: unknown): void;
   exporter: PersonalExport | null;
+  cases: PersonalCases | null;
   localUnlock: PersonalLocalUnlock | null;
   attachments: PersonalAttachments | null; request: IncomingMessage; response: ServerResponse;
 }): Promise<boolean> {
@@ -24,6 +27,7 @@ export async function personalHttp(method: string, url: URL, context: {
   const vault = context.vault;
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
+  if (["cases", "case-actions", "case-history", "case-version"].includes(path)) return personalCaseHttp(method,url,context);
   if (["attachments", "attachment-content", "attachment-actions", "attachment-links"].includes(path)) return personalAttachmentHttp(method, url, context);
   if (path === "export-content") return personalExportHttp(url, context);
   if (path === "local-unlock") {
@@ -78,7 +82,7 @@ export async function personalHttp(method: string, url: URL, context: {
       } else if (body.action === "create") {
         assertOnlyKeys(body, ["action", "grant"]);
         const grant = requireObject(body.grant);
-        assertOnlyKeys(grant, ["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit"]);
+        assertOnlyKeys(grant, ["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding"]);
         context.reply(201, context.dispatch.createGrant(grant as unknown as DispatchGrantInput));
       } else throw new HttpError(400,"未知授权操作");
     } else if (body.action === "cancel") {

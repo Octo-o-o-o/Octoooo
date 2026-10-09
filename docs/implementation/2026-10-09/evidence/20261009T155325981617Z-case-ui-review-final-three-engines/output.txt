@@ -1,0 +1,44 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |webkit| tests/personal-cases-ui.test.ts (3 tests | 1 failed) 34652ms
+   × UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session 21316ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |webkit| tests/personal-cases-ui.test.ts > UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session
+TimeoutError: locator.fill: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('事项原话')[22m
+[2m    - locator resolved to <textarea required="" id="_r_0_rawStatement"></textarea>[22m
+[2m    - fill("新轮询后的草稿不能被旧失败擦除")[22m
+[2m  - attempting fill action[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying fill action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying fill action[22m
+[2m      - waiting 100ms[22m
+[2m    23 × waiting for element to be visible, enabled and editable[22m
+[2m       - element is not enabled[22m
+[2m     - retrying fill action[22m
+[2m       - waiting 500ms[22m
+
+ ❯ tests/personal-cases-ui.test.ts:121:32
+    119|  await expect.poll(()=>held!==null,{timeout:12000}).toBe(true);
+    120|  const newer=page.waitForResponse(r=>r.url().endsWith("/spaces")&&r.re…
+    121|  await page.getByLabel("事项原话").fill("新轮询后的草稿不能被旧失败擦除");
+       |                                ^
+    122|  const failed=page.waitForEvent("requestfailed",{predicate:r=>r.url().…
+    123|  // A real UI action provides a DOM turn after the rejected request's …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 8 passed (9)
+   Start at  23:53:28
+   Duration  108.66s (transform 4.18s, setup 327ms, import 10.90s, tests 96.90s, environment 0ms)
+

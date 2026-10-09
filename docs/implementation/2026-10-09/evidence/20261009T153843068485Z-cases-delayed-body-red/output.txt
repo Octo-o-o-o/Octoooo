@@ -1,0 +1,37 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-cases-boundary.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-cases-boundary.test.ts (2 tests | 2 failed) 3121ms
+   × UPGRADE.T03.425 real node delayed Case body cannot cross lock and unlock 1554ms
+   × UPGRADE.T03.425 real fastify delayed Case body cannot cross lock and unlock 1565ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-cases-boundary.test.ts > UPGRADE.T03.425 real node delayed Case body cannot cross lock and unlock
+ FAIL  |node| tests/personal-cases-boundary.test.ts > UPGRADE.T03.425 real fastify delayed Case body cannot cross lock and unlock
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ tests/personal-cases-boundary.test.ts:33:28
+     31|     expect((await f.request(base + "vault", owner, "POST", { action: "…
+     32|     pending!.end(bytes.subarray(-1));
+     33|     expect(await response).toBe(409);
+       |                            ^
+     34|     expect(await (await f.request(base + "cases?spaceId=unified", owne…
+     35|   } finally { pending?.destroy(); restore?.(); await f.close(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  23:38:45
+   Duration  7.07s (transform 1.44s, setup 132ms, import 3.64s, tests 3.12s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

@@ -1,0 +1,25 @@
+$ pnpm --filter @anyvia/contracts --filter @anyvia/client --filter @anyvia/connector-api run build
+Scope: 3 of 6 workspace projects
+protocol build$ tsx ../scripts/build-architecture-package.ts
+protocol build: node:fs:560
+protocol build:   return binding.open(
+protocol build:                  ^
+protocol build: Error: ENOENT: no such file or directory, open 'C:\WorkSpace\Octoooo\docs\contracts\owner\personal-case-action.schema.json'
+protocol build:     at Object.openSync (node:fs:560:18)
+protocol build:     at readFileSync (node:fs:444:35)
+protocol build:     at hash (C:\WorkSpace\Octoooo\scripts\build-architecture-package.ts:20:68)
+protocol build:     at <anonymous> (C:\WorkSpace\Octoooo\scripts\build-architecture-package.ts:37:28)
+protocol build:     at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+protocol build:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+protocol build:     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+protocol build:   errno: -4058,
+protocol build:   code: 'ENOENT',
+protocol build:   syscall: 'open',
+protocol build:   path: 'C:\\WorkSpace\\Octoooo\\docs\\contracts\\owner\\personal-case-action.schema.json'
+protocol build: }
+protocol build: Node.js v22.23.2
+protocol build: Failed
+C:\WorkSpace\Octoooo\protocol:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @anyvia/contracts@0.1.0-local.1 build: `tsx ../scripts/build-architecture-package.ts`
+Exit status 1
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-cases.test.ts" "tests/personal-cases-gateway.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  23:29:30
+   Duration  4.65s (transform 1.85s, setup 247ms, import 4.48s, tests 3.33s, environment 0ms)
+

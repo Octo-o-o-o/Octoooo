@@ -8,6 +8,7 @@ interface Entry { id: string; transport: string; method?: string; entry: string;
 type Json = Record<string, unknown>;
 const reference = (name: string) => ({ $ref: `../contracts/${name}.schema.json` });
 const responseContracts: Record<string, string> = {
+  "personal.cases":"owner/personal-cases", "personal.createCase":"owner/personal-case", "personal.caseAction":"owner/personal-case-action", "personal.caseHistory":"owner/personal-case-history", "personal.caseVersion":"owner/personal-case-version",
   "personal.localUnlockStatus": "owner/personal-local-unlock", "personal.localUnlockManage": "owner/personal-local-unlock",
   "personal.attachmentLinks": "owner/personal-attachment-links", "personal.changeAttachmentLinks": "owner/personal-attachment-links",
   "personal.attachments": "owner/personal-attachments", "personal.prepareAttachment": "owner/personal-attachment",
@@ -74,6 +75,7 @@ function contractLinks(root: string, path: string): Json {
   } else if (path.startsWith("owner/personal-")) {
     consumers = ["apps/gateway/src/gateway/personal-http.ts", "apps/web/src/owner/client.ts", "apps/web/src/owner/responses.ts"];
     tests = path.includes("local-unlock") ? ["tests/personal-local-unlock.test.ts", "tests/personal-local-unlock-gateway.test.ts", "tests/personal-local-unlock-ui.test.ts"]
+      : path.includes("personal-case") ? ["tests/personal-cases.test.ts", "tests/personal-cases-gateway.test.ts", "tests/personal-cases-boundary.test.ts", "tests/personal-cases-ui.test.ts"]
       : path.includes("attachment") ? ["tests/personal-attachments.test.ts", "tests/personal-attachments-gateway.test.ts", "tests/personal-attachments-ui.test.ts"]
       : path.includes("record-search") ? ["tests/personal-search.test.ts", "tests/personal-search-gateway.test.ts", "tests/personal-search-ui.test.ts"]
       : path.includes("record-history") || path.includes("record-version") ? ["tests/personal-history.test.ts", "tests/personal-history-gateway.test.ts", "tests/personal-history-ui.test.ts"]
@@ -190,6 +192,7 @@ export function apiDocuments(root: string): Record<string, Json> {
   const schemas = files(join(root, "protocol/docs/contracts")).filter(file => file.endsWith(".schema.json")).map(file => {
     const bytes = readFileSync(file), schema = JSON.parse(bytes.toString()) as { $id: string };
     const path = relative(join(root, "protocol/docs/contracts"), file).replaceAll("\\", "/");
+    if (bytes.includes(13)) throw new Error(`Canonical schema must use LF line endings before byte hashing: ${path}`);
     return { id: schema.$id, schema: `../contracts/${path}`, sha256: createHash("sha256").update(bytes).digest("hex"),
       ...contractLinks(root, path), validatorRegistry: "protocol/src/schema-runtime.ts", nodeEntry: "@anyvia/contracts", browserEntry: "@anyvia/contracts/browser",
       httpOperations: http.filter(entry => `${responseContract(entry)}.schema.json` === path).map(entry => entry.id),

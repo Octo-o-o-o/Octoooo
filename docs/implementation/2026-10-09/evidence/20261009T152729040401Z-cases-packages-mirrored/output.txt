@@ -1,0 +1,573 @@
+$ pnpm --filter @anyvia/contracts --filter @anyvia/client --filter @anyvia/connector-api run build
+Scope: 3 of 6 workspace projects
+protocol build$ tsx ../scripts/build-architecture-package.ts
+protocol build: node:internal/modules/run_main:123
+protocol build:     triggerUncaughtException(
+protocol build:     ^
+protocol build: AssertionError [ERR_ASSERTION]: API index drift: openapi.json; run pnpm build:api-index
+protocol build: + actual - expected
+protocol build: ... Skipped lines
+protocol build:   '{\n' +
+protocol build:     '  "openapi": "3.1.1",\n' +
+protocol build:     '  "info": {\n' +
+protocol build:     '    "title": "Anyvia Gateway HTTP operation index",\n' +
+protocol build:     '    "version": "0.1.0-local.1",\n' +
+protocol build: ...
+protocol build:     '            "content": {\n' +
+protocol build: +   '              "applica'... 206110 more characters
+protocol build: -   '              "applica'... 213087 more characters
+protocol build:     at <anonymous> (C:\WorkSpace\Octoooo\scripts\build-architecture-package.ts:42:10)
+protocol build:     at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+protocol build:     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+protocol build:     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+protocol build:   generatedMessage: false,
+protocol build:   code: 'ERR_ASSERTION',
+protocol build:   actual: '{\n' +
+protocol build:     '  "openapi": "3.1.1",\n' +
+protocol build:     '  "info": {\n' +
+protocol build:     '    "title": "Anyvia Gateway HTTP operation index",\n' +
+protocol build:     '    "version": "0.1.0-local.1",\n' +
+protocol build:     '    "description": "Generated from the checked entry ledger and runtime route registry. Path versions, negotiated protocol versions and resource schema versions are separate. An operation without content schema is indexed, not claimed to have complete wire schema coverage."\n' +
+protocol build:     '  },\n' +
+protocol build:     '  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",\n' +
+protocol build:     '  "paths": {\n' +
+protocol build:     '    "/health": {\n' +
+protocol build:     '      "get": {\n' +
+protocol build:     '        "operationId": "E001",\n' +
+protocol build:     '        "summary": "health.readiness",\n' +
+protocol build:     '        "description": "Actor: public. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [],\n' +
+protocol build:     '        "x-use-case": "health.readiness",\n' +
+protocol build:     '        "x-actor": "public",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/gateway.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "public response"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply."\n' +
+protocol build:     '          },\n' +
+protocol build:     '          "default": {\n' +
+protocol build:     '            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."\n' +
+protocol build:     '          }\n' +
+protocol build:     '        },\n' +
+protocol build:     '        "security": [],\n' +
+protocol build:     '        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."\n' +
+protocol build:     '      }\n' +
+protocol build:     '    },\n' +
+protocol build:     '    "/v1/local/identity": {\n' +
+protocol build:     '      "get": {\n' +
+protocol build:     '        "operationId": "E002",\n' +
+protocol build:     '        "summary": "health.desktopInstanceProof",\n' +
+protocol build:     '        "description": "Actor: literal loopback + 64-hex challenge. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [],\n' +
+protocol build:     '        "x-use-case": "health.desktopInstanceProof",\n' +
+protocol build:     '        "x-actor": "literal loopback + 64-hex challenge",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/gateway.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "authorized read/projection"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply."\n' +
+protocol build:     '          },\n' +
+protocol build:     '          "default": {\n' +
+protocol build:     '            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."\n' +
+protocol build:     '          }\n' +
+protocol build:     '        },\n' +
+protocol build:     '        "security": [],\n' +
+protocol build:     '        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."\n' +
+protocol build:     '      }\n' +
+protocol build:     '    },\n' +
+protocol build:     '    "/v2/owner/feishu": {\n' +
+protocol build:     '      "get": {\n' +
+protocol build:     '        "operationId": "E003",\n' +
+protocol build:     '        "summary": "im.health",\n' +
+protocol build:     '        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [],\n' +
+protocol build:     '        "x-use-case": "im.health",\n' +
+protocol build:     '        "x-actor": "owner static token",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/channels/feishu/channel.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/integration-http.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "authorized read/projection"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply.",\n' +
+protocol build:     '            "content": {\n' +
+protocol build:     '              "application/json": {\n' +
+protocol build:     '                "schema": {\n' +
+protocol build:     '                  "$ref": "../contracts/owner/feishu.schema.json"\n' +
+protocol build:     '                }\n' +
+protocol build:     '              }\n' +
+protocol build:     '            }\n' +
+protocol build:     '          },\n' +
+protocol build:     '          "default": {\n' +
+protocol build:     '            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."\n' +
+protocol build:     '          }\n' +
+protocol build:     '        },\n' +
+protocol build:     '        "security": [\n' +
+protocol build:     '          {\n' +
+protocol build:     '            "ownerBearer": []\n' +
+protocol build:     '          }\n' +
+protocol build:     '        ]\n' +
+protocol build:     '      },\n' +
+protocol build:     '      "post": {\n' +
+protocol build:     '        "operationId": "E004",\n' +
+protocol build:     '        "summary": "im.manage",\n' +
+protocol build:     '        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [],\n' +
+protocol build:     '        "x-use-case": "im.manage",\n' +
+protocol build:     '        "x-actor": "owner static token",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/channels/feishu/channel.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/integration-http.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [\n' +
+protocol build:     '          "feishu_settings",\n' +
+protocol build:     '          "feishu_bindings",\n' +
+protocol build:     '          "feishu_pairings",\n' +
+protocol build:     '          "feishu_inbox",\n' +
+protocol build:     '          "feishu_outbox",\n' +
+protocol build:     '          "feishu_actions",\n' +
+protocol build:     '          "feishu_subscriptions",\n' +
+protocol build:     '          "feishu_commands",\n' +
+protocol build:     '          "feishu_control_trials",\n' +
+protocol build:     '          "feishu_faults",\n' +
+protocol build:     '          "feishu_changes",\n' +
+protocol build:     '          "feishu_notified"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "allowlisted private IM transport",\n' +
+protocol build:     '          "core ports for device/activity/control; no native approval claim"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply.",\n' +
+protocol build:     '            "content": {\n' +
+protocol build:     '              "application/json": {\n' +
+protocol build:     '                "schema": {\n' +
+protocol build:     '                  "$ref": "../contracts/owner/feishu.schema.json"\n' +
+protocol build:     '                }\n' +
+protocol build:     '              }\n' +
+protocol build:     '            }\n' +
+protocol build:     '          },\n' +
+protocol build:     '          "default": {\n' +
+protocol build:     '            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."\n' +
+protocol build:     '          }\n' +
+protocol build:     '        },\n' +
+protocol build:     '        "security": [\n' +
+protocol build:     '          {\n' +
+protocol build:     '            "ownerBearer": []\n' +
+protocol build:     '          }\n' +
+protocol build:     '        ]\n' +
+protocol build:     '      }\n' +
+protocol build:     '    },\n' +
+protocol build:     '    "/v2/owner/management": {\n' +
+protocol build:     '      "get": {\n' +
+protocol build:     '        "operationId": "E005",\n' +
+protocol build:     '        "summary": "authorization.describe",\n' +
+protocol build:     '        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [],\n' +
+protocol build:     '        "x-use-case": "authorization.describe",\n' +
+protocol build:     '        "x-actor": "owner static token",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/modules/authorization/application/service.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/management-http.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "authorized read/projection"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply.",\n' +
+protocol build:     '            "content": {\n' +
+protocol build:     '              "application/json": {\n' +
+protocol build:     '                "schema": {\n' +
+protocol build:     '                  "$ref": "../contracts/owner/management.schema.json"\n' +
+protocol build:     '                }\n' +
+protocol build:     '              }\n' +
+protocol build:     '            }\n' +
+protocol build:     '          },\n' +
+protocol build:     '          "default": {\n' +
+protocol build:     '            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."\n' +
+protocol build:     '          }\n' +
+protocol build:     '        },\n' +
+protocol build:     '        "security": [\n' +
+protocol build:     '          {\n' +
+protocol build:     '            "ownerBearer": []\n' +
+protocol build:     '          }\n' +
+protocol build:     '        ]\n' +
+protocol build:     '      }\n' +
+protocol build:     '    },\n' +
+protocol build:     '    "/v2/owner/management/device/{id}": {\n' +
+protocol build:     '      "put": {\n' +
+protocol build:     '        "operationId": "E006",\n' +
+protocol build:     '        "summary": "authorization.manageDevice",\n' +
+protocol build:     '        "description": "Actor: owner static token; device binding_id/generation must match. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [\n' +
+protocol build:     '          {\n' +
+protocol build:     '            "name": "id",\n' +
+protocol build:     '            "in": "path",\n' +
+protocol build:     '            "required": true,\n' +
+protocol build:     '            "schema": {\n' +
+protocol build:     '              "type": "string"\n' +
+protocol build:     '            },\n' +
+protocol build:     '            "description": "handler-specific device/source/opaque ID and URL decoding"\n' +
+protocol build:     '          }\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "x-use-case": "authorization.manageDevice",\n' +
+protocol build:     '        "x-actor": "owner static token; device binding_id/generation must match",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/modules/authorization/application/service.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/management-http.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [\n' +
+protocol build:     '          "devices",\n' +
+protocol build:     '          "query_authorizations",\n' +
+protocol build:     '          "legacy_object_grants",\n' +
+protocol build:     '          "authorization_audit",\n' +
+protocol build:     '          "management_switches",\n' +
+protocol build:     '          "management_audit"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "invalidate authorization fingerprint and sessions"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply.",\n' +
+protocol build:     '            "content": {\n' +
+protocol build:     '              "application/json": {\n' +
+protocol build:     '                "schema": {\n' +
+protocol build:     '                  "$ref": "../contracts/owner/updated.schema.json"\n' +
+protocol build:     '                }\n' +
+protocol build:     '              }\n' +
+protocol build:     '            }\n' +
+protocol build:     '          },\n' +
+protocol build:     '          "default": {\n' +
+protocol build:     '            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."\n' +
+protocol build:     '          }\n' +
+protocol build:     '        },\n' +
+protocol build:     '        "security": [\n' +
+protocol build:     '          {\n' +
+protocol build:     '            "ownerBearer": []\n' +
+protocol build:     '          }\n' +
+protocol build:     '        ]\n' +
+protocol build:     '      }\n' +
+protocol build:     '    },\n' +
+protocol build:     '    "/v2/owner/management/source/{id}": {\n' +
+protocol build:     '      "put": {\n' +
+protocol build:     '        "operationId": "E007",\n' +
+protocol build:     '        "summary": "authorization.manageSource",\n' +
+protocol build:     '        "description": "Actor: owner static token; source must be registered. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [\n' +
+protocol build:     '          {\n' +
+protocol build:     '            "name": "id",\n' +
+protocol build:     '            "in": "path",\n' +
+protocol build:     '            "required": true,\n' +
+protocol build:     '            "schema": {\n' +
+protocol build:     '              "type": "string"\n' +
+protocol build:     '            },\n' +
+protocol build:     '            "description": "handler-specific device/source/opaque ID and URL decoding"\n' +
+protocol build:     '          }\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "x-use-case": "authorization.manageSource",\n' +
+protocol build:     '        "x-actor": "owner static token; source must be registered",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/modules/authorization/application/service.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/management-http.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [\n' +
+protocol build:     '          "devices",\n' +
+protocol build:     '          "query_authorizations",\n' +
+protocol build:     '          "legacy_object_grants",\n' +
+protocol build:     '          "authorization_audit",\n' +
+protocol build:     '          "management_switches",\n' +
+protocol build:     '          "management_audit"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "invalidate authorization fingerprint and sessions"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply.",\n' +
+protocol build:     '            "content": {\n' +
+protocol build:     '              "applica'... 206110 more characters,
+protocol build:   expected: '{\n' +
+protocol build:     '  "openapi": "3.1.1",\n' +
+protocol build:     '  "info": {\n' +
+protocol build:     '    "title": "Anyvia Gateway HTTP operation index",\n' +
+protocol build:     '    "version": "0.1.0-local.1",\n' +
+protocol build:     '    "description": "Generated from the checked entry ledger and runtime route registry. Path versions, negotiated protocol versions and resource schema versions are separate. An operation without content schema is indexed, not claimed to have complete wire schema coverage."\n' +
+protocol build:     '  },\n' +
+protocol build:     '  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",\n' +
+protocol build:     '  "paths": {\n' +
+protocol build:     '    "/health": {\n' +
+protocol build:     '      "get": {\n' +
+protocol build:     '        "operationId": "E001",\n' +
+protocol build:     '        "summary": "health.readiness",\n' +
+protocol build:     '        "description": "Actor: public. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [],\n' +
+protocol build:     '        "x-use-case": "health.readiness",\n' +
+protocol build:     '        "x-actor": "public",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/gateway.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "public response"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply."\n' +
+protocol build:     '          },\n' +
+protocol build:     '          "default": {\n' +
+protocol build:     '            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."\n' +
+protocol build:     '          }\n' +
+protocol build:     '        },\n' +
+protocol build:     '        "security": [],\n' +
+protocol build:     '        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."\n' +
+protocol build:     '      }\n' +
+protocol build:     '    },\n' +
+protocol build:     '    "/v1/local/identity": {\n' +
+protocol build:     '      "get": {\n' +
+protocol build:     '        "operationId": "E002",\n' +
+protocol build:     '        "summary": "health.desktopInstanceProof",\n' +
+protocol build:     '        "description": "Actor: literal loopback + 64-hex challenge. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [],\n' +
+protocol build:     '        "x-use-case": "health.desktopInstanceProof",\n' +
+protocol build:     '        "x-actor": "literal loopback + 64-hex challenge",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/gateway.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "authorized read/projection"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply."\n' +
+protocol build:     '          },\n' +
+protocol build:     '          "default": {\n' +
+protocol build:     '            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."\n' +
+protocol build:     '          }\n' +
+protocol build:     '        },\n' +
+protocol build:     '        "security": [],\n' +
+protocol build:     '        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."\n' +
+protocol build:     '      }\n' +
+protocol build:     '    },\n' +
+protocol build:     '    "/v2/owner/feishu": {\n' +
+protocol build:     '      "get": {\n' +
+protocol build:     '        "operationId": "E003",\n' +
+protocol build:     '        "summary": "im.health",\n' +
+protocol build:     '        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [],\n' +
+protocol build:     '        "x-use-case": "im.health",\n' +
+protocol build:     '        "x-actor": "owner static token",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/channels/feishu/channel.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/integration-http.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "authorized read/projection"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply.",\n' +
+protocol build:     '            "content": {\n' +
+protocol build:     '              "application/json": {\n' +
+protocol build:     '                "schema": {\n' +
+protocol build:     '                  "$ref": "../contracts/owner/feishu.schema.json"\n' +
+protocol build:     '                }\n' +
+protocol build:     '              }\n' +
+protocol build:     '            }\n' +
+protocol build:     '          },\n' +
+protocol build:     '          "default": {\n' +
+protocol build:     '            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."\n' +
+protocol build:     '          }\n' +
+protocol build:     '        },\n' +
+protocol build:     '        "security": [\n' +
+protocol build:     '          {\n' +
+protocol build:     '            "ownerBearer": []\n' +
+protocol build:     '          }\n' +
+protocol build:     '        ]\n' +
+protocol build:     '      },\n' +
+protocol build:     '      "post": {\n' +
+protocol build:     '        "operationId": "E004",\n' +
+protocol build:     '        "summary": "im.manage",\n' +
+protocol build:     '        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [],\n' +
+protocol build:     '        "x-use-case": "im.manage",\n' +
+protocol build:     '        "x-actor": "owner static token",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/channels/feishu/channel.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/integration-http.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [\n' +
+protocol build:     '          "feishu_settings",\n' +
+protocol build:     '          "feishu_bindings",\n' +
+protocol build:     '          "feishu_pairings",\n' +
+protocol build:     '          "feishu_inbox",\n' +
+protocol build:     '          "feishu_outbox",\n' +
+protocol build:     '          "feishu_actions",\n' +
+protocol build:     '          "feishu_subscriptions",\n' +
+protocol build:     '          "feishu_commands",\n' +
+protocol build:     '          "feishu_control_trials",\n' +
+protocol build:     '          "feishu_faults",\n' +
+protocol build:     '          "feishu_changes",\n' +
+protocol build:     '          "feishu_notified"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "allowlisted private IM transport",\n' +
+protocol build:     '          "core ports for device/activity/control; no native approval claim"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply.",\n' +
+protocol build:     '            "content": {\n' +
+protocol build:     '              "application/json": {\n' +
+protocol build:     '                "schema": {\n' +
+protocol build:     '                  "$ref": "../contracts/owner/feishu.schema.json"\n' +
+protocol build:     '                }\n' +
+protocol build:     '              }\n' +
+protocol build:     '            }\n' +
+protocol build:     '          },\n' +
+protocol build:     '          "default": {\n' +
+protocol build:     '            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."\n' +
+protocol build:     '          }\n' +
+protocol build:     '        },\n' +
+protocol build:     '        "security": [\n' +
+protocol build:     '          {\n' +
+protocol build:     '            "ownerBearer": []\n' +
+protocol build:     '          }\n' +
+protocol build:     '        ]\n' +
+protocol build:     '      }\n' +
+protocol build:     '    },\n' +
+protocol build:     '    "/v2/owner/management": {\n' +
+protocol build:     '      "get": {\n' +
+protocol build:     '        "operationId": "E005",\n' +
+protocol build:     '        "summary": "authorization.describe",\n' +
+protocol build:     '        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [],\n' +
+protocol build:     '        "x-use-case": "authorization.describe",\n' +
+protocol build:     '        "x-actor": "owner static token",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/modules/authorization/application/service.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/management-http.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "authorized read/projection"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply.",\n' +
+protocol build:     '            "content": {\n' +
+protocol build:     '              "application/json": {\n' +
+protocol build:     '                "schema": {\n' +
+protocol build:     '                  "$ref": "../contracts/owner/management.schema.json"\n' +
+protocol build:     '                }\n' +
+protocol build:     '              }\n' +
+protocol build:     '            }\n' +
+protocol build:     '          },\n' +
+protocol build:     '          "default": {\n' +
+protocol build:     '            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."\n' +
+protocol build:     '          }\n' +
+protocol build:     '        },\n' +
+protocol build:     '        "security": [\n' +
+protocol build:     '          {\n' +
+protocol build:     '            "ownerBearer": []\n' +
+protocol build:     '          }\n' +
+protocol build:     '        ]\n' +
+protocol build:     '      }\n' +
+protocol build:     '    },\n' +
+protocol build:     '    "/v2/owner/management/device/{id}": {\n' +
+protocol build:     '      "put": {\n' +
+protocol build:     '        "operationId": "E006",\n' +
+protocol build:     '        "summary": "authorization.manageDevice",\n' +
+protocol build:     '        "description": "Actor: owner static token; device binding_id/generation must match. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [\n' +
+protocol build:     '          {\n' +
+protocol build:     '            "name": "id",\n' +
+protocol build:     '            "in": "path",\n' +
+protocol build:     '            "required": true,\n' +
+protocol build:     '            "schema": {\n' +
+protocol build:     '              "type": "string"\n' +
+protocol build:     '            },\n' +
+protocol build:     '            "description": "handler-specific device/source/opaque ID and URL decoding"\n' +
+protocol build:     '          }\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "x-use-case": "authorization.manageDevice",\n' +
+protocol build:     '        "x-actor": "owner static token; device binding_id/generation must match",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/modules/authorization/application/service.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/management-http.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [\n' +
+protocol build:     '          "devices",\n' +
+protocol build:     '          "query_authorizations",\n' +
+protocol build:     '          "legacy_object_grants",\n' +
+protocol build:     '          "authorization_audit",\n' +
+protocol build:     '          "management_switches",\n' +
+protocol build:     '          "management_audit"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "invalidate authorization fingerprint and sessions"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply.",\n' +
+protocol build:     '            "content": {\n' +
+protocol build:     '              "application/json": {\n' +
+protocol build:     '                "schema": {\n' +
+protocol build:     '                  "$ref": "../contracts/owner/updated.schema.json"\n' +
+protocol build:     '                }\n' +
+protocol build:     '              }\n' +
+protocol build:     '            }\n' +
+protocol build:     '          },\n' +
+protocol build:     '          "default": {\n' +
+protocol build:     '            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."\n' +
+protocol build:     '          }\n' +
+protocol build:     '        },\n' +
+protocol build:     '        "security": [\n' +
+protocol build:     '          {\n' +
+protocol build:     '            "ownerBearer": []\n' +
+protocol build:     '          }\n' +
+protocol build:     '        ]\n' +
+protocol build:     '      }\n' +
+protocol build:     '    },\n' +
+protocol build:     '    "/v2/owner/management/source/{id}": {\n' +
+protocol build:     '      "put": {\n' +
+protocol build:     '        "operationId": "E007",\n' +
+protocol build:     '        "summary": "authorization.manageSource",\n' +
+protocol build:     '        "description": "Actor: owner static token; source must be registered. Authorization and side-effect rules remain application checks.",\n' +
+protocol build:     '        "parameters": [\n' +
+protocol build:     '          {\n' +
+protocol build:     '            "name": "id",\n' +
+protocol build:     '            "in": "path",\n' +
+protocol build:     '            "required": true,\n' +
+protocol build:     '            "schema": {\n' +
+protocol build:     '              "type": "string"\n' +
+protocol build:     '            },\n' +
+protocol build:     '            "description": "handler-specific device/source/opaque ID and URL decoding"\n' +
+protocol build:     '          }\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "x-use-case": "authorization.manageSource",\n' +
+protocol build:     '        "x-actor": "owner static token; source must be registered",\n' +
+protocol build:     '        "x-authority": "apps/gateway/src/modules/authorization/application/service.ts",\n' +
+protocol build:     '        "x-handler": "apps/gateway/src/gateway/management-http.ts",\n' +
+protocol build:     '        "x-write-upper-bound": [\n' +
+protocol build:     '          "devices",\n' +
+protocol build:     '          "query_authorizations",\n' +
+protocol build:     '          "legacy_object_grants",\n' +
+protocol build:     '          "authorization_audit",\n' +
+protocol build:     '          "management_switches",\n' +
+protocol build:     '          "management_audit"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "x-side-effects": [\n' +
+protocol build:     '          "invalidate authorization fingerprint and sessions"\n' +
+protocol build:     '        ],\n' +
+protocol build:     '        "responses": {\n' +
+protocol build:     '          "2XX": {\n' +
+protocol build:     '            "description": "Successful response. Protocol version negotiation and projection apply.",\n' +
+protocol build:     '            "content": {\n' +
+protocol build:     '              "applica'... 213087 more characters,
+protocol build:   operator: 'strictEqual',
+protocol build:   diff: 'simple'
+protocol build: }
+protocol build: Node.js v22.23.2
+protocol build: Failed
+C:\WorkSpace\Octoooo\protocol:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @anyvia/contracts@0.1.0-local.1 build: `tsx ../scripts/build-architecture-package.ts`
+Exit status 1
+[ELIFECYCLE] Command failed with exit code 1.

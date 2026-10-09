@@ -1,7 +1,26 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
 import { resolve, dirname } from "node:path";
 import { expect, it } from "vitest";
 import { apiDocuments } from "../scripts/api-index.js";
+
+it("UPGRADE.T01.426 canonical schema hashes match committed LF bytes and reject CRLF", () => {
+  const source = resolve(import.meta.dirname, ".."), root = mkdtempSync(resolve(tmpdir(), "anyvia-schema-lf-"));
+  try {
+    const index = apiDocuments(source)["contract-index.json"] as { schemas: { schema: string; consumers: string[]; inlineFixtureTests: string[] }[] };
+    const entry = index.schemas.find(item => item.schema === "../contracts/owner/personal-vault.schema.json")!;
+    const relative = "protocol/docs/contracts/owner/personal-vault.schema.json";
+    for (const path of ["docs/api-entrypoints.json", relative, ...entry.consumers, ...entry.inlineFixtureTests]) {
+      const target = resolve(root, path); mkdirSync(dirname(target), { recursive: true }); copyFileSync(resolve(source, path), target);
+    }
+    const path = resolve(root, relative), lf = readFileSync(path, "utf8").replaceAll("\r\n", "\n");
+    writeFileSync(path, lf);
+    expect(apiDocuments(root)["contract-index.json"]).toMatchObject({ schemas: [{ sha256: createHash("sha256").update(lf).digest("hex") }] });
+    writeFileSync(path, lf.replaceAll("\n", "\r\n"));
+    expect(() => apiDocuments(root)).toThrow("Canonical schema must use LF line endings");
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
 
 it("packages deterministic HTTP/WS indices with resolvable canonical and operation references", () => {
   const root = resolve(import.meta.dirname, "..");

@@ -297,6 +297,39 @@ export class PersonalVault {
   private audit(operation: string, id: string, revision: number): void {
     this.db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES(?,?,?,?)").run(operation, id, revision, this.timestamp());
   }
+  /** Internal Case storage is scoped independently; its text never creates a Grant. */
+  writeCaseObject(spaceId: string, id: string, revision: number, value: unknown): void {
+    this.attachmentScope(spaceId);
+    if (!this.db.inTransaction || !id || id.length > 200 || !Number.isSafeInteger(revision) || revision < 1) throw new ClientError("事项写入须在领域事务中",409);
+    const existing = this.db.prepare("SELECT kind,space_id,revision FROM personal_objects WHERE id=?").get(id) as {kind:string;space_id:string;revision:number}|undefined;
+    if (id.startsWith("case-revision:") && existing) throw new ClientError("事项历史版本不可覆盖",409);
+    if ((existing && (existing.kind !== "case" || existing.space_id !== spaceId)) || revision !== (existing?.revision ?? 0)+1) throw new ClientError("事项对象版本冲突",409);
+    this.put("case",id,spaceId,revision,"active",value);
+  }
+  eraseCaseObject(spaceId: string, id: string): void {
+    this.attachmentScope(spaceId);
+    if (!this.db.inTransaction) throw new ClientError("事项擦除需要已有事务",409);
+    const result=this.db.prepare("UPDATE personal_objects SET envelope='',state='deleted',revision=revision+1,updated_at=? WHERE id=? AND space_id=? AND kind='case' AND state='active'").run(this.timestamp(),id,spaceId);
+    if(result.changes!==1)throw new ClientError("事项擦除对象缺失",409);
+  }
+  /** Narrow authenticated Case snapshot for final dispatch checks; never authorizes from metadata alone. */
+  caseDispatchState(spaceId: string, id: string): { id:string;spaceId:string;revision:number;state:string;controlGeneration:number;hardConstraintsRevision:number;hardConstraintsCount:number } | null {
+    const item = this.readCaseObject<{id:string;spaceId:string;revision:number;state:string;controlGeneration:number;hardConstraintsRevision:number;hardConstraints:unknown}>(spaceId,id);
+    if (!item) return null;
+    const value=item.value;
+    if (!value || value.id!==id || value.spaceId!==spaceId || item.revision!==value.revision ||
+      ![value.revision,value.controlGeneration,value.hardConstraintsRevision].every(n=>Number.isSafeInteger(n)&&n>=1) ||
+      !["open","active","waiting","paused","closed","abandoned"].includes(value.state) ||
+      !Array.isArray(value.hardConstraints) || value.hardConstraints.length>64 ||
+      !value.hardConstraints.every(rule=>typeof rule==="string"&&rule.trim().length>0&&Buffer.byteLength(rule,"utf8")<=2048&&!rule.includes("\0")))
+      throw new ClientError("事项授权正文身份或规则损坏",422);
+    return {id:value.id,spaceId:value.spaceId,revision:value.revision,state:value.state,controlGeneration:value.controlGeneration,hardConstraintsRevision:value.hardConstraintsRevision,hardConstraintsCount:value.hardConstraints.length};
+  }
+  readCaseObject<T>(spaceId: string, id: string): {revision:number;value:T}|null {
+    this.attachmentScope(spaceId);
+    const row = this.db.prepare("SELECT * FROM personal_objects WHERE id=? AND space_id=? AND kind='case' AND state='active'").get(id,spaceId) as ObjectRow|undefined;
+    return row ? {revision:row.revision,value:this.read<T>(row)} : null;
+  }
   /** Internal application storage; never exposed as a generic HTTP write capability. */
   writeServiceObject(kind: "dispatch" | "dispatch_grant" | "dispatch_budget", id: string, revision: number, value: unknown): void {
     this.requireUnlocked();
@@ -659,6 +692,7 @@ export class PersonalVault {
   }
   /** Metadata only, indexed keyset pagination. History grants no current context or execution authority. */
   recordHistory(spaceId: string, id: string, limit = 20, cursor?: string): PersonalRecordHistory {
+    const snapshot = this.currentSearchSnapshot();
     const current = this.historyCurrent(spaceId, id), { key, row: vault } = this.requireUnlocked();
     if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50) throw new ClientError("历史分页数量无效");
     let highest = current.revision, before: number | null = null;
@@ -688,10 +722,12 @@ export class PersonalVault {
         restriction: vault.restriction_sequence, highest, before: entries.at(-1)!.revision })).toString("base64url");
       nextCursor = `${value}.${mac(value).toString("hex")}`;
     }
+    if (!this.sameSearchSnapshot(snapshot, this.currentSearchSnapshot())) throw new ClientError("资料在历史读取期间发生变化，请重新读取", 409);
     return { spaceId, recordId: id, currentRevision: current.revision, highestRevision: highest, historyStartRevision: start.revision,
       earlierVersionsUnavailable: start.revision > 1, entries, nextCursor };
   }
   recordVersion(spaceId: string, id: string, revision: number): PersonalRecordVersion {
+    const snapshot = this.currentSearchSnapshot();
     const current = this.historyCurrent(spaceId, id);
     if (!Number.isSafeInteger(revision) || revision < 1) throw new ClientError("历史版本无效");
     if (revision > current.revision) throw new ClientError("历史版本不存在", 404);
@@ -700,6 +736,7 @@ export class PersonalVault {
     const record = this.read<PersonalRecord>({ id: row.record_id, revision: row.revision, space_id: row.space_id, envelope: row.envelope,
       kind: "record", state: "historical", created_at: 0, updated_at: row.recorded_at });
     if (record.id !== row.record_id || record.revision !== row.revision || record.spaceId !== row.space_id || record.updatedAt !== row.recorded_at) throw new ClientError("历史身份校验失败", 422);
+    if (!this.sameSearchSnapshot(snapshot, this.currentSearchSnapshot())) throw new ClientError("资料在历史读取期间发生变化，请重新读取", 409);
     return { historical: true, record, recordedAt: row.recorded_at, evidenceKind: row.evidence_kind };
   }
 }

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const ajv = new Ajv2020({ strict: true, allErrors: true });
 (formatsModule as unknown as FormatsPlugin)(ajv);
 const schemas = ["activity", "owner/common", "owner/activity-detail", "owner/activity-page", "owner/approval", "owner/authorization", "owner/avatar-granted", "owner/avatar-published", "owner/avatar-staged", "owner/context", "owner/context-update", "owner/devices", "owner/feishu", "owner/granted", "owner/hitl", "owner/management", "owner/pairings", "owner/preferences", "owner/profile-revoked", "owner/profile-saved", "owner/profiles", "owner/replies", "owner/revoke", "owner/rotate", "owner/routing", "owner/secret-stored", "owner/updated"];
-for (const name of ["local-unlock", "attachment-links", "attachment", "attachments", "attachment-deletion", "record-search", "record-history", "record-version", "import", "dispatch", "dispatches", "dispatch-grant", "common", "vault", "space", "spaces", "record", "records", "action", "export", "context"]) schemas.push(`owner/personal-${name}`);
+for (const name of ["case","cases","case-action","case-history","case-version","local-unlock", "attachment-links", "attachment", "attachments", "attachment-deletion", "record-search", "record-history", "record-version", "import", "dispatch", "dispatches", "dispatch-grant", "common", "vault", "space", "spaces", "record", "records", "action", "export", "context"]) schemas.push(`owner/personal-${name}`);
 for (const path of schemas) ajv.addSchema(JSON.parse(readFileSync(new URL(`../docs/contracts/${path}.schema.json`, import.meta.url), "utf8")) as object);
 export function schemaValidatorFor(id: string): ValidateFunction {
   const validator = ajv.getSchema(id);

@@ -1,0 +1,39 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-cases-ui.test.ts (3 tests | 1 failed | 1 skipped) 30158ms
+   × UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review 13340ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-cases-ui.test.ts > UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review
+TimeoutError: locator.check: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('我已核对当前版本与保留的修改，允许手动提交')[22m
+[2m    - locator resolved to <input type="checkbox"/>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - performing click action[22m
+[2m    - click action done[22m
+[2m    - waiting for scheduled navigations to finish[22m
+[2m    - navigations have finished[22m
+
+ ❯ tests/personal-cases-ui.test.ts:86:122
+     84|  for(let i=0;i<localRules.length;i++)expect(await page.getByLabel(`修订后…
+     85|  expect(await page.getByRole("button",{name:"保存修订",exact:true}).isDisa…
+     86|  await page.getByRole("button",{name:"读取当前版本并核对保留草稿",exact:true}).clic…
+       |                                                                                                                          ^
+     87|  await page.getByLabel("修订说明",{exact:true}).fill("保留本人修改");
+     88|  const cases=await (await api("cases?spaceId=unified")).json() as {cas…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 1 skipped (3)
+   Start at  23:51:28
+   Duration  34.11s (transform 1.40s, setup 122ms, import 3.64s, tests 30.16s, environment 0ms)
+

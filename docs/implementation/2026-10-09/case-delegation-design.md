@@ -1,4 +1,12 @@
-# W04 Case 与委托：可实施增量设计
+# W04 Case 与委托：实现与增量设计
+
+## 2026-10-09 23:47 实施状态（以下历史草案按此更新）
+
+本地 Case 增量已生产接线：`personal-cases.ts`、`personal-case-http.ts`、Gateway composition/lifecycle、personal schema/backup registry、Owner contracts/API index，以及 `apps/web/src/owner/personal-cases.tsx`。以下旧“未合入/not_run”描述保留设计演变，但不得当作当前测试结论。Obligation、close/reopen、Mandate、原生事件映射及完整W04仍未完成。
+
+T03.410–418/420服务、419/421双HTTP入口共14项在 `152927905492Z` 通过（精确run名称以evidence-index为准）；初版422三引擎通过。审查发现423/424用户草稿丢失，修复正复验；不能沿用初版结果声明最新UI通过。425真实HTTP半包跨锁定解锁红测返回200；请求合同新增 mandatory `expected:{nodeId,authorityEpoch,vaultGeneration,restrictionSequence}`，每个POST由客户端捕获原始权限边界，服务事务内复核。过期409，不自动按最新权限重绑。`154028336466Z`三文件16/16通过。
+
+硬规则是否为空也读取认证AEAD正文，不信任可篡改metadata计数；未编译规则拒绝派发。当前正文仅保存latestAmendment，完整版本在独立不可变历史；创建/修订预留未来控制操作及最大理由空间，避免允许大正文后无法暂停。Case读取与历史读取前后检查真实变化水位，避免另一个连接已删除却返回旧明文。
 
 2026-10-09。完整重读baseline09 A–O、baseline05 W04及experience11/14/15；当前仅docs和ignored artifacts/w04-case-development，未改正式生产/测试、未执行草案。不是W04完成。
 

@@ -1,6 +1,6 @@
 # W03 严格资料搜索基准：准备与测量台账
 
-状态：**原始实现压测因预算失败中止；优化后已在同100k富语料fixture完成5冷＋300预热＋6000实测。温查询本机达标，5次冷启动仍失败。**这不是冻结§J完整验收；后端附件模块并行开发，证据保留真实sourceChanged标志。
+状态：**最新生产ref调度完整回归已完成：固定100k新私有副本、五冷21.64–22.20s均通过本机30s预算，300预热＋6000实测全部正确，温p95 55.25ms。旧失败和全部中间诊断保留。** 仍不是冻结§J完整验收：28.8GiB非8GiB参考机，此搜索fixture未含10GiB附件联合负载，三WS是设备而非外部provider连接。
 
 ## 冻结合同与实际机器
 
@@ -12,7 +12,7 @@
 | ≥20资料范围 | 20个独立个人空间，每空间5000当前记录。空间分区优化不得缩全库样本。 |
 | 10%历史/失效/冲突 | 4000有旧版本的当前记录＋3000过期＋3000冲突，互斥共10000；额外4000旧版密文，物理历史版本104000，当前记录不被抵扣。 |
 | 10000事项事件 | 将走真实 `/v1/events` 生成10000 synthetic legacy Activity，明确不是尚未接线的新Case事件域。 |
-| 10GiB独立实际附件 | **not_run**：尚无完整附件领域与备份/GC接线。当前不创建虚假附件文件，不把10GiB随机填盘算验收。后续真实流式加密写入前再次核磁盘并记录文件hash、实际占用、快照/删除恢复。 |
+| 10GiB独立实际附件 | 本搜索fixture实际附件0B，未做联合负载。附件已另行完成真实10GiB上传/下载/备份/恢复及修后fault复验，见personal-attachments-large-run.md；独立证据不能代替联合合同。 |
 | 8GiB参考节点 | **未验**：本机AMD Ryzen 7 8745H、16逻辑处理器、物理内存30923472896B（约28.8GiB）。本机结果只属此profile；Node heap限额不能冒称整机8GiB。 |
 | 索引/缓存总≤1GiB | 待记生产ledger与native/RSS/V8/external峰值，所有分区与查询临时集合合计。账本估算不是实际RSS证明。 |
 | 10并发读取＋3活动连接 | 真实10个HTTP读取客户端；3个认证设备WebSocket及实际事件接收，不是3个空配置，也不冒称provider会话。缺真实provider组合单列未验。 |
@@ -219,3 +219,27 @@ bootstrap两组都包装原PersonalVault.scheduleSearch，ref组仅在原方法�
 本次ref减少19428.2486ms（45.62%），得到此前从未执行过的直接干预收益证据。**撤回此前依据idle9.24%排除unref影响的推断**；观察CPU idle不能替代此受控对照。仍是固定顺序各一轮，OS缓存未清、不是重复随机试验；单次23.16s低于30s不等于五冷预算已通过。后续生产窄改必须先安全回归，再同原完整fixture五冷＋6000温查询验收。当前生产仍未修改。
 
 归档：[http-cold-ref-ab.zip](evidence/search-benchmark/http-cold-ref-ab.zip)，1052631B，SHA256=`7fba2b997cc3ee0172748a85f29eaf1cd5b768983d523ccbd375a8afcf69880e`；[逐成员索引](evidence/search-benchmark/http-cold-ref-ab-index.json)，CRC/每成员SHA通过，不含DB/env。
+
+## 生产ref调度：原规模五冷＋6000温查询完整回归
+
+主线移除scheduleSearch的unref，并完成搜索/HTTP/clock与真实子进程complete/lock/dispose回归及完整gate后，于checkpoint `070de009a99a602ec1414a177544ce14a3ea4a80`运行。新私有副本 `2026-10-09T15-21-38-286Z` 来自原固定100k源，正文/空间/特殊集均不变；源主DB/活动日志前后streaming SHA相同。prepare wrapper `152135515393Z`与measure `152152284922Z`均exit0/sourceChanged=false/artifactChanged=false；后者15:21:54.581Z—15:25:18.160Z自然完成，无取消、剩余not_run=0。进程退出后才开放源码与归档。
+
+| 指标 | 实际结果 |
+|---|---|
+| 5次全部空间就绪 | 21866.672 /21704.9225 /21830.7881 /21643.2069 /22196.6621ms |
+| 冷正确性/驻留 | 每次20查询、错误0/错结果0、20分区全部ready |
+| 温样本/预热 | 6000 /300，全量完成、全部正确 |
+| 温p50/p95/p99/max | 43.9657 /55.2479 /96.2866 /276.6685ms |
+| 三轮各2000的p95 | 50.7454 /52.7208 /80.6984ms |
+| 温实测not_ready/错误/错结果 | 0 /0 /0 |
+| 预热排队 | 5132次not_ready重试；p95 4511.3138ms、max11753.3346ms，未隐去 |
+| 最大index/reservation | 188497920 /376995840B |
+| 全部进程观测maxRSS峰 | 615612416B（native+V8，不代表8GiB整机） |
+| 三认证设备WS | 每条收到3个真实事件；冷轮没有WS |
+| 温进程event-loop p95/max | 46.956543 /1760.559103ms，含启动/预热等全进程时段 |
+
+本机local search的五冷≤30s、温p95≤300ms均通过，且维持32rows/8ms批次与512MiB账本预算。但不宣称完整§J、W03或8GiB参考节点通过：本搜索fixture附件0B；10GiB为独立已有实测；10000Activity不是Case；三设备WS不是三provider；W05/context/可见卡片延迟未覆盖。新manifest及结果limitations已明确“附件未包含”，不再错误写附件领域未实施。
+
+runner完整前后指纹包含private-fs/decoder native制品，probe之外本次原测量脚本没有记录Node与SQLite binding的即时前后hash；补充runtime-hash-supplement.json在运行结束后记录Node/SQLite/private-fs hash并与此前实际加载A/B值比对一致。该补充明确是事后观测，**不追溯冒称本次Node/SQLite二进制全程绑定证据**。源码快照另与runner sourceAfter逐文件SHA核对一致。
+
+持久归档：[search-ref-full-measure.zip](evidence/search-benchmark/search-ref-full-measure.zip)，930276B，SHA256=`88721490454096d51e6e2c3b54d93ca882bd6fc49590cbac37f358ac4a7d9361`；[逐成员索引](evidence/search-benchmark/search-ref-full-index.json)。CRC与每个解压成员SHA校验通过，包含五冷/全部6300温请求raw、oracle、manifest、内存轨迹、完整wrapper与源码/制品指纹和脚本快照；不含DB、活动正文、env或附件payload。所有旧失败归档原样保留。

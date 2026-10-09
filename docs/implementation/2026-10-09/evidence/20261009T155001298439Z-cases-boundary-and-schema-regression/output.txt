@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/api-index.test.ts" "tests/personal-cases-boundary.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  23:50:04
+   Duration  8.94s (transform 1.45s, setup 229ms, import 3.46s, tests 5.56s, environment 0ms)
+

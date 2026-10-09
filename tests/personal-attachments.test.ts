@@ -21,6 +21,31 @@ function prepare(service: PersonalAttachments, length: number, uploadId = "uploa
 }
 async function* chunks(bytes: Buffer) { for (let i = 0; i < bytes.length; i += 64 * 1024) yield bytes.subarray(i, i + 64 * 1024); }
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
+const blobId = (db: Database.Database, id: string) => (db.prepare("SELECT blob_id FROM personal_attachments WHERE id=?").get(id) as { blob_id: string }).blob_id;
+const blobLedger = (db: Database.Database, blob: string) => db.prepare("SELECT * FROM personal_attachment_files WHERE blob_id=? ORDER BY chunk_index").all(blob);
+function expectFailedAttempt(f: Awaited<ReturnType<typeof fixture>>, id: string, chunkCount: number) {
+  const blob = blobId(f.db, id);
+  expect(blob).toEqual(expect.any(String));
+  expect(blobLedger(f.db, blob)).toEqual([]); // The ready transaction never committed.
+  expect(() => f.service.download("unified", id, 1)).toThrow();
+  if (process.platform === "win32") expect(existsSync(join(f.root, blob))).toBe(false);
+  else {
+    expect(readdirSync(join(f.root, blob))).toHaveLength(chunkCount);
+    for (let i = 0; i < chunkCount; i++) expect(JSON.parse(readFileSync(join(f.root, blob, `${i}.chunk`), "utf8"))).toHaveProperty("ciphertext");
+  }
+  return blob;
+}
+function captureBlob(f: Awaited<ReturnType<typeof fixture>>, id: string) {
+  const blob = blobId(f.db, id), ledger = blobLedger(f.db, blob);
+  const frames = readdirSync(join(f.root, blob)).map(name => ({ name, bytes: readFileSync(join(f.root, blob, name)) }));
+  return () => {
+    if (process.platform === "win32") { expect(existsSync(join(f.root, blob))).toBe(false); expect(blobLedger(f.db, blob)).toEqual([]); }
+    else {
+      expect(blobLedger(f.db, blob)).toEqual(ledger); expect(ledger.length).toBeGreaterThan(0);
+      for (const frame of frames) expect(readFileSync(join(f.root, blob, frame.name))).toEqual(frame.bytes);
+    }
+  };
+}
 async function download(service: PersonalAttachments, id: string) { const out: Buffer[] = []; for await (const bytes of service.download("unified", id, 1).body) out.push(bytes); return Buffer.concat(out); }
 it("UPGRADE.T02.801 real multichunk encrypted disk upload/download is immutable and filename stays encrypted", async () => {
   const f = await fixture(); expect(existsSync(f.root)).toBe(false);
@@ -53,12 +78,14 @@ it("UPGRADE.T02.803 lock aborts blocked upload promptly and subsequent authentic
 it("UPGRADE.T02.804 failed uploads remain pending, retry uses fresh blob, zero bytes are authenticated", async () => {
   const f = await fixture(), pending = prepare(f.service, 12);
   await expect(f.service.upload("unified", pending.id, 1, chunks(Buffer.alloc(11)))).rejects.toThrow("长度");
-  expect(f.service.list("unified").attachments[0]!.state).toBe("pending"); expect(readdirSync(f.root)).toEqual([]);
+  expect(f.service.list("unified").attachments[0]!.state).toBe("pending"); const failedBlob = expectFailedAttempt(f, pending.id, 0);
   await f.service.upload("unified", pending.id, 1, chunks(Buffer.alloc(12))); expect(await download(f.service, pending.id)).toHaveLength(12);
+  expect(blobId(f.db, pending.id)).not.toBe(failedBlob);
   const empty = prepare(f.service, 0, "empty"); await f.service.upload("unified", empty.id, 1, chunks(Buffer.alloc(0))); expect(await download(f.service, empty.id)).toHaveLength(0);
 });
 it("UPGRADE.T02.805 snapshot pin survives delete and retains exact ciphertext until explicit release", async () => {
   const f = await fixture(), pending = prepare(f.service, 16); await f.service.upload("unified", pending.id, 1, chunks(Buffer.alloc(16, 9)));
+  const expectCollected = captureBlob(f, pending.id);
   f.vault.lock();
   const manifest = f.db.transaction(() => attachmentBackupManifest(f.db, "backup-pin")).immediate();
   expect(attachmentSnapshotInventory(f.db)).toEqual({ checkpoint: manifest.checkpoint, restrictionSequence: manifest.restrictionSequence, vaultGeneration: manifest.vaultGeneration, objects: manifest.objects });
@@ -67,18 +94,21 @@ it("UPGRADE.T02.805 snapshot pin survives delete and retains exact ciphertext un
   expect(f.service.delete("unified", pending.id, 1)).toMatchObject({ storageDisposition: "retained_by_pin" });
   const file = manifest.objects[0]!.files[0]!; expect(sha(readFileSync(join(f.root, file.relativePath)))).toBe(file.sha256);
   expect(() => f.service.download("unified", pending.id, 1)).toThrow("不存在");
-  releaseAttachmentBackupPin(f.db, "backup-pin"); f.service.collectGarbage(); expect(readdirSync(f.root)).toEqual([]);
+  releaseAttachmentBackupPin(f.db, "backup-pin"); f.service.collectGarbage(); expectCollected();
+  expect(f.db.prepare("SELECT * FROM personal_attachment_pins").all()).toEqual([]);
+  expect(() => f.service.download("unified", pending.id, 1)).toThrow("不存在");
 });
 it("UPGRADE.T02.806 record deletion removes linked attachment only after successful final reference deletion", async () => {
   const f = await fixture();
   const record = (id: string) => f.vault.saveRecord({ spaceId: "unified", semanticKey: id, text: id, kind: "fact", purposes: ["reply"], validUntil: null, caseId: null, source: { namespace: "attachment-test", eventId: id, revision: 1, actor: "owner", derivedFrom: [] } });
   const first = record("first"), second = record("second"), pending = prepare(f.service, 2); await f.service.upload("unified", pending.id, 1, chunks(Buffer.alloc(2)));
+  const expectCollected = captureBlob(f, pending.id);
   f.service.link("unified", pending.id, 1, first.id, 1); f.service.link("unified", pending.id, 1, second.id, 1);
   f.vault.deleteRecord("unified", first.id, 1); expect(await download(f.service, pending.id)).toHaveLength(2);
   f.db.exec("CREATE TRIGGER fail_attachment_delete BEFORE UPDATE ON personal_attachments BEGIN SELECT RAISE(ABORT,'rollback'); END;");
   expect(() => f.vault.deleteRecord("unified", second.id, 1)).toThrow("rollback"); expect(await download(f.service, pending.id)).toHaveLength(2);
   f.db.exec("DROP TRIGGER fail_attachment_delete"); f.vault.deleteRecord("unified", second.id, 1);
-  expect(readdirSync(f.root)).toEqual([]); expect(() => f.service.download("unified", pending.id, 1)).toThrow("不存在");
+  expectCollected(); expect(() => f.service.download("unified", pending.id, 1)).toThrow("不存在");
 });
 it("UPGRADE.T02.807 scope, path, cursor, length and concurrency bounds fail closed", async () => {
   const f = await fixture(); const first = prepare(f.service, 1), second = prepare(f.service, 1, "second");
@@ -93,23 +123,25 @@ it("UPGRADE.T02.807 scope, path, cursor, length and concurrency bounds fail clos
 });
 it("UPGRADE.T02.808 disk restart keeps ready bytes and pending visibility without reusing an interrupted key", async () => {
   const f = await fixture(), bytes = Buffer.alloc(1024 * 1024, 7), pending = prepare(f.service, bytes.length);
-  let oldFrame = "";
+  let oldFrame = "", oldBlob = "";
   await expect(f.service.upload("unified", pending.id, 1, (async function* () {
-    yield bytes; oldFrame = readFileSync(join(f.root, readdirSync(f.root)[0]!, "0.chunk"), "utf8"); throw new Error("interrupted");
+    yield bytes; oldBlob = blobId(f.db, pending.id); oldFrame = readFileSync(join(f.root, oldBlob, "0.chunk"), "utf8"); throw new Error("interrupted");
   })())).rejects.toThrow("interrupted");
+  expectFailedAttempt(f, pending.id, 1);
   await f.service.dispose(); f.vault.dispose(); f.db.close();
   const db = new Database(join(f.directory, "vault.sqlite")), vault = new PersonalVault(db, () => 1_900_000_002_000), service = new PersonalAttachments(db, vault, f.root);
   Object.assign(f.resource, { db, vault, service }); await vault.unlock("attachment-test-recovery-phrase");
   expect(service.list("unified").attachments[0]).toMatchObject({ id: pending.id, state: "pending" });
   await service.upload("unified", pending.id, 1, chunks(bytes));
-  const newFrame = readFileSync(join(f.root, readdirSync(f.root)[0]!, "0.chunk"), "utf8"); expect(newFrame).not.toBe(oldFrame);
+  const newBlob = blobId(db, pending.id); expect(newBlob).not.toBe(oldBlob);
+  const newFrame = readFileSync(join(f.root, newBlob, "0.chunk"), "utf8"); expect(newFrame).not.toBe(oldFrame);
   expect(await download(service, pending.id)).toEqual(bytes);
 });
 it("UPGRADE.T02.809 incomplete pin manifests fail atomically and commit failure leaves retryable pending", async () => {
   const f = await fixture(), pending = prepare(f.service, 4);
   f.db.exec("CREATE TRIGGER fail_upload_commit BEFORE UPDATE ON personal_objects WHEN NEW.kind='attachment' BEGIN SELECT RAISE(ABORT,'commit failed'); END;");
   await expect(f.service.upload("unified", pending.id, 1, chunks(Buffer.alloc(4)))).rejects.toThrow("commit failed");
-  expect(f.service.list("unified").attachments[0]!.state).toBe("pending"); expect(readdirSync(f.root)).toEqual([]);
+  expect(f.service.list("unified").attachments[0]!.state).toBe("pending"); expectFailedAttempt(f, pending.id, 1);
   f.db.exec("DROP TRIGGER fail_upload_commit"); await f.service.upload("unified", pending.id, 1, chunks(Buffer.alloc(4)));
   f.db.prepare("DELETE FROM personal_attachment_files").run();
   expect(() => f.db.transaction(() => attachmentBackupManifest(f.db, "incomplete")).immediate()).toThrow("Incomplete");
@@ -226,7 +258,7 @@ it("UPGRADE.T02.818 attachment state and bounded audit commit atomically, retrie
   expect(f.service.list("unified").attachments).toEqual([]); expect(f.db.prepare("SELECT id FROM personal_objects WHERE kind='attachment'").all()).toEqual([]); resume();
   const pending = prepare(f.service, 2); prepare(f.service, 2);
   fail("attachment.stored"); await expect(f.service.upload("unified", pending.id, 1, chunks(Buffer.from("ok")))).rejects.toThrow("audit unavailable");
-  expect(f.service.list("unified").attachments[0]!.state).toBe("pending"); expect(readdirSync(f.root)).toEqual([]);
+  expect(f.service.list("unified").attachments[0]!.state).toBe("pending"); expectFailedAttempt(f, pending.id, 1);
   expect(f.db.prepare("SELECT * FROM personal_attachment_files").all()).toEqual([]); resume();
   await f.service.upload("unified", pending.id, 1, chunks(Buffer.from("ok")));
   const record = f.vault.saveRecord({ spaceId: "unified", semanticKey: "private label", text: "private body", kind: "fact", purposes: ["reply"], validUntil: null, caseId: null,

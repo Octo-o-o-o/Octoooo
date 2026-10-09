@@ -1,4 +1,10 @@
 export const personalHttpRoutes = [
+  { method: "GET", url: "/v3/owner/personal/cases", useCase: "personal.cases" },
+  { method: "POST", url: "/v3/owner/personal/cases", useCase: "personal.createCase" },
+  { method: "POST", url: "/v3/owner/personal/case-actions", useCase: "personal.caseAction" },
+  { method: "GET", url: "/v3/owner/personal/case-history", useCase: "personal.caseHistory" },
+  { method: "GET", url: "/v3/owner/personal/case-version", useCase: "personal.caseVersion" },
+
   { method: "GET", url: "/v3/owner/personal/export-content", useCase: "personal.downloadExport" },
   { method: "GET", url: "/v3/owner/personal/local-unlock", useCase: "personal.localUnlockStatus" },
   { method: "POST", url: "/v3/owner/personal/local-unlock", useCase: "personal.localUnlockManage" },

@@ -5948,6 +5948,199 @@
         ],
         "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
       }
+    },
+    "/v3/owner/personal/cases": {
+      "get": {
+        "operationId": "personal.cases",
+        "summary": "personal.cases",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.cases",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-case-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-cases.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.createCase",
+        "summary": "personal.createCase",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.createCase",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-case-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_cases",
+          "personal_case_revisions",
+          "personal_case_state",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-case.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/case-actions": {
+      "post": {
+        "operationId": "personal.caseAction",
+        "summary": "personal.caseAction",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.caseAction",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-case-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_cases",
+          "personal_case_revisions",
+          "personal_case_state",
+          "personal_audit",
+          "personal_dispatches"
+        ],
+        "x-side-effects": [
+          "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-case-action.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/case-history": {
+      "get": {
+        "operationId": "personal.caseHistory",
+        "summary": "personal.caseHistory",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.caseHistory",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-case-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-case-history.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/case-version": {
+      "get": {
+        "operationId": "personal.caseVersion",
+        "summary": "personal.caseVersion",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.caseVersion",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-case-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-case-version.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {

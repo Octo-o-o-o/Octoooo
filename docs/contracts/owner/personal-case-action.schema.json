@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-case-action:1",
+  "anyOf": [
+    {
+      "$ref": "urn:octoooo:schema:owner-personal-case:1"
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deleted": {
+          "const": true
+        },
+        "remoteState": {
+          "const": "unknown"
+        },
+        "externalRetention": {
+          "const": "not_erased"
+        }
+      },
+      "required": [
+        "deleted",
+        "remoteState",
+        "externalRetention"
+      ]
+    }
+  ]
+}

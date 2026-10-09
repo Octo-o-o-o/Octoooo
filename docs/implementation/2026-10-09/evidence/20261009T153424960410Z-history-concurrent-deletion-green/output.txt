@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-history-concurrency.test.ts" "tests/personal-history.test.ts" "tests/personal-history-review.test.ts" "tests/personal-history-backup.test.ts" "tests/personal-export.test.ts" "tests/personal-search.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  6 passed (6)
+      Tests  42 passed (42)
+   Start at  23:34:27
+   Duration  7.40s (transform 1.67s, setup 367ms, import 4.71s, tests 7.72s, environment 0ms)
+

@@ -1,0 +1,43 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-cases-ui.test.ts (3 tests | 2 failed | 1 skipped) 38088ms
+   × UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review 13227ms
+   × UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session 24860ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-cases-ui.test.ts > UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review
+TimeoutError: locator.inputValue: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('修订说明', { exact: true })[22m
+
+ ❯ tests/personal-cases-ui.test.ts:64:52
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |chromium| tests/personal-cases-ui.test.ts > UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session
+AssertionError: expected '' to be '新轮询后的草稿不能被旧失败擦除' // Object.is equality
+
+- Expected
++ Received
+
+- 新轮询后的草稿不能被旧失败擦除
+
+ ❯ tests/personal-cases-ui.test.ts:94:53
+     92|  // A real UI action provides a DOM turn after the rejected request's …
+     93|  await page.getByRole("button",{name:"添加期待",exact:true}).click();
+     94|  expect(await page.getByLabel("事项原话").inputValue()).toBe("新轮询后的草稿不能被旧失…
+       |                                                     ^
+     95|  } finally { release(); await page.unrouteAll({behavior:"wait"}); }
+     96| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 skipped (3)
+   Start at  23:35:55
+   Duration  41.87s (transform 1.32s, setup 145ms, import 3.46s, tests 38.09s, environment 0ms)
+

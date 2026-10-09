@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-case:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 36,
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+    },
+    "spaceId": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "state": {
+      "enum": [
+        "open",
+        "active",
+        "waiting",
+        "paused",
+        "closed",
+        "abandoned"
+      ]
+    },
+    "controlGeneration": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "hardConstraintsRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "originOwner": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "anyvia"
+        },
+        "nodeId": {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "nodeId"
+      ]
+    },
+    "communicationHost": {
+      "const": "owner"
+    },
+    "rawStatement": {
+      "type": "string",
+      "maxLength": 8192,
+      "minLength": 1
+    },
+    "interpretation": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 8192,
+              "minLength": 1
+            },
+            "status": {
+              "const": "candidate"
+            }
+          },
+          "required": [
+            "text",
+            "status"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expectations": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "maxLength": 2048,
+        "minLength": 1
+      }
+    },
+    "hardConstraints": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "maxLength": 2048,
+        "minLength": 1
+      }
+    },
+    "latestAmendment": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 8192,
+              "minLength": 1
+            }
+          },
+          "required": [
+            "revision",
+            "text"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lastControlReason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 2048,
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "remote": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "const": "unknown"
+        },
+        "nativeRef": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "state",
+        "nativeRef"
+      ]
+    },
+    "executionConnected": {
+      "const": false
+    },
+    "createdAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "updatedAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "id",
+    "spaceId",
+    "revision",
+    "state",
+    "controlGeneration",
+    "hardConstraintsRevision",
+    "originOwner",
+    "communicationHost",
+    "rawStatement",
+    "interpretation",
+    "expectations",
+    "hardConstraints",
+    "latestAmendment",
+    "lastControlReason",
+    "remote",
+    "executionConnected",
+    "createdAt",
+    "updatedAt"
+  ]
+}

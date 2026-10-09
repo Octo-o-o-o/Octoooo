@@ -5,7 +5,9 @@ import { ClientError } from "../../modules/shared/client-error.js";
 import type { PersonalDispatchVault } from "../../modules/personal/ports/vault.js";
 
 /** Internal service: callers must authenticate owner operations and bind hosts from trusted transport identity. */
+export interface CaseGrantBinding { caseId: string; spaceId: string; controlGeneration: number; hardConstraintsRevision: number }
 export interface DispatchGrantInput {
+  caseBinding?: CaseGrantBinding;
   hostId: string; connectionId: string; sessionId: string; nativeRequestId: string | null;
   spaceId: string; purpose: string; recordIds: string[];
   parameterDigest: string; expiresAt: number;
@@ -152,7 +154,7 @@ export class PersonalDispatch {
   }
   private createGrantAt(input: DispatchGrantInput): DispatchGrant {
     const now = this.time();
-    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit"]) ||
+    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding"]) ||
       ![input.hostId,input.connectionId,input.sessionId,input.spaceId].every(identifier) ||
       (input.nativeRequestId !== null && !identifier(input.nativeRequestId)) ||
       typeof input.purpose !== "string" || !input.purpose || input.purpose.length > 100 ||
@@ -163,12 +165,18 @@ export class PersonalDispatch {
     }
     return this.db.transaction(() => {
       this.authority();
+      if (input.caseBinding !== undefined) {
+        const b = input.caseBinding;
+        if (!b || typeof b !== "object" || !keysOnly(b, ["caseId", "spaceId", "controlGeneration", "hardConstraintsRevision"]) || !identifier(b.caseId) || b.spaceId !== input.spaceId || !integer(b.controlGeneration,1) || !integer(b.hardConstraintsRevision,1)) throw new ClientError("事项授权绑定无效");
+        assertCaseBinding(this.db, this.vault, b);
+      }
       const available = this.vault.recordsByIds(input.spaceId, input.recordIds);
       for (const id of input.recordIds) if (!available.some(r => r.id === id && r.state === "confirmed" && r.purposes.includes(input.purpose))) fail("授权资料未确认、过期或用途不匹配");
       const grant: DispatchGrant = { ...structuredClone(input), id: randomUUID(), revision: 1, active: true };
       this.vault.writeServiceObject("dispatch_grant", grant.id, 1, grant);
       this.vault.writeServiceObject("dispatch_budget", `budget:${grant.id}`, 1,
         { callsReserved: 0, callsSettled: 0, costReservedMicros: 0, costSettledMicros: 0 } satisfies DispatchBudget);
+      if (grant.caseBinding) { const b = grant.caseBinding; this.db.prepare("INSERT INTO personal_case_grants VALUES(?,?,?,?,?)").run(grant.id,b.caseId,b.spaceId,b.controlGeneration,b.hardConstraintsRevision); }
       this.audit("dispatch.grant_created", grant.id, 1, now); return grant;
     }).immediate();
   }
@@ -220,6 +228,8 @@ export class PersonalDispatch {
       const objectId = `dispatch:${input.id}`;
       this.vault.writeServiceObject("dispatch", objectId, 1, intent);
       this.db.prepare("INSERT INTO personal_dispatches(id,object_id,state,revision,admitted_at,updated_at) VALUES(?,?,'pending',1,NULL,?)").run(input.id,objectId,now);
+      const grant = this.grant(input.grantId).value;
+      if (grant.caseBinding) this.db.prepare("INSERT INTO personal_case_dispatches VALUES(?,?)").run(input.id,grant.caseBinding.caseId);
       this.audit("dispatch.pending", input.id, 1, now);
       return { id: input.id, state: "pending" as const, revision: 1 };
     }).immediate();
@@ -231,6 +241,11 @@ export class PersonalDispatch {
       grant.revision !== b.grantRevision || grant.hostId !== b.hostId || grant.connectionId !== b.connectionId ||
       grant.sessionId !== b.sessionId || grant.nativeRequestId !== b.nativeRequestId || grant.parameterDigest !== b.parameterDigest || dispatchEffectDigest(intent.input.payload) !== b.parameterDigest ||
       b.expiresAt > grant.expiresAt || intent.input.maxCostMicros > grant.maxCostMicros) return fail("出站授权、代次、效果或期限已失效");
+    if (grant.caseBinding) {
+      assertCaseBinding(this.db, this.vault, grant.caseBinding);
+      const link = this.db.prepare("SELECT * FROM personal_case_grants WHERE grant_id=?").get(grant.id) as {case_id:string;space_id:string;control_generation:number;hard_constraints_revision:number}|undefined;
+      if (!link || link.case_id !== grant.caseBinding.caseId || link.space_id !== grant.spaceId || link.control_generation !== grant.caseBinding.controlGeneration || link.hard_constraints_revision !== grant.caseBinding.hardConstraintsRevision) return fail("事项授权关联缺失或变化");
+    }
     const boundIds=Object.keys(b.recordRevisions);
     if(boundIds.length!==grant.recordIds.length || grant.recordIds.some(id=>!Object.hasOwn(b.recordRevisions,id))) {
       return fail("出站资料版本集合必须与授权资料范围完整一致");
@@ -349,5 +364,50 @@ export class PersonalDispatch {
       if (row.state === "admitted") return this.transition(row,"unknown",now);
       return {id,state:row.state,revision:row.revision};
     }).immediate();
+  }
+}
+
+function assertCaseBinding(db: Database.Database, vault: PersonalDispatchVault, binding: CaseGrantBinding): void {
+  const row = db.prepare("SELECT revision,space_id,state,control_generation,hard_constraints_revision,hard_constraints_count FROM personal_cases WHERE id=?").get(binding.caseId) as {revision:number;space_id:string;state:string;control_generation:number;hard_constraints_revision:number;hard_constraints_count:number}|undefined;
+  if (!row || row.space_id !== binding.spaceId || !["open","active","waiting"].includes(row.state) || row.control_generation !== binding.controlGeneration || row.hard_constraints_revision !== binding.hardConstraintsRevision) return fail("事项已暂停、接管或限制已变化");
+  const authenticated=vault.caseDispatchState(binding.spaceId,binding.caseId);
+  if (!authenticated || authenticated.revision!==row.revision || authenticated.state!==row.state ||
+    authenticated.controlGeneration!==row.control_generation || authenticated.hardConstraintsRevision!==row.hard_constraints_revision ||
+    authenticated.hardConstraintsCount!==row.hard_constraints_count) throw new ClientError("事项授权投影与加密正文不一致",422);
+  if (!Number.isSafeInteger(row.hard_constraints_count) || row.hard_constraints_count !== 0) throw new ClientError("事项包含尚未编译的硬约束，当前不能创建或执行该事项授权",422);
+}
+/** Internal restriction-only SQL boundary. Caller owns the same vault transaction/clock; never a public transaction bypass. */
+export function tightenCaseDispatches(db: Database.Database, vault: PersonalDispatchVault & { usesDatabase(db: Database.Database): boolean }, caseId: string, now: number): void {
+  if (!vault.usesDatabase(db) || !db.inTransaction || !identifier(caseId) || !integer(now)) throw new ClientError("事项收紧需要已有事务",409);
+  const links = db.prepare("SELECT grant_id FROM personal_case_grants WHERE case_id=?").all(caseId) as Array<{grant_id:string}>;
+  for (const link of links) {
+    const item = vault.readServiceObject<DispatchGrant>("dispatch_grant",link.grant_id);
+    if (!item || item.value.caseBinding?.caseId !== caseId) return fail("事项授权关联损坏");
+    if (!item.value.active) continue;
+    item.value.active=false; item.value.revision++;
+    vault.writeServiceObject("dispatch_grant",link.grant_id,item.revision+1,item.value);
+    db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('dispatch.case_revoked',?,?,?)").run(link.grant_id,item.value.revision,now);
+  }
+  const rows = db.prepare("SELECT d.id,d.state,d.revision FROM personal_dispatches d JOIN personal_case_dispatches c ON c.dispatch_id=d.id WHERE c.case_id=? AND d.state IN ('pending','admitted')").all(caseId) as DispatchRow[];
+  for (const row of rows) {
+    const state = row.state === "pending" ? "cancelled" : "unknown";
+    db.prepare("UPDATE personal_dispatches SET state=?,revision=revision+1,updated_at=? WHERE id=?").run(state,now,row.id);
+    db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES(?,?,?,?)").run(`dispatch.case_${state}`,row.id,row.revision+1,now);
+  }
+  // No reservation is released; only existing native reconciliation may settle an admitted/unknown attempt.
+}
+
+/** Same deletion transaction as Case tombstone/history wipe; keep bindings/reservations/receipts for reconciliation. */
+export function redactCaseDispatchPayloads(db: Database.Database, vault: PersonalDispatchVault & {usesDatabase(db:Database.Database):boolean}, caseId:string, now:number):void {
+  if(!vault.usesDatabase(db)||!db.inTransaction||!identifier(caseId)||!integer(now))throw new ClientError("事项删除需已有事务",409);
+  const rows=db.prepare("SELECT d.id,d.object_id,d.state,d.revision FROM personal_dispatches d JOIN personal_case_dispatches c ON c.dispatch_id=d.id WHERE c.case_id=?").all(caseId) as DispatchRow[];
+  for(const row of rows){
+    const item=vault.readServiceObject<Intent>("dispatch",row.object_id);if(!item) return fail("事项派发对象缺失，不能漏清正文");
+    if(item.value.payloadErased)continue;
+    item.value.input.payload=null;item.value.payloadErased=true;if(item.value.permit)item.value.permit.consumed=true;
+    vault.writeServiceObject("dispatch",row.object_id,item.revision+1,item.value);
+    const state=row.state==="pending"?"cancelled":row.state==="admitted"?"unknown":row.state;
+    db.prepare("UPDATE personal_dispatches SET state=?,revision=revision+1,updated_at=? WHERE id=?").run(state,now,row.id);
+    db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('dispatch.case_payload_erased',?,?,?)").run(row.id,row.revision+1,now);
   }
 }
