@@ -1,3 +1,4 @@
+import {packageMacMcpCredentials} from "./package-mac-mcp-credentials.js";
 import { packagePrivateDescriptors } from "./package-private-fds.js";
 import { packageMacLocalHelper } from "./package-mac-local-helper.js";
 import { pathToFileURL } from "node:url";
@@ -45,7 +46,7 @@ export async function buildDesktop(): Promise<{ app: string; dmg: string; direct
   mkdirSync(join(resources, "gateway"));
   execFileSync("tar", ["-xzf", installer.tarball, "--strip-components=1", "-C", join(resources, "gateway")], { timeout: 60000 });
   const arch = process.arch === "x64" ? "x86_64" : "arm64";
-  const sources = readdirSync("surfaces/desktop/macos").filter((name) => name.endsWith(".swift")).map((name) => join("surfaces/desktop/macos", name));
+  const sources = readdirSync("surfaces/desktop/macos").filter((name) => name.endsWith(".swift") && name !== "McpCredentialLauncher.swift").map((name) => join("surfaces/desktop/macos", name));
   execFileSync("xcrun", ["swiftc", "-swift-version", "5", "-O", "-target", `${arch}-apple-macosx13.0`, ...sources, "-framework", "AppKit", "-framework", "SwiftUI", "-framework", "WebKit", "-framework", "ServiceManagement", "-o", join(contents, "MacOS/Anyvia")], { timeout: 180000, stdio: "pipe" });
   const iconset = join(directory, "AppIcon.iconset"); mkdirSync(iconset);
   for (const size of [16, 32, 128, 256, 512]) {
@@ -78,6 +79,8 @@ export async function buildDesktop(): Promise<{ app: string; dmg: string; direct
     privateDescriptorsSHA256 = packagePrivateDescriptors({ gatewayDirectory: join(resources, "gateway", "runtime"), nativeDirectory: join("surfaces", "desktop", "macos", "native"), nodeIncludeDirectory: join(directory, "node-headers"), arch, identity }).addonSHA256;
     packageMacLocalHelper(contents, { identity, teamId: localTeam, provisioningProfile: localProfile, arch });
   }
+  const mcpProfile=process.env.ANYVIA_MCP_KEYCHAIN_PROFILE, mcpTeam=process.env.ANYVIA_MCP_KEYCHAIN_TEAM_ID;
+  if(mcpProfile||mcpTeam){if(!mcpProfile||!mcpTeam||!identity)throw new Error("MCP Keychain packaging requires explicit product signing/profile/team");packageMacMcpCredentials(contents,{identity,teamId:mcpTeam,provisioningProfile:mcpProfile,arch,nodeIncludeDirectory:join(directory,"node-headers")});}
   sign(app);
   execFileSync("codesign", ["--verify", "--deep", "--strict", app], { stdio: "pipe" });
   symlinkSync("/Applications", join(staging, "Applications"));

@@ -1,0 +1,13 @@
+$ vitest run --project node --maxWorkers=2 "tests/mcp-client-lifecycle" "tests/mcp-platform-credentials/cleanup-concurrency.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"case":"866","absolute":true,"duplicateHost":false,"status":400}
+{"case":"866","absolute":false,"duplicateHost":true,"status":400}
+{"case":"865","differentStableIds":true,"tokenExposedThroughWrongReference":false}
+
+ Test Files  8 passed (8)
+      Tests  20 passed (20)
+   Start at  05:46:22
+   Duration  7.32s (transform 554ms, setup 367ms, import 2.87s, tests 9.76s, environment 1ms)
+

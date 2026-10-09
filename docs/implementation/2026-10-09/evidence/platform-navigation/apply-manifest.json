@@ -1,0 +1,137 @@
+[
+  {
+    "path": "apps/gateway/src/adapters/mcp-client-cli.ts",
+    "beforeSHA256": "d6f45f492b92090ce15f9a4f31625a3abb1f847f5dc7319b55e7f3b6c691215e",
+    "afterSHA256": "d005cddcaafc92564232606c72d81745a86d1aabf79ab7b5579b03f46f98598d"
+  },
+  {
+    "path": "apps/gateway/src/adapters/mcp-client-credentials.ts",
+    "beforeSHA256": "e1b057399c23f214ce9d989397b1ec1ac3dcf8b61dcd4277d4f3ddab6bd21880",
+    "afterSHA256": "348b1c4627d2b3c7372136a44d315b2ef468c2473536451ed45d3b98400dbc58"
+  },
+  {
+    "path": "apps/gateway/src/adapters/mcp-credential-protection.ts",
+    "beforeSHA256": null,
+    "afterSHA256": "d5dd6d37ca41738f9719603bcc296164c4ccaec5fc0d3f98dcdf4db15d0d21f7"
+  },
+  {
+    "path": "apps/gateway/src/adapters/mcp-mac-protection.ts",
+    "beforeSHA256": null,
+    "afterSHA256": "b68374dfddefa701b2f369f00fe638c791891f548b4ed4e653fffb71eaa0c770"
+  },
+  {
+    "path": "apps/gateway/src/adapters/mcp-secret-mount.ts",
+    "beforeSHA256": null,
+    "afterSHA256": "f551f4054ee896887f71474e333fdc7d6ef1b000b1a5b9dc12896eeaa9bfadf2"
+  },
+  {
+    "path": "apps/gateway/src/adapters/mcp-stdio.ts",
+    "beforeSHA256": "70fbc9d93aa564871823cfca50b4face1c55253d7a813d56a3f73a7eeeb29988",
+    "afterSHA256": "7d6841d90c58242d51629938bf60304ac98f23df122a24cb76bdb71f576007c1"
+  },
+  {
+    "path": "scripts/build-desktop.ts",
+    "beforeSHA256": "2c5cd8760b24d79bbf0bc5fca2dc5e7c4b67fb3d1bfd8ad0a9df2e158a2b6f62",
+    "afterSHA256": "57496cb75c239ba40527fe25e721264e577e784aaacf856d862beb8b63af1534"
+  },
+  {
+    "path": "scripts/package-mac-mcp-credentials.ts",
+    "beforeSHA256": null,
+    "afterSHA256": "4de1a18e2faf61ea3ab770d31037f947dbda909281395775ae2141cccb4cda79"
+  },
+  {
+    "path": "surfaces/desktop/macos/McpCredentialLauncher.swift",
+    "beforeSHA256": null,
+    "afterSHA256": "86b1ab0ac2f7f87b5e5875cd3b3a78642baaf63be64cfda6e091de71bff7d95d"
+  },
+  {
+    "path": "surfaces/desktop/macos/native/McpKeychainCore.m",
+    "beforeSHA256": null,
+    "afterSHA256": "c0a5742eabe569276d423ddb287e81c107478dfcfa9707f8b035e24d57f47c9d"
+  },
+  {
+    "path": "surfaces/desktop/macos/native/McpKeychainCore.h",
+    "beforeSHA256": null,
+    "afterSHA256": "f54dcfba897fae3a28db6d4a7d37792531fcb6b7428b024fc374d006f17b0593"
+  },
+  {
+    "path": "surfaces/desktop/macos/native/McpCredentialHelper.m",
+    "beforeSHA256": null,
+    "afterSHA256": "9c20ef7cfd32a41ee484c092099adce62179c1d3494060ff1284e8abbf37a5b5"
+  },
+  {
+    "path": "surfaces/desktop/macos/native/mcp-private-channel.m",
+    "beforeSHA256": null,
+    "afterSHA256": "6e2bbbd6e80ae09b332a00f4df51e39d465f4e3b2b5b968b6f04cf9838f04ba8"
+  },
+  {
+    "path": "tests/mcp-platform-credentials/linux-secret-mount.test.mjs",
+    "beforeSHA256": null,
+    "afterSHA256": "5be23535511c5cbbba9563b7448d4caf59249f4c0621973a192869ebd22b88c0"
+  },
+  {
+    "path": "tests/mcp-platform-credentials/linux-ledger.test.mjs",
+    "beforeSHA256": null,
+    "afterSHA256": "7fae34e2407ca6a17cca8d3443d465a92b7bac13975ead24b7a198e00e716495"
+  },
+  {
+    "path": "tests/mcp-platform-credentials/macos-unsigned.test.cjs",
+    "beforeSHA256": null,
+    "afterSHA256": "1c29df7a8542f92924e20cff99c0d678ff186c6bdcbfb1593629b99029c8c2ef"
+  },
+  {
+    "path": "tests/mcp-platform-credentials/linux-stdio.node.ts",
+    "beforeSHA256": null,
+    "afterSHA256": "22eb4f54b1fb7c1061c2841d391bcb879d51e38e73082bc66ca602e1a2f73fb2"
+  },
+  {
+    "path": "tests/mcp-platform-credentials/linux-stdio-child.ts",
+    "beforeSHA256": null,
+    "afterSHA256": "ea1c272024d85c50a10ce2956c22e067582b968151a74167e4498945eaa0044b"
+  },
+  {
+    "path": "scripts/test-mcp-linux-credentials.ts",
+    "beforeSHA256": null,
+    "afterSHA256": "9a86d5a9defdf887df7d94e62857b409438e0a1bdbd17dae4b995080e53019a2"
+  },
+  {
+    "path": "surfaces/desktop/macos/McpProcessExit.swift",
+    "beforeSHA256": null,
+    "afterSHA256": "144da2d4ea63ee7bb4ba24a14ecd0b8fa310e97f44b8ee227bb3f1aedced448e"
+  },
+  {
+    "path": "tests/mcp-platform-credentials/macos-exit.swift",
+    "beforeSHA256": null,
+    "afterSHA256": "ae91531c76cf167fc9ba7ef44e822dd7462226752a5f077a851f26f73977f4df"
+  },
+  {
+    "path": "apps/web/src/owner/main.tsx",
+    "beforeSHA256": "d45cbf956c4f3b1cc98816943def5c6695079473896a6c7ca15a6e0be2301c4d",
+    "afterSHA256": "e487059f006770d3cf0c3f6fddebbd5dc2265593e40030532a90042d84fc9109"
+  },
+  {
+    "path": "apps/web/src/owner/product-navigation.tsx",
+    "beforeSHA256": null,
+    "afterSHA256": "5a9bfe87b95f891d7c5c1719f1c9bf5ec1ede7f4b7205da444033210f0e7f746"
+  },
+  {
+    "path": "tests/product-navigation-ui.test.ts",
+    "beforeSHA256": null,
+    "afterSHA256": "4eb213fe4a11f0e1c31a5649a798f494dc1a752b99fbf81caead0d74dd6b4503"
+  },
+  {
+    "path": "vitest.config.ts",
+    "beforeSHA256": "bbbe766db0a2246ab2a1e8a1278eee62120e550d5d621ccc7fe2e3d450e09887",
+    "afterSHA256": "3a9ce09d5e65bfa26f5e26aa85cca24d5dbcca1732898177ceade2f64f78d8b7"
+  },
+  {
+    "path": "vitest.browser.config.ts",
+    "beforeSHA256": "d66c72a90f1e0f0c46e3417101b5996932e4cf61aba68c252ad3bb605aa55486",
+    "afterSHA256": "03dedd1b41f5047d593d2f43af41a149723d571c9f937d4a3b6a185fa5525722"
+  },
+  {
+    "path": "tests/mcp-platform-credentials/cleanup-concurrency.test.ts",
+    "beforeSHA256": null,
+    "afterSHA256": "e6b4e467cbe3538ce64ef7f6cc361b1e04dbc7b851b38eafddbbc29a202ff96b"
+  }
+]

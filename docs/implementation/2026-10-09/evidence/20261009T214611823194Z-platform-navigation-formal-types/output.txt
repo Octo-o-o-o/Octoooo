@@ -1,0 +1,6 @@
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+tests/mcp-platform-credentials/linux-stdio-child.ts(2,31): error TS2379: Argument of type '{ credentialPath: string | undefined; }' is not assignable to parameter of type '{ credentialPath?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'credentialPath' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+[ELIFECYCLE] Command failed with exit code 1.

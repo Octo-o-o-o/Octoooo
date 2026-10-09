@@ -1,0 +1,10 @@
+$ vitest run --config vitest.browser.config.ts "tests/product-navigation-ui.test.ts" "tests/personal-cases-ui.test.ts" "tests/personal-obligations-ui.test.ts" "tests/personal-drafts-owner-ui.test.ts" "--maxWorkers=1"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  12 passed (12)
+      Tests  63 passed (63)
+   Start at  05:47:40
+   Duration  292.70s (transform 12.60s, setup 894ms, import 60.42s, tests 475.22s, environment 1ms)
+

@@ -1,0 +1,20 @@
+TAP version 13
+# Subtest: UPGRADE.T04.870 real Mac Node22 unsigned parent cannot access dedicated credential channel
+ok 1 - UPGRADE.T04.870 real Mac Node22 unsigned parent cannot access dedicated credential channel
+  ---
+  duration_ms: 807.580708
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 850.039958
+{"case":"exit0","waitStatus":0,"actual":0,"expected":0}
+{"case":"exit7","waitStatus":1792,"actual":7,"expected":7}
+{"case":"SIGTERM","waitStatus":15,"actual":143,"expected":143}
+{"case":"SIGKILL","waitStatus":9,"actual":137,"expected":137}

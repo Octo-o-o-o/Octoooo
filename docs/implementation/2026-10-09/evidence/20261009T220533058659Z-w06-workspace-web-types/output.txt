@@ -1,0 +1,1 @@
+artifacts/w06-workspace-projection-development/runtime/protocol/src/owner-schema-runtime.ts(3,30): error TS2591: Cannot find name 'node:fs'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.

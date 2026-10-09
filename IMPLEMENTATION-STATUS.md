@@ -270,3 +270,18 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - 当前正式轮换/受控MCP/Windows凭据整合gate213339291803Z通过，198文件1919pass/3skip；实际delivery214238617468Z通过，均源码/制品双稳定。准备本批检查点提交，不是完整候选或上线。
 - Mac平台启动器信号退出码实际原生红/绿，完整固定版swift编译通过；signed Keychain正向仍未验收。新发现cleanup跨连接竞态和迟到commit孤立密钥，两项明确故障注入测试原版红/修复绿，尚待平台包正式整合；原冻结包不改写。
 - W06导航包待正式整合，下一空间/历史投影继续；W07正式官方空账号握手与生命周期继续装配；W08 ACP SDK软件transport/Human合同继续，未把软件测试计为Gemini/Cursor/Hermes账号能力。所有已有真实设备/账号/审核阻塞及两项Windows WebKit媒体、Case422未复现原因仍开放。
+
+## 当前持续推进点（2026-10-10 05:54）
+
+- 已提交a44469e保存轮换/controlled/Windows增量和证据；当前正式工作区另合入平台凭据/Owner导航27路径＋root独立修复。Mac清理并发与迟到commit、Mac退出信号码已修，原红证据保留，详见platform-navigation-integration.md。
+- 当前正式Windows服务20/20、Linux真实Node22/SQLite/OAuth/stdin7/7、Mac未签名拒绝1/1及实际退出码探针均通过；正式完整类型、lint、架构边界通过。Mac正向签名Keychain未验收。
+- 三浏览器214737217042Z为12文件63/63通过，源码/制品双稳定；导航ID纠正T07.810–814，旧日志不改写。Case422本次通过仍保留原未归因超时；Windows WebKit媒体两项未关闭。390px真实截图仍旧Console，完整视觉不宣称完成。
+- W06第二切片只读一致历史/跨Case待回应继续HTTP/UI接线；W07配对、原实例取消、原生试运行回复与来源保存继续；W08已分别真实无账号initialize Gemini/Cursor/Hermes，通用生产ACP接线继续，均非真实账号推理验收。W09在前置合同基础上开始官方协议准备，尚未实现。当前批完整gate/delivery接续，不停在检查点。
+
+## 当前持续推进点（2026-10-10 06:05）
+
+- 平台/导航完整gate215507323244Z：1921pass/3skip、199pass文件/1skip；源码稳定，新Gateway构建改变制品。实际delivery220244784475Z通过且双稳定。准备本批检查点提交，仍不是完整产品验收。
+- W06第二切片独立共享space/历史/跨Case pending和paper品牌进入真实UI验证；W07独立Codex连接中心29+服务/三引擎UI验证后冻结；W08继续唯一Dispatch ACP invocation，不授权未知builtin能力。
+- W09 OpenCode官方1.18.35（源码tag53d1eabb、真实exe SHA83567c13cc5e361ded7e48351cb024cd4503285960d82c30fc585194da46d757）空私有环境health/schema实际通过，未认证schema401；实际OpenAPI162路径SHA46db986090aae41846cd6dbe16225a1d883f0bbcb4c48814008d3f6ce140aa5c。原生空session探针可创建但权限请求未成pending，内联v1权限与v2实际配置差异仍诊断，禁止因此开放任务；没有账户/推理/工具执行。证据与源码在artifacts/w09-server-connectors-development；OpenClaw官方两包2026.9.9已下载SHA512核验，wire4尚未真实Gateway验收。
+
+- W09后续220426081159Z官方原生探针通过：写入私有实际v2权限文件，并有界等待/api/agent真实策略加载后，合成无执行permission进入pending、reject获204、后续精确request404；未创建模型turn/工具执行。启动health不代表异步plugin/config已就绪，必须等待精确生效策略，不能只sleep或假定inline配置已用。权限事件不在SessionDurableEvent union，后续重连必须独立pending对账，不虚构同一durable序号。

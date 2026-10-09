@@ -1,0 +1,16 @@
+$ eslint .
+
+C:\WorkSpace\Octoooo\tests\mcp-platform-credentials\macos-unsigned.test.cjs
+  1:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  1:14  error  'require' is not defined                 no-undef
+  1:48  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  1:48  error  'require' is not defined                 no-undef
+  2:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:19  error  'require' is not defined                 no-undef
+  4:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  4:16  error  'require' is not defined                 no-undef
+  5:36  error  'Buffer' is not defined                  no-undef
+
+✖ 9 problems (9 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

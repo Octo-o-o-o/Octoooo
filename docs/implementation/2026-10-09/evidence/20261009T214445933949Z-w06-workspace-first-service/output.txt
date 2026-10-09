@@ -1,0 +1,93 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts (4 tests | 4 failed) 21ms
+   × UPGRADE.T07.830 workspace projects exact historical revisions and no authority writes 12ms
+   × UPGRADE.T07.831 workspace cursor binds purpose space limit and original authority; edits and deletes invalidate 3ms
+   × UPGRADE.T07.832 workspace scans bounded unrelated audit rows with honest empty continuation 2ms
+   × UPGRADE.T07.833 workspace rejects reading inside an uncommitted writer and async callbacks 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts > UPGRADE.T07.830 workspace projects exact historical revisions and no authority writes
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts:11:12
+      9|
+     10| async function fixture(){
+     11|   const db=new Database(":memory:"),vault=new PersonalVault(db,()=>190…
+       |            ^
+     12|   await vault.initialize("public synthetic workspace fixture recovery"…
+     13|   const cases=new PersonalCases(db,vault),history=new PersonalWorkspac…
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts:18:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts > UPGRADE.T07.831 workspace cursor binds purpose space limit and original authority; edits and deletes invalidate
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts:11:12
+      9|
+     10| async function fixture(){
+     11|   const db=new Database(":memory:"),vault=new PersonalVault(db,()=>190…
+       |            ^
+     12|   await vault.initialize("public synthetic workspace fixture recovery"…
+     13|   const cases=new PersonalCases(db,vault),history=new PersonalWorkspac…
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts:30:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts > UPGRADE.T07.832 workspace scans bounded unrelated audit rows with honest empty continuation
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts:11:12
+      9|
+     10| async function fixture(){
+     11|   const db=new Database(":memory:"),vault=new PersonalVault(db,()=>190…
+       |            ^
+     12|   await vault.initialize("public synthetic workspace fixture recovery"…
+     13|   const cases=new PersonalCases(db,vault),history=new PersonalWorkspac…
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts:41:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts > UPGRADE.T07.833 workspace rejects reading inside an uncommitted writer and async callbacks
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts:11:12
+      9|
+     10| async function fixture(){
+     11|   const db=new Database(":memory:"),vault=new PersonalVault(db,()=>190…
+       |            ^
+     12|   await vault.initialize("public synthetic workspace fixture recovery"…
+     13|   const cases=new PersonalCases(db,vault),history=new PersonalWorkspac…
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-history.test.ts:50:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  05:44:50
+   Duration  1.22s (transform 382ms, setup 0ms, import 896ms, tests 21ms, environment 0ms)
+

@@ -1,0 +1,10 @@
+import {build} from 'esbuild';
+import {mkdtempSync,copyFileSync,mkdirSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {spawnSync} from 'node:child_process';
+if(process.platform!=='linux'||process.versions.node.split('.')[0]!=='22')throw new Error('Real Linux + pinned Node22 runtime required');
+const parent=resolve('artifacts/mcp-linux-credentials');mkdirSync(parent,{recursive:true});const out=mkdtempSync(join(parent,'run-'));
+await build({entryPoints:{'mcp-client-credentials':'apps/gateway/src/adapters/mcp-client-credentials.ts','mcp-client-cli':'apps/gateway/src/adapters/mcp-client-cli.ts','linux-stdio.test':'tests/mcp-platform-credentials/linux-stdio.node.ts','linux-stdio-child':'tests/mcp-platform-credentials/linux-stdio-child.ts','linux-secret-mount':'apps/gateway/src/adapters/mcp-secret-mount.ts'},bundle:true,platform:'node',format:'esm',external:['better-sqlite3'],outdir:out,outExtension:{'.js':'.mjs'},banner:{js:'import {createRequire as __anyviaPlatformRequire} from "node:module";const require=__anyviaPlatformRequire(import.meta.url);'}});
+for(const name of ['linux-secret-mount.test.mjs','linux-ledger.test.mjs'])copyFileSync(join('tests/mcp-platform-credentials',name),join(out,name));
+const result=spawnSync(process.execPath,['--test',join(out,'linux-secret-mount.test.mjs'),join(out,'linux-ledger.test.mjs'),join(out,'linux-stdio.test.mjs')],{stdio:'inherit',timeout:120000});
+if(result.error)throw result.error;process.exitCode=result.status??1;

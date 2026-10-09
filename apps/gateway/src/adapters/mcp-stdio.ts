@@ -9,7 +9,7 @@ import { z } from "zod";
 /** A local authenticated recipient bridge, not a second Vault or authority server. */
 export async function runMcpStdio(env: NodeJS.ProcessEnv, options: {credentialPath?:string} = {}): Promise<void> {
   const reference=env.ANYVIA_MCP_CREDENTIAL_REF;
-  const store=reference?new CredentialStore(options.credentialPath??defaultCredentialPath()):null;
+  const store=reference?new CredentialStore(options.credentialPath??defaultCredentialPath(),env):null;
   let session:McpClientSession|null=null;
   try {
   const profile=reference?store!.profile(reference):null;

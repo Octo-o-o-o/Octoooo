@@ -1,0 +1,25 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-gateway.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w06-workspace-projection-development/tests/workspace-gateway.test.ts [ artifacts/w06-workspace-projection-development/tests/workspace-gateway.test.ts ]
+Error: Cannot find package '@modelcontextprotocol/server' imported from C:/WorkSpace/Octoooo/artifacts/w06-workspace-projection-development/runtime/src/gateway/personal-mcp-http.ts
+ ❯ artifacts/w06-workspace-projection-development/runtime/src/gateway/personal-mcp-http.ts:2:1
+      1| import type { IncomingMessage, ServerResponse } from "node:http";
+      2| import { McpServer, createMcpHandler } from "@modelcontextprotocol/ser…
+       | ^
+      3| import { z } from "zod";
+      4| import type { McpIdentityPort } from "../modules/shared/mcp-identity.j…
+ ❯ artifacts/w06-workspace-projection-development/runtime/src/gateway/composition.ts:5:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  5 passed (5)
+   Start at  05:52:13
+   Duration  2.43s (transform 517ms, setup 0ms, import 849ms, tests 681ms, environment 0ms)
+

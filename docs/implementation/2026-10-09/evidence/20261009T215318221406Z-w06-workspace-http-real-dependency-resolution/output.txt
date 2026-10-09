@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-gateway.test.ts (2 tests | 2 failed) 38ms
+   × UPGRADE.T07.835 actual node workspace reads require Owner and keep exact revisions 21ms
+   × UPGRADE.T07.836 actual fastify workspace reads require Owner and keep exact revisions 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w06-workspace-projection-development/tests/workspace-gateway.test.ts > UPGRADE.T07.835 actual node workspace reads require Owner and keep exact revisions
+ FAIL  artifacts/w06-workspace-projection-development/tests/workspace-gateway.test.ts > UPGRADE.T07.836 actual fastify workspace reads require Owner and keep exact revisions
+Error: 持久化目录权限过宽
+ ❯ assertExistingDedicatedDirectory artifacts/w06-workspace-projection-development/runtime/src/private-fs.ts:514:11
+    512|   }
+    513|   if (fileMode(inspected.stats) !== PRIVATE_DIR_MODE) {
+    514|     throw new Error("持久化目录权限过宽");
+       |           ^
+    515|   }
+    516|   assertOwnerAccess(inspected.canonical, OWNER_DIR_ACCESS, "owner 权限不足…
+ ❯ assertDedicatedDirectoryOrCreatable artifacts/w06-workspace-projection-development/runtime/src/private-fs.ts:523:5
+ ❯ assertPersistentRuntimePaths artifacts/w06-workspace-projection-development/runtime/src/private-fs.ts:790:3
+ ❯ new Gateway artifacts/w06-workspace-projection-development/runtime/src/gateway.ts:239:5
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-gateway.test.ts:12:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 5 passed (7)
+   Start at  05:53:20
+   Duration  6.94s (transform 1.98s, setup 0ms, import 5.85s, tests 727ms, environment 0ms)
+

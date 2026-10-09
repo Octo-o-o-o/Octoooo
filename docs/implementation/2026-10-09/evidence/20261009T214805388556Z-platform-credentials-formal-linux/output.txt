@@ -1,0 +1,68 @@
+7fae34e2407ca6a17cca8d3443d465a92b7bac13975ead24b7a198e00e716495  linux-ledger.test.mjs
+4cf76c3333812e2996c02dfe8007b412777243844a8c93d562e73409aab9a77d  linux-secret-mount.mjs
+5be23535511c5cbbba9563b7448d4caf59249f4c0621973a192869ebd22b88c0  linux-secret-mount.test.mjs
+92542ee9a17609958b2882197ffc04640494bfea697d241a7d29bf3f5aed5f50  linux-stdio-child.mjs
+837e87233bbc419a11341a3d8f19ce322c95b675ca2b6250496b6060a2a73853  linux-stdio.test.mjs
+6e4e70790c70504b67777a74125542ac27e4201fed4818239679e60dd1a817db  mcp-client-cli.mjs
+7cdac4c683ea44813ba3aa59877d6662f4af4091af0c8bc20e455453ca372f16  mcp-client-credentials.mjs
+TAP version 13
+# Subtest: UPGRADE.T04.869 actual Linux private SQLite ledger/CLI restart retains pending outcome and bound AEAD
+ok 1 - UPGRADE.T04.869 actual Linux private SQLite ledger/CLI restart retains pending outcome and bound AEAD
+  ---
+  duration_ms: 315.00368
+  type: 'test'
+  ...
+# Subtest: UPGRADE.T04.873 missing external key refuses access but never prevents durable local disable
+ok 2 - UPGRADE.T04.873 missing external key refuses access but never prevents durable local disable
+  ---
+  duration_ms: 200.135383
+  type: 'test'
+  ...
+# Subtest: UPGRADE.T04.874 OS cleanup unknown stays durable and retries only explicit idempotent cleanup
+ok 3 - UPGRADE.T04.874 OS cleanup unknown stays durable and retries only explicit idempotent cleanup
+  ---
+  duration_ms: 284.063945
+  type: 'test'
+  ...
+# Subtest: UPGRADE.T04.872 cleanup fault persists pending across restart and never removes external mount
+ok 4 - UPGRADE.T04.872 cleanup fault persists pending across restart and never removes external mount
+  ---
+  duration_ms: 190.963073
+  type: 'test'
+  ...
+# Subtest: UPGRADE.T04.867 real Linux explicit secret mount survives restart and authenticates complete binding
+ok 5 - UPGRADE.T04.867 real Linux explicit secret mount survives restart and authenticates complete binding
+  ---
+  duration_ms: 7.512262
+  type: 'test'
+  ...
+# Subtest: UPGRADE.T04.868 real Linux rejects symlink, broad mode, co-located key and key removal
+ok 6 - UPGRADE.T04.868 real Linux rejects symlink, broad mode, co-located key and key removal
+  ---
+  duration_ms: 7.159847
+  type: 'test'
+  ...
+# responseMode: 'json' drops mid-call notifications. subscriptions/listen streams are always served over SSE regardless; other notifications emitted before a result are dropped.
+# responseMode: 'json' drops mid-call notifications. subscriptions/listen streams are always served over SSE regardless; other notifications emitted before a result are dropped.
+# Subtest: UPGRADE.T04.871 actual Linux Node22 stdio refreshes through real OAuth and consumes unique Dispatch once
+ok 7 - UPGRADE.T04.871 actual Linux Node22 stdio refreshes through real OAuth and consumes unique Dispatch once
+  ---
+  duration_ms: 1174.830389
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1530.422602
+7fae34e2407ca6a17cca8d3443d465a92b7bac13975ead24b7a198e00e716495  linux-ledger.test.mjs
+4cf76c3333812e2996c02dfe8007b412777243844a8c93d562e73409aab9a77d  linux-secret-mount.mjs
+5be23535511c5cbbba9563b7448d4caf59249f4c0621973a192869ebd22b88c0  linux-secret-mount.test.mjs
+92542ee9a17609958b2882197ffc04640494bfea697d241a7d29bf3f5aed5f50  linux-stdio-child.mjs
+837e87233bbc419a11341a3d8f19ce322c95b675ca2b6250496b6060a2a73853  linux-stdio.test.mjs
+6e4e70790c70504b67777a74125542ac27e4201fed4818239679e60dd1a817db  mcp-client-cli.mjs
+7cdac4c683ea44813ba3aa59877d6662f4af4091af0c8bc20e455453ca372f16  mcp-client-credentials.mjs

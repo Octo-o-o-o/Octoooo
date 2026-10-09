@@ -1,10 +1,11 @@
+import { useOwnerNavigation } from "./product-navigation.js";
 import {PersonalMcp} from "./personal-mcp.js";
 import {PersonalHumanPage} from "./personal-human.js";
 import { PersonalCasesPage } from "./personal-cases.js";
 import { t } from "../shared/i18n.js";
 import { desktopBridge, gatewayMeta } from "../shared/desktop.js";
 import { Device as DeviceSurface, type DeviceActions } from "../device/device.js";
-import { useNavigation, Navigation, NavigationSettings, SearchPalette, type Page } from "../shared/navigation.js";
+import { Navigation, NavigationSettings, SearchPalette, type Page } from "../shared/navigation.js";
 import { Personal } from "./personal.js";
 import { AvatarStudio } from "./studio.js";
 import { SpeechSettings } from "./speech.js";
@@ -25,7 +26,7 @@ function records<T>(value: unknown, key: string, fields: string[]): T[] {
   if (!Array.isArray(rows) || !rows.every((row: unknown) => row && typeof row === "object" && fields.every((field) => typeof (row as Record<string, unknown>)[field] === "string"))) throw new Error(t("owner.main.message002"));
   return rows as T[];
 }
-const pages: Page[] = [{id:"mcp",label:"MCP连接",fixed:true},{id:"human",label:"待回应"},{id:"cases",label:"我的事项"},{ id: "personal", label: t("owner.personal.title") }, { id: "device", label: t("owner.main.deviceActions") }, { id: "devices", label: t("owner.main.message003") }, { id: "management", label: t("owner.main.message004") }, { id: "history", label: t("owner.main.message005") }, { id: "replies", label: t("owner.main.message006") }, { id: "context", label: t("owner.main.message007") }, { id: "consumption", label: t("owner.main.message008") }, { id: "speech", label: t("owner.main.message009") }, { id: "studio", label: t("owner.main.message010") }, { id: "feishu", label: t("owner.main.message011") }, { id: "settings", label: t("owner.main.message012"), fixed: true }];
+const pages: Page[] = [{id:"mcp",label:"MCP连接",fixed:true},{id:"human",label:"待回应",fixed:true},{id:"cases",label:"我的事项"},{ id: "personal", label: t("owner.personal.title") }, { id: "device", label: t("owner.main.deviceActions") }, { id: "devices", label: t("owner.main.message003") }, { id: "management", label: t("owner.main.message004") }, { id: "history", label: t("owner.main.message005") }, { id: "replies", label: t("owner.main.message006") }, { id: "context", label: t("owner.main.message007") }, { id: "consumption", label: t("owner.main.message008") }, { id: "speech", label: t("owner.main.message009") }, { id: "studio", label: t("owner.main.message010") }, { id: "feishu", label: t("owner.main.message011") }, { id: "settings", label: t("owner.main.message012"), fixed: true }];
 function Console({ base, disconnect }: { base: string; disconnect(): void }) {
   const [client] = useState(() => new OwnerClient(base)), [token, setToken] = useState(""), [unlocked, setUnlocked] = useState(false);
   const [devices, setDevices] = useState<Device[]>([]), [pairings, setPairings] = useState<Pairing[]>([]), [status, setStatus] = useState(t("owner.main.message013")), [busy, setBusy] = useState(false);
@@ -35,7 +36,7 @@ function Console({ base, disconnect }: { base: string; disconnect(): void }) {
   const [desktop] = useState(() => desktopBridge());
   const [deviceActions, setDeviceActions] = useState<DeviceActions | null>(null);
   const [deviceMounted, setDeviceMounted] = useState(!!desktop);
-  const navigation = useNavigation(pages, desktop ? "device" : "devices", "o-"), { view } = navigation;
+  const navigation = useOwnerNavigation(pages, desktop ? "device" : "devices", unlocked), { view } = navigation;
   useEffect(()=>{const take=()=>{if(/^#mcp-consent=[a-f0-9-]{36}$/.test(location.hash)){setConsentRequest(location.hash.slice(13));navigation.go("mcp");}};take();window.addEventListener("hashchange",take);return()=>window.removeEventListener("hashchange",take);},[]);
   useEffect(() => { if (view === "device") setDeviceMounted(true); }, [view]);
   useEffect(() => () => { epoch.current++; client.bind(""); }, [client]);
