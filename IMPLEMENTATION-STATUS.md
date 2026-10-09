@@ -199,3 +199,10 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - 后继Human UI/WebAuthn46文件在artifacts/w04-human-ui-auth-development冻结，根叠加privacy预览artifacts/human-auth-root-after-data-stage；未应用。其deps精确server14.0.3/browser14.0.0尚需正式pnpm lock。provider继续独立shared operation-auth包及auth/draft孤立删除审查，不能覆盖冻结包。
 - baseline_inventory继续Mandate专用preview/challenge/操作绑定认证及全页UI，测试改T03.600–639避免与WebAuthn550–589冲突；旧激活无需认证实证红日志保留旧550标识并解释迁移。local_unlock_ui继续完整root/DEK/附件重加密与断点轮换，不能把wrap重置当全量rotation。
 - W00–W17全部需求仍保留。未最终四角度review、真实provider/设备/备份/7日观察、签名RC或统一上线。
+
+### 2026-10-10 02:20 资料双授权与披露事实接线
+
+- 正式接通DataAccess/Dispatch迁移、独立处理与披露grant、精确字段编译、预算、撤销删除及恢复隔离。T04.630真实三阶段错误not_sent反例修复为不可变context-dispatch历史；T04.631审计回滚。仅本地主体可用；远端registry/真实接收者/UI/原生编译仍未完成。
+- 完整Node181209017929Z为1682pass/6fail/2skip，失败修复后181815849631Z八文件74pass、181954707058Z四项pass；181927371652Z类型pass。细节见personal-data-access-increment.md，所有失败原始证据保留。
+- 强认证46＋共享operation5＋删除5＋草稿跨Case引用独立2文件已三方暂存于artifacts/human-auth-operation-erasure-stage（50唯一路径），尚未正式应用；已验证manifest/原始hash并合并两处语义冲突。原始冻结包保留。Mandate完整UI/auth和根/对象/附件key轮换、认证过期维护继续ignored实施。
+- HEAD仍81b0e56，下一步保存资料接线检查点，再正式应用强认证/响应UI并锁定SimpleWebAuthn依赖，生成契约、测试HTTP/browser以及实际维护/备份边界。全部W仍未完整验收，最终四路review/七天试用/签名RC/发布未开始。

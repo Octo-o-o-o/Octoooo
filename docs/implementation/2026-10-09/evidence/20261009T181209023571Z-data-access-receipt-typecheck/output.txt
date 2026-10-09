@@ -1,0 +1,5 @@
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+tests/personal-dispatch.test.ts(260,32): error TS2379: Argument of type '{ humanBinding?: HumanDispatchBinding; mandateBinding?: PersonalMandateBinding; hostId: string; connectionId: string; sessionId: string; nativeRequestId: string | null; spaceId: string; purpose: string; ... 7 more ...; expiresAt: number; }' is not assignable to parameter of type 'DispatchGrantInput' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'caseBinding' are incompatible.
+    Type 'undefined' is not assignable to type 'CaseGrantBinding'.
+[ELIFECYCLE] Command failed with exit code 1.

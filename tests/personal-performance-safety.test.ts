@@ -1,8 +1,9 @@
+import {authorizeFixtureDisclosure} from "./helpers/data-disclosure-fixture.js";
 import Database from "better-sqlite3";
 import { afterEach, expect, it } from "vitest";
 import type { PersonalRecord, PersonalRecordInput } from "@anyvia/contracts/types";
 import { PersonalVault } from "../apps/gateway/src/adapters/sqlite/personal-vault.js";
-import { PersonalDispatch, dispatchEffectDigest } from "../apps/gateway/src/adapters/sqlite/personal-dispatch.js";
+import { PersonalDispatch } from "../apps/gateway/src/adapters/sqlite/personal-dispatch.js";
 import { selectPersonalContext } from "../apps/gateway/src/modules/personal/domain/policy.js";
 
 const live: Array<{ db: Database.Database; vault: PersonalVault }> = [];
@@ -32,8 +33,8 @@ it("UPGRADE.T05.216 grant and final admission read only bounded current records,
   const unrelated = f.vault.records("unified").find(r => r.id !== selected.id)!;
   // An unrelated corrupt body proves the authority path does not deserialize the whole scope.
   f.db.exec("DROP TRIGGER personal_history_project_update"); f.db.prepare("UPDATE personal_objects SET envelope='broken' WHERE id=?").run(unrelated.id);
-  const service = new PersonalDispatch(f.db, f.vault, f.time), payload = { text: "bound outbound content" };
-  const host = { hostId: "host", connectionId: "connection" }, grantInput = { ...host, sessionId: "session", nativeRequestId: null, spaceId: "unified", purpose: "reply", recordIds: [selected.id], parameterDigest: dispatchEffectDigest(payload), expiresAt: f.time() + 10000, maxCalls: 1, maxCostMicros: 1, costUnit: "test" };
+  const service = new PersonalDispatch(f.db, f.vault, f.time),host={hostId:"host",connectionId:"connection"};
+  const {payload,grantInput}=authorizeFixtureDisclosure(f.db,f.vault,service,selected.id,f.time()+10000,{...host,sessionId:"session"},1);
   f.statements.length = 0; const grant = service.createGrant(grantInput);
   service.enqueue({ id: "bounded", grantId: grant.id, grantRevision: 1, ...host, sessionId: "session", nativeRequestId: null, recordRevisions: { [selected.id]: 1 }, expiresAt: f.time() + 9000, maxCostMicros: 1, payload });
   expect(service.admit("bounded", host).permit).not.toBeNull();

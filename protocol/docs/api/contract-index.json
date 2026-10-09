@@ -1391,6 +1391,55 @@
       "websocketMessages": []
     },
     {
+      "id": "urn:octoooo:schema:owner-personal-data-context:1",
+      "schema": "../contracts/owner/personal-data-context.schema.json",
+      "sha256": "250fc3ca3aea8704a4bb787390c8f99282e2f4b009afd16fc15a896dab3cff26",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-vault.test.ts",
+        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-vault-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.dataContext.post"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-data-grant:1",
+      "schema": "../contracts/owner/personal-data-grant.schema.json",
+      "sha256": "2b423f3acf1d026826fa72767b71f17ce24dc3643464364b7b87ec713bc2eaa9",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-vault.test.ts",
+        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-vault-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.dataGrant.get",
+        "personal.dataGrant.post"
+      ],
+      "websocketMessages": []
+    },
+    {
       "id": "urn:octoooo:schema:owner-personal-decision-session:1",
       "schema": "../contracts/owner/personal-decision-session.schema.json",
       "sha256": "b44bf96057aa7bea693ab288244560f6884c4743efbb497866680a8f56a842b7",

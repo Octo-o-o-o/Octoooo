@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts (4 tests | 1 failed) 2198ms
+   × UPGRADE.T02.655 preactivation cancellation erases managed staged keys but keeps original recovery, original records and tightened authority 465ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts > UPGRADE.T02.655 preactivation cancellation erases managed staged keys but keeps original recovery, original records and tightened authority
+ClientError: 资料时钟必须在外层事务之前观察
+ ❯ PersonalVault.withObservedTime artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:98:38
+     96|     if (this.operationClock) return action(this.operationClock.effecti…
+     97|     if (this.disposed || !this.db.open) throw new ClientError("资料库已关闭"…
+     98|     if (this.db.inTransaction) throw new ClientError("资料时钟必须在外层事务之前观察"…
+       |                                      ^
+     99|     const wall = clock();
+    100|     if (!Number.isSafeInteger(wall) || wall < 0) throw new ClientError…
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:124:33
+ ❯ Function.<anonymous> artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:80:288
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalKeyRotationJournal.withKeys artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:81:7
+ ❯ PersonalKeyRotationJournal.abortBeforeActivation artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:118:3
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts:32:521
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed (6)
+   Start at  02:09:51
+   Duration  3.49s (transform 348ms, setup 155ms, import 584ms, tests 2.41s, environment 0ms)
+

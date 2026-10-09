@@ -1,3 +1,5 @@
+import type { PersonalDataAccess } from "../adapters/sqlite/personal-data-access.js";
+import { personalDataHttp } from "./personal-data-http.js";
 import { parsePersonalWriteBoundary } from "./personal-write-boundary-http.js";
 import type { PersonalHumanRuntime } from "./personal-human-runtime.js";
 import { personalHumanHttp } from "./personal-human-http.js";
@@ -24,7 +26,7 @@ export async function personalHttp(method: string, url: URL, context: {
   human:PersonalHumanRuntime|null;
   owner(): void; importer: PersonalImport | null; vault: PersonalVault | null; dispatch: PersonalDispatch | null; readJson(): Promise<unknown>; reply(status: number, body: unknown): void;
   exporter: PersonalExport | null;
-  cases: PersonalCases | null; mandates: PersonalMandates | null;
+  data: PersonalDataAccess | null; cases: PersonalCases | null; mandates: PersonalMandates | null;
   localUnlock: LocalUnlockService | null;
   attachments: PersonalAttachments | null; request: IncomingMessage; response: ServerResponse;
 }): Promise<boolean> {
@@ -34,6 +36,7 @@ export async function personalHttp(method: string, url: URL, context: {
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
   if(["human-requests","human-history","human-version","human-sources","human-actions","decision-session"].includes(path))return personalHumanHttp(method,url,context);
+  if(["data-grants","data-contexts"].includes(path)){if(!context.data||!context.dispatch)throw new HttpError(503,"资料授权服务未就绪");return personalDataHttp(method,url,{...context,data:context.data,dispatch:context.dispatch});}
   if (["mandates","mandate-actions","mandate-history","mandate-version"].includes(path)) return personalMandateHttp(method,url,context);
   if (["cases", "case-actions", "case-history", "case-version", "case-obligations", "case-obligation-actions", "case-obligation-history", "case-obligation-version"].includes(path)) return personalCaseHttp(method,url,context);
   if (["attachments", "attachment-content", "attachment-actions", "attachment-links"].includes(path)) return personalAttachmentHttp(method, url, context);
@@ -100,7 +103,7 @@ export async function personalHttp(method: string, url: URL, context: {
       } else if (body.action === "create") {
         assertOnlyKeys(body, ["action", "grant", "expected"]);
         const grant = requireObject(body.grant);
-        assertOnlyKeys(grant, ["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding"]);
+        assertOnlyKeys(grant, ["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding","dataBinding"]);
         context.reply(201, context.dispatch.createOwnerGrant(grant as unknown as DispatchGrantInput, parsePersonalWriteBoundary(body.expected)));
       } else throw new HttpError(400,"未知授权操作");
     } else if (body.action === "cancel") {

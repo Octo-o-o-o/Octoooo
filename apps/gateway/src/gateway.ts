@@ -1,4 +1,5 @@
 import type { PersonalHumanRuntime } from "./gateway/personal-human-runtime.js";
+import type { PersonalDataAccess } from "./adapters/sqlite/personal-data-access.js";
 import type { PersonalMandates } from "./adapters/sqlite/personal-mandates.js";
 import type { AuthenticatedDesktopHost } from "./adapters/macos/local-protection.js";
 import type { PersonalCases } from "./adapters/sqlite/personal-cases.js";
@@ -109,6 +110,7 @@ export class Gateway {
   private personalAttachments: PersonalAttachments | null = null;
   private personal: PersonalVault | null = null;
   private personalDispatch: PersonalDispatch | null = null;
+  private personalData: PersonalDataAccess | null = null;
   private personalMandates: PersonalMandates | null = null;
   private personalHuman:PersonalHumanRuntime|null=null;
   private personalCases: PersonalCases | null = null;
@@ -249,6 +251,7 @@ export class Gateway {
       get personalImport() { return runtime().personalImport; },
       get personalAttachments() { return runtime().personalAttachments; },
       get personalDispatch() { return runtime().personalDispatch; },
+      get personalData() { return runtime().personalData; },
       get personalMandates() { return runtime().personalMandates; },
       get personalHuman() {return runtime().personalHuman;},
       get personalCases() { return runtime().personalCases; },
@@ -386,7 +389,8 @@ export class Gateway {
       this.personalLocalUnlock = services.personalLocalUnlock;
       this.personalAttachments = services.personalAttachments;
       this.personalDispatch = services.personalDispatch;
-      this.personalMandates = services.personalMandates;
+      this.personalData = services.personalData;
+    this.personalMandates = services.personalMandates;
       this.personalCases = services.personalCases;
       this.personalHuman=services.personalHuman;this.personalHuman.start(services.personalDispatch);
       this.sourceDeliveries = composeSourceDeliveries(this.config, store, this.activities, this.authorization, this.providers, async (activity, event) => {
@@ -662,7 +666,7 @@ export class Gateway {
     await this.cleanupStep(errors, async () => { const attachments = this.personalAttachments; this.personalAttachments = null; await attachments?.dispose(); });
     await this.cleanupStep(errors, () => {
       const personal = this.personal;
-      this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalMandates = null; this.personalImport = null; this.personalLocalUnlock = null;
+      this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalData = null;this.personalMandates = null; this.personalImport = null; this.personalLocalUnlock = null;
       personal?.dispose();
     });
     errors.push(...await this.workers.stop());

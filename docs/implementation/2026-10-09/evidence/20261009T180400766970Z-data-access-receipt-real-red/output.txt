@@ -1,0 +1,64 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-data-access.test.ts" "tests/personal-data-access-gateway.test.ts" "tests/personal-human-review.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-data-access.test.ts (20 tests | 3 failed) 2352ms
+   × UPGRADE.T04.630 repeated compilation reports actual queued handoff state, never a false not-sent receipt 111ms
+   × UPGRADE.T04.630 repeated compilation reports actual unknown handoff state, never a false not-sent receipt 108ms
+   × UPGRADE.T04.630 repeated compilation reports actual handed_to_host handoff state, never a false not-sent receipt 116ms
+ ❯ |node| tests/personal-data-access-gateway.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-data-access-gateway.test.ts [ tests/personal-data-access-gateway.test.ts ]
+Error: schema with key or id "urn:octoooo:schema:owner-personal-data-context:1" already exists
+ ❯ Ajv2020._checkUnique node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/lib/core.ts:732:12
+ ❯ Ajv2020.addSchema node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/lib/core.ts:490:9
+ ❯ tests/personal-data-access-gateway.test.ts:6:188
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-data-access.test.ts > UPGRADE.T04.630 repeated compilation reports actual queued handoff state, never a false not-sent receipt
+AssertionError: expected 'not_sent' to be 'queued' // Object.is equality
+
+Expected: "queued"
+Received: "not_sent"
+
+ ❯ tests/personal-data-access.test.ts:120:56
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |node| tests/personal-data-access.test.ts > UPGRADE.T04.630 repeated compilation reports actual unknown handoff state, never a false not-sent receipt
+AssertionError: expected 'not_sent' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "not_sent"
+
+ ❯ tests/personal-data-access.test.ts:120:56
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |node| tests/personal-data-access.test.ts > UPGRADE.T04.630 repeated compilation reports actual handed_to_host handoff state, never a false not-sent receipt
+AssertionError: expected 'not_sent' to be 'handed_to_host' // Object.is equality
+
+Expected: "handed_to_host"
+Received: "not_sent"
+
+ ❯ tests/personal-data-access.test.ts:120:56
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  3 failed | 26 passed (29)
+   Start at  02:04:03
+   Duration  5.65s (transform 1.86s, setup 308ms, import 1.04s, tests 3.40s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

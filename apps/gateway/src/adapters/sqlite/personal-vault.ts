@@ -1,3 +1,4 @@
+import { erasePersonalDataScope } from "./personal-data-cleanup.js";
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import type Database from "better-sqlite3";
 import type { PersonalRecord, PersonalRecordInput, PersonalSpace, PersonalVaultStatus, PersonalRecordHistory, PersonalRecordVersion,
@@ -579,6 +580,7 @@ export class PersonalVault {
           this.attachmentErase(attachment.attachment_id);
         }
       }
+      erasePersonalDataScope(this.db,this,{recordIds:[...deleted]},time);
       redactPersonalDispatchRecords(this.db, this, [...deleted], time);
       return { deleted: [...deleted], externalRetention: "not_erased" as const };
     })();

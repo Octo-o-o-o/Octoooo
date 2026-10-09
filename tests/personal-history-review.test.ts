@@ -1,8 +1,9 @@
+import {authorizeFixtureDisclosure} from "./helpers/data-disclosure-fixture.js";
 import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import Database from "better-sqlite3";
 import { afterEach, expect, it } from "vitest";
 import { PersonalVault } from "../apps/gateway/src/adapters/sqlite/personal-vault.js";
-import { PersonalDispatch, dispatchEffectDigest } from "../apps/gateway/src/adapters/sqlite/personal-dispatch.js";
+import { PersonalDispatch } from "../apps/gateway/src/adapters/sqlite/personal-dispatch.js";
 import { quarantinePersonalWork } from "../apps/gateway/src/adapters/sqlite/personal-schema.js";
 import type { PersonalRecord, PersonalRecordInput } from "@anyvia/contracts/types";
 import { owner, source, r6Gateway } from "./helpers/r6-gateway.js";
@@ -70,9 +71,8 @@ it("UPGRADE.T02.553 history reads do not mutate business and unrelated deletion 
 
 it("UPGRADE.T02.554 restored history remains owner-readable without reviving unknown dispatch or releasing budget", async () => {
   const f = await fixture(), r = f.vault.saveRecord(input("restore")), dispatch = new PersonalDispatch(f.db, f.vault, f.now);
-  const host = { hostId: "host", connectionId: "connection" }, payload = { text: r.text };
-  const grantInput = { ...host, sessionId: "session", nativeRequestId: null, spaceId: "unified", purpose: "reply",
-    recordIds: [r.id], parameterDigest: dispatchEffectDigest(payload), expiresAt: baseline + 10000, maxCalls: 1, maxCostMicros: 10, costUnit: "unit" };
+  const host = {hostId:"host",connectionId:"connection"};
+  const {payload,grantInput}=authorizeFixtureDisclosure(f.db,f.vault,dispatch,r.id,baseline+10000,{...host,sessionId:"session"},10);
   const grant = dispatch.createGrant(grantInput);
   dispatch.enqueue({ ...host, id: "restore-intent", grantId: grant.id, grantRevision: 1, sessionId: "session", nativeRequestId: null,
     recordRevisions: { [r.id]: 1 }, expiresAt: baseline + 9000, maxCostMicros: 10, payload });

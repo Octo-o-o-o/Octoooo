@@ -1,0 +1,32 @@
+import type Database from "better-sqlite3";
+import type { PersonalVault } from "./personal-vault.js";
+import type { DataGrant, DataCompiledContext } from "./data-access-types.js";
+import { ClientError } from "../../modules/shared/client-error.js";
+/** Same deletion/restriction transaction, including missing-ref legacy contexts. No network side effects. */
+export function erasePersonalDataScope(db:Database.Database,vault:PersonalVault,scope:{recordIds?:readonly string[];caseId?:string},time:number):void {
+  if(!db.inTransaction||!vault.usesDatabase(db))throw new ClientError("资料授权清理需要同事务",409);
+  const ids=new Set(scope.recordIds??[]);
+  function* rows<T extends {id:string}>(table:"personal_data_contexts"|"personal_data_grants"):Generator<T>{let after="";for(;;){const batch=db.prepare(`SELECT * FROM ${table} WHERE id>? ORDER BY id LIMIT 32`).all(after) as T[];if(!batch.length)return;for(const row of batch){after=row.id;yield row;}}}
+  for(const row of rows<{id:string;space_id:string;case_id:string;object_id:string;state:string}>("personal_data_contexts")){
+    const object=db.prepare("SELECT envelope,state FROM personal_objects WHERE id=?").get(row.object_id) as {envelope:string;state:string}|undefined;
+    if(object?.envelope===""&&object.state==="deleted")continue;
+    const item=vault.readCaseObject<DataCompiledContext>(row.space_id,row.object_id),c=item?.value;
+    if(!c||c.id!==row.id||c.spaceId!==row.space_id||c.caseId!==row.case_id||row.object_id!==`data-context:${c.id}`)throw new ClientError("资料包删除归属损坏",422);
+    if(c.caseId===scope.caseId||Object.keys(c.recordRevisions).some(id=>ids.has(id))){vault.eraseCaseObject(c.spaceId,row.object_id);db.prepare("UPDATE personal_data_contexts SET state='erased' WHERE id=?").run(c.id);db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('data.context_erased',?,1,?)").run(c.id,time);}
+  }
+  for(const row of rows<{id:string;space_id:string;object_id:string;revision:number;state:string}>("personal_data_grants")){
+
+    const item=vault.readCaseObject<DataGrant>(row.space_id,row.object_id),g=item?.value;
+    if(!g||g.id!==row.id||g.spaceId!==row.space_id||g.revision!==row.revision||g.state!==row.state||row.object_id!==`data-grant:${g.id}`)throw new ClientError("资料授权删除归属损坏",422);
+    if(g.state==="active"&&(g.caseId===scope.caseId||Object.keys(g.recordRevisions).some(id=>ids.has(id)))){g.state="revoked";g.revision++;vault.writeCaseObject(g.spaceId,row.object_id,g.revision,g);db.prepare("UPDATE personal_data_grants SET state='revoked',revision=? WHERE id=?").run(g.revision,g.id);db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('data.grant_restricted',?,?,?)").run(g.id,g.revision,time);}
+  }
+  // Enumerate AEAD namespace independently: a legacy writer may have removed projection and reference rows.
+  let after="";for(;;){const batch=db.prepare("SELECT id,space_id FROM personal_objects WHERE kind='case' AND state='active' AND id>? AND substr(id,1,13)='data-context:' ORDER BY id LIMIT 32").all(after) as Array<{id:string;space_id:string}>;if(!batch.length)break;
+    for(const row of batch){after=row.id;const item=vault.readCaseObject<DataCompiledContext>(row.space_id,row.id),c=item?.value;
+      if(!c||row.id!==`data-context:${c.id}`||c.spaceId!==row.space_id||!c.recordRevisions||typeof c.recordRevisions!=="object")throw new ClientError("孤立资料包身份损坏，停止删除",422);
+      if(c.caseId===scope.caseId||Object.keys(c.recordRevisions).some(id=>ids.has(id))){vault.eraseCaseObject(c.spaceId,row.id);db.prepare("UPDATE personal_data_contexts SET state='erased' WHERE id=?").run(c.id);db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('data.orphan_context_erased',?,1,?)").run(c.id,time);}
+    }
+  }
+  // All pending effects are already cancelled by the surrounding vault/Case restriction transaction.
+  // admitted/unknown and data reservations remain charged until truthful reconciliation.
+}

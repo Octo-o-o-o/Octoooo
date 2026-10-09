@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-data-context:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "recordCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2251799813685247
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "disclosure": {
+          "enum": ["not_sent", "queued", "unknown", "handed_to_host"]
+        }
+      },
+      "required": [
+        "id",
+        "digest",
+        "byteLength",
+        "recordCount",
+        "expiresAt",
+        "disclosure"
+      ]
+    },
+    {
+      "$ref": "urn:octoooo:schema:owner-personal-dispatch:1"
+    }
+  ]
+}

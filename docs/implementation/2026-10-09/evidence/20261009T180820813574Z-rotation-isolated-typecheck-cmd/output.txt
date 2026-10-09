@@ -1,0 +1,32 @@
+artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts(689,13): error TS2741: Property 'keyId' is missing in type '{ nodeId: string; key: Buffer<ArrayBufferLike>; }' but required in type 'ReadContext'.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(2,70): error TS2307: Cannot find module 'fastify' or its corresponding type declarations.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(11,64): error TS7006: Parameter '_path' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(11,71): error TS7006: Parameter 'request' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(11,80): error TS7006: Parameter 'response' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(12,26): error TS7006: Parameter '_path' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(12,33): error TS7006: Parameter 'request' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(12,42): error TS7006: Parameter 'response' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(13,23): error TS7006: Parameter '_error' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(13,31): error TS7006: Parameter 'request' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(13,40): error TS7006: Parameter 'reply' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(15,38): error TS7006: Parameter 'request' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(15,47): error TS7006: Parameter 'reply' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(15,54): error TS7006: Parameter 'done' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(26,27): error TS7006: Parameter 'request' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/fastify-http.ts(26,36): error TS7006: Parameter 'reply' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/transport.ts(21,30): error TS7006: Parameter 'request' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/transport.ts(21,39): error TS7006: Parameter 'socket' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/runtime/src/gateway/transport.ts(21,47): error TS7006: Parameter 'head' implicitly has an 'any' type.
+artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts(13,106): error TS2345: Argument of type '{ spaceId: string; kind: "fact"; semanticKey: string; text: string; purposes: string[]; validUntil: null; caseId: null; source: { namespace: string; eventId: string; revision: number; actor: string; derivedFrom: never[]; }; }' is not assignable to parameter of type 'PersonalRecordInput'.
+  The types of 'source.actor' are incompatible between these types.
+    Type 'string' is not assignable to type '"external_agent" | "model" | "owner" | "representative"'.
+artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts(14,268): error TS18048: 'vault' is possibly 'undefined'.
+artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts(14,296): error TS2322: Type '{ namespace: string; revision: number; actor: string; derivedFrom: never[]; eventId: string; }' is not assignable to type 'PersonalSource'.
+  Types of property 'actor' are incompatible.
+    Type 'string' is not assignable to type '"external_agent" | "model" | "owner" | "representative"'.
+artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts(24,130): error TS2345: Argument of type '{ spaceId: string; kind: "fact"; semanticKey: string; text: string; purposes: string[]; validUntil: null; caseId: null; source: { namespace: string; eventId: string; revision: number; actor: string; derivedFrom: never[]; }; }' is not assignable to parameter of type 'PersonalRecordInput'.
+  The types of 'source.actor' are incompatible between these types.
+    Type 'string' is not assignable to type '"external_agent" | "model" | "owner" | "representative"'.
+artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts(24,196): error TS2322: Type '{ namespace: string; actor: string; derivedFrom: never[]; eventId: string; revision: number; }' is not assignable to type 'PersonalSource'.
+  Types of property 'actor' are incompatible.
+    Type 'string' is not assignable to type '"external_agent" | "model" | "owner" | "representative"'.

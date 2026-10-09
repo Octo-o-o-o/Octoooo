@@ -1,0 +1,1 @@
+artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts(689,13): error TS2741: Property 'keyId' is missing in type '{ nodeId: string; key: Buffer<ArrayBufferLike>; }' but required in type 'ReadContext'.

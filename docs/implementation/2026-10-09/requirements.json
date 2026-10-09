@@ -306,7 +306,11 @@
         "apps/gateway/src/desktop/desktop-bootstrap.mjs",
         "apps/web/src/shared/encrypted-drafts.ts",
         "apps/web/src/owner/personal-record-drafts.tsx",
-        "apps/web/src/offline/main.tsx"
+        "apps/web/src/offline/main.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-cleanup.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-principals.ts",
+        "apps/gateway/src/gateway/personal-data-http.ts"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -320,7 +324,8 @@
         "apps/gateway/src/gateway/personal-attachment-http.ts",
         "apps/gateway/src/gateway/personal-export-http.ts",
         "apps/web/vite.config.ts",
-        "apps/web/draft-offline-plugin.ts"
+        "apps/web/draft-offline-plugin.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts"
       ],
       "tests": [
         {
@@ -1912,6 +1917,366 @@
           },
           "observedTestId": "UPGRADE.T02.1110",
           "identityMigration": "Four-digit draft labels replaced with required three-digit IDs; actions/assertions unchanged; historical evidence retains observedTestId"
+        },
+        {
+          "id": "UPGRADE.T04.600",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.601",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.602",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.603",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.604",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.605",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.606",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.607",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.608",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.609",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.610",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.611",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.612",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.613",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.614",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.615",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.616",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.630",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.631",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.617",
+          "path": "tests/personal-data-access-gateway.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "acce22834ca57c5d61c6c1ce71df8812c7856e611b2140cc8e826fd0015d283a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -1969,7 +2334,8 @@
         "20261009T152152284922Z-search-ref-full-measure",
         "20261009T170721667716Z-record-original-boundary-fixed-valid-script",
         "20261009T172046630437Z-mac-os-unlock-integrated-regression",
-        "20261009T174946499320Z-drafts-formal-three-engines"
+        "20261009T174946499320Z-drafts-formal-three-engines",
+        "20261009T181126694333Z-data-access-dispatch-real-fixtures"
       ],
       "blockers": [],
       "implementationNote": "已生产装配 Owner 加密资料库、空间/用途、候选确认/冲突、来源版本与派生删除抑制、TXT/Markdown/Anyvia JSON 预览/原子导入和可读导出。最新独立 CLOCK 8项通过：持久时间水位跨失败业务/预览回滚保留，旧 dispatch 时钟迁移、损坏时钟关闭及单次取时已检查。旧导入/API/UI证据仅证明对应历史快照；源码变更后不自动继承通过。候选/制品验收字段仍为空。",
@@ -3785,7 +4151,11 @@
         "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
         "apps/gateway/src/adapters/sqlite/personal-human-decisions.ts",
         "apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts",
-        "apps/gateway/src/adapters/codex-human-requests.ts"
+        "apps/gateway/src/adapters/codex-human-requests.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-cleanup.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-principals.ts",
+        "apps/gateway/src/gateway/personal-data-http.ts"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -3795,7 +4165,8 @@
         "apps/web/src/owner/personal-cases.tsx",
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/gateway/src/gateway/personal-human-runtime.ts",
-        "apps/gateway/src/gateway/personal-human-http.ts"
+        "apps/gateway/src/gateway/personal-human-http.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts"
       ],
       "tests": [
         {
@@ -5435,6 +5806,366 @@
           "observedTestSourceHash": "db42c16157842013e309f9bca52c8ad1d57cd8b35dc2006694848a607c1a4f4e",
           "currentTestSourceMatchesObserved": false,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.600",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.601",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.602",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.603",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.604",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.605",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.606",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.607",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.608",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.609",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.610",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.611",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.612",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.613",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.614",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.615",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.616",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.630",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.631",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.617",
+          "path": "tests/personal-data-access-gateway.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "acce22834ca57c5d61c6c1ce71df8812c7856e611b2140cc8e826fd0015d283a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -5448,7 +6179,8 @@
         "20261009T163942897532Z-obligations-ui-frozen-three-engines",
         "20261009T163713969444Z-cases-after-obligations-three-engines",
         "20261009T165610576485Z-mandates-service-review-fixed",
-        "20261009T174733478926Z-human-independent-review-fixed"
+        "20261009T174733478926Z-human-independent-review-fixed",
+        "20261009T181126694333Z-data-access-dispatch-real-fixtures"
       ],
       "blockers": [],
       "caseIncrementNote": "本地Case已生产接线、服务及双HTTP16项通过；UI复验中；Obligation/Mandate/native refs/完整W04未完成。HTTP所有mutation强制捕获expected权限边界并事务内校验；未编译硬规则不得派发。",
@@ -5537,7 +6269,11 @@
         "apps/gateway/src/adapters/codex-human-requests.ts",
         "apps/web/src/shared/encrypted-drafts.ts",
         "apps/web/src/owner/personal-record-drafts.tsx",
-        "apps/web/src/offline/main.tsx"
+        "apps/web/src/offline/main.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-cleanup.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-principals.ts",
+        "apps/gateway/src/gateway/personal-data-http.ts"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -5546,7 +6282,8 @@
         "apps/gateway/src/gateway/personal-human-http.ts",
         "apps/web/src/owner/personal.tsx",
         "apps/web/vite.config.ts",
-        "apps/web/draft-offline-plugin.ts"
+        "apps/web/draft-offline-plugin.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts"
       ],
       "tests": [
         {
@@ -7000,6 +7737,366 @@
           },
           "observedTestId": "UPGRADE.T02.1110",
           "identityMigration": "Four-digit draft labels replaced with required three-digit IDs; actions/assertions unchanged; historical evidence retains observedTestId"
+        },
+        {
+          "id": "UPGRADE.T04.600",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.601",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.602",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.603",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.604",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.605",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.606",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.607",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.608",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.609",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.610",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.611",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.612",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.613",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.614",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.615",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.616",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.630",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.631",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.617",
+          "path": "tests/personal-data-access-gateway.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "acce22834ca57c5d61c6c1ce71df8812c7856e611b2140cc8e826fd0015d283a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -7011,7 +8108,8 @@
         "20261009T170721667716Z-record-original-boundary-fixed-valid-script",
         "20261009T172046630437Z-mac-os-unlock-integrated-regression",
         "20261009T174733478926Z-human-independent-review-fixed",
-        "20261009T174946499320Z-drafts-formal-three-engines"
+        "20261009T174946499320Z-drafts-formal-three-engines",
+        "20261009T181126694333Z-data-access-dispatch-real-fixtures"
       ],
       "blockers": [],
       "latestBoundaryIncrementNote": "真实Node/Fastify、SQLite、附件流和派发账本；旧边界拒绝及真实OwnerClient/CORS；详见record-write-boundary.md、mandates-increment.md及mac-local-unlock-increment.md，未整体验收"
@@ -9618,7 +10716,11 @@
         "apps/gateway/src/desktop/desktop-bootstrap.mjs",
         "apps/web/src/shared/encrypted-drafts.ts",
         "apps/web/src/owner/personal-record-drafts.tsx",
-        "apps/web/src/offline/main.tsx"
+        "apps/web/src/offline/main.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-cleanup.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-principals.ts",
+        "apps/gateway/src/gateway/personal-data-http.ts"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -9632,7 +10734,8 @@
         "apps/gateway/src/gateway/personal-attachment-http.ts",
         "apps/gateway/src/gateway/personal-export-http.ts",
         "apps/web/vite.config.ts",
-        "apps/web/draft-offline-plugin.ts"
+        "apps/web/draft-offline-plugin.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts"
       ],
       "tests": [
         {
@@ -11282,6 +12385,366 @@
           },
           "observedTestId": "UPGRADE.T02.1110",
           "identityMigration": "Four-digit draft labels replaced with required three-digit IDs; actions/assertions unchanged; historical evidence retains observedTestId"
+        },
+        {
+          "id": "UPGRADE.T04.600",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.601",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.602",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.603",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.604",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.605",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.606",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.607",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.608",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.609",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.610",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.611",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.612",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.613",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.614",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.615",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.616",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.630",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.631",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.617",
+          "path": "tests/personal-data-access-gateway.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "acce22834ca57c5d61c6c1ce71df8812c7856e611b2140cc8e826fd0015d283a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -11344,7 +12807,8 @@
         "20261009T161517599725Z-personal-owner-identity-green",
         "20261009T170721667716Z-record-original-boundary-fixed-valid-script",
         "20261009T172046630437Z-mac-os-unlock-integrated-regression",
-        "20261009T174946499320Z-drafts-formal-three-engines"
+        "20261009T174946499320Z-drafts-formal-three-engines",
+        "20261009T181126694333Z-data-access-dispatch-real-fixtures"
       ],
       "blockers": [],
       "implementationNote": "已生产装配 Owner 加密资料库、空间/用途、候选确认/冲突、来源版本与派生删除抑制、TXT/Markdown/Anyvia JSON 预览/原子导入和可读导出。最新独立 CLOCK 8项通过：持久时间水位跨失败业务/预览回滚保留，旧 dispatch 时钟迁移、损坏时钟关闭及单次取时已检查。旧导入/API/UI证据仅证明对应历史快照；源码变更后不自动继承通过。候选/制品验收字段仍为空。",
@@ -11415,7 +12879,11 @@
         "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
         "apps/gateway/src/adapters/sqlite/personal-human-decisions.ts",
         "apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts",
-        "apps/gateway/src/adapters/codex-human-requests.ts"
+        "apps/gateway/src/adapters/codex-human-requests.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-cleanup.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-principals.ts",
+        "apps/gateway/src/gateway/personal-data-http.ts"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -11425,7 +12893,8 @@
         "apps/gateway/src/gateway/personal-obligation-http.ts",
         "apps/web/src/owner/personal-cases.tsx",
         "apps/gateway/src/gateway/personal-human-runtime.ts",
-        "apps/gateway/src/gateway/personal-human-http.ts"
+        "apps/gateway/src/gateway/personal-human-http.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts"
       ],
       "tests": [
         {
@@ -13227,6 +14696,366 @@
           "observedTestSourceHash": "db42c16157842013e309f9bca52c8ad1d57cd8b35dc2006694848a607c1a4f4e",
           "currentTestSourceMatchesObserved": false,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.600",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.601",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.602",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.603",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.604",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.605",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.606",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.607",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.608",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.609",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.610",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.611",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.612",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.613",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.614",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.615",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.616",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.630",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.631",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.617",
+          "path": "tests/personal-data-access-gateway.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "acce22834ca57c5d61c6c1ce71df8812c7856e611b2140cc8e826fd0015d283a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -13245,7 +15074,8 @@
         "20261009T163713969444Z-cases-after-obligations-three-engines",
         "20261009T165610576485Z-mandates-service-review-fixed",
         "20261009T172046630437Z-mac-os-unlock-integrated-regression",
-        "20261009T174733478926Z-human-independent-review-fixed"
+        "20261009T174733478926Z-human-independent-review-fixed",
+        "20261009T181126694333Z-data-access-dispatch-real-fixtures"
       ],
       "blockers": [],
       "caseIncrementNote": "本地Case生产接线；服务双HTTP/历史/控制/权限边界通过，三引擎422–424共9/9通过；整合gate1542pass2平台skip。Obligation/Mandate/native refs及完整W04未完成。",
@@ -17620,7 +19450,7 @@
       "id": "T04",
       "title": "HumanRequest",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/05-完整实施步骤与测试验收.md",
@@ -17644,14 +19474,385 @@
         "T04"
       ],
       "dependsOn": [],
-      "code": [],
-      "composition": [],
-      "tests": [],
+      "code": [
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-cleanup.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-principals.ts",
+        "apps/gateway/src/gateway/personal-data-http.ts"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts"
+      ],
+      "tests": [
+        {
+          "id": "UPGRADE.T04.600",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.601",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.602",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.603",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.604",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.605",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.606",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.607",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.608",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.609",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.610",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.611",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.612",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.613",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.614",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.615",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.616",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.630",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.631",
+          "path": "tests/personal-data-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "40e9ae16079cc9f567ac97cb54b0b43965dcf08d29b38b46fbf7369bc6c5304b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.617",
+          "path": "tests/personal-data-access-gateway.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/AEAD/Dispatch and Node/Fastify HTTP; public synthetic principals",
+          "precondition": "Isolated Windows Node22 fixture, no external account",
+          "action": "Compile selected fields with separate processor and recipient grants; enqueue/admit/consume and fail closed across boundary changes",
+          "faultPoint": "Wrong grant/purpose/version/identity, revocation/deletion, lost references, clock rollback, lock, restore and audit failure",
+          "expectedLocalState": "Exact field disclosure and truthful queued/unknown/host-handoff state; atomic rollback and retained unknown reservation",
+          "expectedRemoteEffect": "No real external delivery; consumed permit is local handoff only",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+          ],
+          "observedTestSourceHash": "acce22834ca57c5d61c6c1ce71df8812c7856e611b2140cc8e826fd0015d283a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
+      "evidence": [
+        "20261009T181126694333Z-data-access-dispatch-real-fixtures"
+      ],
       "blockers": []
     },
     {

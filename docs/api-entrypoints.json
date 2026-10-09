@@ -4730,7 +4730,8 @@
         "personal_audit",
         "personal_dispatch_clock",
         "personal_vault_clock",
-        "personal_human_state"
+        "personal_human_state",
+        "personal_data_context_dispatches"
       ],
       "sideEffects": [
         "Owner-only local transaction; no external network execution"
@@ -5390,6 +5391,79 @@
       ],
       "sideEffects": [
         "Explicit Owner native-request binding and bounded encrypted decision workflow; managed native response worker is separate; pipe send never claims source acceptance; high-impact step-up unavailable by default"
+      ]
+    },
+    {
+      "id": "personal.dataGrant.get",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/data-grants",
+      "actor": "owner",
+      "useCase": "personal.dataGrant",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Separate processor read and recipient disclosure permissions; deterministic encrypted context; Dispatch is the only egress path; no external provider/account or native-execution claim"
+      ]
+    },
+    {
+      "id": "personal.dataGrant.post",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/data-grants",
+      "actor": "owner",
+      "useCase": "personal.dataGrant",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [
+        "personal_objects",
+        "personal_data_grants",
+        "personal_data_grant_records",
+        "personal_data_contexts",
+        "personal_data_context_records",
+        "personal_data_budget",
+        "personal_data_reservations",
+        "personal_data_state",
+        "personal_dispatches",
+        "personal_restrictions",
+        "personal_vault",
+        "personal_vault_clock",
+        "personal_dispatch_clock",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Separate processor read and recipient disclosure permissions; deterministic encrypted context; Dispatch is the only egress path; no external provider/account or native-execution claim"
+      ]
+    },
+    {
+      "id": "personal.dataContext.post",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/data-contexts",
+      "actor": "owner",
+      "useCase": "personal.dataContext",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [
+        "personal_objects",
+        "personal_data_grants",
+        "personal_data_grant_records",
+        "personal_data_contexts",
+        "personal_data_context_records",
+        "personal_data_budget",
+        "personal_data_reservations",
+        "personal_data_state",
+        "personal_dispatches",
+        "personal_restrictions",
+        "personal_vault",
+        "personal_vault_clock",
+        "personal_dispatch_clock",
+        "personal_audit",
+        "personal_data_context_dispatches"
+      ],
+      "sideEffects": [
+        "Separate processor read and recipient disclosure permissions; deterministic encrypted context; Dispatch is the only egress path; no external provider/account or native-execution claim"
       ]
     }
   ]

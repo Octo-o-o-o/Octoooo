@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w04-mandate-owner-development/personal-mandate-owner-ui.test.ts (3 tests | 3 failed) 90155ms
+   × UPGRADE.T03.609 'chromium' real narrow Owner page saves/revises/history/revokes drafts and shows actual shared budget 30010ms
+   × UPGRADE.T03.609 'firefox' real narrow Owner page saves/revises/history/revokes drafts and shows actual shared budget 30010ms
+   × UPGRADE.T03.609 'webkit' real narrow Owner page saves/revises/history/revokes drafts and shows actual shared budget 30128ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w04-mandate-owner-development/personal-mandate-owner-ui.test.ts > UPGRADE.T03.609 'chromium' real narrow Owner page saves/revises/history/revokes drafts and shows actual shared budget
+ FAIL  artifacts/w04-mandate-owner-development/personal-mandate-owner-ui.test.ts > UPGRADE.T03.609 'firefox' real narrow Owner page saves/revises/history/revokes drafts and shows actual shared budget
+ FAIL  artifacts/w04-mandate-owner-development/personal-mandate-owner-ui.test.ts > UPGRADE.T03.609 'webkit' real narrow Owner page saves/revises/history/revokes drafts and shows actual shared budget
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ artifacts/w04-mandate-owner-development/personal-mandate-owner-ui.test.ts:8:119
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  3 failed | 33 passed (36)
+   Start at  02:16:30
+   Duration  132.37s (transform 3.03s, setup 282ms, import 13.88s, tests 112.14s, environment 1ms)
+

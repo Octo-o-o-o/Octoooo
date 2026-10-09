@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-data-access.test.ts" "tests/personal-data-access-gateway.test.ts" "tests/personal-human-requests-review.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  02:09:29
+   Duration  4.73s (transform 1.68s, setup 254ms, import 4.00s, tests 3.02s, environment 0ms)
+

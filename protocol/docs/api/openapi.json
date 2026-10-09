@@ -5293,7 +5293,8 @@
           "personal_audit",
           "personal_dispatch_clock",
           "personal_vault_clock",
-          "personal_human_state"
+          "personal_human_state",
+          "personal_data_context_dispatches"
         ],
         "x-side-effects": [
           "Owner-only local transaction; no external network execution"
@@ -6776,6 +6777,143 @@
               "application/json": {
                 "schema": {
                   "$ref": "../contracts/owner/personal-decision-session.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/data-grants": {
+      "get": {
+        "operationId": "personal.dataGrant.get",
+        "summary": "personal.dataGrant",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.dataGrant",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Separate processor read and recipient disclosure permissions; deterministic encrypted context; Dispatch is the only egress path; no external provider/account or native-execution claim"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-data-grant.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.dataGrant.post",
+        "summary": "personal.dataGrant",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.dataGrant",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [
+          "personal_objects",
+          "personal_data_grants",
+          "personal_data_grant_records",
+          "personal_data_contexts",
+          "personal_data_context_records",
+          "personal_data_budget",
+          "personal_data_reservations",
+          "personal_data_state",
+          "personal_dispatches",
+          "personal_restrictions",
+          "personal_vault",
+          "personal_vault_clock",
+          "personal_dispatch_clock",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Separate processor read and recipient disclosure permissions; deterministic encrypted context; Dispatch is the only egress path; no external provider/account or native-execution claim"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-data-grant.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/data-contexts": {
+      "post": {
+        "operationId": "personal.dataContext.post",
+        "summary": "personal.dataContext",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.dataContext",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [
+          "personal_objects",
+          "personal_data_grants",
+          "personal_data_grant_records",
+          "personal_data_contexts",
+          "personal_data_context_records",
+          "personal_data_budget",
+          "personal_data_reservations",
+          "personal_data_state",
+          "personal_dispatches",
+          "personal_restrictions",
+          "personal_vault",
+          "personal_vault_clock",
+          "personal_dispatch_clock",
+          "personal_audit",
+          "personal_data_context_dispatches"
+        ],
+        "x-side-effects": [
+          "Separate processor read and recipient disclosure permissions; deterministic encrypted context; Dispatch is the only egress path; no external provider/account or native-execution claim"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-data-context.schema.json"
                 }
               }
             }

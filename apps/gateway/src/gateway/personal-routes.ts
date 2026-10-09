@@ -6,6 +6,9 @@ export const personalHttpRoutes = [
  {method:"POST",url:"/v3/owner/personal/human-actions",useCase:"personal.humanAction"},
  {method:"POST",url:"/v3/owner/personal/decision-session",useCase:"personal.decisionSession"},
 
+ {method:"GET",url:"/v3/owner/personal/data-grants",useCase:"personal.dataGrant"},
+ {method:"POST",url:"/v3/owner/personal/data-grants",useCase:"personal.dataGrant"},
+ {method:"POST",url:"/v3/owner/personal/data-contexts",useCase:"personal.dataContext"},
  {method:"GET",url:"/v3/owner/personal/mandates",useCase:"personal.mandates"},
  {method:"POST",url:"/v3/owner/personal/mandates",useCase:"personal.createMandate"},
  {method:"POST",url:"/v3/owner/personal/mandate-actions",useCase:"personal.mandateAction"},

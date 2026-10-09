@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts (3 tests | 1 failed) 964ms
+   × UPGRADE.T02.654 durable shadow batches replace real history DEKs and reject tampered shadow before any activation 109ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts > UPGRADE.T02.654 durable shadow batches replace real history DEKs and reject tampered shadow before any activation
+ClientError: 该来源已导入；内容不一致时请读取原记录后编辑
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:526:15
+    524|             sourceFields.every(field => JSON.stringify(existing.source…
+    525|         }
+    526|         throw new ClientError("该来源已导入；内容不一致时请读取原记录后编辑", 409);
+       |               ^
+    527|       }
+    528|       let previous: ObjectRow | undefined;
+ ❯ sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalVault.saveRecordAt artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:564:7
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:507:84
+ ❯ PersonalVault.withObservedTime artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:107:18
+ ❯ PersonalVault.saveRecord artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:507:17
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts:24:144
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 4 passed (5)
+   Start at  02:06:39
+   Duration  2.34s (transform 386ms, setup 148ms, import 639ms, tests 1.18s, environment 0ms)
+

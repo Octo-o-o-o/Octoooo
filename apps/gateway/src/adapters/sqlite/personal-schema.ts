@@ -11,6 +11,15 @@ export const personalObjects = [
  {table:"personal_human_state",content:"metadata_only",restore:"retain"},
  {table:"personal_human_sources",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_decision_sessions",content:"encrypted_reference",restore:"quarantine"},
+{table:"personal_data_grants",content:"encrypted_reference",restore:"quarantine"},
+{table:"personal_data_grant_records",content:"encrypted_reference",restore:"retain"},
+{table:"personal_data_contexts",content:"encrypted_reference",restore:"quarantine"},
+{table:"personal_data_context_records",content:"encrypted_reference",restore:"retain"},
+{table:"personal_data_context_dispatches",content:"encrypted_reference",restore:"retain"},
+{table:"personal_data_budget",content:"encrypted_reference",restore:"retain"},
+{table:"personal_data_reservations",content:"encrypted_reference",restore:"retain"},
+{table:"personal_data_state",content:"metadata_only",restore:"retain"},
+
  {table:"personal_mandate_activations",content:"encrypted_reference",restore:"retain"},
  {table:"personal_mandate_state",content:"metadata_only",restore:"retain"},
  {table:"personal_mandates",content:"encrypted_reference",restore:"retain"},
@@ -146,7 +155,25 @@ export function migratePersonalSchema(db: Database.Database): void {
       ('pending','admitted','acknowledged','unknown','cancelled','failed')),
       revision INTEGER NOT NULL, admitted_at INTEGER, updated_at INTEGER NOT NULL
     );
-  `);
+  CREATE TABLE IF NOT EXISTS personal_data_grants(id TEXT PRIMARY KEY,kind TEXT NOT NULL CHECK(kind IN('processor_read','recipient_disclosure')),space_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN('active','revoked')),quarantined INTEGER NOT NULL DEFAULT 0 CHECK(quarantined IN(0,1)));
+CREATE TABLE IF NOT EXISTS personal_data_grant_records(grant_id TEXT NOT NULL,record_id TEXT NOT NULL,record_revision INTEGER NOT NULL,PRIMARY KEY(grant_id,record_id));
+CREATE INDEX IF NOT EXISTS personal_data_grant_record_lookup ON personal_data_grant_records(record_id,grant_id);
+CREATE TABLE IF NOT EXISTS personal_data_contexts(id TEXT PRIMARY KEY,space_id TEXT NOT NULL,case_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,processor_grant_id TEXT NOT NULL,disclosure_grant_id TEXT NOT NULL,state TEXT NOT NULL CHECK(state IN('ready','erased')),quarantined INTEGER NOT NULL DEFAULT 0 CHECK(quarantined IN(0,1)));
+CREATE TABLE IF NOT EXISTS personal_data_context_records(context_id TEXT NOT NULL,record_id TEXT NOT NULL,record_revision INTEGER NOT NULL,PRIMARY KEY(context_id,record_id));
+CREATE INDEX IF NOT EXISTS personal_data_context_record_lookup ON personal_data_context_records(record_id,context_id);
+CREATE TABLE IF NOT EXISTS personal_data_context_dispatches(dispatch_id TEXT PRIMARY KEY,context_id TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS personal_data_context_dispatch_lookup ON personal_data_context_dispatches(context_id,dispatch_id);
+CREATE TRIGGER IF NOT EXISTS personal_data_context_dispatch_no_update BEFORE UPDATE ON personal_data_context_dispatches BEGIN SELECT RAISE(ABORT,'data disclosure history is immutable'); END;
+CREATE TRIGGER IF NOT EXISTS personal_data_context_dispatch_no_delete BEFORE DELETE ON personal_data_context_dispatches BEGIN SELECT RAISE(ABORT,'data disclosure history must remain'); END;
+CREATE TABLE IF NOT EXISTS personal_data_budget(grant_id TEXT PRIMARY KEY,uses_reserved INTEGER NOT NULL DEFAULT 0,bytes_reserved INTEGER NOT NULL DEFAULT 0,uses_consumed INTEGER NOT NULL DEFAULT 0,bytes_consumed INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS personal_data_reservations(dispatch_id TEXT PRIMARY KEY,context_id TEXT NOT NULL,grant_id TEXT NOT NULL,byte_length INTEGER NOT NULL,consumed INTEGER NOT NULL DEFAULT 0 CHECK(consumed IN(0,1)));
+CREATE TABLE IF NOT EXISTS personal_data_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1),sequence INTEGER NOT NULL);
+INSERT OR IGNORE INTO personal_data_state VALUES(1,0);
+CREATE TRIGGER IF NOT EXISTS personal_data_grant_identity BEFORE UPDATE ON personal_data_grants WHEN NEW.id!=OLD.id OR NEW.kind!=OLD.kind OR NEW.space_id!=OLD.space_id OR NEW.object_id!=OLD.object_id OR OLD.state='revoked' AND NEW.state!='revoked' OR NEW.quarantined<OLD.quarantined BEGIN SELECT RAISE(ABORT,'data grant identity cannot change or revive'); END;
+CREATE TRIGGER IF NOT EXISTS personal_data_grant_no_delete BEFORE DELETE ON personal_data_grants BEGIN SELECT RAISE(ABORT,'data grant revocation ledger must remain'); END;
+CREATE TRIGGER IF NOT EXISTS personal_data_context_identity BEFORE UPDATE ON personal_data_contexts WHEN NEW.id!=OLD.id OR NEW.space_id!=OLD.space_id OR NEW.case_id!=OLD.case_id OR NEW.object_id!=OLD.object_id OR NEW.processor_grant_id!=OLD.processor_grant_id OR NEW.disclosure_grant_id!=OLD.disclosure_grant_id OR OLD.state='erased' AND NEW.state!='erased' OR NEW.quarantined<OLD.quarantined BEGIN SELECT RAISE(ABORT,'data context identity cannot change or revive'); END;
+
+`);
   if (!(db.pragma("table_info(personal_attachments)") as Array<{ name: string }>).some(column => column.name === "chunk_count")) db.exec("ALTER TABLE personal_attachments ADD COLUMN chunk_count INTEGER");
   // Existing durable observations are evidence, even when the predecessor had no vault clock.
   let floor = personalClockFloor(db);
@@ -395,5 +422,6 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
   if(exists("personal_human_challenges"))changes.personal_human_challenges=db.prepare("UPDATE personal_human_challenges SET quarantined=1").run().changes;
   if(exists("personal_human_sources"))changes.personal_human_sources=db.prepare("UPDATE personal_human_sources SET quarantined=1").run().changes;
   if(exists("personal_decision_sessions"))changes.personal_decision_sessions=db.prepare("DELETE FROM personal_decision_sessions").run().changes;
+  for(const table of ["personal_data_grants","personal_data_contexts"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
   return changes;
 }

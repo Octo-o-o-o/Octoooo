@@ -1,4 +1,5 @@
 import { eraseCaseHumanRequests } from "./personal-human-requests.js";
+import { erasePersonalDataScope } from "./personal-data-cleanup.js";
 import { eraseCaseMandates } from "./personal-mandates.js";
 import type { CommunicationHost, CommunicationHostRegistry } from "./mandate-types.js";
 import { PersonalObligations, eraseCaseResponsibilities } from "./personal-obligations.js";
@@ -156,7 +157,7 @@ export class PersonalCases {
     const result=this.vault.withObservedTime(time=>this.db.transaction(()=>{
       this.boundary(expected);
       const value=this.get(spaceId,id);if(value.revision!==revision)throw new ClientError("事项已变化",409);
-      tightenCaseDispatches(this.db,this.vault,id,time);redactCaseDispatchPayloads(this.db,this.vault,id,time);
+      tightenCaseDispatches(this.db,this.vault,id,time);erasePersonalDataScope(this.db,this.vault,{caseId:id},time);redactCaseDispatchPayloads(this.db,this.vault,id,time);
       eraseCaseResponsibilities(this.db,this.vault,spaceId,id);
       eraseCaseHumanRequests(this.db,this.vault,spaceId,id,time);
       eraseCaseMandates(this.db,this.vault,spaceId,id,time);

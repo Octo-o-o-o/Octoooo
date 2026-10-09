@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-performance-safety.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  02:19:58
+   Duration  1.49s (transform 278ms, setup 149ms, import 441ms, tests 660ms, environment 0ms)
+

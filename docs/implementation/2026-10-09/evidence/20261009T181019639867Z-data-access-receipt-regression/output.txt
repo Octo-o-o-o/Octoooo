@@ -1,0 +1,399 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-data-access.test.ts" "tests/personal-data-access-gateway.test.ts" "tests/personal-dispatch.test.ts" "tests/personal-mandates.test.ts" "tests/personal-human-requests-review.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-dispatch.test.ts (24 tests | 24 failed) 2519ms
+     × UPGRADE.T05.214 future readonly observation cannot widen action authority after rollback 118ms
+     × UPGRADE.T05.215 rollback still permits local cancellation and revocation without releasing unknown effects 98ms
+     × UPGRADE.T05.201 persists intent, audit and encrypted body atomically and makes identity retries safe 98ms
+     × UPGRADE.T05.202 competing workers can admit only the last available call once 105ms
+     × UPGRADE.T05.203 reservation, intent state and audit roll back together on a write failure 104ms
+     × UPGRADE.T03.201 revocation before admission prevents native payload release 103ms
+     × UPGRADE.T03.202 revocation after admission retains unknown budget and requires native reconciliation 101ms
+     × UPGRADE.T03.203 lock invalidates pending work and never resets admitted work to pending 101ms
+     × UPGRADE.T02.201 deleting referenced memory before admission cancels its queued disclosure 105ms
+     × UPGRADE.T05.204 only the bound host can consume a permit and it cannot be consumed twice 107ms
+     × UPGRADE.T05.205 response loss and timeout hold reservations and never recreate a permit 106ms
+     × UPGRADE.T11.201 restart quarantines admitted work without releasing its budget 99ms
+     × UPGRADE.T11.202 a restored vault may be read but cannot grant or admit old authority 100ms
+     × UPGRADE.T05.206 expiry never frees an admitted reservation 96ms
+     × UPGRADE.T03.204 changed effect, record revision, scope and clock rollback fail closed 104ms
+     × UPGRADE.T05.207 an observed actual overage is recorded truthfully and blocks further admission 101ms
+     × UPGRADE.T02.202 source deletion erases queued and in-flight bodies while preserving reconciliation evidence 98ms
+     × UPGRADE.T02.203 a redaction audit failure rolls back the source and all dispatch bodies 100ms
+     × UPGRADE.T05.208 local cancellation is explicit about unknown admitted effects 102ms
+     × UPGRADE.T02.204 empty or partial record versions cannot bypass an authorized source scope 98ms
+     × UPGRADE.T02.205 deletion scrubs legacy encrypted intents with omitted record versions using the grant scope 99ms
+     × UPGRADE.T03.205 a failed expired grant attempt persists a time fence across closing and reopening SQLite 173ms
+     × UPGRADE.T03.206 failed admission time is durable and outer transactions cannot roll the time fence back 98ms
+     × UPGRADE.T05.209 rejects sparse/non-JSON payloads and hidden receipt fields 103ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 24 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T05.214 future readonly observation cannot widen action authority after rollback
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:37:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T05.215 rollback still permits local cancellation and revocation without releasing unknown effects
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:47:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T05.201 persists intent, audit and encrypted body atomically and makes identity retries safe
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:62:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T05.202 competing workers can admit only the last available call once
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:73:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T05.203 reservation, intent state and audit roll back together on a write failure
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:81:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T03.201 revocation before admission prevents native payload release
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:89:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T03.202 revocation after admission retains unknown budget and requires native reconciliation
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:94:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T03.203 lock invalidates pending work and never resets admitted work to pending
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:103:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T02.201 deleting referenced memory before admission cancels its queued disclosure
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:112:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T05.204 only the bound host can consume a permit and it cannot be consumed twice
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:117:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T05.205 response loss and timeout hold reservations and never recreate a permit
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:124:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T11.201 restart quarantines admitted work without releasing its budget
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:135:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T11.202 a restored vault may be read but cannot grant or admit old authority
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:144:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T05.206 expiry never frees an admitted reservation
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:150:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T03.204 changed effect, record revision, scope and clock rollback fail closed
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:155:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T05.207 an observed actual overage is recorded truthfully and blocks further admission
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:164:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T02.202 source deletion erases queued and in-flight bodies while preserving reconciliation evidence
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:171:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T02.203 a redaction audit failure rolls back the source and all dispatch bodies
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:194:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T05.208 local cancellation is explicit about unknown admitted effects
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:205:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T02.204 empty or partial record versions cannot bypass an authorized source scope
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:212:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T02.205 deletion scrubs legacy encrypted intents with omitted record versions using the grant scope
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:221:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T03.205 a failed expired grant attempt persists a time fence across closing and reopening SQLite
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:235:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T03.206 failed admission time is durable and outer transactions cannot roll the time fence back
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:248:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/24]⎯
+
+ FAIL  |node| tests/personal-dispatch.test.ts > personal durable dispatch foundation > UPGRADE.T05.209 rejects sparse/non-JSON payloads and hidden receipt fields
+ClientError: 私人资料必须使用独立读取与接收方披露授权
+ ❯ PersonalDispatch.validateData apps/gateway/src/adapters/sqlite/personal-dispatch.ts:123:57
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:228:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:99:18
+ ❯ PersonalDispatch.createGrant apps/gateway/src/adapters/sqlite/personal-dispatch.ts:213:23
+ ❯ fixture tests/personal-dispatch.test.ts:29:25
+ ❯ tests/personal-dispatch.test.ts:260:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/24]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  24 failed | 33 passed (57)
+   Start at  02:10:22
+   Duration  7.43s (transform 2.05s, setup 305ms, import 4.84s, tests 7.92s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

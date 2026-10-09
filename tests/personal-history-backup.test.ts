@@ -1,3 +1,4 @@
+import {authorizeFixtureDisclosure} from "./helpers/data-disclosure-fixture.js";
 import { randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,7 +8,7 @@ import { mkdtempSync } from "../apps/gateway/src/windows-private-fs.js";
 import { writePrivateFileExclusive } from "../apps/gateway/src/private-fs.js";
 import { Store } from "../apps/gateway/src/store.js";
 import { PersonalVault } from "../apps/gateway/src/adapters/sqlite/personal-vault.js";
-import { PersonalDispatch, dispatchEffectDigest } from "../apps/gateway/src/adapters/sqlite/personal-dispatch.js";
+import { PersonalDispatch } from "../apps/gateway/src/adapters/sqlite/personal-dispatch.js";
 import { createBackup, prepareRestore, verifyBackup } from "../apps/gateway/src/backup.js";
 import type { PersonalRecordInput } from "@anyvia/contracts/types";
 
@@ -37,10 +38,8 @@ it("UPGRADE.T11.302 real backup roundtrip preserves each historical body and sou
     const erased = vault.saveRecord(input("unified", "deleted-before-backup", "should not be restored"));
     vault.deleteRecord("unified", erased.id, erased.revision);
     const service = new PersonalDispatch(store.database, vault, () => now);
-    const payload = { question: "fixture only" }, selected = expected[0]!;
-    const grantInput = { hostId: "fixture-host", connectionId: "fixture-connection", sessionId: "fixture-session", nativeRequestId: null,
-      spaceId: "unified", purpose: "reply", recordIds: [selected.id], parameterDigest: dispatchEffectDigest(payload), expiresAt: now + 60000,
-      maxCalls: 1, maxCostMicros: 0, costUnit: "unit" };
+    const selected=expected[0]!;
+    const {payload,grantInput}=authorizeFixtureDisclosure(store.database,vault,service,selected.id,now+60000,{hostId:"fixture-host",connectionId:"fixture-connection",sessionId:"fixture-session"},0);
     const grant = service.createGrant(grantInput);
     const dispatch = service.enqueue({ id: randomUUID(), grantId: grant.id, grantRevision: grant.revision, hostId: grant.hostId,
       connectionId: grant.connectionId, sessionId: grant.sessionId, nativeRequestId: null,

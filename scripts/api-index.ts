@@ -15,6 +15,7 @@ const responseContracts: Record<string, string> = {
  "personal.humanSource":"owner/personal-human-source",
  "personal.decisionSession":"owner/personal-decision-session",
 
+ "personal.dataGrant":"owner/personal-data-grant","personal.dataContext":"owner/personal-data-context",
  "personal.mandates":"owner/personal-mandates","personal.createMandate":"owner/personal-mandate","personal.mandateAction":"owner/personal-mandate","personal.mandateHistory":"owner/personal-mandate-history","personal.mandateVersion":"owner/personal-mandate-version",
  "personal.obligations":"owner/personal-obligations", "personal.createObligation":"owner/personal-obligation", "personal.obligationAction":"owner/personal-obligation", "personal.obligationHistory":"owner/personal-obligation-history", "personal.obligationVersion":"owner/personal-obligation-version",
   "personal.cases":"owner/personal-cases", "personal.createCase":"owner/personal-case", "personal.caseAction":"owner/personal-case-action", "personal.caseHistory":"owner/personal-case-history", "personal.caseVersion":"owner/personal-case-version",

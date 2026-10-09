@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts (4 tests | 1 failed) 2211ms
+   × UPGRADE.T02.655 preactivation cancellation erases managed staged keys but keeps original recovery, original records and tightened authority 475ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts > UPGRADE.T02.655 preactivation cancellation erases managed staged keys but keeps original recovery, original records and tightened authority
+ClientError: 请稍后重试解锁
+ ❯ PersonalVault.beginUnlock artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:152:41
+    150|     const time = this.now();
+    151|     if (!Number.isSafeInteger(time) || time < 0) throw new ClientError…
+    152|     if (time < this.nextUnlockAt) throw new ClientError("请稍后重试解锁", 429…
+       |                                         ^
+    153|     this.nextUnlockAt = time + 1000;
+    154|     this.state = "unlocking";
+ ❯ PersonalVault.unlock artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:184:29
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts:32:1014
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed (6)
+   Start at  02:10:16
+   Duration  3.56s (transform 378ms, setup 142ms, import 628ms, tests 2.42s, environment 0ms)
+

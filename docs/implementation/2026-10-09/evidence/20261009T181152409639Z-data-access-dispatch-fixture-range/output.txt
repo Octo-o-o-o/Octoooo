@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-dispatch.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Start at  02:11:55
+   Duration  3.98s (transform 241ms, setup 136ms, import 405ms, tests 3.24s, environment 0ms)
+

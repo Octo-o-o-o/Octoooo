@@ -1,6 +1,8 @@
 import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contracts/browser/owner";
 
 export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
+  if ((method === "GET" || method === "POST") && path === "/v3/owner/personal/data-grants") return "personal-data-grant";
+  if (method === "POST" && path === "/v3/owner/personal/data-contexts") return "personal-data-context";
   if ((method === "GET" || method === "POST") && path === "/v3/owner/personal/local-unlock") return "personal-local-unlock";
   if (method === "POST" && ["/v3/owner/personal/mandates","/v3/owner/personal/mandate-actions"].includes(path)) return "personal-mandate";
   if (method === "GET") {
