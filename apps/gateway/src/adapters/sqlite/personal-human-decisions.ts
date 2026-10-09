@@ -1,3 +1,4 @@
+import {nativeHumanResponseNeedsStepUp} from "../../modules/shared/native-human-permissions.js";
 import {randomUUID} from "node:crypto";
 import type Database from "better-sqlite3";
 import type {NativeHumanChannel,NativeHumanRef} from "@anyvia/connector-api";
@@ -16,7 +17,7 @@ export class PersonalHumanDecisions implements HumanDispatchParticipant {
  usesDatabase(db:Database.Database){return this.db===db&&this.vault.usesDatabase(db);}
  private boundary(expected:PersonalWriteBoundary){const s=this.vault.status();if(s.state!=="unlocked")throw new ClientError("请先解锁",423);if(s.restoreQuarantined||!expected||s.nodeId!==expected.nodeId||s.authorityEpoch!==expected.authorityEpoch||s.vaultGeneration!==expected.vaultGeneration||s.restrictionSequence!==expected.restrictionSequence)throw new ClientError("回应权限代次或恢复隔离已变化",409);}
  private principal(challenge?:DecisionChallenge){const p=this.auth.requirePrincipal(),s=this.vault.status();if(p.ownerId!==s.ownerId||!p.sessionId||!p.installationId)throw new ClientError("需要已认证的本人设备会话",403);if(challenge&&(p.ownerId!==challenge.ownerId||p.sessionId!==challenge.sessionId||p.installationId!==challenge.installationId))throw new ClientError("决定挑战属于另一设备会话",403);return p;}
- private needsStepUp(method:string,response:unknown){const r=response as {decision?:unknown}|null;return !(["item/commandExecution/requestApproval","item/fileChange/requestApproval"].includes(method)&&r&&["decline","cancel"].includes(String(r.decision)));}
+
  private audit(operation:string,id:string,time:number){this.db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES(?,?,1,?)").run(operation,id,time);}
  prepare(spaceId:string,id:string,revision:number,expected:PersonalWriteBoundary){return this.vault.withObservedTime(time=>this.db.transaction(()=>{
   this.boundary(expected);const p=this.principal(),request=this.requests.get(spaceId,id),c=this.vault.caseDispatchState(spaceId,request.caseId);
@@ -45,7 +46,7 @@ export class PersonalHumanDecisions implements HumanDispatchParticipant {
   const effect={nativeRef:request.native.ref,result:response},effectDigest=dispatchEffectDigest(effect);
   // Native questions may themselves encode an app/tool approval. Until risk compilation exists, all decisions require operation-bound strong proof.
   this.auth.verifySession(ch,time);
-  if(this.needsStepUp(request.native.method,response))this.auth.verifyStepUp(proofRef,ch,effectDigest);
+  if(nativeHumanResponseNeedsStepUp(request.native,response))this.auth.verifyStepUp(proofRef,ch,effectDigest);
   if(ch.effectDigest!==null&&ch.effectDigest!==effectDigest)throw new ClientError("同一挑战不能交换实际决定",409);
   ch.response=structuredClone(response);ch.effectDigest=effectDigest;ch.proofRef=proofRef;this.vault.writeCaseObject(spaceId,row.object_id,item.revision+1,ch);this.audit("human.choice_prepared",ch.requestId,time);
   return {challengeId,effect,effectDigest,requestId:ch.requestId,expiresAt:ch.expiresAt,caseId:request.caseId,controlGeneration:ch.controlGeneration,hardConstraintsRevision:ch.hardConstraintsRevision};
@@ -72,7 +73,7 @@ export class PersonalHumanDecisions implements HumanDispatchParticipant {
   const channel=this.channels.channel(request.sourceRegistrationId,request.native.ref.instanceEpoch);channel.validateResponse(request.native.ref,ch.response);
   // Proof validity must be checked again at final admission and consumption, not only when the UI prepared it.
   this.auth.verifySession(ch,time);
-  if(this.needsStepUp(request.native.method,ch.response))this.auth.verifyStepUp(ch.proofRef,ch,grant.parameterDigest);
+  if(nativeHumanResponseNeedsStepUp(request.native,ch.response))this.auth.verifyStepUp(ch.proofRef,ch,grant.parameterDigest);
  }
  commitEnqueue(grant:DispatchGrant,input:DispatchInput,time:number):void{
   this.validate(grant,time,input.id);const {item,row}=this.challenge(grant.spaceId,grant.humanBinding!.challengeId),ch=item.value;if(ch.consumed)throw new ClientError("决定挑战已消费",409);

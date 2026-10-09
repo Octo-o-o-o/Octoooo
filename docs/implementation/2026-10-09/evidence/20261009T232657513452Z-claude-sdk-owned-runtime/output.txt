@@ -1,0 +1,25 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w08-claude-development/tests/owned-runtime.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-claude-development/tests/owned-runtime.test.ts [ artifacts/w08-claude-development/tests/owned-runtime.test.ts ]
+Error: Cannot find module '../private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w08-claude-development/overlay/apps/gateway/src/gateway/personal-claude-runtime.ts
+ ❯ artifacts/w08-claude-development/overlay/apps/gateway/src/gateway/personal-claude-runtime.ts:2:1
+      1| import {dirname,join,resolve} from 'node:path';import {realpathSync} f…
+      2| import {ensurePrivateDirectory,hashRegularFileNoFollow} from '../priva…
+       | ^
+      3| import {ClientError} from '../modules/shared/client-error.js';
+      4| import {ClaudeSdkTransport} from '../adapters/claude-sdk-transport.js';
+ ❯ artifacts/w08-claude-development/tests/owned-runtime.test.ts:1:219
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  6 passed (6)
+   Start at  07:27:00
+   Duration  3.87s (transform 717ms, setup 0ms, import 1.35s, tests 1.50s, environment 0ms)
+

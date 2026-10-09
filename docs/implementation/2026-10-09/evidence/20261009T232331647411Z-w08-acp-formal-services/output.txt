@@ -1,0 +1,234 @@
+Scope: all 6 workspace projects
+✓ Lockfile passes supply-chain policies (verified 49s ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+[WARN] Failed to create bin at C:\WorkSpace\Octoooo\node_modules\.bin\eslint. ENOENT: no such file or directory, chmod 'C:\WorkSpace\Octoooo\node_modules\.bin\eslint'
+[WARN] Failed to create bin at C:\WorkSpace\Octoooo\node_modules\.bin\tsc6. ENOENT: no such file or directory, chmod 'C:\WorkSpace\Octoooo\node_modules\.bin\tsc6'
+[WARN] Failed to create bin at C:\WorkSpace\Octoooo\node_modules\.bin\yaml. ENOENT: no such file or directory, chmod 'C:\WorkSpace\Octoooo\node_modules\.bin\yaml'
+Done in 736ms using pnpm v11.20.0
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/acp-human-sqlite.test.ts (4 tests | 4 failed) 19ms
+   × UPGRADE.T06.907 ACP native identity persists through real AEAD and repeated snapshots stay idempotent 10ms
+   × UPGRADE.T06.908 offered reject crosses sole durable Dispatch and actual JSONRPC once while broader approval needs UV 3ms
+   × UPGRADE.T06.909 Case deletion erases ACP body and blocks the old source from resurrecting it 2ms
+   × UPGRADE.T06.919 mixed legacy Codex and ACP identities survive real key rotation while erased ACP sources stay suppressed 2ms
+ ❯ |node| tests/acp-invocations.test.ts (5 tests | 5 failed) 22ms
+   × UPGRADE.T06.910 ACP durable intent is consumed once before runtime and unknown never replays 11ms
+   × UPGRADE.T06.911 ACP policy loss before final admission fails closed and Case deletion erases prompt 3ms
+   × UPGRADE.T06.912 ACP enqueue audit failure rolls back consent, intent and Grant together 3ms
+   × UPGRADE.T06.913 ACP binding without attached participant cannot create any Grant 2ms
+   × UPGRADE.T06.914 ACP restore explicitly quarantines preview and pending dispatch without reopening authority 3ms
+ ❯ |node| tests/acp-final-sqlite.test.ts (2 tests | 2 failed) 12ms
+   × UPGRADE.T06.922 final adapter write validates actual SQLite authority without consuming budget again 9ms
+   × UPGRADE.T06.923 vault lock after permit consumption prevents queued plaintext release 2ms
+ ❯ |node| tests/acp-connections-http.test.ts (2 tests | 2 failed) 997ms
+   × UPGRADE.T06.916 node Owner lifecycle diagnoses actual ACP child, keeps account/isolation unknown 511ms
+   × UPGRADE.T06.916 fastify Owner lifecycle diagnoses actual ACP child, keeps account/isolation unknown 485ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/acp-connections-http.test.ts > UPGRADE.T06.916 node Owner lifecycle diagnoses actual ACP child, keeps account/isolation unknown
+ FAIL  |node| tests/acp-connections-http.test.ts > UPGRADE.T06.916 fastify Owner lifecycle diagnoses actual ACP child, keeps account/isolation unknown
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new Store apps/gateway/src/store.ts:232:30
+    230|     let previousJournalMode: string | null = null;
+    231|     try {
+    232|       const openedDatabase = new Database(databasePath);
+       |                              ^
+    233|       database = openedDatabase;
+    234|       this.database = openedDatabase;
+ ❯ Gateway.initializePersistence apps/gateway/src/gateway.ts:391:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  |node| tests/acp-connections-http.test.ts > UPGRADE.T06.916 node Owner lifecycle diagnoses actual ACP child, keeps account/isolation unknown
+ FAIL  |node| tests/acp-connections-http.test.ts > UPGRADE.T06.916 fastify Owner lifecycle diagnoses actual ACP child, keeps account/isolation unknown
+AggregateError: 持久化回滚失败
+ ❯ PrivateCreationTracker.rollback apps/gateway/src/private-fs.ts:152:13
+    150|     this.identities.clear();
+    151|     if (failures.length > 0) {
+    152|       throw new AggregateError(failures, "持久化回滚失败", { cause: failures[…
+       |             ^
+    153|     }
+    154|   }
+ ❯ Gateway.startInternal apps/gateway/src/gateway.ts:647:19
+ ❯ Gateway.start apps/gateway/src/gateway.ts:588:18
+ ❯ tests/acp-connections-http.test.ts:12:20
+
+Caused by: Error: 持久化回滚失败（retained）
+ ❯ PrivateCreationTracker.rollback apps/gateway/src/private-fs.ts:141:23
+ ❯ Gateway.startInternal apps/gateway/src/gateway.ts:647:19
+ ❯ Gateway.start apps/gateway/src/gateway.ts:588:18
+ ❯ tests/acp-connections-http.test.ts:12:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  |node| tests/acp-final-sqlite.test.ts > UPGRADE.T06.922 final adapter write validates actual SQLite authority without consuming budget again
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/acp-final-sqlite.test.ts:9:35
+
+ ❯ tests/acp-final-sqlite.test.ts:11:133
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  |node| tests/acp-final-sqlite.test.ts > UPGRADE.T06.923 vault lock after permit consumption prevents queued plaintext release
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/acp-final-sqlite.test.ts:9:35
+
+ ❯ tests/acp-final-sqlite.test.ts:12:118
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  |node| tests/acp-human-sqlite.test.ts > UPGRADE.T06.907 ACP native identity persists through real AEAD and repeated snapshots stay idempotent
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/acp-human-sqlite.test.ts:14:11
+
+ ❯ tests/acp-human-sqlite.test.ts:23:134
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  |node| tests/acp-human-sqlite.test.ts > UPGRADE.T06.908 offered reject crosses sole durable Dispatch and actual JSONRPC once while broader approval needs UV
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/acp-human-sqlite.test.ts:14:11
+
+ ❯ tests/acp-human-sqlite.test.ts:24:149
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  |node| tests/acp-human-sqlite.test.ts > UPGRADE.T06.909 Case deletion erases ACP body and blocks the old source from resurrecting it
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/acp-human-sqlite.test.ts:14:11
+
+ ❯ tests/acp-human-sqlite.test.ts:25:125
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  |node| tests/acp-human-sqlite.test.ts > UPGRADE.T06.919 mixed legacy Codex and ACP identities survive real key rotation while erased ACP sources stay suppressed
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/acp-human-sqlite.test.ts:14:11
+
+ ❯ tests/acp-human-sqlite.test.ts:29:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  |node| tests/acp-invocations.test.ts > UPGRADE.T06.910 ACP durable intent is consumed once before runtime and unknown never replays
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/acp-invocations.test.ts:9:35
+
+ ❯ tests/acp-invocations.test.ts:10:125
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  |node| tests/acp-invocations.test.ts > UPGRADE.T06.911 ACP policy loss before final admission fails closed and Case deletion erases prompt
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/acp-invocations.test.ts:9:35
+
+ ❯ tests/acp-invocations.test.ts:11:132
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  |node| tests/acp-invocations.test.ts > UPGRADE.T06.912 ACP enqueue audit failure rolls back consent, intent and Grant together
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/acp-invocations.test.ts:9:35
+
+ ❯ tests/acp-invocations.test.ts:12:120
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  |node| tests/acp-invocations.test.ts > UPGRADE.T06.913 ACP binding without attached participant cannot create any Grant
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/acp-invocations.test.ts:9:35
+
+ ❯ tests/acp-invocations.test.ts:14:113
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  |node| tests/acp-invocations.test.ts > UPGRADE.T06.914 ACP restore explicitly quarantines preview and pending dispatch without reopening authority
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/acp-invocations.test.ts:9:35
+
+ ❯ tests/acp-invocations.test.ts:17:140
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+
+ Test Files  4 failed | 4 passed (8)
+      Tests  13 failed | 12 passed (25)
+   Start at  07:23:36
+   Duration  8.64s (transform 2.18s, setup 464ms, import 7.60s, tests 4.07s, environment 1ms)
+

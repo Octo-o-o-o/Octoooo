@@ -18,7 +18,7 @@ export class HumanResponseWorker {
   try{
    const consumed=this.dispatch.consumePermit(dispatchId,host,admitted.permit.token),payload=consumed.payload as {nativeRef:NativeHumanRef;result:unknown};
    if(!payload||JSON.stringify(payload.nativeRef)!==JSON.stringify(request.native.ref))throw new ClientError("最终回应原生身份不符",409);
-   await channel.respond(payload.nativeRef,payload.result);
+   await channel.respond(payload.nativeRef,payload.result,write=>this.dispatch.withConsumedDelivery(dispatchId,host,consumed.binding,write));
    // A successful pipe write is not source acceptance. No automatic receipt or execution success is invented.
    if(this.dispatch.inspect(dispatchId).state==="admitted")this.dispatch.markUnknown(dispatchId,host);
    return {state:"unknown" as const,transport:"sent" as const,sourceConsumption:"not_confirmed" as const};

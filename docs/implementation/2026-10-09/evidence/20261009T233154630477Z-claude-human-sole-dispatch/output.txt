@@ -1,0 +1,23 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w08-claude-development/tests/human-sqlite.test.ts (2 tests | 1 failed) 814ms
+   × UPGRADE.T06.938 Claude native denial crosses sole durable Dispatch and actual SDK response once while answers require UV 523ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-claude-development/tests/human-sqlite.test.ts > UPGRADE.T06.938 Claude native denial crosses sole durable Dispatch and actual SDK response once while answers require UV
+Error: Owned SDK process stopped
+ ❯ ClaudeSdkTransport.invalidate artifacts/w08-claude-development/overlay/apps/gateway/src/adapters/claude-sdk-transport.ts:48:221
+
+ ❯ ClaudeSdkTransport.stop artifacts/w08-claude-development/overlay/apps/gateway/src/adapters/claude-sdk-transport.ts:49:71
+ ❯ artifacts/w08-claude-development/overlay/apps/gateway/src/adapters/claude-sdk-transport.ts:44:60
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 8 passed (9)
+   Start at  07:32:00
+   Duration  10.26s (transform 1.99s, setup 0ms, import 4.20s, tests 4.50s, environment 1ms)
+

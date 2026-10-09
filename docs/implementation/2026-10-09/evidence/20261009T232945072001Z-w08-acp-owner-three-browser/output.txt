@@ -1,0 +1,195 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-native-status-ui.test.ts (2 tests | 1 failed) 29499ms
+   × UPGRADE.T03.706 actual Owner status proposal uses software UV and unique worker RPC without resuming the thread 18362ms
+ ❯ |chromium| tests/personal-human-native-ui.test.ts (6 tests | 6 failed) 106418ms
+   × UPGRADE.T03.670 full Owner page rejection travels through owned child stdin exactly once and stays unknown 18329ms
+   × UPGRADE.T03.671 full question answer modification preserves complete native question and exact response 17674ms
+   × UPGRADE.T03.672 operation-bound software UV approves exact command over actual owned stdio without claiming execution 17223ms
+   × UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin 17668ms
+   × UPGRADE.T03.674 two real browser sessions race the same native request; loser retains review and never sends twice 17724ms
+   × UPGRADE.T03.675 explicit UI source unbind stops owned process and prevents an old frozen response 17798ms
+ ❯ |firefox| tests/personal-human-native-ui.test.ts (6 tests | 4 failed | 2 skipped) 82559ms
+   × UPGRADE.T03.670 full Owner page rejection travels through owned child stdin exactly once and stays unknown 22428ms
+   × UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin 20231ms
+   × UPGRADE.T03.674 two real browser sessions race the same native request; loser retains review and never sends twice 20277ms
+   × UPGRADE.T03.675 explicit UI source unbind stops owned process and prevents an old frozen response 19621ms
+ ❯ |webkit| tests/personal-human-native-ui.test.ts (6 tests | 4 failed | 2 skipped) 71679ms
+   × UPGRADE.T03.670 full Owner page rejection travels through owned child stdin exactly once and stays unknown 17820ms
+   × UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin 17611ms
+   × UPGRADE.T03.674 two real browser sessions race the same native request; loser retains review and never sends twice 18529ms
+   × UPGRADE.T03.675 explicit UI source unbind stops owned process and prevents an old frozen response 17717ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-human-native-ui.test.ts > UPGRADE.T03.670 full Owner page rejection travels through owned child stdin exactly once and stays unknown
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:37:147
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  |chromium| tests/personal-human-native-ui.test.ts > UPGRADE.T03.671 full question answer modification preserves complete native question and exact response
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:38:188
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  |chromium| tests/personal-human-native-ui.test.ts > UPGRADE.T03.672 operation-bound software UV approves exact command over actual owned stdio without claiming execution
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:40:202
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  |chromium| tests/personal-human-native-ui.test.ts > UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:41:146
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  |chromium| tests/personal-human-native-ui.test.ts > UPGRADE.T03.674 two real browser sessions race the same native request; loser retains review and never sends twice
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:42:155
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  |chromium| tests/personal-human-native-ui.test.ts > UPGRADE.T03.675 explicit UI source unbind stops owned process and prevents an old frozen response
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:43:138
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  |chromium| tests/personal-native-status-ui.test.ts > UPGRADE.T03.706 actual Owner status proposal uses software UV and unique worker RPC without resuming the thread
+TimeoutError: locator.fill: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称')[22m
+
+ ❯ journey tests/personal-native-status-ui.test.ts:22:390
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  |firefox| tests/personal-human-native-ui.test.ts > UPGRADE.T03.670 full Owner page rejection travels through owned child stdin exactly once and stays unknown
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:37:147
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  |firefox| tests/personal-human-native-ui.test.ts > UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:41:146
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  |firefox| tests/personal-human-native-ui.test.ts > UPGRADE.T03.674 two real browser sessions race the same native request; loser retains review and never sends twice
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:42:155
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  |firefox| tests/personal-human-native-ui.test.ts > UPGRADE.T03.675 explicit UI source unbind stops owned process and prevents an old frozen response
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:43:138
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  |webkit| tests/personal-human-native-ui.test.ts > UPGRADE.T03.670 full Owner page rejection travels through owned child stdin exactly once and stays unknown
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:37:147
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  |webkit| tests/personal-human-native-ui.test.ts > UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:41:146
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  |webkit| tests/personal-human-native-ui.test.ts > UPGRADE.T03.674 two real browser sessions race the same native request; loser retains review and never sends twice
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:42:155
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  |webkit| tests/personal-human-native-ui.test.ts > UPGRADE.T03.675 explicit UI source unbind stops owned process and prevents an old frozen response
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ fixture tests/personal-human-native-ui.test.ts:30:1184
+
+ ❯ tests/personal-human-native-ui.test.ts:43:138
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+ Test Files  4 failed | 5 passed (9)
+      Tests  15 failed | 24 passed | 6 skipped (45)
+   Start at  07:29:50
+   Duration  283.91s (transform 12.73s, setup 882ms, import 50.93s, tests 417.25s, environment 1ms)
+

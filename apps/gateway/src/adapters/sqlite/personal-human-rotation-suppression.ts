@@ -1,3 +1,4 @@
+import {assertNativeHumanCanonical} from "../../modules/shared/native-human-identity.js";
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import type Database from 'better-sqlite3';
 import {rotationOpen,rotationSeal} from './personal-key-rotation-crypto.js';
@@ -11,7 +12,7 @@ const payload=(row:Tombstone)=>({version:1,requestId:row.id,registrationId:row.s
 function proveTombstone(root:Buffer,node:string,owner:string,row:Tombstone,envelope:string){const clear=rotationOpen(root,JSON.parse(envelope),rowAAD(node,owner,row.id),4096);try{if(clear.toString('utf8')!==JSON.stringify(payload(row)))throw new Error('Erased source suppression identity mismatch');}finally{clear.fill(0);}}
 /** Retention only: this function can throw or return void, never grant authority or identify a live request. */
 export function rejectRotatedErasedHumanSource(db:Database.Database,root:Buffer,identity:Identity,registrationId:string,canonical:string):void{
- const values:unknown=JSON.parse(canonical);if(!Array.isArray(values)||values.length!==8||values[0]!=='human-native-v1'||values[1]!==registrationId)throw new Error('Invalid fixed native source suppression input');
+ assertNativeHumanCanonical(registrationId,canonical);
  const ids=db.prepare('SELECT DISTINCT source_key_id FROM personal_human_requests WHERE erased=1 AND source_registration_id=? LIMIT 129').all(registrationId) as Array<{source_key_id:string}>;if(ids.length>128)throw new Error('Erased source suppression epochs exceed bounded review');
  for(const {source_key_id:keyId} of ids){let capability:Buffer|undefined;
   try{if(keyId===identity.keyId)continue;const sealed=db.prepare('SELECT envelope FROM personal_human_source_keys WHERE key_id=?').get(keyId) as {envelope:string}|undefined;if(!sealed)throw new Error('Historical erased source capability missing');capability=rotationOpen(root,JSON.parse(sealed.envelope),keyAAD(identity.nodeId,identity.ownerId,keyId),32);

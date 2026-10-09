@@ -261,8 +261,11 @@ export interface PersonalMandateHistory {spaceId:string;caseId:string;id:string;
 export interface PersonalMandateVersion {historical:true;mandate:PersonalMandate}
 
 // Native HumanRequest wire identity and Owner decision snapshots.
-export type NativeHumanMethod = "item/commandExecution/requestApproval"|"item/fileChange/requestApproval"|"item/tool/requestUserInput";
-export interface NativeHumanRef {instanceEpoch:string;requestId:string|number;threadId:string;turnId:string;itemId:string;revision:number}
+export type CodexNativeHumanMethod = "item/commandExecution/requestApproval"|"item/fileChange/requestApproval"|"item/tool/requestUserInput";
+export type NativeHumanMethod = CodexNativeHumanMethod|"session/request_permission";
+export interface CodexNativeHumanRef {protocol?:"codex-app-server";instanceEpoch:string;requestId:string|number;threadId:string;turnId:string;itemId:string;revision:number}
+export interface AcpNativeHumanRef {protocol:"acp-v1";instanceEpoch:string;requestId:string|number;sessionId:string;toolCallId:string;revision:number;local:{invocationId:string;requestOrdinal:number}}
+export type NativeHumanRef = CodexNativeHumanRef|AcpNativeHumanRef;
 export interface NativeHumanRequest {ref:NativeHumanRef;method:NativeHumanMethod;params:Record<string,unknown>;item:Record<string,unknown>|null;contextComplete:boolean;state:"pending"|"sent"|"cleared"|"unknown";outcome:"unknown"|"completed"|"failed"|"declined";sequence:number;observedAt:number}
 export interface NativeHumanSnapshot {instanceEpoch:string;sequence:number;coverage:"connection_only";requests:NativeHumanRequest[]}
 
@@ -294,7 +297,8 @@ export interface PersonalDecisionAuthenticator {id:string;label:string;deviceTyp
 export type PersonalDecisionAuthStatus={available:false;reason:"node_not_configured"}|{available:true;origin:string;rpId:string;verification:"webauthn_uv";hardwareAttestation:false;credentials:PersonalDecisionAuthenticator[]};
 export interface PersonalHumanResponseDraft {caseId:string;requestId:string;spaceId:string;revision:number;requestRevision:number;nativeRef:PersonalHumanRequest["native"]["ref"];answers:Record<string,string[]>;updatedAt:number}
 export interface PersonalHumanDraftResult {draft:PersonalHumanResponseDraft|null}
-export interface PersonalHumanSources {targets:Array<{projectId:string;threadId:string;sessionId:string;projectName:string;title:string}>;targetNextCursor:string|null;bindings:Array<{id:string;projectId:string;threadId:string;active:boolean}>;bindingsNextCursor:string|null}
+export type PersonalHumanSourceSession = {protocol?:"codex-app-server";threadId:string}|{protocol:"acp-v1";nativeSessionId:string};
+export interface PersonalHumanSources {targets:Array<{projectId:string;sessionId:string;projectName:string;title:string}&PersonalHumanSourceSession>;targetNextCursor:string|null;bindings:Array<{id:string;projectId:string;active:boolean}&PersonalHumanSourceSession>;bindingsNextCursor:string|null}
 export interface PersonalDecisionSessionResult {expiresAt:number;stepUpAvailable:boolean}
 export interface PersonalDecisionProof {proofRef:string}
 

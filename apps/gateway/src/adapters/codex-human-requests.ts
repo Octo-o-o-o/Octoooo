@@ -1,8 +1,9 @@
 import { randomUUID,createHash } from "node:crypto";
 import { Ajv } from "ajv";
 import { ClientError } from "../client-error.js";
-import type { NativeHumanChannel,NativeHumanMethod,NativeHumanRef,NativeHumanRequest,NativeHumanSnapshot } from "@anyvia/connector-api";
+import type { NativeHumanChannel,CodexNativeHumanMethod,CodexNativeHumanRef,NativeHumanRef,NativeHumanRequest,NativeHumanSnapshot } from "@anyvia/connector-api";
 import {codexHumanSchemas} from "./codex-human-schemas.js";
+type CodexRequest = Omit<NativeHumanRequest,"ref"|"method"> & {ref:CodexNativeHumanRef;method:CodexNativeHumanMethod};
 const names={"item/commandExecution/requestApproval":"CommandExecutionRequestApproval","item/fileChange/requestApproval":"FileChangeRequestApproval","item/tool/requestUserInput":"ToolRequestUserInput"} as const;
 const ajv=new Ajv({strict:false,allErrors:false,validateFormats:false});
 const validators=Object.fromEntries(Object.entries(codexHumanSchemas).map(([name,schema])=>[name,ajv.compile(schema)]));
@@ -14,7 +15,7 @@ const digest=(v:unknown)=>createHash("sha256").update(JSON.stringify(v)).digest(
 export class CodexHumanRequests implements NativeHumanChannel {
  readonly instanceEpoch=randomUUID();private sequence=0;private closed=false;
  private pendingWrites=new Set<(error:Error)=>void>();
- private requests=new Map<string,NativeHumanRequest>();private items=new Map<string,Record<string,unknown>>();private listeners=new Set<(request:NativeHumanRequest)=>void>();
+ private requests=new Map<string,CodexRequest>();private items=new Map<string,Record<string,unknown>>();private listeners=new Set<(request:NativeHumanRequest)=>void>();
  constructor(private write:(wire:string,callback:(error?:Error|null)=>void)=>void,private now:()=>number=Date.now){}
  private emit(r:NativeHumanRequest){r.sequence=++this.sequence;let failure:unknown;for(const listener of this.listeners){try{listener(structuredClone(r));}catch(error){failure??=error;}}if(failure)throw failure;}
  snapshot():NativeHumanSnapshot{return {instanceEpoch:this.instanceEpoch,sequence:this.sequence,coverage:"connection_only",requests:[...this.requests.values()].map(r=>structuredClone(r))};}
@@ -23,14 +24,14 @@ export class CodexHumanRequests implements NativeHumanChannel {
   if(this.closed)return false;
   if(frame.id!==undefined&&frame.method&&Object.hasOwn(names,frame.method)){
    if(!validId(frame.id)||!object(frame.params)||Buffer.byteLength(JSON.stringify(frame.params))>64*1024)throw new ClientError("原生请求身份或容量无效",422);
-   const method=frame.method as NativeHumanMethod,params=frame.params,validator=validators[names[method]+"Params"]!;
+   const method=frame.method as CodexNativeHumanMethod,params=frame.params,validator=validators[names[method]+"Params"]!;
    if(!validator(params))throw new ClientError("原生请求不匹配锁定schema",422);
    const nativeKey=key(frame.id),prior=this.requests.get(nativeKey);
    if(prior){if(prior.state!=="pending")throw new ClientError("已终止原生请求ID被重放",409);if(prior.method===method&&digest(prior.params)===digest(params))return true;}
    if(!prior&&this.requests.size>=128)throw new ClientError("原生请求容量已满，需核对并重新连接",429);
    const item=this.items.get(JSON.stringify([params.threadId,params.turnId,params.itemId]))??null;
    const complete=method==="item/tool/requestUserInput"||method==="item/commandExecution/requestApproval"?(method==="item/tool/requestUserInput"||typeof params.command==="string"||object(params.networkApprovalContext)):!!item&&Array.isArray(item.changes);
-   const request:NativeHumanRequest={ref:{instanceEpoch:this.instanceEpoch,requestId:frame.id,threadId:String(params.threadId),turnId:String(params.turnId),itemId:String(params.itemId),revision:(prior?.ref.revision??0)+1},method,params:structuredClone(params),item:item?structuredClone(item):null,contextComplete:complete,state:"pending",outcome:"unknown",sequence:0,observedAt:this.now()};this.requests.set(nativeKey,request);this.emit(request);return true;
+   const request:CodexRequest={ref:{instanceEpoch:this.instanceEpoch,requestId:frame.id,threadId:String(params.threadId),turnId:String(params.turnId),itemId:String(params.itemId),revision:(prior?.ref.revision??0)+1},method,params:structuredClone(params),item:item?structuredClone(item):null,contextComplete:complete,state:"pending",outcome:"unknown",sequence:0,observedAt:this.now()};this.requests.set(nativeKey,request);this.emit(request);return true;
   }
   if(frame.id!==undefined||!object(frame.params))return false;const p=frame.params;
   if(frame.method==="item/started"&&object(p.item)&&typeof p.item.id==="string"){

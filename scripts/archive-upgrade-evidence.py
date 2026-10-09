@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path("test-results/complete-upgrade")
@@ -55,8 +56,18 @@ def atomic_write(relative, data):
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        guarded(relative)
-        os.replace(temporary, target)
+        # Windows readers may briefly deny delete-sharing even while ordinary
+        # read/write access works. Retry only this atomic replacement; never
+        # truncate the live index or alter permissions to work around a lock.
+        for attempt in range(6):
+            guarded(relative)
+            try:
+                os.replace(temporary, target)
+                break
+            except PermissionError as error:
+                if getattr(error, "winerror", None) not in (5, 32) or attempt == 5:
+                    raise
+                time.sleep(0.05 * (2 ** attempt))
     finally:
         if temporary is not None and temporary.exists():
             temporary.unlink()

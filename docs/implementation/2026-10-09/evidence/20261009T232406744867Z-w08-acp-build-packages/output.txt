@@ -1,0 +1,552 @@
+$ pnpm --filter @anyvia/contracts --filter @anyvia/client --filter @anyvia/connector-api run build
+Scope: 3 of 6 workspace projects
+protocol build$ tsx ../scripts/build-architecture-package.ts
+protocol build: node:internal/modules/run_main:107
+protocol build:     triggerUncaughtException(
+protocol build:     ^
+protocol build: AssertionError [ERR_ASSERTION]: API index drift: contract-index.json; run pnpm build:api-index
+protocol build: ... Skipped lines
+protocol build: '{\n' +
+protocol build:   '  "schemaVersion": 1,\n' +
+protocol build:   '  "generated": true,\n' +
+protocol build:   '  "scope": "Canonical schema IDs, byte hashes, validator registry, fixture and consumer source map, and direct operation payload references. Source mapping is not a test execution claim; empty operation references do not mean the schema is unused.",\n' +
+protocol build:   '  "schemas": [\n' +
+protocol build:   '    {\n' +
+protocol build:   '      "id": "urn:octoooo:schema:delta-page:1.2.0",\n' +
+protocol build:   '      "schema": "../contracts/1.2.0/delta-page.schema.json",\n' +
+protocol build:   '      "sha256": "0c1566c4ff5a0e55b30b80b2bf1c0bb43f9dc28b155ceb403132f49922c23831",\n' +
+protocol build:   '      "consumers": [\n' +
+protocol build:   '        "packages/client/src/cache.ts",\n' +
+protocol build:   '        "firmware/tab5/main/octo_page.c"\n' +
+protocol build:   '      ],\n' +
+protocol build:   '      "fixtureSources": [\n' +
+protocol build:   '        {\n' +
+protocol build:   '          "source": "surfaces/mobile/shared/fixtures/snapshot-pages.json",\n' +
+protocol build:   '          "sha256": "59be5e0c743e7beaa65e76f5fb107b4e16174ba6d1b18e07c9d04df31efbf016"\n' +
+protocol build:   '        },\n' +
+protocol build:   '        {\n' +
+protocol build:   '          "source": "surfaces/mobile/shared/fixtures/delta-read.json",\n' +
+protocol build:   '          "sha256": "ab56ff9236030985e0c26d1f9d84628ec030bc0c8b25ec1771887ffe819f082c"\n' +
+protocol build:   '        },\n' +
+protocol build:   '        {\n' +
+protocol build:   '          "source": "tests/fixtures/architecture/page-only-catalogue.json",\n' +
+protocol build:   '          "sha256": "bba950e5b50a3cd9b3b123e15c9cb763f36f83243ebcb77bf5abcaf0cf26e9d6"\n' +
+protocol build:   '        }\n' +
+protocol build:   '      ],\n' +
+protocol build:   '      "inlineFixtureTests": [\n' +
+protocol build:   '        "tests/sync.test.ts",\n' +
+protocol build:   '        "tests/architecture-package.test.ts",\n' +
+protocol build:   '        "scripts/test-architecture-package.ts"\n' +
+protocol build:   '      ],\n' +
+protocol build:   '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:   '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:   '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:   '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:   '      "httpOperations": [\n' +
+protocol build:   '        "E012"\n' +
+protocol build:   '      ],\n' +
+protocol build:   '      "websocketMessages": []\n' +
+protocol build:   '    },\n' +
+protocol build:   '    {\n' +
+protocol build:   '      "id": "urn:octoooo:schema:snapshot-page:1.2.0",\n' +
+protocol build:   '      "schema": "../contracts/1.2.0/snapshot-page.schema.json",\n' +
+protocol build:   '      "sha256": "c710e9f6a5cbd28d2d8edece90991ce80fdf7d51cebb4a984d0f28f30bc57740",\n' +
+protocol build:   '      "consumers": [\n' +
+protocol build:   '        "packages/client/src/cache.ts",\n' +
+protocol build:   '        "firmware/tab5/main/octo_page.c"\n' +
+protocol build:   '      ],\n' +
+protocol build:   '      "fixtureSources": [\n' +
+protocol build: ...}
+protocol build:     at <anonymous> (C:\WorkSpace\Octoooo\scripts\build-architecture-package.ts:42:10)
+protocol build:     at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+protocol build:     at async node:internal/modules/esm/loader:647:26
+protocol build:     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+protocol build:   generatedMessage: false,
+protocol build:   code: 'ERR_ASSERTION',
+protocol build:   actual: '{\n' +
+protocol build:     '  "schemaVersion": 1,\n' +
+protocol build:     '  "generated": true,\n' +
+protocol build:     '  "scope": "Canonical schema IDs, byte hashes, validator registry, fixture and consumer source map, and direct operation payload references. Source mapping is not a test execution claim; empty operation references do not mean the schema is unused.",\n' +
+protocol build:     '  "schemas": [\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:delta-page:1.2.0",\n' +
+protocol build:     '      "schema": "../contracts/1.2.0/delta-page.schema.json",\n' +
+protocol build:     '      "sha256": "0c1566c4ff5a0e55b30b80b2bf1c0bb43f9dc28b155ceb403132f49922c23831",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/cache.ts",\n' +
+protocol build:     '        "firmware/tab5/main/octo_page.c"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "surfaces/mobile/shared/fixtures/snapshot-pages.json",\n' +
+protocol build:     '          "sha256": "59be5e0c743e7beaa65e76f5fb107b4e16174ba6d1b18e07c9d04df31efbf016"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "surfaces/mobile/shared/fixtures/delta-read.json",\n' +
+protocol build:     '          "sha256": "ab56ff9236030985e0c26d1f9d84628ec030bc0c8b25ec1771887ffe819f082c"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "tests/fixtures/architecture/page-only-catalogue.json",\n' +
+protocol build:     '          "sha256": "bba950e5b50a3cd9b3b123e15c9cb763f36f83243ebcb77bf5abcaf0cf26e9d6"\n' +
+protocol build:     '        }\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/sync.test.ts",\n' +
+protocol build:     '        "tests/architecture-package.test.ts",\n' +
+protocol build:     '        "scripts/test-architecture-package.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [\n' +
+protocol build:     '        "E012"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:snapshot-page:1.2.0",\n' +
+protocol build:     '      "schema": "../contracts/1.2.0/snapshot-page.schema.json",\n' +
+protocol build:     '      "sha256": "c710e9f6a5cbd28d2d8edece90991ce80fdf7d51cebb4a984d0f28f30bc57740",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/cache.ts",\n' +
+protocol build:     '        "firmware/tab5/main/octo_page.c"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "surfaces/mobile/shared/fixtures/snapshot-pages.json",\n' +
+protocol build:     '          "sha256": "59be5e0c743e7beaa65e76f5fb107b4e16174ba6d1b18e07c9d04df31efbf016"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "surfaces/mobile/shared/fixtures/delta-read.json",\n' +
+protocol build:     '          "sha256": "ab56ff9236030985e0c26d1f9d84628ec030bc0c8b25ec1771887ffe819f082c"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "tests/fixtures/architecture/page-only-catalogue.json",\n' +
+protocol build:     '          "sha256": "bba950e5b50a3cd9b3b123e15c9cb763f36f83243ebcb77bf5abcaf0cf26e9d6"\n' +
+protocol build:     '        }\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/sync.test.ts",\n' +
+protocol build:     '        "tests/architecture-package.test.ts",\n' +
+protocol build:     '        "scripts/test-architecture-package.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [\n' +
+protocol build:     '        "E011"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:source-observation-input:1.2.0",\n' +
+protocol build:     '      "schema": "../contracts/1.2.0/source-observation-input.schema.json",\n' +
+protocol build:     '      "sha256": "dc32388a54ee44e9c52ba00e1985bf5e77e3d9b2ff1c36478315eaf327629089",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "apps/gateway/src/modules/sources/application/service.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "tests/fixtures/r6/codex-thread-read.json",\n' +
+protocol build:     '          "sha256": "62efc96ae4800c45d312a3f30caa752cda8265a5b767cf43df7c9588af90eaa6"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "tests/fixtures/r6/claude-hook.json",\n' +
+protocol build:     '          "sha256": "4f23c01c307cd7ffe8d4612e76a308a90c7f48264fc4231b7a71bb54d0bd963e"\n' +
+protocol build:     '        }\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/source-observations.test.ts",\n' +
+protocol build:     '        "tests/r6-contract.test.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:source-observation:1.2.0",\n' +
+protocol build:     '      "schema": "../contracts/1.2.0/source-observation.schema.json",\n' +
+protocol build:     '      "sha256": "986ad270ed14e20dd2dd1f4cac7c8809ac5e9fbcb9d17e6d0d4724b62bc31b6d",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/client.ts",\n' +
+protocol build:     '        "packages/client/src/cache.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/device-client.test.ts",\n' +
+protocol build:     '        "tests/r6-contract.test.ts",\n' +
+protocol build:     '        "tests/source-observations.test.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:sync-item:1.2.0",\n' +
+protocol build:     '      "schema": "../contracts/1.2.0/sync-item.schema.json",\n' +
+protocol build:     '      "sha256": "69f277a5e599e82c6afa8dfca72b035ecda2f060b08698ba253deebf003b5ea6",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/cache.ts",\n' +
+protocol build:     '        "firmware/tab5/main/octo_page.c"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "surfaces/mobile/shared/fixtures/snapshot-pages.json",\n' +
+protocol build:     '          "sha256": "59be5e0c743e7beaa65e76f5fb107b4e16174ba6d1b18e07c9d04df31efbf016"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "surfaces/mobile/shared/fixtures/delta-read.json",\n' +
+protocol build:     '          "sha256": "ab56ff9236030985e0c26d1f9d84628ec030bc0c8b25ec1771887ffe819f082c"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "tests/fixtures/architecture/page-only-catalogue.json",\n' +
+protocol build:     '          "sha256": "bba950e5b50a3cd9b3b123e15c9cb763f36f83243ebcb77bf5abcaf0cf26e9d6"\n' +
+protocol build:     '        }\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/sync.test.ts",\n' +
+protocol build:     '        "tests/architecture-package.test.ts",\n' +
+protocol build:     '        "scripts/test-architecture-package.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:usage-view:1.2.0",\n' +
+protocol build:     '      "schema": "../contracts/1.2.0/usage-view.schema.json",\n' +
+protocol build:     '      "sha256": "5848712eda0bd0938354566abea4e5d35eca1d1f512b8986f20601fd21993494",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/client.ts",\n' +
+protocol build:     '        "packages/client/src/cache.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/device-client.test.ts",\n' +
+protocol build:     '        "tests/r6-contract.test.ts",\n' +
+protocol build:     '        "tests/source-observations.test.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:activity:1.1.0",\n' +
+protocol build:     '      "schema": "../contracts/activity.schema.json",\n' +
+protocol build:     '      "sha256": "f4c6ca779828ce8c6087c208a32a7a3a3a1c27843703beda2593d7d2cdf5cf8e",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/client.ts",\n' +
+protocol build:     '        "apps/gateway/src/gateway/protocol.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "tests/fixtures/architecture/validation.json",\n' +
+protocol build:     '          "sha256": "c5f56aa6569d62b8139d300ac482daa5c98ba76f89420c403c0342c74dc82005"\n' +
+protocol build:     '        }\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/contracts.test.ts",\n' +
+protocol build:     '        "tests/architecture-package.test.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:agent-input-catalog:1",\n' +
+protocol build:     '      "schema": "../contracts/agent-input/catalog.schema.json",\n' +
+protocol build:     '      "sha256": "94b7d80fe5c729b9e9335b3c5002130dae93e0e6c60032180edf808a97ffcf80",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/client.ts",\n' +
+protocol build:     '        "apps/web/src/device/tasks.tsx"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/device-client.test.ts",\n' +
+protocol build:     '        "tests/agent-input-gateway.test.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [\n' +
+protocol build:     '        "E050"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:agent-input-message:1",\n' +
+protocol build:     '      "schema": "../contracts/agent-input/message.schema.json",\n' +
+protocol build:     '      "sha256": "6214fdd121260d5340c0f762536aac2abaad6d4f6ab9c32d9e9fdee409a919ac",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/client.ts",\n' +
+protocol build:     '        "apps/web/src/device/tasks.tsx"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/device-c'... 134510 more characters,
+protocol build:   expected: '{\n' +
+protocol build:     '  "schemaVersion": 1,\n' +
+protocol build:     '  "generated": true,\n' +
+protocol build:     '  "scope": "Canonical schema IDs, byte hashes, validator registry, fixture and consumer source map, and direct operation payload references. Source mapping is not a test execution claim; empty operation references do not mean the schema is unused.",\n' +
+protocol build:     '  "schemas": [\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:delta-page:1.2.0",\n' +
+protocol build:     '      "schema": "../contracts/1.2.0/delta-page.schema.json",\n' +
+protocol build:     '      "sha256": "0c1566c4ff5a0e55b30b80b2bf1c0bb43f9dc28b155ceb403132f49922c23831",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/cache.ts",\n' +
+protocol build:     '        "firmware/tab5/main/octo_page.c"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "surfaces/mobile/shared/fixtures/snapshot-pages.json",\n' +
+protocol build:     '          "sha256": "59be5e0c743e7beaa65e76f5fb107b4e16174ba6d1b18e07c9d04df31efbf016"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "surfaces/mobile/shared/fixtures/delta-read.json",\n' +
+protocol build:     '          "sha256": "ab56ff9236030985e0c26d1f9d84628ec030bc0c8b25ec1771887ffe819f082c"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "tests/fixtures/architecture/page-only-catalogue.json",\n' +
+protocol build:     '          "sha256": "bba950e5b50a3cd9b3b123e15c9cb763f36f83243ebcb77bf5abcaf0cf26e9d6"\n' +
+protocol build:     '        }\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/sync.test.ts",\n' +
+protocol build:     '        "tests/architecture-package.test.ts",\n' +
+protocol build:     '        "scripts/test-architecture-package.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [\n' +
+protocol build:     '        "E012"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:snapshot-page:1.2.0",\n' +
+protocol build:     '      "schema": "../contracts/1.2.0/snapshot-page.schema.json",\n' +
+protocol build:     '      "sha256": "c710e9f6a5cbd28d2d8edece90991ce80fdf7d51cebb4a984d0f28f30bc57740",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/cache.ts",\n' +
+protocol build:     '        "firmware/tab5/main/octo_page.c"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "surfaces/mobile/shared/fixtures/snapshot-pages.json",\n' +
+protocol build:     '          "sha256": "59be5e0c743e7beaa65e76f5fb107b4e16174ba6d1b18e07c9d04df31efbf016"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "surfaces/mobile/shared/fixtures/delta-read.json",\n' +
+protocol build:     '          "sha256": "ab56ff9236030985e0c26d1f9d84628ec030bc0c8b25ec1771887ffe819f082c"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "tests/fixtures/architecture/page-only-catalogue.json",\n' +
+protocol build:     '          "sha256": "bba950e5b50a3cd9b3b123e15c9cb763f36f83243ebcb77bf5abcaf0cf26e9d6"\n' +
+protocol build:     '        }\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/sync.test.ts",\n' +
+protocol build:     '        "tests/architecture-package.test.ts",\n' +
+protocol build:     '        "scripts/test-architecture-package.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [\n' +
+protocol build:     '        "E011"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:source-observation-input:1.2.0",\n' +
+protocol build:     '      "schema": "../contracts/1.2.0/source-observation-input.schema.json",\n' +
+protocol build:     '      "sha256": "dc32388a54ee44e9c52ba00e1985bf5e77e3d9b2ff1c36478315eaf327629089",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "apps/gateway/src/modules/sources/application/service.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "tests/fixtures/r6/codex-thread-read.json",\n' +
+protocol build:     '          "sha256": "62efc96ae4800c45d312a3f30caa752cda8265a5b767cf43df7c9588af90eaa6"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "tests/fixtures/r6/claude-hook.json",\n' +
+protocol build:     '          "sha256": "4f23c01c307cd7ffe8d4612e76a308a90c7f48264fc4231b7a71bb54d0bd963e"\n' +
+protocol build:     '        }\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/source-observations.test.ts",\n' +
+protocol build:     '        "tests/r6-contract.test.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:source-observation:1.2.0",\n' +
+protocol build:     '      "schema": "../contracts/1.2.0/source-observation.schema.json",\n' +
+protocol build:     '      "sha256": "986ad270ed14e20dd2dd1f4cac7c8809ac5e9fbcb9d17e6d0d4724b62bc31b6d",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/client.ts",\n' +
+protocol build:     '        "packages/client/src/cache.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/device-client.test.ts",\n' +
+protocol build:     '        "tests/r6-contract.test.ts",\n' +
+protocol build:     '        "tests/source-observations.test.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:sync-item:1.2.0",\n' +
+protocol build:     '      "schema": "../contracts/1.2.0/sync-item.schema.json",\n' +
+protocol build:     '      "sha256": "69f277a5e599e82c6afa8dfca72b035ecda2f060b08698ba253deebf003b5ea6",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/cache.ts",\n' +
+protocol build:     '        "firmware/tab5/main/octo_page.c"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "surfaces/mobile/shared/fixtures/snapshot-pages.json",\n' +
+protocol build:     '          "sha256": "59be5e0c743e7beaa65e76f5fb107b4e16174ba6d1b18e07c9d04df31efbf016"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "surfaces/mobile/shared/fixtures/delta-read.json",\n' +
+protocol build:     '          "sha256": "ab56ff9236030985e0c26d1f9d84628ec030bc0c8b25ec1771887ffe819f082c"\n' +
+protocol build:     '        },\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "tests/fixtures/architecture/page-only-catalogue.json",\n' +
+protocol build:     '          "sha256": "bba950e5b50a3cd9b3b123e15c9cb763f36f83243ebcb77bf5abcaf0cf26e9d6"\n' +
+protocol build:     '        }\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/sync.test.ts",\n' +
+protocol build:     '        "tests/architecture-package.test.ts",\n' +
+protocol build:     '        "scripts/test-architecture-package.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:usage-view:1.2.0",\n' +
+protocol build:     '      "schema": "../contracts/1.2.0/usage-view.schema.json",\n' +
+protocol build:     '      "sha256": "5848712eda0bd0938354566abea4e5d35eca1d1f512b8986f20601fd21993494",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/client.ts",\n' +
+protocol build:     '        "packages/client/src/cache.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/device-client.test.ts",\n' +
+protocol build:     '        "tests/r6-contract.test.ts",\n' +
+protocol build:     '        "tests/source-observations.test.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:activity:1.1.0",\n' +
+protocol build:     '      "schema": "../contracts/activity.schema.json",\n' +
+protocol build:     '      "sha256": "f4c6ca779828ce8c6087c208a32a7a3a3a1c27843703beda2593d7d2cdf5cf8e",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/client.ts",\n' +
+protocol build:     '        "apps/gateway/src/gateway/protocol.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [\n' +
+protocol build:     '        {\n' +
+protocol build:     '          "source": "tests/fixtures/architecture/validation.json",\n' +
+protocol build:     '          "sha256": "c5f56aa6569d62b8139d300ac482daa5c98ba76f89420c403c0342c74dc82005"\n' +
+protocol build:     '        }\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/contracts.test.ts",\n' +
+protocol build:     '        "tests/architecture-package.test.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:agent-input-catalog:1",\n' +
+protocol build:     '      "schema": "../contracts/agent-input/catalog.schema.json",\n' +
+protocol build:     '      "sha256": "94b7d80fe5c729b9e9335b3c5002130dae93e0e6c60032180edf808a97ffcf80",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/client.ts",\n' +
+protocol build:     '        "apps/web/src/device/tasks.tsx"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/device-client.test.ts",\n' +
+protocol build:     '        "tests/agent-input-gateway.test.ts"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",\n' +
+protocol build:     '      "validatorRegistry": "protocol/src/schema-runtime.ts",\n' +
+protocol build:     '      "nodeEntry": "@anyvia/contracts",\n' +
+protocol build:     '      "browserEntry": "@anyvia/contracts/browser",\n' +
+protocol build:     '      "httpOperations": [\n' +
+protocol build:     '        "E050"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "websocketMessages": []\n' +
+protocol build:     '    },\n' +
+protocol build:     '    {\n' +
+protocol build:     '      "id": "urn:octoooo:schema:agent-input-message:1",\n' +
+protocol build:     '      "schema": "../contracts/agent-input/message.schema.json",\n' +
+protocol build:     '      "sha256": "6214fdd121260d5340c0f762536aac2abaad6d4f6ab9c32d9e9fdee409a919ac",\n' +
+protocol build:     '      "consumers": [\n' +
+protocol build:     '        "packages/client/src/client.ts",\n' +
+protocol build:     '        "apps/web/src/device/tasks.tsx"\n' +
+protocol build:     '      ],\n' +
+protocol build:     '      "fixtureSources": [],\n' +
+protocol build:     '      "inlineFixtureTests": [\n' +
+protocol build:     '        "tests/device-c'... 134510 more characters,
+protocol build:   operator: 'strictEqual',
+protocol build:   diff: 'simple'
+protocol build: }
+protocol build: Node.js v24.21.0
+protocol build: Failed
+C:\WorkSpace\Octoooo\protocol:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @anyvia/contracts@0.1.0-local.1 build: `tsx ../scripts/build-architecture-package.ts`
+Exit status 1
+[ELIFECYCLE] Command failed with exit code 1.

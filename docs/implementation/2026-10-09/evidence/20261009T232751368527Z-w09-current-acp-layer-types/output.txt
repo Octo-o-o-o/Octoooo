@@ -1,0 +1,21 @@
+Cannot find name 'PrivateCreationTracker'. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:77
+Left side of comma operator is unused and has no side effects. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:77
+Left side of comma operator is unused and has no side effects. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:77
+Cannot find name 'assertPersistentRuntimePaths'. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:78
+Expression expected. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:79
+Unexpected keyword or identifier. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:79
+Cannot find name 'from'. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:79
+'=' expected. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:86
+'=' expected. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:88
+Unexpected keyword or identifier. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:88
+Cannot find name 'from'. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:88
+Cannot find name 'presentationAllowsPublish'. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:90
+Declaration or statement expected. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:91
+Unexpected keyword or identifier. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:91
+Cannot find name 'from'. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:91
+Cannot find name 'assertPersistentRuntimePaths'. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:248
+Cannot find name 'PrivateCreationTracker'. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:384
+Cannot find name 'assertPersistentRuntimePaths'. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:385
+Cannot find name 'presentationAllowsPublish'. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:519
+Cannot find name 'PrivateCreationTracker'. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:610
+Cannot find name 'PrivateCreationTracker'. C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts:616

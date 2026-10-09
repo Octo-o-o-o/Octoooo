@@ -1,0 +1,298 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 200 {"profiles":[{"id":"codex-owned-stdio-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"ea986b4974c55530c041c1d7366d65c1c2e065c03cf867d0976a6eb04308c070"},{"id":"codex-owned-stdio-human-input-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe"}]}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION GET 200 {"connections":[],"nextCursor":null}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 201 {"id":"23571fed-0ff8-4e10-9cdb-71ad39a45b60","spaceId":"unified","revision":1,"connectionEpoch":1,"nodeId":"4733eb10-ce11-43aa-8395-87b3adf2e802","hostId":"public-ui-probe-host","instanceId":"b49f11db-1793-4123-b6ba-89efd8ab8cbf","accountBindingId":"da3fa266-8399-4cc2-9602-1c3a38041c93","profileId":"codex-owned-stdio-human-input-local","provider":"codex","label":"Public isolated Codex","state":"configured","expected":{"nodeId":"4733eb10-ce11-43aa-8395-87b3adf2e802","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"createdAt":1791589020604,"updatedAt":1791589020604,"diagnostic":null,"defaultForQuestions":false,"memoryAccess":"none","historyImport":"none"}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 200 {"profiles":[{"id":"codex-owned-stdio-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"ea986b4974c55530c041c1d7366d65c1c2e065c03cf867d0976a6eb04308c070"},{"id":"codex-owned-stdio-human-input-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe"}]}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION GET 200 {"connections":[{"connection":{"id":"23571fed-0ff8-4e10-9cdb-71ad39a45b60","spaceId":"unified","revision":1,"connectionEpoch":1,"nodeId":"4733eb10-ce11-43aa-8395-87b3adf2e802","hostId":"public-ui-probe-host","instanceId":"b49f11db-1793-4123-b6ba-89efd8ab8cbf","accountBindingId":"da3fa266-8399-4cc2-9602-1c3a38041c93","profileId":"codex-owned-stdio-human-input-local","provider":"codex","label":"Public isolated Codex","state":"configured","expected":{"nodeId":"4733eb10-ce11-43aa-8395-87b3adf2e802","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"createdAt":1791589020604,"updatedAt":1791589020604,"diagnostic":null,"defaultForQuestions":false,"memoryAccess":"none","historyImport":"none"},"quarantined":false,"runtime":{"state":"stopped","credentials":"ephemeral"}}],"nextCursor":null}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 200 {"id":"23571fed-0ff8-4e10-9cdb-71ad39a45b60","spaceId":"unified","revision":2,"connectionEpoch":1,"nodeId":"4733eb10-ce11-43aa-8395-87b3adf2e802","hostId":"public-ui-probe-host","instanceId":"b49f11db-1793-4123-b6ba-89efd8ab8cbf","accountBindingId":"da3fa266-8399-4cc2-9602-1c3a38041c93","profileId":"codex-owned-stdio-human-input-local","provider":"codex","label":"Public isolated Codex","state":"incompatible","expected":{"nodeId":"4733eb10-ce11-43aa-8395-87b3adf2e802","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"createdAt":1791589020604,"updatedAt":1791589024598,"diagnostic":{"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe","experimental":true,"account":{"state":"missing","mode":null,"vendorAccountId":null,"label":null},"policy":{"readOnly":true,"toolsDisabled":false,"networkDisabled":null},"evidence":[{"operation":"handshake","state":"passed","observedAt":1791589024563,"detail":"Actual owned stdio initialize/initialized and config/account read"},{"operation":"task_roundtrip","state":"blocked_external","observedAt":1791589024563,"detail":"Blocked: complete native local-reading tool isolation is unverified; view_image and skill features have independent registration. No model request sent"}]},"defaultForQuestions":false,"memoryAccess":"none","historyImport":"none"}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 200 {"profiles":[{"id":"codex-owned-stdio-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"ea986b4974c55530c041c1d7366d65c1c2e065c03cf867d0976a6eb04308c070"},{"id":"codex-owned-stdio-human-input-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe"}]}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION GET 200 {"connections":[{"connection":{"id":"23571fed-0ff8-4e10-9cdb-71ad39a45b60","spaceId":"unified","revision":2,"connectionEpoch":1,"nodeId":"4733eb10-ce11-43aa-8395-87b3adf2e802","hostId":"public-ui-probe-host","instanceId":"b49f11db-1793-4123-b6ba-89efd8ab8cbf","accountBindingId":"da3fa266-8399-4cc2-9602-1c3a38041c93","profileId":"codex-owned-stdio-human-input-local","provider":"codex","label":"Public isolated Codex","state":"incompatible","expected":{"nodeId":"4733eb10-ce11-43aa-8395-87b3adf2e802","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"createdAt":1791589020604,"updatedAt":1791589024598,"diagnostic":{"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe","experimental":true,"account":{"state":"missing","mode":null,"vendorAccountId":null,"label":null},"policy":{"readOnly":true,"toolsDisabled":false,"networkDisabled":null},"evidence":[{"operation":"handshake","state":"passed","observedAt":1791589024563,"detail":"Actual owned stdio initialize/initialized and config/account read"},{"operation":"task_roundtrip","state":"blocked_external","observedAt":1791589024563,"detail":"Blocked: complete native local-reading tool isolation is unverified; view_image and skill features have independent registration. No model request sent"}]},"defaultForQuestions":false,"memoryAccess":"none","historyImport":"none"},"quarantined":false,"runtime":{"state":"stopped","credentials":"ephemeral"}}],"nextCursor":null}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 200 {"profiles":[{"id":"codex-owned-stdio-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"ea986b4974c55530c041c1d7366d65c1c2e065c03cf867d0976a6eb04308c070"},{"id":"codex-owned-stdio-human-input-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe"}]}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION GET 200 {"connections":[],"nextCursor":null}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 201 {"id":"0b0cf560-ca82-4727-9613-a8dc991e5366","spaceId":"unified","revision":1,"connectionEpoch":1,"nodeId":"e481c12c-e238-4f33-9eab-8ae276bf7e2f","hostId":"public-ui-probe-host","instanceId":"6a5f8fcd-54f4-457a-964d-0853b4abd88a","accountBindingId":"7cf8a655-69a1-463a-8a18-2d6d1f2dd34f","profileId":"codex-owned-stdio-human-input-local","provider":"codex","label":"Public isolated Codex","state":"configured","expected":{"nodeId":"e481c12c-e238-4f33-9eab-8ae276bf7e2f","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"createdAt":1791589028340,"updatedAt":1791589028340,"diagnostic":null,"defaultForQuestions":false,"memoryAccess":"none","historyImport":"none"}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 200 {"profiles":[{"id":"codex-owned-stdio-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"ea986b4974c55530c041c1d7366d65c1c2e065c03cf867d0976a6eb04308c070"},{"id":"codex-owned-stdio-human-input-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe"}]}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION GET 200 {"connections":[{"connection":{"id":"0b0cf560-ca82-4727-9613-a8dc991e5366","spaceId":"unified","revision":1,"connectionEpoch":1,"nodeId":"e481c12c-e238-4f33-9eab-8ae276bf7e2f","hostId":"public-ui-probe-host","instanceId":"6a5f8fcd-54f4-457a-964d-0853b4abd88a","accountBindingId":"7cf8a655-69a1-463a-8a18-2d6d1f2dd34f","profileId":"codex-owned-stdio-human-input-local","provider":"codex","label":"Public isolated Codex","state":"configured","expected":{"nodeId":"e481c12c-e238-4f33-9eab-8ae276bf7e2f","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"createdAt":1791589028340,"updatedAt":1791589028340,"diagnostic":null,"defaultForQuestions":false,"memoryAccess":"none","historyImport":"none"},"quarantined":false,"runtime":{"state":"stopped","credentials":"ephemeral"}}],"nextCursor":null}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 200 {"id":"0b0cf560-ca82-4727-9613-a8dc991e5366","spaceId":"unified","revision":2,"connectionEpoch":1,"nodeId":"e481c12c-e238-4f33-9eab-8ae276bf7e2f","hostId":"public-ui-probe-host","instanceId":"6a5f8fcd-54f4-457a-964d-0853b4abd88a","accountBindingId":"7cf8a655-69a1-463a-8a18-2d6d1f2dd34f","profileId":"codex-owned-stdio-human-input-local","provider":"codex","label":"Public isolated Codex","state":"incompatible","expected":{"nodeId":"e481c12c-e238-4f33-9eab-8ae276bf7e2f","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"createdAt":1791589028340,"updatedAt":1791589032305,"diagnostic":{"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe","experimental":true,"account":{"state":"missing","mode":null,"vendorAccountId":null,"label":null},"policy":{"readOnly":true,"toolsDisabled":false,"networkDisabled":null},"evidence":[{"operation":"handshake","state":"passed","observedAt":1791589032254,"detail":"Actual owned stdio initialize/initialized and config/account read"},{"operation":"task_roundtrip","state":"blocked_external","observedAt":1791589032254,"detail":"Blocked: complete native local-reading tool isolation is unverified; view_image and skill features have independent registration. No model request sent"}]},"defaultForQuestions":false,"memoryAccess":"none","historyImport":"none"}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 200 {"profiles":[{"id":"codex-owned-stdio-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"ea986b4974c55530c041c1d7366d65c1c2e065c03cf867d0976a6eb04308c070"},{"id":"codex-owned-stdio-human-input-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe"}]}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION GET 200 {"connections":[],"nextCursor":null}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 201 {"id":"a7ffb918-f53b-4a6d-988a-2fd0560879ac","spaceId":"unified","revision":1,"connectionEpoch":1,"nodeId":"ac571cb2-ec27-4ca5-a2de-195dd68a1cad","hostId":"public-ui-probe-host","instanceId":"643ab8c0-163d-466e-86ab-b8f4c970e575","accountBindingId":"8b310207-d39c-4358-9acc-b60105767aa2","profileId":"codex-owned-stdio-human-input-local","provider":"codex","label":"Public isolated Codex","state":"configured","expected":{"nodeId":"ac571cb2-ec27-4ca5-a2de-195dd68a1cad","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"createdAt":1791589034804,"updatedAt":1791589034804,"diagnostic":null,"defaultForQuestions":false,"memoryAccess":"none","historyImport":"none"}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 200 {"profiles":[{"id":"codex-owned-stdio-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"ea986b4974c55530c041c1d7366d65c1c2e065c03cf867d0976a6eb04308c070"},{"id":"codex-owned-stdio-human-input-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe"}]}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION GET 200 {"connections":[{"connection":{"id":"a7ffb918-f53b-4a6d-988a-2fd0560879ac","spaceId":"unified","revision":1,"connectionEpoch":1,"nodeId":"ac571cb2-ec27-4ca5-a2de-195dd68a1cad","hostId":"public-ui-probe-host","instanceId":"643ab8c0-163d-466e-86ab-b8f4c970e575","accountBindingId":"8b310207-d39c-4358-9acc-b60105767aa2","profileId":"codex-owned-stdio-human-input-local","provider":"codex","label":"Public isolated Codex","state":"configured","expected":{"nodeId":"ac571cb2-ec27-4ca5-a2de-195dd68a1cad","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"createdAt":1791589034804,"updatedAt":1791589034804,"diagnostic":null,"defaultForQuestions":false,"memoryAccess":"none","historyImport":"none"},"quarantined":false,"runtime":{"state":"stopped","credentials":"ephemeral"}}],"nextCursor":null}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 200 {"id":"a7ffb918-f53b-4a6d-988a-2fd0560879ac","spaceId":"unified","revision":2,"connectionEpoch":1,"nodeId":"ac571cb2-ec27-4ca5-a2de-195dd68a1cad","hostId":"public-ui-probe-host","instanceId":"643ab8c0-163d-466e-86ab-b8f4c970e575","accountBindingId":"8b310207-d39c-4358-9acc-b60105767aa2","profileId":"codex-owned-stdio-human-input-local","provider":"codex","label":"Public isolated Codex","state":"incompatible","expected":{"nodeId":"ac571cb2-ec27-4ca5-a2de-195dd68a1cad","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"createdAt":1791589034804,"updatedAt":1791589038507,"diagnostic":{"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe","experimental":true,"account":{"state":"missing","mode":null,"vendorAccountId":null,"label":null},"policy":{"readOnly":true,"toolsDisabled":false,"networkDisabled":null},"evidence":[{"operation":"handshake","state":"passed","observedAt":1791589038462,"detail":"Actual owned stdio initialize/initialized and config/account read"},{"operation":"task_roundtrip","state":"blocked_external","observedAt":1791589038462,"detail":"Blocked: complete native local-reading tool isolation is unverified; view_image and skill features have independent registration. No model request sent"}]},"defaultForQuestions":false,"memoryAccess":"none","historyImport":"none"}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION POST 200 {"profiles":[{"id":"codex-owned-stdio-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"ea986b4974c55530c041c1d7366d65c1c2e065c03cf867d0976a6eb04308c070"},{"id":"codex-owned-stdio-human-input-local","provider":"codex","hostId":"public-ui-probe-host","mode":"local_personal","experimental":true,"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe"}]}
+
+stdout | artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+HTTP CONNECTION GET 200 {"connections":[{"connection":{"id":"a7ffb918-f53b-4a6d-988a-2fd0560879ac","spaceId":"unified","revision":2,"connectionEpoch":1,"nodeId":"ac571cb2-ec27-4ca5-a2de-195dd68a1cad","hostId":"public-ui-probe-host","instanceId":"643ab8c0-163d-466e-86ab-b8f4c970e575","accountBindingId":"8b310207-d39c-4358-9acc-b60105767aa2","profileId":"codex-owned-stdio-human-input-local","provider":"codex","label":"Public isolated Codex","state":"incompatible","expected":{"nodeId":"ac571cb2-ec27-4ca5-a2de-195dd68a1cad","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"createdAt":1791589034804,"updatedAt":1791589038507,"diagnostic":{"binaryVersion":"codex-cli 0.162.1","binarySHA256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe","experimental":true,"account":{"state":"missing","mode":null,"vendorAccountId":null,"label":null},"policy":{"readOnly":true,"toolsDisabled":false,"networkDisabled":null},"evidence":[{"operation":"handshake","state":"passed","observedAt":1791589038462,"detail":"Actual owned stdio initialize/initialized and config/account read"},{"operation":"task_roundtrip","state":"blocked_external","observedAt":1791589038462,"detail":"Blocked: complete native local-reading tool isolation is unverified; view_image and skill features have independent registration. No model request sent"}]},"defaultForQuestions":false,"memoryAccess":"none","historyImport":"none"},"quarantined":false,"runtime":{"state":"stopped","credentials":"ephemeral"}}],"nextCursor":null}
+
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts (3 tests | 3 failed) 20140ms
+   × UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch 6187ms
+   × UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch 8046ms
+   × UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch 5905ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+AssertionError: expected '连接中心\n\n添加连接不会设为默认 Agent，不会读取历史、开启记忆共…' to contain 'incompatible'
+
+- Expected
++ Received
+
+- incompatible
++ 连接中心
++
++ 添加连接不会设为默认 Agent，不会读取历史、开启记忆共享或代表你发送任务。握手、账户、真实任务回执分别核对。
++
++ ChatGPT dot、Grok Bot 与 Meta Muse
++
++ 每个产品使用独立安装身份与授权族。这里核对本节点真实 OAuth 和资料回执，不能验证安装名所声称的官方产品身份。打开原服务不等于已经连接。
++
++ 暂停或移除会撤销该授权族，并使本节点其他待发授权失效、需要重新确认；已受理而结果未知的预算不会退回。不会撤回已经交出的资料。
++
++ 读取消费产品连接
++ 将明确授权的安装登记到一个产品
++
++ 此登记不会授予资料、设为默认 Agent、导入历史或开启记忆。处理与披露仍需分别授权。
++
++ 产品
++ ChatGPT dot
++ Grok Bot
++ Meta Muse
++ 连接名称读取真实 OAuth 授权族已明确同意的授权
++ 请选择，不手工构造身份
++ 只登记此安装与授权族
++ 独占工作方实例
++
++ 本地个人用途的实验性 App Server 接入；当前仅独立核验 Windows x64 Codex 0.162.1 profile，其他平台尚未验证。只启动节点配置的已核验二进制和新的私有工作区，不接管已打开的会话。Codex 当前凭据仅在受管进程内存；暂停、锁定、退出或重启后需明确重新配对。ACP 握手只核对协议，账户、内置工具隔离与实际执行另行验证；当前未验证隔离的 profile 不允许发起 prompt。
++
++ 添加受管实例
++ 节点已安装的工作方
++ codex · codex-cli 0.162.1 · codex-owned-stdio-local
++ codex · codex-cli 0.162.1 · codex-owned-stdio-human-input-local
++
++ 稳定本人输入 profile 不继承原会话、命令或文件批准；其本地读取工具隔离待验证，模型执行仍拒绝。
++
++ 连接名称保存连接配置
++ 刷新连接
++
++ 检测完成；账户观察不是任务试运行。
++
++ Public isolated Codex
++
++ 配置状态：configured · 版本 1；当前进程：stopped。
++
++ 上次账户观察：尚未观察；进程停止后此历史观察不表示仍已登录。真实任务试运行：尚未完成。
++
++ 记忆：未共享；历史：未导入；默认 Agent：未设置。
++
++ 只检测握手与配置通过官方设备码配对暂停连接移除连接
++ 更改连接名称
++ 新名称仅保存名称
++ 读取连接历史
++ 本人发起一次原生输入问题
++
++ 当前固定版本尚未证明本地读取工具全部禁用（包括独立的 view_image / skill 功能），试运行已由服务端拒绝。只读 sandbox 不等于限制全部读取目录；配对成功不解除此门禁。未发送模型请求。
++
++ 读取本空间事项
++ 读取官方模型目录核对本次完整效果
+
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1647
+
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1591
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+AssertionError: expected '连接中心\n\n添加连接不会设为默认 Agent，不会读取历史、开启记忆共…' to contain 'incompatible'
+
+- Expected
++ Received
+
+- incompatible
++ 连接中心
++
++ 添加连接不会设为默认 Agent，不会读取历史、开启记忆共享或代表你发送任务。握手、账户、真实任务回执分别核对。
++
++ ChatGPT dot、Grok Bot 与 Meta Muse
++
++ 每个产品使用独立安装身份与授权族。这里核对本节点真实 OAuth 和资料回执，不能验证安装名所声称的官方产品身份。打开原服务不等于已经连接。
++
++ 暂停或移除会撤销该授权族，并使本节点其他待发授权失效、需要重新确认；已受理而结果未知的预算不会退回。不会撤回已经交出的资料。
++
++ 读取消费产品连接
++ 将明确授权的安装登记到一个产品
++
++ 此登记不会授予资料、设为默认 Agent、导入历史或开启记忆。处理与披露仍需分别授权。
++
++ 产品连接名称读取真实 OAuth 授权族已明确同意的授权只登记此安装与授权族
++ 独占工作方实例
++
++ 本地个人用途的实验性 App Server 接入；当前仅独立核验 Windows x64 Codex 0.162.1 profile，其他平台尚未验证。只启动节点配置的已核验二进制和新的私有工作区，不接管已打开的会话。Codex 当前凭据仅在受管进程内存；暂停、锁定、退出或重启后需明确重新配对。ACP 握手只核对协议，账户、内置工具隔离与实际执行另行验证；当前未验证隔离的 profile 不允许发起 prompt。
++
++ 添加受管实例
++ 节点已安装的工作方
++
++ 稳定本人输入 profile 不继承原会话、命令或文件批准；其本地读取工具隔离待验证，模型执行仍拒绝。
++
++ 连接名称保存连接配置
++ 刷新连接
++ Public isolated Codex
++
++ 配置状态：configured · 版本 1；当前进程：stopped。
++
++ 上次账户观察：尚未观察；进程停止后此历史观察不表示仍已登录。真实任务试运行：尚未完成。
++
++ 记忆：未共享；历史：未导入；默认 Agent：未设置。
++
++ 只检测握手与配置通过官方设备码配对暂停连接移除连接
++ 更改连接名称
++ 新名称仅保存名称
++ 读取连接历史
++ 本人发起一次原生输入问题
++
++ 当前固定版本尚未证明本地读取工具全部禁用（包括独立的 view_image / skill 功能），试运行已由服务端拒绝。只读 sandbox 不等于限制全部读取目录；配对成功不解除此门禁。未发送模型请求。
++
++ 读取本空间事项
++ 读取官方模型目录核对本次完整效果
+
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1647
+
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1591
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+AssertionError: expected '连接中心\n\n添加连接不会设为默认 Agent，不会读取历史、开启记忆共…' to contain 'incompatible'
+
+- Expected
++ Received
+
+- incompatible
++ 连接中心
++
++ 添加连接不会设为默认 Agent，不会读取历史、开启记忆共享或代表你发送任务。握手、账户、真实任务回执分别核对。
++
++ ChatGPT dot、Grok Bot 与 Meta Muse
++
++ 每个产品使用独立安装身份与授权族。这里核对本节点真实 OAuth 和资料回执，不能验证安装名所声称的官方产品身份。打开原服务不等于已经连接。
++
++ 暂停或移除会撤销该授权族，并使本节点其他待发授权失效、需要重新确认；已受理而结果未知的预算不会退回。不会撤回已经交出的资料。
++
++ 读取消费产品连接
++ 将明确授权的安装登记到一个产品
++
++ 此登记不会授予资料、设为默认 Agent、导入历史或开启记忆。处理与披露仍需分别授权。
++
++ 产品ChatGPT dot
++ Grok Bot
++ Meta Muse连接名称读取真实 OAuth 授权族已明确同意的授权请选择，不手工构造身份只登记此安装与授权族
++ 独占工作方实例
++
++ 本地个人用途的实验性 App Server 接入；当前仅独立核验 Windows x64 Codex 0.162.1 profile，其他平台尚未验证。只启动节点配置的已核验二进制和新的私有工作区，不接管已打开的会话。Codex 当前凭据仅在受管进程内存；暂停、锁定、退出或重启后需明确重新配对。ACP 握手只核对协议，账户、内置工具隔离与实际执行另行验证；当前未验证隔离的 profile 不允许发起 prompt。
++
++ 添加受管实例
++ 节点已安装的工作方codex · codex-cli 0.162.1 · codex-owned-stdio-local
++ codex · codex-cli 0.162.1 · codex-owned-stdio-human-input-local
++
++ 稳定本人输入 profile 不继承原会话、命令或文件批准；其本地读取工具隔离待验证，模型执行仍拒绝。
++
++ 连接名称保存连接配置
++ 刷新连接
++ Public isolated Codex
++
++ 配置状态：configured · 版本 1；当前进程：stopped。
++
++ 上次账户观察：尚未观察；进程停止后此历史观察不表示仍已登录。真实任务试运行：尚未完成。
++
++ 记忆：未共享；历史：未导入；默认 Agent：未设置。
++
++ 只检测握手与配置通过官方设备码配对暂停连接移除连接
++ 更改连接名称
++ 新名称仅保存名称
++ 读取连接历史
++ 本人发起一次原生输入问题
++
++ 当前固定版本尚未证明本地读取工具全部禁用（包括独立的 view_image / skill 功能），试运行已由服务端拒绝。只读 sandbox 不等于限制全部读取目录；配对成功不解除此门禁。未发送模型请求。
++
++ 读取本空间事项
++ 读取官方模型目录核对本次完整效果
+
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1647
+
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1591
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: response.text: Target page, context or browser has been closed
+ ❯ _Page.<anonymous> artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:921
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { log: [] }
+This error originated in "artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+     Errors  1 error
+   Start at  07:36:48
+   Duration  29.89s (transform 2.75s, setup 225ms, import 9.27s, tests 20.14s, environment 0ms)
+

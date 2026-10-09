@@ -1,0 +1,18 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/acp.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/index.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/zod.gen.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema-deserialize.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/jsonrpc.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/line-buffer.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream-limits.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/guards.gen.js" points to missing source files
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:35:24
+   Duration  125.78s (transform 2.57s, setup 0ms, import 7.56s, tests 118.02s, environment 0ms)
+

@@ -1,0 +1,46 @@
+Scope: all 6 workspace projects
+✓ Lockfile passes supply-chain policies (verified 49s ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+[WARN] Failed to create bin at C:\WorkSpace\Octoooo\node_modules\.bin\tsx. ENOENT: no such file or directory, chmod 'C:\WorkSpace\Octoooo\node_modules\.bin\tsx'
+
+[WARN] Failed to create bin at C:\WorkSpace\Octoooo\node_modules\.bin\yaml. ENOENT: no such file or directory, chmod 'C:\WorkSpace\Octoooo\node_modules\.bin\yaml'
+Done in 735ms using pnpm v11.20.0
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+apps/gateway/src/adapters/acp-control.ts(38,5): error TS2353: Object literal may only specify known properties, and 'authentication' does not exist in type 'ControlConnector'.
+apps/gateway/src/adapters/acp-control.ts(38,80): error TS7006: Parameter 'id' implicitly has an 'any' type.
+apps/gateway/src/adapters/acp-control.ts(41,15): error TS7006: Parameter 'invocationId' implicitly has an 'any' type.
+apps/gateway/src/adapters/acp-control.ts(41,29): error TS7006: Parameter 'sessionId' implicitly has an 'any' type.
+apps/gateway/src/adapters/acp-control.ts(41,40): error TS7006: Parameter 'text' implicitly has an 'any' type.
+apps/gateway/src/adapters/acp-control.ts(41,45): error TS7006: Parameter 'authorizeWrite' implicitly has an 'any' type.
+apps/gateway/src/adapters/acp-control.ts(42,17): error TS7006: Parameter 'invocationId' implicitly has an 'any' type.
+apps/gateway/src/adapters/acp-control.ts(43,16): error TS7006: Parameter 'sessionId' implicitly has an 'any' type.
+apps/gateway/src/adapters/acp-human-requests.ts(10,7): error TS2739: Type 'AcpPermissionRef' is missing the following properties from type 'NativeHumanRef': threadId, turnId, itemId
+apps/gateway/src/adapters/acp-human-requests.ts(10,45): error TS2322: Type '"session/request_permission"' is not assignable to type 'NativeHumanMethod'.
+apps/gateway/src/adapters/acp-human-requests.ts(24,13): error TS2339: Property 'protocol' does not exist on type 'NativeHumanRef'.
+apps/gateway/src/adapters/acp-human-requests.ts(25,54): error TS2739: Type 'NativeHumanRef' is missing the following properties from type 'AcpPermissionRef': protocol, sessionId, toolCallId, local
+apps/gateway/src/adapters/acp-human-requests.ts(38,13): error TS2339: Property 'protocol' does not exist on type 'NativeHumanRef'.
+apps/gateway/src/adapters/acp-human-requests.ts(39,35): error TS2739: Type 'NativeHumanRef' is missing the following properties from type 'AcpPermissionRef': protocol, sessionId, toolCallId, local
+apps/gateway/src/adapters/codex-human-requests.ts(4,34): error TS2724: '"@anyvia/connector-api"' has no exported member named 'CodexNativeHumanMethod'. Did you mean 'NativeHumanMethod'?
+apps/gateway/src/adapters/codex-human-requests.ts(4,57): error TS2724: '"@anyvia/connector-api"' has no exported member named 'CodexNativeHumanRef'. Did you mean 'NativeHumanRef'?
+apps/gateway/src/adapters/codex-human-requests.ts(27,97): error TS7053: Element implicitly has an 'any' type because expression of type 'CodexNativeHumanMethod' can't be used to index type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+apps/gateway/src/adapters/codex-human-requests.ts(53,86): error TS7053: Element implicitly has an 'any' type because expression of type 'CodexNativeHumanMethod' can't be used to index type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+apps/gateway/src/adapters/sqlite/human-response-worker.ts(21,59): error TS7006: Parameter 'write' implicitly has an 'any' type.
+apps/gateway/src/adapters/sqlite/human-response-worker.ts(21,59): error TS2554: Expected 2 arguments, but got 3.
+apps/gateway/src/adapters/sqlite/personal-human-broker.ts(38,370): error TS2339: Property 'protocol' does not exist on type 'NativeHumanChannel'.
+apps/gateway/src/adapters/sqlite/personal-human-broker.ts(72,274): error TS2339: Property 'protocol' does not exist on type 'NativeHumanRef'.
+apps/gateway/src/adapters/sqlite/personal-human-broker.ts(72,361): error TS2339: Property 'protocol' does not exist on type 'NativeHumanRef'.
+apps/gateway/src/adapters/sqlite/personal-human-requests.ts(45,211): error TS2339: Property 'protocol' does not exist on type 'NativeHumanRef'.
+apps/gateway/src/adapters/sqlite/personal-human-requests.ts(45,243): error TS2367: This comparison appears to be unintentional because the types 'NativeHumanMethod' and '"session/request_permission"' have no overlap.
+apps/gateway/src/adapters/sqlite/personal-human-requests.ts(45,303): error TS2339: Property 'protocol' does not exist on type 'NativeHumanRef'.
+apps/gateway/src/gateway/personal-acp-runtime.ts(25,323): error TS2339: Property 'authentication' does not exist on type 'ControlConnector'.
+apps/gateway/src/gateway/personal-acp-runtime.ts(25,415): error TS2339: Property 'authentication' does not exist on type 'ControlConnector'.
+apps/gateway/src/gateway/personal-acp-runtime.ts(25,800): error TS2339: Property 'authentication' does not exist on type 'ControlConnector'.
+apps/gateway/src/modules/shared/native-human-permissions.ts(5,18): error TS2339: Property 'protocol' does not exist on type 'NativeHumanRef'.
+apps/gateway/src/modules/shared/native-human-permissions.ts(9,7): error TS2367: This comparison appears to be unintentional because the types 'NativeHumanMethod' and '"session/request_permission"' have no overlap.
+packages/connector-api/src/native-human.ts(1,15): error TS2724: '"@anyvia/contracts/types"' has no exported member named 'CodexNativeHumanMethod'. Did you mean 'NativeHumanMethod'?
+packages/connector-api/src/native-human.ts(1,38): error TS2724: '"@anyvia/contracts/types"' has no exported member named 'CodexNativeHumanRef'. Did you mean 'NativeHumanRef'?
+packages/connector-api/src/native-human.ts(1,58): error TS2724: '"@anyvia/contracts/types"' has no exported member named 'AcpNativeHumanRef'. Did you mean 'NativeHumanRef'?
+tests/acp-human-sqlite.test.ts(23,331): error TS2339: Property 'protocol' does not exist on type 'NativeHumanRef'.
+tests/acp-transport.test.ts(61,39): error TS2739: Type 'AcpPermissionRef' is missing the following properties from type 'NativeHumanRef': threadId, turnId, itemId
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,0 +1,8 @@
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+tests/personal-key-rotation-backup.test.ts(34,940): error TS2339: Property 'threadId' does not exist on type 'NativeHumanRef'.
+  Property 'threadId' does not exist on type 'AcpNativeHumanRef'.
+tests/personal-key-rotation-backup.test.ts(34,960): error TS2339: Property 'turnId' does not exist on type 'NativeHumanRef'.
+  Property 'turnId' does not exist on type 'AcpNativeHumanRef'.
+tests/personal-key-rotation-backup.test.ts(34,978): error TS2339: Property 'itemId' does not exist on type 'NativeHumanRef'.
+  Property 'itemId' does not exist on type 'AcpNativeHumanRef'.
+[ELIFECYCLE] Command failed with exit code 1.

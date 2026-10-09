@@ -1,0 +1,797 @@
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m29[0m:[93m92[0m - [91merror[0m[90m TS7053: [0mElement implicitly has an 'any' type because expression of type 'NativeHumanMethod' can't be used to index type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+  Property 'session/request_permission' does not exist on type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+
+[7m29[0m    const method=frame.method as NativeHumanMethod,params=frame.params,validator=validators[names[method]+"Params"]!;
+[7m  [0m [91m                                                                                           ~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m30[0m:[93m54[0m - [91merror[0m[90m TS7053: [0mElement implicitly has an 'any' type because expression of type 'NativeHumanMethod' can't be used to index type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+  Property 'session/request_permission' does not exist on type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+
+[7m30[0m    if(this.stableUserInput)validateCodexStableSchema(names[method]+"Params",params);else if(!validator(params))throw new ClientError("原生请求不匹配锁定schema",422);
+[7m  [0m [91m                                                     ~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m44[0m:[93m60[0m - [91merror[0m[90m TS2339: [0mProperty 'threadId' does not exist on type 'NativeHumanRef'.
+  Property 'threadId' does not exist on type 'AcpNativeHumanRef'.
+
+[7m44[0m    const r=this.requests.get(key(p.requestId));if(r&&r.ref.threadId===p.threadId&&r.state!=="cleared"){r.state="cleared";this.emit(r);}return false;
+[7m  [0m [91m                                                           ~~~~~~~~[0m
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m47[0m:[93m69[0m - [91merror[0m[90m TS2339: [0mProperty 'threadId' does not exist on type 'NativeHumanRef'.
+  Property 'threadId' does not exist on type 'AcpNativeHumanRef'.
+
+[7m47[0m    const item=p.item;for(const r of this.requests.values())if(r.ref.threadId===p.threadId&&r.ref.turnId===p.turnId&&r.ref.itemId===item.id){r.state="cleared";r.outcome=["completed","failed","declined"].includes(String(item.status))?item.status as "completed"|"failed"|"declined":"unknown";this.emit(r);}
+[7m  [0m [91m                                                                    ~~~~~~~~[0m
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m47[0m:[93m98[0m - [91merror[0m[90m TS2339: [0mProperty 'turnId' does not exist on type 'NativeHumanRef'.
+  Property 'turnId' does not exist on type 'AcpNativeHumanRef'.
+
+[7m47[0m    const item=p.item;for(const r of this.requests.values())if(r.ref.threadId===p.threadId&&r.ref.turnId===p.turnId&&r.ref.itemId===item.id){r.state="cleared";r.outcome=["completed","failed","declined"].includes(String(item.status))?item.status as "completed"|"failed"|"declined":"unknown";this.emit(r);}
+[7m  [0m [91m                                                                                                 ~~~~~~[0m
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m47[0m:[93m123[0m - [91merror[0m[90m TS2339: [0mProperty 'itemId' does not exist on type 'NativeHumanRef'.
+  Property 'itemId' does not exist on type 'AcpNativeHumanRef'.
+
+[7m47[0m    const item=p.item;for(const r of this.requests.values())if(r.ref.threadId===p.threadId&&r.ref.turnId===p.turnId&&r.ref.itemId===item.id){r.state="cleared";r.outcome=["completed","failed","declined"].includes(String(item.status))?item.status as "completed"|"failed"|"declined":"unknown";this.emit(r);}
+[7m  [0m [91m                                                                                                                          ~~~~~~[0m
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m50[0m:[93m115[0m - [91merror[0m[90m TS2339: [0mProperty 'threadId' does not exist on type 'NativeHumanRef'.
+  Property 'threadId' does not exist on type 'AcpNativeHumanRef'.
+
+[7m50[0m   if(["turn/completed","thread/closed"].includes(frame.method??""))for(const r of this.requests.values())if(r.ref.threadId===p.threadId&&(frame.method==="thread/closed"||object(p.turn)&&r.ref.turnId===p.turn.id)&&r.state==="pending"){r.state="cleared";this.emit(r);}
+[7m  [0m [91m                                                                                                                  ~~~~~~~~[0m
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m50[0m:[93m193[0m - [91merror[0m[90m TS2339: [0mProperty 'turnId' does not exist on type 'NativeHumanRef'.
+  Property 'turnId' does not exist on type 'AcpNativeHumanRef'.
+
+[7m50[0m   if(["turn/completed","thread/closed"].includes(frame.method??""))for(const r of this.requests.values())if(r.ref.threadId===p.threadId&&(frame.method==="thread/closed"||object(p.turn)&&r.ref.turnId===p.turn.id)&&r.state==="pending"){r.state="cleared";this.emit(r);}
+[7m  [0m [91m                                                                                                                                                                                                ~~~~~~[0m
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m56[0m:[93m53[0m - [91merror[0m[90m TS7053: [0mElement implicitly has an 'any' type because expression of type 'NativeHumanMethod' can't be used to index type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+  Property 'session/request_permission' does not exist on type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+
+[7m56[0m   if(this.stableUserInput)validateCodexStableSchema(names[r.method]+"Response",result);else if(!validators[names[r.method]+"Response"]!(result))throw new ClientError("原生回应结构无效",422);
+[7m  [0m [91m                                                    ~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m56[0m:[93m108[0m - [91merror[0m[90m TS7053: [0mElement implicitly has an 'any' type because expression of type 'NativeHumanMethod' can't be used to index type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+  Property 'session/request_permission' does not exist on type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+
+[7m56[0m   if(this.stableUserInput)validateCodexStableSchema(names[r.method]+"Response",result);else if(!validators[names[r.method]+"Response"]!(result))throw new ClientError("原生回应结构无效",422);
+[7m  [0m [91m                                                                                                           ~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/source-delivery/config.ts[0m:[93m4[0m:[93m55[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/source-delivery' or its corresponding type declarations.
+
+[7m4[0m import { strictSourceJson, SourceDeliveryError } from "@anyvia/contracts/source-delivery";
+[7m [0m [91m                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/consumption.ts[0m:[93m1[0m:[93m38[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m1[0m import type { ConsumptionView } from "@anyvia/contracts/resources";
+[7m [0m [91m                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/consumption.ts[0m:[93m61[0m:[93m41[0m - [91merror[0m[90m TS7006: [0mParameter 'day' implicitly has an 'any' type.
+
+[7m61[0m     const days = snapshot?.days.filter((day) => day.day >= from && day.day < to && day.day >= start && day.day < end) ?? [];
+[7m  [0m [91m                                        ~~~[0m
+[96mapps/gateway/src/adapters/sqlite/consumption.ts[0m:[93m77[0m:[93m20[0m - [91merror[0m[90m TS7006: [0mParameter 'day' implicitly has an 'any' type.
+
+[7m77[0m         days.some((day) => day.reference_cost_microusd === null) ? "partial" : "unknown" },
+[7m  [0m [91m                   ~~~[0m
+[96mapps/gateway/src/adapters/sqlite/human-response-worker.ts[0m:[93m21[0m:[93m59[0m - [91merror[0m[90m TS7006: [0mParameter 'write' implicitly has an 'any' type.
+
+[7m21[0m    await channel.respond(payload.nativeRef,payload.result,write=>this.dispatch.withConsumedDelivery(dispatchId,host,consumed.binding,write));
+[7m  [0m [91m                                                          ~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/human-response-worker.ts[0m:[93m21[0m:[93m59[0m - [91merror[0m[90m TS2554: [0mExpected 2 arguments, but got 3.
+
+[7m21[0m    await channel.respond(payload.nativeRef,payload.result,write=>this.dispatch.withConsumedDelivery(dispatchId,host,consumed.binding,write));
+[7m  [0m [91m                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m11[0m:[93m27[0m - [91merror[0m[90m TS2312: [0mAn interface can only extend an object type or intersection of object types with statically known members.
+
+[7m11[0m interface Binding extends HumanSourceBinding {id:string;projectId:string;expected:PersonalWriteBoundary;sourceIdentity?:NativeHumanSourceIdentity}
+[7m  [0m [91m                          ~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m14[0m:[93m429[0m - [91merror[0m[90m TS2339: [0mProperty 'spaceId' does not exist on type 'Binding'.
+
+[7m14[0m  constructor(private db:Database.Database,private vault:PersonalVault,private requests:PersonalHumanRequests,private runtime:ManagedHumanRuntime,cases:CaseDeletionEvents){if(!vault.usesDatabase(db)||!requests.usesDatabase(db))throw new Error("Human broker database mismatch");this.stopLock=vault.onLock(()=>this.stop());this.stopDeleted=cases.onDeleted((spaceId,id)=>{for(const live of [...this.active.values()])if(live.binding.spaceId===spaceId&&live.binding.caseId===id)this.stopProject(live.binding.projectId);});}
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                                                                                                                                            ~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m14[0m:[93m461[0m - [91merror[0m[90m TS2339: [0mProperty 'caseId' does not exist on type 'Binding'.
+
+[7m14[0m  constructor(private db:Database.Database,private vault:PersonalVault,private requests:PersonalHumanRequests,private runtime:ManagedHumanRuntime,cases:CaseDeletionEvents){if(!vault.usesDatabase(db)||!requests.usesDatabase(db))throw new Error("Human broker database mismatch");this.stopLock=vault.onLock(()=>this.stop());this.stopDeleted=cases.onDeleted((spaceId,id)=>{for(const live of [...this.active.values()])if(live.binding.spaceId===spaceId&&live.binding.caseId===id)this.stopProject(live.binding.projectId);});}
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m18[0m:[93m97[0m - [91merror[0m[90m TS2339: [0mProperty 'threadId' does not exist on type 'Binding'.
+
+[7m18[0m   for(const value of this.active.values())if(value.binding.projectId===projectId&&value.binding.threadId===threadId)throw new ClientError("同一原生线程已有主持绑定，请显式解除旧绑定",409);
+[7m  [0m [91m                                                                                                ~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m19[0m:[93m133[0m - [91merror[0m[90m TS2353: [0mObject literal may only specify known properties, and 'registrationId' does not exist in type 'Binding'.
+
+[7m19[0m   const channel=this.runtime.nativeHumanChannel(projectId,threadId),snapshot=channel.snapshot(),id=randomUUID(),binding:Binding={id,registrationId:id,projectId,threadId,spaceId,caseId,ownerId:this.vault.status().ownerId!,instanceEpoch:snapshot.instanceEpoch,expected:structuredClone(expected),...(channel.sourceIdentity?{sourceIdentity:structuredClone(channel.sourceIdentity)}:{})};
+[7m  [0m [91m                                                                                                                                    ~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m21[0m:[93m89[0m - [91merror[0m[90m TS2339: [0mProperty 'threadId' does not exist on type 'NativeHumanRef'.
+  Property 'threadId' does not exist on type 'AcpNativeHumanRef'.
+
+[7m21[0m   const listener=(event:Parameters<PersonalHumanRequests["observe"]>[1])=>{if(event.ref.threadId!==threadId)return;if(JSON.stringify(channel.sourceIdentity??null)!==JSON.stringify(binding.sourceIdentity??null))throw new ClientError("原生来源schema身份已经变化",409);this.check(expected);this.requests.observe(binding,event);};
+[7m  [0m [91m                                                                                        ~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m21[0m:[93m300[0m - [91merror[0m[90m TS2345: [0mArgument of type 'Binding' is not assignable to parameter of type 'HumanSourceBinding'.
+
+[7m21[0m   const listener=(event:Parameters<PersonalHumanRequests["observe"]>[1])=>{if(event.ref.threadId!==threadId)return;if(JSON.stringify(channel.sourceIdentity??null)!==JSON.stringify(binding.sourceIdentity??null))throw new ClientError("原生来源schema身份已经变化",409);this.check(expected);this.requests.observe(binding,event);};
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                           ~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m26[0m:[93m139[0m - [91merror[0m[90m TS2339: [0mProperty 'instanceEpoch' does not exist on type 'Binding'.
+
+[7m26[0m  channel(registrationId:string,instanceEpoch:string):NativeHumanChannel{const live=this.active.get(registrationId);if(!live||live.binding.instanceEpoch!==instanceEpoch)throw new ClientError("原生连接不可用，不能重放旧批准",409);this.check(live.binding.expected);this.vault.caseDispatchState(live.binding.spaceId,live.binding.caseId);const row=this.db.prepare("SELECT quarantined FROM personal_human_sources WHERE id=?").get(registrationId) as {quarantined:number}|undefined;if(!row||row.quarantined)throw new ClientError("来源绑定已停用",409);const current=this.runtime.nativeHumanChannel(live.binding.projectId,live.binding.threadId);if(current!==live.channel||current.snapshot().instanceEpoch!==instanceEpoch||JSON.stringify(current.sourceIdentity??null)!==JSON.stringify(live.binding.sourceIdentity??null))throw new ClientError("受管原生实例已更换",409);return current;}
+[7m  [0m [91m                                                                                                                                          ~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m26[0m:[93m290[0m - [91merror[0m[90m TS2339: [0mProperty 'spaceId' does not exist on type 'Binding'.
+
+[7m26[0m  channel(registrationId:string,instanceEpoch:string):NativeHumanChannel{const live=this.active.get(registrationId);if(!live||live.binding.instanceEpoch!==instanceEpoch)throw new ClientError("原生连接不可用，不能重放旧批准",409);this.check(live.binding.expected);this.vault.caseDispatchState(live.binding.spaceId,live.binding.caseId);const row=this.db.prepare("SELECT quarantined FROM personal_human_sources WHERE id=?").get(registrationId) as {quarantined:number}|undefined;if(!row||row.quarantined)throw new ClientError("来源绑定已停用",409);const current=this.runtime.nativeHumanChannel(live.binding.projectId,live.binding.threadId);if(current!==live.channel||current.snapshot().instanceEpoch!==instanceEpoch||JSON.stringify(current.sourceIdentity??null)!==JSON.stringify(live.binding.sourceIdentity??null))throw new ClientError("受管原生实例已更换",409);return current;}
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                 ~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m26[0m:[93m311[0m - [91merror[0m[90m TS2339: [0mProperty 'caseId' does not exist on type 'Binding'.
+
+[7m26[0m  channel(registrationId:string,instanceEpoch:string):NativeHumanChannel{const live=this.active.get(registrationId);if(!live||live.binding.instanceEpoch!==instanceEpoch)throw new ClientError("原生连接不可用，不能重放旧批准",409);this.check(live.binding.expected);this.vault.caseDispatchState(live.binding.spaceId,live.binding.caseId);const row=this.db.prepare("SELECT quarantined FROM personal_human_sources WHERE id=?").get(registrationId) as {quarantined:number}|undefined;if(!row||row.quarantined)throw new ClientError("来源绑定已停用",409);const current=this.runtime.nativeHumanChannel(live.binding.projectId,live.binding.threadId);if(current!==live.channel||current.snapshot().instanceEpoch!==instanceEpoch||JSON.stringify(current.sourceIdentity??null)!==JSON.stringify(live.binding.sourceIdentity??null))throw new ClientError("受管原生实例已更换",409);return current;}
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                      ~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m26[0m:[93m604[0m - [91merror[0m[90m TS2339: [0mProperty 'threadId' does not exist on type 'Binding'.
+
+[7m26[0m  channel(registrationId:string,instanceEpoch:string):NativeHumanChannel{const live=this.active.get(registrationId);if(!live||live.binding.instanceEpoch!==instanceEpoch)throw new ClientError("原生连接不可用，不能重放旧批准",409);this.check(live.binding.expected);this.vault.caseDispatchState(live.binding.spaceId,live.binding.caseId);const row=this.db.prepare("SELECT quarantined FROM personal_human_sources WHERE id=?").get(registrationId) as {quarantined:number}|undefined;if(!row||row.quarantined)throw new ClientError("来源绑定已停用",409);const current=this.runtime.nativeHumanChannel(live.binding.projectId,live.binding.threadId);if(current!==live.channel||current.snapshot().instanceEpoch!==instanceEpoch||JSON.stringify(current.sourceIdentity??null)!==JSON.stringify(live.binding.sourceIdentity??null))throw new ClientError("受管原生实例已更换",409);return current;}
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m30[0m:[93m66[0m - [91merror[0m[90m TS2339: [0mProperty 'instanceEpoch' does not exist on type 'Binding'.
+
+[7m30[0m   const binding=live.binding;this.channel(registrationId,binding.instanceEpoch);
+[7m  [0m [91m                                                                 ~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m31[0m:[93m62[0m - [91merror[0m[90m TS2339: [0mProperty 'spaceId' does not exist on type 'Binding'.
+
+[7m31[0m   const persisted=this.vault.readCaseObject<Binding>(binding.spaceId,`human-source:${registrationId}`);
+[7m  [0m [91m                                                             ~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m33[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'spaceId' does not exist on type 'Binding'.
+
+[7m33[0m   const c=this.vault.caseDispatchState(binding.spaceId,binding.caseId);if(!c)throw new ClientError("查询来源事项不存在",409);
+[7m  [0m [91m                                               ~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m33[0m:[93m64[0m - [91merror[0m[90m TS2339: [0mProperty 'caseId' does not exist on type 'Binding'.
+
+[7m33[0m   const c=this.vault.caseDispatchState(binding.spaceId,binding.caseId);if(!c)throw new ClientError("查询来源事项不存在",409);
+[7m  [0m [91m                                                               ~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m34[0m:[93m71[0m - [91merror[0m[90m TS2339: [0mProperty 'threadId' does not exist on type 'Binding'.
+
+[7m34[0m   return {registrationId,projectId:binding.projectId,threadId:binding.threadId,instanceEpoch:binding.instanceEpoch,caseId:binding.caseId,spaceId:binding.spaceId,ownerId:binding.ownerId,hostId:"managed-codex" as const,expected:structuredClone(binding.expected),caseRevision:c.revision,controlGeneration:c.controlGeneration,hardConstraintsRevision:c.hardConstraintsRevision};
+[7m  [0m [91m                                                                      ~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m34[0m:[93m102[0m - [91merror[0m[90m TS2339: [0mProperty 'instanceEpoch' does not exist on type 'Binding'.
+
+[7m34[0m   return {registrationId,projectId:binding.projectId,threadId:binding.threadId,instanceEpoch:binding.instanceEpoch,caseId:binding.caseId,spaceId:binding.spaceId,ownerId:binding.ownerId,hostId:"managed-codex" as const,expected:structuredClone(binding.expected),caseRevision:c.revision,controlGeneration:c.controlGeneration,hardConstraintsRevision:c.hardConstraintsRevision};
+[7m  [0m [91m                                                                                                     ~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m34[0m:[93m131[0m - [91merror[0m[90m TS2339: [0mProperty 'caseId' does not exist on type 'Binding'.
+
+[7m34[0m   return {registrationId,projectId:binding.projectId,threadId:binding.threadId,instanceEpoch:binding.instanceEpoch,caseId:binding.caseId,spaceId:binding.spaceId,ownerId:binding.ownerId,hostId:"managed-codex" as const,expected:structuredClone(binding.expected),caseRevision:c.revision,controlGeneration:c.controlGeneration,hardConstraintsRevision:c.hardConstraintsRevision};
+[7m  [0m [91m                                                                                                                                  ~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m34[0m:[93m154[0m - [91merror[0m[90m TS2339: [0mProperty 'spaceId' does not exist on type 'Binding'.
+
+[7m34[0m   return {registrationId,projectId:binding.projectId,threadId:binding.threadId,instanceEpoch:binding.instanceEpoch,caseId:binding.caseId,spaceId:binding.spaceId,ownerId:binding.ownerId,hostId:"managed-codex" as const,expected:structuredClone(binding.expected),caseRevision:c.revision,controlGeneration:c.controlGeneration,hardConstraintsRevision:c.hardConstraintsRevision};
+[7m  [0m [91m                                                                                                                                                         ~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m34[0m:[93m178[0m - [91merror[0m[90m TS2339: [0mProperty 'ownerId' does not exist on type 'Binding'.
+
+[7m34[0m   return {registrationId,projectId:binding.projectId,threadId:binding.threadId,instanceEpoch:binding.instanceEpoch,caseId:binding.caseId,spaceId:binding.spaceId,ownerId:binding.ownerId,hostId:"managed-codex" as const,expected:structuredClone(binding.expected),caseRevision:c.revision,controlGeneration:c.controlGeneration,hardConstraintsRevision:c.hardConstraintsRevision};
+[7m  [0m [91m                                                                                                                                                                                 ~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m36[0m:[93m175[0m - [91merror[0m[90m TS2339: [0mProperty 'threadId' does not exist on type 'Binding'.
+
+[7m36[0m  executionIdentity(registrationId:string,ref:NativeHumanRef){const live=this.active.get(registrationId);this.channel(registrationId,ref.instanceEpoch);if(!live||live.binding.threadId!==ref.threadId)throw new ClientError("原生线程身份不符",409);return {hostId:"managed-codex",connectionId:ref.instanceEpoch,sessionId:ref.threadId,nativeRequestId:createHash("sha256").update(JSON.stringify([typeof ref.requestId,ref.requestId])).digest("hex")};}
+[7m  [0m [91m                                                                                                                                                                              ~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m36[0m:[93m190[0m - [91merror[0m[90m TS2339: [0mProperty 'threadId' does not exist on type 'NativeHumanRef'.
+  Property 'threadId' does not exist on type 'AcpNativeHumanRef'.
+
+[7m36[0m  executionIdentity(registrationId:string,ref:NativeHumanRef){const live=this.active.get(registrationId);this.channel(registrationId,ref.instanceEpoch);if(!live||live.binding.threadId!==ref.threadId)throw new ClientError("原生线程身份不符",409);return {hostId:"managed-codex",connectionId:ref.instanceEpoch,sessionId:ref.threadId,nativeRequestId:createHash("sha256").update(JSON.stringify([typeof ref.requestId,ref.requestId])).digest("hex")};}
+[7m  [0m [91m                                                                                                                                                                                             ~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m36[0m:[93m313[0m - [91merror[0m[90m TS2339: [0mProperty 'threadId' does not exist on type 'NativeHumanRef'.
+  Property 'threadId' does not exist on type 'AcpNativeHumanRef'.
+
+[7m36[0m  executionIdentity(registrationId:string,ref:NativeHumanRef){const live=this.active.get(registrationId);this.channel(registrationId,ref.instanceEpoch);if(!live||live.binding.threadId!==ref.threadId)throw new ClientError("原生线程身份不符",409);return {hostId:"managed-codex",connectionId:ref.instanceEpoch,sessionId:ref.threadId,nativeRequestId:createHash("sha256").update(JSON.stringify([typeof ref.requestId,ref.requestId])).digest("hex")};}
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                        ~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m42[0m:[93m159[0m - [91merror[0m[90m TS2339: [0mProperty 'caseId' does not exist on type 'Binding'.
+
+[7m42[0m   const bindings=rows.slice(0,50).map(row=>{const item=this.vault.readCaseObject<Binding>(spaceId,row.object_id);if(!item||item.value.id!==row.id||item.value.caseId!==caseId||item.value.spaceId!==spaceId)throw new ClientError("来源绑定正文身份损坏",422);return {id:row.id,projectId:item.value.projectId,threadId:item.value.threadId,active:!row.quarantined&&this.active.has(row.id)};});
+[7m  [0m [91m                                                                                                                                                              ~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m42[0m:[93m187[0m - [91merror[0m[90m TS2339: [0mProperty 'spaceId' does not exist on type 'Binding'.
+
+[7m42[0m   const bindings=rows.slice(0,50).map(row=>{const item=this.vault.readCaseObject<Binding>(spaceId,row.object_id);if(!item||item.value.id!==row.id||item.value.caseId!==caseId||item.value.spaceId!==spaceId)throw new ClientError("来源绑定正文身份损坏",422);return {id:row.id,projectId:item.value.projectId,threadId:item.value.threadId,active:!row.quarantined&&this.active.has(row.id)};});
+[7m  [0m [91m                                                                                                                                                                                          ~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m42[0m:[93m314[0m - [91merror[0m[90m TS2339: [0mProperty 'threadId' does not exist on type 'Binding'.
+
+[7m42[0m   const bindings=rows.slice(0,50).map(row=>{const item=this.vault.readCaseObject<Binding>(spaceId,row.object_id);if(!item||item.value.id!==row.id||item.value.caseId!==caseId||item.value.spaceId!==spaceId)throw new ClientError("来源绑定正文身份损坏",422);return {id:row.id,projectId:item.value.projectId,threadId:item.value.threadId,active:!row.quarantined&&this.active.has(row.id)};});
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                         ~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/source-delivery.ts[0m:[93m3[0m:[93m80[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/source-delivery' or its corresponding type declarations.
+
+[7m3[0m import { DELIVERY_UUID, SourceDeliveryError, type SourceDeliveryReceipt } from "@anyvia/contracts/source-delivery";
+[7m [0m [91m                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/sources.ts[0m:[93m4[0m:[93m68[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m4[0m import type { SourceHealth, SourceObservation, SourceStatus } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/sync.ts[0m:[93m2[0m:[93m43[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/sync-types' or its corresponding type declarations.
+
+[7m2[0m import type { SyncKind, SyncChange } from "@anyvia/contracts/sync-types";
+[7m [0m [91m                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/usage.ts[0m:[93m3[0m:[93m46[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m3[0m import type { SourceHealth, UsageFact } from "@anyvia/contracts/resources";
+[7m [0m [91m                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/consumption/codexbar.ts[0m:[93m161[0m:[93m52[0m - [91merror[0m[90m TS7006: [0mParameter 'day' implicitly has an 'any' type.
+
+[7m161[0m     return consumptionActive(snapshot.days.filter((day) => day.day >= from && day.day < snapshot.to)) ? [snapshot] : [];
+[7m   [0m [91m                                                   ~~~[0m
+[96mapps/gateway/src/contracts-r6.ts[0m:[93m1[0m:[93m15[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/r6' or its corresponding type declarations.
+
+[7m1[0m export * from "@anyvia/contracts/r6";
+[7m [0m [91m              ~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/contracts.ts[0m:[93m1[0m:[93m15[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts' or its corresponding type declarations.
+
+[7m1[0m export * from "@anyvia/contracts";
+[7m [0m [91m              ~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/events.ts[0m:[93m18[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"./contracts.js"' has no exported member 'validateContractAtVersion'.
+
+[7m18[0m import { validateContractAtVersion } from "./contracts.js";
+[7m  [0m [91m         ~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/events.ts[0m:[93m88[0m:[93m17[0m - [91merror[0m[90m TS7006: [0mParameter 'error' implicitly has an 'any' type.
+
+[7m88[0m           .map((error) => `${error.instancePath} ${error.message ?? "校验失败"}`)
+[7m  [0m [91m                ~~~~~[0m
+[96mapps/gateway/src/gateway.ts[0m:[93m423[0m:[93m40[0m - [91merror[0m[90m TS2339: [0mProperty 'personalAcpRuntime' does not exist on type '{ personalWorkspace: PersonalWorkspace; personalProductConnections: PersonalProductConnections | null; personalConnectionTrials: PersonalConnectionTrials | null; ... 23 more ...; personalAttachments: PersonalAttachments; }'.
+
+[7m423[0m       this.personalAcpRuntime=services.personalAcpRuntime;this.personalProductConnections=services.personalProductConnections;this.personalConnectionTrials=services.personalConnectionTrials;this.personalConnections=services.personalConnections;this.personalConnectionsRuntime=services.personalConnectionsRuntime;
+[7m   [0m [91m                                       ~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/gateway/agent-input-http.ts[0m:[93m2[0m:[93m40[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m2[0m import type { SourceObservation } from "@anyvia/contracts/resources";
+[7m [0m [91m                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/gateway/personal-human-http.ts[0m:[93m29[0m:[93m584[0m - [91merror[0m[90m TS2554: [0mExpected 6 arguments, but got 7.
+
+[7m29[0m   if(body.action==="bind"){const acp=body.protocol==="acp-v1";if(body.protocol!==undefined&&!acp&&body.protocol!=="codex-app-server")throw new HttpError(400,"未知来源协议");assertOnlyKeys(body,["expected","action","projectId",acp?"nativeSessionId":"threadId","protocol","spaceId","caseId","caseRevision"]);context.reply(200,human.broker.bind(requireText(body.projectId,"projectId",128),requireText(acp?body.nativeSessionId:body.threadId,acp?"nativeSessionId":"threadId",256),requireText(body.spaceId,"spaceId",200),requireText(body.caseId,"caseId",128),integer(body.caseRevision),expected,acp?"acp-v1":"codex-app-server"));}
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/gateway/personal-human-runtime.ts[0m:[93m7[0m:[93m14[0m - [91merror[0m[90m TS2459: [0mModule '"../adapters/sqlite/personal-human-broker.js"' declares 'ManagedHumanRuntime' locally, but it is not exported.
+
+[7m7[0m import type {ManagedHumanRuntime} from "../adapters/sqlite/personal-human-broker.js";
+[7m [0m [91m             ~~~~~~~~~~~~~~~~~~~[0m
+
+  [96mapps/gateway/src/adapters/sqlite/personal-human-broker.ts[0m:[93m9[0m:[93m11[0m
+    [7m9[0m interface ManagedHumanRuntime {nativeHumanTargets?(after?:string,limit?:number):{targets:Array<{projectId:string;threadId:string;sessionId:string;projectName:string;title:string}>;nextCursor:string|null};nativeHumanChannel(projectId:string,threadId:string):NativeHumanChannel;closeNativeHumanRuntime(projectId:string):void}
+    [7m [0m [96m          ~~~~~~~~~~~~~~~~~~~[0m
+    'ManagedHumanRuntime' is declared here.
+[96mapps/gateway/src/gateway/protocol-adapter.ts[0m:[93m16[0m:[93m38[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m16[0m import type { ConsumptionView } from "@anyvia/contracts/resources";
+[7m  [0m [91m                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/gateway/protocol.ts[0m:[93m3[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"../contracts.js"' has no exported member 'projectActivityTo10'.
+
+[7m3[0m import { projectActivityTo10, projectEventTo10 } from "../contracts.js";
+[7m [0m [91m         ~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/gateway/protocol.ts[0m:[93m3[0m:[93m31[0m - [91merror[0m[90m TS2305: [0mModule '"../contracts.js"' has no exported member 'projectEventTo10'.
+
+[7m3[0m import { projectActivityTo10, projectEventTo10 } from "../contracts.js";
+[7m [0m [91m                              ~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/gateway/resources-http.ts[0m:[93m3[0m:[93m38[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m3[0m import type { ConsumptionView } from "@anyvia/contracts/resources";
+[7m [0m [91m                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/gateway/resources-http.ts[0m:[93m40[0m:[93m109[0m - [91merror[0m[90m TS7006: [0mParameter 'day' implicitly has an 'any' type.
+
+[7m40[0m       days: Array.from({ length: 30 }, (_, i) => { const date = addDays(fact.from, i), row = fact.days.find(day => day.day === date);
+[7m  [0m [91m                                                                                                            ~~~[0m
+[96mapps/gateway/src/gateway/source-delivery-http.ts[0m:[93m2[0m:[93m120[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/source-delivery' or its corresponding type declarations.
+
+[7m2[0m import { DELIVERY_UUID, SourceDeliveryError, SOURCE_DELIVERY_PROTOCOL, strictSourceJson, validateSourceDelivery } from "@anyvia/contracts/source-delivery";
+[7m [0m [91m                                                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/gateway/source-http.ts[0m:[93m1[0m:[93m51[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m1[0m import type { SourceObservation, UsageFact } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/activity/application/service.ts[0m:[93m6[0m:[93m8[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts' or its corresponding type declarations.
+
+[7m6[0m } from "@anyvia/contracts";
+[7m [0m [91m       ~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/activity/application/service.ts[0m:[93m125[0m:[93m17[0m - [91merror[0m[90m TS7006: [0mParameter 'error' implicitly has an 'any' type.
+
+[7m125[0m           .map((error) => `${error.instancePath} ${error.message ?? "校验失败"}`)
+[7m   [0m [91m                ~~~~~[0m
+[96mapps/gateway/src/modules/agent-input/application/service.ts[0m:[93m1[0m:[93m40[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m1[0m import type { SourceObservation } from "@anyvia/contracts/resources";
+[7m [0m [91m                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/assistant/application/service.ts[0m:[93m6[0m:[93m51[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m6[0m import type { SourceObservation, UsageView } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/assistant/application/service.ts[0m:[93m69[0m:[93m29[0m - [91merror[0m[90m TS7006: [0mParameter 'item' implicitly has an 'any' type.
+
+[7m69[0m   const titles = items.map((item) => item.title);
+[7m  [0m [91m                            ~~~~[0m
+[96mapps/gateway/src/modules/assistant/application/service.ts[0m:[93m73[0m:[93m103[0m - [91merror[0m[90m TS7006: [0mParameter 'item' implicitly has an 'any' type.
+
+[7m73[0m     const current = total === 0 ? "当前没有确认正在进行中的任务。" : speakList(`确认有 ${total} 项任务进行中：`, items.filter((item) => !item.stale).map((item) => item.title), total);
+[7m  [0m [91m                                                                                                      ~~~~[0m
+[96mapps/gateway/src/modules/assistant/application/service.ts[0m:[93m73[0m:[93m130[0m - [91merror[0m[90m TS7006: [0mParameter 'item' implicitly has an 'any' type.
+
+[7m73[0m     const current = total === 0 ? "当前没有确认正在进行中的任务。" : speakList(`确认有 ${total} 项任务进行中：`, items.filter((item) => !item.stale).map((item) => item.title), total);
+[7m  [0m [91m                                                                                                                                 ~~~~[0m
+[96mapps/gateway/src/modules/assistant/application/service.ts[0m:[93m107[0m:[93m36[0m - [91merror[0m[90m TS7006: [0mParameter 'line' implicitly has an 'any' type.
+
+[7m107[0m     const statusLine = lines.find((line) => line.startsWith("状态："));
+[7m   [0m [91m                                   ~~~~[0m
+[96mapps/gateway/src/modules/assistant/application/service.ts[0m:[93m108[0m:[93m35[0m - [91merror[0m[90m TS7006: [0mParameter 'line' implicitly has an 'any' type.
+
+[7m108[0m     const usageLine = lines.find((line) => line.startsWith("已用") || line === "未知");
+[7m   [0m [91m                                  ~~~~[0m
+[96mapps/gateway/src/modules/assistant/domain/intent.ts[0m:[93m6[0m:[93m38[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m6[0m import type { AssistantIntent } from "@anyvia/contracts/resources";
+[7m [0m [91m                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/assistant/domain/intent.ts[0m:[93m7[0m:[93m38[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m7[0m export type { AssistantIntent } from "@anyvia/contracts/resources";
+[7m [0m [91m                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/assistant/domain/records.ts[0m:[93m2[0m:[93m83[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m2[0m import type { AssistantReply, AssistantConfirmation, AssistantActionResult } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/assistant/domain/records.ts[0m:[93m3[0m:[93m118[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m3[0m export type { ActivityActionKind, AssistantItem, AssistantConfirmation, AssistantReply, AssistantActionResult } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/assistant/ports/query.ts[0m:[93m2[0m:[93m51[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m2[0m import type { SourceObservation, UsageView } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/attention/application/service.ts[0m:[93m4[0m:[93m54[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m4[0m import type { SourceObservation, SourceStatus } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/authorization/application/service.ts[0m:[93m2[0m:[93m38[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m2[0m import type { QuotaProjection } from "@anyvia/contracts/resources";
+[7m [0m [91m                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/authorization/application/service.ts[0m:[93m190[0m:[93m68[0m - [91merror[0m[90m TS7006: [0mParameter 'account' implicitly has an 'any' type.
+
+[7m190[0m     return { ...projection, accounts: projection.accounts.flatMap((account) => {
+[7m   [0m [91m                                                                   ~~~~~~~[0m
+[96mapps/gateway/src/modules/authorization/application/service.ts[0m:[93m191[0m:[93m47[0m - [91merror[0m[90m TS7006: [0mParameter 'window' implicitly has an 'any' type.
+
+[7m191[0m       const windows = account.windows.filter((window) => this.quotaAllowed(id,
+[7m   [0m [91m                                              ~~~~~~[0m
+[96mapps/gateway/src/modules/authorization/application/service.ts[0m:[93m196[0m:[93m31[0m - [91merror[0m[90m TS7006: [0mParameter 'window' implicitly has an 'any' type.
+
+[7m196[0m         windows: windows.map((window) => ({ ...window, title: null, reset_description: null, confidence: null })) }];
+[7m   [0m [91m                              ~~~~~~[0m
+[96mapps/gateway/src/modules/avatar/domain/pack.ts[0m:[93m8[0m:[93m45[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m8[0m export { AVATAR_TIER_LIMITS as TIERS } from "@anyvia/contracts/resources";
+[7m [0m [91m                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/avatar/domain/pack.ts[0m:[93m10[0m:[93m49[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m10[0m import type { AvatarTier, SpriteManifest } from "@anyvia/contracts/resources";
+[7m  [0m [91m                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/avatar/domain/pack.ts[0m:[93m11[0m:[93m49[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m11[0m export type { AvatarTier, SpriteManifest } from "@anyvia/contracts/resources";
+[7m  [0m [91m                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/consumption/application/service.ts[0m:[93m1[0m:[93m59[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m1[0m import type { ConsumptionSnapshot, ConsumptionTool } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/consumption/domain/config.ts[0m:[93m1[0m:[93m38[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m1[0m import type { ConsumptionTool } from "@anyvia/contracts/resources";
+[7m [0m [91m                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/consumption/domain/contract.ts[0m:[93m4[0m:[93m54[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m4[0m import type { ConsumptionDay, ConsumptionTool } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/consumption/domain/contract.ts[0m:[93m5[0m:[93m85[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m5[0m export type { ConsumptionDay, ConsumptionSnapshot, ConsumptionTool, Coverage } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/consumption/ports/repository.ts[0m:[93m1[0m:[93m59[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m1[0m import type { ConsumptionSnapshot, ConsumptionTool } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/presentation/application/service.ts[0m:[93m12[0m:[93m54[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m12[0m import type { SourceObservation, SourceStatus } from "@anyvia/contracts/resources";
+[7m  [0m [91m                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/presentation/domain/contract.ts[0m:[93m29[0m:[93m49[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m29[0m import type { SpeechOrigin, ContentClass } from "@anyvia/contracts/resources";
+[7m  [0m [91m                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/presentation/domain/contract.ts[0m:[93m30[0m:[93m101[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m30[0m export type { SpeechActivityDep, SpeechSourceDep, SpeechUsageDep, SpeechOrigin, ContentClass } from "@anyvia/contracts/resources";
+[7m  [0m [91m                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/source-delivery/application/service.ts[0m:[93m1[0m:[93m138[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/source-delivery' or its corresponding type declarations.
+
+[7m1[0m import { SOURCE_DELIVERY_PROTOCOL, SourceDeliveryError, sourceDeliveryJcs, type SourceDeliveryRequest, type SourceDeliveryReceipt } from "@anyvia/contracts/source-delivery";
+[7m [0m [91m                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/source-delivery/ports/repository.ts[0m:[93m1[0m:[93m44[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/source-delivery' or its corresponding type declarations.
+
+[7m1[0m import type { SourceDeliveryReceipt } from "@anyvia/contracts/source-delivery";
+[7m [0m [91m                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/sources/application/service.ts[0m:[93m3[0m:[93m86[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m3[0m import type { SourceStatus, SourceHealth, SourceObservation, ObservationInput } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/sources/application/service.ts[0m:[93m132[0m:[93m24[0m - [91merror[0m[90m TS7053: [0mElement implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ unconfigured: string; authentication_failed: string; partial_failure: string; unreachable: string; stale: string; healthy: null; }'.
+
+[7m132[0m         value.reason = ({ unconfigured: "not_configured", authentication_failed: "auth_failed", partial_failure: "partial", unreachable: "unreachable", stale: "expired", healthy: null })[health];
+[7m   [0m [91m                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/sources/domain/identity.ts[0m:[93m2[0m:[93m40[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m2[0m import type { SourceObservation } from "@anyvia/contracts/resources";
+[7m [0m [91m                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/sources/domain/observation.ts[0m:[93m1[0m:[93m33[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/r6' or its corresponding type declarations.
+
+[7m1[0m import { validR6Contract } from "@anyvia/contracts/r6";
+[7m [0m [91m                                ~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/sources/domain/observation.ts[0m:[93m3[0m:[93m72[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m3[0m import type { SourceObservation, SourceStatus, ObservationInput } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/sources/ports/repository.ts[0m:[93m1[0m:[93m68[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m1[0m import type { SourceHealth, SourceObservation, SourceStatus } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/sync/application/service.ts[0m:[93m6[0m:[93m68[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/sync-types' or its corresponding type declarations.
+
+[7m6[0m import type { SyncItem, SyncChange, SnapshotPage, DeltaPage } from "@anyvia/contracts/sync-types";
+[7m [0m [91m                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/sync/ports/repository.ts[0m:[93m2[0m:[93m51[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m2[0m import type { SourceObservation, UsageView } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/sync/ports/repository.ts[0m:[93m3[0m:[93m43[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/sync-types' or its corresponding type declarations.
+
+[7m3[0m import type { SyncKind, SyncChange } from "@anyvia/contracts/sync-types";
+[7m [0m [91m                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/usage/application/quota-projection.ts[0m:[93m1[0m:[93m56[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m1[0m import type { QuotaProjection, QuotaAccountView } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/usage/application/service.ts[0m:[93m3[0m:[93m57[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m3[0m import type { UsageFact, UsageView, SourceHealth } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/usage/domain/facts.ts[0m:[93m3[0m:[93m45[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m3[0m import type { UsageMetric, UsageFact } from "@anyvia/contracts/resources";
+[7m [0m [91m                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/usage/ports/repository.ts[0m:[93m2[0m:[93m46[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m2[0m import type { SourceHealth, UsageFact } from "@anyvia/contracts/resources";
+[7m [0m [91m                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/providers.ts[0m:[93m2[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"./contracts.js"' has no exported member 'validateContract'.
+
+[7m2[0m import { validateContract } from "./contracts.js";
+[7m [0m [91m         ~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/providers.ts[0m:[93m16[0m:[93m17[0m - [91merror[0m[90m TS7006: [0mParameter 'error' implicitly has an 'any' type.
+
+[7m16[0m           .map((error) => `${error.instancePath} ${error.message ?? "校验失败"}`)
+[7m  [0m [91m                ~~~~~[0m
+[96mapps/gateway/src/quota.ts[0m:[93m10[0m:[93m93[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m10[0m export type { QuotaWindowView, QuotaAccountView, QuotaSamplerStatus, QuotaProjection } from "@anyvia/contracts/resources";
+[7m  [0m [91m                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/source-observations.ts[0m:[93m6[0m:[93m86[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m6[0m export type { SourceStatus, SourceHealth, SourceObservation, ObservationInput } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/store.ts[0m:[93m12[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"./contracts.js"' has no exported member 'validateContractAtVersion'.
+
+[7m12[0m import { validateContractAtVersion } from "./contracts.js";
+[7m  [0m [91m         ~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/store.ts[0m:[93m1493[0m:[93m17[0m - [91merror[0m[90m TS7006: [0mParameter 'error' implicitly has an 'any' type.
+
+[7m1493[0m           .map((error) => `${error.instancePath} ${error.message ?? "校验失败"}`)
+[7m    [0m [91m                ~~~~~[0m
+[96mapps/gateway/src/sync.ts[0m:[93m5[0m:[93m78[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/sync-types' or its corresponding type declarations.
+
+[7m5[0m export type { SyncKind, SyncItem, SyncChange, SnapshotPage, DeltaPage } from "@anyvia/contracts/sync-types";
+[7m [0m [91m                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/usage-facts.ts[0m:[93m4[0m:[93m56[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m4[0m export type { UsageMetric, UsageFact, UsageView } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mpackages/client/src/cache.ts[0m:[93m1[0m:[93m15[0m - [91merror[0m[90m TS2305: [0mModule '"./sync-types.js"' has no exported member 'DeltaPage'.
+
+[7m1[0m import type { DeltaPage, SnapshotPage, SyncItem } from "./sync-types.js";
+[7m [0m [91m              ~~~~~~~~~[0m
+[96mpackages/client/src/cache.ts[0m:[93m1[0m:[93m26[0m - [91merror[0m[90m TS2305: [0mModule '"./sync-types.js"' has no exported member 'SnapshotPage'.
+
+[7m1[0m import type { DeltaPage, SnapshotPage, SyncItem } from "./sync-types.js";
+[7m [0m [91m                         ~~~~~~~~~~~~[0m
+[96mpackages/client/src/cache.ts[0m:[93m1[0m:[93m40[0m - [91merror[0m[90m TS2305: [0mModule '"./sync-types.js"' has no exported member 'SyncItem'.
+
+[7m1[0m import type { DeltaPage, SnapshotPage, SyncItem } from "./sync-types.js";
+[7m [0m [91m                                       ~~~~~~~~[0m
+[96mpackages/client/src/client.ts[0m:[93m4[0m:[93m172[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m4[0m import type { AgentCatalog, AgentQueue, AgentMessageView, SourceObservation, UsageView, ConsumptionResponse, QuotaProjection, AssistantReply, AssistantActionResult } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                                                                                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mpackages/client/src/client.ts[0m:[93m6[0m:[93m15[0m - [91merror[0m[90m TS2305: [0mModule '"./sync-types.js"' has no exported member 'DeltaPage'.
+
+[7m6[0m import type { DeltaPage, SnapshotPage } from "./sync-types.js";
+[7m [0m [91m              ~~~~~~~~~[0m
+[96mpackages/client/src/client.ts[0m:[93m6[0m:[93m26[0m - [91merror[0m[90m TS2305: [0mModule '"./sync-types.js"' has no exported member 'SnapshotPage'.
+
+[7m6[0m import type { DeltaPage, SnapshotPage } from "./sync-types.js";
+[7m [0m [91m                         ~~~~~~~~~~~~[0m
+[96mpackages/client/src/client.ts[0m:[93m8[0m:[93m15[0m - [91merror[0m[90m TS2305: [0mModule '"./sync-types.js"' has no exported member 'DeltaPage'.
+
+[7m8[0m export type { DeltaPage, SnapshotPage, SyncItem } from "./sync-types.js";
+[7m [0m [91m              ~~~~~~~~~[0m
+[96mpackages/client/src/client.ts[0m:[93m8[0m:[93m26[0m - [91merror[0m[90m TS2305: [0mModule '"./sync-types.js"' has no exported member 'SnapshotPage'.
+
+[7m8[0m export type { DeltaPage, SnapshotPage, SyncItem } from "./sync-types.js";
+[7m [0m [91m                         ~~~~~~~~~~~~[0m
+[96mpackages/client/src/client.ts[0m:[93m8[0m:[93m40[0m - [91merror[0m[90m TS2305: [0mModule '"./sync-types.js"' has no exported member 'SyncItem'.
+
+[7m8[0m export type { DeltaPage, SnapshotPage, SyncItem } from "./sync-types.js";
+[7m [0m [91m                                       ~~~~~~~~[0m
+[96mpackages/client/src/client.ts[0m:[93m178[0m:[93m61[0m - [91merror[0m[90m TS7006: [0mParameter 'message' implicitly has an 'any' type.
+
+[7m178[0m     if (queue.session.id !== session || queue.messages.some(message => message.session_id !== session)) throw new ClientFailure("Agent queue binding mismatch", 502);
+[7m   [0m [91m                                                            ~~~~~~~[0m
+[96mpackages/client/src/presentation.ts[0m:[93m1[0m:[93m36[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m1[0m import { AVATAR_TIER_LIMITS } from "@anyvia/contracts/resources";
+[7m [0m [91m                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mpackages/client/src/presentation.ts[0m:[93m3[0m:[93m161[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m3[0m import type { PresentationBootstrap, PresentationPreferences, SpeechJob, OpenSpeechJob, SpeechReference, PlaybackPermit, PlaybackRenewal, SpriteManifest } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mpackages/client/src/presentation.ts[0m:[93m40[0m:[93m252[0m - [91merror[0m[90m TS18046: [0m'state' is of type 'unknown'.
+
+[7m40[0m     if (manifest.id !== avatar || pixels > limit.pixels || manifest.canvas.w > limit.edge || manifest.canvas.h > limit.edge || !manifest.poster.endsWith(".png") || !paths.has(manifest.poster) || Object.values(manifest.states).some(state => !paths.has(state.asset))) throw new ClientFailure("Invalid avatar manifest budget", 502);
+[7m  [0m [91m                                                                                                                                                                                                                                                           ~~~~~[0m
+[96mpackages/client/src/session.ts[0m:[93m3[0m:[93m54[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m3[0m import type { AudioResult, PresentationSpeech } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mpackages/client/src/sync-types.ts[0m:[93m1[0m:[93m20[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/sync-types' or its corresponding type declarations.
+
+[7m1[0m export type * from "@anyvia/contracts/sync-types";
+[7m [0m [91m                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mpackages/connector-api/src/source-http.ts[0m:[93m1[0m:[93m33[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/r6' or its corresponding type declarations.
+
+[7m1[0m import { validR6Contract } from "@anyvia/contracts/r6";
+[7m [0m [91m                                ~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mpackages/connector-api/src/source-http.ts[0m:[93m2[0m:[93m50[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m2[0m import type { ObservationInput, UsageFact } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mpackages/connector-api/src/sources.ts[0m:[93m2[0m:[93m69[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m2[0m import type { ObservationInput, SourceObservation, UsageFact } from "@anyvia/contracts/resources";
+[7m [0m [91m                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mscripts/native-mock-gateway.ts[0m:[93m11[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts-r6.js"' has no exported member 'validR6Contract'.
+
+[7m11[0m import { validR6Contract } from "../src/contracts-r6.js";
+[7m  [0m [91m         ~~~~~~~~~~~~~~~[0m
+[96msrc/contracts-r6.ts[0m:[93m1[0m:[93m15[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/r6' or its corresponding type declarations.
+
+[7m1[0m export * from "@anyvia/contracts/r6";
+[7m [0m [91m              ~~~~~~~~~~~~~~~~~~~~~~[0m
+[96msrc/contracts.ts[0m:[93m1[0m:[93m15[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts' or its corresponding type declarations.
+
+[7m1[0m export * from "@anyvia/contracts";
+[7m [0m [91m              ~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/architecture-package.test.ts[0m:[93m4[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'validateContract'.
+
+[7m4[0m import { validateContract, normalizeActivity11, type ContractName } from "../src/contracts.js";
+[7m [0m [91m         ~~~~~~~~~~~~~~~~[0m
+[96mtests/architecture-package.test.ts[0m:[93m4[0m:[93m28[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'normalizeActivity11'.
+
+[7m4[0m import { validateContract, normalizeActivity11, type ContractName } from "../src/contracts.js";
+[7m [0m [91m                           ~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/architecture-package.test.ts[0m:[93m4[0m:[93m54[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'ContractName'.
+
+[7m4[0m import { validateContract, normalizeActivity11, type ContractName } from "../src/contracts.js";
+[7m [0m [91m                                                     ~~~~~~~~~~~~[0m
+[96mtests/assistant-http.test.ts[0m:[93m339[0m:[93m42[0m - [91merror[0m[90m TS2345: [0mArgument of type '{ status: string; intent: string; text: string; items: { ref: number; kind: string; title: string; status: string; source: string; at: string; }[]; counts: { in_progress: number; in_progress_stale: number; }; }' is not assignable to parameter of type 'Pick<AssistantReply, "text" | "status" | "items" | "error" | "intent" | "counts" | "confirmation" | "scope">'.
+  Type '{ status: string; intent: string; text: string; items: { ref: number; kind: string; title: string; status: string; source: string; at: string; }[]; counts: { in_progress: number; in_progress_stale: number; }; }' is missing the following properties from type 'Pick<AssistantReply, "text" | "status" | "items" | "error" | "intent" | "counts" | "confirmation" | "scope">': error, confirmation, scope
+
+[7m339[0m     const speech = formatAssistantSpeech({
+[7m   [0m [91m                                         ~[0m
+[7m340[0m       status: "completed", intent: "tasks.in_progress", text: "屏幕用长文案不应直接当口语",
+[7m   [0m [91m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[7m...[0m 
+[7m348[0m       counts: { in_progress: 5, in_progress_stale: 0 },
+[7m   [0m [91m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[7m349[0m     });
+[7m   [0m [91m~~~~~[0m
+[96mtests/assistant-http.test.ts[0m:[93m358[0m:[93m42[0m - [91merror[0m[90m TS2345: [0mArgument of type '{ status: string; intent: string; text: string; items: { ref: number; kind: string; title: string; status: string; source: string; at: string; }[]; counts: { usage: number; usage_stale: number; }; }' is not assignable to parameter of type 'Pick<AssistantReply, "text" | "status" | "items" | "error" | "intent" | "counts" | "confirmation" | "scope">'.
+  Type '{ status: string; intent: string; text: string; items: { ref: number; kind: string; title: string; status: string; source: string; at: string; }[]; counts: { usage: number; usage_stale: number; }; }' is missing the following properties from type 'Pick<AssistantReply, "text" | "status" | "items" | "error" | "intent" | "counts" | "confirmation" | "scope">': error, confirmation, scope
+
+[7m358[0m     const speech = formatAssistantSpeech({
+[7m   [0m [91m                                         ~[0m
+[7m359[0m       status: "completed", intent: "usage.overview", text: "屏幕长文案",
+[7m   [0m [91m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[7m...[0m 
+[7m366[0m       counts: { usage: 4, usage_stale: 1 },
+[7m   [0m [91m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[7m367[0m     });
+[7m   [0m [91m~~~~~[0m
+[96mtests/assistant-http.test.ts[0m:[93m374[0m:[93m34[0m - [91merror[0m[90m TS2345: [0mArgument of type '{ status: string; intent: string; text: string; counts: { usage: number; usage_stale: number; }; items: never[]; }' is not assignable to parameter of type 'Pick<AssistantReply, "text" | "status" | "items" | "error" | "intent" | "counts" | "confirmation" | "scope">'.
+  Type '{ status: string; intent: string; text: string; counts: { usage: number; usage_stale: number; }; items: never[]; }' is missing the following properties from type 'Pick<AssistantReply, "text" | "status" | "items" | "error" | "intent" | "counts" | "confirmation" | "scope">': error, confirmation, scope
+
+[7m374[0m     expect(formatAssistantSpeech({
+[7m   [0m [91m                                 ~[0m
+[7m375[0m       status: "completed", intent: "usage.overview", text: "授权范围内暂无用量采样。",
+[7m   [0m [91m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[7m376[0m       counts: { usage: 0, usage_stale: 0 }, items: [],
+[7m   [0m [91m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[7m377[0m     })).toBe("授权范围内暂无用量采样。");
+[7m   [0m [91m~~~~~[0m
+[96mtests/contracts.test.ts[0m:[93m7[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'contractNames'.
+
+[7m7[0m   contractNames,
+[7m [0m [91m  ~~~~~~~~~~~~~[0m
+[96mtests/contracts.test.ts[0m:[93m8[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'normalizeActivity11'.
+
+[7m8[0m   normalizeActivity11,
+[7m [0m [91m  ~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/contracts.test.ts[0m:[93m9[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'projectEventTo10'.
+
+[7m9[0m   projectEventTo10,
+[7m [0m [91m  ~~~~~~~~~~~~~~~~[0m
+[96mtests/contracts.test.ts[0m:[93m10[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'validateActivityAgainstInventory'.
+
+[7m10[0m   validateActivityAgainstInventory,
+[7m  [0m [91m  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/contracts.test.ts[0m:[93m11[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'validateContract'.
+
+[7m11[0m   validateContract,
+[7m  [0m [91m  ~~~~~~~~~~~~~~~~[0m
+[96mtests/contracts.test.ts[0m:[93m12[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'validateContractAtVersion'.
+
+[7m12[0m   validateContractAtVersion,
+[7m  [0m [91m  ~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/contracts.test.ts[0m:[93m166[0m:[93m37[0m - [91merror[0m[90m TS7053: [0mElement implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ "provider-inventory": { schema_version: string; providers: { id: string; owner: string; kind: string; always_on: string; input: string[]; output: string[]; compute: string; integration_mode: string; integration_reliability: string; allowlisted: boolean; }[]; }; activity: { ...; }; "event-envelope": { ...; }; quota...'.
+
+[7m166[0m       expect(validateContract(name, validContracts[name])).toEqual({
+[7m   [0m [91m                                    ~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/contracts.test.ts[0m:[93m173[0m:[93m28[0m - [91merror[0m[90m TS7053: [0mElement implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ "provider-inventory": { schema_version: string; providers: { id: string; owner: string; kind: string; always_on: string; input: string[]; output: string[]; compute: string; integration_mode: string; integration_reliability: string; allowlisted: boolean; }[]; }; activity: { ...; }; "event-envelope": { ...; }; quota...'.
+
+[7m173[0m       const invalid = { ...validContracts[name], schema_version: "2.0.0" };
+[7m   [0m [91m                           ~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/contracts.test.ts[0m:[93m178[0m:[93m28[0m - [91merror[0m[90m TS7053: [0mElement implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ "provider-inventory": { schema_version: string; providers: { id: string; owner: string; kind: string; always_on: string; input: string[]; output: string[]; compute: string; integration_mode: string; integration_reliability: string; allowlisted: boolean; }[]; }; activity: { ...; }; "event-envelope": { ...; }; quota...'.
+
+[7m178[0m       const invalid = { ...validContracts[name], unexpected: true };
+[7m   [0m [91m                           ~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/core.test.ts[0m:[93m9[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'validateActivityAgainstInventory'.
+
+[7m9[0m import { validateActivityAgainstInventory, validateContractAtVersion } from "../src/contracts.js";
+[7m [0m [91m         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/core.test.ts[0m:[93m9[0m:[93m44[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'validateContractAtVersion'.
+
+[7m9[0m import { validateActivityAgainstInventory, validateContractAtVersion } from "../src/contracts.js";
+[7m [0m [91m                                           ~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/external-connectors.test.ts[0m:[93m4[0m:[93m40[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/resources' or its corresponding type declarations.
+
+[7m4[0m import type { SourceObservation } from "@anyvia/contracts/resources";
+[7m [0m [91m                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/gateway.test.ts[0m:[93m22[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'validateContractAtVersion'.
+
+[7m22[0m import { validateContractAtVersion } from "../src/contracts.js";
+[7m  [0m [91m         ~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/http-response-contracts.test.ts[0m:[93m3[0m:[93m23[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/r6' or its corresponding type declarations.
+
+[7m3[0m import * as node from "@anyvia/contracts/r6";
+[7m [0m [91m                      ~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/http-response-contracts.test.ts[0m:[93m4[0m:[93m26[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/browser/r6' or its corresponding type declarations.
+
+[7m4[0m import * as browser from "@anyvia/contracts/browser/r6";
+[7m [0m [91m                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/personal-key-rotation-backup.test.ts[0m:[93m34[0m:[93m940[0m - [91merror[0m[90m TS2339: [0mProperty 'threadId' does not exist on type 'NativeHumanRef'.
+  Property 'threadId' does not exist on type 'AcpNativeHumanRef'.
+
+[7m34[0m  try{await v.initialize(original);const cases=new PersonalCases(store.database,v),c=cases.create({clientId:randomUUID(),spaceId:'unified',rawStatement:'PUBLIC erased source',expectations:[],hardConstraints:[]},'owner',boundary()),requests=new PersonalHumanRequests(store.database,v);channel.receive({id:1,method:'item/commandExecution/requestApproval',params:{startedAtMs:Date.now(),threadId:'PUBLIC-thread',turnId:'PUBLIC-turn',itemId:'PUBLIC-item',command:'echo PUBLIC',cwd:'/PUBLIC'}});const native=channel.snapshot().requests[0]!,registrationId='PUBLIC-backup-registration';requests.observe({registrationId,spaceId:'unified',caseId:c.id,ownerId:v.status().ownerId!,instanceEpoch:channel.instanceEpoch,threadId:'PUBLIC-thread'},native);cases.delete('unified',c.id,1,'owner',boundary());const canonical=JSON.stringify(['human-native-v1',registrationId,native.ref.instanceEpoch,typeof native.ref.requestId,native.ref.requestId,native.ref.threadId,native.ref.turnId,native.ref.itemId]);
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ~~~~~~~~[0m
+[96mtests/personal-key-rotation-backup.test.ts[0m:[93m34[0m:[93m960[0m - [91merror[0m[90m TS2339: [0mProperty 'turnId' does not exist on type 'NativeHumanRef'.
+  Property 'turnId' does not exist on type 'AcpNativeHumanRef'.
+
+[7m34[0m  try{await v.initialize(original);const cases=new PersonalCases(store.database,v),c=cases.create({clientId:randomUUID(),spaceId:'unified',rawStatement:'PUBLIC erased source',expectations:[],hardConstraints:[]},'owner',boundary()),requests=new PersonalHumanRequests(store.database,v);channel.receive({id:1,method:'item/commandExecution/requestApproval',params:{startedAtMs:Date.now(),threadId:'PUBLIC-thread',turnId:'PUBLIC-turn',itemId:'PUBLIC-item',command:'echo PUBLIC',cwd:'/PUBLIC'}});const native=channel.snapshot().requests[0]!,registrationId='PUBLIC-backup-registration';requests.observe({registrationId,spaceId:'unified',caseId:c.id,ownerId:v.status().ownerId!,instanceEpoch:channel.instanceEpoch,threadId:'PUBLIC-thread'},native);cases.delete('unified',c.id,1,'owner',boundary());const canonical=JSON.stringify(['human-native-v1',registrationId,native.ref.instanceEpoch,typeof native.ref.requestId,native.ref.requestId,native.ref.threadId,native.ref.turnId,native.ref.itemId]);
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ~~~~~~[0m
+[96mtests/personal-key-rotation-backup.test.ts[0m:[93m34[0m:[93m978[0m - [91merror[0m[90m TS2339: [0mProperty 'itemId' does not exist on type 'NativeHumanRef'.
+  Property 'itemId' does not exist on type 'AcpNativeHumanRef'.
+
+[7m34[0m  try{await v.initialize(original);const cases=new PersonalCases(store.database,v),c=cases.create({clientId:randomUUID(),spaceId:'unified',rawStatement:'PUBLIC erased source',expectations:[],hardConstraints:[]},'owner',boundary()),requests=new PersonalHumanRequests(store.database,v);channel.receive({id:1,method:'item/commandExecution/requestApproval',params:{startedAtMs:Date.now(),threadId:'PUBLIC-thread',turnId:'PUBLIC-turn',itemId:'PUBLIC-item',command:'echo PUBLIC',cwd:'/PUBLIC'}});const native=channel.snapshot().requests[0]!,registrationId='PUBLIC-backup-registration';requests.observe({registrationId,spaceId:'unified',caseId:c.id,ownerId:v.status().ownerId!,instanceEpoch:channel.instanceEpoch,threadId:'PUBLIC-thread'},native);cases.delete('unified',c.id,1,'owner',boundary());const canonical=JSON.stringify(['human-native-v1',registrationId,native.ref.instanceEpoch,typeof native.ref.requestId,native.ref.requestId,native.ref.threadId,native.ref.turnId,native.ref.itemId]);
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ~~~~~~[0m
+[96mtests/presentation.test.ts[0m:[93m405[0m:[93m40[0m - [91merror[0m[90m TS7006: [0mParameter 'sum' implicitly has an 'any' type.
+
+[7m405[0m     expect(mcu.manifest.assets.reduce((sum, asset) => sum + asset.w * asset.h, 0)).toBeLessThanOrEqual(256 * 256);
+[7m   [0m [91m                                       ~~~[0m
+[96mtests/presentation.test.ts[0m:[93m405[0m:[93m45[0m - [91merror[0m[90m TS7006: [0mParameter 'asset' implicitly has an 'any' type.
+
+[7m405[0m     expect(mcu.manifest.assets.reduce((sum, asset) => sum + asset.w * asset.h, 0)).toBeLessThanOrEqual(256 * 256);
+[7m   [0m [91m                                            ~~~~~[0m
+[96mtests/property.test.ts[0m:[93m11[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'normalizeActivity11'.
+
+[7m11[0m   normalizeActivity11,
+[7m  [0m [91m  ~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/property.test.ts[0m:[93m12[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'projectActivityTo10'.
+
+[7m12[0m   projectActivityTo10,
+[7m  [0m [91m  ~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/property.test.ts[0m:[93m13[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'projectEventTo10'.
+
+[7m13[0m   projectEventTo10,
+[7m  [0m [91m  ~~~~~~~~~~~~~~~~[0m
+[96mtests/property.test.ts[0m:[93m14[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'validateContractAtVersion'.
+
+[7m14[0m   validateContractAtVersion,
+[7m  [0m [91m  ~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/quota.test.ts[0m:[93m7[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'validateContractAtVersion'.
+
+[7m7[0m import { validateContractAtVersion } from "../src/contracts.js";
+[7m [0m [91m         ~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/quota.test.ts[0m:[93m218[0m:[93m37[0m - [91merror[0m[90m TS7006: [0mParameter 'account' implicitly has an 'any' type.
+
+[7m218[0m     expect(projection.accounts.map((account) => account.provider)).toEqual([
+[7m   [0m [91m                                    ~~~~~~~[0m
+[96mtests/quota.test.ts[0m:[93m226[0m:[93m32[0m - [91merror[0m[90m TS7006: [0mParameter 'window' implicitly has an 'any' type.
+
+[7m226[0m     expect(codex?.windows.map((window) => window.key)).toEqual([
+[7m   [0m [91m                               ~~~~~~[0m
+[96mtests/quota.test.ts[0m:[93m245[0m:[93m33[0m - [91merror[0m[90m TS7006: [0mParameter 'window' implicitly has an 'any' type.
+
+[7m245[0m     expect(claude?.windows.map((window) => window.key)).toEqual(["primary"]);
+[7m   [0m [91m                                ~~~~~~[0m
+[96mtests/quota.test.ts[0m:[93m252[0m:[93m33[0m - [91merror[0m[90m TS7006: [0mParameter 'account' implicitly has an 'any' type.
+
+[7m252[0m       projection.accounts.some((account) => account.provider === "broken"),
+[7m   [0m [91m                                ~~~~~~~[0m
+[96mtests/quota.test.ts[0m:[93m299[0m:[93m34[0m - [91merror[0m[90m TS7006: [0mParameter 'a' implicitly has an 'any' type.
+
+[7m299[0m     expect(fresh.accounts.every((a) => a.windows.every((w) => !w.stale))).toBe(true);
+[7m   [0m [91m                                 ~[0m
+[96mtests/quota.test.ts[0m:[93m299[0m:[93m57[0m - [91merror[0m[90m TS7006: [0mParameter 'w' implicitly has an 'any' type.
+
+[7m299[0m     expect(fresh.accounts.every((a) => a.windows.every((w) => !w.stale))).toBe(true);
+[7m   [0m [91m                                                        ~[0m
+[96mtests/quota.test.ts[0m:[93m306[0m:[93m39[0m - [91merror[0m[90m TS7006: [0mParameter 'a' implicitly has an 'any' type.
+
+[7m306[0m       staleProjection.accounts.every((a) => a.windows.every((w) => w.stale)),
+[7m   [0m [91m                                      ~[0m
+[96mtests/quota.test.ts[0m:[93m306[0m:[93m62[0m - [91merror[0m[90m TS7006: [0mParameter 'w' implicitly has an 'any' type.
+
+[7m306[0m       staleProjection.accounts.every((a) => a.windows.every((w) => w.stale)),
+[7m   [0m [91m                                                             ~[0m
+[96mtests/quota.test.ts[0m:[93m358[0m:[93m37[0m - [91merror[0m[90m TS7006: [0mParameter 'account' implicitly has an 'any' type.
+
+[7m358[0m     expect(projection.accounts.map((account) => [account.provider, account.account, account.windows.map((window) => window.key)])).toEqual([
+[7m   [0m [91m                                    ~~~~~~~[0m
+[96mtests/quota.test.ts[0m:[93m358[0m:[93m106[0m - [91merror[0m[90m TS7006: [0mParameter 'window' implicitly has an 'any' type.
+
+[7m358[0m     expect(projection.accounts.map((account) => [account.provider, account.account, account.windows.map((window) => window.key)])).toEqual([
+[7m   [0m [91m                                                                                                         ~~~~~~[0m
+[96mtests/quota.test.ts[0m:[93m386[0m:[93m37[0m - [91merror[0m[90m TS7006: [0mParameter 'account' implicitly has an 'any' type.
+
+[7m386[0m     expect(projection.accounts.map((account) => [account.provider, account.account])).toEqual([
+[7m   [0m [91m                                    ~~~~~~~[0m
+[96mtests/quota.test.ts[0m:[93m440[0m:[93m49[0m - [91merror[0m[90m TS7006: [0mParameter 'window' implicitly has an 'any' type.
+
+[7m440[0m     expect(projection.accounts[0]?.windows.map((window) => [
+[7m   [0m [91m                                                ~~~~~~[0m
+[96mtests/quota.test.ts[0m:[93m531[0m:[93m49[0m - [91merror[0m[90m TS7006: [0mParameter 'window' implicitly has an 'any' type.
+
+[7m531[0m     expect(projection.accounts[0]?.windows.map((window) => [
+[7m   [0m [91m                                                ~~~~~~[0m
+[96mtests/quota.test.ts[0m:[93m550[0m:[93m37[0m - [91merror[0m[90m TS7006: [0mParameter 'a' implicitly has an 'any' type.
+
+[7m550[0m     expect(projection.accounts.map((a) => [a.provider, a.account, a.windows[0]?.used_percent])).toEqual([
+[7m   [0m [91m                                    ~[0m
+[96mtests/quota.test.ts[0m:[93m570[0m:[93m38[0m - [91merror[0m[90m TS7006: [0mParameter 'a' implicitly has an 'any' type.
+
+[7m570[0m     expect(projection.accounts.find((a) => a.provider === "future")?.windows[0]?.stale).toBe(true);
+[7m   [0m [91m                                     ~[0m
+[96mtests/quota.test.ts[0m:[93m571[0m:[93m38[0m - [91merror[0m[90m TS7006: [0mParameter 'a' implicitly has an 'any' type.
+
+[7m571[0m     expect(projection.accounts.find((a) => a.provider === "valid")?.windows[0]).toMatchObject({
+[7m   [0m [91m                                     ~[0m
+[96mtests/quota.test.ts[0m:[93m596[0m:[93m37[0m - [91merror[0m[90m TS7006: [0mParameter 'account' implicitly has an 'any' type.
+
+[7m596[0m     expect(projection.accounts.map((account) => [account.provider, account.label])).toEqual([
+[7m   [0m [91m                                    ~~~~~~~[0m
+[96mtests/quota.test.ts[0m:[93m600[0m:[93m49[0m - [91merror[0m[90m TS7006: [0mParameter 'window' implicitly has an 'any' type.
+
+[7m600[0m     expect(projection.accounts[0]?.windows.map((window) => [window.key, window.used_percent])).toEqual([
+[7m   [0m [91m                                                ~~~~~~[0m
+[96mtests/r6-contract.test.ts[0m:[93m1[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts-r6.js"' has no exported member 'validR6Contract'.
+
+[7m1[0m import { validR6Contract } from "../src/contracts-r6.js";
+[7m [0m [91m         ~~~~~~~~~~~~~~~[0m
+[96mtests/routing.test.ts[0m:[93m7[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"../src/contracts.js"' has no exported member 'validateContractAtVersion'.
+
+[7m7[0m import { validateContractAtVersion } from "../src/contracts.js";
+[7m [0m [91m         ~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mtests/sync.test.ts[0m:[93m154[0m:[93m31[0m - [91merror[0m[90m TS7006: [0mParameter 'change' implicitly has an 'any' type.
+
+[7m154[0m     expect(delta.changes.map((change) => change.id).sort()).toEqual(later.map((activity) => activity.id).sort());
+[7m   [0m [91m                              ~~~~~~[0m
+

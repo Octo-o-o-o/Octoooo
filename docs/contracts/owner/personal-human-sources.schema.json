@@ -14,41 +14,89 @@
       "type": "array",
       "maxItems": 20,
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "projectId",
-          "threadId",
-          "sessionId",
-          "projectName",
-          "title"
-        ],
-        "properties": {
-          "projectId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "projectId",
+              "threadId",
+              "sessionId",
+              "projectName",
+              "title"
+            ],
+            "properties": {
+              "projectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "threadId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "projectName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "protocol": {
+                "const": "codex-app-server"
+              }
+            }
           },
-          "threadId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
-          "sessionId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 256
-          },
-          "projectName": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 1024
-          },
-          "title": {
-            "type": "string",
-            "maxLength": 4096
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "projectId",
+              "sessionId",
+              "projectName",
+              "title",
+              "protocol",
+              "nativeSessionId"
+            ],
+            "properties": {
+              "projectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "projectName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "protocol": {
+                "const": "acp-v1"
+              },
+              "nativeSessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
           }
-        }
+        ]
       }
     },
     "targetNextCursor": {
@@ -62,33 +110,73 @@
       "type": "array",
       "maxItems": 50,
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "projectId",
-          "threadId",
-          "active"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "projectId",
+              "threadId",
+              "active"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+              },
+              "projectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "threadId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "protocol": {
+                "const": "codex-app-server"
+              }
+            }
           },
-          "projectId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
-          "threadId": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
-          "active": {
-            "type": "boolean"
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "projectId",
+              "active",
+              "protocol",
+              "nativeSessionId"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+              },
+              "projectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "protocol": {
+                "const": "acp-v1"
+              },
+              "nativeSessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
           }
-        }
+        ]
       }
     },
     "bindingsNextCursor": {

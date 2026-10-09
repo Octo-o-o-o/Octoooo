@@ -22,91 +22,8 @@
           "maximum": 9007199254740991
         },
         "nativeRef": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "instanceEpoch": {
-              "type": "string",
-              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
-            },
-            "requestId": {
-              "oneOf": [
-                {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 256
-                },
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                }
-              ]
-            },
-            "threadId": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 65536
-            },
-            "turnId": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 65536
-            },
-            "itemId": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 65536
-            },
-            "revision": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 9007199254740991
-            }
-          },
-          "required": [
-            "instanceEpoch",
-            "requestId",
-            "threadId",
-            "turnId",
-            "itemId",
-            "revision"
-          ]
-        },
-        "ownerId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 200
-        },
-        "spaceId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 200
-        },
-        "caseId": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
-        },
-        "caseRevision": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "controlGeneration": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "hardConstraintsRevision": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "body": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "ref": {
+          "oneOf": [
+            {
               "type": "object",
               "additionalProperties": false,
               "properties": {
@@ -147,6 +64,9 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 9007199254740991
+                },
+                "protocol": {
+                  "const": "codex-app-server"
                 }
               },
               "required": [
@@ -158,11 +78,248 @@
                 "revision"
               ]
             },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "instanceEpoch": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                },
+                "requestId": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  ]
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "protocol": {
+                  "const": "acp-v1"
+                },
+                "sessionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "toolCallId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "local": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "invocationId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "requestOrdinal": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "invocationId",
+                    "requestOrdinal"
+                  ]
+                }
+              },
+              "required": [
+                "protocol",
+                "instanceEpoch",
+                "requestId",
+                "sessionId",
+                "toolCallId",
+                "revision",
+                "local"
+              ]
+            }
+          ]
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "caseRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "controlGeneration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "hardConstraintsRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "instanceEpoch": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                    },
+                    "requestId": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      ]
+                    },
+                    "threadId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 65536
+                    },
+                    "turnId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 65536
+                    },
+                    "itemId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 65536
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "protocol": {
+                      "const": "codex-app-server"
+                    }
+                  },
+                  "required": [
+                    "instanceEpoch",
+                    "requestId",
+                    "threadId",
+                    "turnId",
+                    "itemId",
+                    "revision"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "instanceEpoch": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                    },
+                    "requestId": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      ]
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "protocol": {
+                      "const": "acp-v1"
+                    },
+                    "sessionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "toolCallId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "local": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "invocationId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "requestOrdinal": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "invocationId",
+                        "requestOrdinal"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "protocol",
+                    "instanceEpoch",
+                    "requestId",
+                    "sessionId",
+                    "toolCallId",
+                    "revision",
+                    "local"
+                  ]
+                }
+              ]
+            },
             "method": {
               "enum": [
                 "item/commandExecution/requestApproval",
                 "item/fileChange/requestApproval",
-                "item/tool/requestUserInput"
+                "item/tool/requestUserInput",
+                "session/request_permission"
               ]
             },
             "params": {
@@ -214,6 +371,52 @@
             "outcome",
             "sequence",
             "observedAt"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "method": {
+                    "const": "session/request_permission"
+                  }
+                },
+                "type": "object"
+              },
+              "then": {
+                "properties": {
+                  "ref": {
+                    "properties": {
+                      "protocol": {
+                        "const": "acp-v1"
+                      }
+                    },
+                    "required": [
+                      "protocol"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "else": {
+                "properties": {
+                  "ref": {
+                    "not": {
+                      "properties": {
+                        "protocol": {
+                          "const": "acp-v1"
+                        }
+                      },
+                      "required": [
+                        "protocol"
+                      ],
+                      "type": "object"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
           ]
         },
         "renderVersion": {

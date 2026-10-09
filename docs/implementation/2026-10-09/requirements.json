@@ -14821,6 +14821,438 @@
           "observedTestSourceHash": "f1a7c62e7a3434ebe386790445c6d50ab47104c43e1bd774c45b437d23f37bb2",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.916",
+          "path": "tests/acp-connections-http.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "3e9f528a887c994439374dc7b6c85cb93b948ebebf021e500bb9e30990c6d49b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.922",
+          "path": "tests/acp-final-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "d5884c28d8dd4914f4b21aa831a3cf5db8fea29338396e0089284e4004535c7f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.923",
+          "path": "tests/acp-final-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "d5884c28d8dd4914f4b21aa831a3cf5db8fea29338396e0089284e4004535c7f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.907",
+          "path": "tests/acp-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "cb55853b36d7e22d93345670c81d7ffb2a2436edaf2da2225edb8d6ca24aa034",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.908",
+          "path": "tests/acp-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "cb55853b36d7e22d93345670c81d7ffb2a2436edaf2da2225edb8d6ca24aa034",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.909",
+          "path": "tests/acp-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "cb55853b36d7e22d93345670c81d7ffb2a2436edaf2da2225edb8d6ca24aa034",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.919",
+          "path": "tests/acp-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "cb55853b36d7e22d93345670c81d7ffb2a2436edaf2da2225edb8d6ca24aa034",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.910",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.911",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.912",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.913",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.914",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.903",
+          "path": "tests/acp-native-human-identity.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "532074c3ed525f8ab724abd08a2ac5a64dae67c312421e0737cacd4615244630",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.906",
+          "path": "tests/acp-native-human-schema.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "b89486fee4d7e5a0f29a3ea134989497a8b610a4c4dc2054f8164aba54f3826f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.900",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.901",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.902",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.904",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.905",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.915",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.917",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.920",
+          "path": "tests/acp-wire-guard.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "4d9b51045bbbd814f29b70e83a7704262e0189bbc9eee1dac57c4dcb7f0062c3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.921",
+          "path": "tests/acp-wire-guard.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "4d9b51045bbbd814f29b70e83a7704262e0189bbc9eee1dac57c4dcb7f0062c3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.924",
+          "path": "tests/acp-wire-guard.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "4d9b51045bbbd814f29b70e83a7704262e0189bbc9eee1dac57c4dcb7f0062c3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -14856,7 +15288,8 @@
         "20261009T221636985897Z-w07-formal-services",
         "20261009T224531491004Z-w07-products-formal-services",
         "20261009T231051849576Z-w06-w07-formal-services",
-        "20261009T231051888574Z-w06-w07-formal-browser"
+        "20261009T231051888574Z-w06-w07-formal-browser",
+        "20261009T232537655396Z-w08-acp-stable-services"
       ],
       "blockers": [],
       "caseIncrementNote": "本地Case已生产接线、服务及双HTTP16项通过；UI复验中；Obligation/Mandate/native refs/完整W04未完成。HTTP所有mutation强制捕获expected权限边界并事务内校验；未编译硬规则不得派发。",
@@ -14870,7 +15303,8 @@
       "platformCredentialsIncrementNote": "正式平台后端已接线；Windows20/20、Linux7/7、Mac未签名拒绝1/1与信号退出码原生探针。正向签名Keychain和真实dot/Grok Bot/Meta Muse均未验收，不由软件测试替代。",
       "codexLifecycleIncrementNote": "33路径正式接线，24服务测试及types/lint/boundaries通过；真实账户、主入口、Human stable、onboarding和全部W07未完成。见w07-w09-integration.md。",
       "productConnectionIncrementNote": "三产品独立本地OAuth登记与精确family撤销已正式接线；39正式服务及types/lint/boundaries通过。真实dot/Bot/Muse账号/安装/审核/调用仍未验证，不能由SDKfixture替代；W14仅前置恢复增量，不是整个备份工作包完成。",
-      "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。"
+      "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。",
+      "acpIntegrationNote": "49 production paths integrated; official SDK + synthetic peer tests do not verify vendor accounts or task isolation. Production prompt remains fail-closed pending W13. Full merged gate pending."
     },
     {
       "id": "R07",
@@ -37667,13 +38101,449 @@
       ],
       "code": [],
       "composition": [],
-      "tests": [],
+      "tests": [
+        {
+          "id": "UPGRADE.T06.916",
+          "path": "tests/acp-connections-http.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "3e9f528a887c994439374dc7b6c85cb93b948ebebf021e500bb9e30990c6d49b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.922",
+          "path": "tests/acp-final-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "d5884c28d8dd4914f4b21aa831a3cf5db8fea29338396e0089284e4004535c7f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.923",
+          "path": "tests/acp-final-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "d5884c28d8dd4914f4b21aa831a3cf5db8fea29338396e0089284e4004535c7f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.907",
+          "path": "tests/acp-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "cb55853b36d7e22d93345670c81d7ffb2a2436edaf2da2225edb8d6ca24aa034",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.908",
+          "path": "tests/acp-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "cb55853b36d7e22d93345670c81d7ffb2a2436edaf2da2225edb8d6ca24aa034",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.909",
+          "path": "tests/acp-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "cb55853b36d7e22d93345670c81d7ffb2a2436edaf2da2225edb8d6ca24aa034",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.919",
+          "path": "tests/acp-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "cb55853b36d7e22d93345670c81d7ffb2a2436edaf2da2225edb8d6ca24aa034",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.910",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.911",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.912",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.913",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.914",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.903",
+          "path": "tests/acp-native-human-identity.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "532074c3ed525f8ab724abd08a2ac5a64dae67c312421e0737cacd4615244630",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.906",
+          "path": "tests/acp-native-human-schema.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "b89486fee4d7e5a0f29a3ea134989497a8b610a4c4dc2054f8164aba54f3826f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.900",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.901",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.902",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.904",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.905",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.915",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.917",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.920",
+          "path": "tests/acp-wire-guard.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "4d9b51045bbbd814f29b70e83a7704262e0189bbc9eee1dac57c4dcb7f0062c3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.921",
+          "path": "tests/acp-wire-guard.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "4d9b51045bbbd814f29b70e83a7704262e0189bbc9eee1dac57c4dcb7f0062c3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.924",
+          "path": "tests/acp-wire-guard.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "4d9b51045bbbd814f29b70e83a7704262e0189bbc9eee1dac57c4dcb7f0062c3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261009T232537655396Z-w08-acp-stable-services"
+      ],
+      "blockers": [],
+      "acpIntegrationNote": "49 production paths integrated; official SDK + synthetic peer tests do not verify vendor accounts or task isolation. Production prompt remains fail-closed pending W13. Full merged gate pending."
     },
     {
       "id": "W09",
@@ -49207,6 +50077,438 @@
           "observedTestSourceHash": "f1a7c62e7a3434ebe386790445c6d50ab47104c43e1bd774c45b437d23f37bb2",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.916",
+          "path": "tests/acp-connections-http.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "3e9f528a887c994439374dc7b6c85cb93b948ebebf021e500bb9e30990c6d49b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.922",
+          "path": "tests/acp-final-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "d5884c28d8dd4914f4b21aa831a3cf5db8fea29338396e0089284e4004535c7f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.923",
+          "path": "tests/acp-final-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "d5884c28d8dd4914f4b21aa831a3cf5db8fea29338396e0089284e4004535c7f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.907",
+          "path": "tests/acp-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "cb55853b36d7e22d93345670c81d7ffb2a2436edaf2da2225edb8d6ca24aa034",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.908",
+          "path": "tests/acp-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "cb55853b36d7e22d93345670c81d7ffb2a2436edaf2da2225edb8d6ca24aa034",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.909",
+          "path": "tests/acp-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "cb55853b36d7e22d93345670c81d7ffb2a2436edaf2da2225edb8d6ca24aa034",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.919",
+          "path": "tests/acp-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "cb55853b36d7e22d93345670c81d7ffb2a2436edaf2da2225edb8d6ca24aa034",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.910",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.911",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.912",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.913",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.914",
+          "path": "tests/acp-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "9914ed3644efc56193ef4c9a25f12cdc66a6894e65e199dcee929ba3009463fc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.903",
+          "path": "tests/acp-native-human-identity.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "532074c3ed525f8ab724abd08a2ac5a64dae67c312421e0737cacd4615244630",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.906",
+          "path": "tests/acp-native-human-schema.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "b89486fee4d7e5a0f29a3ea134989497a8b610a4c4dc2054f8164aba54f3826f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.900",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.901",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.902",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.904",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.905",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.915",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.917",
+          "path": "tests/acp-transport.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "85222c2ff1bc7896b3b1a4ff3f13782f0433be26132b702d2298640d17153f3c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.920",
+          "path": "tests/acp-wire-guard.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "4d9b51045bbbd814f29b70e83a7704262e0189bbc9eee1dac57c4dcb7f0062c3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.921",
+          "path": "tests/acp-wire-guard.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "4d9b51045bbbd814f29b70e83a7704262e0189bbc9eee1dac57c4dcb7f0062c3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.924",
+          "path": "tests/acp-wire-guard.test.ts",
+          "result": "pass",
+          "fixture": "Official ACP SDK 1.8.0 with explicitly synthetic subprocess peer; real SQLite/AEAD and Node/Fastify, not provider account verification",
+          "precondition": "Node22 pinned; formal source and artifacts stable",
+          "action": "native request identity, finite human response, sole Dispatch, restore/rotation, exact lifecycle, queued final-write revocation",
+          "faultPoint": "authority removed after SDK queue, old native identity, unknown result, deleted Case, audit failure",
+          "expectedLocalState": "no resurrected authority; one budget ledger; unknown remains reserved",
+          "expectedRemoteEffect": "software peer only; no vendor login/model execution",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T232537655396Z-w08-acp-stable-services"
+          ],
+          "observedTestSourceHash": "4d9b51045bbbd814f29b70e83a7704262e0189bbc9eee1dac57c4dcb7f0062c3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -49222,7 +50524,8 @@
         "20261009T215022305765Z-platform-credentials-formal-mac-unsigned",
         "20261009T221636985897Z-w07-formal-services",
         "20261009T224531491004Z-w07-products-formal-services",
-        "20261009T231051849576Z-w06-w07-formal-services"
+        "20261009T231051849576Z-w06-w07-formal-services",
+        "20261009T232537655396Z-w08-acp-stable-services"
       ],
       "blockers": [],
       "mcpTestGroupNote": "测试编号沿用已归档UPGRADE.T04.7xx命名，不代表HumanRequest验收；本行按真实身份/Outbox/连接器断言归组。",
@@ -49231,7 +50534,8 @@
       "platformCredentialsIncrementNote": "正式平台后端已接线；Windows20/20、Linux7/7、Mac未签名拒绝1/1与信号退出码原生探针。正向签名Keychain和真实dot/Grok Bot/Meta Muse均未验收，不由软件测试替代。",
       "codexLifecycleIncrementNote": "33路径正式接线，24服务测试及types/lint/boundaries通过；真实账户、主入口、Human stable、onboarding和全部W07未完成。见w07-w09-integration.md。",
       "productConnectionIncrementNote": "三产品独立本地OAuth登记与精确family撤销已正式接线；39正式服务及types/lint/boundaries通过。真实dot/Bot/Muse账号/安装/审核/调用仍未验证，不能由SDKfixture替代；W14仅前置恢复增量，不是整个备份工作包完成。",
-      "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。"
+      "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。",
+      "acpIntegrationNote": "49 production paths integrated; official SDK + synthetic peer tests do not verify vendor accounts or task isolation. Production prompt remains fail-closed pending W13. Full merged gate pending."
     },
     {
       "id": "T07",

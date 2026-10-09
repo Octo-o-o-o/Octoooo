@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w08-claude-development/tests/human-sqlite.test.ts (2 tests | 1 failed) 726ms
+   × UPGRADE.T06.938 Claude native denial crosses sole durable Dispatch and actual SDK response once while answers require UV 459ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-claude-development/tests/human-sqlite.test.ts > UPGRADE.T06.938 Claude native denial crosses sole durable Dispatch and actual SDK response once while answers require UV
+TypeError: this.dispatch.withConsumedDelivery is not a function
+ ❯ apps/gateway/src/adapters/sqlite/human-response-worker.ts:21:80
+     19|    const consumed=this.dispatch.consumePermit(dispatchId,host,admitted…
+     20|    if(!payload||JSON.stringify(payload.nativeRef)!==JSON.stringify(req…
+     21|    await channel.respond(payload.nativeRef,payload.result,write=>this.…
+       |                                                                                ^
+     22|    // A successful pipe write is not source acceptance. No automatic r…
+     23|    if(this.dispatch.inspect(dispatchId).state==="admitted")this.dispat…
+ ❯ artifacts/w08-claude-development/overlay/apps/gateway/src/adapters/claude-sdk-transport.ts:43:288
+ ❯ artifacts/w08-claude-development/overlay/apps/gateway/src/adapters/claude-sdk-transport.ts:43:11
+ ❯ Writable.write [as _write] artifacts/w08-claude-development/overlay/apps/gateway/src/adapters/claude-sdk-transport.ts:44:6
+ ❯ rT.write artifacts/w08-claude-development/sdk/package/sdk.mjs:136:107599
+ ❯ __.handleControlRequest artifacts/w08-claude-development/sdk/package/sdk.mjs:138:44
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  07:33:11
+   Duration  2.97s (transform 1.01s, setup 0ms, import 2.03s, tests 726ms, environment 0ms)
+

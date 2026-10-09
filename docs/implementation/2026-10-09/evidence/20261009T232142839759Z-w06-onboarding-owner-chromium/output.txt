@@ -1,0 +1,24 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/w06-onboarding-development/tests/personal-onboarding-ui.test.ts (3 tests | 1 failed) 16847ms
+   × UPGRADE.T07.856 actual Gateway cold Owner setup initializes Vault and persists local-only pause across page restart 13476ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/w06-onboarding-development/tests/personal-onboarding-ui.test.ts > UPGRADE.T07.856 actual Gateway cold Owner setup initializes Vault and persists local-only pause across page restart
+TimeoutError: locator.fill: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('Owner Token')[22m
+
+ ❯ artifacts/w06-onboarding-development/tests/personal-onboarding-ui.test.ts:23:840
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  07:21:45
+   Duration  23.51s (transform 2.09s, setup 0ms, import 6.47s, tests 16.85s, environment 0ms)
+

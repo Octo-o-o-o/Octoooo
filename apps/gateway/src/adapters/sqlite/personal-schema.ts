@@ -1,5 +1,6 @@
 import {migratePersonalWorkspace,personalWorkspaceObjects} from "./personal-workspace-schema.js";
 import {migrateProductConnections} from "./personal-product-connections-schema.js";
+import {migrateAcpInvocations} from "./personal-acp-invocations-schema.js";
 import {migratePersonalConnections} from "./personal-connections-schema.js";
 import {personalKeyRotationObjects} from "./personal-key-rotation-schema.js";
 import {migratePersonalToolSchema} from "./personal-tool-schema.js";
@@ -13,6 +14,7 @@ import type Database from "better-sqlite3";
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
  ...personalWorkspaceObjects,
+ {table:"personal_acp_invocations",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_connection_trials",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_product_connections",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_product_connection_versions",content:"encrypted_reference",restore:"retain"},
@@ -240,6 +242,7 @@ CREATE TRIGGER IF NOT EXISTS personal_data_context_identity BEFORE UPDATE ON per
   migratePersonalToolSchema(db);
   migratePersonalWorkspace(db);
   db.transaction(()=>{migratePersonalConnections(db);migrateProductConnections(db);}).immediate();
+  db.transaction(()=>migrateAcpInvocations(db)).immediate();
 }
 
 function migratePersonalHistory(db: Database.Database): void {
@@ -479,6 +482,7 @@ export function personalClockFloor(db: Database.Database): number {
 export function quarantinePersonalWork(db: Database.Database): Record<string, number> {
   const changes: Record<string, number> = {};
   const exists = (table: string) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table);
+  if(exists("personal_acp_invocations"))changes.personal_acp_invocations=db.prepare("UPDATE personal_acp_invocations SET quarantined=1").run().changes;
   if(exists("personal_mandate_challenges"))changes.personal_mandate_challenges=db.prepare("UPDATE personal_mandate_challenges SET quarantined=1").run().changes;
   if (exists("personal_vault")) changes.personal_vault = db.prepare(`UPDATE personal_vault SET
     authority_epoch=authority_epoch+1, vault_generation=vault_generation+1, restore_quarantined=1`).run().changes;

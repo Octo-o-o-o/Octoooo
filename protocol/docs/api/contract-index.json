@@ -1417,7 +1417,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-connections:1",
       "schema": "../contracts/owner/personal-connections.schema.json",
-      "sha256": "15e5e8ccefc437fccb6fe0ab1202be518dd26161094d6371f659a75bf3b00f5b",
+      "sha256": "7c45e884c646a29a37d69ac484d0501b6853c20c7884076b0c8c06cbf9de25b9",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1899,7 +1899,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-human-draft:1",
       "schema": "../contracts/owner/personal-human-draft.schema.json",
-      "sha256": "cccf48dcdfc8cfb79ee5026cb26a77214c9ea2c8a6f7c7bf21cda4208f2f7b72",
+      "sha256": "79d107d62fcb81c32d5a4ad21532cf2fe9b21802bc58915a825deb0e32a34723",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1948,7 +1948,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-human-presentation:1",
       "schema": "../contracts/owner/personal-human-presentation.schema.json",
-      "sha256": "49425819e1153b8ac1850c2e8e1782abcb0c425df92ef9b471254ec3aa27fd14",
+      "sha256": "3f98bbfd78db4ac7e86f2dbbb330c42fb7d28d312f2483f8ba5d9aac5255c034",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1970,7 +1970,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-human-request:1",
       "schema": "../contracts/owner/personal-human-request.schema.json",
-      "sha256": "3c326d9da11de3a602610f9ddf91811c1dfb50a679b0cb0fd9844773fa680c47",
+      "sha256": "5019bc1ad1f53ed2916cf0ac7d396685644523bf7f73a18dbe90b3878ad6d9bc",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2040,7 +2040,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-human-sources:1",
       "schema": "../contracts/owner/personal-human-sources.schema.json",
-      "sha256": "51882d3664742a8c7fe00eb6c0ecb38beebf018f2575cd650f4cd59b93d85eae",
+      "sha256": "03dce61d20cfa7e964f7842ac412669b9277038ccd7f113caf51f1158b8ba16b",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",

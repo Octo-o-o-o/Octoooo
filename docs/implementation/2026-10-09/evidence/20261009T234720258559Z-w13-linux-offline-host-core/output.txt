@@ -1,0 +1,10 @@
+test_exact_scope_and_forged_lease (__main__.HostTests.test_exact_scope_and_forged_lease) ... ok
+test_expiry_actually_stops_process (__main__.HostTests.test_expiry_actually_stops_process) ... ok
+test_late_old_revoke_does_not_stop_new_instance (__main__.HostTests.test_late_old_revoke_does_not_stop_new_instance) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.676s
+
+OK
+
+C:\WorkSpace\Octoooo\artifacts\w13-controlled-host-development\evidence\20261009T234723068772Z

@@ -1,0 +1,1 @@
+Built diagnostic connection component with actual OwnerClient/contract validation; not formal entrypoint acceptance

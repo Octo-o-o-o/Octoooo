@@ -1,0 +1,47 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w08-claude-development/tests/managed-runtime.test.ts (2 tests | 2 failed) 366ms
+   × UPGRADE.T06.982 managed Claude uses sole persisted invocation, discovers actual native session and stops on Case deletion 181ms
+   × UPGRADE.T06.983 absent verified host rejects task preparation and source epoch changes invalidate live channels 183ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-claude-development/tests/managed-runtime.test.ts > UPGRADE.T06.982 managed Claude uses sole persisted invocation, discovers actual native session and stops on Case deletion
+ClientError: 资料写入边界须在事务内核验
+ ❯ PersonalVault.assertOwnerWriteBoundary apps/gateway/src/adapters/sqlite/personal-vault.ts:495:39
+    493|   /** Mandatory external Owner boundary. Never capture a newer status …
+    494|   assertOwnerWriteBoundary(expected: PersonalWriteBoundary): void {
+    495|     if (!this.db.inTransaction) throw new ClientError("资料写入边界须在事务内核验",…
+       |                                       ^
+    496|     if (!expected || typeof expected !== "object" || Array.isArray(exp…
+    497|       Object.keys(expected).some(key => !["nodeId", "authorityEpoch", …
+ ❯ ManagedClaudeInvocations.prepare artifacts/w08-claude-development/overlay/apps/gateway/src/gateway/personal-claude-managed.ts:21:110
+ ❯ artifacts/w08-claude-development/tests/managed-runtime.test.ts:13:250
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  artifacts/w08-claude-development/tests/managed-runtime.test.ts > UPGRADE.T06.983 absent verified host rejects task preparation and source epoch changes invalidate live channels
+AssertionError: expected ClientError: 资料写入边界须在事务内核验 { …(2) } to match object { status: 422 }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "status": 422,
++ ClientError {
++   "status": 409,
+  }
+
+ ❯ artifacts/w08-claude-development/tests/managed-runtime.test.ts:14:292
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  2 failed | 17 passed (19)
+   Start at  07:45:14
+   Duration  20.63s (transform 3.20s, setup 0ms, import 9.68s, tests 8.75s, environment 1ms)
+

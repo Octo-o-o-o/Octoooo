@@ -1,0 +1,39 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/acp.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/index.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/zod.gen.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema-deserialize.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/jsonrpc.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/line-buffer.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream-limits.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/guards.gen.js" points to missing source files
+{"level":"error","event":"gateway.internal","message":"OpenClaw handshake deadline exceeded"}
+ ❯ artifacts/w09-server-connectors-development/openclaw-tests/lifecycle.test.ts (3 tests | 1 failed) 122532ms
+   × UPGRADE.T06.974 node actual official OpenClaw through Owner lifecycle retains unknown account and no task authority 15751ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-server-connectors-development/openclaw-tests/lifecycle.test.ts > UPGRADE.T06.974 node actual official OpenClaw through Owner lifecycle retains unknown account and no task authority
+AssertionError: {"error":"网关内部错误"}: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ artifacts/w09-server-connectors-development/openclaw-tests/lifecycle.test.ts:23:162
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 3 passed (4)
+   Start at  07:38:28
+   Duration  133.68s (transform 3.30s, setup 0ms, import 10.43s, tests 122.73s, environment 0ms)
+
+{"report": "artifacts\\w09-server-connectors-development\\openclaw-bound-20261009T234044913277Z.json", "files": 262, "stable": true}

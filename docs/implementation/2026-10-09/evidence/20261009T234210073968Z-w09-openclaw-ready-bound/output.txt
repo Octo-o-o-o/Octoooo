@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/acp.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/index.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/zod.gen.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema-deserialize.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/jsonrpc.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/line-buffer.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream-limits.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/guards.gen.js" points to missing source files
+ ❯ artifacts/w09-server-connectors-development/openclaw-tests/lifecycle.test.ts (3 tests | 3 skipped) 65954ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-server-connectors-development/openclaw-tests/lifecycle.test.ts [ artifacts/w09-server-connectors-development/openclaw-tests/lifecycle.test.ts ]
+Error: Official readiness endpoint not ready
+ ❯ officialFixture artifacts/w09-server-connectors-development/openclaw-tests/official-fixture.ts:27:347
+
+ ❯ artifacts/w09-server-connectors-development/openclaw-tests/lifecycle.test.ts:9:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 passed | 3 skipped (4)
+   Start at  07:42:15
+   Duration  74.44s (transform 2.41s, setup 0ms, import 7.74s, tests 66.17s, environment 0ms)
+
+{"report": "artifacts\\w09-server-connectors-development\\openclaw-bound-20261009T234332913579Z.json", "files": 262, "stable": true}

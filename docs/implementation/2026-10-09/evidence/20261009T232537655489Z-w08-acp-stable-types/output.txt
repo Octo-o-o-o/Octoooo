@@ -1,0 +1,10 @@
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+$ tsc -p tsconfig.json --noEmit
+src/owner/personal-native-status.tsx(10,302): error TS2339: Property 'threadId' does not exist on type '{ projectId: string; sessionId: string; projectName: string; title: string; } & PersonalHumanSourceSession'.
+  Property 'threadId' does not exist on type '{ projectId: string; sessionId: string; projectName: string; title: string; } & { protocol: "acp-v1"; nativeSessionId: string; }'.
+src/owner/personal-native-status.tsx(10,315): error TS2339: Property 'threadId' does not exist on type '{ id: string; projectId: string; active: boolean; } & PersonalHumanSourceSession'.
+  Property 'threadId' does not exist on type '{ id: string; projectId: string; active: boolean; } & { protocol: "acp-v1"; nativeSessionId: string; }'.
+C:\WorkSpace\Octoooo\apps\web:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @anyvia/web@0.1.0-local.1 typecheck: `tsc -p tsconfig.json --noEmit`
+Exit status 1
+[ELIFECYCLE] Command failed with exit code 1.

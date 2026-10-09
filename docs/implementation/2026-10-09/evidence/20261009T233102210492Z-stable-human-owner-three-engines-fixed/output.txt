@@ -1,0 +1,213 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts (3 tests | 3 failed) 23153ms
+   × UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch 8712ms
+   × UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch 8805ms
+   × UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch 5633ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+AssertionError: expected '连接中心\n\n添加连接不会设为默认 Agent，不会读取历史、开启记忆共…' to contain 'incompatible'
+
+- Expected
++ Received
+
+- incompatible
++ 连接中心
++
++ 添加连接不会设为默认 Agent，不会读取历史、开启记忆共享或代表你发送任务。握手、账户、真实任务回执分别核对。
++
++ ChatGPT dot、Grok Bot 与 Meta Muse
++
++ 每个产品使用独立安装身份与授权族。这里核对本节点真实 OAuth 和资料回执，不能验证安装名所声称的官方产品身份。打开原服务不等于已经连接。
++
++ 暂停或移除会撤销该授权族，并使本节点其他待发授权失效、需要重新确认；已受理而结果未知的预算不会退回。不会撤回已经交出的资料。
++
++ 读取消费产品连接
++ 将明确授权的安装登记到一个产品
++
++ 此登记不会授予资料、设为默认 Agent、导入历史或开启记忆。处理与披露仍需分别授权。
++
++ 产品
++ ChatGPT dot
++ Grok Bot
++ Meta Muse
++ 连接名称读取真实 OAuth 授权族已明确同意的授权
++ 请选择，不手工构造身份
++ 只登记此安装与授权族
++ 独占工作方实例
++
++ 本地个人用途的实验性 App Server 接入；当前仅独立核验 Windows x64 Codex 0.162.1 profile，其他平台尚未验证。只启动节点配置的已核验二进制和新的私有工作区，不接管已打开的会话。Codex 当前凭据仅在受管进程内存；暂停、锁定、退出或重启后需明确重新配对。ACP 握手只核对协议，账户、内置工具隔离与实际执行另行验证；当前未验证隔离的 profile 不允许发起 prompt。
++
++ 添加受管实例
++ 节点已安装的工作方
++ codex · codex-cli 0.162.1 · codex-owned-stdio-local
++ codex · codex-cli 0.162.1 · codex-owned-stdio-human-input-local
++
++ 稳定本人输入 profile 不继承原会话、命令或文件批准；其本地读取工具隔离待验证，模型执行仍拒绝。
++
++ 连接名称保存连接配置
++ 刷新连接
++ Public isolated Codex
++
++ 配置状态：configured · 版本 1；当前进程：stopped。
++
++ 上次账户观察：尚未观察；进程停止后此历史观察不表示仍已登录。真实任务试运行：尚未完成。
++
++ 记忆：未共享；历史：未导入；默认 Agent：未设置。
++
++ 只检测握手与配置通过官方设备码配对暂停连接移除连接
++ 更改连接名称
++ 新名称仅保存名称
++ 读取连接历史
++ 本人发起一次原生输入问题
++
++ 当前固定版本尚未证明本地读取工具全部禁用（包括独立的 view_image / skill 功能），试运行已由服务端拒绝。只读 sandbox 不等于限制全部读取目录；配对成功不解除此门禁。未发送模型请求。
++
++ 读取本空间事项
++ 读取官方模型目录核对本次完整效果
+
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1491
+
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1435
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+AssertionError: expected '连接中心\n\n添加连接不会设为默认 Agent，不会读取历史、开启记忆共…' to contain 'incompatible'
+
+- Expected
++ Received
+
+- incompatible
++ 连接中心
++
++ 添加连接不会设为默认 Agent，不会读取历史、开启记忆共享或代表你发送任务。握手、账户、真实任务回执分别核对。
++
++ ChatGPT dot、Grok Bot 与 Meta Muse
++
++ 每个产品使用独立安装身份与授权族。这里核对本节点真实 OAuth 和资料回执，不能验证安装名所声称的官方产品身份。打开原服务不等于已经连接。
++
++ 暂停或移除会撤销该授权族，并使本节点其他待发授权失效、需要重新确认；已受理而结果未知的预算不会退回。不会撤回已经交出的资料。
++
++ 读取消费产品连接
++ 将明确授权的安装登记到一个产品
++
++ 此登记不会授予资料、设为默认 Agent、导入历史或开启记忆。处理与披露仍需分别授权。
++
++ 产品连接名称读取真实 OAuth 授权族已明确同意的授权只登记此安装与授权族
++ 独占工作方实例
++
++ 本地个人用途的实验性 App Server 接入；当前仅独立核验 Windows x64 Codex 0.162.1 profile，其他平台尚未验证。只启动节点配置的已核验二进制和新的私有工作区，不接管已打开的会话。Codex 当前凭据仅在受管进程内存；暂停、锁定、退出或重启后需明确重新配对。ACP 握手只核对协议，账户、内置工具隔离与实际执行另行验证；当前未验证隔离的 profile 不允许发起 prompt。
++
++ 添加受管实例
++ 节点已安装的工作方
++
++ 稳定本人输入 profile 不继承原会话、命令或文件批准；其本地读取工具隔离待验证，模型执行仍拒绝。
++
++ 连接名称保存连接配置
++ 刷新连接
++
++ 检测完成；账户观察不是任务试运行。
++
++ Public isolated Codex
++
++ 配置状态：configured · 版本 1；当前进程：stopped。
++
++ 上次账户观察：尚未观察；进程停止后此历史观察不表示仍已登录。真实任务试运行：尚未完成。
++
++ 记忆：未共享；历史：未导入；默认 Agent：未设置。
++
++ 只检测握手与配置通过官方设备码配对暂停连接移除连接
++ 更改连接名称
++ 新名称仅保存名称
++ 读取连接历史
++ 本人发起一次原生输入问题
++
++ 当前固定版本尚未证明本地读取工具全部禁用（包括独立的 view_image / skill 功能），试运行已由服务端拒绝。只读 sandbox 不等于限制全部读取目录；配对成功不解除此门禁。未发送模型请求。
++
++ 读取本空间事项
++ 读取官方模型目录核对本次完整效果
+
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1491
+
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1435
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+AssertionError: expected '连接中心\n\n添加连接不会设为默认 Agent，不会读取历史、开启记忆共…' to contain 'incompatible'
+
+- Expected
++ Received
+
+- incompatible
++ 连接中心
++
++ 添加连接不会设为默认 Agent，不会读取历史、开启记忆共享或代表你发送任务。握手、账户、真实任务回执分别核对。
++
++ ChatGPT dot、Grok Bot 与 Meta Muse
++
++ 每个产品使用独立安装身份与授权族。这里核对本节点真实 OAuth 和资料回执，不能验证安装名所声称的官方产品身份。打开原服务不等于已经连接。
++
++ 暂停或移除会撤销该授权族，并使本节点其他待发授权失效、需要重新确认；已受理而结果未知的预算不会退回。不会撤回已经交出的资料。
++
++ 读取消费产品连接
++ 将明确授权的安装登记到一个产品
++
++ 此登记不会授予资料、设为默认 Agent、导入历史或开启记忆。处理与披露仍需分别授权。
++
++ 产品ChatGPT dot
++ Grok Bot
++ Meta Muse连接名称读取真实 OAuth 授权族已明确同意的授权请选择，不手工构造身份只登记此安装与授权族
++ 独占工作方实例
++
++ 本地个人用途的实验性 App Server 接入；当前仅独立核验 Windows x64 Codex 0.162.1 profile，其他平台尚未验证。只启动节点配置的已核验二进制和新的私有工作区，不接管已打开的会话。Codex 当前凭据仅在受管进程内存；暂停、锁定、退出或重启后需明确重新配对。ACP 握手只核对协议，账户、内置工具隔离与实际执行另行验证；当前未验证隔离的 profile 不允许发起 prompt。
++
++ 添加受管实例
++ 节点已安装的工作方codex · codex-cli 0.162.1 · codex-owned-stdio-local
++ codex · codex-cli 0.162.1 · codex-owned-stdio-human-input-local
++
++ 稳定本人输入 profile 不继承原会话、命令或文件批准；其本地读取工具隔离待验证，模型执行仍拒绝。
++
++ 连接名称保存连接配置
++ 刷新连接
++ Public isolated Codex
++
++ 配置状态：configured · 版本 1；当前进程：stopped。
++
++ 上次账户观察：尚未观察；进程停止后此历史观察不表示仍已登录。真实任务试运行：尚未完成。
++
++ 记忆：未共享；历史：未导入；默认 Agent：未设置。
++
++ 只检测握手与配置通过官方设备码配对暂停连接移除连接
++ 更改连接名称
++ 新名称仅保存名称
++ 读取连接历史
++ 本人发起一次原生输入问题
++
++ 当前固定版本尚未证明本地读取工具全部禁用（包括独立的 view_image / skill 功能），试运行已由服务端拒绝。只读 sandbox 不等于限制全部读取目录；配对成功不解除此门禁。未发送模型请求。
++
++ 读取本空间事项
++ 读取官方模型目录核对本次完整效果
+
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1491
+
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1435
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  07:31:06
+   Duration  32.97s (transform 2.68s, setup 196ms, import 9.33s, tests 23.15s, environment 0ms)
+

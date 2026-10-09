@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts (3 tests | 3 failed) 8205ms
+   × UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch 1757ms
+   × UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch 4680ms
+   × UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch 1767ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 chromium diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+ FAIL  artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 firefox diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+ FAIL  artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts > UPGRADE.T06.190 webkit diagnostic component uses real Owner HTTP and actual unpaired binary without task dispatch
+Error: locator.fill: Error: strict mode violation: getByLabel('连接名称') resolved to 2 elements:
+    1) <input value="" maxlength="100"/> aka getByRole('region', { name: '独立消费产品连接' }).getByLabel('连接名称')
+    2) <input value="" maxlength="100"/> aka getByRole('group', { name: '添加受管实例' }).getByLabel('连接名称')
+
+Call log:
+[2m  - waiting for getByLabel('连接名称')[22m
+
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-ui.test.ts:2:1174
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  07:29:51
+   Duration  17.72s (transform 2.89s, setup 159ms, import 9.00s, tests 8.21s, environment 0ms)
+

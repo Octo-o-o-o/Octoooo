@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location("archive_evidence", Path(__file__).resolve().parents[1] / "scripts/archive-upgrade-evidence.py")
 archive = importlib.util.module_from_spec(SPEC)
@@ -69,6 +70,35 @@ class ArchiveEvidenceTests(unittest.TestCase):
 
     def test_deterministic_gzip(self):
         self.assertEqual(archive.deterministic_gzip(b"content"), archive.deterministic_gzip(b"content"))
+
+    def test_transient_windows_reader_keeps_original_until_atomic_replace(self):
+        before = self.index.read_bytes()
+        replace = archive.os.replace
+        seen = []
+
+        def briefly_locked(source, target):
+            seen.append(self.index.read_bytes())
+            if len(seen) < 3:
+                error = PermissionError("synthetic Windows sharing lock")
+                error.winerror = 5
+                raise error
+            replace(source, target)
+
+        with patch.object(archive.os, "replace", side_effect=briefly_locked), patch.object(archive.time, "sleep"):
+            archive.atomic_write(archive.LEDGER / "evidence-index.json", b'{"records":[]}\n')
+        self.assertEqual(seen, [before, before, before])
+        self.assertEqual(self.index.read_bytes(), b'{"records":[]}\n')
+
+    def test_persistent_windows_lock_fails_without_truncating_index(self):
+        before = self.index.read_bytes()
+        error = PermissionError("synthetic persistent sharing lock")
+        error.winerror = 32
+        with patch.object(archive.os, "replace", side_effect=error) as replace, patch.object(archive.time, "sleep"):
+            with self.assertRaises(PermissionError):
+                archive.atomic_write(archive.LEDGER / "evidence-index.json", b'{"records":[]}\n')
+        self.assertEqual(replace.call_count, 6)
+        self.assertEqual(self.index.read_bytes(), before)
+        self.assertEqual(list(self.index.parent.glob('.evidence-*')), [])
 
     def test_unfinished_not_archived(self):
         self.fixture(endedAt=None, exitCode=None)

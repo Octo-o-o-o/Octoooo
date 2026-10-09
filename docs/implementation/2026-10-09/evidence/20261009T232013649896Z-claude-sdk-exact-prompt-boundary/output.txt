@@ -1,0 +1,54 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w08-claude-development/tests/software-query.test.ts (1 test | 1 failed) 1159ms
+   × UPGRADE.T06.932 official SDK consumes a real software subprocess permission with exact source identity 1158ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-claude-development/tests/software-query.test.ts > UPGRADE.T06.932 official SDK consumes a real software subprocess permission with exact source identity
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ artifacts/w08-claude-development/tests/software-query.test.ts:2:604
+
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w08-claude-development/tests/software-query.test.ts:2:561
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: Claude Code process terminated by signal SIGTERM
+ ❯ rT.getProcessExitError artifacts/w08-claude-development/sdk/package/sdk.mjs:136:106444
+
+ ❯ ChildProcess.n artifacts/w08-claude-development/sdk/package/sdk.mjs:136:110417
+ ❯ Object.onceWrapper node:events:634:26
+ ❯ ChildProcess.emit node:events:531:35
+ ❯ Process.ChildProcess._handle.onexit node:internal/child_process:293:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { telemetryMessage: 'Claude Code process terminated by signal SIGTERM', errorClass: 'process_killed_by_signal', signal: 'SIGTERM' }
+This error originated in "artifacts/w08-claude-development/tests/software-query.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UPGRADE.T06.932 official SDK consumes a real software subprocess permission with exact source identity". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed (2)
+     Errors  1 error
+   Start at  07:20:16
+   Duration  4.01s (transform 752ms, setup 0ms, import 1.47s, tests 2.00s, environment 0ms)
+

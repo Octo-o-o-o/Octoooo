@@ -12,7 +12,13 @@ export interface HumanDispatchParticipant {
  validate(grant:DispatchGrantInput,now:number,dispatchId?:string):void;
  commitEnqueue(grant:DispatchGrant,input:DispatchInput,now:number):void;
 }
+export interface AcpInvocationParticipant {
+ usesDatabase(db:Database.Database):boolean;
+ validate(grant:DispatchGrantInput,time:number,dispatchId?:string):void;
+ commitEnqueue(grant:DispatchGrant,input:DispatchInput,time:number):void;
+}
 export interface DispatchGrantInput {
+  acpInvocationBinding?:{invocationId:string};
   connectionTrialBinding?:{trialId:string};
   humanBinding?:HumanDispatchBinding;
   caseBinding?: CaseGrantBinding;
@@ -120,6 +126,9 @@ interface DataAccessParticipant {
 }
 export interface ConnectionTrialParticipant {usesDatabase(db:unknown):boolean;validate(grant:DispatchGrantInput,time:number):void;commitEnqueue(grant:DispatchGrantInput,dispatchId:string,time:number):void}
 export class PersonalDispatch {
+  private acpInvocations:AcpInvocationParticipant|undefined;
+  attachAcpInvocations(value:AcpInvocationParticipant){if(this.acpInvocations||!value.usesDatabase(this.db))throw new Error("ACP participant database mismatch or already attached");this.acpInvocations=value;}
+  private validateAcp(grant:DispatchGrantInput,time:number,dispatchId?:string){if(grant.acpInvocationBinding){if(!keysOnly(grant.acpInvocationBinding,["invocationId"])||!identifier(grant.acpInvocationBinding.invocationId)||!this.acpInvocations)throw new ClientError("ACP invocation authority is not connected",422);this.acpInvocations.validate(grant,time,dispatchId);}}
   private connectionTrials:ConnectionTrialParticipant|undefined;
   attachConnectionTrials(participant:ConnectionTrialParticipant):void{if(this.connectionTrials||!participant.usesDatabase(this.db))throw new Error("Trial participant must attach once to the authoritative database");this.connectionTrials=participant;}
   private validateConnectionTrial(grant:DispatchGrantInput,time:number){if(grant.connectionTrialBinding){const b=grant.connectionTrialBinding;if(!keysOnly(b,["trialId"])||!identifier(b.trialId)||!this.connectionTrials)throw new ClientError("连接试运行编译未接通",422);this.connectionTrials.validate(grant,time);}}
@@ -221,7 +230,7 @@ export class PersonalDispatch {
     return this.vault.withObservedTime(() => this.createGrantAt(input), this.now);
   }
   private createGrantAt(input: DispatchGrantInput, expected?: PersonalWriteBoundary, now = this.time()): DispatchGrant {
-    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding","humanBinding","dataBinding","connectionTrialBinding"]) ||
+    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding","humanBinding","dataBinding","connectionTrialBinding","acpInvocationBinding"]) ||
       ![input.hostId,input.connectionId,input.sessionId,input.spaceId].every(identifier) ||
       (input.nativeRequestId !== null && !identifier(input.nativeRequestId)) ||
       typeof input.purpose !== "string" || !input.purpose || input.purpose.length > 100 ||
@@ -233,7 +242,8 @@ export class PersonalDispatch {
     return this.db.transaction(() => {
       if(expected!==undefined)this.vault.assertOwnerWriteBoundary(expected);
       this.authority();
-      this.validateData(input,now);this.validateConnectionTrial(input,now);
+      this.validateData(input,now);
+      this.validateAcp(input,now);this.validateConnectionTrial(input,now);
       if (input.caseBinding !== undefined) {
         const b = input.caseBinding;
         if (!b || typeof b !== "object" || !keysOnly(b, ["caseId", "spaceId", "controlGeneration", "hardConstraintsRevision"]) || !identifier(b.caseId) || b.spaceId !== input.spaceId || !integer(b.controlGeneration,1) || !integer(b.hardConstraintsRevision,1)) throw new ClientError("事项授权绑定无效");
@@ -304,6 +314,7 @@ export class PersonalDispatch {
       if(grant.dataBinding){if(!this.dataAccess)throw new ClientError("资料授权服务未接通",422);this.dataAccess.commitEnqueue(grant.dataBinding.contextId,grant,input.id,now);}
       if(grant.connectionTrialBinding)this.connectionTrials!.commitEnqueue(grant,input.id,now);
       if(grant.humanBinding){if(!this.human)throw new ClientError("本人回应授权服务未接通",422);this.human.commitEnqueue(grant,input,now);}
+      if(grant.acpInvocationBinding)this.acpInvocations!.commitEnqueue(grant,input,now);
       if (grant.caseBinding) this.db.prepare("INSERT INTO personal_case_dispatches VALUES(?,?)").run(input.id,grant.caseBinding.caseId);
       this.audit("dispatch.pending", input.id, 1, now);
       return { id: input.id, state: "pending" as const, revision: 1 };
@@ -323,7 +334,8 @@ export class PersonalDispatch {
     }
     if(grant.mandateBinding){if(!this.mandates)throw new ClientError("有界代表未接通",422);this.mandates.validate(grant.mandateBinding,grant,now);}
     if(grant.humanBinding){if(!this.human)throw new ClientError("本人回应授权服务未接通",422);this.human.validate(grant,now,intent.input.id);}
-    this.validateData(grant,now);this.validateConnectionTrial(grant,now);
+    this.validateData(grant,now);
+    this.validateAcp(grant,now,intent.input.id);this.validateConnectionTrial(grant,now);
     const boundIds=Object.keys(b.recordRevisions);
     if(boundIds.length!==grant.recordIds.length || grant.recordIds.some(id=>!Object.hasOwn(b.recordRevisions,id))) {
       return fail("出站资料版本集合必须与授权资料范围完整一致");
@@ -386,6 +398,15 @@ export class PersonalDispatch {
     }).immediate();
     if (!result) return fail("许可已失效；保留未知结果与预算，等待源端核对");
     return result;
+  }
+  /** Synchronous final adapter handoff under the authoritative short transaction. No second consume/reservation. */
+  withConsumedDelivery(id:string,host:DispatchHost,binding:PersonalDispatchBinding,write:()=>void):void {
+    this.vault.withObservedTime(()=>{const now=this.time();this.db.transaction(()=>{
+      const row=this.row(id),item=this.intent(row);this.host(item.value,host);
+      if(!["admitted","unknown"].includes(row.state)||!item.value.permit?.consumed||item.value.permit.expiresAt<=now||dispatchEffectDigest(binding)!==dispatchEffectDigest(item.value.binding))return fail("Final adapter delivery binding expired or changed");
+      const grant=this.validate(item.value,now);if(grant.mandateBinding)this.mandates!.assertReservation(grant.mandateBinding,grant,id);
+      write();
+    }).immediate();},this.now);
   }
   markUnknown(id: string, host: DispatchHost): DispatchView {
     return this.vault.withObservedTime(() => this.markUnknownAt(id, host), this.now);

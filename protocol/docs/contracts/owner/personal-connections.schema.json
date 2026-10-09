@@ -43,7 +43,13 @@
           "maxLength": 200
         },
         "provider": {
-          "const": "codex"
+          "enum": [
+            "codex",
+            "generic-acp",
+            "gemini-cli-acp",
+            "cursor-cli-acp",
+            "hermes-acp"
+          ]
         },
         "label": {
           "type": "string",
@@ -125,7 +131,8 @@
                     "state": {
                       "enum": [
                         "missing",
-                        "present"
+                        "present",
+                        "unknown"
                       ]
                     },
                     "mode": {
@@ -162,10 +169,16 @@
                   "additionalProperties": false,
                   "properties": {
                     "readOnly": {
-                      "type": "boolean"
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
                     },
                     "toolsDisabled": {
-                      "type": "boolean"
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
                     },
                     "networkDisabled": {
                       "type": [
@@ -215,6 +228,60 @@
                       "observedAt",
                       "detail"
                     ]
+                  }
+                },
+                "authentication": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "methods",
+                    "lastResult",
+                    "storage"
+                  ],
+                  "properties": {
+                    "methods": {
+                      "type": "array",
+                      "maxItems": 32,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "name",
+                          "mode",
+                          "supported"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          },
+                          "name": {
+                            "type": "string",
+                            "maxLength": 1024
+                          },
+                          "mode": {
+                            "enum": [
+                              "agent",
+                              "terminal"
+                            ]
+                          },
+                          "supported": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "lastResult": {
+                      "enum": [
+                        "not_attempted",
+                        "protocol_completed"
+                      ]
+                    },
+                    "storage": {
+                      "const": "provider_private_profile"
+                    }
                   }
                 }
               },
@@ -317,7 +384,13 @@
                     "maxLength": 200
                   },
                   "provider": {
-                    "const": "codex"
+                    "enum": [
+                      "codex",
+                      "generic-acp",
+                      "gemini-cli-acp",
+                      "cursor-cli-acp",
+                      "hermes-acp"
+                    ]
                   },
                   "label": {
                     "type": "string",
@@ -399,7 +472,8 @@
                               "state": {
                                 "enum": [
                                   "missing",
-                                  "present"
+                                  "present",
+                                  "unknown"
                                 ]
                               },
                               "mode": {
@@ -436,10 +510,16 @@
                             "additionalProperties": false,
                             "properties": {
                               "readOnly": {
-                                "type": "boolean"
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
                               },
                               "toolsDisabled": {
-                                "type": "boolean"
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
                               },
                               "networkDisabled": {
                                 "type": [
@@ -489,6 +569,60 @@
                                 "observedAt",
                                 "detail"
                               ]
+                            }
+                          },
+                          "authentication": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "methods",
+                              "lastResult",
+                              "storage"
+                            ],
+                            "properties": {
+                              "methods": {
+                                "type": "array",
+                                "maxItems": 32,
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "mode",
+                                    "supported"
+                                  ],
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "maxLength": 1024
+                                    },
+                                    "mode": {
+                                      "enum": [
+                                        "agent",
+                                        "terminal"
+                                      ]
+                                    },
+                                    "supported": {
+                                      "type": "boolean"
+                                    }
+                                  }
+                                }
+                              },
+                              "lastResult": {
+                                "enum": [
+                                  "not_attempted",
+                                  "protocol_completed"
+                                ]
+                              },
+                              "storage": {
+                                "const": "provider_private_profile"
+                              }
                             }
                           }
                         },
@@ -692,7 +826,13 @@
               "maxLength": 200
             },
             "provider": {
-              "const": "codex"
+              "enum": [
+                "codex",
+                "generic-acp",
+                "gemini-cli-acp",
+                "cursor-cli-acp",
+                "hermes-acp"
+              ]
             },
             "label": {
               "type": "string",
@@ -774,7 +914,8 @@
                         "state": {
                           "enum": [
                             "missing",
-                            "present"
+                            "present",
+                            "unknown"
                           ]
                         },
                         "mode": {
@@ -811,10 +952,16 @@
                       "additionalProperties": false,
                       "properties": {
                         "readOnly": {
-                          "type": "boolean"
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
                         },
                         "toolsDisabled": {
-                          "type": "boolean"
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
                         },
                         "networkDisabled": {
                           "type": [
@@ -864,6 +1011,60 @@
                           "observedAt",
                           "detail"
                         ]
+                      }
+                    },
+                    "authentication": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "methods",
+                        "lastResult",
+                        "storage"
+                      ],
+                      "properties": {
+                        "methods": {
+                          "type": "array",
+                          "maxItems": 32,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "id",
+                              "name",
+                              "mode",
+                              "supported"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "name": {
+                                "type": "string",
+                                "maxLength": 1024
+                              },
+                              "mode": {
+                                "enum": [
+                                  "agent",
+                                  "terminal"
+                                ]
+                              },
+                              "supported": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        },
+                        "lastResult": {
+                          "enum": [
+                            "not_attempted",
+                            "protocol_completed"
+                          ]
+                        },
+                        "storage": {
+                          "const": "provider_private_profile"
+                        }
                       }
                     }
                   },
@@ -988,7 +1189,8 @@
                 "state": {
                   "enum": [
                     "missing",
-                    "present"
+                    "present",
+                    "unknown"
                   ]
                 },
                 "mode": {
@@ -1160,7 +1362,8 @@
                 "state": {
                   "enum": [
                     "missing",
-                    "present"
+                    "present",
+                    "unknown"
                   ]
                 },
                 "mode": {
@@ -1551,7 +1754,13 @@
                     "maxLength": 200
                   },
                   "provider": {
-                    "const": "codex"
+                    "enum": [
+                      "codex",
+                      "generic-acp",
+                      "gemini-cli-acp",
+                      "cursor-cli-acp",
+                      "hermes-acp"
+                    ]
                   },
                   "label": {
                     "type": "string",
@@ -1633,7 +1842,8 @@
                               "state": {
                                 "enum": [
                                   "missing",
-                                  "present"
+                                  "present",
+                                  "unknown"
                                 ]
                               },
                               "mode": {
@@ -1670,10 +1880,16 @@
                             "additionalProperties": false,
                             "properties": {
                               "readOnly": {
-                                "type": "boolean"
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
                               },
                               "toolsDisabled": {
-                                "type": "boolean"
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
                               },
                               "networkDisabled": {
                                 "type": [
@@ -1723,6 +1939,60 @@
                                 "observedAt",
                                 "detail"
                               ]
+                            }
+                          },
+                          "authentication": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "methods",
+                              "lastResult",
+                              "storage"
+                            ],
+                            "properties": {
+                              "methods": {
+                                "type": "array",
+                                "maxItems": 32,
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "mode",
+                                    "supported"
+                                  ],
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "maxLength": 1024
+                                    },
+                                    "mode": {
+                                      "enum": [
+                                        "agent",
+                                        "terminal"
+                                      ]
+                                    },
+                                    "supported": {
+                                      "type": "boolean"
+                                    }
+                                  }
+                                }
+                              },
+                              "lastResult": {
+                                "enum": [
+                                  "not_attempted",
+                                  "protocol_completed"
+                                ]
+                              },
+                              "storage": {
+                                "const": "provider_private_profile"
+                              }
                             }
                           }
                         },
@@ -1782,6 +2052,73 @@
             "null"
           ],
           "maxLength": 4096
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profiles"
+      ],
+      "properties": {
+        "profiles": {
+          "type": "array",
+          "maxItems": 17,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "hostId",
+              "binaryVersion",
+              "provider",
+              "mode",
+              "experimental",
+              "binarySHA256",
+              "schemaDigest"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "hostId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "binaryVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "provider": {
+                "enum": [
+                  "codex",
+                  "generic-acp",
+                  "gemini-cli-acp",
+                  "cursor-cli-acp",
+                  "hermes-acp"
+                ]
+              },
+              "mode": {
+                "const": "local_personal"
+              },
+              "experimental": {
+                "const": true
+              },
+              "binarySHA256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "schemaDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
         }
       }
     }

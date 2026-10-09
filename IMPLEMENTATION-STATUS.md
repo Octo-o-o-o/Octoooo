@@ -3,7 +3,7 @@
 本次唯一实施入口：`docs/plan/2026-10-09-complete-implementation/START-HERE.md`。
 开始日期：2026-10-09。状态：in_progress。尚未形成 RC、未整体验收、未上线。
 
-最新增量（2026-10-10 07:15）：HEAD `872853a` 后已合入 W07 生命周期33路径、三产品独立registry24路径、Codex工具隔离门禁4路径和W06真实记录/待回应/共享空间52路径。正式46服务、21项三浏览器与types通过；lint两项unused已窄修并复验。上一完整gate1959通过/1失败/3跳过，契约登记遗漏已修，合并后新全量仍待。真实Codex特征暴露图片/skill工具未证明隔离，现拒绝试运行，不宣称账号或任务已接通。ACP48+9已冻结待三方整合，真实SDK排队撤权与POSIX有界关闭已红绿；W09真实OpenCode双Gateway生命周期和OpenClaw官方只读客户端仍在ignored候选。完整onboarding、稳定Human、Claude SDK及其余工作包继续实施。原始红/绿、SHA及能力边界见 `docs/implementation/2026-10-09/w07-w09-integration.md`；dot/Grok Bot/Meta Muse仍分别缺真实产品验证，不以MCP/SDK fixture替代。
+最新增量（2026-10-10 07:50）：`c4be945` 后 ACP49 已合入正式代码；完整 gate233023806022Z：216文件/2001测试通过、3原有跳过，源码与产物稳定。身份设置测试入口迁移后真实三浏览器18通过/6原有跳过，工作空间21项此前通过。归档原子替换加入有界Windows共享锁重试，11测试通过，1020记录已成功归档。稳定Codex Human22、已认证onboarding30、OpenCode/OpenClaw生命周期21已冻结待逐份合并；W13已开始真实OS隔离探针，W14真实恢复监督器、Claude继续实施。完整W00—W17尚未完成，未形成RC/统一验收/上线。dot/Grok Bot/Meta Muse仍分别缺真实产品接入验收。
 
 ## 恢复与基线
 

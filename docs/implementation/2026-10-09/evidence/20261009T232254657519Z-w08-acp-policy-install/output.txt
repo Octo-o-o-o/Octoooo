@@ -1,0 +1,2 @@
+[ERROR] Unknown option: 'minimum-release-age-strict'
+For help, run: pnpm help install

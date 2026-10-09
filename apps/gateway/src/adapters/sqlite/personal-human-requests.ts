@@ -1,3 +1,4 @@
+import {nativeHumanSourceIdentity,nativeHumanSession,humanBindingSession} from "../../modules/shared/native-human-identity.js";
 import {randomUUID,timingSafeEqual} from "node:crypto";
 import type Database from "better-sqlite3";
 import type {NativeHumanRequest} from "@anyvia/connector-api";
@@ -6,7 +7,7 @@ import type {PersonalVault} from "./personal-vault.js";
 import type {HumanRequest} from "./human-request-types.js";
 import {ClientError} from "../../modules/shared/client-error.js";
 /** Only an authenticated managed connector broker can create these bindings; HTTP never accepts them. */
-export interface HumanSourceBinding {registrationId:string;spaceId:string;caseId:string;ownerId:string;instanceEpoch:string;threadId:string}
+export type HumanSourceBinding = {registrationId:string;spaceId:string;caseId:string;ownerId:string;instanceEpoch:string}&({protocol?:"codex-app-server";threadId:string}|{protocol:"acp-v1";nativeSessionId:string});
 export class PersonalHumanRequests {
  constructor(private db:Database.Database,private vault:PersonalVault){if(!vault.usesDatabase(db))throw new Error("HumanRequest and vault must share database");}
  usesDatabase(db:Database.Database){return this.db===db;}
@@ -41,8 +42,8 @@ export class PersonalHumanRequests {
  observe(binding:HumanSourceBinding,native:NativeHumanRequest):HumanRequest{
   return this.vault.withObservedTime(time=>this.db.transaction(()=>{
    const status=this.vault.status();this.vault.attachmentScope(binding.spaceId);const c=this.vault.caseDispatchState(binding.spaceId,binding.caseId);
-   if(!c||binding.ownerId!==status.ownerId||binding.instanceEpoch!==native.ref.instanceEpoch||binding.threadId!==native.ref.threadId||!binding.registrationId||binding.registrationId.length>128)throw new ClientError("原生请求登记与事项不一致",409);
-   const sourceIdentity=JSON.stringify(["human-native-v1",binding.registrationId,native.ref.instanceEpoch,typeof native.ref.requestId,native.ref.requestId,native.ref.threadId,native.ref.turnId,native.ref.itemId]);this.vault.assertHumanSourceNotErased(binding.registrationId,sourceIdentity);
+   if(!c||binding.ownerId!==status.ownerId||binding.instanceEpoch!==native.ref.instanceEpoch||humanBindingSession(binding)!==nativeHumanSession(native.ref)||(binding.protocol??"codex-app-server")!==(native.ref.protocol??"codex-app-server")||(native.method==="session/request_permission")!==(native.ref.protocol==="acp-v1")||!binding.registrationId||binding.registrationId.length>128)throw new ClientError("原生请求登记与事项不一致",409);
+   const sourceIdentity=JSON.stringify(nativeHumanSourceIdentity(binding.registrationId,native.ref));this.vault.assertHumanSourceNotErased(binding.registrationId,sourceIdentity);
    const sourceKey=this.vault.attachmentCursor(sourceIdentity);
    const row=this.db.prepare("SELECT id,erased FROM personal_human_requests WHERE source_key=?").get(sourceKey) as {id:string;erased:number}|undefined;
    if(row?.erased)throw new ClientError("原生请求已删除，旧来源不能复活",409);

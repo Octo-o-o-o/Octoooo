@@ -48,7 +48,16 @@ export class NativeRejected extends ConnectorError {
 export class UnsupportedCapability extends ConnectorError {
   constructor(capability: string) { super("unsupported_capability", `Connector 不支持能力: ${capability}`); }
 }
+/** Local invocation identity must be an existing soleDispatch intent ID, never a native turn. */
+export interface InvocationState {invocationId:string;sessionId:string;state:"local_started"|"terminal"|"unknown";remoteAcceptance:"unknown";stopReason?:string}
+export interface InvocationControl {
+ begin(invocationId:string,sessionId:string,text:string,authorizeWrite:(write:()=>void)=>void):InvocationState;
+ inspect(invocationId:string):InvocationState|null;
+ cancel(sessionId:string):Promise<{sent:true;remoteStopped:"unknown"}>;
+}
 export interface ControlConnector {
+  authentication?:{methods():Array<{id:string;name:string;mode:"agent"|"terminal";supported:boolean}>;authenticate(methodId:string):Promise<{state:"protocol_completed";account:"unverified"}>};
+  readonly invocations?: InvocationControl | undefined;
   readonly humanRequests?: NativeHumanChannel | undefined;
   readonly stopped?: Promise<void> | undefined;
   prepare?(): Promise<unknown>;
