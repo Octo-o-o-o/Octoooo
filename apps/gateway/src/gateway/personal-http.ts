@@ -1,10 +1,13 @@
+import { parsePersonalWriteBoundary } from "./personal-write-boundary-http.js";
+import type { PersonalMandates } from "../adapters/sqlite/personal-mandates.js";
+import { personalMandateHttp } from "./personal-mandate-http.js";
 import type { PersonalCases } from "../adapters/sqlite/personal-cases.js";
 import { personalCaseHttp } from "./personal-case-http.js";
 import type { PersonalRecordInput } from "@anyvia/contracts/types";
 import { PersonalImportError, type PersonalImport, type PersonalImportBinding } from "../adapters/sqlite/personal-import.js";
 import type { PersonalVault } from "../adapters/sqlite/personal-vault.js";
 import type { PersonalDispatch, DispatchGrantInput, DispatchInput } from "../adapters/sqlite/personal-dispatch.js";
-import type { PersonalLocalUnlock } from "../adapters/sqlite/personal-local-unlock.js";
+import type { LocalUnlockService } from "../modules/personal/ports/local-unlock.js";
 import { personalExportHttp } from "./personal-export-http.js";
 import type { PersonalExport } from "../adapters/sqlite/personal-export.js";
 import type { PersonalAttachments } from "../adapters/sqlite/personal-attachments.js";
@@ -18,8 +21,8 @@ import { personalHttpRoutes } from "./personal-routes.js";
 export async function personalHttp(method: string, url: URL, context: {
   owner(): void; importer: PersonalImport | null; vault: PersonalVault | null; dispatch: PersonalDispatch | null; readJson(): Promise<unknown>; reply(status: number, body: unknown): void;
   exporter: PersonalExport | null;
-  cases: PersonalCases | null;
-  localUnlock: PersonalLocalUnlock | null;
+  cases: PersonalCases | null; mandates: PersonalMandates | null;
+  localUnlock: LocalUnlockService | null;
   attachments: PersonalAttachments | null; request: IncomingMessage; response: ServerResponse;
 }): Promise<boolean> {
   if (!personalHttpRoutes.some(route => route.method === method && route.url === url.pathname)) return false;
@@ -27,6 +30,7 @@ export async function personalHttp(method: string, url: URL, context: {
   const vault = context.vault;
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
+  if (["mandates","mandate-actions","mandate-history","mandate-version"].includes(path)) return personalMandateHttp(method,url,context);
   if (["cases", "case-actions", "case-history", "case-version", "case-obligations", "case-obligation-actions", "case-obligation-history", "case-obligation-version"].includes(path)) return personalCaseHttp(method,url,context);
   if (["attachments", "attachment-content", "attachment-actions", "attachment-links"].includes(path)) return personalAttachmentHttp(method, url, context);
   if (path === "export-content") return personalExportHttp(url, context);
@@ -35,12 +39,22 @@ export async function personalHttp(method: string, url: URL, context: {
     if (!service) throw new HttpError(503, "本机解锁服务尚未就绪");
     if (method === "POST") {
       const body = requireObject(await context.readJson());
-      assertOnlyKeys(body, ["action", "expectedRevision", "expectedVaultGeneration"]);
+      assertOnlyKeys(body, ["action", "expectedRevision", "expectedVaultGeneration", "expectedNodeId"]);
       if (body.action !== "enable" && body.action !== "use" && body.action !== "revoke") throw new HttpError(400, "未知本机解锁操作");
       for (const key of ["expectedRevision", "expectedVaultGeneration"] as const) {
         if (!Number.isSafeInteger(body[key]) || (body[key] as number) < 0) throw new HttpError(400, `${key} 无效`);
       }
-      service[body.action](body.expectedRevision as number, body.expectedVaultGeneration as number);
+      const expectedNodeId = requireText(body.expectedNodeId, "expectedNodeId", 200);
+      const controller = new AbortController(), abort = () => controller.abort();
+      const closed = () => { if (!context.response.writableFinished) abort(); };
+      context.request.once("aborted", abort); context.response.once("close", closed);
+      if (context.request.aborted || context.response.destroyed) abort();
+      try {
+        await service[body.action](body.expectedRevision as number, body.expectedVaultGeneration as number, expectedNodeId, controller.signal);
+        if (!controller.signal.aborted && !context.response.destroyed) context.reply(200, service.status());
+      } catch (error) { if (!controller.signal.aborted && !context.response.destroyed) throw error; }
+      finally { context.request.removeListener("aborted", abort); context.response.removeListener("close", closed); }
+      return true;
     }
     context.reply(200, service.status());
     return true;
@@ -77,22 +91,22 @@ export async function personalHttp(method: string, url: URL, context: {
     const body = requireObject(await context.readJson());
     if (path === "dispatch-grants") {
       if (body.action === "revoke") {
-        assertOnlyKeys(body, ["action", "id", "revision"]);
-        context.reply(200, context.dispatch.revokeGrant(requireText(body.id,"id",128), body.revision as number));
+        assertOnlyKeys(body, ["action", "id", "revision", "expected"]);
+        context.reply(200, context.dispatch.revokeOwnerGrant(requireText(body.id,"id",128), body.revision as number, parsePersonalWriteBoundary(body.expected)));
       } else if (body.action === "create") {
-        assertOnlyKeys(body, ["action", "grant"]);
+        assertOnlyKeys(body, ["action", "grant", "expected"]);
         const grant = requireObject(body.grant);
-        assertOnlyKeys(grant, ["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding"]);
-        context.reply(201, context.dispatch.createGrant(grant as unknown as DispatchGrantInput));
+        assertOnlyKeys(grant, ["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding"]);
+        context.reply(201, context.dispatch.createOwnerGrant(grant as unknown as DispatchGrantInput, parsePersonalWriteBoundary(body.expected)));
       } else throw new HttpError(400,"未知授权操作");
     } else if (body.action === "cancel") {
-      assertOnlyKeys(body,["action","id","revision"]);
-      context.reply(200,context.dispatch.cancel(requireText(body.id,"id",128),body.revision as number));
+      assertOnlyKeys(body,["action","id","revision","expected"]);
+      context.reply(200,context.dispatch.cancelOwner(requireText(body.id,"id",128),body.revision as number, parsePersonalWriteBoundary(body.expected)));
     } else if (body.action === "enqueue") {
-      assertOnlyKeys(body,["action","intent"]);
+      assertOnlyKeys(body,["action","intent","expected"]);
       const intent=requireObject(body.intent);
       assertOnlyKeys(intent,["id","grantId","grantRevision","hostId","connectionId","sessionId","nativeRequestId","recordRevisions","expiresAt","maxCostMicros","payload"]);
-      context.reply(202,context.dispatch.enqueue(intent as unknown as DispatchInput));
+      context.reply(202,context.dispatch.enqueueOwner(intent as unknown as DispatchInput, parsePersonalWriteBoundary(body.expected)));
     } else throw new HttpError(400,"未知出站操作");
     return true;
   }
@@ -138,10 +152,11 @@ export async function personalHttp(method: string, url: URL, context: {
       context.reply(200, body.action === "initialize" ? await vault.initialize(passphrase) : await vault.unlock(passphrase));
     } else throw new HttpError(400, "未知资料库操作");
   } else if (path === "spaces") {
-    assertOnlyKeys(body, ["name"]);
-    context.reply(201, vault.createSpace(requireText(body.name, "name", 100)));
+    assertOnlyKeys(body, ["name", "expected"]);
+    context.reply(201, vault.createOwnerSpace(requireText(body.name, "name", 100), parsePersonalWriteBoundary(body.expected)));
   } else if (path === "records") {
-    assertOnlyKeys(body, ["record", "edit"]);
+    assertOnlyKeys(body, ["record", "edit", "expected"]);
+    const expected = parsePersonalWriteBoundary(body.expected);
     const record = requireObject(body.record);
     assertOnlyKeys(record, ["spaceId", "kind", "semanticKey", "text", "source", "purposes", "validUntil", "caseId"]);
     const source = requireObject(record.source);
@@ -152,13 +167,14 @@ export async function personalHttp(method: string, url: URL, context: {
       if (!Number.isSafeInteger(raw.revision) || (raw.revision as number) < 1) throw new HttpError(400, "revision 无效");
       edit = { id: requireText(raw.id, "id", 200), revision: raw.revision as number };
     }
-    context.reply(edit ? 200 : 201, vault.saveRecord(record as unknown as PersonalRecordInput, edit));
+    context.reply(edit ? 200 : 201, vault.saveOwnerRecord(record as unknown as PersonalRecordInput, expected, edit));
   } else {
-    assertOnlyKeys(body, ["action", "spaceId", "id", "revision"]);
+    assertOnlyKeys(body, ["action", "spaceId", "id", "revision", "expected"]);
+    const expected = parsePersonalWriteBoundary(body.expected);
     const spaceId = requireText(body.spaceId, "spaceId", 200), id = requireText(body.id, "id", 200);
     if (!Number.isSafeInteger(body.revision) || (body.revision as number) < 1) throw new HttpError(400, "revision 无效");
-    if (body.action === "delete") context.reply(200, vault.deleteRecord(spaceId, id, body.revision as number));
-    else if (body.action === "confirm") context.reply(200, vault.confirmRecord(spaceId, id, body.revision as number));
+    if (body.action === "delete") context.reply(200, vault.deleteOwnerRecord(spaceId, id, body.revision as number, expected));
+    else if (body.action === "confirm") context.reply(200, vault.confirmOwnerRecord(spaceId, id, body.revision as number, expected));
     else throw new HttpError(400, "未知资料操作");
   }
   return true;

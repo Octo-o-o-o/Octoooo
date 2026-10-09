@@ -2,7 +2,11 @@ import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contract
 
 export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
   if ((method === "GET" || method === "POST") && path === "/v3/owner/personal/local-unlock") return "personal-local-unlock";
+  if (method === "POST" && ["/v3/owner/personal/mandates","/v3/owner/personal/mandate-actions"].includes(path)) return "personal-mandate";
   if (method === "GET") {
+    if(path === "/v3/owner/personal/mandates") return "personal-mandates";
+    if(path === "/v3/owner/personal/mandate-history") return "personal-mandate-history";
+    if(path === "/v3/owner/personal/mandate-version") return "personal-mandate-version";
  if(path==="/v3/owner/personal/case-obligation-history")return "personal-obligation-history";
  if(path==="/v3/owner/personal/case-obligation-version")return "personal-obligation-version";
     if(path==="/v3/owner/personal/case-obligations")return "personal-obligations";

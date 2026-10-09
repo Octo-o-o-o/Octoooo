@@ -1,3 +1,4 @@
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import { expect, it } from "vitest";
 import { OwnerClient } from "../apps/web/src/owner/client.js";
 import { r6Gateway, owner, source } from "./helpers/r6-gateway.js";
@@ -10,7 +11,7 @@ it.each(["node", "fastify"] as const)("UPGRADE.T02.974 %s Owner readable export 
     await client.request(api + "vault", { method: "POST", body: JSON.stringify({ action: "initialize", passphrase: "readable-http-public-fixture-phrase" }) });
     const record = { spaceId: "unified", kind: "fact", semanticKey: "export-http", text: "原文 ``` <sample> 逐字保留", purposes: ["reply"], validUntil: null, caseId: null,
       source: { namespace: "export-http-fixture", eventId: "record", revision: 1, actor: "owner", derivedFrom: [] } };
-    expect((await f.request(api + "records", owner, "POST", { record })).status).toBe(201);
+    expect((await f.request(api + "records", owner, "POST", { expected: fixtureBoundary(f),  record })).status).toBe(201);
     const device = await f.pair("readable-export-boundary");
     for (const token of [source, device.token, "wrong-token"]) expect((await f.request(path, token)).status).toBe(401);
     const response = await client.downloadPersonalExport(path, { signal: new AbortController().signal });

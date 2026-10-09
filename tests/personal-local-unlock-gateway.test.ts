@@ -13,7 +13,7 @@ it.each(["node", "fastify"] as const)("UPGRADE.T01.950 %s local-unlock is off by
     const setting = await (await f.request(api + "local-unlock", owner)).json() as PersonalLocalUnlockStatus;
     expect(validOwnerHttpContract("personal-local-unlock", setting)).toBe(true);
     expect(setting).toMatchObject({ enabled: false, availability: "unavailable", revision: 0 });
-    const body = { action: "enable", expectedRevision: 0, expectedVaultGeneration: vault.vaultGeneration };
+    const body = { action: "enable", expectedNodeId: vault.nodeId, expectedRevision: 0, expectedVaultGeneration: vault.vaultGeneration };
     expect((await f.request(api + "local-unlock", owner, "POST", body)).status).toBe(503);
     const device = await f.pair("local-unlock-boundary");
     for (const token of [source, device.token, "wrong-token"]) {
@@ -31,12 +31,13 @@ it.skipIf(process.platform !== "win32").each(["node", "fastify"] as const)("UPGR
   const client = new OwnerClient(f.url); client.bind(owner);
   const status = () => client.request<PersonalVaultStatus>(api + "vault");
   const settings = () => client.request<PersonalLocalUnlockStatus>(api + "local-unlock");
+  let expectedNodeId: string;
   const change = (action: string, revision: number, generation: number) => client.request<PersonalLocalUnlockStatus>(api + "local-unlock", {
-    method: "POST", body: JSON.stringify({ action, expectedRevision: revision, expectedVaultGeneration: generation }),
+    method: "POST", body: JSON.stringify({ action, expectedNodeId, expectedRevision: revision, expectedVaultGeneration: generation }),
   });
   try {
     await client.request(api + "vault", { method: "POST", body: JSON.stringify({ action: "initialize", passphrase: phrase }) });
-    const first = await status();
+    const first = await status(); expectedNodeId = first.nodeId!;
     expect(await settings()).toMatchObject({ availability: "available", enabled: false });
     const enabled = await change("enable", 0, first.vaultGeneration);
     expect(enabled).toMatchObject({ enabled: true, revision: 1, location: "gateway-node", requiresExplicitAction: true });

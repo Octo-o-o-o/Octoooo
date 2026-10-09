@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { PersonalRecord, PersonalRecordKind, PersonalRecordSearchResult, PersonalRecordSearchSnapshot, PersonalSpace, PersonalVaultStatus } from "@anyvia/contracts/types";
+import type { PersonalRecord, PersonalRecordKind, PersonalRecordSearchResult, PersonalRecordSearchSnapshot, PersonalSpace, PersonalVaultStatus, PersonalWriteBoundary } from "@anyvia/contracts/types";
 import type { OwnerClient } from "./client.js";
 import { t } from "../shared/i18n.js";
 import { PersonalImportPanel } from "./personal-import.js";
@@ -177,8 +177,17 @@ export function Personal({ client }: { client: OwnerClient }) {
     setDraft({ kind: record.kind, semanticKey: record.semanticKey, text: record.text, purposes: record.purposes.join(", "),
       validUntil: record.validUntil === null ? "" : new Date(record.validUntil - new Date(record.validUntil).getTimezoneOffset() * 60000).toISOString().slice(0, 16), caseId: record.caseId ?? "" });
   }
+  function captureRecordBoundary(selected: string): PersonalWriteBoundary {
+    const rendered = vault, observed = observedVault.current;
+    if (!rendered || !observed || rendered.state !== "unlocked" || observed.state !== "unlocked" || !rendered.nodeId ||
+      selected !== spaceId || selected !== activeSpace.current || rendered.nodeId !== observed.nodeId ||
+      rendered.authorityEpoch !== observed.authorityEpoch || rendered.vaultGeneration !== observed.vaultGeneration ||
+      rendered.restrictionSequence !== observed.restrictionSequence) throw new Error("资料范围或权限已变化，请刷新后重新核对。");
+    return { nodeId: rendered.nodeId, authorityEpoch: rendered.authorityEpoch, vaultGeneration: rendered.vaultGeneration, restrictionSequence: rendered.restrictionSequence };
+  }
   async function save(epoch: number) {
-    const result = await post<PersonalRecord>("records", { record: { spaceId, kind: draft.kind, semanticKey: draft.semanticKey.trim(), text: draft.text,
+    const expected = captureRecordBoundary(spaceId);
+    const result = await post<PersonalRecord>("records", { expected, record: { spaceId, kind: draft.kind, semanticKey: draft.semanticKey.trim(), text: draft.text,
       purposes: [...new Set(draft.purposes.split(/[,，]/).map(value => value.trim()).filter(Boolean))],
       validUntil: draft.validUntil ? new Date(draft.validUntil).getTime() : null, caseId: draft.caseId.trim() || null,
       source: { namespace: "owner-console", eventId: draftEvent.current, revision: 1, actor: "owner", derivedFrom: [] } },
@@ -189,7 +198,8 @@ export function Personal({ client }: { client: OwnerClient }) {
     if (epoch === generation.current) setMessage(result.state === "conflicted" ? t("owner.personal.conflict") : t("owner.personal.saved"));
   }
   async function recordAction(epoch: number, record: PersonalRecord, action: "delete" | "confirm") {
-    await post("record-actions", { action, spaceId: record.spaceId, id: record.id, revision: record.revision });
+    const expected = captureRecordBoundary(record.spaceId);
+    await post("record-actions", { expected, action, spaceId: record.spaceId, id: record.id, revision: record.revision });
     if (epoch !== generation.current) return;
     setDeleting(null); setEditing(null); setDraft(emptyDraft()); await load(epoch, spaceId, query);
     if (epoch === generation.current) setMessage(action === "delete" ? t("owner.personal.deleted") : t("owner.personal.confirmed"));
@@ -212,8 +222,8 @@ export function Personal({ client }: { client: OwnerClient }) {
       : <>
         {vault.restoreQuarantined ? <p role="alert">{t("owner.personal.quarantined")}</p> : null}
         <section className="personal-card"><h2>{t("owner.personal.space")}</h2><label htmlFor="personal-space">{t("owner.personal.currentSpace")}</label><select id="personal-space" value={spaceId} disabled={busy} onChange={event => selectSpace(event.target.value)}>{spaces.map(space => <option key={space.id} value={space.id}>{space.name}</option>)}</select>
-          <details><summary>{t("owner.personal.newSpace")}</summary><form onSubmit={event => { event.preventDefault(); void run(async epoch => { const result = await post<PersonalSpace>("spaces", { name: spaceName }); if (epoch !== generation.current) return; clearSensitive(); await load(epoch, result.id); }); }}><label htmlFor="personal-space-name">{t("owner.personal.spaceName")}</label><input id="personal-space-name" required maxLength={100} value={spaceName} onChange={event => setSpaceName(event.target.value)} /><button className="btn" disabled={busy}>{t("owner.personal.createSpace")}</button></form></details></section>
-        {spaceId ? <PersonalAttachments key={`attachments:${spaceId}:${vault.vaultGeneration}`} client={client} spaceId={spaceId} /> : null}
+          <details><summary>{t("owner.personal.newSpace")}</summary><form onSubmit={event => { event.preventDefault(); void run(async epoch => { const result = await post<PersonalSpace>("spaces", { name: spaceName, expected: captureRecordBoundary(spaceId) }); if (epoch !== generation.current) return; clearSensitive(); await load(epoch, result.id); }); }}><label htmlFor="personal-space-name">{t("owner.personal.spaceName")}</label><input id="personal-space-name" required maxLength={100} value={spaceName} onChange={event => setSpaceName(event.target.value)} /><button className="btn" disabled={busy}>{t("owner.personal.createSpace")}</button></form></details></section>
+        {spaceId ? <PersonalAttachments key={`attachments:${spaceId}:${vault.nodeId}:${vault.authorityEpoch}:${vault.vaultGeneration}:${vault.restrictionSequence}`} client={client} spaceId={spaceId} boundary={{ nodeId: vault.nodeId!, authorityEpoch: vault.authorityEpoch, vaultGeneration: vault.vaultGeneration, restrictionSequence: vault.restrictionSequence }} /> : null}
         {spaceId ? <PersonalImportPanel key={`${spaceId}:${vault.vaultGeneration}`} client={client} spaceId={spaceId} onCommitted={() => void run(epoch => load(epoch, spaceId, query))} /> : <p>正在读取个人空间…</p>}
         <div className="personal-columns"><section className="personal-card"><h2>{editing ? t("owner.personal.edit") : t("owner.personal.newRecord")}</h2>
           <form onSubmit={event => { event.preventDefault(); void run(save); }}><fieldset disabled={busy || !spaceId}>

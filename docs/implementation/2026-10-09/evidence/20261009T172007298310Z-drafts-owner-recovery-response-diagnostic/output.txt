@@ -1,0 +1,24 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts [ artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts ]
+Error: Cannot find package '@anyvia/contracts/types' imported from C:/WorkSpace/Octoooo/apps/gateway/src/types.ts
+ ❯ apps/gateway/src/types.ts:1:1
+      1| export * from "@anyvia/contracts/types";
+       | ^
+      2| export type { Device } from "./modules/identity/domain/device.js";
+      3|
+ ❯ apps/gateway/src/gateway/protocol.ts:4:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  01:20:10
+   Duration  4.31s (transform 1.44s, setup 149ms, import 0ms, tests 0ms, environment 0ms)
+

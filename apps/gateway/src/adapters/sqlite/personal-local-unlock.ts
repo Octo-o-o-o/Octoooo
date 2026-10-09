@@ -35,16 +35,18 @@ export class PersonalLocalUnlock {
   }
   private path(row: Registration) { if (!/^[a-f0-9-]{36}$/.test(row.registration_id)) throw new ClientError("本机注册损坏", 422); return join(this.directory, `${row.registration_id}.json`); }
   private binding(row: Registration) { return JSON.stringify(["anyvia-local-unlock-v1", row.node_id, row.owner_id, row.registration_id, "vault-v1"]); }
-  private check(revision: number, generation: number, enabling = true) {
+  private check(revision: number, generation: number, expectedNodeId: string, enabling = true) {
     const status = this.vault.status(), row = this.row();
+    if(typeof expectedNodeId!=="string"||!expectedNodeId||expectedNodeId.length>200)throw new ClientError("缺少原始节点标识",400);
+    if(status.nodeId!==expectedNodeId)throw new ClientError("本机解锁节点已变化",409);
     if (!Number.isSafeInteger(revision) || revision < 0 || !Number.isSafeInteger(generation) || generation < 0 || revision !== (row?.revision ?? 0) || generation !== status.vaultGeneration) throw new ClientError("本机解锁设置已变化", 409);
     if (enabling && (!this.allowed || !localProtectionAvailable())) throw new ClientError("未启用本节点OS便利解锁", 503);
     if (enabling && (!status.initialized || status.restoreQuarantined)) throw new ClientError("恢复节点须重新建立信任", 409);
     return { status, row };
   }
   private audit(operation: string, row: Registration, time: number) { this.db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES(?,?,?,?)").run(operation, row.registration_id, row.revision, time); }
-  enable(revision: number, generation: number) {
-    const initial = this.check(revision, generation);
+  enable(revision: number, generation: number, expectedNodeId: string) {
+    const initial = this.check(revision, generation, expectedNodeId);
     if (initial.status.state !== "unlocked") throw new ClientError("请先解锁资料库", 423);
     if (initial.row?.enabled) return this.status();
     const row: Registration = { registration_id: randomUUID(), node_id: initial.status.nodeId!, owner_id: "owner", revision: revision + 1, enabled: 1 };
@@ -55,15 +57,15 @@ export class PersonalLocalUnlock {
       writePrivateFileExclusive(this.path(row), JSON.stringify({ version: 1, protectedKey: protectedKey.toString("base64"), envelope }));
       // Inactive orphan on failure is deliberately unusable; cleanup is separate from activation.
       this.vault.withObservedTime(time => this.db.transaction(() => {
-        this.check(revision, generation);
+        this.check(revision, generation, expectedNodeId);
         this.db.prepare("INSERT INTO personal_local_unlock VALUES(1,?,?,?,?,?) ON CONFLICT(singleton) DO UPDATE SET registration_id=excluded.registration_id,node_id=excluded.node_id,owner_id=excluded.owner_id,revision=excluded.revision,enabled=1").run(row.registration_id, row.node_id, row.owner_id, row.revision, 1);
         this.audit("vault.local_enabled", row, time);
       }).immediate());
       return this.status();
     } finally { wrapping.fill(0); }
   }
-  use(revision: number, generation: number) {
-    const { row, status } = this.check(revision, generation);
+  use(revision: number, generation: number, expectedNodeId: string) {
+    const { row, status } = this.check(revision, generation, expectedNodeId);
     if (!row?.enabled || row.node_id !== status.nodeId || row.owner_id !== "owner") throw new ClientError("本机解锁未启用", 409);
     let raw: Buffer | undefined, wrapping: Buffer | undefined;
     try {
@@ -76,15 +78,15 @@ export class PersonalLocalUnlock {
       const data = JSON.parse(raw.toString()) as { version: number; protectedKey: string; envelope: string };
       if (data.version !== 1 || typeof data.protectedKey !== "string" || typeof data.envelope !== "string") throw new ClientError("本机材料无效", 422);
       const binding = this.binding(row); wrapping = unprotectLocal(Buffer.from(data.protectedKey, "base64"), Buffer.from(binding));
-      return this.vault.unlockLocal(wrapping, data.envelope, binding, () => { const current = this.check(revision, generation).row; if (!current?.enabled || current.registration_id !== row.registration_id) throw new ClientError("本机解锁已撤销", 409); });
+      return this.vault.unlockLocal(wrapping, data.envelope, binding, () => { const current = this.check(revision, generation, expectedNodeId).row; if (!current?.enabled || current.registration_id !== row.registration_id) throw new ClientError("本机解锁已撤销", 409); });
     } catch (error) { if (error instanceof ClientError) throw error; throw new ClientError("本机解锁材料无效或不可用", 422); }
     finally { wrapping?.fill(0); raw?.fill(0); }
   }
 
-  revoke(revision: number, generation: number) {
-    const { row } = this.check(revision, generation, false); if (!row?.enabled) return this.status();
+  revoke(revision: number, generation: number, expectedNodeId: string) {
+    const { row } = this.check(revision, generation, expectedNodeId, false); if (!row?.enabled) return this.status();
     this.vault.withObservedTime(time => this.db.transaction(() => {
-      this.check(revision, generation, false);
+      this.check(revision, generation, expectedNodeId, false);
       this.db.prepare("UPDATE personal_local_unlock SET enabled=0,revision=revision+1 WHERE singleton=1").run();
       this.audit("vault.local_revoked", { ...row, revision: revision + 1 }, time);
     }).immediate());

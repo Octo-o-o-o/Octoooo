@@ -1,0 +1,2 @@
+$ tsx scripts/build-api-index.ts
+HTTP/WS operation indices match the runtime registry and canonical schema hashes

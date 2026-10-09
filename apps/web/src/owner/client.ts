@@ -18,7 +18,8 @@ export class OwnerClient {
     if (!kind) throw new Error("Not an owner API");
     if (url.origin !== this.base || !this.token) throw new Error(t("owner.client.message001"));
     const generation = this.generation, signal = options.signal ?? AbortSignal.timeout(15000);
-    const response = await fetch(url, { ...options, signal, redirect: "error", credentials: "omit", cache: "no-store", headers: { Authorization: `Bearer ${this.token}`, "Content-Type": options.body instanceof Uint8Array || options.body instanceof Blob ? "application/octet-stream" : "application/json", "Octoooo-Protocol-Version": "1.1.0", "Octoooo-Consumption-Version": "1" } });
+    const boundaryHeader = new Headers(options.headers).get("X-Anyvia-Personal-Boundary");
+    const response = await fetch(url, { ...options, signal, redirect: "error", credentials: "omit", cache: "no-store", headers: { Authorization: `Bearer ${this.token}`, "Content-Type": options.body instanceof Uint8Array || options.body instanceof Blob ? "application/octet-stream" : "application/json", "Octoooo-Protocol-Version": "1.1.0", "Octoooo-Consumption-Version": "1", ...(boundaryHeader === null ? {} : { "X-Anyvia-Personal-Boundary": boundaryHeader }) } });
     if (generation !== this.generation) throw new Error(t("owner.client.message002"));
     if ([401, 403].includes(response.status)) { this.bind(""); for (const listener of this.invalidated) listener(); throw new Error(t("owner.client.message003")); }
     let body: unknown;

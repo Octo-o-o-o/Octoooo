@@ -1,3 +1,4 @@
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import { expect, it } from "vitest";
 import { validOwnerHttpContract } from "@anyvia/contracts/owner";
 import type { PersonalRecord, PersonalRecordHistory, PersonalRecordVersion } from "@anyvia/contracts/types";
@@ -11,9 +12,9 @@ it("UPGRADE.T02.520 history HTTP is owner-only, paged, immutable and never curre
     expect((await fixture.request(base + "vault", owner, "POST", { action: "initialize", passphrase: "history-http-recovery-test-phrase" })).status).toBe(200);
     const record = { spaceId: "unified", kind: "fact", semanticKey: "版本正文", text: "最初的敏感正文", purposes: ["delivery"], validUntil: null, caseId: null,
       source: { namespace: "history-http", eventId: "event-one", revision: 1, actor: "owner", derivedFrom: [] } };
-    let current = await (await fixture.request(base + "records", owner, "POST", { record })).json() as PersonalRecord;
+    let current = await (await fixture.request(base + "records", owner, "POST", { expected: fixtureBoundary(fixture),  record })).json() as PersonalRecord;
     for (const text of ["第二版更正", "当前第三版"]) {
-      const edited = await fixture.request(base + "records", owner, "POST", { record: { ...record, text }, edit: { id: current.id, revision: current.revision } });
+      const edited = await fixture.request(base + "records", owner, "POST", { expected: fixtureBoundary(fixture),  record: { ...record, text }, edit: { id: current.id, revision: current.revision } });
       expect(edited.status).toBe(200); current = await edited.json() as PersonalRecord;
     }
     const query = new URLSearchParams({ spaceId: "unified", id: current.id, limit: "1" });
@@ -42,9 +43,9 @@ it("UPGRADE.T02.520 history HTTP is owner-only, paged, immutable and never curre
     }
     query.set("cursor", first.nextCursor! + "x");
     expect([400, 409]).toContain((await fixture.request(base + "record-history?" + query, owner)).status);
-    const otherSpace = await (await fixture.request(base + "spaces", owner, "POST", { name: "隔离空间" })).json() as { id: string };
+    const otherSpace = await (await fixture.request(base + "spaces", owner, "POST", { expected: fixtureBoundary(fixture),  name: "隔离空间" })).json() as { id: string };
     expect((await fixture.request(versionPath.replace("spaceId=unified", `spaceId=${otherSpace.id}`), owner)).status).toBe(404);
-    const deleted = await fixture.request(base + "record-actions", owner, "POST", { action: "delete", spaceId: "unified", id: current.id, revision: current.revision });
+    const deleted = await fixture.request(base + "record-actions", owner, "POST", { expected: fixtureBoundary(fixture),  action: "delete", spaceId: "unified", id: current.id, revision: current.revision });
     expect(deleted.status).toBe(200);
     expect((await fixture.request(versionPath, owner)).status).toBe(404);
     query.delete("cursor");

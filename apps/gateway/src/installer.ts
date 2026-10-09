@@ -140,7 +140,12 @@ async function main(): Promise<void> {
     if (!response.ok) throw new Error(`网关未就绪或凭据不匹配 (${response.status})`);
     console.log(JSON.stringify({ ready: true, home })); return;
   }
-  const gateway = new Gateway(config);
+  let localProtectionHost = null;
+  if (process.platform === "darwin" && Number(process.env.ANYVIA_DESKTOP_PARENT_PID) === process.ppid) {
+    try { const bridge = await import("./desktop/managed-desktop-host.mjs"); localProtectionHost = bridge.managedDesktopHost(); }
+    catch { /* Plain CLI has no private app-owned channel; provider stays unavailable. */ }
+  }
+  const gateway = new Gateway(config, { localProtectionHost });
   const address = await gateway.start();
   console.log(JSON.stringify({ event: "gateway.started", ...address, owner: `${address.url}/owner`, home, config: envFile }));
   for (const signal of ["SIGTERM", "SIGINT"] as const) process.once(signal, () => {

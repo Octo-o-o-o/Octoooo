@@ -61,6 +61,7 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
     let resources: URL
     private(set) var ownerToken = ""
     private(set) var process: Process?
+    private var localUnlockBroker: DesktopLocalUnlockBroker?
     private var lockFD: Int32 = -1
     private var monitor: Task<Void, Never>?
     var onUnavailable: (() -> Void)?
@@ -191,7 +192,10 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
             try await readDescription(); try acquireLock()
             if await probe() { phase = .external; message = "已连接匹配的外部网关；停止操作由其原启动方式管理。"; beginMonitoring(); return }
             let child = Process()
-            child.executableURL = node; child.arguments = [launcher.path, "start", "--home", home.path]
+            child.executableURL = node
+            let localBroker = packagedLocalUnlockBroker()
+            let entry = localBroker == nil ? launcher : resources.appendingPathComponent("gateway/runtime/desktop-bootstrap.mjs")
+            child.arguments = [entry.path, "start", "--home", home.path]
             var env = environment(); env["ANYVIA_DESKTOP_PARENT_PID"] = String(getpid()); child.environment = env
             child.currentDirectoryURL = home; child.standardInput = FileHandle.nullDevice
             let log = home.appendingPathComponent("desktop.log")
@@ -200,14 +204,16 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
             guard fd >= 0 else { throw DesktopFailure(message: "无法打开私有运行日志。") }
             let output = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
             child.standardOutput = output; child.standardError = output
+            if let localBroker { localBroker.configure(child); localUnlockBroker = localBroker }
             child.terminationHandler = { [weak self] ended in
                 Task { @MainActor in
                     guard let self, self.process === ended else { return }
+                    self.localUnlockBroker?.close(); self.localUnlockBroker = nil
                     self.process = nil; self.onUnavailable?()
                     if self.phase != .stopping { self.phase = .failed; self.message = "网关已退出（\(ended.terminationStatus)）。请检查端口及运行日志后重试。" }
                 }
             }
-            process = child; try child.run()
+            process = child; try child.run(); localBroker?.started()
             for _ in 0..<40 {
                 guard child.isRunning else { throw DesktopFailure(message: "网关启动失败。端口可能已被占用；可在停止状态修改端口。详见运行日志。") }
                 if await probe() {
@@ -224,7 +230,7 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
     }
     func stop(persist: Bool = true) async {
         guard let child = process else { return }
-        phase = .stopping; onUnavailable?()
+        phase = .stopping; localUnlockBroker?.close(); localUnlockBroker = nil; onUnavailable?()
         if child.isRunning { child.terminate() }
         for _ in 0..<100 {
             if !child.isRunning { break }

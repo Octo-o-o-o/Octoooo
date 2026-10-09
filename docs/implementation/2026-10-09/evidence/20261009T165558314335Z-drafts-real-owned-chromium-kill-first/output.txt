@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/personal-drafts-development/tests/drafts-kill-offline-browser.test.ts (1 test | 1 failed) 15478ms
+   × DRAFT actual owned Chromium process kill then cold offline encrypted recovery 15477ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/personal-drafts-development/tests/drafts-kill-offline-browser.test.ts > DRAFT actual owned Chromium process kill then cold offline encrypted recovery
+Error: Owned Chromium exited during launch: 
+ ❯ ownedChromium artifacts/personal-drafts-development/tests/drafts-kill-offline-browser.test.ts:15:334
+
+ ❯ artifacts/personal-drafts-development/tests/drafts-kill-offline-browser.test.ts:26:68
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ ownedChromium artifacts/personal-drafts-development/tests/drafts-kill-offline-browser.test.ts:15:17
+ ❯ artifacts/personal-drafts-development/tests/drafts-kill-offline-browser.test.ts:26:62
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  00:56:00
+   Duration  19.83s (transform 1.47s, setup 143ms, import 4.00s, tests 15.48s, environment 0ms)
+

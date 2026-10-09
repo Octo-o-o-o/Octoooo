@@ -5,7 +5,7 @@
 
 ## 恢复与基线
 
-- 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。检索检查点：`27dae030706dc9994dd311ab61316a91256c4b94`。附件检查点：`218b56e93d6a3d8b47c4c873b1750ceadedf7642`；本机解锁/导出检查点 `070de009a99a602ec1414a177544ce14a3ea4a80`；Case 基础检查点 `c175d72d0a428c2016dfbcfb96e268fb309e013a`；后续责任项/身份修复仍在工作区，检查点不是验收候选或 RC。
+- 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。检索检查点：`27dae030706dc9994dd311ab61316a91256c4b94`。附件检查点：`218b56e93d6a3d8b47c4c873b1750ceadedf7642`；本机解锁/导出检查点 `070de009a99a602ec1414a177544ce14a3ea4a80`；Case 基础检查点 `c175d72d0a428c2016dfbcfb96e268fb309e013a`；责任项/本人结项/身份检查点 `0c414047c56df6585260114398c4243943c3965b`；后续Mandate仍在工作区，检查点不是验收候选或 RC。
 - 开始时已有未跟踪目录：`design-demos/`、`docs/plan/2026-10-09-complete-implementation/`，保留原状。
 - 源码恢复包：`artifacts/complete-upgrade-recovery/20261009/source.bundle`，SHA256 `8B0B39A60DB16977627CC83D04A464BD8FB0C5BF0B1545440E138B8C9ED551DB`。
 - 用户输入恢复包：`artifacts/complete-upgrade-recovery/20261009/user-inputs.tar`，SHA256 `D9608F7E835638571DDF471887CD8F7DEEC0634FF1370A935F99C9E8491EACDF`。
@@ -22,7 +22,7 @@
 | W01 | in_progress | 领域合同、安全不变量与威胁模型 |
 | W02 | in_progress | legacy 入口依赖解析/参考原型 lint 修复；工具链隔离实测；持久出站底座 |
 | W03 | in_progress | 已接生产 Owner API 的加密资料、来源/候选/删除/空间；TXT/Markdown/JSON 候选导入接线；完整性能、密钥和历史往返仍待完成 |
-| W04 | in_progress | Case 加密聚合、历史/控制、唯一 Grant 关联及 Owner HTTP/全页已接线；Obligation/Mandate/原生本人请求未完成 |
+| W04 | in_progress | Case 加密聚合、历史/控制、唯一 Grant 关联及 Owner HTTP/全页已接线；Obligation/本人结项已接线且已回归；Mandate生产增量56项通过，完整委托UI/真实compiler/原生本人请求仍在实现 |
 | W05 | not_started | 等待处理/披露合同与受控 MCP 接线 |
 | W06 | in_progress | 正式 React 个人资料与文件导入页面接真实 API，尚非完整首页/onboarding/成果 |
 | W07—W17 | not_started | 按冻结依赖推进，未以历史证据结项 |
@@ -167,3 +167,24 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - 当前准备保存Obligation/closure/ownerId增量检查点。下一正式集成为Mandate34文件（原32+review修复）；根隔离stage已解决schema冲突、将新review迁移移到Mandate表建立后、用窄participant接口消type环。尚未运行Mandate业务测试，不能算完成。
 - 新发现并保留W03缺口：records/record-actions未强制客户端原四字段write boundary。已分工做真实慢body跨lock/unlock反例和生产修复，离线草稿提交不得在修复前宣称安全。
 - Mac29文件隔离合并预览已含CLOEXEC修复与私有addon打包接线，尚未正式合并/运行新候选。加密离线草稿继续隔离冷启动/进程终止验证；HumanRequest正在实现真实Codex官方JSON-RPC方向，账户业务执行未发生。
+
+
+## 2026-10-10 01:28 持续实施位置
+
+- HEAD仍为0c414047；后续Mandate、Owner全部相邻写入原始边界、Mac异步本机解锁生产增量已在工作区，未RC。恢复点见各增量文档。
+- Mandate5文件56/56；原始record边界21/21；相邻HTTP九文件20/20；相邻失败夹具修正两文件40/40；Mac六文件51/51均有实际稳定运行证据。真实OS Keychain、签名安装包和真实provider未验收。
+- 第二轮完整gate正在执行，build/lint/typecheck/client/boundaries/traceability已通过；Node全量结果尚待完成。首轮因mjs builtin imports和type-only import lint失败，已修并保留证据。
+- Human49文件仍ignored草案：artifacts/w04-human-request-development；root三方stage artifacts/human-root-review-stage；独立审查4文件修复与8反例 artifacts/w04-human-request-review，另旧pending supersede增量 artifacts/w04-human-request-review-pending-fix。先合原包跑真实反例，再三方合独立修复（保留Dispatch Owner expected参数和clock独立提交）。
+- 原生Codex Human高影响批准默认拒绝；新的真实WebAuthn/Owner全页增量在artifacts/w04-human-ui-auth-development继续，虚拟认证器密码学4项仅协议证据。实际账户/硬件/可信消费对账未完成。
+- 加密草稿仍ignored artifacts/personal-drafts-development；三引擎真实停服冷启动已通过，WinWebKit离线仿真/非Chromium进程kill未通过或未实现；正在回归真实恢复与补UI删除整理，尚未正式合入。五类输入/媒体/原生与跨设备不因此算完成。
+- baseline_inventory转入W04/W05两类资料授权ledger增量，保持唯一Dispatch行动权威；不以synthetic身份冒称真实provider接通。local_unlock_ui负责草稿；provider_research负责Human UI/WebAuthn。根仍负责正式源整合、证据和回归。
+- 所有工作包仍未完整关闭；最终四角度审查、7日日用、真实设备/后端与统一签名RC未开始，不得提前宣布完成或上线。
+
+## 2026-10-10 01:43 持续实施位置
+
+- Mandate、全部相邻Owner原始写入边界、Mac异步OS保护已整合。172450767974Z完整gate通过：148文件1635pass/2skip；唯一source drift为本状态文档，代码测试未变、制品稳定，未隐去此标记。
+- 首次三引擎173127960279Z为30pass/18fail：导出夹具遗漏expected及附件刷新恢复提示不完整。窄修后173821475319Z三个受影响文件三引擎27/27、174106787379Z类型检查通过，源码/制品稳定。174158204936Z真实test:delivery通过，生成artifacts/architecture-delivery-ZtLHbO，仍为未签名开发交付证据，不是RC或实际Mac Keychain验收。
+- Human49整合stage更新为artifacts/human-root-review-stage-after-mac；独立4修复+T03.530–538预览在artifacts/human-reviewed-root-stage，已处理canonical LF差异及Dispatch expected/clock共存，正式尚未应用。下一步保存检查点，合原49+9反例取得真实红，再合修复/生成合同/受影响回归。
+- 草稿冻结候选173842194274Z三引擎33pass/3skip，仍ignored；精确ZIP86a4b180472b6d6793fac8f00a35e2802c55bd71c0af5c6aad5efe4f518dc11b。需要根核验/正式三方整合后再验。仅PersonalRecord UI，不代表其余四类草稿、媒体或跨设备已实现。local_unlock_ui继续补可合入manifest并研究真实全量密钥轮换。
+- provider_research继续Human全页/操作绑定WebAuthn；baseline_inventory继续真实两类隐私授权ledger，远程主体目录仍缺，不接受Owner自报身份。会话/呈现/认证过期密文有界整理是可实施残留，不能标外部阻塞。
+- 工作仍in_progress。真实provider账户、物理设备、云备份、签名及7日日用等未验收；最终四角度审查、统一RC及上线未完成。

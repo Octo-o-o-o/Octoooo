@@ -1,0 +1,69 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-record-boundary.test.ts" "-t" "T02.461"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-record-boundary.test.ts (21 tests | 8 failed | 13 skipped) 12653ms
+   × UPGRADE.T02.461 real node missing-boundary slow create body cannot cross lock/unlock 1687ms
+   × UPGRADE.T02.461 real node missing-boundary slow update body cannot cross lock/unlock 1513ms
+   × UPGRADE.T02.461 real node missing-boundary slow confirm body cannot cross lock/unlock 1552ms
+   × UPGRADE.T02.461 real node missing-boundary slow delete body cannot cross lock/unlock 1657ms
+   × UPGRADE.T02.461 real fastify missing-boundary slow create body cannot cross lock/unlock 1716ms
+   × UPGRADE.T02.461 real fastify missing-boundary slow update body cannot cross lock/unlock 1525ms
+   × UPGRADE.T02.461 real fastify missing-boundary slow confirm body cannot cross lock/unlock 1497ms
+   × UPGRADE.T02.461 real fastify missing-boundary slow delete body cannot cross lock/unlock 1504ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real node missing-boundary slow create body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real fastify missing-boundary slow create body cannot cross lock/unlock
+AssertionError: expected 201 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 201
+
+ ❯ slowBody tests/personal-record-boundary.test.ts:74:28
+     72|     expect((await f.request(base + "vault", owner, "POST", { action: "…
+     73|     pending!.end(bytes.subarray(-1));
+     74|     expect(await response).toBe(withBoundary ? 409 : 400);
+       |                            ^
+     75|     expect(vault.records("unified", "", true)).toMatchObject([{ id: re…
+     76|     expect(vault.recordHistory("unified", record.id).entries).toHaveLe…
+ ❯ tests/personal-record-boundary.test.ts:41:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real node missing-boundary slow update body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real node missing-boundary slow confirm body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real node missing-boundary slow delete body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real fastify missing-boundary slow update body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real fastify missing-boundary slow confirm body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real fastify missing-boundary slow delete body cannot cross lock/unlock
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ slowBody tests/personal-record-boundary.test.ts:74:28
+     72|     expect((await f.request(base + "vault", owner, "POST", { action: "…
+     73|     pending!.end(bytes.subarray(-1));
+     74|     expect(await response).toBe(withBoundary ? 409 : 400);
+       |                            ^
+     75|     expect(vault.records("unified", "", true)).toMatchObject([{ id: re…
+     76|     expect(vault.recordHistory("unified", record.id).entries).toHaveLe…
+ ❯ tests/personal-record-boundary.test.ts:41:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 13 skipped (21)
+   Start at  01:00:50
+   Duration  17.74s (transform 1.94s, setup 200ms, import 4.56s, tests 12.65s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

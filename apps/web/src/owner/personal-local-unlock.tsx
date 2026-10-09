@@ -49,7 +49,7 @@ export function PersonalLocalUnlock({ client, vault, onChanged }: {
     setBusy(true); setMessage(""); setConsent(false); setConfirmRevoke(false);
     try {
       const result = await client.request<PersonalLocalUnlockStatus>(endpoint, { method: "POST", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
-        body: JSON.stringify({ action, expectedRevision: status.revision, expectedVaultGeneration: vault.vaultGeneration }) });
+        body: JSON.stringify({ action, expectedNodeId: status.nodeId, expectedRevision: status.revision, expectedVaultGeneration: vault.vaultGeneration }) });
       if (epoch !== sequence.current || controller.signal.aborted || document.hidden) return;
       if (result.nodeId !== vault.nodeId) throw new Error("资料节点已改变，请刷新资料后重试。");
       setStatus(result); setVerified(true);

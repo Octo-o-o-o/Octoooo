@@ -58,7 +58,39 @@
       ]
     },
     "communicationHost": {
-      "const": "owner"
+      "anyOf": [
+        {
+          "const": "owner"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "source"
+            },
+            "registrationId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+            },
+            "sourcePrincipal": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+            },
+            "registryRevision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "registrationId",
+            "sourcePrincipal",
+            "registryRevision"
+          ]
+        }
+      ]
     },
     "rawStatement": {
       "type": "string",
@@ -175,6 +207,75 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 9007199254740991
+    },
+    "hostRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "hostHandoff": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "target": {
+              "anyOf": [
+                {
+                  "const": "owner"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "source"
+                    },
+                    "registrationId": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+                    },
+                    "sourcePrincipal": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+                    },
+                    "registryRevision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "registrationId",
+                    "sourcePrincipal",
+                    "registryRevision"
+                  ]
+                }
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "status": {
+              "enum": [
+                "pending_reconciliation",
+                "ready_to_confirm"
+              ]
+            }
+          },
+          "required": [
+            "target",
+            "reason",
+            "status"
+          ]
+        }
+      ]
     }
   },
   "required": [

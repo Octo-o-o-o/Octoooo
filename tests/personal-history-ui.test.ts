@@ -1,3 +1,4 @@
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import { createServer } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
@@ -35,10 +36,10 @@ it("UPGRADE.T02.620 real owner history pages immutable versions and discards lat
   expect((await request("vault", { action: "initialize", passphrase: "history-ui-recovery-fixture-phrase" })).status).toBe(200);
   const input = { spaceId: "unified", kind: "preference", semanticKey: "历史测试主题", text: "历史私密正文-v1",
     source: { namespace: "history-ui", eventId: "stable-note", revision: 1, actor: "owner", derivedFrom: [] }, purposes: ["delivery"], validUntil: null, caseId: null };
-  const created = await request("records", { record: input }); expect(created.status).toBe(201);
+  const created = await request("records", { expected: fixtureBoundary(gateway),  record: input }); expect(created.status).toBe(201);
   let record = await created.json() as PersonalRecord;
   for (let revision = 2; revision <= 21; revision++) {
-    const edited = await request("records", { record: { ...input, text: `历史私密正文-v${revision}`, source: { ...input.source, revision } }, edit: { id: record.id, revision: record.revision } });
+    const edited = await request("records", { expected: fixtureBoundary(gateway),  record: { ...input, text: `历史私密正文-v${revision}`, source: { ...input.source, revision } }, edit: { id: record.id, revision: record.revision } });
     expect(edited.status).toBe(200); record = await edited.json() as PersonalRecord;
   }
   const browser = await ({ chromium, firefox, webkit })[engine].launch({ headless: true }); cleanup.push(() => browser.close());

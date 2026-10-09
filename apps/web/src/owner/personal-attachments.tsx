@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { PersonalAttachment, PersonalAttachmentLinks, PersonalRecord, PersonalRecordSearchResult, PersonalRecordSearchSnapshot } from "@anyvia/contracts/types";
+import type { PersonalAttachment, PersonalAttachmentLinks, PersonalRecord, PersonalRecordSearchResult, PersonalRecordSearchSnapshot, PersonalWriteBoundary } from "@anyvia/contracts/types";
 import type { OwnerClient } from "./client.js";
 import "./personal-attachments.css";
 
@@ -12,7 +12,7 @@ function size(bytes: number) { return `${bytes.toLocaleString()} 字节（${(byt
 const recordStates = { confirmed: "已确认", candidate: "候选", conflicted: "有冲突", deleted: "已删除" };
 const recordKinds = { fact: "事实", preference: "偏好", direction: "方向", observation: "观察", context: "情境", case_requirement: "事项要求" };
 
-function AttachmentLinksPanel({ client, spaceId, attachment }: { client: OwnerClient; spaceId: string; attachment: PersonalAttachment }) {
+function AttachmentLinksPanel({ client, spaceId, attachment, boundary }: { client: OwnerClient; spaceId: string; attachment: PersonalAttachment; boundary: PersonalWriteBoundary }) {
   const [links, setLinks] = useState<PersonalAttachmentLinks | null>(null);
   const [choices, setChoices] = useState<PersonalRecord[]>([]), [searchResult, setSearchResult] = useState<PersonalRecordSearchResult | null>(null);
   const [query, setQuery] = useState(""), [appliedQuery, setAppliedQuery] = useState("");
@@ -37,7 +37,7 @@ function AttachmentLinksPanel({ client, spaceId, attachment }: { client: OwnerCl
       if (generation === epoch.current && !closed.current) {
         setSelected(null); setUnlinking(null); setLinks(null); setChoices([]); setSearchResult(null); snapshot.current = null;
         const reason: unknown = request.signal.aborted ? request.signal.reason : failure;
-        setError(`${reason instanceof Error ? reason.message : "关联操作未完成。"} 请刷新关联与资料，重新选择当前版本后再操作。`);
+        setError(`${reason instanceof Error ? reason.message : "关联操作未完成。"} 请先刷新资料，再重新打开关联并核对当前版本后操作。`);
       }
     } finally { window.clearTimeout(timeout); if (timer.current === timeout) timer.current = null; if (generation === epoch.current) { setBusy(false); controller.current = null; } }
   }
@@ -76,7 +76,7 @@ function AttachmentLinksPanel({ client, spaceId, attachment }: { client: OwnerCl
   }
   async function mutate(action: "link" | "unlink", recordId: string, recordRevision: number, signal: AbortSignal, generation: number) {
     const result = await client.request<PersonalAttachmentLinks>(api + "attachment-links", { method: "POST", signal,
-      body: JSON.stringify({ action, spaceId, id: attachment.id, revision: attachment.revision, recordId, recordRevision }) });
+      body: JSON.stringify({ expected: boundary, action, spaceId, id: attachment.id, revision: attachment.revision, recordId, recordRevision }) });
     if (!current(generation, signal)) return;
     validateLinks(result); setLinks(result); setSelected(null); setUnlinking(null);
     setMessage(action === "link" ? "关联已保存。资料状态和用途没有因此改变，附件未发送给 Agent。" : "关联已解除。即使这是最后一条关联，独立附件仍保留；删除附件需另行确认。");
@@ -119,7 +119,7 @@ function AttachmentLinksPanel({ client, spaceId, attachment }: { client: OwnerCl
   </fieldset>;
 }
 
-export function PersonalAttachments({ client, spaceId }: { client: OwnerClient; spaceId: string }) {
+export function PersonalAttachments({ client, spaceId, boundary }: { client: OwnerClient; spaceId: string; boundary: PersonalWriteBoundary }) {
   const [attachments, setAttachments] = useState<PersonalAttachment[]>([]), [cursor, setCursor] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null), [deleting, setDeleting] = useState<string | null>(null);
   const [busy, setBusy] = useState(""), [error, setError] = useState(""), [message, setMessage] = useState("");
@@ -184,11 +184,12 @@ export function PersonalAttachments({ client, spaceId }: { client: OwnerClient; 
   }
   async function upload(signal: AbortSignal, epoch: number) {
     if (!file) throw new Error("请先选择要上传的原始文件。");
+    const expected = { ...boundary };
     const prepared = await client.request<PersonalAttachment>(api + "attachments", { method: "POST", signal,
-      body: JSON.stringify({ spaceId, fileName: file.name, mimeType: file.type || "application/octet-stream", byteLength: file.size, uploadId: uploadId.current }) });
+      body: JSON.stringify({ expected, spaceId, fileName: file.name, mimeType: file.type || "application/octet-stream", byteLength: file.size, uploadId: uploadId.current }) });
     if (epoch !== generation.current || signal.aborted) return;
     if (prepared.spaceId !== spaceId || prepared.byteLength !== file.size || prepared.fileName !== file.name) throw new Error("节点准备的附件与当前所选文件不一致，请刷新核对。");
-    const uploaded = prepared.state === "ready" ? prepared : await client.request<PersonalAttachment>(api + "attachment-content?" + new URLSearchParams({ spaceId, id: prepared.id, revision: String(prepared.revision) }), { method: "PUT", body: file, signal });
+    const uploaded = prepared.state === "ready" ? prepared : await client.request<PersonalAttachment>(api + "attachment-content?" + new URLSearchParams({ spaceId, id: prepared.id, revision: String(prepared.revision) }), { method: "PUT", body: file, signal, headers: { "X-Anyvia-Personal-Boundary": JSON.stringify(expected) } });
     if (epoch !== generation.current || signal.aborted) return;
     if (uploaded.state !== "ready" || uploaded.id !== prepared.id || uploaded.spaceId !== spaceId || uploaded.byteLength !== file.size) throw new Error("节点尚未确认当前附件保存完成，请刷新列表核对。");
     clearFile(); await list(signal, epoch);
@@ -258,10 +259,10 @@ export function PersonalAttachments({ client, spaceId }: { client: OwnerClient; 
       <div className="personal-actions"><button className="btn" disabled={!!busy || attachment.state !== "ready"} onClick={() => void perform("正在下载附件…", (signal, epoch) => download(attachment, signal, epoch), 30 * 60 * 1000)}>下载附件</button>
         <button className="btn" disabled={!!busy || attachment.state !== "ready"} onClick={() => setManaging(current => current === attachment.id ? null : attachment.id)}>{managing === attachment.id ? "收起关联管理" : "关联资料"}</button>
         <button className="btn" disabled={!!busy} onClick={() => setDeleting(attachment.id)}>删除附件</button></div>
-      {managing === attachment.id ? <AttachmentLinksPanel key={`${attachment.id}:${attachment.revision}`} client={client} spaceId={spaceId} attachment={attachment} /> : null}
+      {managing === attachment.id ? <AttachmentLinksPanel key={`${attachment.id}:${attachment.revision}`} client={client} spaceId={spaceId} attachment={attachment} boundary={boundary} /> : null}
       {deleting === attachment.id ? <div role="group" aria-label="确认删除附件"><p>确认从当前空间删除这个附件？外部副本不会被抹除，被备份固定的存储块可能仍被保留。</p>
         <button className="btn" disabled={!!busy} onClick={() => void perform("正在删除附件…", async (signal, epoch) => {
-          const result = await client.request<{ deleted: true; storageDisposition: "removed" | "retained_by_pin" | "retained_for_safety"; externalRetention: "not_erased" }>(api + "attachment-actions", { method: "POST", signal, body: JSON.stringify({ action: "delete", spaceId, id: attachment.id, revision: attachment.revision }) });
+          const result = await client.request<{ deleted: true; storageDisposition: "removed" | "retained_by_pin" | "retained_for_safety"; externalRetention: "not_erased" }>(api + "attachment-actions", { method: "POST", signal, body: JSON.stringify({ expected: boundary, action: "delete", spaceId, id: attachment.id, revision: attachment.revision }) });
           if (epoch !== generation.current || signal.aborted) return;
           setDeleting(null); await list(signal, epoch);
           if (epoch === generation.current) setMessage(result.storageDisposition === "retained_by_pin" ? "附件已从当前空间删除；被固定的存储块仍保留，外部副本未抹除。" : result.storageDisposition === "retained_for_safety" ? "附件已从当前空间删除；当前系统尚不能安全回收密文文件，存储块仍保留。外部副本未抹除。" : "附件已从当前空间删除；外部副本未抹除。");

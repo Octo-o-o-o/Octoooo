@@ -1,3 +1,4 @@
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import { createServer } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
@@ -68,7 +69,7 @@ it("UPGRADE.T02.204 owner UI uses real encrypted gateway for records, candidates
     expect(records.records[0]?.source.actor).toBe("owner");
     const input = { spaceId: "unified", kind: "preference", semanticKey: "候选主题", text: "候选私密正文", purposes: ["delivery"], validUntil: null, caseId: null,
       source: { namespace: "test-external-input", eventId: "candidate-1", revision: 1, actor: "model", derivedFrom: [] } };
-    expect((await gateway.request("/v3/owner/personal/records", owner, "POST", { record: input })).status).toBe(201);
+    expect((await gateway.request("/v3/owner/personal/records", owner, "POST", { expected: fixtureBoundary(gateway),  record: input })).status).toBe(201);
     await page.getByRole("button", { name: "刷新资料", exact: true }).click();
     const candidate = page.locator("article").filter({ hasText: "候选私密正文" });
     await candidate.getByText("明确偏好 · 候选，尚未用于上下文").waitFor();
@@ -78,7 +79,7 @@ it("UPGRADE.T02.204 owner UI uses real encrypted gateway for records, candidates
     expect(await page.getByTestId("personal-preview").innerText()).not.toContain("候选私密正文");
     await candidate.getByRole("button", { name: "确认此候选" }).click();
     await candidate.getByText("明确偏好 · 已确认").waitFor();
-    const conflictResponse = await gateway.request("/v3/owner/personal/records", owner, "POST", {
+    const conflictResponse = await gateway.request("/v3/owner/personal/records", owner, "POST", { expected: fixtureBoundary(gateway),
       record: { ...input, text: "冲突的另一份内容", source: { ...input.source, actor: "owner", eventId: "conflicting-owner-input" } },
     });
     expect((await conflictResponse.json() as PersonalRecord).state).toBe("conflicted");

@@ -1,0 +1,47 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+stdout | artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner revised target requires explicit recovery decision and separate save
+DRAFT_CANDIDATE {"root":"C:\\WorkSpace\\Octoooo\\artifacts\\personal-drafts-development\\runtime\\candidate-2026-10-09T17-19-01-491Z/dist/owner","artifactSHA256":"9a109f1984dd18120d228e009ea6bf2bc87d37658cabf434c854ed998f6edd2e"}
+
+stdout | artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner deleted target requires explicit recovery decision and separate save
+DRAFT_CANDIDATE {"root":"C:\\WorkSpace\\Octoooo\\artifacts\\personal-drafts-development\\runtime\\candidate-2026-10-09T17-19-01-491Z/dist/owner","artifactSHA256":"9a109f1984dd18120d228e009ea6bf2bc87d37658cabf434c854ed998f6edd2e"}
+
+ ❯ |chromium| artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts (3 tests | 2 failed) 20366ms
+   × DRAFT Owner revised target requires explicit recovery decision and separate save 2852ms
+   × DRAFT Owner deleted target requires explicit recovery decision and separate save 14902ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner revised target requires explicit recovery decision and separate save
+AssertionError: expected 200 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 200
+
+ ❯ artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts:19:465
+
+ ❯ fixtureRun artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts:13:273
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |chromium| artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner deleted target requires explicit recovery decision and separate save
+TimeoutError: locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('region', { name: '恢复资料待核对' }) to be visible[22m
+
+ ❯ artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts:20:139
+
+ ❯ fixtureRun artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts:13:273
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  01:19:14
+   Duration  25.58s (transform 1.54s, setup 158ms, import 4.85s, tests 20.37s, environment 0ms)
+

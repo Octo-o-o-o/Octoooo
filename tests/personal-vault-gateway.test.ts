@@ -1,3 +1,4 @@
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import { mkdtempSync, rmSync } from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -22,11 +23,11 @@ it("UPGRADE.T01.103 real gateway wires owner vault without widening legacy devic
   expect(init.status).toBe(200);expect(validOwnerHttpContract("personal-vault",await init.json())).toBe(true);
   const recordInput={record:{spaceId:"unified",kind:"preference",semanticKey:"language",text:"中文优先",
     source:{namespace:"owner",eventId:"e1",revision:1,actor:"owner",derivedFrom:[]},purposes:["delivery"],validUntil:null,caseId:null}};
-  const created=await request("records",recordInput);
+  const created=await request("records",{ ...recordInput, expected: fixtureBoundary({ gateway }) });
   expect(created.status).toBe(201);const saved=await created.json();expect(validOwnerHttpContract("personal-record",saved)).toBe(true);
-  const replay=await request("records",recordInput);expect(await replay.json()).toEqual(saved);
+  const replay=await request("records",{ ...recordInput, expected: fixtureBoundary({ gateway }) });expect(await replay.json()).toEqual(saved);
   expect((await request("records?spaceId=unified").then(r=>r.json()) as {records:unknown[]}).records).toHaveLength(1);
-  expect((await request("records",{record:{...recordInput.record,text:"changed"}})).status).toBe(409);
+  expect((await request("records",{ expected: fixtureBoundary({ gateway }), record:{...recordInput.record,text:"changed"}})).status).toBe(409);
   const read=await request("records?spaceId=unified");expect(read.headers.get("cache-control")).toContain("no-store");
   expect(validOwnerHttpContract("personal-records",await read.json())).toBe(true);
   await gateway.stop();gateway=new Gateway(config);const restarted=await gateway.start();

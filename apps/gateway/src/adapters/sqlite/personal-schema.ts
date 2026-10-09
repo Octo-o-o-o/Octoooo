@@ -1,7 +1,16 @@
+import { migrateMandateReviewSchema } from "./mandate-review-schema.js";
 import type Database from "better-sqlite3";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+ {table:"personal_mandate_activations",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_mandate_state",content:"metadata_only",restore:"retain"},
+ {table:"personal_mandates",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_mandate_versions",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_mandate_dispatches",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_mandate_triggers",content:"metadata_only",restore:"retain"},
+  { table: "personal_local_os_registration", content: "wrapped_key", restore: "quarantine" },
+  { table: "personal_local_os_materials", content: "metadata_only", restore: "quarantine" },
  {table:"personal_closure_witnesses",content:"encrypted_reference",restore:"quarantine"},
   {table:"personal_obligations",content:"encrypted_reference",restore:"retain"},
   {table:"personal_obligation_versions",content:"encrypted_reference",restore:"retain"},
@@ -33,6 +42,9 @@ export const personalObjects = [
 ] as const;
 
 export function migratePersonalSchema(db: Database.Database): void {
+  db.exec(`CREATE TABLE IF NOT EXISTS personal_local_os_registration(singleton INTEGER PRIMARY KEY CHECK(singleton=1),registration_id TEXT,revision INTEGER NOT NULL,enabled INTEGER NOT NULL CHECK(enabled IN(0,1)),envelope TEXT,node_id TEXT);
+      INSERT INTO personal_local_os_registration VALUES(1,NULL,0,0,NULL,NULL) ON CONFLICT DO NOTHING;
+      CREATE TABLE IF NOT EXISTS personal_local_os_materials(registration_id TEXT PRIMARY KEY,node_id TEXT NOT NULL,owner_id TEXT NOT NULL,provider TEXT NOT NULL,state TEXT NOT NULL CHECK(state IN('prepared','active','revoked','cleanup_unknown','removed')),created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL);`);
   db.exec(`
     CREATE TABLE IF NOT EXISTS personal_cases (
       id TEXT PRIMARY KEY, space_id TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>=1),
@@ -260,6 +272,28 @@ BEGIN SELECT RAISE(ABORT,'case children must be erased first'); END;
   `);
   // Previously prepared proofs did not cover content/reference writes. Invalidate them once.
   if (!hadContentWatermark) db.prepare("UPDATE personal_obligation_state SET sequence=sequence+1 WHERE singleton=1").run();
+ db.exec(`
+CREATE TABLE IF NOT EXISTS personal_mandates(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,space_id TEXT NOT NULL,revision INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN ('draft','active','suspended','revoked','expired')),object_id TEXT NOT NULL UNIQUE,input_digest TEXT NOT NULL,erased INTEGER NOT NULL DEFAULT 0 CHECK(erased IN (0,1)));
+CREATE INDEX IF NOT EXISTS personal_mandates_case ON personal_mandates(case_id,id);
+
+CREATE TABLE IF NOT EXISTS personal_mandate_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1),sequence INTEGER NOT NULL DEFAULT 0);
+INSERT OR IGNORE INTO personal_mandate_state VALUES(1,0);
+CREATE TRIGGER IF NOT EXISTS personal_mandate_sequence_insert AFTER INSERT ON personal_mandates BEGIN UPDATE personal_mandate_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_mandate_sequence_update AFTER UPDATE ON personal_mandates BEGIN UPDATE personal_mandate_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TABLE IF NOT EXISTS personal_mandate_versions(id TEXT NOT NULL,revision INTEGER NOT NULL,object_id TEXT NOT NULL UNIQUE,PRIMARY KEY(id,revision));
+CREATE TABLE IF NOT EXISTS personal_mandate_dispatches(dispatch_id TEXT PRIMARY KEY,mandate_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE);
+CREATE INDEX IF NOT EXISTS personal_mandate_dispatch_scope ON personal_mandate_dispatches(mandate_id,dispatch_id);
+-- All payloads, budgets, reservations and native refs are vault AEAD Case objects; metadata only here.
+-- Registry mandates/versions/dispatches/hosts encrypted_reference; restore keeps historical objects but invalidates active Mandate through authority epoch/gen/restr binding.
+
+CREATE TABLE IF NOT EXISTS personal_mandate_triggers(mandate_id TEXT NOT NULL,trigger_digest TEXT NOT NULL,action_id TEXT NOT NULL,dispatch_id TEXT NOT NULL UNIQUE,PRIMARY KEY(mandate_id,trigger_digest,action_id));
+
+CREATE TRIGGER IF NOT EXISTS personal_mandate_tombstone BEFORE DELETE ON personal_mandates BEGIN SELECT RAISE(ABORT,'mandate tombstone required'); END;
+CREATE TRIGGER IF NOT EXISTS personal_mandate_identity BEFORE UPDATE ON personal_mandates WHEN OLD.erased=1 OR NEW.id!=OLD.id OR NEW.case_id!=OLD.case_id OR NEW.space_id!=OLD.space_id OR NEW.input_digest!=OLD.input_digest BEGIN SELECT RAISE(ABORT,'mandate identity immutable'); END;
+CREATE TRIGGER IF NOT EXISTS personal_case_mandates_erased BEFORE UPDATE OF state ON personal_cases WHEN NEW.state='deleted' AND EXISTS(SELECT 1 FROM personal_mandates WHERE case_id=OLD.id AND erased=0) BEGIN SELECT RAISE(ABORT,'mandate payloads must be erased first'); END;
+
+ `);
+  migrateMandateReviewSchema(db);
   }).immediate();
 }
 
@@ -280,5 +314,7 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
     state='unknown', revision=revision+1 WHERE state IN ('pending','admitted')`).run().changes;
   if (exists("personal_local_unlock")) changes.personal_local_unlock = db.prepare("UPDATE personal_local_unlock SET enabled=0,revision=revision+1").run().changes;
   if (exists("personal_closure_witnesses")) changes.personal_closure_witnesses=db.prepare("UPDATE personal_closure_witnesses SET consumed=1 WHERE consumed=0").run().changes;
+  if (exists("personal_local_os_registration")) changes.personal_local_os_registration = db.prepare("UPDATE personal_local_os_registration SET enabled=0,revision=revision+1,envelope=NULL").run().changes;
+  if (exists("personal_local_os_materials")) changes.personal_local_os_materials = db.prepare("UPDATE personal_local_os_materials SET state='revoked' WHERE state!='removed'").run().changes;
   return changes;
 }

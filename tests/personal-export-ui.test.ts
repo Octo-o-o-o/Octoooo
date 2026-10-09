@@ -7,6 +7,7 @@ import { afterEach, expect, it } from "vitest";
 import type { PersonalRecord, PersonalSpace } from "@anyvia/contracts/types";
 import { resolveBrowserEngine } from "../src/test-support/browser-diagnostics.js";
 import { owner, r6Gateway } from "./helpers/r6-gateway.js";
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 
 const cleanup: Array<() => Promise<void>> = [], engine = resolveBrowserEngine();
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close(); });
@@ -34,9 +35,9 @@ async function fixture(proxy?: (url: string) => Promise<string>) {
   };
   await call("vault", { action: "initialize", passphrase: "synthetic-readable-export-ui-phrase" });
   const text = "正文保留\n```json\n{\"value\": \"例子\"}\n```\n``````\n<script>不可执行</script>\n末行。";
-  const record = await call("records", { record: { spaceId: "unified", kind: "fact", semanticKey: "导出测试", text, purposes: ["readable-export"], validUntil: null, caseId: null,
+  const record = await call("records", { expected: fixtureBoundary(gateway), record: { spaceId: "unified", kind: "fact", semanticKey: "导出测试", text, purposes: ["readable-export"], validUntil: null, caseId: null,
     source: { namespace: "readable-export-ui", eventId: "first", revision: 1, actor: "owner", derivedFrom: [] } } }) as PersonalRecord;
-  const other = await call("spaces", { name: "另一个导出空间" }) as PersonalSpace;
+  const other = await call("spaces", { expected: fixtureBoundary(gateway), name: "另一个导出空间" }) as PersonalSpace;
   const browser = await ({ chromium, firefox, webkit })[engine].launch({ headless: true }); cleanup.push(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } }); page.setDefaultTimeout(15000);
   await page.goto(url); await page.getByLabel("Gateway 地址").fill(proxy ? await proxy(gateway.url) : gateway.url);

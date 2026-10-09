@@ -1,3 +1,4 @@
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import { createHash } from "node:crypto";
 import { createServer, request as httpRequest } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -68,10 +69,10 @@ it("UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload
   const request = (path: string, body?: unknown) => gateway.request(`/v3/owner/personal/${path}`, owner, body === undefined ? "GET" : "POST", body);
   expect((await request("vault", { action: "initialize", passphrase: "attachments-ui-recovery-fixture-phrase" })).status).toBe(200);
   for (let index = 0; index < 25; index++) {
-    const prepared = await request("attachments", { spaceId: "unified", fileName: `pending-${index}.bin`, mimeType: "application/octet-stream", byteLength: 4, uploadId: `browser-pending-${index}` });
+    const prepared = await request("attachments", { expected: fixtureBoundary(gateway),  spaceId: "unified", fileName: `pending-${index}.bin`, mimeType: "application/octet-stream", byteLength: 4, uploadId: `browser-pending-${index}` });
     expect(prepared.ok).toBe(true);
   }
-  const otherResponse = await request("spaces", { name: "附件隔离空间" }); expect(otherResponse.ok).toBe(true);
+  const otherResponse = await request("spaces", { expected: fixtureBoundary(gateway),  name: "附件隔离空间" }); expect(otherResponse.ok).toBe(true);
   const other = await otherResponse.json() as { id: string };
   let puts = 0;
   const transportResults: Array<{ status: number; contentType: string | undefined }> = [];
@@ -197,13 +198,13 @@ it("UPGRADE.T02.922 owners choose named paged records for attachment links, reco
   expect((await request("vault", { action: "initialize", passphrase })).status).toBe(200);
   const recordInput = { spaceId: "unified", kind: "fact", semanticKey: "关联测试目标", text: "可供用户识别的关联资料正文", purposes: ["delivery"], validUntil: null, caseId: null,
     source: { namespace: "attachment-link-ui", eventId: "target", revision: 1, actor: "owner", derivedFrom: [] } };
-  let target = await (await request("records", { record: recordInput })).json() as PersonalRecord;
+  let target = await (await request("records", { expected: fixtureBoundary(gateway),  record: recordInput })).json() as PersonalRecord;
   for (let index = 0; index < 25; index++) {
-    expect((await request("records", { record: { ...recordInput, semanticKey: `其它可选资料-${index}`, text: `其它资料内容-${index}`, source: { ...recordInput.source, eventId: `other-${index}` } } })).status).toBe(201);
+    expect((await request("records", { expected: fixtureBoundary(gateway),  record: { ...recordInput, semanticKey: `其它可选资料-${index}`, text: `其它资料内容-${index}`, source: { ...recordInput.source, eventId: `other-${index}` } } })).status).toBe(201);
   }
-  const prepared = await (await request("attachments", { spaceId: "unified", fileName: "要关联的附件.bin", mimeType: "application/octet-stream", byteLength: 3, uploadId: "association-ui-file" })).json() as PersonalAttachment;
+  const prepared = await (await request("attachments", { expected: fixtureBoundary(gateway),  spaceId: "unified", fileName: "要关联的附件.bin", mimeType: "application/octet-stream", byteLength: 3, uploadId: "association-ui-file" })).json() as PersonalAttachment;
   const contentPath = "/v3/owner/personal/attachment-content?" + new URLSearchParams({ spaceId: "unified", id: prepared.id, revision: String(prepared.revision) });
-  const uploaded = await fetch(gateway.url + contentPath, { method: "PUT", headers: { Authorization: `Bearer ${owner}`, "Content-Type": "application/octet-stream", "Octoooo-Protocol-Version": "1.1.0" }, body: new Uint8Array([10, 20, 30]) });
+  const uploaded = await fetch(gateway.url + contentPath, { method: "PUT", headers: { Authorization: `Bearer ${owner}`, "Content-Type": "application/octet-stream", "X-Anyvia-Personal-Boundary": JSON.stringify(fixtureBoundary(gateway)), "Octoooo-Protocol-Version": "1.1.0" }, body: new Uint8Array([10, 20, 30]) });
   expect(uploaded.status).toBe(200);
   const attachment = await uploaded.json() as PersonalAttachment;
   const browser = await ({ chromium, firefox, webkit })[engine].launch({ headless: true }); cleanup.push(() => browser.close());
@@ -226,13 +227,17 @@ it("UPGRADE.T02.922 owners choose named paged records for attachment links, reco
     await manager.getByRole("button", { name: "查找关联资料", exact: true }).click();
     await manager.getByRole("button", { name: "选择资料：关联测试目标，版本 1", exact: true }).click();
     // Change the actual current record after selection. The UI must not silently upgrade its CAS.
-    const edited = await request("records", { record: { ...recordInput, text: "已在另一处修改", source: { ...recordInput.source, revision: 2 } }, edit: { id: target.id, revision: target.revision } });
+    const edited = await request("records", { expected: fixtureBoundary(gateway),  record: { ...recordInput, text: "已在另一处修改", source: { ...recordInput.source, revision: 2 } }, edit: { id: target.id, revision: target.revision } });
     expect(edited.status).toBe(200); target = await edited.json() as PersonalRecord;
     await manager.getByRole("button", { name: "关联所选资料", exact: true }).click();
-    await manager.getByText(/请刷新关联与资料，重新选择当前版本后再操作/).waitFor();
+    await manager.getByText(/请先刷新资料，再重新打开关联并核对当前版本后操作/).waitFor();
     expect((await readLinks()).links).toEqual([]);
     expect(await manager.getByRole("button", { name: "关联所选资料", exact: true }).isDisabled()).toBe(true);
-    await manager.getByRole("button", { name: "刷新关联与资料", exact: true }).click();
+    await page.getByRole("button", { name: "刷新资料", exact: true }).click();
+    await expect.poll(() => manager.count()).toBe(0);
+    await article.getByRole("button", { name: "关联资料", exact: true }).click();
+    await manager.getByLabel("查找要关联的资料", { exact: true }).fill(recordInput.semanticKey);
+    await manager.getByRole("button", { name: "查找关联资料", exact: true }).click();
     await manager.getByRole("button", { name: "选择资料：关联测试目标，版本 2", exact: true }).click();
     await manager.getByRole("button", { name: "关联所选资料", exact: true }).click();
     await manager.getByText("关联已保存。资料状态和用途没有因此改变，附件未发送给 Agent。", { exact: true }).waitFor();
@@ -270,7 +275,7 @@ it("UPGRADE.T02.923 a real search snapshot mismatch clears sensitive drafts and 
   expect((await request("vault", { action: "initialize", passphrase: "snapshot-recovery-fixture-phrase" })).status).toBe(200);
   const input = { spaceId: "unified", kind: "fact", semanticKey: "快照恢复资料", text: "原始正文", purposes: ["delivery"], validUntil: null, caseId: null,
     source: { namespace: "snapshot-recovery-ui", eventId: "target", revision: 1, actor: "owner", derivedFrom: [] } };
-  const record = await (await request("records", { record: input })).json() as PersonalRecord;
+  const record = await (await request("records", { expected: fixtureBoundary(gateway),  record: input })).json() as PersonalRecord;
   const browser = await ({ chromium, firefox, webkit })[engine].launch({ headless: true }); cleanup.push(() => browser.close());
   const page = await browser.newPage(); page.setDefaultTimeout(12000);
   let armed = false, release: (() => void) | undefined, observed!: () => void;
@@ -292,7 +297,7 @@ it("UPGRADE.T02.923 a real search snapshot mismatch clears sensitive drafts and 
     armed = true;
     await page.getByRole("button", { name: "刷新资料", exact: true }).click();
     await reached;
-    expect((await request("records", { record: { ...input, text: "跨处修改后的当前正文", source: { ...input.source, revision: 2 } }, edit: { id: record.id, revision: record.revision } })).status).toBe(200);
+    expect((await request("records", { expected: fixtureBoundary(gateway),  record: { ...input, text: "跨处修改后的当前正文", source: { ...input.source, revision: 2 } }, edit: { id: record.id, revision: record.revision } })).status).toBe(200);
     // Build the real new index while the browser request is held after its old vault read.
     let restriction: number | undefined;
     await expect.poll(async () => {

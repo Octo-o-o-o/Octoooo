@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-mandates:1",
+  "anyOf": [
+    {
+      "$ref": "urn:octoooo:schema:owner-personal-mandate:1"
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spaceId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        "mandates": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:octoooo:schema:owner-personal-mandate:1"
+          },
+          "maxItems": 50
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "spaceId",
+        "caseId",
+        "mandates",
+        "nextCursor"
+      ]
+    }
+  ]
+}

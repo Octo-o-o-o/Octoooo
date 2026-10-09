@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import type Database from "better-sqlite3";
 import type { PersonalRecord, PersonalRecordInput, PersonalSpace, PersonalVaultStatus, PersonalRecordHistory, PersonalRecordVersion,
-  PersonalRecordSearchInput, PersonalRecordSearchResult, PersonalRecordSearchSnapshot } from "@anyvia/contracts/types";
+  PersonalRecordSearchInput, PersonalRecordSearchResult, PersonalRecordSearchSnapshot, PersonalWriteBoundary } from "@anyvia/contracts/types";
 import { ClientError } from "../../modules/shared/client-error.js";
 import { selectPersonalContext, validatePersonalRecord } from "../../modules/personal/domain/policy.js";
 import { migratePersonalSchema, personalClockFloor } from "./personal-schema.js";
@@ -45,6 +45,7 @@ export class PersonalVault {
   private state: PersonalVaultStatus["state"] = "locked";
   private attemptGeneration = 0;
   private nextUnlockAt = 0;
+  private localTicket: { attempt: number; row: VaultRow; binding: string; deadline: number } | null = null;
   private disposed = false;
   private operationClock: { effective: number; wall: number } | null = null;
   private readonly lockObservers = new Set<() => void>();
@@ -186,10 +187,27 @@ export class PersonalVault {
     if (row.restore_quarantined || wrapping.length !== 32) throw new ClientError("恢复隔离或本机材料无效", 409);
     return JSON.stringify(seal(wrapping, key, binding));
   }
-  unlockLocal(wrapping: Buffer, envelope: string, binding: string, commitGuard: () => void): PersonalVaultStatus {
+  beginLocalUnlock(binding: string): NonNullable<PersonalVault['localTicket']> {
     const row = this.row();
-    if (!row || row.restore_quarantined) throw new ClientError("本机解锁不可用", 409);
-    const attempt = this.beginUnlock(); let clear: Buffer | undefined;
+    if (!row || row.restore_quarantined || typeof binding !== "string" || binding.length > 512) throw new ClientError("本机解锁不可用", 409);
+    const attempt = this.beginUnlock();
+    const ticket = Object.freeze({ attempt, row: { ...row }, binding, deadline: performance.now() + 20000 });
+    this.localTicket = ticket; return ticket;
+  }
+  cancelLocalUnlock(ticket: NonNullable<PersonalVault['localTicket']>): void {
+    if (this.localTicket !== ticket) return;
+    this.localTicket = null; ++this.attemptGeneration;
+    this.key?.fill(0); this.key = null; this.state = "locked";
+  }
+  unlockLocal(wrapping: Buffer, envelope: string, binding: string, commitGuard: () => void): PersonalVaultStatus {
+    const ticket = this.beginLocalUnlock(binding);
+    try { return this.finishLocalUnlock(ticket, wrapping, envelope, commitGuard); }
+    finally { this.cancelLocalUnlock(ticket); }
+  }
+  finishLocalUnlock(ticket: NonNullable<PersonalVault['localTicket']>, wrapping: Buffer, envelope: string, commitGuard: () => void): PersonalVaultStatus {
+    if (this.localTicket !== ticket || this.state !== "unlocking") throw new ClientError("解锁票据已失效", 409);
+    const row = ticket.row, binding = ticket.binding;
+    const attempt = ticket.attempt; let clear: Buffer | undefined;
     try {
       if (wrapping.length !== 32) throw new Error("Invalid wrapping key");
       clear = open(wrapping, JSON.parse(envelope) as Sealed, binding);
@@ -199,7 +217,7 @@ export class PersonalVault {
       this.readInContext(proof, { nodeId: row.node_id, key: clear });
       this.withObservedTime(() => this.db.transaction(() => {
         const current = this.row();
-        if (this.disposed || attempt !== this.attemptGeneration || !current || current.restore_quarantined || current.node_id !== row.node_id || current.vault_generation !== row.vault_generation) throw new ClientError("解锁已取消", 409);
+        if (this.disposed || attempt !== this.attemptGeneration || !current || current.restore_quarantined || current.node_id !== row.node_id || current.vault_generation !== row.vault_generation || current.owner_id !== row.owner_id || current.authority_epoch !== row.authority_epoch || current.restriction_sequence !== row.restriction_sequence || performance.now() > ticket.deadline) throw new ClientError("解锁已取消", 409);
         commitGuard(); this.audit("vault.local_unlocked", row.node_id, row.vault_generation);
       }).immediate());
       this.key = Buffer.from(clear); this.state = "unlocked"; return this.status();
@@ -207,9 +225,10 @@ export class PersonalVault {
       if (attempt === this.attemptGeneration) this.state = "locked";
       if (error instanceof ClientError) throw error;
       throw new ClientError("本机解锁材料无效或不可用", 422);
-    } finally { clear?.fill(0); }
+    } finally { clear?.fill(0); if (this.localTicket === ticket) this.localTicket = null; }
   }
   lock(): PersonalVaultStatus {
+    if (this.localTicket) this.cancelLocalUnlock(this.localTicket);
     for (const observer of this.lockObservers) observer();
     this.clearSearch();
     ++this.attemptGeneration;
@@ -225,6 +244,7 @@ export class PersonalVault {
   }
   dispose(): void {
     if (this.disposed) return;
+    if (this.localTicket) this.cancelLocalUnlock(this.localTicket);
     try {
       // Startup rollback can close SQLite before the outer Gateway cleanup runs.
       if (this.db.open) this.lock();
@@ -363,6 +383,12 @@ export class PersonalVault {
     return (this.db.prepare("SELECT * FROM personal_objects WHERE kind='space' AND state='active' ORDER BY created_at,id").all() as ObjectRow[])
       .map(row => this.read<PersonalSpace>(row));
   }
+  createOwnerSpace(name: string, expected: PersonalWriteBoundary): PersonalSpace {
+    return this.withObservedTime(() => this.db.transaction(() => {
+      this.assertOwnerWriteBoundary(expected); return this.createSpace(name);
+    }).immediate());
+  }
+  /** Trusted synchronous internal initialization/fixture path. Owner HTTP uses createOwnerSpace. */
   createSpace(name: string): PersonalSpace {
     this.requireUnlocked();
     if (typeof name !== "string" || !name.trim() || name.length > 100) throw new ClientError("空间名称无效");
@@ -408,6 +434,39 @@ export class PersonalVault {
     // An explicit new owner statement must carry a new event ID; it never revives old grants.
     return createHmac("sha256", key).update(JSON.stringify([input.source.namespace, input.source.eventId])).digest("hex");
   }
+  /** Mandatory external Owner boundary. Never capture a newer status in place of it. */
+  assertOwnerWriteBoundary(expected: PersonalWriteBoundary): void {
+    if (!this.db.inTransaction) throw new ClientError("资料写入边界须在事务内核验", 409);
+    if (!expected || typeof expected !== "object" || Array.isArray(expected) ||
+      Object.keys(expected).some(key => !["nodeId", "authorityEpoch", "vaultGeneration", "restrictionSequence"].includes(key)) ||
+      typeof expected.nodeId !== "string" || !expected.nodeId || expected.nodeId.length > 200 ||
+      ![expected.authorityEpoch, expected.vaultGeneration, expected.restrictionSequence].every(value => Number.isSafeInteger(value) && value >= 0))
+      throw new ClientError("缺少或无效的原始资料写入边界", 400);
+    const current = this.status();
+    if (current.state !== "unlocked") throw new ClientError("请先解锁个人资料库", 423);
+    if (current.nodeId !== expected.nodeId || current.authorityEpoch !== expected.authorityEpoch ||
+      current.vaultGeneration !== expected.vaultGeneration || current.restrictionSequence !== expected.restrictionSequence)
+      throw new ClientError("资料请求的节点或权限代次已变化，请重新核对", 409);
+  }
+  saveOwnerRecord(input: PersonalRecordInput, expected: PersonalWriteBoundary, edit?: { id: string; revision: number }): PersonalRecord {
+    return this.withObservedTime(time => this.db.transaction(() => {
+      this.assertOwnerWriteBoundary(expected); this.requireForwardClock();
+      return this.saveRecordAt(input, edit, time);
+    }).immediate());
+  }
+  confirmOwnerRecord(spaceId: string, id: string, revision: number, expected: PersonalWriteBoundary): PersonalRecord {
+    return this.withObservedTime(time => this.db.transaction(() => {
+      this.assertOwnerWriteBoundary(expected); this.requireForwardClock(); this.requireSpace(spaceId);
+      return this.confirmRecordAt(spaceId, id, revision, time);
+    }).immediate());
+  }
+  deleteOwnerRecord(spaceId: string, id: string, revision: number, expected: PersonalWriteBoundary): { deleted: string[]; externalRetention: "not_erased" } {
+    return this.withObservedTime(time => this.db.transaction(() => {
+      this.assertOwnerWriteBoundary(expected); this.requireSpace(spaceId);
+      return this.deleteRecordAt(spaceId, id, revision, time);
+    }).immediate());
+  }
+  /** Trusted synchronous internal write, used by Import after its original binding is checked in the same transaction. Not an HTTP entry. */
   saveRecord(input: PersonalRecordInput, edit?: { id: string; revision: number }): PersonalRecord {
     this.requireUnlocked();
     return this.withObservedTime(time => { this.requireForwardClock(); return this.saveRecordAt(input, edit, time); });
@@ -467,6 +526,7 @@ export class PersonalVault {
       return record;
     })();
   }
+  /** Trusted synchronous internal write; external Owner calls use confirmOwnerRecord. */
   confirmRecord(spaceId: string, id: string, revision: number): PersonalRecord {
     this.requireSpace(spaceId);
     return this.withObservedTime(time => { this.requireForwardClock(); return this.confirmRecordAt(spaceId, id, revision, time); });
@@ -487,6 +547,7 @@ export class PersonalVault {
       return record;
     })();
   }
+  /** Trusted synchronous internal write; external Owner calls use deleteOwnerRecord. */
   deleteRecord(spaceId: string, id: string, revision: number): { deleted: string[]; externalRetention: "not_erased" } {
     this.requireSpace(spaceId);
     return this.withObservedTime(time => this.deleteRecordAt(spaceId, id, revision, time));

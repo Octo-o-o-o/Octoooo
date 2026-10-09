@@ -1,3 +1,4 @@
+import { parsePersonalWriteBoundary } from "./personal-write-boundary-http.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -17,29 +18,29 @@ export async function personalAttachmentHttp(method: string, url: URL, context: 
   const path = url.pathname.split("/").at(-1);
   if (path === "attachment-links" && method === "POST") {
     const body = requireObject(await context.readJson());
-    assertOnlyKeys(body, ["action", "spaceId", "id", "revision", "recordId", "recordRevision"]);
+    assertOnlyKeys(body, ["action", "spaceId", "id", "revision", "recordId", "recordRevision", "expected"]);
     if (body.action !== "link" && body.action !== "unlink") throw new HttpError(400, "未知附件关联操作");
     const spaceId = requireText(body.spaceId, "spaceId", 200), id = requireText(body.id, "id", 200);
     const recordId = requireText(body.recordId, "recordId", 200);
     for (const key of ["revision", "recordRevision"] as const) {
       if (!Number.isSafeInteger(body[key]) || (body[key] as number) < 1) throw new HttpError(400, `${key} 无效`);
     }
-    service[body.action](spaceId, id, body.revision as number, recordId, body.recordRevision as number);
+    service[body.action === "link" ? "linkOwner" : "unlinkOwner"](spaceId, id, body.revision as number, recordId, body.recordRevision as number, parsePersonalWriteBoundary(body.expected));
     context.reply(200, service.getLinks(spaceId, id, body.revision as number));
     return true;
   }
   if (path === "attachments" && method === "POST") {
     const body = requireObject(await context.readJson());
-    assertOnlyKeys(body, ["spaceId", "fileName", "mimeType", "byteLength", "uploadId"]);
-    context.reply(201, service.prepareUpload({ spaceId: requireText(body.spaceId, "spaceId", 200), fileName: requireText(body.fileName, "fileName", 255),
-      mimeType: requireText(body.mimeType, "mimeType", 200), byteLength: body.byteLength as number, uploadId: requireText(body.uploadId, "uploadId", 200) }));
+    assertOnlyKeys(body, ["spaceId", "fileName", "mimeType", "byteLength", "uploadId", "expected"]);
+    context.reply(201, service.prepareOwnerUpload({ spaceId: requireText(body.spaceId, "spaceId", 200), fileName: requireText(body.fileName, "fileName", 255),
+      mimeType: requireText(body.mimeType, "mimeType", 200), byteLength: body.byteLength as number, uploadId: requireText(body.uploadId, "uploadId", 200) }, parsePersonalWriteBoundary(body.expected)));
     return true;
   }
   if (path === "attachment-actions") {
     const body = requireObject(await context.readJson());
-    assertOnlyKeys(body, ["action", "spaceId", "id", "revision"]);
+    assertOnlyKeys(body, ["action", "spaceId", "id", "revision", "expected"]);
     if (body.action !== "delete") throw new HttpError(400, "未知附件操作");
-    context.reply(200, await service.delete(requireText(body.spaceId, "spaceId", 200), requireText(body.id, "id", 200), body.revision as number));
+    context.reply(200, await service.deleteOwner(requireText(body.spaceId, "spaceId", 200), requireText(body.id, "id", 200), body.revision as number, parsePersonalWriteBoundary(body.expected)));
     return true;
   }
   const spaceId = requireText(url.searchParams.get("spaceId"), "spaceId", 200);
@@ -67,7 +68,11 @@ export async function personalAttachmentHttp(method: string, url: URL, context: 
       if (request.headers["content-type"] !== "application/octet-stream" || (request.headers["content-encoding"] && request.headers["content-encoding"] !== "identity")) throw new HttpError(415, "附件上传需为未压缩的原始文件流");
       // Preserve the response channel when the service cancels its iterator.
       // Incomplete rejected uploads are explicitly closed after the error reply.
-      context.reply(200, await service.upload(spaceId, id, Number(revision), request.iterator({ destroyOnReturn: false }), controller.signal));
+      const header = request.headers["x-anyvia-personal-boundary"];
+      if(typeof header!=="string"||header.length>1024)throw new HttpError(400,"缺少原始附件上传边界");
+      let value:unknown;try{value=JSON.parse(header);}catch{throw new HttpError(400,"附件上传边界无效");}
+      const expected=parsePersonalWriteBoundary(value);
+      context.reply(200, await service.uploadOwner(spaceId, id, Number(revision), request.iterator({ destroyOnReturn: false }), expected, controller.signal));
     } else {
       const download = service.download(spaceId, id, Number(revision));
       response.statusCode = 200;

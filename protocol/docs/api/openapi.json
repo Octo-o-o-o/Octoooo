@@ -6048,7 +6048,10 @@
           "personal_obligation_versions",
           "personal_obligation_state",
           "personal_case_decisions",
-          "personal_closure_witnesses"
+          "personal_closure_witnesses",
+          "personal_mandates",
+          "personal_mandate_versions",
+          "personal_mandate_state"
         ],
         "x-side-effects": [
           "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
@@ -6325,6 +6328,199 @@
               "application/json": {
                 "schema": {
                   "$ref": "../contracts/owner/personal-obligation-version.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/mandates": {
+      "get": {
+        "operationId": "personal.mandates",
+        "summary": "personal.mandates",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.mandates",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mandate-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Encrypted bounded Mandate drafts; default native/compiler integration unsupported; no execution or native cancellation claim"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-mandates.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.createMandate",
+        "summary": "personal.createMandate",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.createMandate",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mandate-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_mandates",
+          "personal_mandate_versions",
+          "personal_mandate_state",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Encrypted bounded Mandate drafts; default native/compiler integration unsupported; no execution or native cancellation claim"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-mandate.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/mandate-actions": {
+      "post": {
+        "operationId": "personal.mandateAction",
+        "summary": "personal.mandateAction",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.mandateAction",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mandate-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_mandates",
+          "personal_mandate_versions",
+          "personal_mandate_state",
+          "personal_audit",
+          "personal_dispatches"
+        ],
+        "x-side-effects": [
+          "Encrypted bounded Mandate drafts; default native/compiler integration unsupported; no execution or native cancellation claim"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-mandate.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/mandate-history": {
+      "get": {
+        "operationId": "personal.mandateHistory",
+        "summary": "personal.mandateHistory",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.mandateHistory",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mandate-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Encrypted bounded Mandate drafts; default native/compiler integration unsupported; no execution or native cancellation claim"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-mandate-history.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/mandate-version": {
+      "get": {
+        "operationId": "personal.mandateVersion",
+        "summary": "personal.mandateVersion",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.mandateVersion",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mandate-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Encrypted bounded Mandate drafts; default native/compiler integration unsupported; no execution or native cancellation claim"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-mandate-version.schema.json"
                 }
               }
             }

@@ -8,6 +8,7 @@ interface Entry { id: string; transport: string; method?: string; entry: string;
 type Json = Record<string, unknown>;
 const reference = (name: string) => ({ $ref: `../contracts/${name}.schema.json` });
 const responseContracts: Record<string, string> = {
+ "personal.mandates":"owner/personal-mandates","personal.createMandate":"owner/personal-mandate","personal.mandateAction":"owner/personal-mandate","personal.mandateHistory":"owner/personal-mandate-history","personal.mandateVersion":"owner/personal-mandate-version",
  "personal.obligations":"owner/personal-obligations", "personal.createObligation":"owner/personal-obligation", "personal.obligationAction":"owner/personal-obligation", "personal.obligationHistory":"owner/personal-obligation-history", "personal.obligationVersion":"owner/personal-obligation-version",
   "personal.cases":"owner/personal-cases", "personal.createCase":"owner/personal-case", "personal.caseAction":"owner/personal-case-action", "personal.caseHistory":"owner/personal-case-history", "personal.caseVersion":"owner/personal-case-version",
   "personal.localUnlockStatus": "owner/personal-local-unlock", "personal.localUnlockManage": "owner/personal-local-unlock",

@@ -8,10 +8,10 @@ import { closeSync, fstatSync, openSync } from "../../windows-private-fs.js";
 import { ClientError } from "../../modules/shared/client-error.js";
 import { removePrivateAttachmentBlob } from "./personal-attachment-gc.js";
 import type { PersonalVault } from "./personal-vault.js";
-import type { PersonalAttachment, PersonalAttachmentLinks } from "@anyvia/contracts/types";
+import type { PersonalAttachment, PersonalAttachmentLinks, PersonalWriteBoundary } from "@anyvia/contracts/types";
 
 type Row = { id: string; space_id: string; revision: number; upload_id: string; state: "pending" | "ready" | "deleted"; blob_id: string | null; created_at: number; chunk_count: number | null };
-type Metadata = { info: PersonalAttachment; wrappedKey: string | null; binding: string | null };
+type Metadata = { uploadBoundary?: PersonalWriteBoundary; info: PersonalAttachment; wrappedKey: string | null; binding: string | null };
 export interface AttachmentFile { relativePath: string; byteLength: number; sha256: string }
 export interface AttachmentBackupPin { pinId: string; checkpoint: number; restrictionSequence: number; vaultGeneration: number; objects: Array<{ id: string; revision: number; keyId: "vault-v1"; files: AttachmentFile[] }> }
 const CHUNK = 1024 * 1024, MAX = 1024 * 1024 * 1024, FRAME_MAX = 2 * CHUNK;
@@ -62,6 +62,7 @@ export class PersonalAttachments {
   private readonly unobserve: () => void;
   private readonly unobserveDeletion: () => void;
   constructor(private readonly db: Database.Database, private readonly vault: PersonalVault, readonly rootDirectory: string) {
+    if (!vault.usesDatabase(db)) throw new Error("Attachments must share vault database");
     if (!isAbsolute(rootDirectory)) throw new Error("Attachment directory must be absolute");
     if (inspectPersistentPath(rootDirectory).exists) assertExistingDedicatedDirectory(rootDirectory);
     this.unobserve = vault.onLock(() => this.stopStreams());
@@ -98,6 +99,32 @@ export class PersonalAttachments {
   }
   private directory(blob: string): string { if (!uuid.test(blob)) throw new ClientError("附件路径损坏", 422); return join(this.rootDirectory, blob); }
   private path(blob: string, index: number): string { if (!Number.isInteger(index) || index < 0 || index > 1023) throw new ClientError("附件块编号损坏", 422); return join(this.directory(blob), `${index}.chunk`); }
+  private frozenUploadBoundary(): PersonalWriteBoundary {
+    const status=this.vault.status(); if(status.state!=="unlocked"||!status.nodeId)throw new ClientError("请先解锁",423);
+    return {nodeId:status.nodeId,authorityEpoch:status.authorityEpoch,vaultGeneration:status.vaultGeneration,restrictionSequence:status.restrictionSequence};
+  }
+  private checkUploadBoundary(expected: PersonalWriteBoundary | undefined): void {
+    const current=this.frozenUploadBoundary();
+    if(!expected||Object.keys(current).some(key=>current[key as keyof PersonalWriteBoundary]!==expected[key as keyof PersonalWriteBoundary]))throw new ClientError("上传会话已失效，请以新上传标识重新准备",409);
+  }
+  prepareOwnerUpload(input: Parameters<PersonalAttachments["prepareUpload"]>[0], expected: PersonalWriteBoundary): PersonalAttachment {
+    return this.vault.withObservedTime(()=>this.db.transaction(()=>{this.vault.assertOwnerWriteBoundary(expected);return this.prepareUpload(input);}).immediate());
+  }
+  uploadOwner(spaceId:string,id:string,revision:number,source:AsyncIterable<Uint8Array>,expected:PersonalWriteBoundary,signal?:AbortSignal):Promise<PersonalAttachment>{
+    this.vault.withObservedTime(()=>this.db.transaction(()=>this.vault.assertOwnerWriteBoundary(expected)).immediate());
+    return this.upload(spaceId,id,revision,source,signal,expected);
+  }
+  deleteOwner(spaceId:string,id:string,revision:number,expected:PersonalWriteBoundary):ReturnType<PersonalAttachments["delete"]>{
+    // delete() performs native GC only after its durable deletion transaction.
+    if(expected===undefined)throw new ClientError("缺少原始附件删除边界",400);
+    return this.delete(spaceId,id,revision,expected);
+  }
+  linkOwner(spaceId:string,id:string,revision:number,recordId:string,recordRevision:number,expected:PersonalWriteBoundary):void{
+    this.vault.withObservedTime(()=>this.db.transaction(()=>{this.vault.assertOwnerWriteBoundary(expected);this.link(spaceId,id,revision,recordId,recordRevision);}).immediate());
+  }
+  unlinkOwner(spaceId:string,id:string,revision:number,recordId:string,recordRevision:number,expected:PersonalWriteBoundary):void{
+    this.vault.withObservedTime(()=>this.db.transaction(()=>{this.vault.assertOwnerWriteBoundary(expected);this.unlink(spaceId,id,revision,recordId,recordRevision);}).immediate());
+  }
   prepareUpload(input: { spaceId: string; fileName: string; mimeType: string; byteLength: number; uploadId: string }): PersonalAttachment {
     if (!input || typeof input.spaceId !== "string" || typeof input.uploadId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(input.uploadId) ||
       typeof input.fileName !== "string" || !input.fileName.trim() || input.fileName.length > 255 || [...input.fileName].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 || (c.length === 1 && c.charCodeAt(0) >= 0xd800 && c.charCodeAt(0) <= 0xdfff) || c === "/" || c === "\\") ||
@@ -109,21 +136,22 @@ export class PersonalAttachments {
       const existing = this.db.prepare("SELECT * FROM personal_attachments WHERE upload_id=?").get(input.uploadId) as Row | undefined;
       if (existing) {
         if (existing.state === "deleted" || existing.space_id !== input.spaceId) throw new ClientError("上传标识已使用", 409);
-        const info = this.metadata(existing).info;
+        const existingMetadata = this.metadata(existing); if(existing.state==="pending")this.checkUploadBoundary(existingMetadata.uploadBoundary); const info = existingMetadata.info;
         if (info.fileName !== input.fileName || info.mimeType !== input.mimeType || info.byteLength !== input.byteLength) throw new ClientError("上传标识内容不同", 409);
         return info;
       }
       const info: PersonalAttachment = { id: randomUUID(), spaceId: input.spaceId, revision: 1, fileName: input.fileName, mimeType: input.mimeType,
         byteLength: input.byteLength, sha256: null, createdAt: time, state: "pending" };
       this.db.prepare("INSERT INTO personal_attachments(id,space_id,revision,upload_id,state,blob_id,created_at) VALUES(?,?,?,?,?,?,?)").run(info.id, info.spaceId, 1, input.uploadId, "pending", null, time);
-      this.vault.attachmentWrite(info.id, info.spaceId, 1, { info, wrappedKey: null, binding: null } satisfies Metadata);
+      this.vault.attachmentWrite(info.id, info.spaceId, 1, { info, wrappedKey: null, binding: null, uploadBoundary: this.frozenUploadBoundary() } satisfies Metadata);
       this.audit("attachment.prepared", info.id, 1, time);
       return info;
     }).immediate());
   }
   private aad(binding: string, index: number, size: number) { return JSON.stringify(["attachment-chunk-v1", binding, index, size, Math.ceil(size / CHUNK), Math.min(CHUNK, Math.max(0, size - index * CHUNK))]); }
-  async upload(spaceId: string, id: string, revision: number, source: AsyncIterable<Uint8Array>, signal?: AbortSignal): Promise<PersonalAttachment> {
+  async upload(spaceId: string, id: string, revision: number, source: AsyncIterable<Uint8Array>, signal?: AbortSignal, expected?: PersonalWriteBoundary): Promise<PersonalAttachment> {
     const row = this.row(spaceId, id, revision), meta = this.metadata(row), initial = this.scope(spaceId);
+    this.checkUploadBoundary(meta.uploadBoundary);
     if (row.state !== "pending" || this.active.has(`upload:${id}`)) throw new ClientError("附件已上传或正在上传", 409);
     if (this.uploads >= 2) throw new ClientError("附件上传繁忙", 429);
     // Perform fallible cryptographic/allocation setup before reserving any lifecycle resources.
@@ -135,6 +163,7 @@ export class PersonalAttachments {
     let used = 0, total = 0, committed = false, sourceEnded = false;
     let iterator: AsyncIterator<Uint8Array> | undefined;
     const guard = () => {
+      this.checkUploadBoundary(meta.uploadBoundary);
       const status = this.scope(spaceId);
       const current = this.row(spaceId, id, revision);
       if (controller.signal.aborted || status.vaultGeneration !== initial.vaultGeneration || status.restrictionSequence !== initial.restrictionSequence || current.state !== "pending" || current.blob_id !== blob) throw new ClientError("附件上传已中止，请重新上传", 409);
@@ -148,6 +177,8 @@ export class PersonalAttachments {
     };
     try {
       this.db.transaction(() => {
+        if(expected!==undefined)this.vault.assertOwnerWriteBoundary(expected);
+        this.checkUploadBoundary(meta.uploadBoundary);
         if (this.row(spaceId, id, revision).state !== "pending") throw new ClientError("附件已上传", 409);
         this.db.prepare("UPDATE personal_attachments SET blob_id=? WHERE id=?").run(blob, id);
       }).immediate();
@@ -176,10 +207,11 @@ export class PersonalAttachments {
       if (used) await flush(); guard();
       const info: PersonalAttachment = { ...meta.info, state: "ready", sha256: digest.digest("hex") };
       this.vault.withObservedTime(time => this.db.transaction(() => {
+        if(expected!==undefined)this.vault.assertOwnerWriteBoundary(expected);
         guard();
         this.db.prepare("UPDATE personal_attachments SET state='ready',blob_id=?,chunk_count=? WHERE id=?").run(blob, files.length, id);
         for (const file of files) this.db.prepare("INSERT INTO personal_attachment_files VALUES(?,?,?,?)").run(blob, file.index, file.bytes, file.hash);
-        this.vault.attachmentWrite(id, spaceId, revision, { info, wrappedKey, binding } satisfies Metadata);
+        this.vault.attachmentWrite(id, spaceId, revision, { info, wrappedKey, binding, uploadBoundary: meta.uploadBoundary! } satisfies Metadata);
         this.audit("attachment.stored", id, revision, time);
       }).immediate()); committed = true; return info;
     } finally {
@@ -253,9 +285,10 @@ export class PersonalAttachments {
     const value = rows.length > limit ? Buffer.from(JSON.stringify([spaceId, status.vaultGeneration, status.restrictionSequence, sequence, rows[limit - 1]!.id])).toString("base64url") : null;
     return { attachments: rows.slice(0, limit).map(row => this.metadata(row).info), nextCursor: value ? `${value}.${this.vault.attachmentCursor(value)}` : null };
   }
-  delete(spaceId: string, id: string, revision: number): { deleted: true; storageDisposition: "removed" | "retained_by_pin" | "retained_for_safety"; externalRetention: "not_erased" } {
+  delete(spaceId: string, id: string, revision: number, expected?: PersonalWriteBoundary): { deleted: true; storageDisposition: "removed" | "retained_by_pin" | "retained_for_safety"; externalRetention: "not_erased" } {
     const row = this.row(spaceId, id, revision);
     this.vault.withObservedTime(() => this.db.transaction(() => {
+      if(expected!==undefined)this.vault.assertOwnerWriteBoundary(expected);
       this.row(spaceId, id, revision); this.db.prepare("DELETE FROM personal_attachment_refs WHERE attachment_id=?").run(id);
       this.db.prepare("UPDATE personal_attachments SET state='deleted',revision=revision+1 WHERE id=?").run(id); this.vault.attachmentErase(id);
     }).immediate());

@@ -1,3 +1,6 @@
+import { PersonalMandates } from "../adapters/sqlite/personal-mandates.js";
+import { MacDataProtectionProvider, type AuthenticatedDesktopHost } from "../adapters/macos/local-protection.js";
+import { OSLocalUnlockService } from "../adapters/sqlite/personal-os-local-unlock.js";
 import { PersonalCases } from "../adapters/sqlite/personal-cases.js";
 import { createHash } from "node:crypto";
 import { PersonalLocalUnlock } from "../adapters/sqlite/personal-local-unlock.js";
@@ -34,7 +37,7 @@ import type { EventJournal } from "../events.js";
 import type { ProviderRegistry } from "../providers.js";
 
 /** One process-local authority; HTTP/WS adapters share these exact services. */
-export function composeServices(config: GatewayConfig, store: Store, journal: EventJournal, providers: ProviderRegistry, restrictedDispatch?: ConstructorParameters<typeof AgentInput>[3]) {
+export function composeServices(config: GatewayConfig, store: Store, journal: EventJournal, providers: ProviderRegistry, restrictedDispatch?: ConstructorParameters<typeof AgentInput>[3], desktopHost: AuthenticatedDesktopHost | null = null) {
   const activities = new ActivityService(store, journal, providers);
   const routing = new RoutingService(new SqliteRoutingRepository(store), journal, providers);
   const authorization = new QueryAuthorization(new SqliteAuthorizationRepository(store), routing);
@@ -52,12 +55,13 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const sync = new ConsistentSync(new SqliteSyncRepository(store), authorization, observations, usage);
   const personal = new PersonalVault(store.database);
   const personalCases = new PersonalCases(store.database, personal);
-  const personalDispatch = new PersonalDispatch(store.database, personal);
+  const personalMandates = new PersonalMandates(store.database, personal);
+  const personalDispatch = new PersonalDispatch(store.database, personal, undefined, personalMandates);
   const personalImport = new PersonalImport(store.database, personal);
   const personalAttachments = new PersonalAttachments(store.database, personal, `${config.databasePath}.attachments`);
-  const personalLocalUnlock = new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
+  const personalLocalUnlock = process.platform === "darwin" ? new OSLocalUnlockService(store.database, personal, new MacDataProtectionProvider(desktopHost, config.personalLocalUnlock === true), config.personalLocalUnlock === true) : new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
   const personalExport = new PersonalExport(store.database, personal);
-  return { personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
+  return { personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
 }
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {

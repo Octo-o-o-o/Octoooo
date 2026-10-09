@@ -30,7 +30,7 @@ export async function personalCaseHttp(method:string,url:URL,context:{owner():vo
   const input={...body};delete input.expected;
   context.reply(200,cases.create(input as unknown as PersonalCaseInput,"owner",expected));return true;
  }
- assertOnlyKeys(body,["expected","action","spaceId","id","revision","input","reason","acceptanceText","acceptedExceptions","obligationSequence","witnessId"]);
+ assertOnlyKeys(body,["expected","action","spaceId","id","revision","input","reason","acceptanceText","acceptedExceptions","obligationSequence","witnessId","opaqueTarget"]);
  const spaceId=requireText(body.spaceId,"spaceId",200),id=requireText(body.id,"id",128),revision=integer(body.revision,"revision");
  if(body.action==="prepareClose"||body.action==="close"){
   assertOnlyKeys(body,["expected","action","spaceId","id","revision","reason","acceptanceText","acceptedExceptions","obligationSequence",...(body.action==="close"?["witnessId"]:[])]);
@@ -45,6 +45,12 @@ export async function personalCaseHttp(method:string,url:URL,context:{owner():vo
   }else context.reply(200,cases.conclude(input,requireText(body.witnessId,"witnessId",36),"owner",expected));
  }else if(body.action==="reopen"){
   assertOnlyKeys(body,["expected","action","spaceId","id","revision","reason"]);context.reply(200,cases.reopen(spaceId,id,revision,requireText(body.reason,"reason",2048),"owner",expected));
+ }else if(body.action==="prepareHandoff"){
+  assertOnlyKeys(body,["expected","action","spaceId","id","revision","reason"]);context.reply(200,cases.prepareHostHandoff(spaceId,id,revision,requireText(body.reason,"reason",512),"owner",expected));
+ }else if(body.action==="handoff"){
+  assertOnlyKeys(body,["expected","action","spaceId","id","revision","reason","opaqueTarget"]);context.reply(200,cases.handoffHost(spaceId,id,revision,requireText(body.opaqueTarget,"opaqueTarget",128),requireText(body.reason,"reason",512),"owner",expected));
+ }else if(body.action==="completeHandoff"){
+  assertOnlyKeys(body,["expected","action","spaceId","id","revision"]);context.reply(200,cases.completeHandoff(spaceId,id,revision,"owner",expected));
  }else if(body.action==="amend"){
   assertOnlyKeys(body,["expected","action","spaceId","id","revision","input"]);
   const input=requireObject(body.input);assertOnlyKeys(input,["statement","expectations","hardConstraints"]);

@@ -1,3 +1,4 @@
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import { expect, it } from "vitest";
 import { validOwnerHttpContract } from "@anyvia/contracts/owner";
 import type { PersonalImportReport } from "@anyvia/contracts/types";
@@ -23,7 +24,7 @@ it("UPGRADE.T02.220 HTTP import previews without writes and commits only candida
     expect(await request("context-preview?spaceId=unified&purpose=delivery").then(r=>r.json())).toEqual({records:[],disclosure:false});
     const replay=await request("import",{action:"commit",input,binding:report.binding}).then(r=>r.json());
     expect(replay).toMatchObject({state:"committed",created:0,duplicates:1});
-    await request("record-actions",{action:"delete",spaceId:"unified",id:committedReport.entries[0]!.recordId,revision:1});
+    await request("record-actions",{ expected: fixtureBoundary(fixture), action:"delete",spaceId:"unified",id:committedReport.entries[0]!.recordId,revision:1});
     const rejected=await request("import",{action:"prepare",input}).then(r=>r.json());
     expect(rejected).toMatchObject({state:"rejected",created:0});
     expect(validOwnerHttpContract("personal-import",rejected)).toBe(true);

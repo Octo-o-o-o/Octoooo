@@ -1,3 +1,4 @@
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import { expect, it } from "vitest";
 import { validOwnerHttpContract } from "@anyvia/contracts/owner";
 import type { PersonalRecord, PersonalRecordSearchResult } from "@anyvia/contracts/types";
@@ -30,7 +31,7 @@ it("UPGRADE.T02.720 real search HTTP reports readiness, bounds pages and revokes
     expect((await fixture.request(base + "vault", owner, "POST", { action: "initialize", passphrase: "search-http-fixture-recovery" })).status).toBe(200);
     const created: PersonalRecord[] = [];
     for (let index = 0; index < 35; index++) {
-      const response = await fixture.request(base + "records", owner, "POST", { record: {
+      const response = await fixture.request(base + "records", owner, "POST", { expected: fixtureBoundary(fixture),  record: {
         spaceId: "unified", kind: "fact", semanticKey: `topic-${index}`, text: index % 2 ? `猫咪搜索机密 ${index}` : `Private REVIEW ${index}${index === 0 ? " literal%_value" : ""}`,
         source: { namespace: "search-http", eventId: `event-${index}`, revision: 1, actor: "owner", derivedFrom: [] },
         purposes: ["delivery"], validUntil: null, caseId: null,
@@ -55,7 +56,7 @@ it("UPGRADE.T02.720 real search HTTP reports readiness, bounds pages and revokes
       expect((await fixture.request(base + "record-search?spaceId=unified&" + bad, owner)).status).toBe(400);
     }
     const deleted = created[0]!;
-    expect((await fixture.request(base + "record-actions", owner, "POST", { action: "delete", spaceId: "unified", id: deleted.id, revision: deleted.revision })).status).toBe(200);
+    expect((await fixture.request(base + "record-actions", owner, "POST", { expected: fixtureBoundary(fixture),  action: "delete", spaceId: "unified", id: deleted.id, revision: deleted.revision })).status).toBe(200);
     expect((await fixture.request(base + "record-search?" + new URLSearchParams({ spaceId: "unified", limit: "10", cursor: first.nextCursor! }), owner)).status).toBe(409);
     const after = await ready(new URLSearchParams({ spaceId: "unified", limit: "50" }));
     expect(after.records).toHaveLength(34); expect(after.records.some(record => record.id === deleted.id)).toBe(false);

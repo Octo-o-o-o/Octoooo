@@ -1,6 +1,8 @@
+import type { PersonalMandates } from "./adapters/sqlite/personal-mandates.js";
+import type { AuthenticatedDesktopHost } from "./adapters/macos/local-protection.js";
 import type { PersonalCases } from "./adapters/sqlite/personal-cases.js";
 import { sourceDeliveryHttp, sourceDeliveryPath } from "./gateway/source-delivery-http.js";
-import type { PersonalLocalUnlock } from "./adapters/sqlite/personal-local-unlock.js";
+import type { LocalUnlockService } from "./modules/personal/ports/local-unlock.js";
 import type { PersonalExport } from "./adapters/sqlite/personal-export.js";
 import type { PersonalImport } from "./adapters/sqlite/personal-import.js";
 import type { PersonalAttachments } from "./adapters/sqlite/personal-attachments.js";
@@ -100,12 +102,13 @@ function gatewayStartFailure(
 }
 
 export class Gateway {
-  private personalLocalUnlock: PersonalLocalUnlock | null = null;
+  private personalLocalUnlock: LocalUnlockService | null = null;
   private personalExport: PersonalExport | null = null;
   private personalImport: PersonalImport | null = null;
   private personalAttachments: PersonalAttachments | null = null;
   private personal: PersonalVault | null = null;
   private personalDispatch: PersonalDispatch | null = null;
+  private personalMandates: PersonalMandates | null = null;
   private personalCases: PersonalCases | null = null;
   private readonly protocol: GatewayProtocolAdapter;
   private syncInternal: ConsistentSync | null = null;
@@ -199,9 +202,11 @@ export class Gateway {
     { name: "native-push", stopOrder: 9, stop: async () => { try { await this.nativePush?.stop(); } finally { this.nativePush = null; } } },
   ]);
 
+  private readonly localProtectionHost: AuthenticatedDesktopHost | null;
   constructor(
     private readonly config: GatewayConfig,
     dependencies: {
+      localProtectionHost?: AuthenticatedDesktopHost | null;
       transport?: "node" | "fastify";
       consumptionReader?: ConsumptionReader;
       feishuFactory?: (config: FeishuConfig) => Promise<FeishuTransport>;
@@ -212,6 +217,7 @@ export class Gateway {
       journalHooks?: EventJournalHooks;
     } = {},
   ) {
+    this.localProtectionHost = dependencies.localProtectionHost ?? null;
     this.feishuFactory = dependencies.feishuFactory;
     this.consumptionReader = dependencies.consumptionReader;
     assertPersistentRuntimePaths({
@@ -241,6 +247,7 @@ export class Gateway {
       get personalImport() { return runtime().personalImport; },
       get personalAttachments() { return runtime().personalAttachments; },
       get personalDispatch() { return runtime().personalDispatch; },
+      get personalMandates() { return runtime().personalMandates; },
       get personalCases() { return runtime().personalCases; },
       get activities() { return runtime().activities; },
       get agentInputInternal() { return runtime().agentInputInternal; },
@@ -362,7 +369,7 @@ export class Gateway {
       );
       this.journal = journal;
       journal.reconcileJsonl();
-      const services = composeServices(this.config, store, journal, this.providers, (device, project, request) => this.feishu?.canDispatch(device, project.id, request) ?? false);
+      const services = composeServices(this.config, store, journal, this.providers, (device, project, request) => this.feishu?.canDispatch(device, project.id, request) ?? false, this.localProtectionHost);
       this.activitiesInternal = services.activities;
       this.routingInternal = services.routing;
       this.authorizationInternal = services.authorization;
@@ -376,6 +383,7 @@ export class Gateway {
       this.personalLocalUnlock = services.personalLocalUnlock;
       this.personalAttachments = services.personalAttachments;
       this.personalDispatch = services.personalDispatch;
+      this.personalMandates = services.personalMandates;
       this.personalCases = services.personalCases;
       this.sourceDeliveries = composeSourceDeliveries(this.config, store, this.activities, this.authorization, this.providers, async (activity, event) => {
         await this.activityDelivery().deliver({ changed: true, activity, event });
@@ -644,11 +652,12 @@ export class Gateway {
   }
 
   private async stopServices(errors: unknown[]): Promise<void> {
+    await this.cleanupStep(errors, () => { this.personalLocalUnlock?.dispose?.(); });
     await this.cleanupStep(errors, () => { const exporter = this.personalExport; this.personalExport = null; exporter?.dispose(); });
     await this.cleanupStep(errors, async () => { const attachments = this.personalAttachments; this.personalAttachments = null; await attachments?.dispose(); });
     await this.cleanupStep(errors, () => {
       const personal = this.personal;
-      this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalImport = null; this.personalLocalUnlock = null;
+      this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalMandates = null; this.personalImport = null; this.personalLocalUnlock = null;
       personal?.dispose();
     });
     errors.push(...await this.workers.stop());

@@ -122,7 +122,7 @@ it.skipIf(process.platform !== "win32")("UPGRADE.T02.962 a real registration CAS
   await consent(page).check();
   const settings = await request<PersonalLocalUnlockStatus>("local-unlock"), vault = await request<PersonalVaultStatus>("vault");
   // Another real Owner action changes registration revision after the browser observed it.
-  await request("local-unlock", { action: "enable", expectedRevision: settings.revision, expectedVaultGeneration: vault.vaultGeneration });
+  await request("local-unlock", { action: "enable", expectedNodeId: vault.nodeId, expectedRevision: settings.revision, expectedVaultGeneration: vault.vaultGeneration });
   let writes = 0;
   page.on("request", request => { if (request.method() === "POST" && new URL(request.url()).pathname.endsWith("/local-unlock")) writes++; });
   await panel.getByRole("button", { name: "启用本节点便利解锁", exact: true }).click();

@@ -1,0 +1,63 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-owner-boundaries.test.ts" "tests/personal-record-boundary.test.ts" "tests/personal-attachments.test.ts" "tests/personal-dispatch.test.ts" "tests/personal-mandates.test.ts" "tests/personal-local-unlock.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-owner-boundaries.test.ts (21 tests | 2 failed) 30285ms
+   × UPGRADE.T02.481 upload stream cannot finish after locked/unlocked generation changes 1458ms
+   × UPGRADE.T02.484 legacy pending encrypted metadata without boundary cannot be upgraded by a fresh request 1382ms
+ ❯ |node| tests/personal-attachments.test.ts (19 tests | 1 failed) 12129ms
+   × UPGRADE.T02.808 disk restart keeps ready bytes and pending visibility without reusing an interrupted key 378ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-attachments.test.ts > UPGRADE.T02.808 disk restart keeps ready bytes and pending visibility without reusing an interrupted key
+ClientError: 上传会话已失效，请以新上传标识重新准备
+ ❯ PersonalAttachments.checkUploadBoundary apps/gateway/src/adapters/sqlite/personal-attachments.ts:108:148
+    106|   private checkUploadBoundary(expected: PersonalWriteBoundary | undefi…
+    107|     const current=this.frozenUploadBoundary();
+    108|     if(!expected||Object.keys(current).some(key=>current[key as keyof …
+       |                                                                                                                                                    ^
+    109|   }
+    110|   prepareOwnerUpload(input: Parameters<PersonalAttachments["prepareUpl…
+ ❯ PersonalAttachments.upload apps/gateway/src/adapters/sqlite/personal-attachments.ts:154:10
+ ❯ tests/personal-attachments.test.ts:135:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.481 upload stream cannot finish after locked/unlocked generation changes
+ClientError: 请先解锁个人资料库
+ ❯ PersonalVault.requireUnlocked apps/gateway/src/adapters/sqlite/personal-vault.ts:129:80
+    127|   private requireUnlocked(): { row: VaultRow; key: Buffer } {
+    128|     const row = this.row();
+    129|     if (this.disposed || !row || !this.key || this.state !== "unlocked…
+       |                                                                                ^
+    130|     return { row, key: this.key };
+    131|   }
+ ❯ PersonalVault.requireSpace apps/gateway/src/adapters/sqlite/personal-vault.ts:380:10
+ ❯ PersonalVault.attachmentScope apps/gateway/src/adapters/sqlite/personal-vault.ts:239:64
+ ❯ PersonalAttachments.scope apps/gateway/src/adapters/sqlite/personal-attachments.ts:86:23
+ ❯ PersonalAttachments.list apps/gateway/src/adapters/sqlite/personal-attachments.ts:273:25
+ ❯ tests/personal-owner-boundaries.test.ts:134:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.484 legacy pending encrypted metadata without boundary cannot be upgraded by a fresh request
+Error: Attachment metadata requires transaction
+ ❯ PersonalVault.attachmentWrite apps/gateway/src/adapters/sqlite/personal-vault.ts:242:39
+    240|   attachmentWrite(id: string, spaceId: string, revision: number, value…
+    241|     this.requireSpace(spaceId);
+    242|     if (!this.db.inTransaction) throw new Error("Attachment metadata r…
+       |                                       ^
+    243|     this.put("attachment", id, spaceId, revision, "active", value);
+    244|   }
+ ❯ tests/personal-owner-boundaries.test.ts:143:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 4 passed (6)
+      Tests  3 failed | 100 passed (103)
+   Start at  01:16:16
+   Duration  46.09s (transform 3.67s, setup 437ms, import 10.30s, tests 77.21s, environment 1ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

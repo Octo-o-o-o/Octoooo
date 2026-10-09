@@ -1,0 +1,25 @@
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(25,534): error TS18046: 'data' is of type 'unknown'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(45,192): error TS18047: 'c' is possibly 'null'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(45,236): error TS18047: 'c' is possibly 'null'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(49,46): error TS18048: 'row' is possibly 'undefined'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(49,280): error TS18048: 'row' is possibly 'undefined'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(50,151): error TS18047: 'item' is possibly 'null'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(70,1558): error TS18047: 'c' is possibly 'null'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(70,1604): error TS18047: 'c' is possibly 'null'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(72,955): error TS2345: Argument of type 'PersonalMandateAction | undefined' is not assignable to parameter of type 'PersonalMandateAction'.
+  Type 'undefined' is not assignable to type 'PersonalMandateAction'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(72,1413): error TS2322: Type 'PersonalMandateAction | undefined' is not assignable to type 'PersonalMandateAction'.
+  Type 'undefined' is not assignable to type 'PersonalMandateAction'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(73,286): error TS18047: 'item' is possibly 'null'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(75,336): error TS18047: 'item' is possibly 'null'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(78,398): error TS18048: 'row' is possibly 'undefined'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(79,231): error TS18047: 'item' is possibly 'null'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(80,457): error TS18048: 'row' is possibly 'undefined'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(80,766): error TS18047: 'stored' is possibly 'null'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(80,881): error TS18047: 'item' is possibly 'null'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(80,1328): error TS18047: 'item' is possibly 'null'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(80,1419): error TS18048: 'row' is possibly 'undefined'.
+apps/gateway/src/adapters/sqlite/personal-mandates.ts(80,1433): error TS18047: 'stored' is possibly 'null'.
+tests/personal-mandates-review.test.ts(46,34): error TS2345: Argument of type '"a_b"' is not assignable to parameter of type '`${string}-${string}-${string}-${string}-${string}`'.
+[ELIFECYCLE] Command failed with exit code 1.

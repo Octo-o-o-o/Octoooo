@@ -9,7 +9,7 @@ import Database from "better-sqlite3";
 import { Gateway } from "../apps/gateway/src/gateway.js";
 import { createBackup, prepareRestore, verifyBackup } from "../apps/gateway/src/backup.js";
 import { assertSafeWritableFile, copyRegularFileNoFollow, ensurePrivateDirectory, finalizeNewPrivateFile, writePrivateFileExclusive } from "../apps/gateway/src/private-fs.js";
-import type { PersonalAttachment } from "@anyvia/contracts/types";
+import type { PersonalAttachment, PersonalWriteBoundary } from "@anyvia/contracts/types";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const artifactRoot = join(root, "artifacts", "complete-upgrade-attachment-benchmark");
@@ -64,7 +64,7 @@ async function consume(response: Response, expected: string, expectedBytes = BYT
   finally { reader.releaseLock(); }
   check(bytes === expectedBytes && hash.digest("hex") === expected, "Independent SHA or byte-count mismatch"); return bytes;
 }
-async function withGateway<T>(path: string, action: (url: string, request: (path: string, method?: string, body?: unknown) => Promise<Response>) => Promise<T>, restored = false): Promise<T> {
+async function withGateway<T>(path: string, action: (url: string, request: (path: string, method?: string, body?: unknown) => Promise<Response>, expected: PersonalWriteBoundary) => Promise<T>, restored = false): Promise<T> {
   const gateway = new Gateway({ host: "127.0.0.1", port: 0, databasePath: join(path, restored ? "octoooo.sqlite" : "fixture.sqlite"),
     eventLogPath: join(path, restored ? "events.jsonl" : "activity-events.jsonl"), providerInventoryPath: join(root, "devices.yaml"), ownerToken: owner, sourceToken: source,
     pairingTtlMs: 60000, maxBodyBytes: 32768, callback: null, ntfy: null });
@@ -74,12 +74,15 @@ async function withGateway<T>(path: string, action: (url: string, request: (path
     const unlocked = await request("vault", "POST", { action: "unlock", passphrase: phrase }); check(unlocked.ok, `Unlock failed ${unlocked.status}`);
     if (restored) check((await unlocked.json() as { restoreQuarantined: boolean }).restoreQuarantined, "Restored node lost quarantine");
     else await unlocked.arrayBuffer();
-    return await action(address.url, request);
+    const status = await (await request("vault")).json() as PersonalWriteBoundary;
+    const expected: PersonalWriteBoundary = { nodeId: status.nodeId, authorityEpoch: status.authorityEpoch, vaultGeneration: status.vaultGeneration, restrictionSequence: status.restrictionSequence };
+    return await action(address.url, request, expected);
   } finally { await gateway.stop(); }
 }
 function location(item: PersonalAttachment) { return "attachment-content?" + new URLSearchParams({ spaceId: item.spaceId, id: item.id, revision: String(item.revision) }); }
-function raw(url: string, item: PersonalAttachment, body?: AsyncIterable<Buffer>, signal?: AbortSignal): Promise<Response> {
-  return fetch(url + api + location(item), { method: body ? "PUT" : "GET", headers: { Authorization: `Bearer ${owner}`, "Content-Type": "application/octet-stream", "Octoooo-Protocol-Version": "1.1.0" }, signal,
+function raw(url: string, item: PersonalAttachment, body?: AsyncIterable<Buffer>, signal?: AbortSignal, expected?: PersonalWriteBoundary): Promise<Response> {
+  if(body&&!expected)throw new Error("Benchmark upload requires its captured original boundary");
+  return fetch(url + api + location(item), { method: body ? "PUT" : "GET", headers: { Authorization: `Bearer ${owner}`, "Content-Type": "application/octet-stream", "Octoooo-Protocol-Version": "1.1.0", ...(body ? { "X-Anyvia-Personal-Boundary": JSON.stringify(expected) } : {}) }, signal,
     ...(body ? { body: body as unknown as BodyInit, duplex: "half" } : {}) } as UploadInit);
 }
 function diskUsage(path: string): { files: number; logicalBytes: number; allocatedBytes: number | null } {
@@ -143,15 +146,15 @@ async function main() {
       for (let index = 0; index < FILES; index++) { const start = performance.now(); state.oracle[index] = await oracle(index); save(join(path, "attachment-state.json"), state); report({ index, independentlyGeneratedBytes: BYTES, oracleSha256: state.oracle[index], elapsedMs: performance.now() - start }); }
     } else if (phase === "--upload") {
       check(state.oracle.length === FILES, "Run the separate oracle phase first"); requireDisk(path, 24 * GiB);
-      await withGateway(path, async (url, request) => {
+      await withGateway(path, async (url, request, expected) => {
         let next = 0;
         await Promise.all(Array.from({ length: 2 }, async () => { while (next < FILES) {
           const index = next++, start = performance.now(); requireDisk(path, 4 * GiB);
-          const prepared = await request("attachments", "POST", { spaceId: "unified", fileName: `synthetic-${index}.bin`, mimeType: "application/octet-stream", byteLength: BYTES, uploadId: `attachment-benchmark-${index}` });
+          const prepared = await request("attachments", "POST", { expected, spaceId: "unified", fileName: `synthetic-${index}.bin`, mimeType: "application/octet-stream", byteLength: BYTES, uploadId: `attachment-benchmark-${index}` });
           check(prepared.ok, `Prepare ${index} failed ${prepared.status}`); let item = await prepared.json() as PersonalAttachment; const resumed = item.state === "ready";
           if (!resumed) {
             const body = (async function* () { let produced = 0; for await (const chunk of generated(index)) { produced += chunk.length; yield chunk; if (produced % (64 * 1024 * 1024) === 0) report({ index, producedBytesNotYetAcknowledged: produced }); } })();
-            const uploaded = await raw(url, item, body, AbortSignal.timeout(60 * 60 * 1000)); check(uploaded.status === 200, `Upload ${index} failed ${uploaded.status}`); item = await uploaded.json() as PersonalAttachment;
+            const uploaded = await raw(url, item, body, AbortSignal.timeout(60 * 60 * 1000), expected); check(uploaded.status === 200, `Upload ${index} failed ${uploaded.status}`); item = await uploaded.json() as PersonalAttachment;
           }
           check(item.state === "ready" && item.byteLength === BYTES && item.sha256 === state.oracle[index], `Upload ${index} differs from independent oracle`);
           state.attachments[index] = item; save(join(path, "attachment-state.json"), state); report({ index, plaintextBytes: BYTES, elapsedMs: performance.now() - start, resumedReady: resumed });
@@ -168,16 +171,16 @@ async function main() {
       check(verifyBackup(backup.backup).status === "verified", "Backup verification failed"); state.backup = backup.backup; save(join(path, "attachment-state.json"), state); report({ backup: backup.backup, verified: true });
     } else if (phase === "--faults") {
       check(state.attachments[0], "Upload dataset before running fault phase");
-      await withGateway(path, async (url, request) => {
+      await withGateway(path, async (url, request, expected) => {
         const pending: PersonalAttachment[] = []; const controllers = [new AbortController(), new AbortController()]; let release!: () => void;
         const gate = new Promise<void>(resolve => { release = resolve; });
-        for (let i = 0; i < 3; i++) { const response = await request("attachments", "POST", { spaceId: "unified", fileName: `fault-${i}.bin`, mimeType: "application/octet-stream", byteLength: 2 * BLOCK, uploadId: `fault-${Date.now()}-${i}` }); check(response.ok, "Fault prepare failed"); pending.push(await response.json() as PersonalAttachment); }
+        for (let i = 0; i < 3; i++) { const response = await request("attachments", "POST", { expected, spaceId: "unified", fileName: `fault-${i}.bin`, mimeType: "application/octet-stream", byteLength: 2 * BLOCK, uploadId: `fault-${Date.now()}-${i}` }); check(response.ok, "Fault prepare failed"); pending.push(await response.json() as PersonalAttachment); }
         const producerClosed = [false, false];
-        const held = controllers.map((controller, index) => raw(url, pending[index]!, (async function* () { try { yield Buffer.alloc(BLOCK, index); await gate; if (!controller.signal.aborted) yield Buffer.alloc(BLOCK, index); } finally { producerClosed[index] = true; } })(), controller.signal).then(async response => { await response.arrayBuffer(); return response.status; }).catch(() => "transport_aborted"));
+        const held = controllers.map((controller, index) => raw(url, pending[index]!, (async function* () { try { yield Buffer.alloc(BLOCK, index); await gate; if (!controller.signal.aborted) yield Buffer.alloc(BLOCK, index); } finally { producerClosed[index] = true; } })(), controller.signal, expected).then(async response => { await response.arrayBuffer(); return response.status; }).catch(() => "transport_aborted"));
         try {
           const observer = new Database(join(path, "fixture.sqlite"), { readonly: true, fileMustExist: true });
           try { const deadline = Date.now() + 10000; while ((observer.prepare("SELECT count(*) AS n FROM personal_attachments WHERE id IN (?,?) AND blob_id IS NOT NULL").get(pending[0]!.id, pending[1]!.id) as { n: number }).n !== 2) { check(Date.now() < deadline, "Two real uploads did not start"); await new Promise(resolve => setTimeout(resolve, 20)); } } finally { observer.close(); }
-          const third = await raw(url, pending[2]!, generated(100, 2 * BLOCK)); check(third.status === 429, `Third upload was not rejected: ${third.status}`); await third.arrayBuffer();
+          const third = await raw(url, pending[2]!, generated(100, 2 * BLOCK), undefined, expected); check(third.status === 429, `Third upload was not rejected: ${third.status}`); await third.arrayBuffer();
           const locked = await request("vault", "POST", { action: "lock" }); check(locked.ok, "Fault lock failed");
           controllers.forEach(controller => controller.abort()); release(); const outcomes = await Promise.all(held); check(outcomes.every(value => value !== 200), "Locked upload completed");
           const deadline = Date.now() + 5000; while (!producerClosed.every(Boolean)) { check(Date.now() < deadline, "Cancelled upload producer was not released"); await new Promise(resolve => setTimeout(resolve, 20)); }

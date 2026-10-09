@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+stdout | artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts > DRAFT real production candidate cold offline after persistent browser close and server shutdown
+DRAFT_CANDIDATE {"root":"C:\\WorkSpace\\Octoooo\\artifacts\\personal-drafts-development\\runtime\\candidate-2026-10-09T17-05-06-835Z/dist/owner","artifactSHA256":"e7ed94e0d9805f82ea94b2c7abf5aedcd0deeaec1fcee28ac6f26f5915ea3e63"}
+
+ ❯ |webkit| artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts (1 test | 1 failed) 16288ms
+   × DRAFT real production candidate cold offline after persistent browser close and server shutdown 16287ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |webkit| artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts > DRAFT real production candidate cold offline after persistent browser close and server shutdown
+TimeoutError: locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByText('离线入口已准备。只缓存程序资源；草稿仍需独立口令解锁。', { exact: true }) to be visible[22m
+
+ ❯ enableAndSave artifacts/personal-drafts-development/tests/draft-fixture.ts:29:182
+
+ ❯ artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts:8:217
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  01:05:36
+   Duration  21.31s (transform 1.64s, setup 145ms, import 4.66s, tests 16.29s, environment 0ms)
+

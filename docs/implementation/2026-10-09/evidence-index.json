@@ -14735,7 +14735,7 @@
       "artifactChangedDuringCheck": true,
       "runnerErrors": [],
       "acceptanceEligible": false,
-      "meaning": "Development gate: build/lint/typecheck/client/boundaries/traceability +141 Node files1569pass2platformskip. Source stable; build changed artifacts. Not signed RC/complete acceptance.",
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
       "files": [
         {
           "path": "docs/implementation/2026-10-09/evidence/20261009T164532288622Z-obligations-integrated-gate-acyclic/result.json.gz",
@@ -14753,6 +14753,3553 @@
         }
       ],
       "localRawEvidence": "test-results/complete-upgrade/20261009T164532288622Z-obligations-integrated-gate-acyclic"
+    },
+    {
+      "id": "20261009T165245608195Z-drafts-isolated-candidate-build",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "artifacts/personal-drafts-development/prepare-isolated-runtime.mjs",
+        "--build"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T16:52:45.608195+00:00",
+      "endedAt": "2026-10-09T16:52:51.278392+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "3813ba25488ed82a2c21d3f42da360d338c16dbe7a33ce073463ed265c968603",
+      "sourceFingerprintAfter": "3813ba25488ed82a2c21d3f42da360d338c16dbe7a33ce073463ed265c968603",
+      "artifactFingerprint": "aa16dc6e6236316baea0e0731746841913b38998bb9a817433a09c62453f9c8b",
+      "artifactFingerprintAfter": "aa16dc6e6236316baea0e0731746841913b38998bb9a817433a09c62453f9c8b",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165245608195Z-drafts-isolated-candidate-build/result.json.gz",
+          "sha256": "fc2056efd042903e6ea3cd428ec68b4badaa208118d0b14b90e079dec37fb3e8",
+          "uncompressedSha256": "5a14f37f43de00c80df629aac20ea6c8e240d39532451518cfd1fca2a1ffa4da",
+          "uncompressedBytes": 913506,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165245608195Z-drafts-isolated-candidate-build/output.txt",
+          "sha256": "b6c39ac5a3a478202698830d9aeb60ad7e8563b14f23e54a92b2c4a4b17cd9c9",
+          "uncompressedSha256": "b6c39ac5a3a478202698830d9aeb60ad7e8563b14f23e54a92b2c4a4b17cd9c9",
+          "uncompressedBytes": 1409,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165245608195Z-drafts-isolated-candidate-build"
+    },
+    {
+      "id": "20261009T165311063363Z-mandates-api-index",
+      "kind": "tooling",
+      "requirements": [
+        "W04",
+        "R05",
+        "R06",
+        "R08",
+        "R09",
+        "09-C",
+        "09-F",
+        "09-H"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": true,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "build:api-index"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T16:53:11.063363+00:00",
+      "endedAt": "2026-10-09T16:53:52.151959+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "1e140bb022e68bf8fe167744373388f8c590d5fd45f60e71675ef9c16463c281",
+      "sourceFingerprintAfter": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "artifactFingerprint": "aa16dc6e6236316baea0e0731746841913b38998bb9a817433a09c62453f9c8b",
+      "artifactFingerprintAfter": "aa16dc6e6236316baea0e0731746841913b38998bb9a817433a09c62453f9c8b",
+      "sourceChangedDuringCheck": true,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165311063363Z-mandates-api-index/result.json.gz",
+          "sha256": "b36962247f6e592cef7d048e044857795d7a026a3100f086155348c3a8618c1e",
+          "uncompressedSha256": "3e11784c3c34a7ab4fda7a2d7bf1c13863df2356c3eb85f4e11927765e4a7d41",
+          "uncompressedBytes": 917477,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165311063363Z-mandates-api-index/output.txt",
+          "sha256": "2dbd0e93fae8b19e0f32630d9a9dc5b4a0c34e11e0e7557c801da9e8bc8b33d0",
+          "uncompressedSha256": "2dbd0e93fae8b19e0f32630d9a9dc5b4a0c34e11e0e7557c801da9e8bc8b33d0",
+          "uncompressedBytes": 114,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165311063363Z-mandates-api-index",
+      "acceptanceLimit": "Mandate local service/HTTP and regression evidence; synthetic compiler/registry, no real provider or complete W04 acceptance."
+    },
+    {
+      "id": "20261009T165338256939Z-mandates-packages-first",
+      "kind": "tooling",
+      "requirements": [
+        "W04",
+        "R05",
+        "R06",
+        "R08",
+        "R09",
+        "09-C",
+        "09-F",
+        "09-H"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": true,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "build:packages"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T16:53:38.256939+00:00",
+      "endedAt": "2026-10-09T16:54:02.628350+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "sourceFingerprintAfter": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "artifactFingerprint": "aa16dc6e6236316baea0e0731746841913b38998bb9a817433a09c62453f9c8b",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": true,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165338256939Z-mandates-packages-first/result.json.gz",
+          "sha256": "ba20be0c1678ac7f1f1ced43445f71cf3c7a0fd0dcf0fa10a695b85da35db823",
+          "uncompressedSha256": "e8bd6b6465b3f2a5954130e04dc5d74e7dc91fa21f8de03874d1a13920a061ae",
+          "uncompressedBytes": 918086,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165338256939Z-mandates-packages-first/output.txt",
+          "sha256": "1bb2dd224e9ad148f4cc40c972916b28751ed043160c0d294b74dc0ad946b108",
+          "uncompressedSha256": "1bb2dd224e9ad148f4cc40c972916b28751ed043160c0d294b74dc0ad946b108",
+          "uncompressedBytes": 714,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165338256939Z-mandates-packages-first",
+      "acceptanceLimit": "Mandate local service/HTTP and regression evidence; synthetic compiler/registry, no real provider or complete W04 acceptance."
+    },
+    {
+      "id": "20261009T165410273474Z-drafts-isolated-candidate-id-type-build",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "artifacts/personal-drafts-development/prepare-isolated-runtime.mjs",
+        "--build"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T16:54:10.273474+00:00",
+      "endedAt": "2026-10-09T16:54:15.672609+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "sourceFingerprintAfter": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165410273474Z-drafts-isolated-candidate-id-type-build/result.json.gz",
+          "sha256": "253444974611ad347f6ef50b0f561ba409c756663f6f1b699e3535e43c0bcbb7",
+          "uncompressedSha256": "2dd35e2b57e5311d27289929836a9ab91803e34503c4fdff154b9119c44a0587",
+          "uncompressedBytes": 918650,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165410273474Z-drafts-isolated-candidate-id-type-build/output.txt",
+          "sha256": "055be8d8ef8cc5e21f527ae22b4ffa0c903e9b7cf8e7eaf5f06f93c6bcacb875",
+          "uncompressedSha256": "055be8d8ef8cc5e21f527ae22b4ffa0c903e9b7cf8e7eaf5f06f93c6bcacb875",
+          "uncompressedBytes": 1409,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165410273474Z-drafts-isolated-candidate-id-type-build"
+    },
+    {
+      "id": "20261009T165423705697Z-mandates-service-review-first",
+      "kind": "tooling",
+      "requirements": [
+        "W04",
+        "R05",
+        "R06",
+        "R08",
+        "R09",
+        "09-C",
+        "09-F",
+        "09-H"
+      ],
+      "tests": [
+        "UPGRADE.T03.450",
+        "UPGRADE.T03.451",
+        "UPGRADE.T03.452",
+        "UPGRADE.T03.453",
+        "UPGRADE.T03.454",
+        "UPGRADE.T03.455",
+        "UPGRADE.T03.456",
+        "UPGRADE.T03.457",
+        "UPGRADE.T03.458",
+        "UPGRADE.T03.459",
+        "UPGRADE.T03.480",
+        "UPGRADE.T03.481",
+        "UPGRADE.T03.482",
+        "UPGRADE.T03.483",
+        "UPGRADE.T03.484",
+        "UPGRADE.T03.485",
+        "UPGRADE.T03.486",
+        "UPGRADE.T03.487",
+        "UPGRADE.T03.488",
+        "UPGRADE.T03.489"
+      ],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test",
+        "tests/personal-mandates.test.ts",
+        "tests/personal-mandates-review.test.ts",
+        "tests/personal-mandates-gateway.test.ts",
+        "tests/personal-cases.test.ts",
+        "tests/personal-dispatch.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T16:54:23.705697+00:00",
+      "endedAt": "2026-10-09T16:54:40.515793+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "sourceFingerprintAfter": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165423705697Z-mandates-service-review-first/result.json.gz",
+          "sha256": "3687ed5ab4ac40d769f38c9c8b3418019d9034b283e29b7d751ffb44dcd2e225",
+          "uncompressedSha256": "07a66f3d4dd7ebcfa4e3f5baef4aab932dfa85f72bf38727888b2941efeb47f1",
+          "uncompressedBytes": 918900,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165423705697Z-mandates-service-review-first/output.txt",
+          "sha256": "64e9d4be02608c7e42eeaa8341e1e05d45b25ceaf265d54f02be947f67b8d9f1",
+          "uncompressedSha256": "64e9d4be02608c7e42eeaa8341e1e05d45b25ceaf265d54f02be947f67b8d9f1",
+          "uncompressedBytes": 2525,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165423705697Z-mandates-service-review-first",
+      "acceptanceLimit": "Mandate local service/HTTP and regression evidence; synthetic compiler/registry, no real provider or complete W04 acceptance."
+    },
+    {
+      "id": "20261009T165423717595Z-mandates-typecheck-first",
+      "kind": "tooling",
+      "requirements": [
+        "W04",
+        "R05",
+        "R06",
+        "R08",
+        "R09",
+        "09-C",
+        "09-F",
+        "09-H"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "typecheck"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T16:54:23.717595+00:00",
+      "endedAt": "2026-10-09T16:54:29.808070+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "sourceFingerprintAfter": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165423717595Z-mandates-typecheck-first/result.json.gz",
+          "sha256": "549c60c78a3e1fbffbfe5ebb84098a25b813aa98596d6f1224f284c57c8b2442",
+          "uncompressedSha256": "929ab33f64d061daf08e4c265b9ff380c1c04863b0f5035fe5dc5b2b5c80e701",
+          "uncompressedBytes": 918688,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165423717595Z-mandates-typecheck-first/output.txt",
+          "sha256": "e12c5c7ec7c6f3cddb2a24d07514351a0ca79a637c229da76248c837d825bf42",
+          "uncompressedSha256": "e12c5c7ec7c6f3cddb2a24d07514351a0ca79a637c229da76248c837d825bf42",
+          "uncompressedBytes": 2738,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165423717595Z-mandates-typecheck-first",
+      "acceptanceLimit": "Mandate local service/HTTP and regression evidence; synthetic compiler/registry, no real provider or complete W04 acceptance."
+    },
+    {
+      "id": "20261009T165428334365Z-drafts-real-chromium-storage-cold-first",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "chromium",
+        "artifacts/personal-drafts-development/tests/encrypted-drafts-browser.test.ts",
+        "artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T16:54:28.334365+00:00",
+      "endedAt": "2026-10-09T16:54:43.161664+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "sourceFingerprintAfter": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165428334365Z-drafts-real-chromium-storage-cold-first/result.json.gz",
+          "sha256": "570314313562e4053e3e8d838e61313befb84048ffa7f4baff40e1a698cad2f9",
+          "uncompressedSha256": "46618ee4492a037b191bf03f4bc7f0001ad28e83a30508bb9a72c22f5fa06e28",
+          "uncompressedBytes": 918905,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165428334365Z-drafts-real-chromium-storage-cold-first/output.txt",
+          "sha256": "e09c2c5df2d24a1d7f23e8a3cebabf2115fb65d919eb7d9c48779acbb1271fa4",
+          "uncompressedSha256": "e09c2c5df2d24a1d7f23e8a3cebabf2115fb65d919eb7d9c48779acbb1271fa4",
+          "uncompressedBytes": 2528,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165428334365Z-drafts-real-chromium-storage-cold-first"
+    },
+    {
+      "id": "20261009T165530667555Z-drafts-real-chromium-storage-cold-fixture-fixed",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "chromium",
+        "artifacts/personal-drafts-development/tests/encrypted-drafts-browser.test.ts",
+        "artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T16:55:30.667555+00:00",
+      "endedAt": "2026-10-09T16:55:43.762085+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "sourceFingerprintAfter": "9be0d6cbbded0e3913cb901416f9bf7ed625e84fda1f3ed954bfd7468a426f0f",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165530667555Z-drafts-real-chromium-storage-cold-fixture-fixed/result.json.gz",
+          "sha256": "ba2954a44a008f2851d930cc0107e8740282a67efc1cf1576068fc55e82a143f",
+          "uncompressedSha256": "5998e4077530191ee4865c1c5c4c863c681bc86eb11ea110c5e4ceb982d34476",
+          "uncompressedBytes": 918913,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165530667555Z-drafts-real-chromium-storage-cold-fixture-fixed/output.txt",
+          "sha256": "39d62e451a36989c0f27706ef30415fc5a030e2baff4ba2adfd1af8d36b95abe",
+          "uncompressedSha256": "39d62e451a36989c0f27706ef30415fc5a030e2baff4ba2adfd1af8d36b95abe",
+          "uncompressedBytes": 207,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165530667555Z-drafts-real-chromium-storage-cold-fixture-fixed"
+    },
+    {
+      "id": "20261009T165558314335Z-drafts-real-owned-chromium-kill-first",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "chromium",
+        "artifacts/personal-drafts-development/tests/drafts-kill-offline-browser.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T16:55:58.314335+00:00",
+      "endedAt": "2026-10-09T16:56:23.174852+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d5076ee4777d50aba09b8e9ee0f06a07b29bf386522409341b2a5c021d31c11b",
+      "sourceFingerprintAfter": "d5076ee4777d50aba09b8e9ee0f06a07b29bf386522409341b2a5c021d31c11b",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165558314335Z-drafts-real-owned-chromium-kill-first/result.json.gz",
+          "sha256": "1bb0e54aad29b7924877465c7c6af1ccd95606be459577ac4e3eb7748c9ad3f5",
+          "uncompressedSha256": "2240610713b2b1a41e4590f296d66a44d8c6551e71a4528b35c0fafd027c46a9",
+          "uncompressedBytes": 918818,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165558314335Z-drafts-real-owned-chromium-kill-first/output.txt",
+          "sha256": "b9720971db3efaa26c0387f90f47da3370ab613bc47d60ec5914b5381e2dc140",
+          "uncompressedSha256": "b9720971db3efaa26c0387f90f47da3370ab613bc47d60ec5914b5381e2dc140",
+          "uncompressedBytes": 1238,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165558314335Z-drafts-real-owned-chromium-kill-first"
+    },
+    {
+      "id": "20261009T165610576485Z-mandates-service-review-fixed",
+      "kind": "tooling",
+      "requirements": [
+        "09-C",
+        "09-F",
+        "09-H",
+        "R05",
+        "R06",
+        "R08",
+        "R09",
+        "T03",
+        "W04"
+      ],
+      "tests": [
+        "UPGRADE.T03.450",
+        "UPGRADE.T03.451",
+        "UPGRADE.T03.452",
+        "UPGRADE.T03.453",
+        "UPGRADE.T03.454",
+        "UPGRADE.T03.455",
+        "UPGRADE.T03.456",
+        "UPGRADE.T03.457",
+        "UPGRADE.T03.458",
+        "UPGRADE.T03.459",
+        "UPGRADE.T03.480",
+        "UPGRADE.T03.481",
+        "UPGRADE.T03.482",
+        "UPGRADE.T03.483",
+        "UPGRADE.T03.484",
+        "UPGRADE.T03.485",
+        "UPGRADE.T03.486",
+        "UPGRADE.T03.487",
+        "UPGRADE.T03.488",
+        "UPGRADE.T03.489"
+      ],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test",
+        "tests/personal-mandates.test.ts",
+        "tests/personal-mandates-review.test.ts",
+        "tests/personal-mandates-gateway.test.ts",
+        "tests/personal-cases.test.ts",
+        "tests/personal-dispatch.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T16:56:10.576485+00:00",
+      "endedAt": "2026-10-09T16:56:28.686433+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d5076ee4777d50aba09b8e9ee0f06a07b29bf386522409341b2a5c021d31c11b",
+      "sourceFingerprintAfter": "d5076ee4777d50aba09b8e9ee0f06a07b29bf386522409341b2a5c021d31c11b",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165610576485Z-mandates-service-review-fixed/result.json.gz",
+          "sha256": "f57b1b1595b665971bb2e207096cd8016314a9e6e14b3889ce422db0c688db50",
+          "uncompressedSha256": "ce77ef4c8aee33cf253c413b40759745d0fb8774a73169cb1e69e3198eb6617f",
+          "uncompressedBytes": 918900,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165610576485Z-mandates-service-review-fixed/output.txt",
+          "sha256": "6cc5906d570949f26e029c14949b589d8cdd9679a633e575fd2b8fd1f9c1afe4",
+          "uncompressedSha256": "6cc5906d570949f26e029c14949b589d8cdd9679a633e575fd2b8fd1f9c1afe4",
+          "uncompressedBytes": 436,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165610576485Z-mandates-service-review-fixed",
+      "acceptanceLimit": "本地Mandate/真实SQLite和Node/Fastify，synthetic compiler；无真实provider执行；不是完整工作包/签名RC验收"
+    },
+    {
+      "id": "20261009T165610577552Z-mandates-typecheck-fixed",
+      "kind": "tooling",
+      "requirements": [
+        "W04",
+        "R05",
+        "R06",
+        "R08",
+        "R09",
+        "09-C",
+        "09-F",
+        "09-H"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T16:56:10.577552+00:00",
+      "endedAt": "2026-10-09T16:56:20.142108+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d5076ee4777d50aba09b8e9ee0f06a07b29bf386522409341b2a5c021d31c11b",
+      "sourceFingerprintAfter": "d5076ee4777d50aba09b8e9ee0f06a07b29bf386522409341b2a5c021d31c11b",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165610577552Z-mandates-typecheck-fixed/result.json.gz",
+          "sha256": "77c53d48b03531067cc2ce521090b6cbc5da0b2e075781dbfc7f610c81ae7d3f",
+          "uncompressedSha256": "5b0b20aa322a95b488933e6f6fa1eeedfe95843dae97ec1d241922457510e25b",
+          "uncompressedBytes": 918688,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165610577552Z-mandates-typecheck-fixed/output.txt",
+          "sha256": "972110bf0fc8b2e362fd2293e222f3e2c40483856f0a321c31f1e0aec8b09c42",
+          "uncompressedSha256": "972110bf0fc8b2e362fd2293e222f3e2c40483856f0a321c31f1e0aec8b09c42",
+          "uncompressedBytes": 132,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165610577552Z-mandates-typecheck-fixed",
+      "acceptanceLimit": "Mandate local service/HTTP and regression evidence; synthetic compiler/registry, no real provider or complete W04 acceptance."
+    },
+    {
+      "id": "20261009T165610591497Z-mandates-api-consistency",
+      "kind": "tooling",
+      "requirements": [
+        "W04",
+        "R05",
+        "R06",
+        "R08",
+        "R09",
+        "09-C",
+        "09-F",
+        "09-H"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "check:api-index"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T16:56:10.591497+00:00",
+      "endedAt": "2026-10-09T16:56:17.542167+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d5076ee4777d50aba09b8e9ee0f06a07b29bf386522409341b2a5c021d31c11b",
+      "sourceFingerprintAfter": "d5076ee4777d50aba09b8e9ee0f06a07b29bf386522409341b2a5c021d31c11b",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165610591497Z-mandates-api-consistency/result.json.gz",
+          "sha256": "3eb0de0f4b3d1ad2c4f737f2918a1e1e41b1a2943f35491687c9752c5a8d7f36",
+          "uncompressedSha256": "2793391726414113947dcda3d1d1fac27db2b89dbd657cb8eef06fb93bb3eb5a",
+          "uncompressedBytes": 918694,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165610591497Z-mandates-api-consistency/output.txt",
+          "sha256": "1db4d92b760bd1fc6b8bc257645e3d17bb5b08deecd0a2cd4d4e2d661087edae",
+          "uncompressedSha256": "1db4d92b760bd1fc6b8bc257645e3d17bb5b08deecd0a2cd4d4e2d661087edae",
+          "uncompressedBytes": 122,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165610591497Z-mandates-api-consistency",
+      "acceptanceLimit": "Mandate local service/HTTP and regression evidence; synthetic compiler/registry, no real provider or complete W04 acceptance."
+    },
+    {
+      "id": "20261009T165610605547Z-mandates-boundaries",
+      "kind": "tooling",
+      "requirements": [
+        "W04",
+        "R05",
+        "R06",
+        "R08",
+        "R09",
+        "09-C",
+        "09-F",
+        "09-H"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "check:boundaries"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T16:56:10.605547+00:00",
+      "endedAt": "2026-10-09T16:56:23.373808+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d5076ee4777d50aba09b8e9ee0f06a07b29bf386522409341b2a5c021d31c11b",
+      "sourceFingerprintAfter": "d5076ee4777d50aba09b8e9ee0f06a07b29bf386522409341b2a5c021d31c11b",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165610605547Z-mandates-boundaries/result.json.gz",
+          "sha256": "818507ab5550b81cd9e5e364c62ce76177f4c777303f002da744ba738bc95c6b",
+          "uncompressedSha256": "f10a1bf24a50ee8b9e7ca8da20fb23e080650b3608ca35a7ac078f66047e9ac0",
+          "uncompressedBytes": 918690,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165610605547Z-mandates-boundaries/output.txt",
+          "sha256": "40e6d1b5b1eeb4bae308f4c2e8f433cd49d50bd18e482d9036af777db3e85179",
+          "uncompressedSha256": "40e6d1b5b1eeb4bae308f4c2e8f433cd49d50bd18e482d9036af777db3e85179",
+          "uncompressedBytes": 78,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165610605547Z-mandates-boundaries",
+      "acceptanceLimit": "Mandate local service/HTTP and regression evidence; synthetic compiler/registry, no real provider or complete W04 acceptance."
+    },
+    {
+      "id": "20261009T165742215036Z-drafts-owned-chromium-process-identity-fixed",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "chromium",
+        "artifacts/personal-drafts-development/tests/drafts-kill-offline-browser.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T16:57:42.215036+00:00",
+      "endedAt": "2026-10-09T16:57:55.402396+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "3ca9ec72c956bfdb3ffca806b19233ee83a1ad9931e0bdf6215b5deeb2ed36a8",
+      "sourceFingerprintAfter": "3ca9ec72c956bfdb3ffca806b19233ee83a1ad9931e0bdf6215b5deeb2ed36a8",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165742215036Z-drafts-owned-chromium-process-identity-fixed/result.json.gz",
+          "sha256": "f31b8e1aca1bd9800bf0aceadb0663d5a121a0182dc9c021bde72d226bbecadd",
+          "uncompressedSha256": "d64713401b9c9230810e6a6997602f84bf7fd638d82b557534a94c4ce77d2da9",
+          "uncompressedBytes": 918825,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165742215036Z-drafts-owned-chromium-process-identity-fixed/output.txt",
+          "sha256": "0e593c74a361907c1ffb28ddeae427e01a0b11234c0480db99eb5fefcd1d0dfb",
+          "uncompressedSha256": "0e593c74a361907c1ffb28ddeae427e01a0b11234c0480db99eb5fefcd1d0dfb",
+          "uncompressedBytes": 207,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165742215036Z-drafts-owned-chromium-process-identity-fixed"
+    },
+    {
+      "id": "20261009T165811290688Z-record-original-boundary-red",
+      "kind": "tooling",
+      "requirements": [
+        "W03",
+        "W04",
+        "R03",
+        "R08",
+        "09-E",
+        "09-H"
+      ],
+      "tests": [
+        "UPGRADE.T02.461"
+      ],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test",
+        "tests/personal-record-boundary.test.ts",
+        "-t",
+        "T02.461"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T16:58:11.290688+00:00",
+      "endedAt": "2026-10-09T16:58:22.096186+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "9fb02dc843ed2d859393cc29e1bbf4a685462b7ee429ea7687d8ed86564471eb",
+      "sourceFingerprintAfter": "9fb02dc843ed2d859393cc29e1bbf4a685462b7ee429ea7687d8ed86564471eb",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165811290688Z-record-original-boundary-red/result.json.gz",
+          "sha256": "518202a13d52a8c160b4b70b94f03bf02b8970cd0f83eb7bfdd589cad40d8bb0",
+          "uncompressedSha256": "0d7300f7707092984a3e62c7e5803bee9f7afd452dfa25cc07a4b67f420c4863",
+          "uncompressedBytes": 918995,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165811290688Z-record-original-boundary-red/output.txt",
+          "sha256": "344a2926955717b79f762eeff096558ab4880a03232d6735a2a07075a3ed484a",
+          "uncompressedSha256": "344a2926955717b79f762eeff096558ab4880a03232d6735a2a07075a3ed484a",
+          "uncompressedBytes": 3234,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165811290688Z-record-original-boundary-red",
+      "acceptanceLimit": "Fixture failed before exercising authorization; not a reproduced security defect."
+    },
+    {
+      "id": "20261009T165950838135Z-drafts-isolated-boundary-catalog-build",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "artifacts/personal-drafts-development/prepare-isolated-runtime.mjs",
+        "--build"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T16:59:50.838135+00:00",
+      "endedAt": "2026-10-09T16:59:55.584423+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "9fb02dc843ed2d859393cc29e1bbf4a685462b7ee429ea7687d8ed86564471eb",
+      "sourceFingerprintAfter": "9fb02dc843ed2d859393cc29e1bbf4a685462b7ee429ea7687d8ed86564471eb",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165950838135Z-drafts-isolated-boundary-catalog-build/result.json.gz",
+          "sha256": "aecebdbffb594e7e03419a3d499403a2048e87200ede8a5882ba86503dc26d0d",
+          "uncompressedSha256": "6a73d47161f389a2510381d8e010fe7fdba6c9d0837cddf8d902d7fa54614217",
+          "uncompressedBytes": 918883,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T165950838135Z-drafts-isolated-boundary-catalog-build/output.txt",
+          "sha256": "6781a7869ba2baed2d5eb85600da81444c857d51c3bbe25a260eb1c0f3134e13",
+          "uncompressedSha256": "6781a7869ba2baed2d5eb85600da81444c857d51c3bbe25a260eb1c0f3134e13",
+          "uncompressedBytes": 1409,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T165950838135Z-drafts-isolated-boundary-catalog-build"
+    },
+    {
+      "id": "20261009T170019516333Z-drafts-real-three-engines-cold-owned-kill",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": true,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "artifacts/personal-drafts-development/tests/encrypted-drafts-browser.test.ts",
+        "artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts",
+        "artifacts/personal-drafts-development/tests/drafts-kill-offline-browser.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:00:19.516333+00:00",
+      "endedAt": "2026-10-09T17:01:25.826717+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "9fb02dc843ed2d859393cc29e1bbf4a685462b7ee429ea7687d8ed86564471eb",
+      "sourceFingerprintAfter": "f9e2c77c5cd4563b8de973fc1913d65dd31d2894416b0fca7e59ff806f34e1d3",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": true,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170019516333Z-drafts-real-three-engines-cold-owned-kill/result.json.gz",
+          "sha256": "11b8a4fa481a4e11ac50e4aa3b1867320aac24c9c3264acc60de97624ec07fda",
+          "uncompressedSha256": "391671cd13123667eccfce1d4a4668ec06c460d5565048d49715d5beb6ebe5cd",
+          "uncompressedBytes": 919193,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170019516333Z-drafts-real-three-engines-cold-owned-kill/output.txt",
+          "sha256": "1c8f02f17d718aed9519d8d597241489165b2484ce485e357653f58807b0ed20",
+          "uncompressedSha256": "1c8f02f17d718aed9519d8d597241489165b2484ce485e357653f58807b0ed20",
+          "uncompressedBytes": 1642,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T170019516333Z-drafts-real-three-engines-cold-owned-kill"
+    },
+    {
+      "id": "20261009T170045768545Z-record-original-boundary-real-red",
+      "kind": "tooling",
+      "requirements": [
+        "W03",
+        "W04",
+        "R03",
+        "R08",
+        "09-E",
+        "09-H"
+      ],
+      "tests": [
+        "UPGRADE.T02.461"
+      ],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test",
+        "tests/personal-record-boundary.test.ts",
+        "-t",
+        "T02.461"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:00:45.768545+00:00",
+      "endedAt": "2026-10-09T17:01:11.552138+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "f9e2c77c5cd4563b8de973fc1913d65dd31d2894416b0fca7e59ff806f34e1d3",
+      "sourceFingerprintAfter": "f9e2c77c5cd4563b8de973fc1913d65dd31d2894416b0fca7e59ff806f34e1d3",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170045768545Z-record-original-boundary-real-red/result.json.gz",
+          "sha256": "12d4f25530047969a8f7c1c9a1370e261b35d43622595a2c4c229fbd8fe7b7a9",
+          "uncompressedSha256": "5ff5c5af13af6014d98e3e4bf33758e348623eb15c3c15442f09431ce44435e2",
+          "uncompressedBytes": 919000,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170045768545Z-record-original-boundary-real-red/output.txt",
+          "sha256": "583ef0d764729b0d5b2b5eeda4518818cfadd0b267637096ea266cf21c8a29a1",
+          "uncompressedSha256": "583ef0d764729b0d5b2b5eeda4518818cfadd0b267637096ea266cf21c8a29a1",
+          "uncompressedBytes": 3845,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T170045768545Z-record-original-boundary-real-red",
+      "acceptanceLimit": "Real Node/Fastify delayed HTTP body crosses lock/unlock: 8 mutations incorrectly accepted with 200/201, expected 400. Stable source/artifacts; regression red, not acceptance."
+    },
+    {
+      "id": "20261009T170301581635Z-drafts-webkit-offline-install-diagnostic",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "webkit",
+        "artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:03:01.581635+00:00",
+      "endedAt": "2026-10-09T17:03:27.952341+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "f9e2c77c5cd4563b8de973fc1913d65dd31d2894416b0fca7e59ff806f34e1d3",
+      "sourceFingerprintAfter": "f9e2c77c5cd4563b8de973fc1913d65dd31d2894416b0fca7e59ff806f34e1d3",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170301581635Z-drafts-webkit-offline-install-diagnostic/result.json.gz",
+          "sha256": "4de387ef472a9d1d435e66a10180389d892bc9680b6ff83d4b62194e05810921",
+          "uncompressedSha256": "839f9240f20c6bf58d1aeaaf54cfd8cd7cce4fdba85771f218a5ad4b06aab5ec",
+          "uncompressedBytes": 919053,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170301581635Z-drafts-webkit-offline-install-diagnostic/output.txt",
+          "sha256": "013e1bff8101a048a6ff14e2fc54b34fbfb2aa6ea47d12c4881337594894371d",
+          "uncompressedSha256": "013e1bff8101a048a6ff14e2fc54b34fbfb2aa6ea47d12c4881337594894371d",
+          "uncompressedBytes": 1595,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T170301581635Z-drafts-webkit-offline-install-diagnostic"
+    },
+    {
+      "id": "20261009T170400899979Z-drafts-webkit-worker-network-diagnostic",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "webkit",
+        "artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:04:00.899979+00:00",
+      "endedAt": "2026-10-09T17:04:26.750300+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "f9e2c77c5cd4563b8de973fc1913d65dd31d2894416b0fca7e59ff806f34e1d3",
+      "sourceFingerprintAfter": "f9e2c77c5cd4563b8de973fc1913d65dd31d2894416b0fca7e59ff806f34e1d3",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170400899979Z-drafts-webkit-worker-network-diagnostic/result.json.gz",
+          "sha256": "fa03925f95e8a0a17e4126d32b0f9ef16e6bfeba3e2f65d6021848098b6a9c66",
+          "uncompressedSha256": "bdd87c6680d29c376c4eb2755d2c70829c3941c4f32b035fd84a7810c10a827c",
+          "uncompressedBytes": 919052,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170400899979Z-drafts-webkit-worker-network-diagnostic/output.txt",
+          "sha256": "6dee9e416d9252beaf01b7c812fc3f48c4afabfcb43c144a313a17a79a0ae7a3",
+          "uncompressedSha256": "6dee9e416d9252beaf01b7c812fc3f48c4afabfcb43c144a313a17a79a0ae7a3",
+          "uncompressedBytes": 1595,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T170400899979Z-drafts-webkit-worker-network-diagnostic"
+    },
+    {
+      "id": "20261009T170504414124Z-drafts-isolated-worker-diagnostic-build",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "artifacts/personal-drafts-development/prepare-isolated-runtime.mjs",
+        "--build"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:05:04.414124+00:00",
+      "endedAt": "2026-10-09T17:05:11.101750+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "f9e2c77c5cd4563b8de973fc1913d65dd31d2894416b0fca7e59ff806f34e1d3",
+      "sourceFingerprintAfter": "f9e2c77c5cd4563b8de973fc1913d65dd31d2894416b0fca7e59ff806f34e1d3",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170504414124Z-drafts-isolated-worker-diagnostic-build/result.json.gz",
+          "sha256": "acfd3c9092d45b69a31433817dd1b7972db576817d0e94363b27a51adcd9cb79",
+          "uncompressedSha256": "887e6158ffbbc683b9557649113a34785c211aec128c32bf6c75eea704cbbe1c",
+          "uncompressedBytes": 918884,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170504414124Z-drafts-isolated-worker-diagnostic-build/output.txt",
+          "sha256": "444c8efd095ddbe3233f377b399fac3d02dc53f2803e90bcc10da2aa22cbf5df",
+          "uncompressedSha256": "444c8efd095ddbe3233f377b399fac3d02dc53f2803e90bcc10da2aa22cbf5df",
+          "uncompressedBytes": 1409,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T170504414124Z-drafts-isolated-worker-diagnostic-build"
+    },
+    {
+      "id": "20261009T170533646511Z-drafts-webkit-cache-error-diagnostic",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "webkit",
+        "artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:05:33.646511+00:00",
+      "endedAt": "2026-10-09T17:05:59.657041+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "f9e2c77c5cd4563b8de973fc1913d65dd31d2894416b0fca7e59ff806f34e1d3",
+      "sourceFingerprintAfter": "f9e2c77c5cd4563b8de973fc1913d65dd31d2894416b0fca7e59ff806f34e1d3",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170533646511Z-drafts-webkit-cache-error-diagnostic/result.json.gz",
+          "sha256": "828f89443bb92d64a4c6b774177088b2fec4df9fa27d6b5686bd153d03193115",
+          "uncompressedSha256": "71bb2422dc15430c5cf63b196134639f6a69f6595fa3bdb0fb1cafa133724155",
+          "uncompressedBytes": 919049,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170533646511Z-drafts-webkit-cache-error-diagnostic/output.txt",
+          "sha256": "665aa32768fb06736e63979d5b7be636b42d214cc7281725809212dd453f9a66",
+          "uncompressedSha256": "665aa32768fb06736e63979d5b7be636b42d214cc7281725809212dd453f9a66",
+          "uncompressedBytes": 1595,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T170533646511Z-drafts-webkit-cache-error-diagnostic"
+    },
+    {
+      "id": "20261009T170632307548Z-drafts-webkit-short-profile-real-cold",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "webkit",
+        "artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:06:32.307548+00:00",
+      "endedAt": "2026-10-09T17:07:17.557929+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "e86f62b863cf7dfc7518fd1130406f4e54de3bf9aa8c267f59112908104a9cab",
+      "sourceFingerprintAfter": "e86f62b863cf7dfc7518fd1130406f4e54de3bf9aa8c267f59112908104a9cab",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170632307548Z-drafts-webkit-short-profile-real-cold/result.json.gz",
+          "sha256": "b3997c3a0a769132b47643cfe8b1cac4dc01c8122ea14cc8f0e79caffab2f807",
+          "uncompressedSha256": "79d9d5966b774182a71b95a946dd847707de6f82308d26c8a961eca143ab0e4c",
+          "uncompressedBytes": 919050,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170632307548Z-drafts-webkit-short-profile-real-cold/output.txt",
+          "sha256": "5d838bd92cfd7e73a5eb4ef42d4d04dfd88531792466e9f895550ce358af8a94",
+          "uncompressedSha256": "5d838bd92cfd7e73a5eb4ef42d4d04dfd88531792466e9f895550ce358af8a94",
+          "uncompressedBytes": 1522,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T170632307548Z-drafts-webkit-short-profile-real-cold"
+    },
+    {
+      "id": "20261009T170657599376Z-record-original-boundary-fixed",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test:node",
+        "tests/personal-record-boundary.test.ts",
+        "--maxWorkers=2"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:06:57.599376+00:00",
+      "endedAt": "2026-10-09T17:07:20.923564+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "ed2c56816984eef6e8bb7ec160b9eaea4834d53324dbe7be8b942f0fb691677e",
+      "sourceFingerprintAfter": "ed2c56816984eef6e8bb7ec160b9eaea4834d53324dbe7be8b942f0fb691677e",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170657599376Z-record-original-boundary-fixed/result.json.gz",
+          "sha256": "196f5b9bcbb36e5d6299d13fe55424a2358a34a935c9bae80d2008d5947a7174",
+          "uncompressedSha256": "650ce2d4b07de8c015ae81cb014d00885ac0119dfa591031554c3545e7256fe1",
+          "uncompressedBytes": 918998,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170657599376Z-record-original-boundary-fixed/output.txt",
+          "sha256": "f272f63330be81bb406ca1b352ebc51c2cb4a0fc26f29d07e0142edca7078b26",
+          "uncompressedSha256": "f272f63330be81bb406ca1b352ebc51c2cb4a0fc26f29d07e0142edca7078b26",
+          "uncompressedBytes": 178,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T170657599376Z-record-original-boundary-fixed"
+    },
+    {
+      "id": "20261009T170721667716Z-record-original-boundary-fixed-valid-script",
+      "kind": "tooling",
+      "requirements": [
+        "R03",
+        "R08",
+        "SEC-02",
+        "T02",
+        "W00",
+        "W03"
+      ],
+      "tests": [
+        "UPGRADE.T02.460",
+        "UPGRADE.T02.461",
+        "UPGRADE.T02.462",
+        "UPGRADE.T02.463",
+        "UPGRADE.T02.464",
+        "UPGRADE.T02.465"
+      ],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test",
+        "tests/personal-record-boundary.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:07:21.667716+00:00",
+      "endedAt": "2026-10-09T17:08:03.467154+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "ed2c56816984eef6e8bb7ec160b9eaea4834d53324dbe7be8b942f0fb691677e",
+      "sourceFingerprintAfter": "ed2c56816984eef6e8bb7ec160b9eaea4834d53324dbe7be8b942f0fb691677e",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170721667716Z-record-original-boundary-fixed-valid-script/result.json.gz",
+          "sha256": "de7ac570cb32bcccefbac298bf1e3b509012e2fd9a4a73e4cce99ba41d358139",
+          "uncompressedSha256": "8022fa094978f6bc63c6c66e29fb4db9fe541c6ab2964733414bc7f47669f608",
+          "uncompressedBytes": 918983,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170721667716Z-record-original-boundary-fixed-valid-script/output.txt",
+          "sha256": "8ff443287206388de32d9cb8b2d81f532fa1ab1c495f7429a59eeed47da68beb",
+          "uncompressedSha256": "8ff443287206388de32d9cb8b2d81f532fa1ab1c495f7429a59eeed47da68beb",
+          "uncompressedBytes": 295,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T170721667716Z-record-original-boundary-fixed-valid-script",
+      "acceptanceLimit": "真实双HTTP慢body跨锁与代次，原始Owner记录边界；没有外部资料发送；不是完整工作包/签名RC验收"
+    },
+    {
+      "id": "20261009T170824953346Z-record-boundary-typecheck",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:08:24.953346+00:00",
+      "endedAt": "2026-10-09T17:08:32.463544+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "ed2c56816984eef6e8bb7ec160b9eaea4834d53324dbe7be8b942f0fb691677e",
+      "sourceFingerprintAfter": "ed2c56816984eef6e8bb7ec160b9eaea4834d53324dbe7be8b942f0fb691677e",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170824953346Z-record-boundary-typecheck/result.json.gz",
+          "sha256": "fcebeccadad2e75bfbf0c7d4e34ee2357da907a77ed4c570a42c0d9bce38420b",
+          "uncompressedSha256": "ca82f80aa4860360e1439b12aeac48f461f74fd77b6c2ff5cc0cb6823c790c61",
+          "uncompressedBytes": 918923,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170824953346Z-record-boundary-typecheck/output.txt",
+          "sha256": "972110bf0fc8b2e362fd2293e222f3e2c40483856f0a321c31f1e0aec8b09c42",
+          "uncompressedSha256": "972110bf0fc8b2e362fd2293e222f3e2c40483856f0a321c31f1e0aec8b09c42",
+          "uncompressedBytes": 132,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T170824953346Z-record-boundary-typecheck"
+    },
+    {
+      "id": "20261009T170855931763Z-drafts-webkit-origin-stopped-no-emulation-diagnostic",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "webkit",
+        "artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:08:55.931763+00:00",
+      "endedAt": "2026-10-09T17:09:14.456190+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "ed2c56816984eef6e8bb7ec160b9eaea4834d53324dbe7be8b942f0fb691677e",
+      "sourceFingerprintAfter": "ed2c56816984eef6e8bb7ec160b9eaea4834d53324dbe7be8b942f0fb691677e",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170855931763Z-drafts-webkit-origin-stopped-no-emulation-diagnostic/result.json.gz",
+          "sha256": "184dc5cc4dedc23a94b87f8123b72781cc7ad97442d12b3f2a016e8e60acecd8",
+          "uncompressedSha256": "f812d2b17fb8919302eebc71d6c8d20df75709bf2546774cccc924549fccbbfb",
+          "uncompressedBytes": 919065,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T170855931763Z-drafts-webkit-origin-stopped-no-emulation-diagnostic/output.txt",
+          "sha256": "3e7411a0aaae213e106e774ce53e50f62c240f842a321d74cf932b82c46b4269",
+          "uncompressedSha256": "3e7411a0aaae213e106e774ce53e50f62c240f842a321d74cf932b82c46b4269",
+          "uncompressedBytes": 208,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T170855931763Z-drafts-webkit-origin-stopped-no-emulation-diagnostic"
+    },
+    {
+      "id": "20261009T171046083391Z-drafts-cold-matrix-explicit-platform-limits",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "artifacts/personal-drafts-development/tests/encrypted-drafts-browser.test.ts",
+        "artifacts/personal-drafts-development/tests/drafts-cold-offline-browser.test.ts",
+        "artifacts/personal-drafts-development/tests/drafts-kill-offline-browser.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:10:46.083391+00:00",
+      "endedAt": "2026-10-09T17:11:53.813342+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "ed2c56816984eef6e8bb7ec160b9eaea4834d53324dbe7be8b942f0fb691677e",
+      "sourceFingerprintAfter": "ed2c56816984eef6e8bb7ec160b9eaea4834d53324dbe7be8b942f0fb691677e",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171046083391Z-drafts-cold-matrix-explicit-platform-limits/result.json.gz",
+          "sha256": "2f712c632ee130deb0ae7a7b88e252dd11e8c49c689dfb1fb688984c8089afef",
+          "uncompressedSha256": "86bae24ff65e04910f27892cd9e4e5915e14dda651f38b32167f36a833b43138",
+          "uncompressedBytes": 919196,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171046083391Z-drafts-cold-matrix-explicit-platform-limits/output.txt",
+          "sha256": "502ae1b1dc2c73fa6b7ab3d06e42e2ca0d35389ebcb80563b1be3e3b742b977b",
+          "uncompressedSha256": "502ae1b1dc2c73fa6b7ab3d06e42e2ca0d35389ebcb80563b1be3e3b742b977b",
+          "uncompressedBytes": 235,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T171046083391Z-drafts-cold-matrix-explicit-platform-limits"
+    },
+    {
+      "id": "20261009T171146070420Z-mac-os-local-caller-cancel-isolated",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "artifacts/mac-local-unlock-rebased-stage/service-probe-built.mjs"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:11:46.070420+00:00",
+      "endedAt": "2026-10-09T17:11:50.950751+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "ed2c56816984eef6e8bb7ec160b9eaea4834d53324dbe7be8b942f0fb691677e",
+      "sourceFingerprintAfter": "ed2c56816984eef6e8bb7ec160b9eaea4834d53324dbe7be8b942f0fb691677e",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171146070420Z-mac-os-local-caller-cancel-isolated/result.json.gz",
+          "sha256": "7653d1c8e1241c0768f90367042b61582006b2285cac871ba5869eea9633d71e",
+          "uncompressedSha256": "627735af690466a65d3274a2724e93780b5a745aa118eb5fbb9eec25c28307e0",
+          "uncompressedBytes": 918862,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171146070420Z-mac-os-local-caller-cancel-isolated/output.txt",
+          "sha256": "3c10fee873ba4ab6c5588ec0e568ec4ba4ae85ec25c7e926eebdec46ac7f62f1",
+          "uncompressedSha256": "3c10fee873ba4ab6c5588ec0e568ec4ba4ae85ec25c7e926eebdec46ac7f62f1",
+          "uncompressedBytes": 1134,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T171146070420Z-mac-os-local-caller-cancel-isolated"
+    },
+    {
+      "id": "20261009T171351755311Z-owner-adjacent-boundaries-red",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test",
+        "tests/personal-owner-boundaries.test.ts",
+        "-t",
+        "T02.466.*supplied=false|T02.467"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:13:51.755311+00:00",
+      "endedAt": "2026-10-09T17:14:04.365209+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "f9b2898d0933d5d41cb9f82715542fd05896110361e6db72952a2a87928e71f7",
+      "sourceFingerprintAfter": "f9b2898d0933d5d41cb9f82715542fd05896110361e6db72952a2a87928e71f7",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171351755311Z-owner-adjacent-boundaries-red/result.json.gz",
+          "sha256": "f7611065645eca99a46cae0d47fbc3ec6e80d92b3db14059e22ee60d663e1a63",
+          "uncompressedSha256": "d8110449e957b6f67e0f1f1d77ed1d01022d1fa6f3ff1afbceaa9f7dba491616",
+          "uncompressedBytes": 919257,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171351755311Z-owner-adjacent-boundaries-red/output.txt",
+          "sha256": "b8b5fab0ad5c2073c9114b93cd093bc055ca3a130a3053288c6247fbd2d28d5a",
+          "uncompressedSha256": "b8b5fab0ad5c2073c9114b93cd093bc055ca3a130a3053288c6247fbd2d28d5a",
+          "uncompressedBytes": 7310,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T171351755311Z-owner-adjacent-boundaries-red"
+    },
+    {
+      "id": "20261009T171506350218Z-owner-adjacent-boundaries-throttle-fixed-red",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test",
+        "tests/personal-owner-boundaries.test.ts",
+        "-t",
+        "T02.466.*supplied=false|T02.467"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:15:06.350218+00:00",
+      "endedAt": "2026-10-09T17:15:26.306057+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "5d3c53fec77105a14ff14937dd3fd6a82c1c3c7410a51189706e571e3686f52c",
+      "sourceFingerprintAfter": "5d3c53fec77105a14ff14937dd3fd6a82c1c3c7410a51189706e571e3686f52c",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171506350218Z-owner-adjacent-boundaries-throttle-fixed-red/result.json.gz",
+          "sha256": "a715fe68caca7edf501db51e85d206cd5a90966f5efc825eee2e3c35a08bca8f",
+          "uncompressedSha256": "c7b7635ddc9f0d3a9fcff2cce54083f13c110fc12287499a6755f8b693bb055b",
+          "uncompressedBytes": 919272,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171506350218Z-owner-adjacent-boundaries-throttle-fixed-red/output.txt",
+          "sha256": "ebd695af6f474ef8b1aabb5e30d1e65ac5f9eb7b58682eb2bad671cb19534844",
+          "uncompressedSha256": "ebd695af6f474ef8b1aabb5e30d1e65ac5f9eb7b58682eb2bad671cb19534844",
+          "uncompressedBytes": 2846,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T171506350218Z-owner-adjacent-boundaries-throttle-fixed-red"
+    },
+    {
+      "id": "20261009T171613474555Z-owner-boundary-services-fixed",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test",
+        "tests/personal-owner-boundaries.test.ts",
+        "tests/personal-record-boundary.test.ts",
+        "tests/personal-attachments.test.ts",
+        "tests/personal-dispatch.test.ts",
+        "tests/personal-mandates.test.ts",
+        "tests/personal-local-unlock.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:16:13.474555+00:00",
+      "endedAt": "2026-10-09T17:17:05.493058+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "0a2170c1d47a2c4dd1c6f78d8c6c5d1e16a667b8b4fdebe9bf2276b568cb314c",
+      "sourceFingerprintAfter": "0a2170c1d47a2c4dd1c6f78d8c6c5d1e16a667b8b4fdebe9bf2276b568cb314c",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171613474555Z-owner-boundary-services-fixed/result.json.gz",
+          "sha256": "d1a9f6a319c9a4b1870bc91c75e1790b11b1008618c0ece4ab99bea3632c99da",
+          "uncompressedSha256": "97332cd90fad04d776b1a07725010228bdc24662a2a3ad626a96de2536820571",
+          "uncompressedBytes": 919926,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171613474555Z-owner-boundary-services-fixed/output.txt",
+          "sha256": "b28f89cebab3d608e0158b55a2569ea8daa612b64433b038ca5ee97841a352e2",
+          "uncompressedSha256": "b28f89cebab3d608e0158b55a2569ea8daa612b64433b038ca5ee97841a352e2",
+          "uncompressedBytes": 4053,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T171613474555Z-owner-boundary-services-fixed"
+    },
+    {
+      "id": "20261009T171613489442Z-owner-boundary-typecheck",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:16:13.489442+00:00",
+      "endedAt": "2026-10-09T17:16:21.495531+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "0a2170c1d47a2c4dd1c6f78d8c6c5d1e16a667b8b4fdebe9bf2276b568cb314c",
+      "sourceFingerprintAfter": "0a2170c1d47a2c4dd1c6f78d8c6c5d1e16a667b8b4fdebe9bf2276b568cb314c",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171613489442Z-owner-boundary-typecheck/result.json.gz",
+          "sha256": "014fd4c82f3c94b73613989a324f5387c9b7dbe21aa2f29c56304550ad6f45dd",
+          "uncompressedSha256": "b6d6db13262f8c57738f6b2b060829dcf4dc60deb4b7ec7aaf3131c6af258c7f",
+          "uncompressedBytes": 919664,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171613489442Z-owner-boundary-typecheck/output.txt",
+          "sha256": "972110bf0fc8b2e362fd2293e222f3e2c40483856f0a321c31f1e0aec8b09c42",
+          "uncompressedSha256": "972110bf0fc8b2e362fd2293e222f3e2c40483856f0a321c31f1e0aec8b09c42",
+          "uncompressedBytes": 132,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T171613489442Z-owner-boundary-typecheck"
+    },
+    {
+      "id": "20261009T171645472259Z-owner-boundary-http-regression",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test",
+        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-history-gateway.test.ts",
+        "tests/personal-import-gateway.test.ts",
+        "tests/personal-attachments-gateway.test.ts",
+        "tests/personal-search-gateway.test.ts",
+        "tests/personal-export-gateway.test.ts",
+        "tests/personal-dispatch-gateway.test.ts",
+        "tests/personal-local-unlock-gateway.test.ts",
+        "tests/personal-attachment-rejection.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:16:45.472259+00:00",
+      "endedAt": "2026-10-09T17:17:16.125602+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "0a2170c1d47a2c4dd1c6f78d8c6c5d1e16a667b8b4fdebe9bf2276b568cb314c",
+      "sourceFingerprintAfter": "0a2170c1d47a2c4dd1c6f78d8c6c5d1e16a667b8b4fdebe9bf2276b568cb314c",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171645472259Z-owner-boundary-http-regression/result.json.gz",
+          "sha256": "f8483efd3c8c813e96def6ad6ab861788c1a1bfe1f178f345b32d4560617d44e",
+          "uncompressedSha256": "c662968196e4f32f43545bccd84a24f436e3b8242067c1a7ff1486bdbed7b335",
+          "uncompressedBytes": 920098,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171645472259Z-owner-boundary-http-regression/output.txt",
+          "sha256": "9a8369b153fed8c4f905e65fe290a05fef62b37ca08c3af1cd8b3b943160cd10",
+          "uncompressedSha256": "9a8369b153fed8c4f905e65fe290a05fef62b37ca08c3af1cd8b3b943160cd10",
+          "uncompressedBytes": 634,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T171645472259Z-owner-boundary-http-regression"
+    },
+    {
+      "id": "20261009T171759699528Z-owner-boundary-fixture-regression-fixed",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test",
+        "tests/personal-owner-boundaries.test.ts",
+        "tests/personal-attachments.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:17:59.699528+00:00",
+      "endedAt": "2026-10-09T17:18:42.056251+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "ff7e6fb467d7eedda033f0781e17f926f2fb22282480351d6d94ea4e1895d2a4",
+      "sourceFingerprintAfter": "ff7e6fb467d7eedda033f0781e17f926f2fb22282480351d6d94ea4e1895d2a4",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171759699528Z-owner-boundary-fixture-regression-fixed/result.json.gz",
+          "sha256": "55cd932d40a27854878c06152da13b8102535e171e013ce0dfea38c8c6fce846",
+          "uncompressedSha256": "72ef0aa4afd12e58ea5174b25924a553d17bdedfd124e58e5a5e5389e3560cbf",
+          "uncompressedBytes": 919765,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171759699528Z-owner-boundary-fixture-regression-fixed/output.txt",
+          "sha256": "dafd05b3d1752110072a0cecfaa12947fbe9a16658c5c7282584502c303e5865",
+          "uncompressedSha256": "dafd05b3d1752110072a0cecfaa12947fbe9a16658c5c7282584502c303e5865",
+          "uncompressedBytes": 333,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T171759699528Z-owner-boundary-fixture-regression-fixed"
+    },
+    {
+      "id": "20261009T171859167145Z-drafts-owner-recovery-candidate-build",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "artifacts/personal-drafts-development/prepare-isolated-runtime.mjs",
+        "--build"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:18:59.167145+00:00",
+      "endedAt": "2026-10-09T17:19:04.946132+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "257057756c347f3c1d27eeae62efae78f382b0c34abe3c90c9dcecc8c8181905",
+      "sourceFingerprintAfter": "257057756c347f3c1d27eeae62efae78f382b0c34abe3c90c9dcecc8c8181905",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171859167145Z-drafts-owner-recovery-candidate-build/result.json.gz",
+          "sha256": "c4a3b4403cec33b575a6b3239751999dec54b400ce619fb74fc07771c19c061a",
+          "uncompressedSha256": "e98adcfabb2ca3542f6d08367899d819bbd13d739d6cc7d9a2039be2da23ac75",
+          "uncompressedBytes": 923556,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171859167145Z-drafts-owner-recovery-candidate-build/output.txt",
+          "sha256": "c1bf3b5869a7b28706a2af689494772a5b2ed7cedcd08b3f08549a5a79d71705",
+          "uncompressedSha256": "c1bf3b5869a7b28706a2af689494772a5b2ed7cedcd08b3f08549a5a79d71705",
+          "uncompressedBytes": 1409,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T171859167145Z-drafts-owner-recovery-candidate-build"
+    },
+    {
+      "id": "20261009T171912520721Z-drafts-owner-recovery-chromium-first",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": true,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "chromium",
+        "artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:19:12.520721+00:00",
+      "endedAt": "2026-10-09T17:19:42.842089+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "257057756c347f3c1d27eeae62efae78f382b0c34abe3c90c9dcecc8c8181905",
+      "sourceFingerprintAfter": "43892bb590413f19b317c71deaca89b48330353b55bb5722a65e9b84b590112d",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": true,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171912520721Z-drafts-owner-recovery-chromium-first/result.json.gz",
+          "sha256": "e031145d8593d6c6cdbbf3f8505c85a0b6d56dbd781867d23bc7824219b06a07",
+          "uncompressedSha256": "27704242eefde9eda4c72c90370374f2240d1e1e93bce06e1ada6d336ca320b7",
+          "uncompressedBytes": 923968,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171912520721Z-drafts-owner-recovery-chromium-first/output.txt",
+          "sha256": "d716c8a33ae38fb116d9b001c579f15a0f25a1d888ce36981ce781eef51d790a",
+          "uncompressedSha256": "d716c8a33ae38fb116d9b001c579f15a0f25a1d888ce36981ce781eef51d790a",
+          "uncompressedBytes": 2599,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T171912520721Z-drafts-owner-recovery-chromium-first"
+    },
+    {
+      "id": "20261009T171957850223Z-mac-os-unlock-api-index",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": true,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "build:api-index"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:19:57.850223+00:00",
+      "endedAt": "2026-10-09T17:20:03.457915+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "43892bb590413f19b317c71deaca89b48330353b55bb5722a65e9b84b590112d",
+      "sourceFingerprintAfter": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "sourceChangedDuringCheck": true,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171957850223Z-mac-os-unlock-api-index/result.json.gz",
+          "sha256": "6a17ada7517bc37bac481f5106cac4fc7019df439a57a42845c46500fa71c7dc",
+          "uncompressedSha256": "f1a9358ad015618716dd59fc34458ab99132f1bf6668545f32f076a8d20947f8",
+          "uncompressedBytes": 924168,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T171957850223Z-mac-os-unlock-api-index/output.txt",
+          "sha256": "2dbd0e93fae8b19e0f32630d9a9dc5b4a0c34e11e0e7557c801da9e8bc8b33d0",
+          "uncompressedSha256": "2dbd0e93fae8b19e0f32630d9a9dc5b4a0c34e11e0e7557c801da9e8bc8b33d0",
+          "uncompressedBytes": 114,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T171957850223Z-mac-os-unlock-api-index"
+    },
+    {
+      "id": "20261009T172007298310Z-drafts-owner-recovery-response-diagnostic",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": true,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "chromium",
+        "artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:20:07.298310+00:00",
+      "endedAt": "2026-10-09T17:20:16.996593+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "sourceFingerprintAfter": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "e50af77d8ebe501985d7c38bd16e1523c762c67ec86a1ef2aabe4eeceba86eb1",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": true,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172007298310Z-drafts-owner-recovery-response-diagnostic/result.json.gz",
+          "sha256": "af127fcfb1a1597000d4ee91623d799a0916ee994ae86b59b581d124323e6159",
+          "uncompressedSha256": "e347313c4c4adffa49c723a141e11eca020bc6da7235184a220a2584851784d3",
+          "uncompressedBytes": 919049,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172007298310Z-drafts-owner-recovery-response-diagnostic/output.txt",
+          "sha256": "04b25432ef7af43e4e05136cae339506fc7a4d171964f5bf5a238b514058c326",
+          "uncompressedSha256": "04b25432ef7af43e4e05136cae339506fc7a4d171964f5bf5a238b514058c326",
+          "uncompressedBytes": 975,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172007298310Z-drafts-owner-recovery-response-diagnostic"
+    },
+    {
+      "id": "20261009T172009290339Z-mac-os-unlock-packages",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": true,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "build:packages"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:20:09.290339+00:00",
+      "endedAt": "2026-10-09T17:20:20.516715+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "sourceFingerprintAfter": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "artifactFingerprint": "9d5a5507aa2318d5e0ebb1e90f40c42619a43a0e4a292197b4fd752c1eb58633",
+      "artifactFingerprintAfter": "c7448044139c6742e4d8bf46470e890929dba60af30d3a386f49450e118ab1e6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": true,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172009290339Z-mac-os-unlock-packages/result.json.gz",
+          "sha256": "54f5344c081dc44acb2ed7a2827a199c7f3c7c7a391db67b2a645251683c3ea3",
+          "uncompressedSha256": "7881a0f9af9411293f2f44c6e8c598fbac341465084cac6577aee0f3e438efb2",
+          "uncompressedBytes": 924166,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172009290339Z-mac-os-unlock-packages/output.txt",
+          "sha256": "79f1208f956caa682e69bbf809d9e089503b2df5713b3ff2a8645b93d2f44069",
+          "uncompressedSha256": "79f1208f956caa682e69bbf809d9e089503b2df5713b3ff2a8645b93d2f44069",
+          "uncompressedBytes": 518,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172009290339Z-mac-os-unlock-packages"
+    },
+    {
+      "id": "20261009T172046623924Z-mac-os-unlock-typecheck",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:20:46.623924+00:00",
+      "endedAt": "2026-10-09T17:20:56.119560+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "sourceFingerprintAfter": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "artifactFingerprint": "c7448044139c6742e4d8bf46470e890929dba60af30d3a386f49450e118ab1e6",
+      "artifactFingerprintAfter": "c7448044139c6742e4d8bf46470e890929dba60af30d3a386f49450e118ab1e6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172046623924Z-mac-os-unlock-typecheck/result.json.gz",
+          "sha256": "481d5e2f74041998a4812ee515366e36b1c4dd6e0b006b86b569331f17564bd9",
+          "uncompressedSha256": "121fba69e57df317e3bde7685fc65a9147bf7f431107967d9dac183b55e163ba",
+          "uncompressedBytes": 924163,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172046623924Z-mac-os-unlock-typecheck/output.txt",
+          "sha256": "972110bf0fc8b2e362fd2293e222f3e2c40483856f0a321c31f1e0aec8b09c42",
+          "uncompressedSha256": "972110bf0fc8b2e362fd2293e222f3e2c40483856f0a321c31f1e0aec8b09c42",
+          "uncompressedBytes": 132,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172046623924Z-mac-os-unlock-typecheck"
+    },
+    {
+      "id": "20261009T172046630437Z-mac-os-unlock-integrated-regression",
+      "kind": "tooling",
+      "requirements": [
+        "R03",
+        "R08",
+        "SEC-02",
+        "T02",
+        "W00",
+        "W03",
+        "W04"
+      ],
+      "tests": [
+        "UPGRADE.T02.466",
+        "UPGRADE.T02.467",
+        "UPGRADE.T02.468",
+        "UPGRADE.T02.469",
+        "UPGRADE.T02.480",
+        "UPGRADE.T02.481",
+        "UPGRADE.T02.482",
+        "UPGRADE.T02.483",
+        "UPGRADE.T02.484",
+        "UPGRADE.T02.525",
+        "UPGRADE.T02.526"
+      ],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test",
+        "tests/personal-os-local-unlock.test.ts",
+        "tests/personal-os-local-unlock-gateway.test.ts",
+        "tests/personal-local-unlock.test.ts",
+        "tests/personal-local-unlock-gateway.test.ts",
+        "tests/personal-vault.test.ts",
+        "tests/personal-owner-boundaries.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:20:46.630437+00:00",
+      "endedAt": "2026-10-09T17:21:33.036951+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "sourceFingerprintAfter": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "artifactFingerprint": "c7448044139c6742e4d8bf46470e890929dba60af30d3a386f49450e118ab1e6",
+      "artifactFingerprintAfter": "c7448044139c6742e4d8bf46470e890929dba60af30d3a386f49450e118ab1e6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172046630437Z-mac-os-unlock-integrated-regression/result.json.gz",
+          "sha256": "0dbcb9390f838aa9f94b71cfdc7b9600eae49b5398a0d4443948a7d60c9b9426",
+          "uncompressedSha256": "1fe69133734ba14138d6b9488794c67c0b068249299f9eef2d8cecc202b2033f",
+          "uncompressedBytes": 924453,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172046630437Z-mac-os-unlock-integrated-regression/output.txt",
+          "sha256": "4137dfa8386cf2e0c1b985c561e4d8b4ef5d57f3aa84bb794c1d9cef36891d8c",
+          "uncompressedSha256": "4137dfa8386cf2e0c1b985c561e4d8b4ef5d57f3aa84bb794c1d9cef36891d8c",
+          "uncompressedBytes": 502,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172046630437Z-mac-os-unlock-integrated-regression",
+      "acceptanceLimit": "实际SQLite/Vault与Node/Fastify HTTP断开，synthetic OS port；不是Keychain或Mac设备验收；不是完整工作包/签名RC验收"
+    },
+    {
+      "id": "20261009T172046666121Z-mac-os-unlock-boundaries",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "check:boundaries"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:20:46.666121+00:00",
+      "endedAt": "2026-10-09T17:21:10.172072+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "sourceFingerprintAfter": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "artifactFingerprint": "c7448044139c6742e4d8bf46470e890929dba60af30d3a386f49450e118ab1e6",
+      "artifactFingerprintAfter": "c7448044139c6742e4d8bf46470e890929dba60af30d3a386f49450e118ab1e6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172046666121Z-mac-os-unlock-boundaries/result.json.gz",
+          "sha256": "74a9a4c0f03e384c42f8f7e8ee9ccc1f81794a91a47d73f53f8b7c84343da1e7",
+          "uncompressedSha256": "eace5a46431c6dfbb2d69562caff78c48549559faf80c68cb05ce8e30e7fa8e8",
+          "uncompressedBytes": 924171,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172046666121Z-mac-os-unlock-boundaries/output.txt",
+          "sha256": "e8a71763b06ad7a418d8164c0e992f3b7d1c616f82434d1e01706aff203ca0e7",
+          "uncompressedSha256": "e8a71763b06ad7a418d8164c0e992f3b7d1c616f82434d1e01706aff203ca0e7",
+          "uncompressedBytes": 1172,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172046666121Z-mac-os-unlock-boundaries"
+    },
+    {
+      "id": "20261009T172109180608Z-drafts-owner-recovery-response-diagnostic-stable",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "chromium",
+        "artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:21:09.180608+00:00",
+      "endedAt": "2026-10-09T17:21:19.857346+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "sourceFingerprintAfter": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "artifactFingerprint": "c7448044139c6742e4d8bf46470e890929dba60af30d3a386f49450e118ab1e6",
+      "artifactFingerprintAfter": "c7448044139c6742e4d8bf46470e890929dba60af30d3a386f49450e118ab1e6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172109180608Z-drafts-owner-recovery-response-diagnostic-stable/result.json.gz",
+          "sha256": "8aa708c8edf6a4e2795b535cc37c523b9edbd981718b85930976fc996d63a89d",
+          "uncompressedSha256": "79918ec8d9fd774b07f9dfc411c5c14c335cc19e2281e51b07713d97816a6bac",
+          "uncompressedBytes": 924223,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172109180608Z-drafts-owner-recovery-response-diagnostic-stable/output.txt",
+          "sha256": "cf0c3ab486bd3a50e46408f92406456f5b94c407f7831551fff688edbe65fdbe",
+          "uncompressedSha256": "cf0c3ab486bd3a50e46408f92406456f5b94c407f7831551fff688edbe65fdbe",
+          "uncompressedBytes": 5388,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172109180608Z-drafts-owner-recovery-response-diagnostic-stable"
+    },
+    {
+      "id": "20261009T172151263308Z-drafts-owner-recovery-response-node22",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "chromium",
+        "artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:21:51.263308+00:00",
+      "endedAt": "2026-10-09T17:22:20.209730+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "sourceFingerprintAfter": "5de98855e793ed9fc7e3bd2238bee2011b0a6d938f4929a070d6c50f0d22e924",
+      "artifactFingerprint": "c7448044139c6742e4d8bf46470e890929dba60af30d3a386f49450e118ab1e6",
+      "artifactFingerprintAfter": "c7448044139c6742e4d8bf46470e890929dba60af30d3a386f49450e118ab1e6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172151263308Z-drafts-owner-recovery-response-node22/result.json.gz",
+          "sha256": "56cba678bcdd42777962a2ff7732af1c5df9be53b43c623f7c53d8881ab4d838",
+          "uncompressedSha256": "74f365428c557c48a5fa79c7200f58247a43d96b027418adf915cff455f3c61a",
+          "uncompressedBytes": 924212,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172151263308Z-drafts-owner-recovery-response-node22/output.txt",
+          "sha256": "e310768d5d5353223152cadf55c3dc48a9f03909be59bf73ca99cbdd1b475919",
+          "uncompressedSha256": "e310768d5d5353223152cadf55c3dc48a9f03909be59bf73ca99cbdd1b475919",
+          "uncompressedBytes": 3125,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172151263308Z-drafts-owner-recovery-response-node22"
+    },
+    {
+      "id": "20261009T172237985839Z-mandates-owner-boundaries-mac-integrated-gate",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": true,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "python",
+        "scripts/run-upgrade-source-check.py",
+        "gate"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:22:37.985839+00:00",
+      "endedAt": "2026-10-09T17:23:17.606425+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "b827ca07304a0dc76becef0fd0ce185261c6ed8ff864c640ef831f8e608c6d7e",
+      "sourceFingerprintAfter": "b827ca07304a0dc76becef0fd0ce185261c6ed8ff864c640ef831f8e608c6d7e",
+      "artifactFingerprint": "c7448044139c6742e4d8bf46470e890929dba60af30d3a386f49450e118ab1e6",
+      "artifactFingerprintAfter": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": true,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172237985839Z-mandates-owner-boundaries-mac-integrated-gate/result.json.gz",
+          "sha256": "3f08d2057058c835fa4390220863a946ae78f0bfdfbbf13c86844dae76701fa1",
+          "uncompressedSha256": "cb9726d9e04e4718a6f03728223390ccf60dec4788fb5f64fc29af2c6f50da0e",
+          "uncompressedBytes": 930479,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172237985839Z-mandates-owner-boundaries-mac-integrated-gate/output.txt",
+          "sha256": "66cf97be918971009cfbd0ee26627f52647f934178b494cb0159634b6fe342a7",
+          "uncompressedSha256": "66cf97be918971009cfbd0ee26627f52647f934178b494cb0159634b6fe342a7",
+          "uncompressedBytes": 4161,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172237985839Z-mandates-owner-boundaries-mac-integrated-gate"
+    },
+    {
+      "id": "20261009T172242395097Z-drafts-owner-recovery-fresh-boundary",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": true,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "chromium",
+        "artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:22:42.395097+00:00",
+      "endedAt": "2026-10-09T17:23:07.167586+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "b827ca07304a0dc76becef0fd0ce185261c6ed8ff864c640ef831f8e608c6d7e",
+      "sourceFingerprintAfter": "b827ca07304a0dc76becef0fd0ce185261c6ed8ff864c640ef831f8e608c6d7e",
+      "artifactFingerprint": "95c9ae4ca8d711190b02a2300830d6bba0a4c9a69f193ca61135a7b8c0a3ffb3",
+      "artifactFingerprintAfter": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": true,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172242395097Z-drafts-owner-recovery-fresh-boundary/result.json.gz",
+          "sha256": "8a67852338a5902f2a22888eb5e29ff3f1a9890ce13d6e9cead0e305e1d3e8fe",
+          "uncompressedSha256": "23310e3ec426101548c25a920c90c3c9f190a46e04191a6aa218e437eb239d82",
+          "uncompressedBytes": 913767,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172242395097Z-drafts-owner-recovery-fresh-boundary/output.txt",
+          "sha256": "d8828120c83272ad4e225a4606648c05795ea49e50d74946cc4ff3c74c101f10",
+          "uncompressedSha256": "d8828120c83272ad4e225a4606648c05795ea49e50d74946cc4ff3c74c101f10",
+          "uncompressedBytes": 209,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172242395097Z-drafts-owner-recovery-fresh-boundary"
+    },
+    {
+      "id": "20261009T172424096673Z-drafts-owner-races-and-storage-adversarial-chromium",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": true,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "chromium",
+        "artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts",
+        "artifacts/personal-drafts-development/tests/encrypted-drafts-browser.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:24:24.096673+00:00",
+      "endedAt": "2026-10-09T17:24:49.654912+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "3c4145a080116c0324b35491cd3f6f4e3758f90de4b898766e73ff3828a1ecaa",
+      "sourceFingerprintAfter": "80fce578e4cdefbbee32edddf0cd6a9d9b8b768ef113be2f1256689c4fc44a90",
+      "artifactFingerprint": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "artifactFingerprintAfter": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "sourceChangedDuringCheck": true,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172424096673Z-drafts-owner-races-and-storage-adversarial-chromium/result.json.gz",
+          "sha256": "1762170764c58df020b7d4fe27e49fda1b65c95df953aa9b5617bfd4bd67690b",
+          "uncompressedSha256": "5a888e7c6b9b7ea73fdb6736c01f5cd22d1087829c008228a9966e8cac79c276",
+          "uncompressedBytes": 936978,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172424096673Z-drafts-owner-races-and-storage-adversarial-chromium/output.txt",
+          "sha256": "ba86fe3571622ea362d1633a40298f9b284c5573bbf26fe4e35315be17949efd",
+          "uncompressedSha256": "ba86fe3571622ea362d1633a40298f9b284c5573bbf26fe4e35315be17949efd",
+          "uncompressedBytes": 209,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172424096673Z-drafts-owner-races-and-storage-adversarial-chromium"
+    },
+    {
+      "id": "20261009T172450767974Z-mandates-owner-boundaries-mac-gate-lint-fixed",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": true,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "scripts/run-upgrade-source-check.py",
+        "gate"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:24:50.767974+00:00",
+      "endedAt": "2026-10-09T17:30:27.278144+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "80fce578e4cdefbbee32edddf0cd6a9d9b8b768ef113be2f1256689c4fc44a90",
+      "sourceFingerprintAfter": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "artifactFingerprint": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "artifactFingerprintAfter": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "sourceChangedDuringCheck": true,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172450767974Z-mandates-owner-boundaries-mac-gate-lint-fixed/result.json.gz",
+          "sha256": "83090497ffc1382f7b80a818d2b29c2981b056050190186037f07d2e44ea9b50",
+          "uncompressedSha256": "84e399ce3da29ac5b09acb6b792b58c39e14e3d32f349476736c90764a875268",
+          "uncompressedBytes": 936683,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172450767974Z-mandates-owner-boundaries-mac-gate-lint-fixed/output.txt",
+          "sha256": "0e24c2d6e49ea033c17e5a2bb7cb8b3867f0a9e859d850bf5bd6193be2605f0b",
+          "uncompressedSha256": "0e24c2d6e49ea033c17e5a2bb7cb8b3867f0a9e859d850bf5bd6193be2605f0b",
+          "uncompressedBytes": 39694,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172450767974Z-mandates-owner-boundaries-mac-gate-lint-fixed"
+    },
+    {
+      "id": "20261009T172620980798Z-drafts-reviewed-lint-candidate-build",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "artifacts/personal-drafts-development/prepare-isolated-runtime.mjs",
+        "--build"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:26:20.980798+00:00",
+      "endedAt": "2026-10-09T17:26:30.866711+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "80fce578e4cdefbbee32edddf0cd6a9d9b8b768ef113be2f1256689c4fc44a90",
+      "sourceFingerprintAfter": "80fce578e4cdefbbee32edddf0cd6a9d9b8b768ef113be2f1256689c4fc44a90",
+      "artifactFingerprint": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "artifactFingerprintAfter": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172620980798Z-drafts-reviewed-lint-candidate-build/result.json.gz",
+          "sha256": "520b213fb874d964e0b0d191045cf77a34f81a2887be67d87450ba057abdd867",
+          "uncompressedSha256": "48f16e5e9406280077ce6c476b29a5fc499eb313f84fd2626723f2c1fdcaadc1",
+          "uncompressedBytes": 936707,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172620980798Z-drafts-reviewed-lint-candidate-build/output.txt",
+          "sha256": "082d11b6136edffb10ccd323198981deac2589e7860ad4e21baae25f2cf2f912",
+          "uncompressedSha256": "082d11b6136edffb10ccd323198981deac2589e7860ad4e21baae25f2cf2f912",
+          "uncompressedBytes": 1409,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172620980798Z-drafts-reviewed-lint-candidate-build"
+    },
+    {
+      "id": "20261009T172651454365Z-drafts-owner-storage-three-engines",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts",
+        "artifacts/personal-drafts-development/tests/encrypted-drafts-browser.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:26:51.454365+00:00",
+      "endedAt": "2026-10-09T17:29:06.526051+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "80fce578e4cdefbbee32edddf0cd6a9d9b8b768ef113be2f1256689c4fc44a90",
+      "sourceFingerprintAfter": "80fce578e4cdefbbee32edddf0cd6a9d9b8b768ef113be2f1256689c4fc44a90",
+      "artifactFingerprint": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "artifactFingerprintAfter": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172651454365Z-drafts-owner-storage-three-engines/result.json.gz",
+          "sha256": "7bbf53ff338612a7eeca067fe79da15720155538305b18299897b50d4b720cfb",
+          "uncompressedSha256": "fc19b43c2e38ea1b6820da2e10a4ba88f358aca53cb2d47babb6d38cb17a6455",
+          "uncompressedBytes": 936927,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T172651454365Z-drafts-owner-storage-three-engines/output.txt",
+          "sha256": "00a103cfd65feda7e7512b7432cf0b41d5de2434877249c41dc8347a58174b0a",
+          "uncompressedSha256": "00a103cfd65feda7e7512b7432cf0b41d5de2434877249c41dc8347a58174b0a",
+          "uncompressedBytes": 212,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T172651454365Z-drafts-owner-storage-three-engines"
+    },
+    {
+      "id": "20261009T173113254824Z-drafts-cleanup-candidate-build",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "artifacts/personal-drafts-development/prepare-isolated-runtime.mjs",
+        "--build"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:31:13.254824+00:00",
+      "endedAt": "2026-10-09T17:31:19.611480+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "sourceFingerprintAfter": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "artifactFingerprint": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "artifactFingerprintAfter": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173113254824Z-drafts-cleanup-candidate-build/result.json.gz",
+          "sha256": "1fbd30221d0280119acb97a0c302d3cb7b8f9ae88c4d0051c39161ce20403486",
+          "uncompressedSha256": "66e0baf569d284d84eac40d40dab91799f51ed8255b8394c413f45702b0e6615",
+          "uncompressedBytes": 936701,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173113254824Z-drafts-cleanup-candidate-build/output.txt",
+          "sha256": "e389f649aff3238dc635a4faad5a1093cc355b9f9c874186f181b7b196031b2b",
+          "uncompressedSha256": "e389f649aff3238dc635a4faad5a1093cc355b9f9c874186f181b7b196031b2b",
+          "uncompressedBytes": 1409,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T173113254824Z-drafts-cleanup-candidate-build"
+    },
+    {
+      "id": "20261009T173125636464Z-drafts-cleanup-chromium-first",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "chromium",
+        "artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts",
+        "-t",
+        "DRAFT UI"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:31:25.636464+00:00",
+      "endedAt": "2026-10-09T17:31:42.421356+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "sourceFingerprintAfter": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "artifactFingerprint": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "artifactFingerprintAfter": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173125636464Z-drafts-cleanup-chromium-first/result.json.gz",
+          "sha256": "c9a89be18047a518436a03d0621756697d908dd2a058530279a7020ac20ddb97",
+          "uncompressedSha256": "da87630784abbb05ee01419c208c213f3bf02391e02fb425eaa88cf75c7335af",
+          "uncompressedBytes": 936900,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173125636464Z-drafts-cleanup-chromium-first/output.txt",
+          "sha256": "fba553459861a394c72eff751f5de8ffb361a76fe3f770d5163cc97362a19499",
+          "uncompressedSha256": "fba553459861a394c72eff751f5de8ffb361a76fe3f770d5163cc97362a19499",
+          "uncompressedBytes": 220,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T173125636464Z-drafts-cleanup-chromium-first"
+    },
+    {
+      "id": "20261009T173127960279Z-owner-boundaries-three-engine-ui",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test:browser:all",
+        "tests/personal-vault-ui.test.ts",
+        "tests/personal-import-ui.test.ts",
+        "tests/personal-history-ui.test.ts",
+        "tests/personal-search-ui.test.ts",
+        "tests/personal-attachments-ui.test.ts",
+        "tests/personal-local-unlock-ui.test.ts",
+        "tests/personal-export-ui.test.ts",
+        "tests/personal-export-large-ui.test.ts",
+        "--maxWorkers=1"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-09T17:31:27.960279+00:00",
+      "endedAt": "2026-10-09T17:33:50.076839+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "sourceFingerprintAfter": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "artifactFingerprint": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "artifactFingerprintAfter": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173127960279Z-owner-boundaries-three-engine-ui/result.json.gz",
+          "sha256": "279c6892f9bc9fa681719e3cde0843a3e45dbbeed5ee56857879ee61c274df67",
+          "uncompressedSha256": "fb1183e733fc867d9886d249fcc426fcae817b67e2867a2bf8d4d987d8de6b23",
+          "uncompressedBytes": 937215,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173127960279Z-owner-boundaries-three-engine-ui/output.txt",
+          "sha256": "d398e882acaf77983f4f49e904be67541402fc8cfc24d1e5be159d303da1ed4a",
+          "uncompressedSha256": "d398e882acaf77983f4f49e904be67541402fc8cfc24d1e5be159d303da1ed4a",
+          "uncompressedBytes": 14471,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T173127960279Z-owner-boundaries-three-engine-ui"
+    },
+    {
+      "id": "20261009T173236131700Z-drafts-cleanup-recovery-storage-three-engines",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts",
+        "artifacts/personal-drafts-development/tests/encrypted-drafts-browser.test.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:32:36.131700+00:00",
+      "endedAt": "2026-10-09T17:34:37.853483+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "sourceFingerprintAfter": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "artifactFingerprint": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "artifactFingerprintAfter": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173236131700Z-drafts-cleanup-recovery-storage-three-engines/result.json.gz",
+          "sha256": "9afc7c8bdbcbc5762dac0a59ea887142680522a6ef64d017965ab44a4698383d",
+          "uncompressedSha256": "dacf35c35ff1ad0c8a5b5c3238edac949630bb38eb60d49f27f643968fccb113",
+          "uncompressedBytes": 936938,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173236131700Z-drafts-cleanup-recovery-storage-three-engines/output.txt",
+          "sha256": "21e55804ef79537769eb94ad9bf6cad55fc0844a128e132c360b1beedcb34097",
+          "uncompressedSha256": "21e55804ef79537769eb94ad9bf6cad55fc0844a128e132c360b1beedcb34097",
+          "uncompressedBytes": 214,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T173236131700Z-drafts-cleanup-recovery-storage-three-engines"
+    },
+    {
+      "id": "20261009T173518843629Z-drafts-real-quota-three-engines",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts",
+        "-t",
+        "DRAFT real profile quota"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:35:18.843629+00:00",
+      "endedAt": "2026-10-09T17:36:19.938496+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "sourceFingerprintAfter": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "artifactFingerprint": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "artifactFingerprintAfter": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173518843629Z-drafts-real-quota-three-engines/result.json.gz",
+          "sha256": "77b0ee1cc5ec7893c874fd5909596348c5da7181d96df3a1ee55e118114caf47",
+          "uncompressedSha256": "91cdddf6c79d858fe142c26b0d207a0c8552107a6abe0ca6f42e6a7f0dbb048e",
+          "uncompressedBytes": 936883,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173518843629Z-drafts-real-quota-three-engines/output.txt",
+          "sha256": "efb2bc406e6c8cea0c2a87c61aad272c82197b08f782dbcf44bd5e34c4afcb07",
+          "uncompressedSha256": "efb2bc406e6c8cea0c2a87c61aad272c82197b08f782dbcf44bd5e34c4afcb07",
+          "uncompressedBytes": 224,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T173518843629Z-drafts-real-quota-three-engines"
+    },
+    {
+      "id": "20261009T173742017158Z-drafts-mobile-checkbox-overflow-red",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts",
+        "--project",
+        "chromium",
+        "artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts",
+        "-t",
+        "DRAFT real profile quota"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:37:42.017158+00:00",
+      "endedAt": "2026-10-09T17:37:53.226720+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "sourceFingerprintAfter": "8fc6f336c3d210e3aa80800ddc1f96c8e2ffa3c4075ad23d54bae858b7feb518",
+      "artifactFingerprint": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "artifactFingerprintAfter": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173742017158Z-drafts-mobile-checkbox-overflow-red/result.json.gz",
+          "sha256": "29c38a265f30aef0f601dc1cbb892ad4f2cbe69606f95758212c430c14e420ec",
+          "uncompressedSha256": "026e55a15a8d27d85e22b1c6b699a0d276d56bfb48d268c620f8fe502d9c36c1",
+          "uncompressedBytes": 936922,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173742017158Z-drafts-mobile-checkbox-overflow-red/output.txt",
+          "sha256": "af0ee17a3a0a093c636bcd472d8c7ef5211536910de98a9cb36e67b9860f2f89",
+          "uncompressedSha256": "af0ee17a3a0a093c636bcd472d8c7ef5211536910de98a9cb36e67b9860f2f89",
+          "uncompressedBytes": 219,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T173742017158Z-drafts-mobile-checkbox-overflow-red"
+    },
+    {
+      "id": "20261009T173807717617Z-owner-boundary-ui-refresh-build",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": true,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "--filter",
+        "@anyvia/web",
+        "build"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:38:07.717617+00:00",
+      "endedAt": "2026-10-09T17:38:14.628791+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "51da888adee2245807159a6fc8738eb9bc387741062df308f13f9f50c54b7327",
+      "sourceFingerprintAfter": "51da888adee2245807159a6fc8738eb9bc387741062df308f13f9f50c54b7327",
+      "artifactFingerprint": "e2054d498414d7a6892b8a7c0c2909ceff3741f31a0fabe8ddeee1d857feeec4",
+      "artifactFingerprintAfter": "3ba1e14b2162e7b7973d37ac044511ab03bb9bac77ddf3902756d76686a89f37",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": true,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173807717617Z-owner-boundary-ui-refresh-build/result.json.gz",
+          "sha256": "68c41a93c5449dbd1c8478f5441ea4c7064ea95b8a96c35ca446bb4e7664e3d8",
+          "uncompressedSha256": "9438022974465fcc42c82577c28742d3dbbb97af2116be556cf78b94f048f156",
+          "uncompressedBytes": 936871,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173807717617Z-owner-boundary-ui-refresh-build/output.txt",
+          "sha256": "b6d50ecf9b365a3883cf1fdd43f371f68457a3072527e04a2f3b0cd773089d02",
+          "uncompressedSha256": "b6d50ecf9b365a3883cf1fdd43f371f68457a3072527e04a2f3b0cd773089d02",
+          "uncompressedBytes": 2184,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T173807717617Z-owner-boundary-ui-refresh-build"
+    },
+    {
+      "id": "20261009T173827855582Z-drafts-mobile-layout-candidate-build",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "artifacts/personal-drafts-development/prepare-isolated-runtime.mjs",
+        "--build"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:38:27.855582+00:00",
+      "endedAt": "2026-10-09T17:38:33.257763+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "51da888adee2245807159a6fc8738eb9bc387741062df308f13f9f50c54b7327",
+      "sourceFingerprintAfter": "51da888adee2245807159a6fc8738eb9bc387741062df308f13f9f50c54b7327",
+      "artifactFingerprint": "3ba1e14b2162e7b7973d37ac044511ab03bb9bac77ddf3902756d76686a89f37",
+      "artifactFingerprintAfter": "3ba1e14b2162e7b7973d37ac044511ab03bb9bac77ddf3902756d76686a89f37",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173827855582Z-drafts-mobile-layout-candidate-build/result.json.gz",
+          "sha256": "7b0d8d098826db6c6d88a32fc994a4773ff2f88fe6f7eeb8db83ef04e8615497",
+          "uncompressedSha256": "335a700cbcd66339ff31b94fe2a0220ded24044c72a84b21e26077a41bd3d6c2",
+          "uncompressedBytes": 936707,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173827855582Z-drafts-mobile-layout-candidate-build/output.txt",
+          "sha256": "202a8a09cca2ec79ef26887e6dd264b7b6237ae98b8d6421d1b670f3cba73fb4",
+          "uncompressedSha256": "202a8a09cca2ec79ef26887e6dd264b7b6237ae98b8d6421d1b670f3cba73fb4",
+          "uncompressedBytes": 1481,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T173827855582Z-drafts-mobile-layout-candidate-build"
+    },
+    {
+      "id": "20261009T174106787379Z-owner-boundary-ui-fixtures-typecheck",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:41:06.787379+00:00",
+      "endedAt": "2026-10-09T17:41:13.998850+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "51da888adee2245807159a6fc8738eb9bc387741062df308f13f9f50c54b7327",
+      "sourceFingerprintAfter": "51da888adee2245807159a6fc8738eb9bc387741062df308f13f9f50c54b7327",
+      "artifactFingerprint": "3ba1e14b2162e7b7973d37ac044511ab03bb9bac77ddf3902756d76686a89f37",
+      "artifactFingerprintAfter": "3ba1e14b2162e7b7973d37ac044511ab03bb9bac77ddf3902756d76686a89f37",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T174106787379Z-owner-boundary-ui-fixtures-typecheck/result.json.gz",
+          "sha256": "32aba0054a272735718915aa2ad591b78b431875d407535fa7997196c47daab9",
+          "uncompressedSha256": "5df6eda72c0e1977afbc72e5b295942ec31de01a70894ea915655091acc61359",
+          "uncompressedBytes": 936844,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T174106787379Z-owner-boundary-ui-fixtures-typecheck/output.txt",
+          "sha256": "972110bf0fc8b2e362fd2293e222f3e2c40483856f0a321c31f1e0aec8b09c42",
+          "uncompressedSha256": "972110bf0fc8b2e362fd2293e222f3e2c40483856f0a321c31f1e0aec8b09c42",
+          "uncompressedBytes": 132,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T174106787379Z-owner-boundary-ui-fixtures-typecheck"
+    },
+    {
+      "id": "20261009T173821475319Z-owner-boundary-ui-refresh-fixed",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test:browser:all",
+        "tests/personal-export-ui.test.ts",
+        "tests/personal-export-large-ui.test.ts",
+        "tests/personal-attachments-ui.test.ts",
+        "--maxWorkers=1"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:38:21.475319+00:00",
+      "endedAt": "2026-10-09T17:41:43.859756+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "51da888adee2245807159a6fc8738eb9bc387741062df308f13f9f50c54b7327",
+      "sourceFingerprintAfter": "51da888adee2245807159a6fc8738eb9bc387741062df308f13f9f50c54b7327",
+      "artifactFingerprint": "3ba1e14b2162e7b7973d37ac044511ab03bb9bac77ddf3902756d76686a89f37",
+      "artifactFingerprintAfter": "3ba1e14b2162e7b7973d37ac044511ab03bb9bac77ddf3902756d76686a89f37",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173821475319Z-owner-boundary-ui-refresh-fixed/result.json.gz",
+          "sha256": "dbe3a6fb99c2bb75d12db1cb6714caa20cddf9983c2e1de43a4e204e4c8251ac",
+          "uncompressedSha256": "429031d824d6509de048ac7bd3ffb26f3cf9e1f89007131cd448ed1a3b417de5",
+          "uncompressedBytes": 937003,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173821475319Z-owner-boundary-ui-refresh-fixed/output.txt",
+          "sha256": "dcbc0c5ba56476ec3fa01103487720d6fab8ab9c83d35d129fdcf50f02cbbdc1",
+          "uncompressedSha256": "dcbc0c5ba56476ec3fa01103487720d6fab8ab9c83d35d129fdcf50f02cbbdc1",
+          "uncompressedBytes": 394,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T173821475319Z-owner-boundary-ui-refresh-fixed"
+    },
+    {
+      "id": "20261009T173842194274Z-drafts-complete-candidate-three-engines",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-drafts-development/vitest.drafts.config.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:38:42.194274+00:00",
+      "endedAt": "2026-10-09T17:42:12.858179+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "51da888adee2245807159a6fc8738eb9bc387741062df308f13f9f50c54b7327",
+      "sourceFingerprintAfter": "51da888adee2245807159a6fc8738eb9bc387741062df308f13f9f50c54b7327",
+      "artifactFingerprint": "3ba1e14b2162e7b7973d37ac044511ab03bb9bac77ddf3902756d76686a89f37",
+      "artifactFingerprintAfter": "3ba1e14b2162e7b7973d37ac044511ab03bb9bac77ddf3902756d76686a89f37",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173842194274Z-drafts-complete-candidate-three-engines/result.json.gz",
+          "sha256": "d9cb566548a3246f89a10be3c3cef8b40663a9095306e38cd74cebe9056b73b3",
+          "uncompressedSha256": "6aa1c2883f8dc7933cc642177505d1477437e99c7a1db3d44c697aa050aaf04d",
+          "uncompressedBytes": 936757,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T173842194274Z-drafts-complete-candidate-three-engines/output.txt",
+          "sha256": "996fdaa0d859bb1b346525033a7421c2377decf04f4c969883597c9be9dbf003",
+          "uncompressedSha256": "996fdaa0d859bb1b346525033a7421c2377decf04f4c969883597c9be9dbf003",
+          "uncompressedBytes": 240,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T173842194274Z-drafts-complete-candidate-three-engines"
+    },
+    {
+      "id": "20261009T174158204936Z-mandates-owner-boundaries-mac-delivery",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node_modules\\corepack\\dist\\pnpm.js",
+        "test:delivery"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-09T17:41:58.204936+00:00",
+      "endedAt": "2026-10-09T17:43:11.502265+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "51da888adee2245807159a6fc8738eb9bc387741062df308f13f9f50c54b7327",
+      "sourceFingerprintAfter": "51da888adee2245807159a6fc8738eb9bc387741062df308f13f9f50c54b7327",
+      "artifactFingerprint": "3ba1e14b2162e7b7973d37ac044511ab03bb9bac77ddf3902756d76686a89f37",
+      "artifactFingerprintAfter": "3ba1e14b2162e7b7973d37ac044511ab03bb9bac77ddf3902756d76686a89f37",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T174158204936Z-mandates-owner-boundaries-mac-delivery/result.json.gz",
+          "sha256": "108825cec9c1d330e7e1ed5347fe4b0ab6e26d53d649c19b53df4026721a9609",
+          "uncompressedSha256": "2a71392658252d34d45cb227a20a62d497d418dac8366d107b327f1113a28ad0",
+          "uncompressedBytes": 936850,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261009T174158204936Z-mandates-owner-boundaries-mac-delivery/output.txt",
+          "sha256": "f561053815964ff3d9e124956f629723e1befabdd3b45b9456b7270ab657b7d8",
+          "uncompressedSha256": "f561053815964ff3d9e124956f629723e1befabdd3b45b9456b7270ab657b7d8",
+          "uncompressedBytes": 2308,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261009T174158204936Z-mandates-owner-boundaries-mac-delivery"
     }
   ]
 }

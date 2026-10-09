@@ -1,0 +1,10 @@
+$ vitest run --config vitest.browser.config.ts "tests/personal-export-ui.test.ts" "tests/personal-export-large-ui.test.ts" "tests/personal-attachments-ui.test.ts" "--maxWorkers=1"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  9 passed (9)
+      Tests  27 passed (27)
+   Start at  01:38:24
+   Duration  197.70s (transform 8.44s, setup 769ms, import 26.07s, tests 232.70s, environment 1ms)
+

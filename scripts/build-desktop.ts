@@ -1,3 +1,5 @@
+import { packagePrivateDescriptors } from "./package-private-fds.js";
+import { packageMacLocalHelper } from "./package-mac-local-helper.js";
 import { pathToFileURL } from "node:url";
 import { sqliteBinding } from "./native-runtime.js";
 import { execFileSync } from "node:child_process";
@@ -38,6 +40,7 @@ export async function buildDesktop(): Promise<{ app: string; dmg: string; direct
     mkdirSync(join(resources, "node/bin"), { recursive: true });
     cpSync(join(official, "bin/node"), join(resources, "node/bin/node"));
     cpSync(join(official, "LICENSE"), join(resources, "node/LICENSE"));
+    cpSync(join(official, "include", "node"), join(directory, "node-headers"), { recursive: true });
   } finally { rmSync(extracted, { recursive: true }); }
   mkdirSync(join(resources, "gateway"));
   execFileSync("tar", ["-xzf", installer.tarball, "--strip-components=1", "-C", join(resources, "gateway")], { timeout: 60000 });
@@ -68,6 +71,13 @@ export async function buildDesktop(): Promise<{ app: string; dmg: string; direct
   writeFileSync(nodeEntitlements, '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.cs.allow-jit</key><true/></dict></plist>');
   sign(join(resources, "node/bin/node"), identity ? nodeEntitlements : undefined);
   sign(sqliteBinding(join(resources, "gateway/node_modules/better-sqlite3")));
+  let privateDescriptorsSHA256: string | null = null;
+  const localProfile = process.env.ANYVIA_LOCAL_UNLOCK_PROFILE, localTeam = process.env.ANYVIA_LOCAL_UNLOCK_TEAM_ID;
+  if (localProfile || localTeam) {
+    if (!localProfile || !localTeam || !identity) throw new Error("Mac local unlock requires explicit product profile, team and signing identity");
+    privateDescriptorsSHA256 = packagePrivateDescriptors({ gatewayDirectory: join(resources, "gateway", "runtime"), nativeDirectory: join("surfaces", "desktop", "macos", "native"), nodeIncludeDirectory: join(directory, "node-headers"), arch, identity }).addonSHA256;
+    packageMacLocalHelper(contents, { identity, teamId: localTeam, provisioningProfile: localProfile, arch });
+  }
   sign(app);
   execFileSync("codesign", ["--verify", "--deep", "--strict", app], { stdio: "pipe" });
   symlinkSync("/Applications", join(staging, "Applications"));
@@ -75,7 +85,7 @@ export async function buildDesktop(): Promise<{ app: string; dmg: string; direct
   const dmg = join(directory, `Anyvia-0.1.0-${identity ? "signed" : "local"}-${process.arch}.dmg`);
   execFileSync("hdiutil", ["create", "-volname", "Anyvia", "-srcfolder", staging, "-ov", "-format", "UDZO", dmg], { timeout: 120000, stdio: "pipe" });
   if (identity) execFileSync("codesign", ["--force", "--timestamp", "--sign", identity, dmg], { stdio: "pipe" });
-  writeFileSync(join(directory, "desktop-build.json"), JSON.stringify({ app, dmg, nodeVersion: version, nodeArchiveSha256: checksum, dmgSha256: createHash("sha256").update(readFileSync(dmg)).digest("hex"), platform: process.platform, architecture: process.arch, adHocSigned: !identity, developerIDSigned: Boolean(identity), signingIdentity: identity ?? null, notarized: false, published: false }, null, 2));
+  writeFileSync(join(directory, "desktop-build.json"), JSON.stringify({ app, dmg, privateDescriptorsSHA256, nodeVersion: version, nodeArchiveSha256: checksum, dmgSha256: createHash("sha256").update(readFileSync(dmg)).digest("hex"), platform: process.platform, architecture: process.arch, adHocSigned: !identity, developerIDSigned: Boolean(identity), signingIdentity: identity ?? null, notarized: false, published: false }, null, 2));
   return { app, dmg, directory };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(JSON.stringify(await buildDesktop()));

@@ -1,3 +1,4 @@
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import Database from "better-sqlite3";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -91,9 +92,9 @@ it.each(["node", "fastify"] as const)("UPGRADE.T02.942 %s lock cancels a genuine
     const api = "/v3/owner/personal/";
     expect((await gateway.request(api + "vault", owner, "POST", { action: "initialize", passphrase: "review-http-backpressure-phrase" })).status).toBe(200);
     const size = 32 * 1024 * 1024;
-    const pending = await (await gateway.request(api + "attachments", owner, "POST", { spaceId: "unified", fileName: "pressure.bin", mimeType: "application/octet-stream", byteLength: size, uploadId: "review-http-pressure" })).json() as { id: string; revision: number };
+    const pending = await (await gateway.request(api + "attachments", owner, "POST", { expected: fixtureBoundary(gateway),  spaceId: "unified", fileName: "pressure.bin", mimeType: "application/octet-stream", byteLength: size, uploadId: "review-http-pressure" })).json() as { id: string; revision: number };
     const path = api + "attachment-content?" + new URLSearchParams({ spaceId: "unified", id: pending.id, revision: String(pending.revision) });
-    const uploaded = await fetch(gateway.url + path, { method: "PUT", headers: { Authorization: `Bearer ${owner}`, "Content-Type": "application/octet-stream" }, body: Buffer.alloc(size, 17) });
+    const uploaded = await fetch(gateway.url + path, { method: "PUT", headers: { Authorization: `Bearer ${owner}`, "Content-Type": "application/octet-stream", "X-Anyvia-Personal-Boundary": JSON.stringify(fixtureBoundary(gateway)) }, body: Buffer.alloc(size, 17) });
     expect(uploaded.status).toBe(200); await uploaded.arrayBuffer();
     response = await new Promise<IncomingMessage>((resolve, reject) => {
       request = httpRequest(gateway.url + path, { headers: { Authorization: `Bearer ${owner}` } }, resolve);

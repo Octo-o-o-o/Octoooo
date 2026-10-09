@@ -1,0 +1,58 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-owner-boundaries.test.ts" "-t" "T02.466.*supplied=false|T02.467"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-owner-boundaries.test.ts (21 tests | 6 failed | 15 skipped) 8985ms
+   × UPGRADE.T02.466 node slow spaces original body boundary supplied=false 1499ms
+   × UPGRADE.T02.466 node slow attachments original body boundary supplied=false 1459ms
+   × UPGRADE.T02.467 node attachment PUT cannot refresh an old upload session with a new header 1466ms
+   × UPGRADE.T02.466 fastify slow spaces original body boundary supplied=false 1599ms
+   × UPGRADE.T02.466 fastify slow attachments original body boundary supplied=false 1491ms
+   × UPGRADE.T02.467 fastify attachment PUT cannot refresh an old upload session with a new header 1469ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.466 node slow spaces original body boundary supplied=false
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.466 node slow attachments original body boundary supplied=false
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.466 fastify slow spaces original body boundary supplied=false
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.466 fastify slow attachments original body boundary supplied=false
+AssertionError: expected 201 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 201
+
+ ❯ tests/personal-owner-boundaries.test.ts:41:32
+     39|         void response.catch(() => {}); // Cleanup may close an outstan…
+     40|         await reading; vault.lock(); await vault.unlock(phrase); pendi…
+     41|         expect(await response).toBe(supplied ? 409 : 400);
+       |                                ^
+     42|         expect(vault.spaces().some(s => s.name === "Late forbidden spa…
+     43|         expect(attachments.list("unified").attachments).toHaveLength(0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.467 node attachment PUT cannot refresh an old upload session with a new header
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.467 fastify attachment PUT cannot refresh an old upload session with a new header
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ tests/personal-owner-boundaries.test.ts:53:31
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 15 skipped (21)
+   Start at  01:15:09
+   Duration  14.30s (transform 2.07s, setup 142ms, import 4.98s, tests 8.99s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

@@ -1,0 +1,17 @@
+{
+  "run": "20261009T174158204936Z-mandates-owner-boundaries-mac-delivery",
+  "candidate": null,
+  "signedRC": false,
+  "realProvider": false,
+  "realMacKeychain": false,
+  "files": [
+    {
+      "file": "manifest.json",
+      "sha256": "7167fc1628e8bb0b58af188ee0bdd4397dea39853c5862bbbd188de3fb06695a"
+    },
+    {
+      "file": "smoke.json",
+      "sha256": "bd4f640410b5065f739dce3d9bd7e421b37b38413d56480e4b07bd62991e3654"
+    }
+  ]
+}

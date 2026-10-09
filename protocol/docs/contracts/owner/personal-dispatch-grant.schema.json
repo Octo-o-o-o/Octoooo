@@ -108,6 +108,32 @@
         "controlGeneration",
         "hardConstraintsRevision"
       ]
+    },
+    "mandateBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mandateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mandateRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "actionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "mandateId",
+        "mandateRevision",
+        "actionId"
+      ]
     }
   },
   "required": [

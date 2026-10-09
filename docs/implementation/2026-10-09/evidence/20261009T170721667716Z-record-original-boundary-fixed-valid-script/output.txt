@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-record-boundary.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  01:07:26
+   Duration  34.76s (transform 1.54s, setup 139ms, import 7.05s, tests 26.94s, environment 0ms)
+

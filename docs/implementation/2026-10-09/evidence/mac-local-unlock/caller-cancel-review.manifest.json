@@ -1,0 +1,7 @@
+{
+  "path": "docs/implementation/2026-10-09/evidence/mac-local-unlock/caller-cancel-review.zip",
+  "sha256": "f82b6e6389022c497b972c4aa0a9f5522c3f4d17c896f8d6e4c3554803a8512e",
+  "bytes": 199208,
+  "members": 46,
+  "scope": "29-file rebased draft and actual SQLite/vault 14-check probe; synthetic OS provider only; formal merge and HTTP cancellation regression pending"
+}

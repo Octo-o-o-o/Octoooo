@@ -1,0 +1,73 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+stdout | artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner restoration preserves independent edits and never creates a formal record automatically
+DRAFT_CANDIDATE {"root":"C:\\WorkSpace\\Octoooo\\artifacts\\personal-drafts-development\\runtime\\candidate-2026-10-09T17-19-01-491Z/dist/owner","artifactSHA256":"9a109f1984dd18120d228e009ea6bf2bc87d37658cabf434c854ed998f6edd2e"}
+
+stdout | artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner revised target requires explicit recovery decision and separate save
+DRAFT_CANDIDATE {"root":"C:\\WorkSpace\\Octoooo\\artifacts\\personal-drafts-development\\runtime\\candidate-2026-10-09T17-19-01-491Z/dist/owner","artifactSHA256":"9a109f1984dd18120d228e009ea6bf2bc87d37658cabf434c854ed998f6edd2e"}
+
+stdout | artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner deleted target requires explicit recovery decision and separate save
+DRAFT_CANDIDATE {"root":"C:\\WorkSpace\\Octoooo\\artifacts\\personal-drafts-development\\runtime\\candidate-2026-10-09T17-19-01-491Z/dist/owner","artifactSHA256":"9a109f1984dd18120d228e009ea6bf2bc87d37658cabf434c854ed998f6edd2e"}
+
+ ❯ |chromium| artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts (3 tests | 3 failed) 823ms
+   × DRAFT Owner restoration preserves independent edits and never creates a formal record automatically 655ms
+   × DRAFT Owner revised target requires explicit recovery decision and separate save 87ms
+   × DRAFT Owner deleted target requires explicit recovery decision and separate save 80ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner restoration preserves independent edits and never creates a formal record automatically
+ FAIL  |chromium| artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner revised target requires explicit recovery decision and separate save
+ FAIL  |chromium| artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner deleted target requires explicit recovery decision and separate save
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new Store apps/gateway/src/store.ts:232:30
+    230|     let previousJournalMode: string | null = null;
+    231|     try {
+    232|       const openedDatabase = new Database(databasePath);
+       |                              ^
+    233|       database = openedDatabase;
+    234|       this.database = openedDatabase;
+ ❯ Gateway.initializePersistence apps/gateway/src/gateway.ts:355:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  |chromium| artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner restoration preserves independent edits and never creates a formal record automatically
+ FAIL  |chromium| artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner revised target requires explicit recovery decision and separate save
+ FAIL  |chromium| artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts > DRAFT Owner deleted target requires explicit recovery decision and separate save
+AggregateError: 持久化回滚失败
+ ❯ PrivateCreationTracker.rollback apps/gateway/src/private-fs.ts:152:13
+    150|     this.identities.clear();
+    151|     if (failures.length > 0) {
+    152|       throw new AggregateError(failures, "持久化回滚失败", { cause: failures[…
+       |             ^
+    153|     }
+    154|   }
+ ❯ Gateway.startInternal apps/gateway/src/gateway.ts:605:19
+ ❯ Gateway.start apps/gateway/src/gateway.ts:546:18
+ ❯ r6Gateway tests/helpers/r6-gateway.ts:31:19
+ ❯ draftFixture artifacts/personal-drafts-development/tests/draft-fixture.ts:21:150
+ ❯ fixtureRun artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts:15:77
+
+Caused by: Error: 持久化回滚失败（retained）
+ ❯ PrivateCreationTracker.rollback apps/gateway/src/private-fs.ts:141:23
+ ❯ Gateway.startInternal apps/gateway/src/gateway.ts:605:19
+ ❯ Gateway.start apps/gateway/src/gateway.ts:546:18
+ ❯ r6Gateway tests/helpers/r6-gateway.ts:31:19
+ ❯ draftFixture artifacts/personal-drafts-development/tests/draft-fixture.ts:21:150
+ ❯ fixtureRun artifacts/personal-drafts-development/tests/drafts-owner-recovery-browser.test.ts:15:77
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  01:21:11
+   Duration  6.02s (transform 1.52s, setup 166ms, import 4.79s, tests 823ms, environment 0ms)
+

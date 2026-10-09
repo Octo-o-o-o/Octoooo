@@ -1,0 +1,6 @@
+{
+  "sha256": "811ba72ce48ece0b2ba44c0b0f36bfe40095162858dc088e2e50aaeb409273cc",
+  "bytes": 281575,
+  "members": 65,
+  "scope": "49-file frozen draft before independent review fixes; business/type tests not_run; not integrated and not provider acceptance"
+}

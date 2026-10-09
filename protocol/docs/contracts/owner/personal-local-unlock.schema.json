@@ -6,7 +6,7 @@
   "properties": {
     "provider": {
       "enum": [
-        "windows-dpapi",
+        "windows-dpapi", "macos-data-protection",
         null
       ]
     },

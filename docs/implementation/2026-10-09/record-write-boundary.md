@@ -1,0 +1,30 @@
+# 原始记录写入边界增量
+
+2026-10-10，in_progress，完整升级未验收。
+
+真实Node与Fastify入口原先仅检查请求处理时的解锁状态。170045768545Z在真实partial HTTP body末字节送达前执行锁定/解锁，create/update/confirm/delete共8项收到201/200，应为400。这是实际红测；更早165811290688Z因为测试夹具误引用gateway.personalVault失败，不算漏洞复现。
+
+生产HTTP现在要求原页面观察到的nodeId、authorityEpoch、vaultGeneration、restrictionSequence。Owner领域入口在IMMEDIATE事务中检查四字段，然后调用既有记录写入核心；缺失/额外/格式错误400，合法旧边界409，锁态423。不会用服务端最新状态补齐旧请求。Import仍使用原preview摘要与边界的同事务验证，可信同步内部写入保留。
+
+Web从当前显示的vault状态捕获一次边界，并与observedVault及所选空间核对；不自动刷新后重发旧编辑。历史、来源去重、修订CAS与删除传播保持原语义。相邻spaces、附件上传与Dispatch写入边界正在单独审查修复，不能据此宣称所有Owner写入已覆盖。
+
+三方整合恢复点：artifacts/record-boundary-root-integration/20261010T010651。冻结包manifest的vault base是正式混合行尾raw hash，original副本曾统一CRLF；根先拒绝hash不一致，再验证正式raw确等manifest且canonical LF逐字相同。http/tsx manifest基线为LF，original为CRLF；均验证canonical后合并，不修改原冻结包。新恢复点保存真正写入前字节及前后hash。
+
+首次绿测命令误用了不存在的test:node script（170657599376Z），是运行器错误，未执行测试；已按package.json更正为test。170721667716Z实际21项回归通过，源码/制品稳定；包括双入口真实慢body、缺失/旧边界、同事务核验、有效写入、CAS与审计原子性。完整受影响正向HTTP/UI夹具仍待更新与回归，不作完整验收。
+
+
+## 相邻入口与真实回归
+
+33文件在artifacts/owner-boundary-root-integration/20261010T011602保存原始字节后合入。空间、附件准备/引用/删除、Grant创建/撤销、intent入队/取消均要求原始4字段并在实际业务事务核验。附件prepare把边界写入AEAD metadata；PUT需明确header且会话自身边界必须有效。旧pending没有边界或经历锁/恢复后仍可看见，但只能以新的uploadId重新准备；不会补充新授权。ready内容读取不受此迁移影响。本机解锁三动作增加expectedNodeId，仍允许锁态use/revoke。
+
+171351755311Z相邻首轮红因夹具忽略真实1秒解锁节流而失败，未到漏洞断言；清理产生的socket rejection亦记录。保持真实节流，夹具等待1100ms并正确挂接拒绝后，171506350218Z六项真实红：Node/Fastify慢spaces/attachments返回201而应400；旧上传会话携带新header返回200而应409。两个阶段均源码/制品稳定。
+
+171613489442Z typecheck通过。171645472259Z九文件HTTP回归20/20通过，源码/制品稳定。171613474555Z服务首轮100pass/3fail：新stream测试未等独立unlock异步完成就读取锁态；legacy metadata夹具未在实际事务内写；旧restart测试仍期待跨代次复用旧上传会话，已按新契约断言拒绝且使用新ID，仍比较独立密钥密文和真实下载字节。三者修正保留原失败证据，正在重跑，未修改生产代码来迁就夹具。
+
+171759699528Z两文件40/40通过，源码/制品稳定。与上一轮四个未失败文件的63项及HTTP20项共同覆盖本增量；后续Mac改动仍需其受影响回归，不能沿用为冻结RC。
+
+## 浏览器原始边界回归
+
+173127960279Z 八文件三引擎首轮：30pass/18fail。三个引擎一致的六项失败来自两处：导出及大导出夹具仍缺显式expected（每引擎五项）；附件旧版本失败后的提示只刷新子面板，未更新父页面授权边界（每引擎一项）。正向导出夹具在具体写入点显式捕获边界，没有让公共HTTP helper自动补齐。生产附件错误提示改为先刷新资料，再重新打开关联并核对当前版本；测试保留真实旧CAS拒绝、关联未改、重新选择、最后解除不删文件及锁定清理断言。
+
+173807717617Z Web构建通过；174106787379Z类型检查稳定通过。173821475319Z三文件三引擎27/27通过，sourceChanged=false、artifactChanged=false，包括真实超过32MiB的JSON取消及真实下载内容比对。此前首轮另外五文件三引擎30项通过，未伪造全量复跑。不是物理手机或原生保存选择器验收。

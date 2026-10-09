@@ -1,3 +1,4 @@
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import { createServer } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
@@ -34,12 +35,12 @@ it("UPGRADE.T02.820 real owner search builds a bounded index, pages 25 records, 
   const request = (path: string, body?: unknown) => gateway.request(`/v3/owner/personal/${path}`, owner, body === undefined ? "GET" : "POST", body);
   expect((await request("vault", { action: "initialize", passphrase: "search-ui-recovery-fixture-phrase" })).status).toBe(200);
   const add = async (index: number, spaceId = "unified") => {
-    const response = await request("records", { record: { spaceId, kind: "fact", semanticKey: `检索条目-${index}`, text: index === 4 ? "独有检索词 成都茶馆" : `空间${spaceId === "unified" ? "A" : "B"}私密资料-${index}`,
+    const response = await request("records", { expected: fixtureBoundary(gateway),  record: { spaceId, kind: "fact", semanticKey: `检索条目-${index}`, text: index === 4 ? "独有检索词 成都茶馆" : `空间${spaceId === "unified" ? "A" : "B"}私密资料-${index}`,
       source: { namespace: "search-ui", eventId: `stable-${index}`, revision: 1, actor: "owner", derivedFrom: [] }, purposes: ["delivery"], validUntil: null, caseId: null } });
     expect(response.status).toBe(201);
   };
   for (let index = 0; index < 25; index++) await add(index);
-  const spaceResponse = await request("spaces", { name: "隔离检索空间" }); expect(spaceResponse.status).toBe(201);
+  const spaceResponse = await request("spaces", { expected: fixtureBoundary(gateway),  name: "隔离检索空间" }); expect(spaceResponse.status).toBe(201);
   const other = await spaceResponse.json() as { id: string }; await add(100, other.id);
   const browser = await ({ chromium, firefox, webkit })[engine].launch({ headless: true }); cleanup.push(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } }); page.setDefaultTimeout(12000);

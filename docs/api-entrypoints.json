@@ -5062,7 +5062,10 @@
         "personal_obligation_versions",
         "personal_obligation_state",
         "personal_case_decisions",
-        "personal_closure_witnesses"
+        "personal_closure_witnesses",
+        "personal_mandates",
+        "personal_mandate_versions",
+        "personal_mandate_state"
       ],
       "sideEffects": [
         "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
@@ -5179,6 +5182,91 @@
       "writes": [],
       "sideEffects": [
         "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
+      ]
+    },
+    {
+      "id": "personal.mandates",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/mandates",
+      "actor": "owner",
+      "useCase": "personal.mandates",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+      "handler": "apps/gateway/src/gateway/personal-mandate-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Encrypted bounded Mandate drafts; default native/compiler integration unsupported; no execution or native cancellation claim"
+      ]
+    },
+    {
+      "id": "personal.createMandate",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/mandates",
+      "actor": "owner",
+      "useCase": "personal.createMandate",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+      "handler": "apps/gateway/src/gateway/personal-mandate-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_mandates",
+        "personal_mandate_versions",
+        "personal_mandate_state",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Encrypted bounded Mandate drafts; default native/compiler integration unsupported; no execution or native cancellation claim"
+      ]
+    },
+    {
+      "id": "personal.mandateAction",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/mandate-actions",
+      "actor": "owner",
+      "useCase": "personal.mandateAction",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+      "handler": "apps/gateway/src/gateway/personal-mandate-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_mandates",
+        "personal_mandate_versions",
+        "personal_mandate_state",
+        "personal_audit",
+        "personal_dispatches"
+      ],
+      "sideEffects": [
+        "Encrypted bounded Mandate drafts; default native/compiler integration unsupported; no execution or native cancellation claim"
+      ]
+    },
+    {
+      "id": "personal.mandateHistory",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/mandate-history",
+      "actor": "owner",
+      "useCase": "personal.mandateHistory",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+      "handler": "apps/gateway/src/gateway/personal-mandate-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Encrypted bounded Mandate drafts; default native/compiler integration unsupported; no execution or native cancellation claim"
+      ]
+    },
+    {
+      "id": "personal.mandateVersion",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/mandate-version",
+      "actor": "owner",
+      "useCase": "personal.mandateVersion",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+      "handler": "apps/gateway/src/gateway/personal-mandate-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Encrypted bounded Mandate drafts; default native/compiler integration unsupported; no execution or native cancellation claim"
       ]
     }
   ]

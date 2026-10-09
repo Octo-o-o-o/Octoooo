@@ -1,6 +1,6 @@
 /** Personal-node v1. Independent of legacy Activity/QueryGrant authority. */
 export interface PersonalLocalUnlockStatus {
-  provider: "windows-dpapi" | null;
+  provider: "windows-dpapi" | "macos-data-protection" | null;
   availability: "available" | "unavailable";
   enabled: boolean;
   revision: number;
@@ -197,7 +197,9 @@ export interface PersonalWriteBoundary {
 }
 export interface PersonalCase {
   id: string; spaceId: string; revision: number; state: PersonalCaseState; controlGeneration: number; hardConstraintsRevision: number;
-  originOwner: { kind: "anyvia"; nodeId: string }; communicationHost: "owner";
+  originOwner: { kind: "anyvia"; nodeId: string }; communicationHost: PersonalCommunicationHost;
+  hostRevision?:number;
+  hostHandoff?:{target:PersonalCommunicationHost;reason:string;status:"pending_reconciliation"|"ready_to_confirm"}|null;
   rawStatement: string; interpretation: { text: string; status: "candidate" } | null;
   expectations: string[]; hardConstraints: string[];
   latestAmendment: { revision: number; text: string } | null;
@@ -243,3 +245,17 @@ export interface PersonalObligationVersion {historical:true;obligation:PersonalO
 export interface PersonalClosureWitness {id:string;caseId:string;spaceId:string;caseRevision:number;obligationSequence:number;expiresAt:number;checked:number;batches:number}
 
 export type PersonalObligationInput={clientId:string;caseId:string;spaceId:string;caseRevision:number;kind:PersonalObligation["kind"];statement:string;sourceText:string;responsible:PersonalObligation["responsible"];dueAt:number|null};
+
+export type PersonalCommunicationHost="owner"|{kind:"source";registrationId:string;sourcePrincipal:string;registryRevision:number};
+
+// Bounded Owner Mandate DTOs. Native compiler facts remain server-only.
+export type PersonalMandateActionKind="answer_confirmed"|"choose_within_mandate"|"ask_followup"|"query_status";
+export interface PersonalMandateAction {id:string;kind:PersonalMandateActionKind;purpose:string;compiledActionRef:string;maxCostMicros:number;workUnits:number}
+export interface PersonalMandateProposal {clientId:string;caseId:string;spaceId:string;caseRevision:number;rawStatement:string;interpretation:string|null;trigger:string;actions:PersonalMandateAction[];processorReadGrantIds:string[];recipientDisclosureGrantIds:string[];maxActions:number;maxFollowups:number;maxCostMicros:number;maxWorkUnits:number;deadline:number;cooldownMs:number}
+export interface PersonalMandate {activationDigest?:string;id:string;caseId:string;spaceId:string;revision:number;state:"draft"|"active"|"suspended"|"revoked"|"expired";createdBy:"owner"|"candidate";grantedBy:"owner"|null;proposal:PersonalMandateProposal;controlGeneration:number;hardConstraintsRevision:number;hostRevision:number;authorityEpoch:number;vaultGeneration:number;restrictionSequence:number;createdAt:number;updatedAt:number}
+export interface PersonalMandateBinding {mandateId:string;mandateRevision:number;actionId:string}
+export interface PersonalMandateBudget {actionsReserved:number;actionsSettled:number;followupsReserved:number;followupsSettled:number;costReservedMicros:number;costSettledMicros:number;workReserved:number;workSettled:number;lastAdmissionAt:number|null}
+
+export interface PersonalMandateList {spaceId:string;caseId:string;mandates:PersonalMandate[];nextCursor:string|null}
+export interface PersonalMandateHistory {spaceId:string;caseId:string;id:string;currentRevision:number;entries:Array<{revision:number}>;nextCursor:string|null}
+export interface PersonalMandateVersion {historical:true;mandate:PersonalMandate}

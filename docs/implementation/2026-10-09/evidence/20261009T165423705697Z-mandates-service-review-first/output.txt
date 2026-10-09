@@ -1,0 +1,44 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-mandates.test.ts" "tests/personal-mandates-review.test.ts" "tests/personal-mandates-gateway.test.ts" "tests/personal-cases.test.ts" "tests/personal-dispatch.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-cases.test.ts (11 tests | 2 failed) 2482ms
+   × UPGRADE.T03.417 accepted UTF8 budget reserves complete worst-case control reason for pause 112ms
+   × UPGRADE.T03.417 accepted UTF8 budget reserves complete worst-case control reason for takeover 102ms
+ ❯ |node| tests/personal-mandates.test.ts (10 tests | 1 failed) 2328ms
+   × UPGRADE.T03.457 legacy full Case capacity failure cannot roll back phase-one pause or truncate original 116ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-cases.test.ts > UPGRADE.T03.417 accepted UTF8 budget reserves complete worst-case control reason for pause
+ FAIL  |node| tests/personal-cases.test.ts > UPGRADE.T03.417 accepted UTF8 budget reserves complete worst-case control reason for takeover
+ClientError: 事项正文须为完整控制理由预留空间，请缩减后提交
+ ❯ PersonalCases.reserveControlCapacity apps/gateway/src/adapters/sqlite/personal-cases.ts:46:13
+
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-cases.ts:76:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-cases.ts:77:8
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:97:18
+ ❯ PersonalCases.create apps/gateway/src/adapters/sqlite/personal-cases.ts:64:23
+ ❯ tests/personal-cases.test.ts:135:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |node| tests/personal-mandates.test.ts > UPGRADE.T03.457 legacy full Case capacity failure cannot roll back phase-one pause or truncate original
+AssertionError: expected [Function] to throw error including '32KiB' but got '来源登记标识不一致'
+
+Expected: "32KiB"
+Received: "来源登记标识不一致"
+
+ ❯ tests/personal-mandates.test.ts:79:244
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  3 failed | 53 passed (56)
+   Start at  00:54:27
+   Duration  10.72s (transform 1.99s, setup 353ms, import 5.29s, tests 10.53s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

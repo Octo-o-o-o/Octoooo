@@ -1,0 +1,31 @@
+$ tsx scripts/workspace-boundaries.ts
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Computed import forbidden: C:\WorkSpace\Octoooo\apps\gateway\src\installer.ts
++ actual - expected
+
++ 'undefined'
+- 'string'
+
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:22:31)
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:28:123)
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:28:123)
+    at Array.forEach (<anonymous>)
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:17:39)
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:28:123)
+    at Array.forEach (<anonymous>)
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:17:39)
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:28:123)
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:28:123) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'undefined',
+  expected: 'string',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.2
+[ELIFECYCLE] Command failed with exit code 1.

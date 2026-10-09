@@ -1,4 +1,9 @@
 export const personalHttpRoutes = [
+ {method:"GET",url:"/v3/owner/personal/mandates",useCase:"personal.mandates"},
+ {method:"POST",url:"/v3/owner/personal/mandates",useCase:"personal.createMandate"},
+ {method:"POST",url:"/v3/owner/personal/mandate-actions",useCase:"personal.mandateAction"},
+ {method:"GET",url:"/v3/owner/personal/mandate-history",useCase:"personal.mandateHistory"},
+ {method:"GET",url:"/v3/owner/personal/mandate-version",useCase:"personal.mandateVersion"},
  {method:"GET",url:"/v3/owner/personal/case-obligation-history",useCase:"personal.obligationHistory"},
  {method:"GET",url:"/v3/owner/personal/case-obligation-version",useCase:"personal.obligationVersion"},
   {method:"GET",url:"/v3/owner/personal/case-obligations",useCase:"personal.obligations"},

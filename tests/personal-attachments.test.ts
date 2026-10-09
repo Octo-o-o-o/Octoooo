@@ -132,10 +132,12 @@ it("UPGRADE.T02.808 disk restart keeps ready bytes and pending visibility withou
   const db = new Database(join(f.directory, "vault.sqlite")), vault = new PersonalVault(db, () => 1_900_000_002_000), service = new PersonalAttachments(db, vault, f.root);
   Object.assign(f.resource, { db, vault, service }); await vault.unlock("attachment-test-recovery-phrase");
   expect(service.list("unified").attachments[0]).toMatchObject({ id: pending.id, state: "pending" });
-  await service.upload("unified", pending.id, 1, chunks(bytes));
-  const newBlob = blobId(db, pending.id); expect(newBlob).not.toBe(oldBlob);
+  await expect(service.upload("unified", pending.id, 1, chunks(bytes))).rejects.toThrow("会话已失效");
+  const fresh = prepare(service, bytes.length, "new-after-restart");
+  await service.upload("unified", fresh.id, 1, chunks(bytes));
+  const newBlob = blobId(db, fresh.id); expect(newBlob).not.toBe(oldBlob);
   const newFrame = readFileSync(join(f.root, newBlob, "0.chunk"), "utf8"); expect(newFrame).not.toBe(oldFrame);
-  expect(await download(service, pending.id)).toEqual(bytes);
+  expect(await download(service, fresh.id)).toEqual(bytes);
 });
 it("UPGRADE.T02.809 incomplete pin manifests fail atomically and commit failure leaves retryable pending", async () => {
   const f = await fixture(), pending = prepare(f.service, 4);

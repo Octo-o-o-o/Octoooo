@@ -1,0 +1,116 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-owner-boundaries.test.ts" "-t" "T02.466.*supplied=false|T02.467"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"error","event":"gateway.internal","message":"aborted"}
+{"level":"error","event":"gateway.internal","message":"aborted"}
+{"level":"error","event":"gateway.internal","message":"aborted"}
+{"level":"error","event":"gateway.internal","message":"aborted"}
+ ❯ |node| tests/personal-owner-boundaries.test.ts (21 tests | 6 failed | 15 skipped) 1632ms
+   × UPGRADE.T02.466 node slow spaces original body boundary supplied=false 301ms
+   × UPGRADE.T02.466 node slow attachments original body boundary supplied=false 255ms
+   × UPGRADE.T02.467 node attachment PUT cannot refresh an old upload session with a new header 244ms
+   × UPGRADE.T02.466 fastify slow spaces original body boundary supplied=false 336ms
+   × UPGRADE.T02.466 fastify slow attachments original body boundary supplied=false 247ms
+   × UPGRADE.T02.467 fastify attachment PUT cannot refresh an old upload session with a new header 247ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.466 node slow spaces original body boundary supplied=false
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.466 node slow attachments original body boundary supplied=false
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.466 fastify slow spaces original body boundary supplied=false
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.466 fastify slow attachments original body boundary supplied=false
+ClientError: 请稍后重试解锁
+ ❯ PersonalVault.beginUnlock apps/gateway/src/adapters/sqlite/personal-vault.ts:137:41
+    135|     const time = this.now();
+    136|     if (!Number.isSafeInteger(time) || time < 0) throw new ClientError…
+    137|     if (time < this.nextUnlockAt) throw new ClientError("请稍后重试解锁", 429…
+       |                                         ^
+    138|     this.nextUnlockAt = time + 1000;
+    139|     this.state = "unlocking";
+ ❯ PersonalVault.unlock apps/gateway/src/adapters/sqlite/personal-vault.ts:168:29
+ ❯ tests/personal-owner-boundaries.test.ts:37:50
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.467 node attachment PUT cannot refresh an old upload session with a new header
+ FAIL  |node| tests/personal-owner-boundaries.test.ts > UPGRADE.T02.467 fastify attachment PUT cannot refresh an old upload session with a new header
+ClientError: 请稍后重试解锁
+ ❯ PersonalVault.beginUnlock apps/gateway/src/adapters/sqlite/personal-vault.ts:137:41
+    135|     const time = this.now();
+    136|     if (!Number.isSafeInteger(time) || time < 0) throw new ClientError…
+    137|     if (time < this.nextUnlockAt) throw new ClientError("请稍后重试解锁", 429…
+       |                                         ^
+    138|     this.nextUnlockAt = time + 1000;
+    139|     this.state = "unlocking";
+ ❯ PersonalVault.unlock apps/gateway/src/adapters/sqlite/personal-vault.ts:168:29
+ ❯ tests/personal-owner-boundaries.test.ts:48:86
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 4 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: socket hang up
+ ❯ Socket.socketCloseListener node:_http_client:548:27
+ ❯ Socket.emit node:events:531:35
+ ❯ TCP.<anonymous> node:net:347:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ECONNRESET' }
+This error originated in "tests/personal-owner-boundaries.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UPGRADE.T02.466 node slow attachments original body boundary supplied=false". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: socket hang up
+ ❯ Socket.socketCloseListener node:_http_client:548:27
+ ❯ Socket.emit node:events:531:35
+ ❯ TCP.<anonymous> node:net:347:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ECONNRESET' }
+This error originated in "tests/personal-owner-boundaries.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UPGRADE.T02.467 node attachment PUT cannot refresh an old upload session with a new header". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: socket hang up
+ ❯ Socket.socketCloseListener node:_http_client:548:27
+ ❯ Socket.emit node:events:531:35
+ ❯ TCP.<anonymous> node:net:347:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ECONNRESET' }
+This error originated in "tests/personal-owner-boundaries.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UPGRADE.T02.466 fastify slow attachments original body boundary supplied=false". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: socket hang up
+ ❯ Socket.socketCloseListener node:_http_client:548:27
+ ❯ Socket.emit node:events:531:35
+ ❯ TCP.<anonymous> node:net:347:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ECONNRESET' }
+This error originated in "tests/personal-owner-boundaries.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UPGRADE.T02.467 fastify attachment PUT cannot refresh an old upload session with a new header". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 15 skipped (21)
+     Errors  4 errors
+   Start at  01:13:54
+   Duration  7.21s (transform 2.06s, setup 153ms, import 5.23s, tests 1.63s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

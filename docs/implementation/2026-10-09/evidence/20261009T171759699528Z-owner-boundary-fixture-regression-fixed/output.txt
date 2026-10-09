@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-owner-boundaries.test.ts" "tests/personal-attachments.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  40 passed (40)
+   Start at  01:18:02
+   Duration  37.11s (transform 2.42s, setup 295ms, import 5.99s, tests 45.64s, environment 0ms)
+

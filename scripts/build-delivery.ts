@@ -15,7 +15,12 @@ export async function buildDelivery(parent = resolve("artifacts")): Promise<stri
   mkdirSync(join(gateway, "runtime"), { recursive: true }); mkdirSync(sdk);
   const bundle = await build({ metafile: true, entryPoints: { gateway: "apps/gateway/src/gateway.ts", config: "apps/gateway/src/config.ts", installer: "apps/gateway/src/installer.ts", cli: "apps/gateway/src/cli.ts", "source-connectors": "apps/gateway/src/adapters/source-connectors.ts" }, outdir: join(gateway, "runtime"), bundle: true,
     platform: "node", format: "esm", outExtension: { ".js": ".mjs" }, external: ["better-sqlite3"], target: "node20",
+    plugins: [{ name: "desktop-host-singleton", setup(builder) {
+      // Keep installer and the pre-import bootstrap on the same private-channel module instance.
+      builder.onResolve({ filter: /^\.\/desktop\/managed-desktop-host\.mjs$/ }, () => ({ path: "./managed-desktop-host.mjs", external: true }));
+    } }],
     banner: { js: 'import { createRequire as __createRequire } from "node:module"; const require = __createRequire(import.meta.url);' } });
+  for (const name of ["desktop-bootstrap.mjs", "desktop-channel.mjs", "managed-desktop-host.mjs", "private-channel.mjs"]) cpSync(join("apps/gateway/src/desktop", name), join(gateway, "runtime", name));
   for (const name of ["decode-pack.mjs", "inspect-pack.mjs", "avatar-limits.mjs"]) cpSync(join("apps/gateway/src/avatars", name), join(gateway, "runtime", name));
   if (process.platform === "win32") for (const name of ["anyvia-private-fs.node", "anyvia-decoder.exe"]) cpSync(`artifacts/windows-native/${name}`, join(gateway, "runtime", name));
   cpSync("docs/contracts", join(gateway, "docs/contracts"), { recursive: true });

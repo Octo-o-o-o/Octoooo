@@ -1,3 +1,5 @@
+import { eraseCaseMandates } from "./personal-mandates.js";
+import type { CommunicationHost, CommunicationHostRegistry } from "./mandate-types.js";
 import { PersonalObligations, eraseCaseResponsibilities } from "./personal-obligations.js";
 import type { PersonalCaseConclusionInput } from "@anyvia/contracts/types";
 import { timingSafeEqual } from "node:crypto";
@@ -12,7 +14,7 @@ type CaseState = PersonalCaseState;
 type Projection = { hard_constraints_count:number; input_digest: string; state: CaseState | "deleted"; id: string; space_id: string; revision: number; control_generation: number; hard_constraints_revision: number };
 /** Encrypted local aggregate; native execution facts arrive through separate authenticated adapters. */
 export class PersonalCases {
-  constructor(private readonly db: Database.Database, private readonly vault: PersonalVault) {
+  constructor(private readonly db: Database.Database, private readonly vault: PersonalVault,private readonly hostRegistry:CommunicationHostRegistry={resolve(){throw new ClientError("原生来源主持登记尚未接通",422);}}) {
     if (!vault.usesDatabase(db)) throw new Error("Case service must share vault database");
   }
   usesDatabase(db:Database.Database):boolean{return this.db===db&&this.vault.usesDatabase(db);}
@@ -38,7 +40,7 @@ export class PersonalCases {
       // JSON expansion for any valid 2048-byte UTF8 reason, and NUL is already forbidden.
       lastControlReason: "\u0001".repeat(2048) };
     if (Buffer.byteLength(JSON.stringify(worst), "utf8") > 32768)
-      throw new ClientError("事项正文须为完整控制理由预留空间，请缩减后提交",413);
+      throw new ClientError("事项正文须在32KiB内为完整控制理由预留空间，请缩减后提交",413);
   }
   private write(value: PersonalCase, operation: string, inputDigest?: string) {
     if (Buffer.byteLength(JSON.stringify(value),"utf8") > 32768) throw new ClientError("事项正文超出32KiB预算，请缩减后提交",413);
@@ -153,6 +155,7 @@ export class PersonalCases {
       const value=this.get(spaceId,id);if(value.revision!==revision)throw new ClientError("事项已变化",409);
       tightenCaseDispatches(this.db,this.vault,id,time);redactCaseDispatchPayloads(this.db,this.vault,id,time);
       eraseCaseResponsibilities(this.db,this.vault,spaceId,id);
+      eraseCaseMandates(this.db,this.vault,spaceId,id,time);
       const refs=this.db.prepare("SELECT object_id FROM personal_case_revisions WHERE case_id=?").all(id) as Array<{object_id:string}>;
       for(const ref of refs)this.vault.eraseCaseObject(spaceId,ref.object_id);
       this.vault.eraseCaseObject(spaceId,id);
@@ -185,6 +188,35 @@ reopen(spaceId:string,id:string,revision:number,reason:string,actor:string,expec
  },expected);
 }
 
+  /** Phase one is a committed local pause; no target expansion can roll it back. */
+  prepareHostHandoff(spaceId:string,id:string,revision:number,reason:string,actor:string,expected:PersonalWriteBoundary):PersonalCase{
+    this.owner(actor);this.boundary(expected);this.text(reason,512);const current=this.db.transaction(()=>{this.boundary(expected);const c=this.get(spaceId,id);if(c.revision!==revision)throw new ClientError("事项已变化",409);return c;}).immediate();
+    if(current.state==="paused")return current;
+    return this.control(spaceId,id,revision,"pause",reason,actor,expected);
+  }
+  handoffHost(spaceId:string,id:string,revision:number,opaqueTarget:string,reason:string,actor:string,expected:PersonalWriteBoundary):PersonalCase{
+    this.owner(actor);this.text(reason,512);if(typeof opaqueTarget!=="string"||opaqueTarget.length>128)throw new ClientError("主持目标无效");
+    return this.change(spaceId,id,revision,"case.host_handoff_requested",value=>{
+      if(value.state!=="paused")throw new ClientError("请先可靠暂停事项，再准备主持交接",409);
+      const target:CommunicationHost=opaqueTarget==="owner"?"owner":this.hostRegistry.resolve(opaqueTarget);this.validHost(target);if(target!=="owner"&&target.registrationId!==opaqueTarget)throw new ClientError("来源登记标识不一致",422);
+      const unknown=!!this.db.prepare("SELECT 1 FROM personal_dispatches d JOIN personal_case_dispatches c ON c.dispatch_id=d.id WHERE c.case_id=? AND d.state IN ('admitted','unknown') LIMIT 1").get(id);
+      value.hostHandoff={target,reason,status:unknown?"pending_reconciliation":"ready_to_confirm"};value.controlGeneration++;value.lastControlReason=reason;
+      // New host fields must preserve full future control capacity. Phase-one pause is already committed.
+      this.reserveControlCapacity(value);
+    },expected);
+  }
+  completeHandoff(spaceId:string,id:string,revision:number,actor:string,expected:PersonalWriteBoundary):PersonalCase{
+    this.owner(actor);return this.change(spaceId,id,revision,"case.host_handoff_completed",value=>{
+      if(value.state!=="paused"||!value.hostHandoff)throw new ClientError("没有可完成的主持交接",409);
+      if(this.db.prepare("SELECT 1 FROM personal_dispatches d JOIN personal_case_dispatches c ON c.dispatch_id=d.id WHERE c.case_id=? AND d.state IN ('admitted','unknown') LIMIT 1").get(id))throw new ClientError("旧主持执行仍未知，请先对账",409);
+      const target=value.hostHandoff.target;this.validHost(target);
+      if(target!=="owner"){const latest=this.hostRegistry.resolve(target.registrationId);this.validHost(latest);if(latest.registrationId!==target.registrationId||latest.sourcePrincipal!==target.sourcePrincipal||latest.registryRevision!==target.registryRevision)throw new ClientError("受信来源登记已变化，请重新准备交接",409);}
+      value.communicationHost=target;value.hostRevision=(value.hostRevision??1)+1;value.hostHandoff=null;value.controlGeneration++;
+      this.reserveControlCapacity(value);
+      // Completion does not resume the Case or re-enable old mandates/grants.
+    },expected);
+  }
+  private validHost(host:CommunicationHost){if(host==="owner")return;if(!host||host.kind!=="source"||![host.registrationId,host.sourcePrincipal].every(v=>typeof v==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/.test(v))||!Number.isSafeInteger(host.registryRevision)||host.registryRevision<1)throw new ClientError("主持必须来自受信来源登记",422);}
   private change(spaceId: string, id: string, revision: number, operation: string, apply: (value: PersonalCase) => void, expected?: PersonalWriteBoundary) {
     if (!Number.isSafeInteger(revision) || revision < 1) throw new ClientError("事项版本无效");
     return this.vault.withObservedTime(time => this.db.transaction(() => {

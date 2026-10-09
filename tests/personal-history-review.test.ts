@@ -1,3 +1,4 @@
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import Database from "better-sqlite3";
 import { afterEach, expect, it } from "vitest";
 import { PersonalVault } from "../apps/gateway/src/adapters/sqlite/personal-vault.js";
@@ -89,7 +90,7 @@ it("UPGRADE.T02.555 owner history HTTP binds record and space, rejects unsafe ve
   const f = await r6Gateway(), base = "/v3/owner/personal/";
   try {
     expect((await f.request(base + "vault", owner, "POST", { action: "initialize", passphrase: "independent history HTTP password" })).status).toBe(200);
-    const record = await (await f.request(base + "records", owner, "POST", { record: input("http") })).json() as PersonalRecord;
+    const record = await (await f.request(base + "records", owner, "POST", { expected: fixtureBoundary(f),  record: input("http") })).json() as PersonalRecord;
     const version = base + "record-version?" + new URLSearchParams({ spaceId: "unified", id: record.id, revision: "1" });
     expect((await f.request(version, source)).status).toBe(401);
     const response = await f.request(version, owner); expect(response.status).toBe(200);

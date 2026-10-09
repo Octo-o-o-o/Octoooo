@@ -1,0 +1,495 @@
+{
+  "passed": true,
+  "network": [
+    {
+      "method": "GET",
+      "path": "/",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/styles.css",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/icons/icon.svg",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/usage-consumption.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/client.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/tasks.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/device-id.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/presentation.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/gateway-url.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/presentation/bootstrap",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/presentation/speech-jobs",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/presentation/bootstrap",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/styles.css",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/icons/icon.svg",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/usage-consumption.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/client.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/tasks.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/device-id.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/presentation.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/gateway-url.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/presentation/bootstrap",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/presentation/speech-jobs",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/presentation/bootstrap",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/consumption",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/sync/snapshot",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/source-observations",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/catalog",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v2/agent-input/requests",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/styles.css",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/icons/icon.svg",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/usage-consumption.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/client.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/tasks.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/device-id.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/presentation.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/gateway-url.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/presentation/bootstrap",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/presentation/speech-jobs",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/presentation/bootstrap",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/sync/snapshot",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/source-observations",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/catalog",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/sync/delta",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/source-observations",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/catalog",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v2/agent-input/requests",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/request",
+      "ownerCredential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v2/agent-input/requests",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v2/agent-input/requests",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/styles.css",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/icons/icon.svg",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/usage-consumption.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/client.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/tasks.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/device-id.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/presentation.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/gateway-url.js",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/presentation/bootstrap",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/presentation/speech-jobs",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/presentation/bootstrap",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/sync/snapshot",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/source-observations",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/catalog",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/request",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/sync/delta",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/source-observations",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/catalog",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "POST",
+      "path": "/v2/agent-input/requests",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/sync/snapshot",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/catalog",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/agent-input/queue",
+      "ownerCredential": false
+    }
+  ],
+  "failures": [],
+  "nativeSubmissions": 4,
+  "temporaryDirectoryRemoved": true,
+  "realAgent": false,
+  "windowsCleanup": "after native-library worker exit"
+}

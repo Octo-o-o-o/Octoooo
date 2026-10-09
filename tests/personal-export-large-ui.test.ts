@@ -9,6 +9,7 @@ import { expect, it } from "vitest";
 import { Gateway } from "../src/gateway.js";
 import { resolveBrowserEngine } from "../src/test-support/browser-diagnostics.js";
 import { owner, source } from "./helpers/r6-gateway.js";
+import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 
 it("UPGRADE.T02.984 genuine JSON export beyond 32 MiB is cancelled without a browser download", { timeout: 300_000 }, async () => {
   const engine = resolveBrowserEngine(), directory = mkdtempSync(join(tmpdir(), "anyvia-large-export-ui-"));
@@ -47,7 +48,7 @@ it("UPGRADE.T02.984 genuine JSON export beyond 32 MiB is cancelled without a bro
     for (let index = 0; index < 275; index++) {
       const text = `Public synthetic formatting record ${index}:\n` + '"\\'.repeat(32_730);
       expect(Buffer.byteLength(text)).toBeLessThanOrEqual(64 * 1024);
-      const record = await post("records", { record: { spaceId: "unified", kind: "fact", semanticKey: `public-format-${index}`, text, purposes: ["large-export-test"], validUntil: null, caseId: null,
+      const record = await post("records", { expected: fixtureBoundary({ gateway }), record: { spaceId: "unified", kind: "fact", semanticKey: `public-format-${index}`, text, purposes: ["large-export-test"], validUntil: null, caseId: null,
         source: { namespace: "public-large-export-fixture", eventId: String(index), revision: 1, actor: "owner", derivedFrom: [] } } });
       exportedJsonBytes += Buffer.byteLength(JSON.stringify(record));
     }

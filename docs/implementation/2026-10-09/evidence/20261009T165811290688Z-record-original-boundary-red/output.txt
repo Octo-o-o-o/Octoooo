@@ -1,0 +1,43 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-record-boundary.test.ts" "-t" "T02.461"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-record-boundary.test.ts (21 tests | 8 failed | 13 skipped) 1961ms
+   × UPGRADE.T02.461 real node missing-boundary slow create body cannot cross lock/unlock 281ms
+   × UPGRADE.T02.461 real node missing-boundary slow update body cannot cross lock/unlock 232ms
+   × UPGRADE.T02.461 real node missing-boundary slow confirm body cannot cross lock/unlock 221ms
+   × UPGRADE.T02.461 real node missing-boundary slow delete body cannot cross lock/unlock 216ms
+   × UPGRADE.T02.461 real fastify missing-boundary slow create body cannot cross lock/unlock 316ms
+   × UPGRADE.T02.461 real fastify missing-boundary slow update body cannot cross lock/unlock 230ms
+   × UPGRADE.T02.461 real fastify missing-boundary slow confirm body cannot cross lock/unlock 229ms
+   × UPGRADE.T02.461 real fastify missing-boundary slow delete body cannot cross lock/unlock 234ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real node missing-boundary slow create body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real node missing-boundary slow update body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real node missing-boundary slow confirm body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real node missing-boundary slow delete body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real fastify missing-boundary slow create body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real fastify missing-boundary slow update body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real fastify missing-boundary slow confirm body cannot cross lock/unlock
+ FAIL  |node| tests/personal-record-boundary.test.ts > UPGRADE.T02.461 real fastify missing-boundary slow delete body cannot cross lock/unlock
+TypeError: Cannot read properties of undefined (reading 'saveRecord')
+ ❯ slowBody tests/personal-record-boundary.test.ts:52:108
+     50|     const passphrase = "public-delayed-record-body-fixture";
+     51|     expect((await f.request(base + "vault", owner, "POST", { action: "…
+     52|     const vault = (f.gateway as unknown as { personalVault: PersonalVa…
+       |                                                                                                            ^
+     53|     const path = base + (["create", "update"].includes(operation) ? "r…
+     54|     const body = operation === "create" ? { record: input() } : operat…
+ ❯ tests/personal-record-boundary.test.ts:41:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 13 skipped (21)
+   Start at  00:58:14
+   Duration  5.89s (transform 1.40s, setup 157ms, import 3.59s, tests 1.96s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.
