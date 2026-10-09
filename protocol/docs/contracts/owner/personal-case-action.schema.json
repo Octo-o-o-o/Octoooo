@@ -24,6 +24,9 @@
         "remoteState",
         "externalRetention"
       ]
+    },
+    {
+      "$ref": "urn:octoooo:schema:owner-personal-closure-witness:1"
     }
   ]
 }

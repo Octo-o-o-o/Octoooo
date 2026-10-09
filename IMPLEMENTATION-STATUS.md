@@ -5,7 +5,7 @@
 
 ## 恢复与基线
 
-- 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。检索检查点：`27dae030706dc9994dd311ab61316a91256c4b94`。附件检查点：`218b56e93d6a3d8b47c4c873b1750ceadedf7642`；本机解锁/导出检查点 `070de009a99a602ec1414a177544ce14a3ea4a80`；后续 W04 与审查修复仍在工作区，检查点不是验收候选或 RC。
+- 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。检索检查点：`27dae030706dc9994dd311ab61316a91256c4b94`。附件检查点：`218b56e93d6a3d8b47c4c873b1750ceadedf7642`；本机解锁/导出检查点 `070de009a99a602ec1414a177544ce14a3ea4a80`；Case 基础检查点 `c175d72d0a428c2016dfbcfb96e268fb309e013a`；后续责任项/身份修复仍在工作区，检查点不是验收候选或 RC。
 - 开始时已有未跟踪目录：`design-demos/`、`docs/plan/2026-10-09-complete-implementation/`，保留原状。
 - 源码恢复包：`artifacts/complete-upgrade-recovery/20261009/source.bundle`，SHA256 `8B0B39A60DB16977627CC83D04A464BD8FB0C5BF0B1545440E138B8C9ED551DB`。
 - 用户输入恢复包：`artifacts/complete-upgrade-recovery/20261009/user-inputs.tar`，SHA256 `D9608F7E835638571DDF471887CD8F7DEEC0634FF1370A935F99C9E8491EACDF`。
@@ -143,3 +143,27 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - Mac原7项平台测试失败已复验：070de009+派生index修复+两测试补丁，156pass/10原DPAPI skip；不是当前W04或Mac解锁验收。四项Mac构建/测试观察分别纳入证据索引，保留精确检查点构建失败和首轮7fail。
 - 下一增量：Obligation/责任历史、Owner逐项验收、异步有界结项核对凭据、关闭/重开及删除传播；ignored 27文件草案已审查，重启/恢复/1万责任项及竞态测试尚未运行。发现终态Case还可能允许amend，已在草案补反例等待实测，不提前记修复通过。
 - 并行仅ignored继续：加密离线草稿真实冷启动/恢复接线；Mac签名宿主broker与OS保护（生产签名/Keychain真实访问仍blocked_external）；Mandate共享预算与唯一主持权威。完整后续工作包、四角度最终review、真实provider/设备/云备份、试用/7天观察、签名RC与上线均未完成。
+
+## 当前持续推进点（2026-10-10 00:23）
+
+- 基础Case检查点c175d72已保存。责任项/不可变历史、read/later与裁决分离、两步异步结项凭据、关闭/重开、删除传播及恢复隔离已生产接线，UI正在编写。首轮终态amend真实反例失败已修；节流fixture改为实际等待并断言解锁成功，四文件27/27稳定通过。
+- 真实HTTP断开后扫描仍继续的两入口红测已修，4项稳定通过；共享两并发上限反例已修，三文件15/15通过（并行UI导致sourceChanged=true，未称冻结）。1万当前责任/2万AEAD版本扫描约3.6–3.9秒，实际最大timer gap约21–26ms；不是8ms硬上限或参考机验收。详见obligations-closure-increment.md。
+- authenticated ownerId已接真实status/DTO/schema；令牌更换/重启身份稳定与持久owner损坏清key经过红绿，五文件31/31稳定通过。离线草稿功能尚未据此完成。
+- Mac OS保护26文件ignored接线包已完成实际编译、Pipe负例及SQLite ticket/材料测试，未合入。独立审查新增严重缺口：fd0/1底层可能被stdio:inherit子进程继承，需真正CLOEXEC私有fd隔离后再合入。产品签名/profile与实际DP Keychain仍外部阻塞；broker继承问题属于可实施修复，不能混为外部阻塞。
+- 当前并行：责任UI真实全页及系统Back、Obligation独立安全审查、Mandate唯一Grant共享预算/唯一Case主持草案；离线草稿保持待续接。未开始最终全产品四角度review、签名RC或统一上线。
+
+## 当前持续推进点（2026-10-10 00:35）
+
+- W04独立审查470–478发现5项旧写者/历史/删除/结项水位缺陷。前三项及孤立历史删除已修复并有稳定服务通过证据；最后一项异常erased责任被新扫描忽略已加拒绝，规模/索引回归进行中。真实失败与迁移证据均保留。
+- 责任UI已完成生产接线，Chromium4/4、三引擎12/12初测通过；同期后端源码变更，尚不能称冻结全链路验证。正补丢ACK/空间隔离并安排Case与责任三引擎最终回归。
+- Mac私有fd泄露已在隔离包真实复现并修复：CLOEXEC私有副本、stdin置空/stdout转stderr，普通inherit子进程不再读写broker；arm64原生攻击A/B及Swift四路径通过。尚未合并正式源码，也没有真实Keychain/产品签名验收。
+- Mandate 32文件草案已校验hash并做隔离三方合并预览，仅schema事务存在待审冲突，未覆盖正式实现；测试仍not_run。本人请求/原生批准开始读取当前Codex官方schema并实现真实协议方向，未伪造账号或外部完成。
+- 当前仍in_progress，未形成RC、未整体验收、未上线；外部provider/签名/真实设备/备份后端与试用观察阻塞继续保留。
+
+## 当前持续推进点（2026-10-10 00:51）
+
+- `20261009T164532288622Z-obligations-integrated-gate-acyclic` gate通过：141文件1569pass/2平台skip，build/lint/typecheck/client/boundaries/traceability均通过。sourceChanged=false；build导致artifactChanged=true，不能称同一签名冻结RC。首次门禁164349812093Z发现Case/Obligation type引用环，改窄CaseReader接口消环，未放宽检查。
+- 最终浏览器稳定证据：163713969444Z既有Case三引擎9/9，163942897532Z责任三引擎15/15。两轮源码/制品均稳定；根核验责任ZIP38成员SHA/CRC并检查390px Chromium截图。完整产品/物理手机/真实Agent仍未验收。
+- 当前准备保存Obligation/closure/ownerId增量检查点。下一正式集成为Mandate34文件（原32+review修复）；根隔离stage已解决schema冲突、将新review迁移移到Mandate表建立后、用窄participant接口消type环。尚未运行Mandate业务测试，不能算完成。
+- 新发现并保留W03缺口：records/record-actions未强制客户端原四字段write boundary。已分工做真实慢body跨lock/unlock反例和生产修复，离线草稿提交不得在修复前宣称安全。
+- Mac29文件隔离合并预览已含CLOEXEC修复与私有addon打包接线，尚未正式合并/运行新候选。加密离线草稿继续隔离冷启动/进程终止验证；HumanRequest正在实现真实Codex官方JSON-RPC方向，账户业务执行未发生。

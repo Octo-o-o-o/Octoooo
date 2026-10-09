@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-closure-cancellation.test.ts" "tests/personal-obligations-gateway.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  00:18:48
+   Duration  8.30s (transform 3.41s, setup 322ms, import 8.75s, tests 6.82s, environment 0ms)
+

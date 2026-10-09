@@ -1,10 +1,14 @@
+import { personalObligationHttp } from "./personal-obligation-http.js";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import type { PersonalCaseConclusionInput } from "@anyvia/contracts/types";
 import type { PersonalCaseInput, PersonalWriteBoundary } from "@anyvia/contracts/types";
 import type { PersonalCases } from "../adapters/sqlite/personal-cases.js";
 import { assertOnlyKeys, HttpError, requireObject, requireText } from "./validation.js";
 /** Called only through matched personal Owner routes; authenticate again before any body read. */
-export async function personalCaseHttp(method:string,url:URL,context:{owner():void;cases:PersonalCases|null;readJson():Promise<unknown>;reply(status:number,body:unknown):void}):Promise<boolean>{
+export async function personalCaseHttp(method:string,url:URL,context:{owner():void;cases:PersonalCases|null;request:IncomingMessage;response:ServerResponse;readJson():Promise<unknown>;reply(status:number,body:unknown):void}):Promise<boolean>{
  context.owner();const cases=context.cases;if(!cases)throw new HttpError(503,"事项服务尚未就绪");
  const path=url.pathname.slice("/v3/owner/personal/".length);
+ if(path==="case-obligations"||path==="case-obligation-actions"||path==="case-obligation-history"||path==="case-obligation-version")return personalObligationHttp(method,url,context);
  const integer=(value:unknown,name:string)=>{if(!Number.isSafeInteger(value)||(value as number)<1)throw new HttpError(400,`${name} 无效`);return value as number;};
  if(method==="GET"){
   for(const key of url.searchParams.keys())if(!["spaceId","id","limit","cursor","revision"].includes(key)||url.searchParams.getAll(key).length!==1)throw new HttpError(400,"事项查询字段无效");
@@ -26,9 +30,22 @@ export async function personalCaseHttp(method:string,url:URL,context:{owner():vo
   const input={...body};delete input.expected;
   context.reply(200,cases.create(input as unknown as PersonalCaseInput,"owner",expected));return true;
  }
- assertOnlyKeys(body,["expected","action","spaceId","id","revision","input","reason"]);
+ assertOnlyKeys(body,["expected","action","spaceId","id","revision","input","reason","acceptanceText","acceptedExceptions","obligationSequence","witnessId"]);
  const spaceId=requireText(body.spaceId,"spaceId",200),id=requireText(body.id,"id",128),revision=integer(body.revision,"revision");
- if(body.action==="amend"){
+ if(body.action==="prepareClose"||body.action==="close"){
+  assertOnlyKeys(body,["expected","action","spaceId","id","revision","reason","acceptanceText","acceptedExceptions","obligationSequence",...(body.action==="close"?["witnessId"]:[])]);
+  const input={caseId:id,spaceId,revision,reason:requireText(body.reason,"reason",2048),acceptanceText:requireText(body.acceptanceText,"acceptanceText",4096),acceptedExceptions:body.acceptedExceptions as PersonalCaseConclusionInput["acceptedExceptions"],obligationSequence:body.obligationSequence as number};
+  if(body.action==="prepareClose"){
+   const controller=new AbortController(),abort=()=>controller.abort(),closed=()=>{if(!context.response.writableFinished)abort();};
+   context.request.once("aborted",abort);context.response.once("close",closed);
+   if(context.request.aborted||context.response.destroyed)abort();
+   try{context.reply(200,await cases.obligations().prepareClosure(input,"owner",expected,controller.signal));}
+   catch(error){if(!controller.signal.aborted&&!context.response.destroyed)throw error;}
+   finally{context.request.removeListener("aborted",abort);context.response.removeListener("close",closed);}
+  }else context.reply(200,cases.conclude(input,requireText(body.witnessId,"witnessId",36),"owner",expected));
+ }else if(body.action==="reopen"){
+  assertOnlyKeys(body,["expected","action","spaceId","id","revision","reason"]);context.reply(200,cases.reopen(spaceId,id,revision,requireText(body.reason,"reason",2048),"owner",expected));
+ }else if(body.action==="amend"){
   assertOnlyKeys(body,["expected","action","spaceId","id","revision","input"]);
   const input=requireObject(body.input);assertOnlyKeys(input,["statement","expectations","hardConstraints"]);
   context.reply(200,cases.amend(spaceId,id,revision,input as unknown as Parameters<PersonalCases["amend"]>[3],"owner",expected));

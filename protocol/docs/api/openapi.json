@@ -6043,10 +6043,16 @@
           "personal_case_revisions",
           "personal_case_state",
           "personal_audit",
-          "personal_dispatches"
+          "personal_dispatches",
+          "personal_obligations",
+          "personal_obligation_versions",
+          "personal_obligation_state",
+          "personal_case_decisions",
+          "personal_closure_witnesses"
         ],
         "x-side-effects": [
-          "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+          "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
+          "prepareClose yields bounded AEAD scans and stores short-lived encrypted witness; explicit close consumes matching witness once; no external completion claim"
         ],
         "responses": {
           "2XX": {
@@ -6127,6 +6133,198 @@
               "application/json": {
                 "schema": {
                   "$ref": "../contracts/owner/personal-case-version.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/case-obligations": {
+      "get": {
+        "operationId": "personal.obligations",
+        "summary": "personal.obligations",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.obligations",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-obligation-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-obligations.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.createObligation",
+        "summary": "personal.createObligation",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.createObligation",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-obligation-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_obligations",
+          "personal_obligation_versions",
+          "personal_obligation_state",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-obligation.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/case-obligation-actions": {
+      "post": {
+        "operationId": "personal.obligationAction",
+        "summary": "personal.obligationAction",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.obligationAction",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-obligation-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_obligations",
+          "personal_obligation_versions",
+          "personal_obligation_state",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-obligation.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/case-obligation-history": {
+      "get": {
+        "operationId": "personal.obligationHistory",
+        "summary": "personal.obligationHistory",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.obligationHistory",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-obligation-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-obligation-history.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/case-obligation-version": {
+      "get": {
+        "operationId": "personal.obligationVersion",
+        "summary": "personal.obligationVersion",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.obligationVersion",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-obligation-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-obligation-version.schema.json"
                 }
               }
             }

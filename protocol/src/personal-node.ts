@@ -89,6 +89,8 @@ export interface PersonalVaultStatus {
   initialized: boolean;
   state: "locked" | "unlocking" | "unlocked" | "locking";
   nodeId: string | null;
+  /** Stable node-local subject, never derived from the current Owner credential. */
+  ownerId: string | null;
   authorityEpoch: number;
   vaultGeneration: number;
   restrictionSequence: number;
@@ -210,3 +212,34 @@ export interface PersonalCaseHistory { caseId: string; highestRevision: number; 
 export interface PersonalCaseVersion { historical:true; case:PersonalCase }
 export interface PersonalCaseDeletion { deleted:true; remoteState:"unknown"; externalRetention:"not_erased" }
 export interface PersonalCaseGrantBinding { caseId:string;spaceId:string;controlGeneration:number;hardConstraintsRevision:number }
+
+// Protocol additions draft; no external/native authority inferred from these Owner facts.
+export type PersonalObligationState="waiting_other"|"waiting_acceptance"|"resolved"|"deferred"|"abandoned"|"disputed";
+export interface PersonalObligation {
+ id:string;caseId:string;spaceId:string;revision:number;kind:"question"|"promise"|"acceptance"|"external_wait";
+ source:{kind:"owner_report";eventId:string;revision:number;text:string;verification:"unverified"};
+ responsible:{kind:"owner"|"external";label:string};state:PersonalObligationState;statement:string;
+ dueAt:number|null;attention:{readAt:number|null;laterUntil:number|null};
+ resolution:{actor:"owner";kind:"owner_judgement";text:string;sourceRevision:number;at:number}|null;
+ createdAt:number;updatedAt:number;
+}
+export interface PersonalMandateRevision {
+ id:string;caseId:string;spaceId:string;revision:number;state:"draft"|"active"|"suspended"|"revoked"|"expired";
+ rawStatement:string;interpretation:{status:"candidate";text:string}|null;
+ actions:Array<{kind:"answer_confirmed"|"choose_within_mandate"|"ask_followup"|"query_status";targetHost:string;targetSession:string;effectDigest:string}>;
+ maxActions:number;maxFollowups:number;maxCostMicros:number;deadline:number;cooldownMs:number;maxWorkUnits:number;
+ processorReadGrantIds:string[];recipientDisclosureGrantIds:string[];dispatchGrantIds:string[];
+ controlGeneration:number;hardConstraintsRevision:number;hostRevision:number;
+ grantedBy:"owner"|null;executionReady:false;executionBlock:"deterministic_compiler_not_connected";
+}
+// Explicit Owner acceptance of each unresolved deferred/abandoned version. No implicit read/later clearance.
+export interface PersonalCaseConclusionInput {caseId:string;spaceId:string;revision:number;reason:string;acceptanceText:string;obligationSequence:number;acceptedExceptions:Array<{obligationId:string;revision:number}>}
+
+export interface PersonalObligationList {caseId:string;spaceId:string;sequence:number;obligations:PersonalObligation[];nextCursor:string|null}
+
+export interface PersonalObligationHistory {id:string;caseId:string;spaceId:string;currentRevision:number;entries:Array<{revision:number;recordedAt:number}>;nextCursor:string|null}
+export interface PersonalObligationVersion {historical:true;obligation:PersonalObligation}
+
+export interface PersonalClosureWitness {id:string;caseId:string;spaceId:string;caseRevision:number;obligationSequence:number;expiresAt:number;checked:number;batches:number}
+
+export type PersonalObligationInput={clientId:string;caseId:string;spaceId:string;caseRevision:number;kind:PersonalObligation["kind"];statement:string;sourceText:string;responsible:PersonalObligation["responsible"];dueAt:number|null};

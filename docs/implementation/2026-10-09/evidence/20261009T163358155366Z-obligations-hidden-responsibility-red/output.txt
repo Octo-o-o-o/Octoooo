@@ -1,0 +1,43 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-obligations-review.test.ts (9 tests | 1 failed) 1909ms
+   × UPGRADE.T03.478 a fresh closure scan refuses unresolved responsibilities hidden by a legacy erased flag 217ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-obligations-review.test.ts > UPGRADE.T03.478 a fresh closure scan refuses unresolved responsibilities hidden by a legacy erased flag
+AssertionError: promise resolved "{ …(8) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "batches": 0,
++   "caseId": "cce7a2f6-533d-4dab-9a4e-700b784c6e27",
++   "caseRevision": 1,
++   "checked": 0,
++   "expiresAt": 1900000030000,
++   "id": "6ef0d106-5500-4b5a-b148-ae69de8fd587",
++   "obligationSequence": 15,
++   "spaceId": "unified",
+  }
+
+ ❯ tests/personal-obligations-review.test.ts:140:80
+    138|     f.writer.prepare("UPDATE personal_obligations SET erased=1 WHERE i…
+    139|     const freshInput = { ...f.input, obligationSequence: f.obligations…
+    140|     await expect(f.obligations.prepareClosure(freshInput, "owner", f.e…
+       |                                                                                ^
+    141|     expect(f.db.prepare("SELECT * FROM personal_closure_witnesses").al…
+    142|     expect(f.cases.get(f.c.spaceId, f.c.id).state).toBe("open");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  00:34:00
+   Duration  2.57s (transform 198ms, setup 151ms, import 281ms, tests 1.91s, environment 0ms)
+

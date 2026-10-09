@@ -1,0 +1,63 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-obligations.test.ts" "tests/personal-obligations-gateway.test.ts" "tests/personal-cases.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-obligations-gateway.test.ts (2 tests | 2 failed) 1037ms
+   × UPGRADE.T03.433 real node obligations preserve original boundary and require explicit close acceptance 494ms
+   × UPGRADE.T03.433 real fastify obligations preserve original boundary and require explicit close acceptance 542ms
+ ❯ |node| tests/personal-obligations.test.ts (10 tests | 2 failed) 24372ms
+   × UPGRADE.T03.431 explicit judgement and per-version exception acceptance close only human side and reopen preserves history 113ms
+   × UPGRADE.T03.432 stale write boundary, list watermark and Case deletion fail closed 99ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-obligations-gateway.test.ts > UPGRADE.T03.433 real node obligations preserve original boundary and require explicit close acceptance
+ FAIL  |node| tests/personal-obligations-gateway.test.ts > UPGRADE.T03.433 real fastify obligations preserve original boundary and require explicit close acceptance
+AssertionError: expected 423 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 423
+
+ ❯ tests/personal-obligations-gateway.test.ts:22:143
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |node| tests/personal-obligations.test.ts > UPGRADE.T03.431 explicit judgement and per-version exception acceptance close only human side and reopen preserves history
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/personal-obligations.test.ts:29:161
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |node| tests/personal-obligations.test.ts > UPGRADE.T03.432 stale write boundary, list watermark and Case deletion fail closed
+ClientError: 请稍后重试解锁
+ ❯ PersonalVault.beginUnlock apps/gateway/src/adapters/sqlite/personal-vault.ts:130:41
+    128|     const time = this.now();
+    129|     if (!Number.isSafeInteger(time) || time < 0) throw new ClientError…
+    130|     if (time < this.nextUnlockAt) throw new ClientError("请稍后重试解锁", 429…
+       |                                         ^
+    131|     this.nextUnlockAt = time + 1000;
+    132|     this.state = "unlocking";
+ ❯ PersonalVault.unlock apps/gateway/src/adapters/sqlite/personal-vault.ts:161:29
+ ❯ tests/personal-obligations.test.ts:42:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  4 failed | 19 passed (23)
+   Start at  00:09:12
+   Duration  25.83s (transform 2.16s, setup 271ms, import 5.54s, tests 27.79s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

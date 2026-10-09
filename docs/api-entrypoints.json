@@ -5057,10 +5057,16 @@
         "personal_case_revisions",
         "personal_case_state",
         "personal_audit",
-        "personal_dispatches"
+        "personal_dispatches",
+        "personal_obligations",
+        "personal_obligation_versions",
+        "personal_obligation_state",
+        "personal_case_decisions",
+        "personal_closure_witnesses"
       ],
       "sideEffects": [
-        "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+        "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
+        "prepareClose yields bounded AEAD scans and stores short-lived encrypted witness; explicit close consumes matching witness once; no external completion claim"
       ]
     },
     {
@@ -5089,6 +5095,90 @@
       "writes": [],
       "sideEffects": [
         "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation"
+      ]
+    },
+    {
+      "id": "personal.obligations",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/case-obligations",
+      "actor": "owner",
+      "useCase": "personal.obligations",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+      "handler": "apps/gateway/src/gateway/personal-obligation-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
+      ]
+    },
+    {
+      "id": "personal.createObligation",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/case-obligations",
+      "actor": "owner",
+      "useCase": "personal.createObligation",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+      "handler": "apps/gateway/src/gateway/personal-obligation-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_obligations",
+        "personal_obligation_versions",
+        "personal_obligation_state",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
+      ]
+    },
+    {
+      "id": "personal.obligationAction",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/case-obligation-actions",
+      "actor": "owner",
+      "useCase": "personal.obligationAction",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+      "handler": "apps/gateway/src/gateway/personal-obligation-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_obligations",
+        "personal_obligation_versions",
+        "personal_obligation_state",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
+      ]
+    },
+    {
+      "id": "personal.obligationHistory",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/case-obligation-history",
+      "actor": "owner",
+      "useCase": "personal.obligationHistory",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+      "handler": "apps/gateway/src/gateway/personal-obligation-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
+      ]
+    },
+    {
+      "id": "personal.obligationVersion",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/case-obligation-version",
+      "actor": "owner",
+      "useCase": "personal.obligationVersion",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+      "handler": "apps/gateway/src/gateway/personal-obligation-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
       ]
     }
   ]

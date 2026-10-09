@@ -1,4 +1,9 @@
 export const personalHttpRoutes = [
+ {method:"GET",url:"/v3/owner/personal/case-obligation-history",useCase:"personal.obligationHistory"},
+ {method:"GET",url:"/v3/owner/personal/case-obligation-version",useCase:"personal.obligationVersion"},
+  {method:"GET",url:"/v3/owner/personal/case-obligations",useCase:"personal.obligations"},
+  {method:"POST",url:"/v3/owner/personal/case-obligations",useCase:"personal.createObligation"},
+  {method:"POST",url:"/v3/owner/personal/case-obligation-actions",useCase:"personal.obligationAction"},
   { method: "GET", url: "/v3/owner/personal/cases", useCase: "personal.cases" },
   { method: "POST", url: "/v3/owner/personal/cases", useCase: "personal.createCase" },
   { method: "POST", url: "/v3/owner/personal/case-actions", useCase: "personal.caseAction" },

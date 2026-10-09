@@ -1,0 +1,6 @@
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+apps/gateway/src/adapters/sqlite/personal-obligations.ts(135,22): error TS2339: Property 'reason' does not exist on type '{ kind: "later" | "read"; until?: number; } | { kind: "abandon" | "defer" | "dispute" | "reopen" | "resolve"; reason: string; dueAt?: number | null; }'.
+  Property 'reason' does not exist on type '{ kind: "later" | "read"; until?: number; }'.
+apps/gateway/src/adapters/sqlite/personal-obligations.ts(137,68): error TS2339: Property 'reason' does not exist on type '{ kind: "later" | "read"; until?: number; } | { kind: "abandon" | "defer" | "dispute" | "reopen" | "resolve"; reason: string; dueAt?: number | null; }'.
+  Property 'reason' does not exist on type '{ kind: "later" | "read"; until?: number; }'.
+[ELIFECYCLE] Command failed with exit code 1.

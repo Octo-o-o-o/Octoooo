@@ -1200,7 +1200,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-case-action:1",
       "schema": "../contracts/owner/personal-case-action.schema.json",
-      "sha256": "3c7770a8f7eb7cbfddbdfd649abe266fe71ca55f021166041e720562341567d1",
+      "sha256": "a633d2d64b0772d7f4b6e0e695739641f0fc1fa54983e1f55a8a92ec5e14c968",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1320,6 +1320,28 @@
       "httpOperations": [
         "personal.cases"
       ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-closure-witness:1",
+      "schema": "../contracts/owner/personal-closure-witness.schema.json",
+      "sha256": "66246a2ec441bdcd328c90e631ec435d527e086b75d2dea86979d38efc39cd19",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-vault.test.ts",
+        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-vault-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
       "websocketMessages": []
     },
     {
@@ -1513,6 +1535,103 @@
       "websocketMessages": []
     },
     {
+      "id": "urn:octoooo:schema:owner-personal-obligation-history:1",
+      "schema": "../contracts/owner/personal-obligation-history.schema.json",
+      "sha256": "f0eaf3b1a69fb08c1107a1f25bb6707120d9dbb6afd545bacac13379dca64064",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-vault.test.ts",
+        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-vault-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.obligationHistory"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-obligation-version:1",
+      "schema": "../contracts/owner/personal-obligation-version.schema.json",
+      "sha256": "f739e12fe1cf26f3b8c943a23caa9d7fec472847e933704af7146daffac76434",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-vault.test.ts",
+        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-vault-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.obligationVersion"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-obligation:1",
+      "schema": "../contracts/owner/personal-obligation.schema.json",
+      "sha256": "99ff1e6a30581fa2291927670a95c7f2c5b0444ba0e87cc13b77379042cf18bf",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-vault.test.ts",
+        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-vault-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.createObligation",
+        "personal.obligationAction"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-obligations:1",
+      "schema": "../contracts/owner/personal-obligations.schema.json",
+      "sha256": "98bf3b20640c5bc5179fd3cd8dfbd3184c159de46a527ff4f592f5de8814c35c",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-vault.test.ts",
+        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-vault-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.obligations"
+      ],
+      "websocketMessages": []
+    },
+    {
       "id": "urn:octoooo:schema:owner-personal-record-history:1",
       "schema": "../contracts/owner/personal-record-history.schema.json",
       "sha256": "4d047087fed644c946643628e565d2ddbb54d2b27d32d5732890b7d906fbb1fb",
@@ -1684,7 +1803,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-vault:1",
       "schema": "../contracts/owner/personal-vault.schema.json",
-      "sha256": "92574ea5d84aa0421f93b323ec433d5a38478b274904661949f05c6dfe83f844",
+      "sha256": "e8d7dc4baa94fc0676753c8edf352e267b5b3be949b43b8325a76d5473641e9c",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",

@@ -2,6 +2,11 @@ import type Database from "better-sqlite3";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+ {table:"personal_closure_witnesses",content:"encrypted_reference",restore:"quarantine"},
+  {table:"personal_obligations",content:"encrypted_reference",restore:"retain"},
+  {table:"personal_obligation_versions",content:"encrypted_reference",restore:"retain"},
+  {table:"personal_case_decisions",content:"encrypted_reference",restore:"retain"},
+  {table:"personal_obligation_state",content:"metadata_only",restore:"retain"},
   { table: "personal_cases", content: "metadata_only", restore: "retain" },
   { table: "personal_case_revisions", content: "metadata_only", restore: "retain" },
   { table: "personal_case_grants", content: "metadata_only", restore: "retain" },
@@ -206,6 +211,56 @@ function migratePersonalHistory(db: Database.Database): void {
       BEGIN SELECT RAISE(ABORT,'record history erasure required'); END;
     `);
   })();
+  db.transaction(() => {
+  const hadContentWatermark = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='personal_obligation_content_update'").get();
+  db.exec(`
+-- Merge into migratePersonalSchema and personalObjects registry before any production use.
+-- encrypted references only; all user text and responsibility/source labels remain in personal_objects.
+CREATE TABLE IF NOT EXISTS personal_obligations (
+ id TEXT PRIMARY KEY,case_id TEXT NOT NULL,space_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),
+ object_id TEXT NOT NULL UNIQUE,state TEXT NOT NULL CHECK(state IN ('waiting_other','waiting_acceptance','resolved','deferred','abandoned','disputed')),
+ erased INTEGER NOT NULL DEFAULT 0 CHECK(erased IN (0,1)), input_digest TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS personal_obligations_case ON personal_obligations(space_id,case_id,id);
+CREATE INDEX IF NOT EXISTS personal_obligations_live ON personal_obligations(space_id,case_id,erased,id);
+CREATE TABLE IF NOT EXISTS personal_obligation_versions(id TEXT NOT NULL,revision INTEGER NOT NULL,object_id TEXT NOT NULL UNIQUE,recorded_at INTEGER NOT NULL,PRIMARY KEY(id,revision));
+-- Registry: obligations encrypted_reference/retain, versions encrypted_reference/retain.
+-- Case deletion must wipe both current/version envelopes, keep per-id tombstones (do not allow same ID recreation).
+
+CREATE TABLE IF NOT EXISTS personal_case_decisions(case_id TEXT NOT NULL,case_revision INTEGER NOT NULL,object_id TEXT NOT NULL UNIQUE,PRIMARY KEY(case_id,case_revision));
+-- Registry decisions encrypted_reference/retain; deletion erases every referenced envelope.
+
+CREATE TABLE IF NOT EXISTS personal_obligation_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1),sequence INTEGER NOT NULL CHECK(sequence>=0 AND sequence<=9007199254740991));
+INSERT OR IGNORE INTO personal_obligation_state VALUES(1,0);
+CREATE TRIGGER IF NOT EXISTS personal_obligation_insert AFTER INSERT ON personal_obligations BEGIN UPDATE personal_obligation_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_obligation_update AFTER UPDATE ON personal_obligations BEGIN UPDATE personal_obligation_state SET sequence=sequence+1 WHERE singleton=1; END;
+-- Watermark every responsibility reference and encrypted body mutation, including legacy writers.
+CREATE TRIGGER IF NOT EXISTS personal_obligation_version_insert AFTER INSERT ON personal_obligation_versions BEGIN UPDATE personal_obligation_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_obligation_version_update AFTER UPDATE ON personal_obligation_versions BEGIN UPDATE personal_obligation_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_obligation_version_delete AFTER DELETE ON personal_obligation_versions BEGIN UPDATE personal_obligation_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_obligation_content_insert AFTER INSERT ON personal_objects
+WHEN NEW.id GLOB 'case-obligation:*' OR NEW.id GLOB 'case-revision:obligation:*'
+BEGIN UPDATE personal_obligation_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_obligation_content_update AFTER UPDATE ON personal_objects
+WHEN OLD.id GLOB 'case-obligation:*' OR OLD.id GLOB 'case-revision:obligation:*' OR NEW.id GLOB 'case-obligation:*' OR NEW.id GLOB 'case-revision:obligation:*'
+BEGIN UPDATE personal_obligation_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_obligation_content_delete AFTER DELETE ON personal_objects
+WHEN OLD.id GLOB 'case-obligation:*' OR OLD.id GLOB 'case-revision:obligation:*'
+BEGIN UPDATE personal_obligation_state SET sequence=sequence+1 WHERE singleton=1; END;
+DROP TRIGGER IF EXISTS personal_obligation_no_revival;
+CREATE TRIGGER personal_obligation_no_revival BEFORE UPDATE ON personal_obligations WHEN OLD.erased=1 OR NEW.id!=OLD.id OR NEW.case_id!=OLD.case_id OR NEW.space_id!=OLD.space_id OR NEW.input_digest!=OLD.input_digest OR NEW.object_id!=OLD.object_id BEGIN SELECT RAISE(ABORT,'obligation identity immutable'); END;
+CREATE TRIGGER IF NOT EXISTS personal_obligation_tombstone BEFORE DELETE ON personal_obligations BEGIN SELECT RAISE(ABORT,'obligation tombstone required'); END;
+CREATE TABLE IF NOT EXISTS personal_closure_witnesses(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,expires_at INTEGER NOT NULL,consumed INTEGER NOT NULL CHECK(consumed IN (0,1)));
+CREATE INDEX IF NOT EXISTS personal_closure_case ON personal_closure_witnesses(case_id,consumed,expires_at);
+DROP TRIGGER IF EXISTS personal_case_children_erased;
+CREATE TRIGGER personal_case_children_erased BEFORE UPDATE OF state ON personal_cases
+WHEN NEW.state='deleted' AND (EXISTS(SELECT 1 FROM personal_obligations WHERE case_id=OLD.id AND erased=0) OR EXISTS(SELECT 1 FROM personal_obligations r JOIN personal_objects o ON o.id=r.object_id WHERE r.case_id=OLD.id AND o.envelope!='') OR EXISTS(SELECT 1 FROM personal_obligation_versions v JOIN personal_obligations r ON r.id=v.id JOIN personal_objects o ON o.id=v.object_id WHERE r.case_id=OLD.id AND o.envelope!='') OR EXISTS(SELECT 1 FROM personal_obligations r JOIN personal_objects o ON o.id='case-obligation:'||r.id OR (o.id>='case-revision:obligation:'||r.id||':' AND o.id<'case-revision:obligation:'||r.id||';') WHERE r.case_id=OLD.id AND o.envelope!='') OR EXISTS(SELECT 1 FROM personal_case_decisions d JOIN personal_objects o ON o.id=d.object_id WHERE d.case_id=OLD.id AND o.envelope!='') OR EXISTS(SELECT 1 FROM personal_closure_witnesses w JOIN personal_objects o ON o.id=w.object_id WHERE w.case_id=OLD.id AND o.envelope!=''))
+BEGIN SELECT RAISE(ABORT,'case children must be erased first'); END;
+
+  `);
+  // Previously prepared proofs did not cover content/reference writes. Invalidate them once.
+  if (!hadContentWatermark) db.prepare("UPDATE personal_obligation_state SET sequence=sequence+1 WHERE singleton=1").run();
+  }).immediate();
 }
 
 /** Both clocks are durable evidence; neither reader may forget the other service's observation. */
@@ -224,5 +279,6 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
   if (exists("personal_dispatches")) changes.personal_dispatches = db.prepare(`UPDATE personal_dispatches SET
     state='unknown', revision=revision+1 WHERE state IN ('pending','admitted')`).run().changes;
   if (exists("personal_local_unlock")) changes.personal_local_unlock = db.prepare("UPDATE personal_local_unlock SET enabled=0,revision=revision+1").run().changes;
+  if (exists("personal_closure_witnesses")) changes.personal_closure_witnesses=db.prepare("UPDATE personal_closure_witnesses SET consumed=1 WHERE consumed=0").run().changes;
   return changes;
 }

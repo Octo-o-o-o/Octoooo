@@ -3,6 +3,9 @@ import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contract
 export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
   if ((method === "GET" || method === "POST") && path === "/v3/owner/personal/local-unlock") return "personal-local-unlock";
   if (method === "GET") {
+ if(path==="/v3/owner/personal/case-obligation-history")return "personal-obligation-history";
+ if(path==="/v3/owner/personal/case-obligation-version")return "personal-obligation-version";
+    if(path==="/v3/owner/personal/case-obligations")return "personal-obligations";
     if(path === "/v3/owner/personal/cases") return "personal-cases";
     if(path === "/v3/owner/personal/case-history") return "personal-case-history";
     if(path === "/v3/owner/personal/case-version") return "personal-case-version";
@@ -26,6 +29,7 @@ export function ownerResponseContract(method: string, path: string): OwnerHttpCo
     if (/^\/v2\/owner\/presentation\/devices\/[^/]+\/preferences$/.test(path)) return "preferences";
   }
   if (method === "POST") {
+    if(path==="/v3/owner/personal/case-obligations"||path==="/v3/owner/personal/case-obligation-actions")return "personal-obligation";
     if(path === "/v3/owner/personal/cases") return "personal-case";
     if(path === "/v3/owner/personal/case-actions") return "personal-case-action";
     const fixed: Record<string, OwnerHttpContract> = {

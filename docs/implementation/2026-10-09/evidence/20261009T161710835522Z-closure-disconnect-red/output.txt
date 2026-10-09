@@ -1,0 +1,75 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-closure-cancellation.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-closure-cancellation.test.ts (2 tests | 2 failed) 3212ms
+   × UPGRADE.T03.442 real node disconnected closure preparation stops scanning and leaves no witness 1621ms
+   × UPGRADE.T03.442 real fastify disconnected closure preparation stops scanning and leaves no witness 1590ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-closure-cancellation.test.ts > UPGRADE.T03.442 real node disconnected closure preparation stops scanning and leaves no witness
+AssertionError: promise resolved "{ …(8) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "batches": 24,
++   "caseId": "ac2e47e4-225b-44ec-99af-c715a96dbcc8",
++   "caseRevision": 1,
++   "checked": 400,
++   "expiresAt": 1791562669033,
++   "id": "344f9498-dd54-4aee-b98a-17b51c1bc1a2",
++   "obligationSequence": 1200,
++   "spaceId": "unified",
+  }
+
+ ❯ tests/personal-closure-cancellation.test.ts:37:64
+     35|       obligationSequence: obligations.sequence(), acceptedExceptions: …
+     36|     const rejected = expect(request).rejects.toThrow(); await scanning…
+     37|     expect(completion).toBeDefined(); await expect(completion!).reject…
+       |                                                                ^
+     38|     expect(scanned).toBeLessThan(400);
+     39|     const db = (obligations as unknown as { db: Database.Database }).d…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| tests/personal-closure-cancellation.test.ts > UPGRADE.T03.442 real fastify disconnected closure preparation stops scanning and leaves no witness
+AssertionError: promise resolved "{ …(8) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "batches": 27,
++   "caseId": "352a83a0-9798-4a81-b39c-6b6a5e3e3aa4",
++   "caseRevision": 1,
++   "checked": 400,
++   "expiresAt": 1791562670605,
++   "id": "a27530dd-2e05-44e1-bffc-594febfb3cf4",
++   "obligationSequence": 1200,
++   "spaceId": "unified",
+  }
+
+ ❯ tests/personal-closure-cancellation.test.ts:37:64
+     35|       obligationSequence: obligations.sequence(), acceptedExceptions: …
+     36|     const rejected = expect(request).rejects.toThrow(); await scanning…
+     37|     expect(completion).toBeDefined(); await expect(completion!).reject…
+       |                                                                ^
+     38|     expect(scanned).toBeLessThan(400);
+     39|     const db = (obligations as unknown as { db: Database.Database }).d…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  00:17:13
+   Duration  7.20s (transform 1.41s, setup 152ms, import 3.62s, tests 3.21s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

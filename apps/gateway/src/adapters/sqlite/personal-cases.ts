@@ -1,3 +1,5 @@
+import { PersonalObligations, eraseCaseResponsibilities } from "./personal-obligations.js";
+import type { PersonalCaseConclusionInput } from "@anyvia/contracts/types";
 import { timingSafeEqual } from "node:crypto";
 import type Database from "better-sqlite3";
 import { tightenCaseDispatches, redactCaseDispatchPayloads } from "./personal-dispatch.js";
@@ -13,6 +15,8 @@ export class PersonalCases {
   constructor(private readonly db: Database.Database, private readonly vault: PersonalVault) {
     if (!vault.usesDatabase(db)) throw new Error("Case service must share vault database");
   }
+  usesDatabase(db:Database.Database):boolean{return this.db===db&&this.vault.usesDatabase(db);}
+  obligations():PersonalObligations {return new PersonalObligations(this.db,this.vault,this);}
   private owner(actor: string) { if (actor !== "owner") throw new ClientError("需要本人操作", 403); }
   private boundary(expected?: PersonalWriteBoundary): void {
     if (expected === undefined) return; // Trusted in-process callers; HTTP always requires this binding.
@@ -80,6 +84,7 @@ export class PersonalCases {
   amend(spaceId: string, id: string, revision: number, input: { statement: string; expectations: string[]; hardConstraints: string[] }, actor: string, expected?: PersonalWriteBoundary) {
     this.owner(actor); if (!input || Object.keys(input).some(k=>!["statement","expectations","hardConstraints"].includes(k))) throw new ClientError("事项修订字段无效"); const statement = this.text(input.statement), expectations = this.lines(input.expectations), hardConstraints = this.lines(input.hardConstraints);
     return this.change(spaceId, id, revision, "case.amended", (value) => {
+      if (value.state === "closed" || value.state === "abandoned") throw new ClientError("终态事项需显式重开", 409);
       value.latestAmendment = { revision: value.revision, text: statement }; value.expectations = expectations; value.hardConstraints = hardConstraints;
       value.controlGeneration++; value.hardConstraintsRevision++; value.interpretation = null;
       this.reserveControlCapacity(value);
@@ -147,6 +152,7 @@ export class PersonalCases {
       this.boundary(expected);
       const value=this.get(spaceId,id);if(value.revision!==revision)throw new ClientError("事项已变化",409);
       tightenCaseDispatches(this.db,this.vault,id,time);redactCaseDispatchPayloads(this.db,this.vault,id,time);
+      eraseCaseResponsibilities(this.db,this.vault,spaceId,id);
       const refs=this.db.prepare("SELECT object_id FROM personal_case_revisions WHERE case_id=?").all(id) as Array<{object_id:string}>;
       for(const ref of refs)this.vault.eraseCaseObject(spaceId,ref.object_id);
       this.vault.eraseCaseObject(spaceId,id);
@@ -156,6 +162,29 @@ export class PersonalCases {
       return {deleted:true as const,remoteState:"unknown" as const,externalRetention:"not_erased" as const};
     }).immediate());
   }
+// Insert into PersonalCases, and import PersonalCaseConclusionInput and PersonalObligations.
+// Reuses private change(): one clock + immediate SQLite TX + immutable Case history + grant tightening.
+conclude(input: PersonalCaseConclusionInput, witnessId:string, actor:string,expected:PersonalWriteBoundary):PersonalCase {
+ this.owner(actor);if(!expected)throw new ClientError("缺少原始写入边界");this.text(input.reason,2048);this.text(input.acceptanceText,4096);
+ if(!Array.isArray(input.acceptedExceptions)||input.acceptedExceptions.length>1000||input.acceptedExceptions.some(x=>!x||typeof x!=="object"||Object.keys(x).some(k=>!["obligationId","revision"].includes(k))||typeof x.obligationId!=="string"||!Number.isSafeInteger(x.revision)||x.revision<1)||new Set(input.acceptedExceptions.map(x=>x.obligationId)).size!==input.acceptedExceptions.length)throw new ClientError("逐项验收清单无效");
+ return this.change(input.spaceId,input.caseId,input.revision,"case.closed",value=>{
+  if(value.state==="closed"||value.state==="abandoned")throw new ClientError("事项已经结束",409);
+  const obligations=new PersonalObligations(this.db,this.vault,this);
+  obligations.consumeClosure(input,witnessId,expected,value.updatedAt);
+  // An explicit Owner judgement is a human-side satisfaction fact. It does not claim native execution completed.
+  this.vault.writeCaseObject(value.spaceId,`case-revision:acceptance:${value.id}:${value.revision}`,1,{actor:"owner",kind:"owner_acceptance",caseId:value.id,caseRevision:value.revision,reason:input.reason,text:input.acceptanceText,exceptions:input.acceptedExceptions,remoteState:"unknown"});
+  this.db.prepare("INSERT INTO personal_case_decisions VALUES(?,?,?)").run(value.id,value.revision,`case-revision:acceptance:${value.id}:${value.revision}`);
+  value.state="closed";value.controlGeneration++;value.lastControlReason=input.reason;
+ },expected);
+}
+reopen(spaceId:string,id:string,revision:number,reason:string,actor:string,expected:PersonalWriteBoundary):PersonalCase{
+ this.owner(actor);if(!expected)throw new ClientError("缺少原始写入边界");this.text(reason,2048);return this.change(spaceId,id,revision,"case.reopened",value=>{
+  if(value.state!=="closed"&&value.state!=="abandoned")throw new ClientError("仅能重开已结束事项",409);
+  value.state="open";value.controlGeneration++;value.lastControlReason=reason;
+  // change() revokes old grants again, never reactivates a mandate or answers unresolved questions.
+ },expected);
+}
+
   private change(spaceId: string, id: string, revision: number, operation: string, apply: (value: PersonalCase) => void, expected?: PersonalWriteBoundary) {
     if (!Number.isSafeInteger(revision) || revision < 1) throw new ClientError("事项版本无效");
     return this.vault.withObservedTime(time => this.db.transaction(() => {

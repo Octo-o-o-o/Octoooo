@@ -1,0 +1,11 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-closure-cancellation.test.ts" "tests/personal-obligations.test.ts" "tests/personal-obligations-gateway.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"fixture":"10000 responsibilities/20000 AEAD versions","prepareMs":3886.8751999999986,"maxEventLoopGapMs":20.878399999997782,"turns":403,"batches":404,"rss":244105216}
+
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Start at  00:20:52
+   Duration  31.20s (transform 2.36s, setup 298ms, import 5.63s, tests 37.03s, environment 0ms)
+

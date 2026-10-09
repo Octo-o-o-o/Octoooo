@@ -1,0 +1,69 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-obligations-review.test.ts (3 tests | 3 failed) 723ms
+   × UPGRADE.T03.470 a second connection erasing responsibility ciphertext invalidates an already prepared closure 240ms
+   × UPGRADE.T03.471 an old writer cannot premark a responsibility erased and leave its encrypted versions behind after Case deletion 214ms
+   × UPGRADE.T03.472 a second connection removing responsibility history invalidates pagination rather than silently truncating it 268ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-obligations-review.test.ts > UPGRADE.T03.470 a second connection erasing responsibility ciphertext invalidates an already prepared closure
+AssertionError: expected [Function] to throw an error
+ ❯ tests/personal-obligations-review.test.ts:30:78
+     28|     const witness = await f.obligations.prepareClosure(f.input, "owner…
+     29|     f.writer.prepare("UPDATE personal_objects SET envelope='' WHERE id…
+     30|     expect(() => f.cases.conclude(f.input, witness.id, "owner", f.expe…
+       |                                                                              ^
+     31|     expect(f.cases.get(f.c.spaceId, f.c.id).state).toBe("open");
+     32|     expect(f.db.prepare("SELECT consumed FROM personal_closure_witness…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |node| tests/personal-obligations-review.test.ts > UPGRADE.T03.471 an old writer cannot premark a responsibility erased and leave its encrypted versions behind after Case deletion
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "id": "case-obligation:59920cf4-c961-45a9-916e-b569682b9002",
++   },
++   {
++     "id": "case-revision:obligation:59920cf4-c961-45a9-916e-b569682b9002:1",
++   },
++   {
++     "id": "case-revision:obligation:59920cf4-c961-45a9-916e-b569682b9002:2",
++   },
++ ]
+
+ ❯ tests/personal-obligations-review.test.ts:44:23
+     42|     f.cases.delete(f.c.spaceId, f.c.id, 1, "owner", f.expected);
+     43|     const remaining = f.db.prepare("SELECT id FROM personal_objects WH…
+     44|     expect(remaining).toEqual([]);
+       |                       ^
+     45|   } finally { f.close(); }
+     46| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |node| tests/personal-obligations-review.test.ts > UPGRADE.T03.472 a second connection removing responsibility history invalidates pagination rather than silently truncating it
+AssertionError: expected [Function] to throw an error
+ ❯ tests/personal-obligations-review.test.ts:56:106
+     54|     let rejected = false;
+     55|     try { f.writer.prepare("DELETE FROM personal_obligation_versions W…
+     56|     if (!rejected) expect(() => f.obligations.history(f.c.spaceId, f.c…
+       |                                                                                                          ^
+     57|     else expect(f.obligations.version(f.c.spaceId, f.c.id, f.o.id, 1).…
+     58|   } finally { f.close(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  00:26:31
+   Duration  1.41s (transform 223ms, setup 168ms, import 302ms, tests 723ms, environment 0ms)
+

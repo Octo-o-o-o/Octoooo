@@ -1,0 +1,45 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-closure-cancellation.test.ts" "-t" "T03.443"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-closure-cancellation.test.ts (3 tests | 1 failed | 2 skipped) 451ms
+   × UPGRADE.T03.443 concurrent closure scans share a node-wide limit and release capacity after completion 449ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-closure-cancellation.test.ts > UPGRADE.T03.443 concurrent closure scans share a node-wide limit and release capacity after completion
+AssertionError: promise resolved "{ …(8) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "batches": 5,
++   "caseId": "5558f063-7cbe-4e9a-b1e7-e714ada1e23b",
++   "caseRevision": 1,
++   "checked": 96,
++   "expiresAt": 1791562831407,
++   "id": "71d25cbd-c325-48f0-a190-d6b9f2e8a277",
++   "obligationSequence": 288,
++   "spaceId": "unified",
+  }
+
+ ❯ tests/personal-closure-cancellation.test.ts:24:79
+     22|     // Distinct route-style service instances must not each receive th…
+     23|     pending.push(cases.obligations().prepareClosure(input, "owner", ex…
+     24|     await expect(cases.obligations().prepareClosure(input, "owner", ex…
+       |                                                                               ^
+     25|     await Promise.all(pending);
+     26|     expect(await cases.obligations().prepareClosure(input, "owner", ex…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  00:19:56
+   Duration  4.58s (transform 1.53s, setup 134ms, import 3.79s, tests 451ms, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-obligation-version:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "historical": {
+      "const": true
+    },
+    "obligation": {
+      "$ref": "urn:octoooo:schema:owner-personal-obligation:1"
+    }
+  },
+  "required": [
+    "historical",
+    "obligation"
+  ]
+}

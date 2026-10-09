@@ -72,7 +72,14 @@ export class PersonalVault {
   }
   private row(): VaultRow | undefined {
     this.vaultRowStatement ??= this.db.prepare("SELECT * FROM personal_vault WHERE singleton=1");
-    return this.vaultRowStatement.get() as VaultRow | undefined;
+    const row = this.vaultRowStatement.get() as VaultRow | undefined;
+    // This format's AEAD binds the single node-local Owner. A changed label is
+    // corruption, not an owner transfer or a new offline-draft identity.
+    if (row && row.owner_id !== "owner") {
+      this.clearSearch(); ++this.attemptGeneration; this.key?.fill(0); this.key = null; this.state = "locked";
+      throw new ClientError("个人资料库本人身份损坏", 422);
+    }
+    return row;
   }
   /** Synchronous application boundary. Observe once, before any transaction which may roll back. */
   withObservedTime<T>(action: (effectiveTime: number, wallTime: number) => T, clock: () => number = this.now): T {
@@ -114,7 +121,7 @@ export class PersonalVault {
       try { if (!this.sameSearchSnapshot(this.searchSnapshot, this.currentSearchSnapshot())) this.clearSearch(); }
       catch { this.clearSearch(); }
     }
-    return { initialized: !!row, state: this.state, nodeId: row?.node_id ?? null, authorityEpoch: row?.authority_epoch ?? 0,
+    return { initialized: !!row, state: this.state, nodeId: row?.node_id ?? null, ownerId: row?.owner_id ?? null, authorityEpoch: row?.authority_epoch ?? 0,
       vaultGeneration: row?.vault_generation ?? 0, restrictionSequence: row?.restriction_sequence ?? 0, restoreQuarantined: row?.restore_quarantined === 1 };
   }
   private requireUnlocked(): { row: VaultRow; key: Buffer } {

@@ -1,0 +1,37 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-obligations-review.test.ts (8 tests | 1 failed) 1816ms
+   × UPGRADE.T03.476 deleting a Case also erases orphaned historical ciphertext whose legacy reference was lost 215ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-obligations-review.test.ts > UPGRADE.T03.476 deleting a Case also erases orphaned historical ciphertext whose legacy reference was lost
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "id": "case-revision:obligation:43eb456c-e954-4637-89af-7bc51e2c2a54:1",
++   },
++ ]
+
+ ❯ tests/personal-obligations-review.test.ts:112:177
+    110|     expect(() => f.obligations.history(f.c.spaceId, f.c.id, f.o.id)).t…
+    111|     f.cases.delete(f.c.spaceId, f.c.id, 1, "owner", f.expected);
+    112|     expect(f.db.prepare("SELECT id FROM personal_objects WHERE (id=? O…
+       |                                                                                                                                                                                 ^
+    113|   } finally { f.close(); }
+    114| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  00:31:57
+   Duration  2.49s (transform 217ms, setup 159ms, import 300ms, tests 1.82s, environment 0ms)
+

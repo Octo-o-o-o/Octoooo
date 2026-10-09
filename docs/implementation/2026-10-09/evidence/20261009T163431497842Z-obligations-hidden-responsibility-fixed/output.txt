@@ -1,0 +1,26 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-obligations-review.test.ts" "tests/personal-obligations.test.ts" "tests/personal-obligations-gateway.test.ts" "tests/personal-closure-cancellation.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-obligations.test.ts (10 tests | 1 failed) 105274ms
+   × UPGRADE.T03.438 real 10000 responsibilities and 20000 encrypted versions yield during closure preparation 100638ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-obligations.test.ts > UPGRADE.T03.438 real 10000 responsibilities and 20000 encrypted versions yield during closure preparation
+ClientError: 验收准备超时，请重新准备
+ ❯ verify apps/gateway/src/adapters/sqlite/personal-obligations.ts:77:70
+
+ ❯ PersonalObligations.prepareClosureWithinSlot apps/gateway/src/adapters/sqlite/personal-obligations.ts:84:4
+ ❯ PersonalObligations.prepareClosure apps/gateway/src/adapters/sqlite/personal-obligations.ts:69:14
+ ❯ tests/personal-obligations.test.ts:111:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 23 passed (24)
+   Start at  00:34:34
+   Duration  107.07s (transform 2.44s, setup 335ms, import 6.63s, tests 116.55s, environment 1ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

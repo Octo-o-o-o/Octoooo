@@ -35,6 +35,14 @@
     },
     "restoreQuarantined": {
       "type": "boolean"
+    },
+    "ownerId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
     }
   },
   "required": [
@@ -44,6 +52,7 @@
     "authorityEpoch",
     "vaultGeneration",
     "restrictionSequence",
-    "restoreQuarantined"
+    "restoreQuarantined",
+    "ownerId"
   ]
 }

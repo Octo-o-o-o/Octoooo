@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-owner-identity.test.ts" "tests/personal-vault.test.ts" "tests/personal-vault-gateway.test.ts" "tests/personal-local-unlock.test.ts" "tests/personal-export.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  5 passed (5)
+      Tests  31 passed (31)
+   Start at  00:15:20
+   Duration  10.24s (transform 2.20s, setup 318ms, import 7.31s, tests 9.90s, environment 1ms)
+
