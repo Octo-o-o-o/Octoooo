@@ -33,3 +33,5 @@ export interface DataCompiledContext {
 }
 export interface DataContextReceipt { id: string; digest: string; byteLength: number; recordCount: number; expiresAt: number; disclosure: "not_sent" | "queued" | "unknown" | "handed_to_host" }
 export interface DataDispatchBinding { contextId: string }
+
+export type {PersonalMandateDataPresentation as MandateDataPresentation} from "@anyvia/contracts/types";

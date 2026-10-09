@@ -1869,6 +1869,30 @@
       "websocketMessages": []
     },
     {
+      "id": "urn:octoooo:schema:owner-personal-mandate-budget:1",
+      "schema": "../contracts/owner/personal-mandate-budget.schema.json",
+      "sha256": "4f8186344e7b428634d3b7652f074858ed50f7fcb0dc50794e77f80c3b6e03d3",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-vault.test.ts",
+        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-vault-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.mandateBudget"
+      ],
+      "websocketMessages": []
+    },
+    {
       "id": "urn:octoooo:schema:owner-personal-mandate-history:1",
       "schema": "../contracts/owner/personal-mandate-history.schema.json",
       "sha256": "1de962e5b094fc05419fadd1784515bd5222f566b95a6601a2520eee719afaae",
@@ -1889,6 +1913,30 @@
       "browserEntry": "@anyvia/contracts/browser",
       "httpOperations": [
         "personal.mandateHistory"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-mandate-preview:1",
+      "schema": "../contracts/owner/personal-mandate-preview.schema.json",
+      "sha256": "a89a848d9f920204a8ed30fa4c8282d4d0136b59b889495462e67f05a8c80d97",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-vault.test.ts",
+        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-vault-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.mandatePreview"
       ],
       "websocketMessages": []
     },

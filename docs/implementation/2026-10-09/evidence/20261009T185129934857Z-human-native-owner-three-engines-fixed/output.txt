@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |webkit| artifacts/w04-human-native-journey-development/isolated.test.ts (6 tests | 1 failed | 2 skipped) 49192ms
+   × UPGRADE.T03.674 two real browser sessions race the same native request; loser retains review and never sends twice 27252ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |webkit| artifacts/w04-human-native-journey-development/isolated.test.ts > UPGRADE.T03.674 two real browser sessions race the same native request; loser retains review and never sends twice
+TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '确认并提交本次回应', exact: true })[22m
+[2m    - locator resolved to <button>确认并提交本次回应</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m  - element was detached from the DOM, retrying[22m
+
+ ❯ artifacts/w04-human-native-journey-development/isolated.test.ts:42:1245
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 13 passed | 4 skipped (18)
+   Start at  02:51:34
+   Duration  137.74s (transform 5.82s, setup 433ms, import 24.49s, tests 111.99s, environment 0ms)
+

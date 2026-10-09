@@ -1,3 +1,4 @@
+import {eraseMandateActivationMaterial} from "./mandate-activation-cleanup.js";
 import { erasePersonalDataScope } from "./personal-data-cleanup.js";
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import type Database from "better-sqlite3";
@@ -596,6 +597,7 @@ export class PersonalVault {
           this.attachmentErase(attachment.attachment_id);
         }
       }
+      eraseMandateActivationMaterial(this.db,this,{recordIds:[...deleted]},time);
       erasePersonalDataScope(this.db,this,{recordIds:[...deleted]},time);
       redactPersonalDispatchRecords(this.db, this, [...deleted], time);
       return { deleted: [...deleted], externalRetention: "not_erased" as const };

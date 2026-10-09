@@ -1,4 +1,6 @@
 export const personalHttpRoutes = [
+ {method:"GET",url:"/v3/owner/personal/mandate-budget",useCase:"personal.mandateBudget"},
+ {method:"POST",url:"/v3/owner/personal/mandate-preview",useCase:"personal.mandatePreview"},
  {method:"GET",url:"/v3/owner/personal/human-draft",useCase:"personal.humanDraft"},
  {method:"POST",url:"/v3/owner/personal/human-draft",useCase:"personal.saveHumanDraft"},
  {method:"GET",url:"/v3/owner/personal/human-sources",useCase:"personal.humanSources"},

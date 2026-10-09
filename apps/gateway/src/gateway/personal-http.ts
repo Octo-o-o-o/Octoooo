@@ -37,7 +37,7 @@ export async function personalHttp(method: string, url: URL, context: {
   const path = url.pathname.slice("/v3/owner/personal/".length);
   if(["human-draft","decision-auth","human-requests","human-history","human-version","human-sources","human-actions","decision-session"].includes(path))return personalHumanHttp(method,url,context);
   if(["data-grants","data-contexts"].includes(path)){if(!context.data||!context.dispatch)throw new HttpError(503,"资料授权服务未就绪");return personalDataHttp(method,url,{...context,data:context.data,dispatch:context.dispatch});}
-  if (["mandates","mandate-actions","mandate-history","mandate-version"].includes(path)) return personalMandateHttp(method,url,context);
+  if (["mandates","mandate-actions","mandate-history","mandate-version","mandate-budget","mandate-preview"].includes(path)) return personalMandateHttp(method,url,context);
   if (["cases", "case-actions", "case-history", "case-version", "case-obligations", "case-obligation-actions", "case-obligation-history", "case-obligation-version"].includes(path)) return personalCaseHttp(method,url,context);
   if (["attachments", "attachment-content", "attachment-actions", "attachment-links"].includes(path)) return personalAttachmentHttp(method, url, context);
   if (path === "export-content") return personalExportHttp(url, context);

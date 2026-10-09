@@ -1,8 +1,15 @@
+import {migratePersonalAuthMaintenance} from "./personal-auth-maintenance-schema.js";
 import { migrateMandateReviewSchema } from "./mandate-review-schema.js";
 import type Database from "better-sqlite3";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+ {table:"personal_mandate_challenges",content:"encrypted_reference",restore:"quarantine"},
+{table:"personal_auth_gc_sequence",content:"metadata_only",restore:"retain"},
+{table:"personal_auth_gc_state",content:"metadata_only",restore:"retain"},
+{table:"personal_auth_gc_nodes",content:"metadata_only",restore:"retain"},
+{table:"personal_auth_gc_edges",content:"metadata_only",restore:"retain"},
+
  {table:"personal_human_drafts",content:"encrypted_reference",restore:"retain"},
  {table:"personal_recovery_confirmation",content:"metadata_only",restore:"retain"},
  {table:"personal_auth_credentials",content:"encrypted_reference",restore:"quarantine"},
@@ -104,6 +111,8 @@ export function migratePersonalSchema(db: Database.Database): void {
       authority_epoch INTEGER NOT NULL, vault_generation INTEGER NOT NULL,
       restriction_sequence INTEGER NOT NULL DEFAULT 0, restore_quarantined INTEGER NOT NULL DEFAULT 0
     );
+    CREATE TABLE IF NOT EXISTS personal_mandate_challenges(id TEXT PRIMARY KEY,mandate_id TEXT NOT NULL,space_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL,consumed INTEGER NOT NULL CHECK(consumed IN(0,1)),quarantined INTEGER NOT NULL CHECK(quarantined IN(0,1)),expires_at INTEGER NOT NULL);
+    CREATE TRIGGER IF NOT EXISTS mandate_challenge_immutable BEFORE UPDATE ON personal_mandate_challenges WHEN NEW.id!=OLD.id OR NEW.mandate_id!=OLD.mandate_id OR NEW.space_id!=OLD.space_id OR NEW.object_id!=OLD.object_id OR NEW.expires_at!=OLD.expires_at OR NEW.consumed<OLD.consumed OR NEW.quarantined<OLD.quarantined OR NEW.revision<OLD.revision BEGIN SELECT RAISE(ABORT,'mandate activation identity cannot revive'); END;
     CREATE TABLE IF NOT EXISTS personal_objects (
       id TEXT PRIMARY KEY, kind TEXT NOT NULL, space_id TEXT NOT NULL, revision INTEGER NOT NULL,
       state TEXT NOT NULL, envelope TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
@@ -416,6 +425,7 @@ CREATE TRIGGER IF NOT EXISTS personal_human_source_auth_page_update AFTER UPDATE
 CREATE TRIGGER IF NOT EXISTS personal_human_source_auth_page_delete AFTER DELETE ON personal_human_sources BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
 `);
   migrateMandateReviewSchema(db);
+    migratePersonalAuthMaintenance(db);
   }).immediate();
 }
 
@@ -431,6 +441,7 @@ export function personalClockFloor(db: Database.Database): number {
 export function quarantinePersonalWork(db: Database.Database): Record<string, number> {
   const changes: Record<string, number> = {};
   const exists = (table: string) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table);
+  if(exists("personal_mandate_challenges"))changes.personal_mandate_challenges=db.prepare("UPDATE personal_mandate_challenges SET quarantined=1").run().changes;
   if (exists("personal_vault")) changes.personal_vault = db.prepare(`UPDATE personal_vault SET
     authority_epoch=authority_epoch+1, vault_generation=vault_generation+1, restore_quarantined=1`).run().changes;
   if (exists("personal_dispatches")) changes.personal_dispatches = db.prepare(`UPDATE personal_dispatches SET
@@ -445,5 +456,6 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
   for(const table of ["personal_data_grants","personal_data_contexts"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
   if(exists("personal_auth_credentials"))changes.personal_auth_credentials=db.prepare("UPDATE personal_auth_credentials SET active=0,revision=revision+1 WHERE active=1").run().changes;
   if(exists("personal_auth_ceremonies"))changes.personal_auth_ceremonies=db.prepare("UPDATE personal_auth_ceremonies SET state='quarantined'").run().changes;
+  if(exists("personal_auth_gc_state"))changes.personal_auth_gc_state=db.prepare("UPDATE personal_auth_gc_state SET phase='reset',boundary='',error=NULL WHERE singleton=1").run().changes;
   return changes;
 }

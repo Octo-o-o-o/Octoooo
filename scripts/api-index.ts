@@ -22,7 +22,7 @@ const responseContracts: Record<string, string> = {
  "personal.decisionSession":"owner/personal-decision-session",
 
  "personal.dataGrant":"owner/personal-data-grant","personal.dataContext":"owner/personal-data-context",
- "personal.mandates":"owner/personal-mandates","personal.createMandate":"owner/personal-mandate","personal.mandateAction":"owner/personal-mandate","personal.mandateHistory":"owner/personal-mandate-history","personal.mandateVersion":"owner/personal-mandate-version",
+ "personal.mandates":"owner/personal-mandates","personal.createMandate":"owner/personal-mandate","personal.mandateAction":"owner/personal-mandate","personal.mandateHistory":"owner/personal-mandate-history","personal.mandateVersion":"owner/personal-mandate-version","personal.mandateBudget":"owner/personal-mandate-budget","personal.mandatePreview":"owner/personal-mandate-preview",
  "personal.obligations":"owner/personal-obligations", "personal.createObligation":"owner/personal-obligation", "personal.obligationAction":"owner/personal-obligation", "personal.obligationHistory":"owner/personal-obligation-history", "personal.obligationVersion":"owner/personal-obligation-version",
   "personal.cases":"owner/personal-cases", "personal.createCase":"owner/personal-case", "personal.caseAction":"owner/personal-case-action", "personal.caseHistory":"owner/personal-case-history", "personal.caseVersion":"owner/personal-case-version",
   "personal.localUnlockStatus": "owner/personal-local-unlock", "personal.localUnlockManage": "owner/personal-local-unlock",

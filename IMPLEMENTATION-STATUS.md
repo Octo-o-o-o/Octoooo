@@ -22,8 +22,8 @@
 | W01 | in_progress | 领域合同、安全不变量与威胁模型 |
 | W02 | in_progress | legacy 入口依赖解析/参考原型 lint 修复；工具链隔离实测；持久出站底座 |
 | W03 | in_progress | 已接生产 Owner API 的加密资料、来源/候选/删除/空间；TXT/Markdown/JSON 候选导入接线；完整性能、密钥和历史往返仍待完成 |
-| W04 | in_progress | Case 加密聚合、历史/控制、唯一 Grant 关联及 Owner HTTP/全页已接线；Obligation/本人结项已接线且已回归；Mandate生产增量56项通过，完整委托UI/真实compiler/原生本人请求仍在实现 |
-| W05 | not_started | 等待处理/披露合同与受控 MCP 接线 |
+| W04 | in_progress | Case 加密聚合、历史/控制、唯一 Grant 关联及 Owner HTTP/全页已接线；Obligation/本人结项已接线且已回归；Mandate完整管理/共享强认证、Human原生请求与维护已接线；真实compiler及完整原生UI故障旅程仍在实现 |
+| W05 | in_progress | 两类资料许可已正式接线；官方SDK双wire隔离兼容实测，真实MCP主体授权/资料消费仍待实现 |
 | W06 | in_progress | 正式 React 个人资料与文件导入页面接真实 API，尚非完整首页/onboarding/成果 |
 | W07—W17 | not_started | 按冻结依赖推进，未以历史证据结项 |
 
@@ -213,3 +213,12 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - 完整gate182719 build过但fixture lint6fail停止；后续lint/type/受影响服务已定向过，尚未重新完整gate。privacy cleanup类型循环已改窄port，373文件1578边验证过。
 - Mandate冻结ZIP SHA57de42b08d7ab5159b99b285aa762789298bf189b19adef4c15006efdf6047b4已CRC核验250成员；33映射路径和maintenance5文件合并为37唯一路径暂存artifacts/mandate-maintenance-root-stage，尚未应用。已解composition共享auth接线及schema registry加法冲突，保留原始输入。下一步验收stage并应用，更新生成物后测真实共享WebAuthn激活与维护。
 - 原生stdio→完整回应UI→实际JSONRPC worker旅程正由provider在新ignored目录运行；其他agent继续资料双授权管理UI/history/read-model与全key轮换。没有真实外部账户/7天观察/最终四路review/签名RC/发布完成声明。
+
+## 当前持续推进点（2026-10-10 02:49）
+
+- Mandate完整管理页与共享WebAuthn强激活已正式接线；真实compiler仍unsupported，草案不可越权激活。根实际共同运行时签名/激活审计回滚测试通过。38项领域/HTTP复验、架构与lint通过；修代理类型后type通过。
+- 正式dist登录导航Mandate旅程三引擎3/3通过；首轮代理漏登录API失败保留。来源旧隔离bundle测试已改为正式产物；截图已目视核对，未将页面可用冒称品牌及全产品完成。
+- 认证过期密文保留维护生产启停已接，持久HMAC图/触发序列/32行批次；独立发现并修正sweep隐藏长扫描，真实一万加密记录及其他维护19项通过。历史/已消费/unknown证据保留。
+- 增量详情与原始快照见 mandate-maintenance-increment.md；完整gate准备执行。受管stdio Human浏览器旅程、完整资料授权Owner页、全Vault密钥轮换仍在独立实现/回归。W00—W17未关闭、无最终四角度验收/真实provider PASS/签名RC/上线。
+
+2026-10-10 02:59：185025873754Z完整gate通过，163文件1754pass/2skip，sourceChanged=false、artifactChanged=true（实际build）。Mandate正式浏览器三引擎已单跑3/3；新增Human完整旅程仍在隔离修竞态后复验。继续DataOwner/密钥轮换集成和W05，未改变整体in_progress。

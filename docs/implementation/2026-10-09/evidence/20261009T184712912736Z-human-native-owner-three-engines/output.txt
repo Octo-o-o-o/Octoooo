@@ -1,0 +1,36 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/w04-human-native-journey-development/isolated.test.ts (6 tests | 1 failed) 44754ms
+   × UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin 17787ms
+ ❯ |webkit| artifacts/w04-human-native-journey-development/isolated.test.ts (6 tests | 1 failed | 2 skipped) 38815ms
+   × UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin 18915ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/w04-human-native-journey-development/isolated.test.ts > UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin
+TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '确认并提交本次回应', exact: true })[22m
+
+ ❯ artifacts/w04-human-native-journey-development/isolated.test.ts:41:612
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |webkit| artifacts/w04-human-native-journey-development/isolated.test.ts > UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin
+TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '确认并提交本次回应', exact: true })[22m
+
+ ❯ artifacts/w04-human-native-journey-development/isolated.test.ts:41:612
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 12 passed | 4 skipped (18)
+   Start at  02:47:15
+   Duration  128.31s (transform 5.11s, setup 418ms, import 15.54s, tests 111.71s, environment 0ms)
+

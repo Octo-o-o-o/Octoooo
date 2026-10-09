@@ -1,0 +1,810 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-mandate-preview:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "state": {
+      "const": "requires_operation_authentication"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nodeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "installationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "caseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mandateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sessionRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "mandateRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "controlGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "hardConstraintsRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "hostRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "authorityEpoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "vaultGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "restrictionSequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "kind": {
+          "const": "mandate_activation"
+        },
+        "effectDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "presentationDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "nodeId",
+        "ownerId",
+        "sessionId",
+        "installationId",
+        "spaceId",
+        "caseId",
+        "mandateId",
+        "sessionRevision",
+        "mandateRevision",
+        "controlGeneration",
+        "hardConstraintsRevision",
+        "hostRevision",
+        "authorityEpoch",
+        "vaultGeneration",
+        "restrictionSequence",
+        "expiresAt",
+        "kind",
+        "effectDigest",
+        "presentationDigest"
+      ]
+    },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mandateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2251799813685247
+        },
+        "proposal": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clientId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+            },
+            "caseId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+            },
+            "spaceId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+            },
+            "caseRevision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "rawStatement": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            },
+            "interpretation": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8192
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "trigger": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "answer_confirmed",
+                      "choose_within_mandate",
+                      "ask_followup",
+                      "query_status"
+                    ]
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+                  },
+                  "compiledActionRef": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+                  },
+                  "maxCostMicros": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "workUnits": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "purpose",
+                  "compiledActionRef",
+                  "maxCostMicros",
+                  "workUnits"
+                ]
+              },
+              "maxItems": 32,
+              "minItems": 1
+            },
+            "processorReadGrantIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+              },
+              "maxItems": 100,
+              "uniqueItems": true
+            },
+            "recipientDisclosureGrantIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+              },
+              "maxItems": 100,
+              "uniqueItems": true
+            },
+            "maxActions": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "maxFollowups": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxCostMicros": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxWorkUnits": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "deadline": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "cooldownMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "clientId",
+            "caseId",
+            "spaceId",
+            "caseRevision",
+            "rawStatement",
+            "interpretation",
+            "trigger",
+            "actions",
+            "processorReadGrantIds",
+            "recipientDisclosureGrantIds",
+            "maxActions",
+            "maxFollowups",
+            "maxCostMicros",
+            "maxWorkUnits",
+            "deadline",
+            "cooldownMs"
+          ]
+        },
+        "hardConstraints": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "actionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "descriptor": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "caseId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "spaceId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "hostId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "connectionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "sessionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "nativeSourceRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "communicationHostKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "compilerVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "triggerRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "causalRootRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "hostRevision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2251799813685247
+                  },
+                  "expiresAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2251799813685247
+                  },
+                  "workUnits": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2251799813685247
+                  },
+                  "parameterDigest": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "effectSchemaDigest": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "nativeRequestId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "recordIds": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "processorReadGrantIds": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "recipientDisclosureGrantIds": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "effectPresentation": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "operation": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2048
+                      },
+                      "target": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2048
+                      },
+                      "recipient": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2048
+                      },
+                      "parameters": {
+                        "type": "object",
+                        "maxProperties": 64,
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 4096
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "operation",
+                      "target",
+                      "recipient",
+                      "parameters"
+                    ]
+                  },
+                  "dataContextId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "ref",
+                  "caseId",
+                  "spaceId",
+                  "hostId",
+                  "connectionId",
+                  "sessionId",
+                  "nativeSourceRef",
+                  "kind",
+                  "purpose",
+                  "communicationHostKey",
+                  "compilerVersion",
+                  "triggerRef",
+                  "causalRootRef",
+                  "hostRevision",
+                  "expiresAt",
+                  "workUnits",
+                  "parameterDigest",
+                  "effectSchemaDigest",
+                  "nativeRequestId",
+                  "recordIds",
+                  "processorReadGrantIds",
+                  "recipientDisclosureGrantIds",
+                  "effectPresentation"
+                ]
+              },
+              "privacy": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "contextId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "digest": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "processingPurpose": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "recordRevisions": {
+                        "type": "object",
+                        "maxProperties": 100,
+                        "additionalProperties": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "fields": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "text",
+                            "kind",
+                            "semanticKey",
+                            "validUntil"
+                          ]
+                        }
+                      },
+                      "expiresAt": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "byteLength": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "processor": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "grantId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "grantRevision": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "principal": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "providerId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "installationId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "hostKeyId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "hostId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "connectionId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "sessionId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "audience": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "revision": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "locality": {
+                                "enum": [
+                                  "local",
+                                  "remote"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "providerId",
+                              "installationId",
+                              "hostKeyId",
+                              "hostId",
+                              "connectionId",
+                              "sessionId",
+                              "audience",
+                              "revision",
+                              "locality"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "grantId",
+                          "grantRevision",
+                          "principal"
+                        ]
+                      },
+                      "recipient": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "grantId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "grantRevision": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "principal": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "providerId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "installationId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "hostKeyId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "hostId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "connectionId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "sessionId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "audience": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "revision": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "locality": {
+                                "enum": [
+                                  "local",
+                                  "remote"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "providerId",
+                              "installationId",
+                              "hostKeyId",
+                              "hostId",
+                              "connectionId",
+                              "sessionId",
+                              "audience",
+                              "revision",
+                              "locality"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "grantId",
+                          "grantRevision",
+                          "principal"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "contextId",
+                      "digest",
+                      "processingPurpose",
+                      "recordRevisions",
+                      "fields",
+                      "expiresAt",
+                      "byteLength",
+                      "processor",
+                      "recipient"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "actionId",
+              "descriptor",
+              "privacy"
+            ]
+          }
+        }
+      },
+      "required": [
+        "mandateId",
+        "revision",
+        "proposal",
+        "hardConstraints",
+        "effects"
+      ]
+    }
+  },
+  "required": [
+    "state",
+    "target",
+    "presentation"
+  ]
+}

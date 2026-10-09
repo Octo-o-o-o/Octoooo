@@ -1,6 +1,6 @@
 // Review correction: budget fixtures contain no private records or pretend privacy Grant IDs; T03.484 tests those IDs fail closed.
 import Database from "better-sqlite3";
-import { randomUUID } from "node:crypto";
+import { createHash,randomUUID } from "node:crypto";
 import { expect,it } from "vitest";
 import { PersonalVault } from "../apps/gateway/src/adapters/sqlite/personal-vault.js";
 import { PersonalCases } from "../apps/gateway/src/adapters/sqlite/personal-cases.js";
@@ -13,10 +13,14 @@ async function fixture(database?:Database.Database){
  const facts=new Map<string,CompiledMandateAction>();for(const id of ["one","two"])facts.set(id,{ref:id,caseId:c.id,spaceId:c.spaceId,hostRevision:1,hostId:"host",connectionId:"connection",sessionId:"session",nativeRequestId:null,nativeSourceRef:"synthetic-source",kind:"ask_followup",purpose:"reply",parameterDigest:dispatchEffectDigest(payload),recordIds:[],processorReadGrantIds:[],recipientDisclosureGrantIds:[],effectSchemaDigest:"a".repeat(64),expiresAt:now+100000,communicationHostKey:"owner",compilerVersion:"synthetic-fixed-schema-v1",triggerRef:"event-"+id,causalRootRef:"root",workUnits:1});
  const mandates=new PersonalMandates(db,vault,{verify(ref){const value=facts.get(ref);if(!value)throw new Error("no authenticated fact");return structuredClone(value);}}),dispatch=new PersonalDispatch(db,vault,()=>now,mandates);
  const input:MandateProposal={clientId:randomUUID(),caseId:c.id,spaceId:c.spaceId,caseRevision:1,rawStatement:"ask only bounded questions",interpretation:null,trigger:"new authenticated source facts only",actions:["one","two"].map(id=>({id,kind:"ask_followup" as const,purpose:"reply",compiledActionRef:id,maxCostMicros:5,workUnits:1})),processorReadGrantIds:[],recipientDisclosureGrantIds:[],maxActions:1,maxFollowups:1,maxCostMicros:5,maxWorkUnits:1,deadline:now+90000,cooldownMs:0};
- const draft=mandates.propose(input,"owner",expected),active=mandates.activate(c.spaceId,draft.id,1,"owner",expected),host={hostId:"host",connectionId:"connection"};
+ // Explicit synthetic operation authority for these existing budget/deletion contract tests only.
+ for(const fact of facts.values())fact.effectPresentation={operation:"synthetic bounded follow-up",target:"public fixture",recipient:"synthetic host",parameters:{slot_id:"slot-1"}};
+ const auth={requirePrincipal:()=>({ownerId:"owner",sessionId:"synthetic-session",installationId:"synthetic-installation",sessionRevision:1}),verifyOperation:(proof:string,target:unknown)=>{if(!db.inTransaction||proof!==createHash("sha256").update(JSON.stringify(target)).digest("hex"))throw new Error("Synthetic operation proof mismatch");}};mandates.attachActivationAuthentication(auth);
+ const activateReviewed=(id:string)=>{const preview=mandates.previewActivation(c.spaceId,id,1,expected);return mandates.activate(c.spaceId,id,1,"owner",expected,{challengeId:preview.target.id,presentationDigest:preview.target.presentationDigest,proofRef:createHash("sha256").update(JSON.stringify(preview.target)).digest("hex")});};
+ const draft=mandates.propose(input,"owner",expected),active=activateReviewed(draft.id),host={hostId:"host",connectionId:"connection"};
  const grant=(actionId:string)=>dispatch.createGrant({...host,sessionId:"session",nativeRequestId:null,spaceId:c.spaceId,purpose:"reply",recordIds:[],parameterDigest:dispatchEffectDigest(payload),expiresAt:now+80000,maxCalls:10,maxCostMicros:100,costUnit:"test",caseBinding:{caseId:c.id,spaceId:c.spaceId,controlGeneration:1,hardConstraintsRevision:1},mandateBinding:{mandateId:active.id,mandateRevision:active.revision,actionId}});
  const enqueue=(id:string,g:ReturnType<typeof grant>)=>dispatch.enqueue({id,grantId:g.id,grantRevision:g.revision,...host,sessionId:"session",nativeRequestId:null,recordRevisions:{},expiresAt:now+70000,maxCostMicros:5,payload});
- return {db,vault,cases,c,expected,facts,mandates,dispatch,input,active,host,grant,enqueue,advance:(n:number)=>{now+=n;},close:()=>{vault.dispose();db.close();}};
+ return {auth,activateReviewed,db,vault,cases,c,expected,facts,mandates,dispatch,input,active,host,grant,enqueue,advance:(n:number)=>{now+=n;},close:()=>{vault.dispose();db.close();}};
 }
 it("UPGRADE.T03.450 all grants compete for one atomic mandate budget and unknown never frees it",async()=>{
  const f=await fixture();try{const a=f.grant("one"),b=f.grant("two");f.enqueue("one",a);f.enqueue("two",b);
@@ -33,7 +37,7 @@ it("UPGRADE.T03.451 audit failure rolls shared and Grant reservations back; revo
 });
 it("UPGRADE.T03.452 missing real compiler and changed native effect never gain representative authority",async()=>{
  const f=await fixture();try{
-  const blocked=new PersonalMandates(f.db,f.vault),p=blocked.propose({...f.input,clientId:randomUUID()},"candidate",f.expected);expect(()=>blocked.activate(f.c.spaceId,p.id,1,"candidate",f.expected)).toThrow("本人");expect(()=>blocked.activate(f.c.spaceId,p.id,1,"owner",f.expected)).toThrow("尚未接通");expect(blocked.get(f.c.spaceId,p.id).state).toBe("draft");
+  const blocked=new PersonalMandates(f.db,f.vault),p=blocked.propose({...f.input,clientId:randomUUID()},"candidate",f.expected);expect(()=>blocked.activate(f.c.spaceId,p.id,1,"candidate",f.expected)).toThrow("本人");blocked.attachActivationAuthentication(f.auth);expect(()=>blocked.previewActivation(f.c.spaceId,p.id,1,f.expected)).toThrow("尚未接通");expect(blocked.get(f.c.spaceId,p.id).state).toBe("draft");
   const g=f.grant("one");f.enqueue("effect",g);const permit=f.dispatch.admit("effect",f.host).permit!;f.facts.get("one")!.parameterDigest="b".repeat(64);expect(()=>f.dispatch.consumePermit("effect",f.host,permit.token)).toThrow();expect(f.dispatch.inspect("effect").state).toBe("unknown");expect(f.mandates.inspectBudget(f.c.spaceId,f.active.id).actionsReserved).toBe(1);
  }finally{f.close();}
 });

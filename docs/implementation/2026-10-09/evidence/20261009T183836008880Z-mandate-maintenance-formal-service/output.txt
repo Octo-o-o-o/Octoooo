@@ -1,0 +1,32 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-mandate-activation.test.ts" "tests/personal-mandate-activation-http.test.ts" "tests/personal-mandates.test.ts" "tests/personal-mandates-review.test.ts" "tests/personal-mandates-gateway.test.ts" "tests/personal-auth-maintenance.test.ts" "tests/personal-human-auth-erasure.test.ts" "tests/personal-human-draft-reference.test.ts" "tests/personal-data-access.test.ts" "tests/api-entrypoints.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-mandates-gateway.test.ts (2 tests | 2 failed) 886ms
+   × UPGRADE.T03.459 real node Mandate Owner API keeps native compilation unsupported and generations strict 447ms
+   × UPGRADE.T03.459 real fastify Mandate Owner API keeps native compilation unsupported and generations strict 438ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-mandates-gateway.test.ts > UPGRADE.T03.459 real node Mandate Owner API keeps native compilation unsupported and generations strict
+ FAIL  |node| tests/personal-mandates-gateway.test.ts > UPGRADE.T03.459 real fastify Mandate Owner API keeps native compilation unsupported and generations strict
+AssertionError: expected 400 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 400
+
+ ❯ tests/personal-mandates-gateway.test.ts:18:162
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  2 failed | 87 passed (89)
+   Start at  02:38:40
+   Duration  16.23s (transform 3.04s, setup 504ms, import 11.93s, tests 17.41s, environment 1ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

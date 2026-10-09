@@ -282,6 +282,13 @@ export interface PersonalHumanRequestHistory {id:string;caseId:string;spaceId:st
 export interface PersonalHumanRequestVersion {historical:true;request:PersonalHumanRequest}
 export interface PersonalHumanPresentationResult {presentation:PersonalDecisionPresentation;challenge:{id:string;expiresAt:number}}
 
+export interface PersonalMandateEffectPresentation {operation:string;target:string;recipient:string;parameters:Record<string,string|number|boolean|null>}
+export interface PersonalMandateActivationTarget extends PersonalWriteBoundary {kind:"mandate_activation";id:string;ownerId:string;sessionId:string;installationId:string;sessionRevision:number;spaceId:string;caseId:string;mandateId:string;mandateRevision:number;controlGeneration:number;hardConstraintsRevision:number;hostRevision:number;effectDigest:string;presentationDigest:string;expiresAt:number}
+export interface PersonalMandateActivationPreview {state:"requires_operation_authentication";target:PersonalMandateActivationTarget;presentation:{mandateId:string;revision:number;proposal:PersonalMandateProposal;hardConstraints:string[];effects:Array<{actionId:string;privacy:PersonalMandateDataPresentation|null;descriptor:{effectPresentation?:PersonalMandateEffectPresentation;hostId:string;connectionId:string;sessionId:string;nativeRequestId:string|null;purpose:string;parameterDigest:string;effectSchemaDigest:string;compilerVersion:string;processorReadGrantIds:string[];recipientDisclosureGrantIds:string[];recordIds:string[]}}>}}
+export interface PersonalMandateBudgetSnapshot {spaceId:string;id:string;revision:number;budget:PersonalMandateBudget}
+
+export interface PersonalMandateDataPrincipal {id:string;revision:number;locality:"local"|"remote";providerId:string;installationId:string;hostKeyId:string;hostId:string;connectionId:string;sessionId:string;audience:string}
+export interface PersonalMandateDataPresentation {contextId:string;digest:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:Array<"text"|"kind"|"semanticKey"|"validUntil">;expiresAt:number;byteLength:number;processor:{grantId:string;grantRevision:number;principal:PersonalMandateDataPrincipal};recipient:{grantId:string;grantRevision:number;principal:PersonalMandateDataPrincipal}}
 // Append to protocol/src/personal-node.ts after the frozen HumanRequest increment.
 export interface PersonalDecisionAuthenticator {id:string;label:string;deviceType:"singleDevice"|"multiDevice";backedUp:boolean;createdAt:number}
 export type PersonalDecisionAuthStatus={available:false;reason:"node_not_configured"}|{available:true;origin:string;rpId:string;verification:"webauthn_uv";hardwareAttestation:false;credentials:PersonalDecisionAuthenticator[]};

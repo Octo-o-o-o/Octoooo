@@ -1,3 +1,4 @@
+import {mandateOperationTargets,attachMandateOperationAuthentication} from "./mandate-operation-authentication.js";
 import { PersonalHumanRuntime } from "./personal-human-runtime.js";
 import { PersonalDataAccess } from "../adapters/sqlite/personal-data-access.js";
 import { LocalDataPrincipals } from "../adapters/sqlite/personal-data-principals.js";
@@ -60,7 +61,8 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalData = new PersonalDataAccess(store.database,personal,new LocalDataPrincipals(personal));
   const personalCases = new PersonalCases(store.database, personal);
   const personalMandates = new PersonalMandates(store.database, personal);
-  const personalHuman=new PersonalHumanRuntime(store.database,personal,personalCases,agentInput,()=>createHash("sha256").update(config.ownerToken).digest("hex"),config.personalWebAuthn);
+  const personalHuman=new PersonalHumanRuntime(store.database,personal,personalCases,agentInput,()=>createHash("sha256").update(config.ownerToken).digest("hex"),config.personalWebAuthn,mandateOperationTargets(store.database,personalMandates));
+  attachMandateOperationAuthentication(personalMandates,personalHuman);
   const personalDispatch = new PersonalDispatch(store.database, personal, undefined, personalMandates,personalHuman.decisions);
   personalMandates.attachDataAccess(personalData);personalDispatch.attachDataAccess(personalData);
   const personalImport = new PersonalImport(store.database, personal);

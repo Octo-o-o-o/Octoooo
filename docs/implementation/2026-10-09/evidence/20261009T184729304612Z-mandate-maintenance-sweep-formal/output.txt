@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-auth-maintenance-sweep.test.ts" "tests/personal-auth-maintenance.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Start at  02:47:33
+   Duration  7.38s (transform 494ms, setup 302ms, import 1.72s, tests 9.65s, environment 0ms)
+

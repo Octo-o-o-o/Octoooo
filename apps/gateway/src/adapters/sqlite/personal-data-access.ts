@@ -1,3 +1,4 @@
+import type {MandateDataPresentation} from "./data-access-types.js";
 import type Database from "better-sqlite3";
 import type { PersonalWriteBoundary, PersonalRecord } from "@anyvia/contracts/types";
 import type { PersonalVault } from "./personal-vault.js";
@@ -131,6 +132,11 @@ export class PersonalDataAccess {
       this.validate(c.id,{hostId:compiled.hostId,connectionId:compiled.connectionId,sessionId:compiled.sessionId,nativeRequestId:null,spaceId:compiled.spaceId,purpose:compiled.purpose,recordIds:compiled.recordIds,parameterDigest:compiled.parameterDigest,expiresAt:compiled.expiresAt,maxCalls:1,maxCostMicros:0,costUnit:"data-delivery-only",caseBinding:{caseId:compiled.caseId,spaceId:compiled.spaceId,controlGeneration:c.controlGeneration,hardConstraintsRevision:c.hardConstraintsRevision}},time);
       if(!equal(compiled.processorReadGrantIds,[c.processorGrantId])||!equal(compiled.recipientDisclosureGrantIds,[c.disclosureGrantId]))fail("编译的两类资料授权引用不匹配");
     });
+  }
+  /** Owner-only activation presentation, after the exact same scope/identity validation as Dispatch. */
+  mandatePresentation(compiled:Parameters<PersonalDataAccess["assertMandateContext"]>[0]):MandateDataPresentation {
+    this.assertMandateContext(compiled);const c=this.context(compiled.spaceId,compiled.dataContextId!),processor=this.grant(c.spaceId,c.processorGrantId),recipient=this.grant(c.spaceId,c.disclosureGrantId);
+    return structuredClone({contextId:c.id,digest:c.digest,processingPurpose:c.processingPurpose,recordRevisions:c.recordRevisions,fields:c.fields,expiresAt:c.expiresAt,byteLength:c.byteLength,processor:{grantId:processor.id,grantRevision:processor.revision,principal:processor.principal},recipient:{grantId:recipient.id,grantRevision:recipient.revision,principal:recipient.principal}});
   }
   /** No raw external payload API: the authoritative outbox owns the actual immutable bytes. */
   enqueue(dispatch:PersonalDispatch,spaceId:string,contextId:string,expected:PersonalWriteBoundary){

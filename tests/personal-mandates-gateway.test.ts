@@ -4,7 +4,7 @@ import {validOwnerHttpContract} from "@anyvia/contracts/owner";
 import type {PersonalCase,PersonalMandate,PersonalMandateProposal} from "@anyvia/contracts/types";
 import {owner,source,r6Gateway} from "./helpers/r6-gateway.js";
 it.each(["node","fastify"] as const)("UPGRADE.T03.459 real %s Mandate Owner API keeps native compilation unsupported and generations strict",{timeout:30000},async transport=>{
- const f=await r6Gateway(undefined,{transport}),base="/v3/owner/personal/";
+ const f=await r6Gateway(undefined,{transport,personalWebAuthn:{origin:"https://isolated-anyvia.invalid",rpId:"isolated-anyvia.invalid"}}),base="/v3/owner/personal/";
  try{
   expect((await f.request(base+"mandates?spaceId=unified&caseId=x",source)).status).toBe(401);
   expect((await f.request(base+"mandates?spaceId=unified&caseId=x",owner)).status).toBe(423);
@@ -15,7 +15,9 @@ it.each(["node","fastify"] as const)("UPGRADE.T03.459 real %s Mandate Owner API 
   const first=await f.request(base+"mandates",owner,"POST",{expected,input});expect(first.status).toBe(200);const m=await first.json() as PersonalMandate;expect(validOwnerHttpContract("personal-mandate",m)).toBe(true);
   expect((await (await f.request(base+"mandates",owner,"POST",{expected,input})).json() as PersonalMandate).id).toBe(m.id);
   expect((await f.request(base+"mandates",owner,"POST",{expected,input:{...input,rawStatement:"changed"}})).status).toBe(409);
-  const act={expected,action:"activate",spaceId:m.spaceId,id:m.id,revision:m.revision};expect((await f.request(base+"mandate-actions",owner,"POST",act)).status).toBe(422);
+  const act={expected,action:"activate",spaceId:m.spaceId,id:m.id,revision:m.revision};expect((await f.request(base+"mandate-actions",owner,"POST",act)).status).toBe(400);
+  const session=await f.request(base+"decision-session",owner,"POST",{action:"create",expected});expect(session.status).toBe(200);
+  const preview=await fetch(f.url+base+"mandate-preview",{method:"POST",headers:{Authorization:`Bearer ${owner}`,"Content-Type":"application/json",Cookie:session.headers.get("set-cookie")!.split(";")[0]!},body:JSON.stringify({expected,spaceId:m.spaceId,id:m.id,revision:m.revision})});expect(preview.status).toBe(422);expect(await preview.text()).toContain("确定性动作编译与原生消费能力尚未接通");
   expect((await f.request(base+"mandate-actions",owner,"POST",{...act,actor:"source"})).status).toBe(400);
   const list=await (await f.request(base+`mandates?spaceId=unified&caseId=${c.id}`,owner)).json();expect(validOwnerHttpContract("personal-mandates",list)).toBe(true);expect(list.mandates).toHaveLength(1);
   const history=await (await f.request(base+`mandate-history?spaceId=unified&id=${m.id}`,owner)).json();expect(validOwnerHttpContract("personal-mandate-history",history)).toBe(true);
