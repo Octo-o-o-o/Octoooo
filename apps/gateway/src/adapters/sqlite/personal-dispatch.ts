@@ -110,6 +110,7 @@ export function redactPersonalDispatchRecords(db: Database.Database, vault: Pers
 
 /** Durable queue and final-admission authority. It performs no network calls and grants no native approval bypass. */
 interface DataAccessParticipant {
+  assertRequirementsTransfer?(contextId:string,grant:DispatchGrantInput,time:number):void;
   usesDatabase(db:Database.Database):boolean;
   commitEnqueue(contextId:string,grant:DispatchGrantInput,dispatchId:string,time:number):void;
   validate(contextId:string,grant:DispatchGrantInput,time:number):unknown;
@@ -229,7 +230,7 @@ export class PersonalDispatch {
       if (input.caseBinding !== undefined) {
         const b = input.caseBinding;
         if (!b || typeof b !== "object" || !keysOnly(b, ["caseId", "spaceId", "controlGeneration", "hardConstraintsRevision"]) || !identifier(b.caseId) || b.spaceId !== input.spaceId || !integer(b.controlGeneration,1) || !integer(b.hardConstraintsRevision,1)) throw new ClientError("事项授权绑定无效");
-        assertCaseBinding(this.db, this.vault, b);
+        assertCaseBinding(this.db, this.vault, b, input.dataBinding&&this.dataAccess?.assertRequirementsTransfer?()=>this.dataAccess!.assertRequirementsTransfer!(input.dataBinding!.contextId,input,now):undefined);
       }
       if(input.mandateBinding!==undefined){const binding=input.mandateBinding;if(!binding||!keysOnly(binding,["mandateId","mandateRevision","actionId"])||!identifier(binding.mandateId)||!integer(binding.mandateRevision,1)||!identifier(binding.actionId))throw new ClientError("委托绑定无效");if(!this.mandates)throw new ClientError("有界代表未接通",422);this.mandates.validate(binding,input,now);}
       if(input.humanBinding!==undefined){const b=input.humanBinding;if(!b||!keysOnly(b,["requestId","challengeId"])||!identifier(b.requestId)||!identifier(b.challengeId))throw new ClientError("本人回应绑定无效");if(!this.human)throw new ClientError("本人回应授权服务未接通",422);this.human.validate(input,now);}
@@ -308,7 +309,7 @@ export class PersonalDispatch {
       grant.sessionId !== b.sessionId || grant.nativeRequestId !== b.nativeRequestId || grant.parameterDigest !== b.parameterDigest || dispatchEffectDigest(intent.input.payload) !== b.parameterDigest ||
       b.expiresAt > grant.expiresAt || intent.input.maxCostMicros > grant.maxCostMicros) return fail("出站授权、代次、效果或期限已失效");
     if (grant.caseBinding) {
-      assertCaseBinding(this.db, this.vault, grant.caseBinding);
+      assertCaseBinding(this.db, this.vault, grant.caseBinding, grant.dataBinding&&this.dataAccess?.assertRequirementsTransfer?()=>this.dataAccess!.assertRequirementsTransfer!(grant.dataBinding!.contextId,grant,now):undefined);
       const link = this.db.prepare("SELECT * FROM personal_case_grants WHERE grant_id=?").get(grant.id) as {case_id:string;space_id:string;control_generation:number;hard_constraints_revision:number}|undefined;
       if (!link || link.case_id !== grant.caseBinding.caseId || link.space_id !== grant.spaceId || link.control_generation !== grant.caseBinding.controlGeneration || link.hard_constraints_revision !== grant.caseBinding.hardConstraintsRevision) return fail("事项授权关联缺失或变化");
     }
@@ -462,14 +463,15 @@ export class PersonalDispatch {
   }
 }
 
-function assertCaseBinding(db: Database.Database, vault: PersonalDispatchVault, binding: CaseGrantBinding): void {
+function assertCaseBinding(db: Database.Database, vault: PersonalDispatchVault, binding: CaseGrantBinding, assertRequirementsTransfer?:()=>void): void {
   const row = db.prepare("SELECT revision,space_id,state,control_generation,hard_constraints_revision,hard_constraints_count FROM personal_cases WHERE id=?").get(binding.caseId) as {revision:number;space_id:string;state:string;control_generation:number;hard_constraints_revision:number;hard_constraints_count:number}|undefined;
   if (!row || row.space_id !== binding.spaceId || !["open","active","waiting"].includes(row.state) || row.control_generation !== binding.controlGeneration || row.hard_constraints_revision !== binding.hardConstraintsRevision) return fail("事项已暂停、接管或限制已变化");
   const authenticated=vault.caseDispatchState(binding.spaceId,binding.caseId);
   if (!authenticated || authenticated.revision!==row.revision || authenticated.state!==row.state ||
     authenticated.controlGeneration!==row.control_generation || authenticated.hardConstraintsRevision!==row.hard_constraints_revision ||
     authenticated.hardConstraintsCount!==row.hard_constraints_count) throw new ClientError("事项授权投影与加密正文不一致",422);
-  if (!Number.isSafeInteger(row.hard_constraints_count) || row.hard_constraints_count !== 0) throw new ClientError("事项包含尚未编译的硬约束，当前不能创建或执行该事项授权",422);
+  if (!Number.isSafeInteger(row.hard_constraints_count)||row.hard_constraints_count<0)throw new ClientError("事项硬约束计数损坏",422);
+  if(row.hard_constraints_count!==0){if(!assertRequirementsTransfer)throw new ClientError("事项包含尚未编译的硬约束，当前不能创建或执行该事项授权",422);assertRequirementsTransfer();}
 }
 /** Internal restriction-only SQL boundary. Caller owns the same vault transaction/clock; never a public transaction bypass. */
 export function tightenCaseDispatches(db: Database.Database, vault: PersonalDispatchVault & { usesDatabase(db: Database.Database): boolean }, caseId: string, now: number): void {

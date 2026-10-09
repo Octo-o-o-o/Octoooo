@@ -1,3 +1,4 @@
+import type { PersonalKeyRotationJournal } from "../adapters/sqlite/personal-key-rotation-journal.js";
 import type {PersonalMcpIdentity} from "../adapters/sqlite/personal-mcp-identity.js";
 import type {PersonalMcpHttpRuntime} from "./personal-mcp-http.js";
 import type {PersonalMcpOAuthHttp} from "./personal-mcp-oauth-http.js";
@@ -151,6 +152,7 @@ interface DeviceProtocolRepository extends Pick<IdentityRepository, "getDevice" 
 }
 
 export interface GatewayProtocolContext {
+  readonly personalRotation:PersonalKeyRotationJournal|null;
   readonly personalLocalUnlock: LocalUnlockService | null;
   readonly personalHuman:PersonalHumanRuntime|null;
   readonly personalExport: PersonalExport | null;
@@ -347,10 +349,10 @@ export class GatewayProtocolAdapter {
       })) return;
 
       if (await personalHttp(method, url, {
-        mcpIdentity:this.context.personalMcpIdentity, data: this.context.personalData, human:this.context.personalHuman, mandates: this.context.personalMandates, cases: this.context.personalCases, exporter: this.context.personalExport, localUnlock: this.context.personalLocalUnlock, attachments: this.context.personalAttachments, request, response,
+        rotation:this.context.personalRotation, mcpIdentity:this.context.personalMcpIdentity, data: this.context.personalData, human:this.context.personalHuman, mandates: this.context.personalMandates, cases: this.context.personalCases, exporter: this.context.personalExport, localUnlock: this.context.personalLocalUnlock, attachments: this.context.personalAttachments, request, response,
         owner: () => this.requireStaticToken(request, this.context.config.ownerToken), vault: this.context.personal, dispatch: this.context.personalDispatch, importer: this.context.personalImport,
         // Owner authentication occurs before this reader. JSON escaping can expand the bounded plaintext.
-        readJson: () => this.readJson(request, url.pathname.endsWith("/import") ? 7 * 1024 * 1024
+        readJson: () => this.readJson(request, url.pathname.endsWith("/key-rotation") ? 16*1024 : url.pathname.endsWith("/import") ? 7 * 1024 * 1024
           : /\/(records|dispatches)$/.test(url.pathname) ? 512 * 1024 : this.context.config.maxBodyBytes),
         reply: (status, body) => this.sendJson(response, status, body),
       })) return;

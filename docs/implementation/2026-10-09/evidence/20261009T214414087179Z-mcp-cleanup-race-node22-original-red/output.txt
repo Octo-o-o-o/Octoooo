@@ -1,0 +1,62 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/mcp-cleanup-concurrency-review/review.test.ts (2 tests | 2 failed) 393ms
+   × UPGRADE.T04.875 cleanup excludes a second ledger connection until local OS removal and audit finish 240ms
+   × UPGRADE.T04.876 a revoked late token response cannot create OS key material 151ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/mcp-cleanup-concurrency-review/review.test.ts > UPGRADE.T04.875 cleanup excludes a second ledger connection until local OS removal and audit finish
+AssertionError: expected { secondFinished: true, …(2) } to deeply equal { secondFinished: false, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "error": "undefined",
++   "error": "Error: Protection cleanup changed; outcome requires inspection",
+    "keyPresent": false,
+-   "secondFinished": false,
++   "secondFinished": true,
+  }
+
+ ❯ artifacts/mcp-cleanup-concurrency-review/review.test.ts:26:65
+     24|   };
+     25|   let error:unknown;try{f.a.cleanupProtection(f.p.id);}catch(e){error=…
+     26|   expect({secondFinished,keyPresent:f.key,error:String(error)}).toEqua…
+       |                                                                 ^
+     27|   const ticket=f.b.begin(f.p.id,f.b.status(f.p.id).revision,'exchange_…
+     28|   expect(f.b.access(f.p.id,Date.now())?.token).toBe(f.tokens.access_to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  artifacts/mcp-cleanup-concurrency-review/review.test.ts > UPGRADE.T04.876 a revoked late token response cannot create OS key material
+AssertionError: expected { keyPresent: true, protectCalls: 1 } to deeply equal { keyPresent: false, protectCalls: +0 }
+
+- Expected
++ Received
+
+  {
+-   "keyPresent": false,
+-   "protectCalls": 0,
++   "keyPresent": true,
++   "protectCalls": 1,
+  }
+
+ ❯ artifacts/mcp-cleanup-concurrency-review/review.test.ts:35:58
+     33|   const ticket=f.a.begin(f.p.id,1,'exchange_pending');f.b.disable(f.p.…
+     34|   expect(()=>f.a.commit(ticket,f.tokens)).toThrow(/Late credential/);
+     35|   expect({keyPresent:f.key,protectCalls:f.protectCalls}).toEqual({keyP…
+       |                                                          ^
+     36|  }finally{f.close();}
+     37| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  05:44:17
+   Duration  818ms (transform 116ms, setup 125ms, import 109ms, tests 393ms, environment 0ms)
+

@@ -1,0 +1,45 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w07-connection-lifecycle-development/owned-runtime.probe.test.ts (1 test | 1 failed) 1032ms
+   × UPGRADE.T06.108 actual pinned owned binary diagnoses a new empty ephemeral instance without login or turn 1030ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w07-connection-lifecycle-development/owned-runtime.probe.test.ts > UPGRADE.T06.108 actual pinned owned binary diagnoses a new empty ephemeral instance without login or turn
+Error: 持久化文件不安全
+ ❯ wrapFs apps/gateway/src/private-fs.ts:240:11
+    238|       throw error;
+    239|     }
+    240|     throw new Error(fallback, { cause: error });
+       |           ^
+    241|   }
+    242| }
+ ❯ readPrivateFileSnapshotSync apps/gateway/src/private-fs.ts:962:14
+ ❯ readPrivateFileSync apps/gateway/src/private-fs.ts:1003:10
+ ❯ OwnedCodexConnections.instance artifacts/w07-connection-lifecycle-development/personal-connections-runtime.ts:21:10
+ ❯ OwnedCodexConnections.diagnose artifacts/w07-connection-lifecycle-development/personal-connections-runtime.ts:28:77
+ ❯ PersonalConnections.diagnose artifacts/w07-connection-lifecycle-development/personal-connections.ts:40:43
+ ❯ artifacts/w07-connection-lifecycle-development/owned-runtime.probe.test.ts:14:332
+
+Caused by: Error: Windows private open failed
+ ❯ openSync apps/gateway/src/windows-private-fs.ts:74:51
+ ❯ apps/gateway/src/private-fs.ts:962:39
+ ❯ wrapFs apps/gateway/src/private-fs.ts:235:12
+ ❯ readPrivateFileSnapshotSync apps/gateway/src/private-fs.ts:962:14
+ ❯ readPrivateFileSync apps/gateway/src/private-fs.ts:1003:10
+ ❯ OwnedCodexConnections.instance artifacts/w07-connection-lifecycle-development/personal-connections-runtime.ts:21:10
+ ❯ OwnedCodexConnections.diagnose artifacts/w07-connection-lifecycle-development/personal-connections-runtime.ts:28:77
+ ❯ PersonalConnections.diagnose artifacts/w07-connection-lifecycle-development/personal-connections.ts:40:43
+ ❯ artifacts/w07-connection-lifecycle-development/owned-runtime.probe.test.ts:14:332
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ENOENT' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  05:15:13
+   Duration  2.39s (transform 431ms, setup 179ms, import 944ms, tests 1.03s, environment 0ms)
+

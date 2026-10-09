@@ -1,0 +1,13 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-key-rotation" "tests/personal-controlled-tools.test.ts" "tests/personal-controlled-reports.test.ts" "tests/mcp-client-lifecycle" "tests/personal-mcp-consumer.test.ts" "tests/personal-mcp-delivery.test.ts" "tests/personal-mcp-gateway-consumer.test.ts" "tests/personal-mcp-identity.test.ts" "tests/personal-mcp-identity-http.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"case":"865","differentStableIds":true,"tokenExposedThroughWrongReference":false}
+{"case":"866","absolute":true,"duplicateHost":false,"status":400}
+{"case":"866","absolute":false,"duplicateHost":true,"status":400}
+
+ Test Files  31 passed | 1 skipped (32)
+      Tests  134 passed | 1 skipped (135)
+   Start at  05:08:38
+   Duration  80.51s (transform 3.08s, setup 855ms, import 14.79s, tests 138.06s, environment 4ms)
+

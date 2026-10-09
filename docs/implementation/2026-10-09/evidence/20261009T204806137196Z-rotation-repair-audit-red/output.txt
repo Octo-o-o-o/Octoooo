@@ -1,0 +1,52 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-repair.test.ts (2 tests | 1 failed | 1 skipped) 6157ms
+   × UPGRADE.T02.688 explicit retained-original repair survives failed checkpoint and SQLite restart, then downloads exact third-generation bytes 6156ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-repair.test.ts > UPGRADE.T02.688 explicit retained-original repair survives failed checkpoint and SQLite restart, then downloads exact third-generation bytes
+AssertionError: promise resolved "{ repairActive: true, …(21) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "cancelRequested": false,
++   "errorCode": null,
++   "filesStaged": 2,
++   "filesVerified": 2,
++   "jobId": "5d1e27b2-00e3-4b1a-89af-7b4aff5d857b",
++   "legacySuppressionRetention": false,
++   "maintenance": true,
++   "newKeyId": "vault-d73b8482-2d8b-439f-8169-5bdfcdc417ed",
++   "nodeId": "4beaff76-1164-44f2-bb26-fbc41c2f5021",
++   "objectsCompacted": 2,
++   "objectsStaged": 2,
++   "objectsVerified": 2,
++   "oldKeyId": "vault-v1",
++   "ownerId": "owner",
++   "phase": "retire",
++   "readyToActivate": false,
++   "readyToFinish": false,
++   "repairActive": true,
++   "repairFramesDone": 0,
++   "repairFramesTotal": 2,
++   "retainedManagedBlobs": 0,
++   "revision": 16,
+  }
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-repair.test.ts:17:285
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 17 skipped (18)
+      Tests  1 failed | 40 skipped (41)
+   Start at  04:48:08
+   Duration  17.83s (transform 2.15s, setup 438ms, import 7.84s, tests 6.16s, environment 2ms)
+

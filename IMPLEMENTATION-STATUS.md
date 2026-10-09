@@ -23,9 +23,10 @@
 | W02 | in_progress | legacy 入口依赖解析/参考原型 lint 修复；工具链隔离实测；持久出站底座 |
 | W03 | in_progress | 已接生产 Owner API 的加密资料、来源/候选/删除/空间；TXT/Markdown/JSON 候选导入接线；完整性能、密钥和历史往返仍待完成 |
 | W04 | in_progress | Case/Obligation/Mandate/Human正式接线；完整原生本人回应UI三引擎14pass4skip（软件UV仅Chromium）；真实query_status compiler/worker/页面已接线，15服务＋三引擎4pass2skip；未真实账号验收 |
-| W05 | in_progress | 双资料授权、历史/预算/删除、正式Owner页面已接线；96项服务与三引擎通过；MCP安装OAuth与消费者正在实现 |
-| W06 | in_progress | 正式 React 个人资料与文件导入页面接真实 API，尚非完整首页/onboarding/成果 |
-| W07—W17 | not_started | 按冻结依赖推进，未以历史证据结项 |
+| W05 | in_progress | 双资料授权、MCP安装OAuth、受控资料/回执/候选工具及Windows凭据生命周期已正式接线；Mac/Linux后端与真实产品验收继续 |
+| W06 | in_progress | 正式个人资料/文件导入已接真实 API；产品导航隔离增量真实三引擎15pass，待审查合入；完整首页/onboarding/成果继续 |
+| W07 | in_progress | 连接生命周期与Codex官方0.162.1私有owned实例/schema探测隔离实施；实际未登录，尚无真实任务往返 |
+| W08—W17 | not_started | 按冻结依赖推进，未以历史证据结项 |
 
 ## 分工与写入边界
 
@@ -239,3 +240,33 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - 全密钥轮换仍ignored：0354/0403/0420三个不可变快照；ROT01水位回退、ROT02损坏新帧后删旧副本、ROT03缺映射误判空附件均经独立反例修正，0420原690–694五项全过。正在加入显式从保留原件重建的第三代附件、崩溃续接、Owner UI与1GiB/1024帧边界实测；尚未正式整合，不宣布W03完成。
 - 受控receipt/memory候选/Case要求工具继续artifacts/w05-controlled-tools-development；严格独立OAuth scope和Owner窄grant，不能自动确认候选或解除Dispatch unknown。长期stdio登录/OS凭据引用/单次refresh崩溃恢复继续artifacts/w05-mcp-stdio-lifecycle-development；生产HTTPS节点numeric loopback回调T04.791实际已支持，不需要为假设问题修改代码。
 - 三家消费Agent账号/资格/审核分别仍未真实验收；移动/系统入口、完整onboarding、其余provider与后续工作包未被当前增量替代。继续实施，不发布、不声称全部完成。最终四角度review、7天观察、真实设备/备份、签名RC与统一上线均未完成。
+
+## 当前持续推进点（2026-10-10 05:16）
+
+- HEAD仍227097a，正式工作区已合入轮换55＋受控工具57＋Windows凭据15/安全修复5及三处fixture，共123唯一初始路径。逐路径基底/结果和正式前像位于artifacts/rotation-controlled-root-stage/apply-manifest.json及before；后续API元数据和共享类型改动由正式diff保留。详见rotation-controlled-integration.md；不可变源码包与五代独立review快照已归档到docs/implementation/2026-10-09/evidence。
+- 真正正式三project回归210834513142Z为15文件54/54，源码/制品双稳定，涵盖轮换、受控工具、原责任、资料和加密草稿旅程。**更正此前轮换“三引擎”报告：205247/205315/205338实际均Chromium，外层OCTO环境被包装器移除；旧冻结README/ZIP与上文历史声称不作为Firefox/WebKit证据。此次正式project配置才完成真实跨引擎补验。**
+- 正式服务210834514130Z为31文件134pass/1资源默认skip；完整类型210834507706Z及lint211003717064Z通过，均双稳定。初次架构边界发现journal→repair→journal类型依赖环，已抽共享types、不加豁免，211355801097Z通过；其后完整gate待跑。
+- Windows凭据配置＋DPAPI密文联合移植真实红已修为SQL稳定ID/投影绑定；OAuth callback外域absolute-form和重复Host亦严格拒绝。受控候选grant改名复活、公开授权过期请求积累及轮换审计遗漏均有真实红/绿记录。接收方自述不表示任务完成，预算unknown不释放。
+- 1GiB/1024帧实际轮换、损坏拒绝、第三代修复及全下载SHA已过；租约最高2048/结束0，没有可核实RSS结果。该资源结果早于最后仅审计增量，不冒称当前完整资源门禁。
+- 基底完整三引擎204754981714Z为332pass/7fail/11skip；5次fixture边界/时序失败已在正式54项补验中修正。两条Windows WebKit Blob音频仍是未关闭兼容失败，未跳过或伪造playing，整体浏览器门禁不能标passed。
+- W06真实Owner导航/Back及保留加密草稿正独立实现；其初期也发生引擎误标，已撤回并用明确project补验。W07连接中心/真实官方Codex稳定0.162.1隔离binary/schema握手继续，不读取日用账号，不把无账号握手当实际turn通过。Mac/Linux凭据后端继续独立编译/测试。其他provider、完整onboarding/移动/成果/用量/同步/云备份与后续W仍未由本次增量替代。
+- 下一步：本批完整gate与delivery验证、追踪/证据核对和提交，再继续W06/W07/平台接线。无完整候选、最终四角度验收、真实dot/Grok Bot/Muse PASS、签名RC或上线声明。
+
+## 当前持续推进点（2026-10-10 05:20）
+
+- 本次43项受控工具/Windows凭据正式测试已补入modern/legacy能力矩阵与证据绑定；最终provider能力仍unverified。轮换54项真实三project与134服务结果见rotation-controlled-integration.md，完整gate和实际delivery接续运行。
+- W06导航15项真正三project通过，旧回归在独立输出目录补验；未正式合入。W07实际官方Codex0.162.1空私有实例通过schema约束探测，authentication_required、networkDisabled=null、未创建thread/turn。两者隔离输入与正式生产验收区分保存。
+- Linux增量报告真实Node22.23.2 CLI/SQLite/SDK stdio刷新链路通过，待主线独立核验及整合；Mac未签名拒绝已验证，正式签名链路和保护密钥清理仍在实现。无真实消费产品/账号/设备新增PASS。
+
+## 当前持续推进点（2026-10-10 05:33）
+
+- 完整gate 20261009T212134385708Z：1911 pass / 8 fail / 3 skip；源码稳定，构建改变制品。8项均为旧raw SQL故障注入被新增轮换写者守卫提前拒绝，真实栈已保留。
+- 仅修4个测试文件：跨连接损坏测试使用真实当前PersonalVault写者及实际解锁，旧写者专测仍保留裸连接；历史旧库/损坏夹具显式移除新写者guard以抵达原完整性oracle，不修改生产守卫。213025479037Z受影响6文件49/49通过，源码/制品双稳定。完整gate需重跑；实际delivery仍待运行。
+- W06最终新导航真实三project15/15通过，冻结审查中；旧WebKit Case422曾一次超时，保持原oracle的6次诊断未复现，原因未关闭，不称既有回归全绿。Windows WebKit两项Blob媒体失败也保留。
+- Mac/Linux平台凭据19路径冻结包已独立核对全部rawbase/overlay哈希和ZIP CRC；尚未合入。Mac signed launcher信号退出码问题须窄修；签名正向Keychain仍未验证。W07继续配对/HTTP/UI/soleDispatch试运行；W08独立ACP增量开始，不将通用协议测试代替每个真实provider。
+
+## 当前持续推进点（2026-10-10 05:45）
+
+- 当前正式轮换/受控MCP/Windows凭据整合gate213339291803Z通过，198文件1919pass/3skip；实际delivery214238617468Z通过，均源码/制品双稳定。准备本批检查点提交，不是完整候选或上线。
+- Mac平台启动器信号退出码实际原生红/绿，完整固定版swift编译通过；signed Keychain正向仍未验收。新发现cleanup跨连接竞态和迟到commit孤立密钥，两项明确故障注入测试原版红/修复绿，尚待平台包正式整合；原冻结包不改写。
+- W06导航包待正式整合，下一空间/历史投影继续；W07正式官方空账号握手与生命周期继续装配；W08 ACP SDK软件transport/Human合同继续，未把软件测试计为Gemini/Cursor/Hermes账号能力。所有已有真实设备/账号/审核阻塞及两项Windows WebKit媒体、Case422未复现原因仍开放。

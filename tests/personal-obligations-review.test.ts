@@ -8,23 +8,27 @@ import { PersonalVault } from "../apps/gateway/src/adapters/sqlite/personal-vaul
 import { PersonalCases } from "../apps/gateway/src/adapters/sqlite/personal-cases.js";
 import { migratePersonalSchema, quarantinePersonalWork } from "../apps/gateway/src/adapters/sqlite/personal-schema.js";
 
-async function fixture() {
+async function fixture(currentWriter = false) {
   const directory = mkdtempSync(join(tmpdir(), "anyvia-obligation-review-"));
   const path = join(directory, "isolated.sqlite"), db = new Database(path);
   const vault = new PersonalVault(db, () => 1900000000000);
   await vault.initialize("public-independent-obligation-review");
   const writer = new Database(path), cases = new PersonalCases(db, vault), obligations = cases.obligations();
+  // A current second writer reaches the corruption oracle; legacy-writer tests
+  // retain a bare connection and must still fail closed at the database guards.
+  const writerVault = currentWriter ? new PersonalVault(writer, () => 1900000000000) : null;
+  if (writerVault) await writerVault.unlock("public-independent-obligation-review");
   const expected = { ...vault.status(), nodeId: vault.status().nodeId! };
   const c = cases.create({ clientId: randomUUID(), spaceId: "unified", rawStatement: "Owner closure review", expectations: [], hardConstraints: [] }, "owner", expected);
   const o = obligations.create({ clientId: randomUUID(), caseId: c.id, caseRevision: 1, spaceId: c.spaceId, kind: "acceptance", statement: "Verify delivery", sourceText: "Explicit Owner report", responsible: { kind: "owner", label: "Owner" }, dueAt: null }, "owner", expected);
   obligations.change(c.spaceId, c.id, o.id, 1, { kind: "resolve", reason: "Owner inspected delivery" }, "owner", expected);
   const input = { caseId: c.id, spaceId: c.spaceId, revision: 1, reason: "Close review", acceptanceText: "Owner accepts", obligationSequence: obligations.sequence(), acceptedExceptions: [] };
   return { db, writer, vault, cases, obligations, expected, c, o, input,
-    close() { writer.close(); vault.dispose(); db.close(); rmSync(directory, { recursive: true, force: true }); } };
+    close() { writerVault?.dispose(); writer.close(); vault.dispose(); db.close(); rmSync(directory, { recursive: true, force: true }); } };
 }
 
 it("UPGRADE.T03.470 a second connection erasing responsibility ciphertext invalidates an already prepared closure", async () => {
-  const f = await fixture();
+  const f = await fixture(true);
   try {
     const witness = await f.obligations.prepareClosure(f.input, "owner", f.expected);
     f.writer.prepare("UPDATE personal_objects SET envelope='' WHERE id=?").run(`case-obligation:${f.o.id}`);
@@ -114,7 +118,7 @@ it("UPGRADE.T03.476 deleting a Case also erases orphaned historical ciphertext w
 });
 
 it("UPGRADE.T03.477 migration invalidates legacy closure proofs that never observed responsibility ciphertext mutation", async () => {
-  const f = await fixture();
+  const f = await fixture(true);
   try {
     // Reconstruct the immediately preceding migration's trigger coverage only;
     // keep real tables, encryption, proof creation and the production migration.
@@ -131,7 +135,7 @@ it("UPGRADE.T03.477 migration invalidates legacy closure proofs that never obser
 });
 
 it("UPGRADE.T03.478 a fresh closure scan refuses unresolved responsibilities hidden by a legacy erased flag", async () => {
-  const f = await fixture();
+  const f = await fixture(true);
   try {
     f.obligations.change(f.c.spaceId, f.c.id, f.o.id, 2, { kind: "reopen", reason: "Delivery not actually accepted" }, "owner", f.expected);
     expect(f.obligations.get(f.c.spaceId, f.c.id, f.o.id).state).toBe("waiting_acceptance");

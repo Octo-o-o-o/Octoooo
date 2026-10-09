@@ -274,8 +274,12 @@ export async function runCli(
 ): Promise<number> {
   try {
     const command = args[0];
+    if (command && ["mcp-profile-create","mcp-login","mcp-status","mcp-logout","mcp-cleanup"].includes(command)) {
+      const {credentialCli}=await import("./adapters/mcp-client-cli.js");
+      await credentialCli(args,{write:value=>io.out(value)}); return 0;
+    }
     if (command === "mcp-stdio") {
-      if (args.length !== 1) throw new Error("用法: octo mcp-stdio；通过 ANYVIA_MCP_RESOURCE 与 ANYVIA_MCP_ACCESS_TOKEN 凭据引用配置");
+      if (args.length !== 1) throw new Error("用法: octo mcp-stdio；通过 ANYVIA_MCP_CREDENTIAL_REF 指定本机受保护配置；旧ACCESS_TOKEN仅短期兼容");
       const {runMcpStdio} = await import("./adapters/mcp-stdio.js");
       await runMcpStdio(env); return 0;
     }
@@ -706,7 +710,7 @@ export async function runCli(
 }
 
 async function main(): Promise<void> {
-  if (process.argv[2] !== "mcp-stdio") applyRuntimeEnv();
+  if (!["mcp-stdio","mcp-profile-create","mcp-login","mcp-status","mcp-logout","mcp-cleanup"].includes(process.argv[2] ?? "")) applyRuntimeEnv();
   process.exitCode = await runCli(process.argv.slice(2));
 }
 

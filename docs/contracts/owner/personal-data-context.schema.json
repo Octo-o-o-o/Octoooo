@@ -22,7 +22,7 @@
         },
         "recordCount": {
           "type": "integer",
-          "minimum": 1,
+          "minimum": 0,
           "maximum": 2251799813685247
         },
         "expiresAt": {
@@ -31,7 +31,50 @@
           "maximum": 2251799813685247
         },
         "disclosure": {
-          "enum": ["not_sent", "queued", "unknown", "handed_to_host"]
+          "enum": [
+            "not_sent",
+            "queued",
+            "unknown",
+            "handed_to_host"
+          ]
+        },
+        "recipientReports": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "report": {
+                "enum": [
+                  "received",
+                  "used"
+                ]
+              },
+              "principalId": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "observedAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "evidence": {
+                "const": "authenticated_principal_report"
+              }
+            },
+            "required": [
+              "id",
+              "report",
+              "principalId",
+              "observedAt",
+              "evidence"
+            ]
+          }
         }
       },
       "required": [

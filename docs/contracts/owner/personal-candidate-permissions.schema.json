@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-candidate-permissions:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "spaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "grants": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "grant": {
+            "$ref": "urn:octoooo:schema:owner-personal-candidate-permission:1"
+          },
+          "quarantined": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "grant",
+          "quarantined"
+        ]
+      }
+    },
+    "nextCursor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 4096
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "spaceId",
+    "grants",
+    "nextCursor"
+  ]
+}

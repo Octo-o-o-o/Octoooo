@@ -1,5 +1,8 @@
+import {rejectRotatedErasedHumanSource} from "./personal-human-rotation-suppression.js";
 import {eraseMandateActivationMaterial} from "./mandate-activation-cleanup.js";
 import { erasePersonalDataScope } from "./personal-data-cleanup.js";
+import { migratePersonalKeyRotation, installPersonalRotationWriteGuards } from "./personal-key-rotation-schema.js";
+import { rotationOpen, openRotationEnvelope, sealRotationEnvelope } from "./personal-key-rotation-crypto.js";
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import type Database from "better-sqlite3";
 import type { PersonalRecord, PersonalRecordInput, PersonalSpace, PersonalVaultStatus, PersonalRecordHistory, PersonalRecordVersion,
@@ -10,12 +13,12 @@ import { migratePersonalSchema, personalClockFloor } from "./personal-schema.js"
 import { redactPersonalDispatchRecords } from "./personal-dispatch.js";
 import { PersonalSearchIndex, PersonalSearchBudgetError, personalSearchDefaultBudget, type PersonalSearchHit, type PersonalSearchOptions } from "./personal-search-index.js";
 
-type VaultRow = { node_id: string; owner_id: string; salt: string; wrapped_key: string;
+type VaultRow = { active_key_id: string; node_id: string; owner_id: string; salt: string; wrapped_key: string;
   authority_epoch: number; vault_generation: number; restriction_sequence: number; restore_quarantined: number };
 type ObjectRow = { id: string; kind: string; space_id: string; revision: number; state: string; envelope: string; created_at: number; updated_at: number };
 type Sealed = { algorithm: "A256GCM"; nonce: string; ciphertext: string; tag: string };
 type Envelope = { version: 1; keyId: "vault-v1"; wrappedKey: Sealed; payload: Sealed };
-type ReadContext = { nodeId: string; key: Buffer };
+type ReadContext = { nodeId: string; key: Buffer; keyId: string };
 type HistoryRow = { record_id: string; revision: number; space_id: string; envelope: string; recorded_at: number;
   evidence_kind: "observed_write" | "migrated_snapshot"; erased_at: number | null };
 type SearchPartition = { spaceId: string; state: "building" | "ready" | "budget_limited" | "failed"; index: PersonalSearchIndex | null;
@@ -44,6 +47,8 @@ function derive(passphrase: string, salt: string): Promise<Buffer> {
 /** Single gateway-owned vault. No key is persisted outside an authenticated recovery envelope. */
 export class PersonalVault {
   private key: Buffer | null = null;
+  private keyId = "vault-v1";
+  private rotationWriterKeyId: string | null = null;
   private state: PersonalVaultStatus["state"] = "locked";
   private attemptGeneration = 0;
   private nextUnlockAt = 0;
@@ -67,8 +72,12 @@ export class PersonalVault {
     this.searchBatch = searchOptions.batchSize ?? 32;
     if (!Number.isSafeInteger(this.searchBudget) || this.searchBudget < 64 * 1024 || this.searchBudget > personalSearchDefaultBudget ||
       !Number.isSafeInteger(this.searchBatch) || this.searchBatch < 1 || this.searchBatch > 32) throw new Error("Invalid personal search options");
+    db.function("anyvia_personal_rotation_write_authorized", () => Number(this.rotationWriterKeyId !== null));
+    db.function("anyvia_personal_writer_key_id", () => this.rotationWriterKeyId ?? (this.key ? this.keyId : null));
     db.transaction(() => {
       migratePersonalSchema(db);
+      migratePersonalKeyRotation(db);
+      installPersonalRotationWriteGuards(db);
       db.prepare("UPDATE personal_vault SET vault_generation=vault_generation+1").run();
       db.prepare("UPDATE personal_dispatches SET state='unknown', revision=revision+1 WHERE state='admitted'").run();
     })();
@@ -127,8 +136,13 @@ export class PersonalVault {
     return { initialized: !!row, state: this.state, nodeId: row?.node_id ?? null, ownerId: row?.owner_id ?? null, authorityEpoch: row?.authority_epoch ?? 0,
       vaultGeneration: row?.vault_generation ?? 0, restrictionSequence: row?.restriction_sequence ?? 0, restoreQuarantined: row?.restore_quarantined === 1 };
   }
+  private assertRotationIdle(): void {
+    if (this.db.prepare("SELECT 1 FROM personal_key_rotation WHERE phase IN ('prepare','rewrap','verify','activate','retire')").get()) throw new ClientError("个人资料密钥正在轮换，请在轮换页面继续或取消；没有解锁资料。", 423);
+  }
   private requireUnlocked(): { row: VaultRow; key: Buffer } {
+    this.assertRotationIdle();
     const row = this.row();
+    if (row && this.key && this.keyId !== row.active_key_id) { this.clearSearch(); this.key.fill(0); this.key = null; this.state = "locked"; }
     if (this.disposed || !row || !this.key || this.state !== "unlocked") throw new ClientError("请先解锁个人资料库", 423);
     return { row, key: this.key };
   }
@@ -166,16 +180,17 @@ export class PersonalVault {
     } finally { wrapping?.fill(0); dataKey.fill(0); }
   }
   async unlock(passphrase: string): Promise<PersonalVaultStatus> {
+    this.assertRotationIdle();
     const row = this.row();
     if (!row) throw new ClientError("尚未创建个人资料库", 409);
     const generation = this.beginUnlock();
     let wrapping: Buffer | undefined, clear: Buffer | undefined;
     try {
       wrapping = await derive(passphrase, row.salt);
-      clear = open(wrapping, JSON.parse(row.wrapped_key) as Sealed, `${row.node_id}:owner:vault-v1`);
+      clear = rotationOpen(wrapping, JSON.parse(row.wrapped_key), row.active_key_id === "vault-v1" ? `${row.node_id}:owner:vault-v1` : JSON.stringify(["anyvia-personal-root-v2", row.node_id, row.owner_id, row.active_key_id]), 32);
       if (this.disposed || generation !== this.attemptGeneration) throw new ClientError("解锁已取消", 409);
       if (clear.length !== 32) throw new Error("Invalid key");
-      this.key = Buffer.from(clear); this.state = "unlocked";
+      this.key = Buffer.from(clear); this.keyId = row.active_key_id; this.state = "unlocked";
       return this.status();
     } catch (error) {
       if (generation === this.attemptGeneration) this.state = "locked";
@@ -194,7 +209,7 @@ export class PersonalVault {
       return {row,attempt:this.attemptGeneration};
     }).immediate());
     let wrapping:Buffer|undefined,clear:Buffer|undefined;
-    try{wrapping=await derive(passphrase,snapshot.row.salt);clear=open(wrapping,JSON.parse(snapshot.row.wrapped_key) as Sealed,`${snapshot.row.node_id}:owner:vault-v1`);
+    try{wrapping=await derive(passphrase,snapshot.row.salt);clear=rotationOpen(wrapping,JSON.parse(snapshot.row.wrapped_key),snapshot.row.active_key_id==="vault-v1"?`${snapshot.row.node_id}:owner:vault-v1`:JSON.stringify(["anyvia-personal-root-v2",snapshot.row.node_id,snapshot.row.owner_id,snapshot.row.active_key_id]),32);
       this.withObservedTime(time=>this.db.transaction(()=>{this.assertOwnerWriteBoundary(expected);this.requireForwardClock();const current=this.requireUnlocked();if(this.disposed||snapshot.attempt!==this.attemptGeneration||current.row.restore_quarantined||current.row.wrapped_key!==snapshot.row.wrapped_key||clear!.length!==current.key.length||!timingSafeEqual(clear!,current.key))throw new ClientError("恢复确认已取消或口令不正确",409);this.db.prepare("UPDATE personal_recovery_confirmation SET attempts=0,next_at=? WHERE singleton=1").run(time+1000);}).immediate());
     }catch(error){if(error instanceof ClientError)throw error;throw new ClientError("恢复口令错误或加密材料损坏",422);}finally{wrapping?.fill(0);clear?.fill(0);}
   }
@@ -206,6 +221,7 @@ export class PersonalVault {
     return JSON.stringify(seal(wrapping, key, binding));
   }
   beginLocalUnlock(binding: string): NonNullable<PersonalVault['localTicket']> {
+    this.assertRotationIdle();
     const row = this.row();
     if (!row || row.restore_quarantined || typeof binding !== "string" || binding.length > 512) throw new ClientError("本机解锁不可用", 409);
     const attempt = this.beginUnlock();
@@ -232,13 +248,13 @@ export class PersonalVault {
       if (clear.length !== 32) throw new Error("Invalid key");
       const proof = this.db.prepare("SELECT * FROM personal_objects WHERE id='unified' AND kind='space' AND state!='deleted'").get() as ObjectRow | undefined;
       if (!proof) throw new Error("Missing identity proof");
-      this.readInContext(proof, { nodeId: row.node_id, key: clear });
+      this.readInContext(proof, { nodeId: row.node_id, key: clear, keyId: row.active_key_id });
       this.withObservedTime(() => this.db.transaction(() => {
         const current = this.row();
         if (this.disposed || attempt !== this.attemptGeneration || !current || current.restore_quarantined || current.node_id !== row.node_id || current.vault_generation !== row.vault_generation || current.owner_id !== row.owner_id || current.authority_epoch !== row.authority_epoch || current.restriction_sequence !== row.restriction_sequence || performance.now() > ticket.deadline) throw new ClientError("解锁已取消", 409);
         commitGuard(); this.audit("vault.local_unlocked", row.node_id, row.vault_generation);
       }).immediate());
-      this.key = Buffer.from(clear); this.state = "unlocked"; return this.status();
+      this.key = Buffer.from(clear); this.keyId = row.active_key_id; this.state = "unlocked"; return this.status();
     } catch (error) {
       if (attempt === this.attemptGeneration) this.state = "locked";
       if (error instanceof ClientError) throw error;
@@ -291,11 +307,14 @@ export class PersonalVault {
     this.db.prepare("UPDATE personal_objects SET envelope='',state='deleted',revision=revision+1 WHERE id=? AND kind='attachment'").run(id);
     this.restrict("attachment.deleted", id); this.audit("attachment.deleted", id, 1);
   }
+  attachmentKeyGeneration(): string { return this.requireUnlocked().row.active_key_id; }
   attachmentKey(binding: string): string {
     const { key, row } = this.requireUnlocked(), dataKey = randomBytes(32);
     try { return JSON.stringify(seal(key, dataKey, JSON.stringify(["attachment-key-v1", row.node_id, "owner", binding]))); }
     finally { dataKey.fill(0); }
   }
+  /** Internal ingestion-only negative check; never returns a key, digest or authorization. */
+  assertHumanSourceNotErased(registrationId:string,canonical:string):void {const {row,key}=this.requireUnlocked();rejectRotatedErasedHumanSource(this.db,key,{nodeId:row.node_id,ownerId:row.owner_id,keyId:row.active_key_id},registrationId,canonical);}
   attachmentCursor(value: string): string { return createHmac("sha256", this.requireUnlocked().key).update(`attachment-cursor-v1:${value}`).digest("hex"); }
   attachmentCrypt(binding: string, wrapped: string, aad: string, bytes: Buffer, decrypt = false): Buffer {
     const { key, row } = this.requireUnlocked();
@@ -309,7 +328,7 @@ export class PersonalVault {
     const dataKey = randomBytes(32), bytes = Buffer.from(JSON.stringify(value));
     try {
       const envelope: Envelope = { version: 1, keyId: "vault-v1", wrappedKey: seal(key, dataKey, `${aad}:key`), payload: seal(dataKey, bytes, aad) };
-      const serialized = JSON.stringify(envelope), time = this.timestamp();
+      const serialized = this.keyId === "vault-v1" ? JSON.stringify(envelope) : sealRotationEnvelope(bytes, key, this.keyId, { nodeId: this.row()!.node_id, ownerId: this.row()!.owner_id, id, kind, spaceId, revision }), time = this.timestamp();
       if (kind === "record") {
         if (!this.db.inTransaction) throw new Error("Record history requires an atomic transaction");
         const previous = this.db.prepare("SELECT first_revision FROM personal_record_versions WHERE record_id=? AND revision=? AND erased_at IS NULL").get(id, revision - 1) as { first_revision: number } | undefined;
@@ -324,12 +343,16 @@ export class PersonalVault {
   }
   private read<T>(object: ObjectRow): T {
     const { row, key } = this.requireUnlocked();
-    return this.readInContext<T>(object, { nodeId: row.node_id, key });
+    return this.readInContext<T>(object, { nodeId: row.node_id, key, keyId: row.active_key_id });
   }
   /** Only a synchronous read boundary may retain this context; never store it with a partition. */
   private readInContext<T>(object: ObjectRow, context: ReadContext): T {
     let dataKey: Buffer | undefined, bytes: Buffer | undefined;
     try {
+      if (context.keyId !== "vault-v1") {
+        bytes = openRotationEnvelope(object.envelope, context.key, context.keyId, { nodeId: context.nodeId, ownerId: this.row()!.owner_id, id: object.id, kind: object.kind, spaceId: object.space_id, revision: object.revision });
+        return JSON.parse(bytes.toString("utf8")) as T;
+      }
       const envelope = JSON.parse(object.envelope) as Envelope;
       if (envelope.version !== 1 || envelope.keyId !== "vault-v1") throw new Error("Unsupported envelope");
       const aad = this.aad(object, context.nodeId);
@@ -338,6 +361,12 @@ export class PersonalVault {
       return JSON.parse(bytes.toString("utf8")) as T;
     } catch { throw new ClientError("加密资料校验失败", 422); }
     finally { dataKey?.fill(0); bytes?.fill(0); }
+  }
+  /** Internal synchronous rotation activation only; never exposed as an Owner operation. */
+  withRotationWriteGuard<T>(keyId: string, action: () => T): T {
+    if (!this.db.inTransaction || this.rotationWriterKeyId || this.row()?.active_key_id !== keyId || !this.db.prepare("SELECT 1 FROM personal_key_rotation WHERE phase IN ('activate','retire') AND new_key_id=?").get(keyId)) throw new ClientError("轮换激活写入边界无效", 409);
+    this.rotationWriterKeyId = keyId;
+    try { return action(); } finally { this.rotationWriterKeyId = null; }
   }
   private audit(operation: string, id: string, revision: number): void {
     this.db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES(?,?,?,?)").run(operation, id, revision, this.timestamp());
@@ -446,11 +475,20 @@ export class PersonalVault {
       .map(row => this.read<PersonalRecord>(row)).filter(r => (includeInactive || r.validUntil === null || r.validUntil > time) &&
         (!query || `${r.text}\n${r.semanticKey}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())));
   }
-  private sourceDigest(input: PersonalRecordInput): string {
-    const { key } = this.requireUnlocked();
-    // Suppress the entire old root event, including unseen/late revisions and cross-space reimports.
-    // An explicit new owner statement must carry a new event ID; it never revives old grants.
-    return createHmac("sha256", key).update(JSON.stringify([input.source.namespace, input.source.eventId])).digest("hex");
+  private sourceDigests(input: PersonalRecordInput): Array<{ digest: string; keyId: string }> {
+    const { key, row } = this.requireUnlocked();
+    const material = JSON.stringify([input.source.namespace, input.source.eventId]);
+    const epochs = this.db.prepare("SELECT key_id,envelope,role,is_current,generation FROM personal_source_key_epochs ORDER BY is_current DESC,generation DESC LIMIT 130").all() as Array<{key_id:string;envelope:string;role:string;is_current:number;generation:number}>;
+    if (!epochs.length) {
+      if (row.active_key_id !== "vault-v1") throw new ClientError("来源删除抑制密钥迁移不完整",422);
+      return [{ digest: createHmac("sha256",key).update(material).digest("hex"), keyId: "vault-v1" }];
+    }
+    if (epochs.length > 129 || epochs.filter(item=>item.is_current===1).length!==1 || epochs[0]?.role!=="source-mac" || epochs.some(item=>!Number.isSafeInteger(item.generation)||item.generation<0)) throw new ClientError("来源删除抑制密钥状态无效",422);
+    return epochs.map(epoch => {
+      const macKey = rotationOpen(key,JSON.parse(epoch.envelope),JSON.stringify(["anyvia-source-mac-v2",row.node_id,row.owner_id,epoch.key_id,epoch.role,epoch.generation,epoch.is_current]),32);
+      try { return { digest: createHmac("sha256",macKey).update(material).digest("hex"),keyId:epoch.key_id }; }
+      finally { macKey.fill(0); }
+    });
   }
   /** Mandatory external Owner boundary. Never capture a newer status in place of it. */
   assertOwnerWriteBoundary(expected: PersonalWriteBoundary): void {
@@ -492,8 +530,10 @@ export class PersonalVault {
   private saveRecordAt(input: PersonalRecordInput, edit: { id: string; revision: number } | undefined, time: number): PersonalRecord {
     validatePersonalRecord(input, time); this.requireSpace(input.spaceId);
     return this.db.transaction(() => {
-      const digest = this.sourceDigest(input);
-      const source = this.db.prepare("SELECT record_id,suppressed FROM personal_sources WHERE digest=?").get(digest) as { record_id: string; suppressed: number } | undefined;
+      const digests = this.sourceDigests(input), digest = digests[0]!.digest;
+      const matches = digests.map(item=>this.db.prepare("SELECT record_id,suppressed FROM personal_sources WHERE digest=? AND key_id=?").get(item.digest,item.keyId) as {record_id:string;suppressed:number}|undefined).filter((item):item is {record_id:string;suppressed:number}=>!!item);
+      if (matches.some(item=>item.suppressed) || new Set(matches.map(item=>item.record_id)).size>1) throw new ClientError("该旧来源已删除或冲突，不能重新生成资料",409);
+      const source = matches[0];
       if (source?.suppressed) throw new ClientError("该旧来源已删除，不能重新生成资料", 409);
       if (source && source.record_id !== edit?.id) {
         const object = this.db.prepare("SELECT * FROM personal_objects WHERE id=? AND kind='record' AND state!='deleted'").get(source.record_id) as ObjectRow | undefined;
@@ -538,7 +578,7 @@ export class PersonalVault {
         }
       }
       this.put("record", record.id, record.spaceId, record.revision, record.state, record);
-      this.db.prepare("INSERT INTO personal_sources(digest,record_id,suppressed) VALUES(?,?,0) ON CONFLICT(digest) DO NOTHING").run(digest, record.id);
+      this.db.prepare("INSERT INTO personal_sources(digest,record_id,suppressed,key_id) VALUES(?,?,0,?) ON CONFLICT(digest) DO NOTHING").run(digest, record.id, digests[0]!.keyId);
       if (edit) this.restrict("record.changed", record.id);
       this.audit("record.saved", record.id, record.revision);
       return record;
@@ -668,7 +708,7 @@ export class PersonalVault {
       }
       const started = performance.now();
       const unlocked = this.requireUnlocked();
-      const context: ReadContext = { nodeId: unlocked.row.node_id, key: unlocked.key };
+      const context: ReadContext = { nodeId: unlocked.row.node_id, key: unlocked.key, keyId: unlocked.row.active_key_id };
       this.searchRowsStatement ??= this.db.prepare("SELECT * FROM personal_objects WHERE space_id=? AND kind='record' AND state!='deleted' AND id>? ORDER BY id LIMIT ?");
       const rows = this.searchRowsStatement.all(partition.spaceId, partition.lastId, this.searchBatch) as ObjectRow[];
       let transient = 0, processed = 0, lastId = partition.lastId;

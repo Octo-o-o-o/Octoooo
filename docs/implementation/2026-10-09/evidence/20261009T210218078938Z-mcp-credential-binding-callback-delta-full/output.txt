@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"case":"866","absolute":true,"duplicateHost":false,"status":400}
+{"case":"866","absolute":false,"duplicateHost":true,"status":400}
+{"case":"865","differentStableIds":true,"tokenExposedThroughWrongReference":false}
+
+ Test Files  7 passed (7)
+      Tests  18 passed (18)
+   Start at  05:02:20
+   Duration  9.80s (transform 446ms, setup 256ms, import 1.47s, tests 6.66s, environment 1ms)
+
+{"ignoredInputs": 35, "ignoredInputChanged": false}

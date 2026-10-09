@@ -1,0 +1,24 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w05-mcp-stdio-lifecycle-development/stdio.test.ts (1 test | 1 failed) 535ms
+   × UPGRADE.T04.855 actual stdio child refreshes protected credential before new unique dispatch and never replays 534ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-mcp-stdio-lifecycle-development/stdio.test.ts > UPGRADE.T04.855 actual stdio child refreshes protected credential before new unique dispatch and never replays
+McpError: MCP error -32000: Connection closed
+ ❯ Function.fromError node_modules/.pnpm/@modelcontextprotocol+sdk@1_2594e54b241da4d3aba43cc3297a77b8/node_modules/@modelcontextprotocol/sdk/src/types.ts:2330:15
+ ❯ Client._onclose node_modules/.pnpm/@modelcontextprotocol+sdk@1_2594e54b241da4d3aba43cc3297a77b8/node_modules/@modelcontextprotocol/sdk/src/shared/protocol.ts:667:31
+ ❯ StdioClientTransport._transport.onclose node_modules/.pnpm/@modelcontextprotocol+sdk@1_2594e54b241da4d3aba43cc3297a77b8/node_modules/@modelcontextprotocol/sdk/src/shared/protocol.ts:623:17
+ ❯ ChildProcess.<anonymous> node_modules/.pnpm/@modelcontextprotocol+sdk@1_2594e54b241da4d3aba43cc3297a77b8/node_modules/@modelcontextprotocol/sdk/src/client/stdio.ts:152:30
+ ❯ ChildProcess.cp.emit node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/lib/enoent.js:34:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 6 passed (7)
+   Start at  04:33:18
+   Duration  4.23s (transform 408ms, setup 188ms, import 1.15s, tests 1.96s, environment 0ms)
+

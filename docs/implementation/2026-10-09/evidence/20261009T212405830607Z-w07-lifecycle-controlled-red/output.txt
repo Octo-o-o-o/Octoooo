@@ -1,0 +1,76 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w07-connection-lifecycle-development/personal-connections.test.ts (11 tests | 1 failed | 10 skipped) 150ms
+   × UPGRADE.T06.115 concurrent same-ticket completion cannot stop the first successful ephemeral session 148ms
+ ❯ artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts (2 tests | 2 failed) 3885ms
+   × UPGRADE.T06.116 diagnostic preserves the already paired actual child; process exit changes live observation 3624ms
+   × UPGRADE.T06.117 old instance cleanup cannot kill the new actual child under the same connection ID 260ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts > UPGRADE.T06.116 diagnostic preserves the already paired actual child; process exit changes live observation
+Error: public child response timeout
+ ❯ Timeout._onTimeout artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts:12:116
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts > UPGRADE.T06.117 old instance cleanup cannot kill the new actual child under the same connection ID
+AssertionError: expected 'stopped' to be 'running' // Object.is equality
+
+Expected: "running"
+Received: "stopped"
+
+ ❯ artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts:16:222
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  artifacts/w07-connection-lifecycle-development/personal-connections.test.ts > UPGRADE.T06.115 concurrent same-ticket completion cannot stop the first successful ephemeral session
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ artifacts/w07-connection-lifecycle-development/personal-connections.test.ts:24:1111
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: write EPIPE
+ ❯ afterWriteDispatched node:internal/stream_base_commons:159:15
+ ❯ writeGeneric node:internal/stream_base_commons:150:3
+ ❯ Socket._writeGeneric node:net:967:11
+ ❯ Socket._write node:net:979:8
+ ❯ writeOrBuffer node:internal/streams/writable:572:12
+ ❯ _write node:internal/streams/writable:501:10
+ ❯ Socket.Writable.write node:internal/streams/writable:510:10
+ ❯ artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts:12:248
+
+ ❯ Object.connectionDiagnostic artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts:12:42
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -4047, code: 'EPIPE', syscall: 'write' }
+This error originated in "artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UPGRADE.T06.116 diagnostic preserves the already paired actual child; process exit changes live observation". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  2 failed | 2 skipped (4)
+      Tests  3 failed | 15 skipped (18)
+     Errors  1 error
+   Start at  05:24:14
+   Duration  6.14s (transform 324ms, setup 190ms, import 1.20s, tests 4.03s, environment 0ms)
+

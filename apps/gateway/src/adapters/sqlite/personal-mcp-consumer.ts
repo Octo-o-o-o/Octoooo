@@ -1,3 +1,5 @@
+import {PersonalRecipientReports,type RecipientReportInput} from "./personal-recipient-reports.js";
+import type {CandidateProposalInput} from "./personal-candidate-permissions.js";
 import type { PersonalDispatchBinding } from "@anyvia/contracts/types";
 import { dispatchEffectDigest } from "./personal-dispatch.js";
 import type Database from "better-sqlite3";
@@ -20,6 +22,7 @@ export class PersonalMcpConsumer {
     private dispatch: PersonalDispatch,
   ) {
     if (![identity, data, dispatch].every(service => service.usesDatabase(db))) throw new Error("MCP must use the authoritative data/dispatch database");
+    data.attachCandidateIdentity(identity);
   }
 
   take(handle: McpAuthHandle, input: unknown): {payload:unknown;ticket:McpDeliveryTicket} {
@@ -51,5 +54,7 @@ export class PersonalMcpConsumer {
       }).immediate());
     } finally { this.discard(tickets); }
   }
+  report(handle:McpAuthHandle,input:RecipientReportInput){return new PersonalRecipientReports(this.db,this.data.vaultForControlledTools(),this.identity,this.data).report(handle,input);}
+  propose(handle:McpAuthHandle,input:CandidateProposalInput){return this.data.candidatePermissions().propose(handle,input);}
   discard(tickets: readonly McpDeliveryTicket[]): void { for(const ticket of tickets)this.deliveries.delete(ticket); }
 }

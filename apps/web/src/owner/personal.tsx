@@ -1,3 +1,4 @@
+import {PersonalKeyRotation} from "./personal-key-rotation.js";
 import {PersonalDataOwner} from "./personal-data-owner.js";
 import { PersonalRecordDrafts, type PersonalEditorDraft } from "./personal-record-drafts.js";
 import type { DraftTarget } from "../shared/encrypted-drafts.js";
@@ -299,6 +300,7 @@ export function Personal({ client }: { client: OwnerClient }) {
           {preview !== null ? <div data-testid="personal-preview">{preview.length ? preview.map(record => <p key={record.id}>{record.semanticKey}：{record.text}</p>) : <p>{t("owner.personal.noContext")}</p>}</div> : null}</section>
         {spaceId ? <PersonalExportPanel key={`export:${vault.nodeId}:${vault.vaultGeneration}:${vault.authorityEpoch}:${vault.restrictionSequence}:${spaceId}`} client={client} spaceId={spaceId} /> : null}
       </>}
+    {vault?.nodeId&&vault.ownerId?<PersonalKeyRotation key={`key-rotation:${vault.nodeId}:${vault.ownerId}:${vault.vaultGeneration}:${vault.state}:${vault.authorityEpoch}:${vault.restrictionSequence}:${spaceId}`} client={client} vault={vault} blockedByEditor={draftBusy||!!recoveryReview||!!editing||!!(draft.semanticKey||draft.text||draft.purposes||draft.validUntil||draft.caseId)} onChanged={()=>void run(epoch=>load(epoch,spaceId,query))}/>:null}
     {vault ? <PersonalLocalUnlock key={`local-unlock:${vault.nodeId}:${vault.vaultGeneration}:${vault.state}:${vault.restoreQuarantined}:${vault.authorityEpoch}:${vault.restrictionSequence}`} client={client} vault={vault} onChanged={() => void run(epoch => load(epoch, spaceId, query))} /> : null}
   </section>;
 }

@@ -1,0 +1,24 @@
+import {createHash} from 'node:crypto';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync,mkdirSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import Database from 'better-sqlite3';
+import {it,expect} from 'vitest';
+import {PersonalVault} from '../apps/gateway/src/adapters/sqlite/personal-vault.js';
+import {PersonalAttachments} from '../apps/gateway/src/adapters/sqlite/personal-attachments.js';
+import {PersonalKeyRotationJournal} from '../apps/gateway/src/adapters/sqlite/personal-key-rotation-journal.js';
+import {PersonalRotationChunkFiles} from '../apps/gateway/src/adapters/sqlite/personal-key-rotation-files.js';
+/** Explicit resource run: real 1 GiB plaintext, 3 physical generations, max 2048 retained frame leases during repair. */
+it.runIf(process.env.ANYVIA_ROTATION_RESOURCE_TEST==='true')('UPGRADE.T02.649 actual 1GiB attachment and 1024 frames complete repair with physical lease high-water evidence',async()=>{
+ const directory=mkdtempSync(join(tmpdir(),'anyvia-rotation-1gib-')),root=join(directory,'attachments'),db=new Database(join(directory,'vault.sqlite')),vault=new PersonalVault(db),files=new PersonalAttachments(db,vault,root),journal=new PersonalKeyRotationJournal(db,vault),started=performance.now(),size=1024*1024*1024;
+ const original='PUBLIC resource original recovery',next='PUBLIC resource replacement recovery',scope=()=>{const s=vault.status();return{nodeId:s.nodeId!,authorityEpoch:s.authorityEpoch,vaultGeneration:s.vaultGeneration,restrictionSequence:s.restrictionSequence};};
+ let live=0,maxLive=0,peakRss=process.memoryUsage().rss,steps=0;const actual=PersonalRotationChunkFiles.prototype.openCurrent;
+ PersonalRotationChunkFiles.prototype.openCurrent=function(...args){const opened=actual.apply(this,args);live++;maxLive=Math.max(maxLive,live);let released=false;const release=opened.lease.release;opened.lease.release=()=>{release();if(!released){released=true;live--;}};return opened;};
+ const timer=setInterval(()=>{peakRss=Math.max(peakRss,process.memoryUsage().rss);},25);timer.unref();
+ try{await vault.initialize(original);const pending=files.prepareUpload({spaceId:'unified',fileName:'PUBLIC 1GiB resource.bin',mimeType:'application/octet-stream',byteLength:size,uploadId:'actual-resource-bound'}),expected=createHash('sha256');async function* source(){for(let i=0;i<1024;i++){const chunk=Buffer.alloc(1024*1024,i%251);chunk.writeUInt32LE(i,0);expected.update(chunk);yield chunk;}}await files.upload('unified',pending.id,1,source());const expectedHash=expected.digest('hex');
+ let p=await journal.prepare({expected:scope(),currentPhrase:original,newPhrase:next,confirmedNewPhrase:next});const advance=async()=>{p=await journal.advance(p.jobId,p.revision,next,scope(),root);steps++;if(steps%128===0)console.info('RESOURCE_PROGRESS',JSON.stringify({steps,phase:p.phase,repairActive:p.repairActive,repairFramesDone:p.repairFramesDone,filesVerified:p.filesVerified,elapsedMs:Math.round(performance.now()-started),peakRss,maxLive}));};
+ while(!p.readyToActivate)await advance();p=await journal.activate(p.jobId,p.revision,next,scope());while(db.prepare('SELECT 1 FROM personal_key_rotation_items WHERE compacted=0').get())await advance();
+ const blob=(db.prepare('SELECT blob_id FROM personal_attachments WHERE id=?').get(pending.id) as {blob_id:string}).blob_id,path=join(root,blob,'0.chunk'),bad=readFileSync(path);bad[bad.length-1]=bad[bad.length-1]!^1;writeFileSync(path,bad);await expect(journal.retireOneBlob(p.jobId,p.revision,next,root)).rejects.toThrow();expect(live).toBe(0);
+ p=await journal.beginRepair(p.jobId,p.revision,next,scope());expect(p.repairFramesTotal).toBe(1024);while(!p.readyToFinish)await advance();p=await journal.finish(p.jobId,p.revision,next,scope());expect(p.phase).toBe('complete');expect(maxLive).toBe(2048);expect(live).toBe(0);await vault.unlock(next);let received=0;const digest=createHash('sha256');for await(const chunk of files.download('unified',pending.id,1).body){received+=chunk.length;digest.update(chunk);}expect(received).toBe(size);expect(digest.digest('hex')).toBe(expectedHash);const evidenceDirectory=join('test-results','personal-key-rotation-resource');mkdirSync(evidenceDirectory,{recursive:true});writeFileSync(join(evidenceDirectory,new Date().toISOString().replace(/[:.]/g,'-')+'.json'),JSON.stringify({measurement:'retained frame leases, not total process OS descriptors; RSS sampled every 25ms',platform:process.platform,node:process.version,bytes:received,chunks:1024,maxLiveFrameLeases:maxLive,peakRss,elapsedMs:Math.round(performance.now()-started),steps,result:'complete-and-exact-download'},null,2));
+ }finally{clearInterval(timer);PersonalRotationChunkFiles.prototype.openCurrent=actual;await files.dispose();vault.dispose();db.close();rmSync(directory,{recursive:true,force:true});}
+},900000);

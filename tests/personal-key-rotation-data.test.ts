@@ -1,0 +1,12 @@
+import {randomUUID} from 'node:crypto';
+import {expect,it} from 'vitest';
+import {rotationDataFixture} from './helpers/rotation-data-fixture.js';
+import {PersonalKeyRotationJournal} from '../apps/gateway/src/adapters/sqlite/personal-key-rotation-journal.js';
+it('UPGRADE.T02.681 DataOwner immutable grant history and erased authenticated context tombstones rekey without reviving grants or unknown accounting',async()=>{
+ const f=await rotationDataFixture();try{const context=f.data.compile(f.compile(),f.boundary()),intent=f.data.enqueue(f.dispatch,'unified',context.id,f.boundary()),host={hostId:'synthetic-host',connectionId:'synthetic-connection'};f.dispatch.admit(intent.id,host);f.dispatch.markUnknown(intent.id,host);f.vault.deleteRecord('unified',f.record.id,f.record.revision);
+ const candidate=f.vault.saveRecord({spaceId:'unified',caseId:f.c.id,kind:'fact',semanticKey:'PUBLIC retained history',text:'PUBLIC retained text',purposes:['delivery'],validUntil:null,source:{namespace:'rotation-data-fixture',eventId:randomUUID(),revision:1,actor:'owner',derivedFrom:[]}}),record=f.vault.confirmRecord('unified',candidate.id,1),retained=f.data.create(f.input('processor_read',{recordRevisions:{[record.id]:record.revision}}),f.boundary());
+ const j=new PersonalKeyRotationJournal(f.db,f.vault),next='PUBLIC DataOwner root replacement';let p=await j.prepare({expected:f.boundary(),currentPhrase:'public-data-ledger-fixture',newPhrase:next,confirmedNewPhrase:next});while(!p.readyToActivate)p=await j.advance(p.jobId,p.revision,next,f.boundary(),'.');p=await j.activate(p.jobId,p.revision,next,f.boundary());while(!p.readyToFinish)p=await j.advance(p.jobId,p.revision,next,f.boundary(),'.');p=await j.finish(p.jobId,p.revision,next,f.boundary());f.advance(2000);await f.vault.unlock(next);
+ expect(f.data.ownerReads().version('unified',retained.id,1).grant).toEqual(retained);expect(f.data.ownerReads().list('unified','processor_read').grants[0]!.availability).toBe('quarantined');expect(f.data.ownerReads().context('unified',context.id)).toMatchObject({state:'erased',disclosure:'unknown'});expect(()=>f.data.enqueue(f.dispatch,'unified',context.id,f.boundary())).toThrow();expect(f.db.prepare('SELECT uses_reserved FROM personal_data_budget WHERE grant_id=?').get(f.disclosure.id)).toEqual({uses_reserved:1});
+ for(const row of f.db.prepare("SELECT envelope FROM personal_objects WHERE envelope!=''").all() as Array<{envelope:string}>)expect(JSON.parse(row.envelope).keyId).toBe(p.newKeyId);
+ }finally{f.close();}
+},60000);

@@ -8357,6 +8357,199 @@
         "security": [],
         "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
       }
+    },
+    "/v3/owner/personal/candidate-permissions": {
+      "get": {
+        "operationId": "personal.candidatePermissions",
+        "summary": "personal.candidatePermissions",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.candidatePermissions",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-candidate-permissions.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Owner-only exact candidate permission; no automatic confirmation, external action, data disclosure or network side effect"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-candidate-permissions.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.candidatePermissionWrite",
+        "summary": "personal.candidatePermissionWrite",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.candidatePermissionWrite",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-candidate-permissions.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_candidate_permissions",
+          "personal_objects",
+          "personal_data_state",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Owner-only exact candidate permission; no automatic confirmation, external action, data disclosure or network side effect"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-candidate-permission.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/key-rotation": {
+      "get": {
+        "operationId": "personal.keyRotationStatus",
+        "summary": "personal.keyRotationStatus",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.keyRotationStatus",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-key-rotation-journal.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-key-rotation-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-only maintenance progress metadata; no recovery phrase, key material or plaintext returned"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-key-rotation.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.keyRotation",
+        "summary": "personal.keyRotation",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.keyRotation",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-key-rotation-journal.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-key-rotation-http.ts",
+        "x-write-upper-bound": [
+          "personal_attachment_files",
+          "personal_attachment_state",
+          "personal_attachments",
+          "personal_audit",
+          "personal_auth_ceremonies",
+          "personal_auth_gc_state",
+          "personal_cases",
+          "personal_closure_witnesses",
+          "personal_data_contexts",
+          "personal_data_grants",
+          "personal_data_state",
+          "personal_decision_sessions",
+          "personal_dispatches",
+          "personal_human_challenges",
+          "personal_human_requests",
+          "personal_human_source_keys",
+          "personal_human_source_tombstones",
+          "personal_human_sources",
+          "personal_human_state",
+          "personal_key_rotation",
+          "personal_key_rotation_blob_outcomes",
+          "personal_key_rotation_blob_pins",
+          "personal_key_rotation_digests",
+          "personal_key_rotation_discarded",
+          "personal_key_rotation_files",
+          "personal_key_rotation_human_keys",
+          "personal_key_rotation_human_tombstones",
+          "personal_key_rotation_items",
+          "personal_key_rotation_outcomes",
+          "personal_key_rotation_repair_files",
+          "personal_key_rotation_repairs",
+          "personal_key_rotation_source_epochs",
+          "personal_local_os_materials",
+          "personal_local_os_registration",
+          "personal_local_unlock",
+          "personal_mandates",
+          "personal_objects",
+          "personal_obligations",
+          "personal_record_versions",
+          "personal_restrictions",
+          "personal_search_state",
+          "personal_source_key_epochs",
+          "personal_vault",
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Explicit Owner recovery phrase and captured boundary/job CAS; bounded re-encryption and managed attachment files, same-transaction audit; invalidates action authority and OS convenience unlock; preserves old copies on verification failure; no external dispatch"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-key-rotation.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {

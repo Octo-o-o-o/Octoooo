@@ -6206,6 +6206,115 @@
         "Exact configured URL only; no Owner bearer or invented provider trust.",
         "Configured resource GET and DELETE return 405 with Allow: POST, OPTIONS; no session resume or deletion."
       ]
+    },
+    {
+      "id": "personal.candidatePermissions",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/candidate-permissions",
+      "actor": "owner",
+      "useCase": "personal.candidatePermissions",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-candidate-permissions.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner-only exact candidate permission; no automatic confirmation, external action, data disclosure or network side effect"
+      ]
+    },
+    {
+      "id": "personal.candidatePermissionWrite",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/candidate-permissions",
+      "actor": "owner",
+      "useCase": "personal.candidatePermissionWrite",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-candidate-permissions.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_candidate_permissions",
+        "personal_objects",
+        "personal_data_state",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Owner-only exact candidate permission; no automatic confirmation, external action, data disclosure or network side effect"
+      ]
+    },
+    {
+      "id": "personal.keyRotationStatus",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/key-rotation",
+      "actor": "owner",
+      "useCase": "personal.keyRotationStatus",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-key-rotation-journal.ts",
+      "handler": "apps/gateway/src/gateway/personal-key-rotation-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only maintenance progress metadata; no recovery phrase, key material or plaintext returned"
+      ]
+    },
+    {
+      "id": "personal.keyRotation",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/key-rotation",
+      "actor": "owner",
+      "useCase": "personal.keyRotation",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-key-rotation-journal.ts",
+      "handler": "apps/gateway/src/gateway/personal-key-rotation-http.ts",
+      "writes": [
+        "personal_attachment_files",
+        "personal_attachment_state",
+        "personal_attachments",
+        "personal_audit",
+        "personal_auth_ceremonies",
+        "personal_auth_gc_state",
+        "personal_cases",
+        "personal_closure_witnesses",
+        "personal_data_contexts",
+        "personal_data_grants",
+        "personal_data_state",
+        "personal_decision_sessions",
+        "personal_dispatches",
+        "personal_human_challenges",
+        "personal_human_requests",
+        "personal_human_source_keys",
+        "personal_human_source_tombstones",
+        "personal_human_sources",
+        "personal_human_state",
+        "personal_key_rotation",
+        "personal_key_rotation_blob_outcomes",
+        "personal_key_rotation_blob_pins",
+        "personal_key_rotation_digests",
+        "personal_key_rotation_discarded",
+        "personal_key_rotation_files",
+        "personal_key_rotation_human_keys",
+        "personal_key_rotation_human_tombstones",
+        "personal_key_rotation_items",
+        "personal_key_rotation_outcomes",
+        "personal_key_rotation_repair_files",
+        "personal_key_rotation_repairs",
+        "personal_key_rotation_source_epochs",
+        "personal_local_os_materials",
+        "personal_local_os_registration",
+        "personal_local_unlock",
+        "personal_mandates",
+        "personal_objects",
+        "personal_obligations",
+        "personal_record_versions",
+        "personal_restrictions",
+        "personal_search_state",
+        "personal_source_key_epochs",
+        "personal_vault",
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Explicit Owner recovery phrase and captured boundary/job CAS; bounded re-encryption and managed attachment files, same-transaction audit; invalidates action authority and OS convenience unlock; preserves old copies on verification failure; no external dispatch"
+      ]
     }
   ]
 }

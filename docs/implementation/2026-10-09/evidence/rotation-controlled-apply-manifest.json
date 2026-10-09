@@ -1,0 +1,621 @@
+{
+  "state": "applied, formal verification pending",
+  "files": [
+    {
+      "path": "vitest.browser.config.ts",
+      "baseSHA256": "899e04bd1dcf3aeea8fd447e39f9770e9732713bed54d6d50d5864ad9aabc6e4",
+      "stagedSHA256": "d66c72a90f1e0f0c46e3417101b5996932e4cf61aba68c252ad3bb605aa55486"
+    },
+    {
+      "path": "vitest.config.ts",
+      "baseSHA256": "b44062694410dfd7c67d700630cb7134ec150b869476c6340fa6c1e5a7b94850",
+      "stagedSHA256": "bbbe766db0a2246ab2a1e8a1278eee62120e550d5d621ccc7fe2e3d450e09887"
+    },
+    {
+      "path": "docs/api-entrypoints.json",
+      "baseSHA256": "20742a9ca826e82beeffc8cb5f45442103d7618236003254e631462846107f81",
+      "stagedSHA256": "0e6f084108caa176e01facbb2462266d454a77d876a6d68f963a9bc2001bf7c6"
+    },
+    {
+      "path": "scripts/api-index.ts",
+      "baseSHA256": "45a99dca79163e9fbde403fccc26422a125b3efc6ae51e7b19b4c2cea5c56e25",
+      "stagedSHA256": "f13e11b08159391f593bebd7015b1767d11217b4d3306f2f35bbc1b893b9f157"
+    },
+    {
+      "path": "tests/personal-controlled-reports.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25"
+    },
+    {
+      "path": "tests/personal-controlled-tools-ui.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "49d8fd5d662e199fa329e1a49a2dfd722ddb1b6a8d939b9a77253fbd8f2d833e"
+    },
+    {
+      "path": "tests/personal-controlled-tools.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "fcefbdea91270ab383f1431041ebbc6061074282a4181f40784cfd253a964ca4"
+    },
+    {
+      "path": "tests/personal-drafts-owner-ui.test.ts",
+      "baseSHA256": "1d7d75f5c3758c62625de38b739da279c6d81c8450d5787e85810ad6b1c5e190",
+      "stagedSHA256": "6bc84a7c6d94d0d4dd632e3e097cc00deee12ddd330d7903415e163fdb02c574"
+    },
+    {
+      "path": "tests/personal-key-rotation-attachments.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "2f6b239a22e92979292bf06e27d93d6fab0afe337d7ce3f0dd170b11b15de49c"
+    },
+    {
+      "path": "tests/personal-key-rotation-backup.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "e32142c0bbae68fd8c023737d639e7c92f7ea92be948eb689a955e265be73c32"
+    },
+    {
+      "path": "tests/personal-key-rotation-bounds.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "ef8096b5ac5b4c85a8c729b6ffd254f2b6c3f64cd719323626b8a1ac33f3b813"
+    },
+    {
+      "path": "tests/personal-key-rotation-crypto.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "71002ad373930647536d1557dcf93e8ba8c3a19d580b7384faf887f1c2fd9417"
+    },
+    {
+      "path": "tests/personal-key-rotation-data.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "b0a5f76ecfd70d36b92cb1f39b18ae61d4eedc4d50d92cb61be3ea5cebf7602d"
+    },
+    {
+      "path": "tests/personal-key-rotation-empty-attachment.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "cbce669d65368ddae3ae07186a612cc72f0360e10da68947d4760f089c84967c"
+    },
+    {
+      "path": "tests/personal-key-rotation-http.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "ba153c00f4b7e3b67ec18882e6e67fa4820b2a640e235cbdacc5db5f964ea89d"
+    },
+    {
+      "path": "tests/personal-key-rotation-identities.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "1df2b548414c6b0eaccc8051a165f8936725f46f3858dcd2a6f448beaf78b33b"
+    },
+    {
+      "path": "tests/personal-key-rotation-integrity.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "21c9c49c2722231b2d73682638161d55a8f25d7c2565d6c0322c4c5fef5af0be"
+    },
+    {
+      "path": "tests/personal-key-rotation-journal.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "a2ffbec6adf7259a0fef3e471bc82b66203b9e2161cc315c3f82e778ff7fef66"
+    },
+    {
+      "path": "tests/personal-key-rotation-maintenance.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "681239e5fa72ee984dde2f44f262dfa19177cf00ebf974667f8e6323c90dbd0c"
+    },
+    {
+      "path": "tests/personal-key-rotation-mandate.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "417f45a47cf6eb46986b80a3e4d78ca3b9df6b9b474d526656876db0403d8eaf"
+    },
+    {
+      "path": "tests/personal-key-rotation-mcp.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "5f1c0089d8dcb1f483bc93b8df16cd18b8594b7cfbdc6d4447f659dde7ce1994"
+    },
+    {
+      "path": "tests/personal-key-rotation-native-status.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "e24eb614e3aa2d26409063d03454ebcdd3bc78dab294339c13d2786084f2b5a0"
+    },
+    {
+      "path": "tests/personal-key-rotation-obligation-local.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "0fd116cfa0e4849688d71b921ebdc9b2afeb28ce14b2a98b67eb5fbfa3d79b86"
+    },
+    {
+      "path": "tests/personal-key-rotation-owner-ui.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "9e47895c363208d696cdf03269fdb0f06cca2a458cc503f2afafe35607db786f"
+    },
+    {
+      "path": "tests/personal-key-rotation-process.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "98e85e5aea21332370ae5462b3114fa5d2993ec6125778e35b86c5742404f050"
+    },
+    {
+      "path": "tests/personal-key-rotation-repair.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "fb7cb4eceb197970ff84951827531425b2164d3172d0440d81fed1784e21aa3b"
+    },
+    {
+      "path": "tests/personal-key-rotation-resource.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "078924feee1877020ec8f116e37d717452f888166958de7e7464c1c535c03838"
+    },
+    {
+      "path": "tests/personal-mcp-consumer.test.ts",
+      "baseSHA256": "faeabe97aed99d9e5a7569f63a9f5fdcd835672593e25c2b6aadbe6be3e7d54b",
+      "stagedSHA256": "70ae9522580462c7f8bd2940fca9ff5d9d480fe9193c9ac1b029475a89f9ecec"
+    },
+    {
+      "path": "tests/personal-obligations-ui.test.ts",
+      "baseSHA256": "ec226de69e84bd889764d52e4ee3246532e081c032508a2fc5e3716206f3f86a",
+      "stagedSHA256": "4a8708ce450f0b4f813fc07a9958f49160b4f026b0d2aa5f84e4044a1e3ff1b7"
+    },
+    {
+      "path": "tests/personal-vault-ui.test.ts",
+      "baseSHA256": "266839109ec3fc5d1c83015f332f0905b986fb1a26b6d2cb85d9d488d44e81fa",
+      "stagedSHA256": "93bee2f20147e71631f3c87bfebac42c473c49a3ad29b0a391b0f70b03257f1c"
+    },
+    {
+      "path": "tests/helpers/rotation-data-fixture.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "1f911a6691fea700c0f61eb51578adee92c569dbc111d6873b851eff797baebe"
+    },
+    {
+      "path": "tests/helpers/rotation-mandate-fixture.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "eda7af5011528dd470fc25aaf6bf189fc97a5ee5397f5d2a19cb97a2894754f6"
+    },
+    {
+      "path": "tests/helpers/rotation-process-child.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "af63ea0f4e47bc2f2525d3d005d7684afe925668f185a8263662e684bac4f6f7"
+    },
+    {
+      "path": "tests/helpers/rotation-web.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "e1642b341fc665e17a958bc63db777a5d1693560f2b9090402e839da793c0c9a"
+    },
+    {
+      "path": "tests/mcp-client-lifecycle/child.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "f0504a2d50f1243533d39fbf2038cd42800edbe87ebc1baa874961c5b102bbe0"
+    },
+    {
+      "path": "tests/mcp-client-lifecycle/children.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "6ddbd19cd6d61feca3e1e913bd21df40d8625c9e3c2eca037587ead681cbe27a"
+    },
+    {
+      "path": "tests/mcp-client-lifecycle/consumer-fixture.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "cc1b08e9d56d070bbda7c1b33ded36b70427fe00eccb367940db783cb4074032"
+    },
+    {
+      "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4"
+    },
+    {
+      "path": "tests/mcp-client-lifecycle/http.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826"
+    },
+    {
+      "path": "tests/mcp-client-lifecycle/process.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "d7278b6ff074e46bd1485c7e4326572929d5566ee540e64b3ab52e9c4281e8af"
+    },
+    {
+      "path": "tests/mcp-client-lifecycle/production-loopback.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "102ce1b8915344d10cecb898ad9d96a0fef593e1281468ca4b2266d312e6e37e"
+    },
+    {
+      "path": "tests/mcp-client-lifecycle/review-callback-fixture.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "4aa0a0fee09b4a6a923b807f71537226b686445215b78371bc1e2bddc074ab9a"
+    },
+    {
+      "path": "tests/mcp-client-lifecycle/review-callback.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "12062f2fe043a6a9c94eb49d205efe92ec09eeceb68489d33cbd41e4bb77a31a"
+    },
+    {
+      "path": "tests/mcp-client-lifecycle/review-transplant.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "2a3ceb2a80a0ec9cb7845dca04225867d0af28d6cf47ab854ebbd0a1ea779f31"
+    },
+    {
+      "path": "tests/mcp-client-lifecycle/stdio-child.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "cc01f56608c400603c0eda1610101b5aefbd2c9f7fea2488ccc68bcbf09ba41d"
+    },
+    {
+      "path": "tests/mcp-client-lifecycle/stdio.test.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "1ed673f114dd1c7dd98b0a690a7bb35729e5213b56350e8ed7330f016342cf75"
+    },
+    {
+      "path": "protocol/src/owner-contracts.ts",
+      "baseSHA256": "90c0da151172f9e63d63fc4c2177d865a1ace4f65d0fee78af24bcc7c4ae9694",
+      "stagedSHA256": "c2350891e7cdf2f01adb10b4d66febd1a316c232df6924336feb2268f1b22f6d"
+    },
+    {
+      "path": "protocol/src/owner-schema-runtime.ts",
+      "baseSHA256": "caf97cb9061db015f995c3d2eda0bacef77db023a4c7ccaa8b09efc57274f1c2",
+      "stagedSHA256": "f0b7a699c789cd649e24cc68d7c35ee7f421c73e083f8b6d3a31fce557116bd3"
+    },
+    {
+      "path": "protocol/src/personal-node.ts",
+      "baseSHA256": "3bac9ea4042a4b4e34e9ff9041621a3348e6afa57d054d19ae4c61775ea5f962",
+      "stagedSHA256": "2fd6e5277b7f6205b526c2f3e51f1aa0ab77736ffc79a2920c84f77ff5e59f2a"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-candidate-permission.schema.json",
+      "baseSHA256": null,
+      "stagedSHA256": "a88bb11bd3118bfe02c270ffe7529755c285e47a53f45a72633463962b78a441"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-candidate-permissions.schema.json",
+      "baseSHA256": null,
+      "stagedSHA256": "56d63428653028af81432d24fa98e140972d9f6127ae34c4c5820e04da0fa17d"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-data-context-list.schema.json",
+      "baseSHA256": "d2fb888819d8a031bb087f3c54b4df0fd8cc2cfdc77c38e49f83dc31918294ab",
+      "stagedSHA256": "67c14c82dc32337455b2e138c0993ae6f11bdab3b2b735e218dc88d534e3d074"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-data-context-receipt.schema.json",
+      "baseSHA256": "c40f03b4a52ddea0eb2443cc15f4243e24b5f88a7938227286192823f0814409",
+      "stagedSHA256": "791050608c8d82daa82ed0953a8b3e450e9dfc05c30131f427031f0530f2e798"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-data-context.schema.json",
+      "baseSHA256": "250fc3ca3aea8704a4bb787390c8f99282e2f4b009afd16fc15a896dab3cff26",
+      "stagedSHA256": "94821746c0239f5eac84966ab97a2df49c9c376c772d2df0c8aec80a23d4938f"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-data-grant-list.schema.json",
+      "baseSHA256": "d7ea2417ee97cbf70f3b56a05485546c205104e66b8a67f53d5a4517dd3faf6d",
+      "stagedSHA256": "ca2859e192d674f1a925ea4fbdbae857033f4dd2adf91d5ad59cbf11d8a06e17"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-data-grant-version.schema.json",
+      "baseSHA256": "184668db23f076e19e69cc5780742c6c874be6c15317651c68c61ebc89b09ef0",
+      "stagedSHA256": "27120761ad265637c7ed6c457b2a6fc3f37a4ef58c4dc9cd127858911f5211f9"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-data-grant.schema.json",
+      "baseSHA256": "76794d4b4e170ae759f3eaf8e4ffb63f110b2ed3aaff953c7371ad153c498990",
+      "stagedSHA256": "dbfd6602f45581211472482bb4bca34134cf0b2e0ec8e51b70398da383913016"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-key-rotation.schema.json",
+      "baseSHA256": null,
+      "stagedSHA256": "c8c33b1c3d599e4d7146f8aa6259fcfb1480e84e265ff603edb1aae189eb44fc"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-mandate-preview.schema.json",
+      "baseSHA256": "78680ff473acb78fdacaf9355904770ed1628fb109d2ffdb43aaa1ff5845b457",
+      "stagedSHA256": "f6eff40e837269fc8ba8fc9c46b5fd3739022ad03ca87c02e13912bce47293ae"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-mcp-authorization-request.schema.json",
+      "baseSHA256": "3409258caec218f9b447d219a1f481b2f716ffde123e21b9785a0b51b7b47d64",
+      "stagedSHA256": "b7d4ab646a26a325843826e3f3663f2f122e11ceed0341c8309671b09df4da36"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-mcp-common.schema.json",
+      "baseSHA256": "d21a56b91ca3f7e5dc584d5de8f5ce55af0e26d698392a60a6627d1f36fd3ffc",
+      "stagedSHA256": "f2a10b99395a8f2714de47d24fea9f0decb0a0d6ba58021f4cdb250e766fb211"
+    },
+    {
+      "path": "docs/contracts/owner/personal-candidate-permission.schema.json",
+      "baseSHA256": null,
+      "stagedSHA256": "a88bb11bd3118bfe02c270ffe7529755c285e47a53f45a72633463962b78a441"
+    },
+    {
+      "path": "docs/contracts/owner/personal-candidate-permissions.schema.json",
+      "baseSHA256": null,
+      "stagedSHA256": "56d63428653028af81432d24fa98e140972d9f6127ae34c4c5820e04da0fa17d"
+    },
+    {
+      "path": "docs/contracts/owner/personal-data-context-list.schema.json",
+      "baseSHA256": "d2fb888819d8a031bb087f3c54b4df0fd8cc2cfdc77c38e49f83dc31918294ab",
+      "stagedSHA256": "67c14c82dc32337455b2e138c0993ae6f11bdab3b2b735e218dc88d534e3d074"
+    },
+    {
+      "path": "docs/contracts/owner/personal-data-context-receipt.schema.json",
+      "baseSHA256": "c40f03b4a52ddea0eb2443cc15f4243e24b5f88a7938227286192823f0814409",
+      "stagedSHA256": "791050608c8d82daa82ed0953a8b3e450e9dfc05c30131f427031f0530f2e798"
+    },
+    {
+      "path": "docs/contracts/owner/personal-data-context.schema.json",
+      "baseSHA256": "250fc3ca3aea8704a4bb787390c8f99282e2f4b009afd16fc15a896dab3cff26",
+      "stagedSHA256": "94821746c0239f5eac84966ab97a2df49c9c376c772d2df0c8aec80a23d4938f"
+    },
+    {
+      "path": "docs/contracts/owner/personal-data-grant-list.schema.json",
+      "baseSHA256": "d7ea2417ee97cbf70f3b56a05485546c205104e66b8a67f53d5a4517dd3faf6d",
+      "stagedSHA256": "ca2859e192d674f1a925ea4fbdbae857033f4dd2adf91d5ad59cbf11d8a06e17"
+    },
+    {
+      "path": "docs/contracts/owner/personal-data-grant-version.schema.json",
+      "baseSHA256": "184668db23f076e19e69cc5780742c6c874be6c15317651c68c61ebc89b09ef0",
+      "stagedSHA256": "27120761ad265637c7ed6c457b2a6fc3f37a4ef58c4dc9cd127858911f5211f9"
+    },
+    {
+      "path": "docs/contracts/owner/personal-data-grant.schema.json",
+      "baseSHA256": "76794d4b4e170ae759f3eaf8e4ffb63f110b2ed3aaff953c7371ad153c498990",
+      "stagedSHA256": "dbfd6602f45581211472482bb4bca34134cf0b2e0ec8e51b70398da383913016"
+    },
+    {
+      "path": "docs/contracts/owner/personal-key-rotation.schema.json",
+      "baseSHA256": null,
+      "stagedSHA256": "c8c33b1c3d599e4d7146f8aa6259fcfb1480e84e265ff603edb1aae189eb44fc"
+    },
+    {
+      "path": "docs/contracts/owner/personal-mandate-preview.schema.json",
+      "baseSHA256": "78680ff473acb78fdacaf9355904770ed1628fb109d2ffdb43aaa1ff5845b457",
+      "stagedSHA256": "f6eff40e837269fc8ba8fc9c46b5fd3739022ad03ca87c02e13912bce47293ae"
+    },
+    {
+      "path": "docs/contracts/owner/personal-mcp-authorization-request.schema.json",
+      "baseSHA256": "3409258caec218f9b447d219a1f481b2f716ffde123e21b9785a0b51b7b47d64",
+      "stagedSHA256": "b7d4ab646a26a325843826e3f3663f2f122e11ceed0341c8309671b09df4da36"
+    },
+    {
+      "path": "docs/contracts/owner/personal-mcp-common.schema.json",
+      "baseSHA256": "d21a56b91ca3f7e5dc584d5de8f5ce55af0e26d698392a60a6627d1f36fd3ffc",
+      "stagedSHA256": "f2a10b99395a8f2714de47d24fea9f0decb0a0d6ba58021f4cdb250e766fb211"
+    },
+    {
+      "path": "apps/web/src/owner/personal-candidate-owner.tsx",
+      "baseSHA256": null,
+      "stagedSHA256": "fd8bb2066a5fb4b0a163657bf432fd7c3eb23d3d5b77e679ec42c57d4cb78fde"
+    },
+    {
+      "path": "apps/web/src/owner/personal-data-owner.tsx",
+      "baseSHA256": "3cfc3e72e7b468826381baa86cd117a9d0b4a83085334779975a9beaa50e45cb",
+      "stagedSHA256": "d8475382b2832e3fc27c3038f3fd69c4f16c6bab63a292a79e8ac8c90eb62e83"
+    },
+    {
+      "path": "apps/web/src/owner/personal-key-rotation.css",
+      "baseSHA256": null,
+      "stagedSHA256": "6ff387f988dc9e29a767a4ea227ed3fc7c6ddd2d55eeb3cf3e455339a0d89406"
+    },
+    {
+      "path": "apps/web/src/owner/personal-key-rotation.tsx",
+      "baseSHA256": null,
+      "stagedSHA256": "bb31331686ffec75afaa921fb85ba1a489547aa15dccd90d543d711839caa484"
+    },
+    {
+      "path": "apps/web/src/owner/personal-mandates.tsx",
+      "baseSHA256": "75ab6accba7b75d8e5cd72f1af371e52e16f9c8ff2243fee035cb912473d0a59",
+      "stagedSHA256": "e388ea94e4801605b36c699df3fc52aa58702002923fe5ca61fff42a1d09f77f"
+    },
+    {
+      "path": "apps/web/src/owner/personal-mcp.tsx",
+      "baseSHA256": "f030cee31834790e598a7f4b4541e838ae42d0b09ebee7e172bc7855b7374a25",
+      "stagedSHA256": "2e65f2155c18b9673b91e140cbcb247e08a89307465229c6423cec0217844b1e"
+    },
+    {
+      "path": "apps/web/src/owner/personal.tsx",
+      "baseSHA256": "b1d53626c2993639921b004580ce8ed4793e110b7c92e99f3d7664c2e9dcb46c",
+      "stagedSHA256": "b54e478e952c68661b4265afcbb49b280739c2258943338c9f38adec8b0453bd"
+    },
+    {
+      "path": "apps/web/src/owner/responses.ts",
+      "baseSHA256": "c360af2d88e52c252a42bc8c1f632c43941666292d0342046802c18bd91f63ca",
+      "stagedSHA256": "6aef87b57a4138ddfb4a26b20019a8112324c7bb2a6e368bb34fe906d4347537"
+    },
+    {
+      "path": "apps/gateway/src/cli.ts",
+      "baseSHA256": "8f4569c16898b2434088d5b62a753be21dd6bb9309a05c688a29656e8db4ee1a",
+      "stagedSHA256": "a80fb56d1df15d025c98ceff28ce9ac811276b05e06e7c9819cb6bec932343b7"
+    },
+    {
+      "path": "apps/gateway/src/gateway.ts",
+      "baseSHA256": "bfb1598107676da7c2c67efad7e8c7eaf98b1faabdab9e61a2c245a9c1567f3b",
+      "stagedSHA256": "2d2f3f7ebdf8d51fa9592327a2b07d1673f5c4beb8ba28f6c9f84d0edbdac1b6"
+    },
+    {
+      "path": "apps/gateway/src/adapters/mcp-client-cli.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "d6f45f492b92090ce15f9a4f31625a3abb1f847f5dc7319b55e7f3b6c691215e"
+    },
+    {
+      "path": "apps/gateway/src/adapters/mcp-client-credentials.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "e1b057399c23f214ce9d989397b1ec1ac3dcf8b61dcd4277d4f3ddab6bd21880"
+    },
+    {
+      "path": "apps/gateway/src/adapters/mcp-client-login.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "b426591d06dc9407dd26d064b1d262f8c09c52c818b7f1059a6f2aa6506c0f69"
+    },
+    {
+      "path": "apps/gateway/src/adapters/mcp-client-session.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "6f5f3d6e564ed24bfa270069f8a221a610da6876fbd88ec674127501bb720dc1"
+    },
+    {
+      "path": "apps/gateway/src/adapters/mcp-stdio.ts",
+      "baseSHA256": "edf5616fc467a3589c32321b592c3768b171843389b541e892e1838cab31ecc4",
+      "stagedSHA256": "70fbc9d93aa564871823cfca50b4face1c55253d7a813d56a3f73a7eeeb29988"
+    },
+    {
+      "path": "apps/gateway/src/gateway/composition.ts",
+      "baseSHA256": "a4c9b4f1eaa73723cd504cad5efd2b39437af25b7e18485674d922df0781cf4e",
+      "stagedSHA256": "5bc65f0dcfe320b9e6ece20a7483f8a30e3011899399743f77fda3b25bb96594"
+    },
+    {
+      "path": "apps/gateway/src/gateway/personal-data-http.ts",
+      "baseSHA256": "19892c5eb5ddc817f2f3ff796dbdf8f3abdf1ff9eb2e89d22e78913aab643703",
+      "stagedSHA256": "d7b9be852e9e3c55e3dd5071f2aa086ff8d3eff225d891769246bfc15fa49dca"
+    },
+    {
+      "path": "apps/gateway/src/gateway/personal-http.ts",
+      "baseSHA256": "ab914ed42f0d52833c764af4766d43d70e4bf6ad13d513c326ed109a5620d41d",
+      "stagedSHA256": "6ecebd0ab001fe730fea268d54935ec4518ac1530a2d0ce5e1ad086c2f8e5232"
+    },
+    {
+      "path": "apps/gateway/src/gateway/personal-key-rotation-http.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "f934266bb13a3dff6e625b7ef1e03218eec94b2cc682763f1724b91c374e2850"
+    },
+    {
+      "path": "apps/gateway/src/gateway/personal-mcp-http.ts",
+      "baseSHA256": "0d2cf21430a599818ce81a387c5e6ca8abda9e89b73549ae143d75d2be01c76b",
+      "stagedSHA256": "eef52cd17e9dc56431387754f7a584bd4ae3f80010ef69eab8b1fdbfd3a19b31"
+    },
+    {
+      "path": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+      "baseSHA256": "c5fd8445dca544230e00c425081274cb183ebe89d505a2f975bf2d1ff9a011ae",
+      "stagedSHA256": "4d178d6d66a48010adee31d8235719c0b328fd961c7d2f2325c4672f244e610c"
+    },
+    {
+      "path": "apps/gateway/src/gateway/personal-routes.ts",
+      "baseSHA256": "e88a262cc3b4b3440e69862efe7a118235af92e613975101709c5ac4aa918dc4",
+      "stagedSHA256": "fc2a8bee73da346288c490e5f44131e84b22cc6091a56d84af556e1b5addf5c3"
+    },
+    {
+      "path": "apps/gateway/src/gateway/protocol-adapter.ts",
+      "baseSHA256": "c77ae99132d5be75df75c6f0287b0059ddff72a4a306feec689a5ce08c5dfd9a",
+      "stagedSHA256": "3a028bccccd17422815e1d1dae98a5dfde447a54c6bf4e9519ab323370908b45"
+    },
+    {
+      "path": "apps/gateway/src/modules/shared/mcp-identity.ts",
+      "baseSHA256": "9ebec361929d2e97446c40291b8b4f941131987f780b3dcbc426c75e6605af43",
+      "stagedSHA256": "3575f8ea6c167d69bc74fce984c7c5c0614a90724bdc6b64ffe9d47edd42aa94"
+    },
+    {
+      "path": "apps/gateway/src/modules/shared/mcp-scopes.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "d31bdcc1cca3660476d0c1b9f795878530965cf5037902ae017511b4db9c72bc"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/data-access-types.ts",
+      "baseSHA256": "0c110d5248b5471f9c4d4e1039de2de4a289e4616e33f4b3dd80a79ec9efc0a8",
+      "stagedSHA256": "6fc54058bbc0fb98ea43f59681f626641c50a7a4108bdd9ef44b02880bc0c26d"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+      "baseSHA256": "2e798077be0d70f3cd396a9e2fc2f0ef83ff514c01e887794230a074af50a6c9",
+      "stagedSHA256": "c29764d3441c4972f3890b1887e84af9c498b319c2d1f31be03daceaa74defbb"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/mcp-identity-types.ts",
+      "baseSHA256": "7a2a674fed6617cb7213368b2c55a3a63471686c0d808aee6b0f0e426a89f02e",
+      "stagedSHA256": "545ca01cdaa400d366561985f4bdd9ffd391f1bb9e388e92a756ee7f30e48b4e"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
+      "baseSHA256": "55cde65ef2e4f8abafd958eb87bdfb678ee00b0503ec37a8ec20d360cd2484d9",
+      "stagedSHA256": "b5f1448fa0e05b379360ed7e6fa3f7101fccd8d1443b75beccdce5a50775f89a"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+      "baseSHA256": "9abd2197cc0d95dd43ebabc04ae53f5856689cf37daf9836dd00ed26bc68da5c",
+      "stagedSHA256": "c46596e181ce0db34875a806cd675f4b58c66a9bd5e9a6b9fcb05f24e66ae281"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-candidate-permissions.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "63c9a598df1f21af19471dfb975a7e9327aca41e28e995129ed352748e73ab34"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+      "baseSHA256": "44a18790eee542fe9dd7bfb3739fbe06fd50ae782038522a64b4daf6edce9dae",
+      "stagedSHA256": "e661d2043f55ac5c899e2c403e64b335386e9cdc0642396e75c5dd81a16852dc"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-data-cleanup.ts",
+      "baseSHA256": "647a335c322fd301379434d1e128767d3c7719dfe8aa461c251ed15393ea97ea",
+      "stagedSHA256": "c83403b0032919ae3dae3396da4febddd44a75d21659e38aef3e0d6777803318"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+      "baseSHA256": "c24c44ab1c8d02ddc7fd4cbf7629dade5e00c782e5f921ff09b9621067fc3467",
+      "stagedSHA256": "36a1b859a1a043d12f6c920f349c00b2e6a0c225af7246c20dacc7f1f4b0b520"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+      "baseSHA256": "1ddf0c66218621e159ac981f196eb154f4214b4c388cd625795eb3995c55bb43",
+      "stagedSHA256": "f8b0aac245129007f16635ec8d36516aca5768272d35c3b16001e03ae97b59fe"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-human-rotation-suppression.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "a46b54f843e7fe222cd69308faf021849add2fac90afc68407af589890651696"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-key-rotation-attachments.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "cce4d87cc86dd9614b51e15d75c046d4f5e47a143b4e93a5ee1a15a6941f0b07"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-key-rotation-crypto.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "5f55f6d738b5b1df45959a46813a830176603759634417badfb55d128238a538"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-key-rotation-digests.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "eefd45a81d29b446edde0b75178a1b08a78bace84b5fe51895dc376db2cdb0db"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-key-rotation-files.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "c716f0aca3b8697641beeb027fe7d1c3eed2527597b0a7b196466c497a656cad"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-key-rotation-journal.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "fe9359cdd1d1920fd9c1c020d752e05d323c5d81b49e35e7b09295df078599bb"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-key-rotation-repair.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "33afdaa4707057bdd11edb2a9d40f709e3610ace2c86d598de2298a9ef438cbe"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-key-rotation-retirement.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "f038cbace82e7daa5e6eddbc43b49cd6cad4d3f2decfa3d61433df7843296a97"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-key-rotation-schema.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "412477971a302f6962faa27334aba7a069cdf55ed0d49eed9a81bb60c1b6f0d6"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+      "baseSHA256": "dc4f339f50d5e2d0fa1e3b505f25739c298c1aa6723cf6651199d601d154d435",
+      "stagedSHA256": "d83a539138e9095d7a12b9a8a9df85e2a90f07177dcc04ae5343b4490f0da6de"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "baseSHA256": "635db3b237c143862f60bb6b68e8cfc96afd4998e33d71875801cd590ce54272",
+      "stagedSHA256": "8e05e6e8127420881136012db5b818c729d42aa1d589c40fae548fe4eadf640b"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-recipient-reports.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "0e4ef18f1e24deb8aec9f83aa1221f4aa770fed5070617dc3dcced22ca7ceb98"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+      "baseSHA256": "e53a719ebc3e57b95c345cc2be53cdb9d50bba97d02eda5710e7e4d5200a02c9",
+      "stagedSHA256": "b81a2fce2f350bfebf463f64ed0f83b0e8743fb6253e48daf558257f065318ae"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-tool-schema.ts",
+      "baseSHA256": null,
+      "stagedSHA256": "8f29705ae72797d0ba058ee70257589aa34d3b8aa2f913c0c22c2a1fdb2e40dd"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "baseSHA256": "bd9be83103a0387fd5e39b18aa5e806cadc3c02e0ae4758e4f0f557c6abfe95c",
+      "stagedSHA256": "82bc99dde42af8cc17a2cfe68ac2a6dd2b30397ce3503749e714b45a75c820c7"
+    }
+  ],
+  "appliedAt": "2026-10-09T21:05:33.916371+00:00"
+}

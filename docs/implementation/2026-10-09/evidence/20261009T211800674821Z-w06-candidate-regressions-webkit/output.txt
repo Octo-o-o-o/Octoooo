@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |webkit| artifacts/w06-product-experience-development/regressions/personal-cases-ui.test.ts (3 tests | 1 failed) 33778ms
+   × UPGRADE.T03.422 real Owner Case page lost ACK, complete rules, control history and lock cleanup 12443ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |webkit| artifacts/w06-product-experience-development/regressions/personal-cases-ui.test.ts > UPGRADE.T03.422 real Owner Case page lost ACK, complete rules, control history and lock cleanup
+TimeoutError: locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('alert').filter({ hasText: '创建重试' }) to be visible[22m
+
+ ❯ artifacts/w06-product-experience-development/regressions/personal-cases-ui.test.ts:153:122
+    134|  expect(await page.getByLabel("事项原话").inputValue()).toBe("新轮询后的草稿不能被旧失…
+    135|  } finally { release(); await page.unrouteAll({behavior:"wait"}); }
+    136| });
+       |      ^
+    137|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 17 passed | 1 skipped (19)
+   Start at  05:18:03
+   Duration  197.20s (transform 1.97s, setup 192ms, import 10.92s, tests 185.19s, environment 0ms)
+

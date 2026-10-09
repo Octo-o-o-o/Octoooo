@@ -1,4 +1,8 @@
 export const personalHttpRoutes = [
+ {method:"GET",url:"/v3/owner/personal/key-rotation",useCase:"personal.keyRotationStatus"},
+ {method:"POST",url:"/v3/owner/personal/key-rotation",useCase:"personal.keyRotation"},
+ {method:"GET",url:"/v3/owner/personal/candidate-permissions",useCase:"personal.candidatePermissions"},
+ {method:"POST",url:"/v3/owner/personal/candidate-permissions",useCase:"personal.candidatePermissionWrite"},
  {"method": "GET", "url": "/.well-known/oauth-authorization-server", "useCase": "mcp.authorizationMetadata"},
  {"method": "GET", "url": "/.well-known/oauth-authorization-server/*", "useCase": "mcp.authorizationMetadata"},
  {"method": "GET", "url": "/.well-known/oauth-protected-resource", "useCase": "mcp.resourceMetadata"},

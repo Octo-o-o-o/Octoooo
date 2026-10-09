@@ -1,0 +1,37 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w07-connection-lifecycle-development/personal-connections.test.ts (6 tests | 2 failed) 951ms
+   × UPGRADE.T07.100 saved configuration is not a connected account, default Agent or memory grant 197ms
+   × UPGRADE.T07.105 locked or cross-node original boundary rejects state changes and late diagnostic 139ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w07-connection-lifecycle-development/personal-connections.test.ts > UPGRADE.T07.100 saved configuration is not a connected account, default Agent or memory grant
+SqliteError: no such table: personal_dispatch_grants
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ artifacts/w07-connection-lifecycle-development/personal-connections.test.ts:11:579
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  artifacts/w07-connection-lifecycle-development/personal-connections.test.ts > UPGRADE.T07.105 locked or cross-node original boundary rejects state changes and late diagnostic
+ClientError: 请稍后重试解锁
+ ❯ PersonalVault.beginUnlock apps/gateway/src/adapters/sqlite/personal-vault.ts:154:41
+    152|     const time = this.now();
+    153|     if (!Number.isSafeInteger(time) || time < 0) throw new ClientError…
+    154|     if (time < this.nextUnlockAt) throw new ClientError("请稍后重试解锁", 429…
+       |                                         ^
+    155|     this.nextUnlockAt = time + 1000;
+    156|     this.state = "unlocking";
+ ❯ PersonalVault.unlock apps/gateway/src/adapters/sqlite/personal-vault.ts:186:29
+ ❯ artifacts/w07-connection-lifecycle-development/personal-connections.test.ts:16:459
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  05:09:24
+   Duration  1.77s (transform 272ms, setup 138ms, import 456ms, tests 951ms, environment 0ms)
+

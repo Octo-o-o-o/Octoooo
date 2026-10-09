@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-candidate-permission:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "clientId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "spaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "principalId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "caseId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "allowedKinds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "fact",
+          "preference",
+          "direction",
+          "observation",
+          "context",
+          "case_requirement"
+        ]
+      }
+    },
+    "semanticKeys": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "const": "independent"
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "const": "derived"
+            },
+            "contextId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "payloadDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "mode",
+            "contextId",
+            "payloadDigest"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "enum": [
+        "active",
+        "revoked"
+      ]
+    },
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "providerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "installationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "hostKeyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "hostId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2251799813685247
+        },
+        "locality": {
+          "enum": [
+            "local",
+            "remote"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "providerId",
+        "installationId",
+        "hostKeyId",
+        "hostId",
+        "connectionId",
+        "sessionId",
+        "audience",
+        "revision",
+        "locality"
+      ]
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorityEpoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "vaultGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        "restrictionSequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        }
+      },
+      "required": [
+        "nodeId",
+        "authorityEpoch",
+        "vaultGeneration",
+        "restrictionSequence"
+      ]
+    },
+    "recordRevisions": {
+      "type": "object",
+      "maxProperties": 100,
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "caseControlGeneration": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "caseRevision": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2251799813685247
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expiresAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2251799813685247
+    },
+    "maxCalls": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2251799813685247
+    },
+    "maxBytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2251799813685247
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2251799813685247
+    },
+    "calls": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2251799813685247
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2251799813685247
+    },
+    "createdAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2251799813685247
+    }
+  },
+  "required": [
+    "clientId",
+    "spaceId",
+    "principalId",
+    "purpose",
+    "id",
+    "caseId",
+    "allowedKinds",
+    "semanticKeys",
+    "source",
+    "state",
+    "principal",
+    "expected",
+    "recordRevisions",
+    "caseControlGeneration",
+    "caseRevision",
+    "expiresAt",
+    "maxCalls",
+    "maxBytes",
+    "revision",
+    "calls",
+    "bytes",
+    "createdAt"
+  ]
+}

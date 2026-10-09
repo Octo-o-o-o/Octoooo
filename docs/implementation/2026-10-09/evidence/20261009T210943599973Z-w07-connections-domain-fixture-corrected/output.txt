@@ -1,0 +1,22 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w07-connection-lifecycle-development/personal-connections.test.ts (6 tests | 1 failed) 2046ms
+   × UPGRADE.T06.100 saved configuration is not a connected account, default Agent or memory grant 166ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w07-connection-lifecycle-development/personal-connections.test.ts > UPGRADE.T06.100 saved configuration is not a connected account, default Agent or memory grant
+SqliteError: no such table: personal_grants
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ artifacts/w07-connection-lifecycle-development/personal-connections.test.ts:11:579
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  05:09:46
+   Duration  2.82s (transform 240ms, setup 136ms, import 416ms, tests 2.05s, environment 0ms)
+

@@ -1,0 +1,36 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts (5 tests | 1 failed) 7355ms
+   × UPGRADE.T06.814 actual MCP consent hash retains exact request and hidden route cannot bypass preferences 1817ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts > UPGRADE.T06.814 actual MCP consent hash retains exact request and hidden route cannot bypass preferences
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts:82:114
+     80| it("UPGRADE.T06.814 actual MCP consent hash retains exact request and …
+     81|  const id=crypto.randomUUID(),{page,reads}=await fixture("#mcp-consent…
+     82|  await selected(page,"mcp");await expect.poll(()=>reads.some(value=>ne…
+       |                                                                                                                  ^
+     83|  // The unregistered synthetic request is a genuine server rejection, …
+     84|  expect(await page.getByRole("button",{name:"同意这一次连接并返回客户端",exact:true…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts:82:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  05:04:05
+   Duration  13.28s (transform 1.76s, setup 140ms, import 5.57s, tests 7.36s, environment 0ms)
+

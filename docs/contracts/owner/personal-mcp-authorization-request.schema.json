@@ -36,7 +36,8 @@
       "maxLength": 2048
     },
     "scope": {
-      "const": "data:read"
+      "type": "string",
+      "pattern": "^data:read(?: memory:propose)?(?: receipt:write)?$"
     },
     "maxFamilyLifetimeSeconds": {
       "const": 604800

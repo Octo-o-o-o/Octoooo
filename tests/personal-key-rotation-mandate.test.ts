@@ -1,0 +1,16 @@
+import {createHash} from 'node:crypto';
+import {expect,it} from 'vitest';
+import {rotationMandateFixture} from './helpers/rotation-mandate-fixture.js';
+import {PersonalKeyRotationJournal} from '../apps/gateway/src/adapters/sqlite/personal-key-rotation-journal.js';
+it('UPGRADE.T02.680 authenticated original mandate trigger re-signing preserves reject-only duplicate evidence after explicit new activation',async()=>{
+ const f=await rotationMandateFixture();try{
+  const oldGrant=f.grant('one');f.enqueue('PUBLIC-old-trigger',oldGrant);f.dispatch.admit('PUBLIC-old-trigger',f.host);const oldDigest=(f.db.prepare('SELECT trigger_digest FROM personal_mandate_triggers').get() as {trigger_digest:string}).trigger_digest;
+  const boundary=()=>{const s=f.vault.status();return{nodeId:s.nodeId!,authorityEpoch:s.authorityEpoch,vaultGeneration:s.vaultGeneration,restrictionSequence:s.restrictionSequence};},j=new PersonalKeyRotationJournal(f.db,f.vault),next='PUBLIC mandate rotation next';let p=await j.prepare({expected:boundary(),currentPhrase:'mandate-synthetic-recovery',newPhrase:next,confirmedNewPhrase:next});
+  while(!p.readyToActivate)p=await j.advance(p.jobId,p.revision,next,boundary(),'.');p=await j.activate(p.jobId,p.revision,next,boundary());while(!p.readyToFinish)p=await j.advance(p.jobId,p.revision,next,boundary(),'.');await j.finish(p.jobId,p.revision,next,boundary());f.advance(2000);await f.vault.unlock(next);Object.assign(f.expected,f.vault.status());
+  expect(f.mandates.propose(f.input,'owner',boundary()).id).toBe(f.active.id);expect(f.dispatch.admit('PUBLIC-old-trigger',f.host)).toMatchObject({view:{state:'unknown'},permit:null});
+  const newDigest=(f.db.prepare('SELECT trigger_digest FROM personal_mandate_triggers').get() as {trigger_digest:string}).trigger_digest;expect(newDigest).not.toBe(oldDigest);expect(newDigest).toBe(f.vault.attachmentCursor(JSON.stringify(['mandate-trigger-v1',f.active.id,'root','event-one'])));
+  const revised=f.mandates.revise(f.c.spaceId,f.active.id,f.active.revision,{...f.input,maxActions:4,maxFollowups:4,maxCostMicros:100,maxWorkUnits:4},'owner',boundary());const preview=f.mandates.previewActivation(f.c.spaceId,revised.id,revised.revision,boundary()),active=f.mandates.activate(f.c.spaceId,revised.id,revised.revision,'owner',boundary(),{challengeId:preview.target.id,presentationDigest:preview.target.presentationDigest,proofRef:createHash('sha256').update(JSON.stringify(preview.target)).digest('hex')});
+  const grant=f.dispatch.createGrant({hostId:'host',connectionId:'connection',sessionId:'session',nativeRequestId:null,spaceId:f.c.spaceId,purpose:'reply',recordIds:[],parameterDigest:oldGrant.parameterDigest,expiresAt:oldGrant.expiresAt,maxCalls:10,maxCostMicros:100,costUnit:'test',caseBinding:{caseId:f.c.id,spaceId:f.c.spaceId,controlGeneration:1,hardConstraintsRevision:1},mandateBinding:{mandateId:active.id,mandateRevision:active.revision,actionId:'one'}});
+  f.enqueue('PUBLIC-same-trigger-after-rotation',grant);expect(()=>f.dispatch.admit('PUBLIC-same-trigger-after-rotation',f.host)).toThrow('相同来源触发');expect(f.db.prepare('SELECT count(*) n FROM personal_mandate_triggers').get()).toEqual({n:1});expect(f.mandates.inspectBudget(f.c.spaceId,f.active.id).actionsReserved).toBe(1);
+ }finally{f.close();}
+},60000);

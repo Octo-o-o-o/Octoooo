@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w03-rotation-independent-review/repair-audit.test.ts (1 test | 1 failed) 1595ms
+   × UPGRADE.T02.697 explicit repair cannot commit without its audit event 1594ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w03-rotation-independent-review/repair-audit.test.ts > UPGRADE.T02.697 explicit repair cannot commit without its audit event
+SqliteError: PUBLIC audit unavailable
+ ❯ PersonalVault.audit artifacts/personal-key-rotation-review-20261010T0434/runtime/src/adapters/sqlite/personal-vault.ts:372:108
+    370|   }
+    371|   private audit(operation: string, id: string, revision: number): void…
+    372|     this.db.prepare("INSERT INTO personal_audit(operation,object_id,re…
+       |                                                                                                            ^
+    373|   }
+    374|   /** Internal Case storage is scoped independently; its text never cr…
+ ❯ artifacts/personal-key-rotation-review-20261010T0434/runtime/src/adapters/sqlite/personal-vault.ts:274:30
+ ❯ sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalVault.lock artifacts/personal-key-rotation-review-20261010T0434/runtime/src/adapters/sqlite/personal-vault.ts:275:9
+ ❯ PersonalVault.dispose artifacts/personal-key-rotation-review-20261010T0434/runtime/src/adapters/sqlite/personal-vault.ts:284:30
+ ❯ artifacts/w03-rotation-independent-review/repair-audit.test.ts:20:60
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 skipped (8)
+      Tests  1 failed | 9 skipped (10)
+   Start at  04:47:59
+   Duration  4.60s (transform 415ms, setup 236ms, import 1.30s, tests 1.60s, environment 1ms)
+

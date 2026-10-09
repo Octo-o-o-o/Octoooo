@@ -1,0 +1,52 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w03-rotation-independent-review/repair-audit.test.ts (1 test | 1 failed) 1646ms
+   × UPGRADE.T02.697 explicit repair cannot commit without its audit event 1645ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w03-rotation-independent-review/repair-audit.test.ts > UPGRADE.T02.697 explicit repair cannot commit without its audit event
+AssertionError: promise resolved "{ repairActive: true, …(21) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "cancelRequested": false,
++   "errorCode": null,
++   "filesStaged": 1,
++   "filesVerified": 1,
++   "jobId": "d5485317-3eec-4b15-91a2-bf42f04bc368",
++   "legacySuppressionRetention": false,
++   "maintenance": true,
++   "newKeyId": "vault-df14609e-d59d-455e-b98d-2d9e185ed5bc",
++   "nodeId": "2c3ca541-19a5-478a-af36-57a03be2a81c",
++   "objectsCompacted": 2,
++   "objectsStaged": 2,
++   "objectsVerified": 2,
++   "oldKeyId": "vault-v1",
++   "ownerId": "owner",
++   "phase": "retire",
++   "readyToActivate": false,
++   "readyToFinish": false,
++   "repairActive": true,
++   "repairFramesDone": 0,
++   "repairFramesTotal": 1,
++   "retainedManagedBlobs": 0,
++   "revision": 14,
+  }
+
+ ❯ artifacts/w03-rotation-independent-review/repair-audit.test.ts:19:210
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 skipped (8)
+      Tests  1 failed | 9 skipped (10)
+   Start at  04:48:25
+   Duration  4.61s (transform 380ms, setup 244ms, import 1.20s, tests 1.65s, environment 1ms)
+

@@ -7,6 +7,7 @@ import { lstatSync, removePrivateSync } from "../../windows-private-fs.js";
 /** No pathname deletion fallback: unsupported platforms retain encrypted bytes. */
 export function removePrivateAttachmentBlob(db: Database.Database, root: string, blob: string): "removed" | "retained_for_safety" {
   if (!isAbsolute(root) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(blob)) throw new Error("Invalid attachment blob path");
+  if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_key_rotation_blob_pins'").get() && db.prepare("SELECT 1 FROM personal_key_rotation_blob_pins WHERE blob_id=?").get(blob)) throw new Error("Attachment blob retained by key rotation");
   const directory = join(root, blob);
   if (inspectPersistentPath(directory).exists) {
     assertExistingDedicatedDirectory(root); assertExistingDedicatedDirectory(directory);
@@ -42,6 +43,7 @@ export function releaseAttachmentPinAndCollect(db: Database.Database, pinId: str
     db.transaction(() => {
       if (db.prepare("SELECT 1 FROM personal_attachments WHERE blob_id=? AND state!='deleted'").get(blob) ||
         db.prepare("SELECT 1 FROM personal_attachment_pins WHERE blob_id=?").get(blob)) return;
+      if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_key_rotation_blob_pins'").get() && db.prepare("SELECT 1 FROM personal_key_rotation_blob_pins WHERE blob_id=?").get(blob)) return;
       removePrivateAttachmentBlob(db, root, blob);
     }).immediate();
   }

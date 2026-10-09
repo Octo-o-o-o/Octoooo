@@ -5,7 +5,9 @@ export type PersonalDataGrantKind = "processor_read" | "recipient_disclosure";
 import type {DataPrincipal} from "../../modules/shared/data-principal.js";
 export type {DataPrincipal} from "../../modules/shared/data-principal.js";
 export interface DataPrincipalRegistry { resolve(id: string): DataPrincipal; listAvailable?(after?:string,limit?:number):{principals:DataPrincipal[];nextAfter:string|null} }
+export interface DataCaseSubject {revision:number;fields:Array<"expectations"|"hardConstraints"|"currentStatement">}
 export interface DataGrantInput {
+  caseRequirements?:DataCaseSubject;
   clientId: string; kind: PersonalDataGrantKind; spaceId: string; caseId: string | null;
   principalId: string; processingPurpose: string; recordRevisions: Record<string, number>;
   fields: PersonalDataField[]; expiresAt: number; maxUses: number; maxBytes: number;
@@ -15,20 +17,22 @@ export interface DataGrant extends DataGrantInput {
   principal: DataPrincipal; expected: PersonalWriteBoundary; createdAt: number;
 }
 export interface DataCompileInput {
+  caseRequirements?:DataCaseSubject;
   clientId: string; spaceId: string; caseId: string; processorGrantId: string;
   disclosureGrantId: string; recipientId: string; processingPurpose: string;
   recordRevisions: Record<string, number>; fields: PersonalDataField[];
   expiresAt: number; maxBytes: number;
 }
 export interface DataCompiledContext {
+  caseRequirements?:DataCaseSubject;
   id: string; spaceId: string; caseId: string; processorGrantId: string; disclosureGrantId: string;
   controlGeneration: number; hardConstraintsRevision: number;
   processorGrantRevision: number; disclosureGrantRevision: number; recipient: DataPrincipal;
   processingPurpose: string; recordRevisions: Record<string, number>; fields: PersonalDataField[];
   expected: PersonalWriteBoundary; expiresAt: number; byteLength: number; digest: string;
-  payload: { version: 1; purpose: string; records: Array<{ id: string; revision: number; values: Partial<Record<PersonalDataField, string | number | null>> }> };
+  payload: { effect?:"requirements_transfer_only"; caseRequirements?:{id:string;revision:number;controlGeneration:number;hardConstraintsRevision:number;values:Partial<Record<"expectations"|"hardConstraints"|"currentStatement",string|string[]>>}; version: 1; purpose: string; records: Array<{ id: string; revision: number; values: Partial<Record<PersonalDataField, string | number | null>> }> };
 }
-export interface DataContextReceipt { id: string; digest: string; byteLength: number; recordCount: number; expiresAt: number; disclosure: "not_sent" | "queued" | "unknown" | "handed_to_host" }
+export interface DataContextReceipt { id: string; digest: string; byteLength: number; recordCount: number; expiresAt: number; disclosure: "not_sent" | "queued" | "unknown" | "handed_to_host"; recipientReports?:Array<{id:string;report:"received"|"used";principalId:string;observedAt:number;evidence:"authenticated_principal_report"}> }
 export interface DataDispatchBinding { contextId: string }
 
 export type {PersonalMandateDataPresentation as MandateDataPresentation} from "@anyvia/contracts/types";

@@ -1,3 +1,4 @@
+import { PersonalKeyRotationJournal } from "../adapters/sqlite/personal-key-rotation-journal.js";
 import {PersonalMcpIdentity} from "../adapters/sqlite/personal-mcp-identity.js";
 import {PersonalMcpConsumer} from "../adapters/sqlite/personal-mcp-consumer.js";
 import {PersonalMcpHttpRuntime} from "./personal-mcp-http.js";
@@ -64,6 +65,7 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   usage.importLegacy(store.listQuotaWindows()); usage.compactToLatestSample(); usage.forgetSubscriptionTokens();
   const sync = new ConsistentSync(new SqliteSyncRepository(store), authorization, observations, usage);
   const personal = new PersonalVault(store.database);
+  const personalRotation = new PersonalKeyRotationJournal(store.database,personal);
   const personalMcpIdentity=config.personalMcp?new PersonalMcpIdentity(store.database,personal,config.personalMcp,()=>createHash("sha256").update(config.ownerToken).digest("hex")):null;
   const personalData = new PersonalDataAccess(store.database,personal,new LocalDataPrincipals(personal,personalMcpIdentity??undefined));
   const personalCases = new PersonalCases(store.database, personal);
@@ -81,7 +83,7 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalAttachments = new PersonalAttachments(store.database, personal, `${config.databasePath}.attachments`);
   const personalLocalUnlock = process.platform === "darwin" ? new OSLocalUnlockService(store.database, personal, new MacDataProtectionProvider(desktopHost, config.personalLocalUnlock === true), config.personalLocalUnlock === true) : new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
   const personalExport = new PersonalExport(store.database, personal);
-  return { personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
+  return { personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
 }
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {

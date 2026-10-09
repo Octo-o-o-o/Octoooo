@@ -24,6 +24,10 @@ const input = (event = "root", patch: Partial<PersonalRecordInput> = {}): Person
 const versions = (db: Database.Database) => db.prepare("SELECT * FROM personal_record_versions ORDER BY record_id,revision").all();
 function removeHistoryGuards(db: Database.Database) {
   for (const name of ["personal_history_immutable", "personal_history_no_delete", "personal_history_project_insert", "personal_history_project_update", "personal_history_project_erase", "personal_history_project_remove"]) db.exec(`DROP TRIGGER IF EXISTS ${name}`);
+  // Fault injection reconstructs a pre-guard/corrupt database after disposal.
+  // Remove the newer writer guards too, so startup checks see the intended corruption.
+  for (const table of ["personal_objects", "personal_record_versions"]) for (const operation of ["insert", "update", "delete"])
+    db.exec(`DROP TRIGGER IF EXISTS ${table}_rotation_guard_${operation}`);
 }
 
 describe("immutable personal record history", () => {

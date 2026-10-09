@@ -110,6 +110,16 @@ export class PersonalMcpHttpRuntime {
           return {content: [{type: "text" as const, text: JSON.stringify(delivery.payload)}]};
         } catch { return {isError: true, content: [{type: "text" as const, text: "授权、版本或一次性资料包不可用；请在 Anyvia 核对，勿自动重试。"}]}; }
       });
+      server.registerTool("anyvia_report_context_use", {
+        description:"Report received or used for the exact context consumed by this installation. Requires explicit receipt:write OAuth consent. This statement is not proof of task completion and never refunds unknown dispatch budget.",
+        inputSchema:z.object({spaceId:identifier,contextId:identifier,clientReceiptId:identifier,payloadDigest:z.string().regex(/^[a-f0-9]{64}$/),report:z.enum(["received","used"])}).strict(),
+        annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:false},
+      },input=>{try{if(controller.signal.aborted)throw new Error("cancelled");return {content:[{type:"text" as const,text:JSON.stringify(this.consumer.report(auth.handle,input))}]};}catch{return {isError:true,content:[{type:"text" as const,text:"声明权限或精确资料包不可用；未改变派发预算或事项完成状态。"}]};}});
+      server.registerTool("anyvia_propose_memory_candidate",{
+        description:"Propose a bounded unapproved memory candidate. Requires explicit memory:propose OAuth consent AND an exact Owner candidate permission. Cannot approve, edit existing records, claim Owner provenance or choose arbitrary purpose/source.",
+        inputSchema:z.object({spaceId:identifier,grantId:z.string().uuid(),eventId:z.string().uuid(),kind:z.enum(["fact","preference","direction","observation","context","case_requirement"]),semanticKey:z.string().min(1).max(200),text:z.string().min(1).max(16384)}).strict(),
+        annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:false},
+      },input=>{try{if(controller.signal.aborted)throw new Error("cancelled");return {content:[{type:"text" as const,text:JSON.stringify(this.consumer.propose(auth.handle,input))}]};}catch{return {isError:true,content:[{type:"text" as const,text:"候选提交权限、来源或预算不可用；没有自动批准任何资料。"}]};}});
       return server;
     }, {legacy: "stateless", responseMode: "json", maxSubscriptions: 0, keepAliveMs: 0, maxRequestBodySize: maxBodyBytes});
     try {

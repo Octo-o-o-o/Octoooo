@@ -1,11 +1,21 @@
 import type { PersonalDataAccess } from "../adapters/sqlite/personal-data-access.js";
 import type { DataGrantInput, DataCompileInput } from "../adapters/sqlite/data-access-types.js";
 import type { PersonalDispatch } from "../adapters/sqlite/personal-dispatch.js";
+import type {CandidatePermissionInput} from "../adapters/sqlite/personal-candidate-permissions.js";
 import { parsePersonalWriteBoundary } from "./personal-write-boundary-http.js";
 import { assertOnlyKeys, requireObject, requireText, HttpError } from "./validation.js";
 /** Called only after normal Owner auth/origin enforcement. No processor principal from request headers. */
 export async function personalDataHttp(method:string,url:URL,context:{data:PersonalDataAccess;dispatch:PersonalDispatch;readJson():Promise<unknown>;reply(status:number,body:unknown):void}){
   const path=url.pathname.split("/").at(-1);
+  if(path==="candidate-permissions"){
+    const service=context.data.candidatePermissions();
+    if(method==="GET"){for(const key of url.searchParams.keys())if(!["spaceId","limit","cursor"].includes(key)||url.searchParams.getAll(key).length!==1)throw new HttpError(400,"候选权限查询无效");context.reply(200,service.list(requireText(url.searchParams.get("spaceId"),"spaceId",128),url.searchParams.has("limit")?Number(url.searchParams.get("limit")):20,url.searchParams.get("cursor")??undefined));return true;}
+    if(method!=="POST")throw new HttpError(405,"候选权限操作方法无效");
+    const body=requireObject(await context.readJson()),expected=parsePersonalWriteBoundary(body.expected);
+    if(body.action==="create"){assertOnlyKeys(body,["action","expected","input"]);context.reply(201,service.create(requireObject(body.input) as unknown as CandidatePermissionInput,expected));}
+    else if(body.action==="revoke"){assertOnlyKeys(body,["action","expected","spaceId","id","revision"]);if(!Number.isSafeInteger(body.revision))throw new HttpError(400,"候选权限版本无效");context.reply(200,service.revoke(requireText(body.spaceId,"spaceId",128),requireText(body.id,"id",128),body.revision as number,expected));}
+    else throw new HttpError(400,"候选权限操作无效");return true;
+  }
   if(!path||!["data-grants", "data-contexts", "data-record-options", "data-grant-list", "data-grant-budget", "data-grant-history", "data-grant-version", "data-context-list", "data-context-receipt", "data-principals"].includes(path))return false;
   if(method==="GET"){
     const keys:Record<string,string[]>={"data-record-options":["spaceId","query","limit","cursor"],"data-grants":["spaceId","id"],"data-grant-list":["spaceId","kind","limit","cursor"],"data-grant-budget":["spaceId","id"],"data-grant-history":["spaceId","id","limit","cursor"],"data-grant-version":["spaceId","id","revision"],"data-context-list":["spaceId","limit","cursor"],"data-context-receipt":["spaceId","id"],"data-principals":["spaceId","after"]};

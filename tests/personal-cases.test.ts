@@ -142,9 +142,9 @@ it.each(["pause","takeover"] as const)("UPGRADE.T03.417 accepted UTF8 budget res
 });
 
 it("UPGRADE.T03.418 cross-connection commit between projection and envelope never returns old Case",async()=>{
- const dir=mkdtempSync(join(tmpdir(),"anyvia-case-read-race-")),path=join(dir,"node.sqlite"),db=new Database(path),other=new Database(path),vault=new PersonalVault(db),cases=new PersonalCases(db,vault);
+ const dir=mkdtempSync(join(tmpdir(),"anyvia-case-read-race-")),path=join(dir,"node.sqlite"),db=new Database(path),other=new Database(path),vault=new PersonalVault(db),otherVault=new PersonalVault(other),cases=new PersonalCases(db,vault);
  try{
-  await vault.initialize(phrase);const c=cases.create({clientId:randomUUID(),spaceId:"unified",rawStatement:"race",expectations:[],hardConstraints:[]},"owner");
+  await vault.initialize(phrase);await otherVault.unlock(phrase);const c=cases.create({clientId:randomUUID(),spaceId:"unified",rawStatement:"race",expectations:[],hardConstraints:[]},"owner");
   const original=vault.readCaseObject.bind(vault);
   const intercept=vi.spyOn(vault,"readCaseObject").mockImplementation((space,id)=>{
    const result=original(space,id);
@@ -153,7 +153,7 @@ it("UPGRADE.T03.418 cross-connection commit between projection and envelope neve
   });
   try{expect(()=>cases.get(c.spaceId,c.id)).toThrow("读取期间已变化");}finally{intercept.mockRestore();}
   expect(()=>cases.get(c.spaceId,c.id)).toThrow("身份或版本损坏");
- }finally{vault.dispose();other.close();db.close();rmSync(dir,{recursive:true,force:true});}
+ }finally{otherVault.dispose();vault.dispose();other.close();db.close();rmSync(dir,{recursive:true,force:true});}
 });
 
 it("UPGRADE.T03.420 real metadata count tamper cannot bypass AEAD Case hard constraints",async()=>{

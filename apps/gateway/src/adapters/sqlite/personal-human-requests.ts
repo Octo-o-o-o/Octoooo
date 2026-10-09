@@ -42,7 +42,8 @@ export class PersonalHumanRequests {
   return this.vault.withObservedTime(time=>this.db.transaction(()=>{
    const status=this.vault.status();this.vault.attachmentScope(binding.spaceId);const c=this.vault.caseDispatchState(binding.spaceId,binding.caseId);
    if(!c||binding.ownerId!==status.ownerId||binding.instanceEpoch!==native.ref.instanceEpoch||binding.threadId!==native.ref.threadId||!binding.registrationId||binding.registrationId.length>128)throw new ClientError("原生请求登记与事项不一致",409);
-   const sourceKey=this.vault.attachmentCursor(JSON.stringify(["human-native-v1",binding.registrationId,native.ref.instanceEpoch,typeof native.ref.requestId,native.ref.requestId,native.ref.threadId,native.ref.turnId,native.ref.itemId]));
+   const sourceIdentity=JSON.stringify(["human-native-v1",binding.registrationId,native.ref.instanceEpoch,typeof native.ref.requestId,native.ref.requestId,native.ref.threadId,native.ref.turnId,native.ref.itemId]);this.vault.assertHumanSourceNotErased(binding.registrationId,sourceIdentity);
+   const sourceKey=this.vault.attachmentCursor(sourceIdentity);
    const row=this.db.prepare("SELECT id,erased FROM personal_human_requests WHERE source_key=?").get(sourceKey) as {id:string;erased:number}|undefined;
    if(row?.erased)throw new ClientError("原生请求已删除，旧来源不能复活",409);
    if(row){const value=this.get(binding.spaceId,row.id);if(value.caseId!==binding.caseId||value.ownerId!==binding.ownerId)throw new ClientError("原生请求归属冲突",409);
@@ -57,7 +58,7 @@ export class PersonalHumanRequests {
     this.write(value,"human.source_updated",time);return value;
    }
    const value:HumanRequest={id:randomUUID(),ownerId:binding.ownerId,sourceRegistrationId:binding.registrationId,caseId:binding.caseId,spaceId:binding.spaceId,revision:1,native:structuredClone(native),localDecision:null,attention:{read:false,later:false},attempts:[],remoteState:{state:native.state==="cleared"?"resolved":native.state==="unknown"?"unknown":"pending",origin:"native",result:native.outcome},createdAt:time,updatedAt:time,expiresAt:time+600000,expiryOrigin:"local_cap"};
-   this.db.prepare("INSERT INTO personal_human_requests(id,case_id,space_id,source_key,source_registration_id,revision,object_id,erased) VALUES(?,?,?,?,?,1,?,0)").run(value.id,value.caseId,value.spaceId,sourceKey,binding.registrationId,`human:${value.id}`);this.write(value,"human.observed",time);return value;
+   this.db.prepare("INSERT INTO personal_human_requests(id,case_id,space_id,source_key,source_registration_id,revision,object_id,erased,source_key_id) VALUES(?,?,?,?,?,1,?,0,?)").run(value.id,value.caseId,value.spaceId,sourceKey,binding.registrationId,`human:${value.id}`,this.vault.attachmentKeyGeneration());this.write(value,"human.observed",time);return value;
   }).immediate());
  }
  attention(spaceId:string,id:string,revision:number,action:"read"|"later",expected:PersonalWriteBoundary):HumanRequest{

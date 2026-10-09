@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  5 passed (5)
+      Tests  16 passed (16)
+   Start at  04:52:23
+   Duration  9.13s (transform 467ms, setup 212ms, import 1.30s, tests 6.55s, environment 1ms)
+
+{"ignoredInputs": 36, "ignoredInputChanged": false}

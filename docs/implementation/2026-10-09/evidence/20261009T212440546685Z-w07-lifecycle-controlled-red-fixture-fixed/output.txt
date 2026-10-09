@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts (2 tests | 2 failed) 1285ms
+   × UPGRADE.T06.116 diagnostic preserves the already paired actual child; process exit changes live observation 961ms
+   × UPGRADE.T06.117 old instance cleanup cannot kill the new actual child under the same connection ID 323ms
+ ❯ artifacts/w07-connection-lifecycle-development/personal-connections.test.ts (11 tests | 1 failed | 10 skipped) 184ms
+   × UPGRADE.T06.115 concurrent same-ticket completion cannot stop the first successful ephemeral session 183ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts > UPGRADE.T06.116 diagnostic preserves the already paired actual child; process exit changes live observation
+AssertionError: expected 'stopped' to be 'running' // Object.is equality
+
+Expected: "running"
+Received: "stopped"
+
+ ❯ artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts:15:306
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts > UPGRADE.T06.117 old instance cleanup cannot kill the new actual child under the same connection ID
+AssertionError: expected 'stopped' to be 'running' // Object.is equality
+
+Expected: "running"
+Received: "stopped"
+
+ ❯ artifacts/w07-connection-lifecycle-development/owned-runtime-lifecycle.probe.test.ts:16:222
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  artifacts/w07-connection-lifecycle-development/personal-connections.test.ts > UPGRADE.T06.115 concurrent same-ticket completion cannot stop the first successful ephemeral session
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ artifacts/w07-connection-lifecycle-development/personal-connections.test.ts:24:1111
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 2 skipped (4)
+      Tests  3 failed | 15 skipped (18)
+   Start at  05:24:43
+   Duration  3.84s (transform 359ms, setup 186ms, import 1.31s, tests 1.47s, environment 0ms)
+

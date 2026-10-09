@@ -1,0 +1,23 @@
+// Review correction: budget fixtures contain no private records or pretend privacy Grant IDs; T03.484 tests those IDs fail closed.
+import Database from "better-sqlite3";
+import { createHash,randomUUID } from "node:crypto";
+import { PersonalVault } from "../../apps/gateway/src/adapters/sqlite/personal-vault.js";
+import { PersonalCases } from "../../apps/gateway/src/adapters/sqlite/personal-cases.js";
+import { PersonalMandates } from "../../apps/gateway/src/adapters/sqlite/personal-mandates.js";
+import { PersonalDispatch,dispatchEffectDigest } from "../../apps/gateway/src/adapters/sqlite/personal-dispatch.js";
+import type { CompiledMandateAction,MandateProposal } from "../../apps/gateway/src/adapters/sqlite/mandate-types.js";
+// Synthetic authenticated compiler facts exercise SQLite policy only. They are not native-provider evidence.
+export async function rotationMandateFixture(database?:Database.Database){
+ const db=database??new Database(":memory:");let now=1900000000000;const vault=new PersonalVault(db,()=>now);await vault.initialize("mandate-synthetic-recovery");const expected={...vault.status(),nodeId:vault.status().nodeId!},cases=new PersonalCases(db,vault),c=cases.create({clientId:randomUUID(),spaceId:"unified",rawStatement:"bounded request",expectations:[],hardConstraints:[]},"owner",expected),payload={slot_id:"slot-1"};
+ const facts=new Map<string,CompiledMandateAction>();for(const id of ["one","two"])facts.set(id,{ref:id,caseId:c.id,spaceId:c.spaceId,hostRevision:1,hostId:"host",connectionId:"connection",sessionId:"session",nativeRequestId:null,nativeSourceRef:"synthetic-source",kind:"ask_followup",purpose:"reply",parameterDigest:dispatchEffectDigest(payload),recordIds:[],processorReadGrantIds:[],recipientDisclosureGrantIds:[],effectSchemaDigest:"a".repeat(64),expiresAt:now+100000,communicationHostKey:"owner",compilerVersion:"synthetic-fixed-schema-v1",triggerRef:"event-"+id,causalRootRef:"root",workUnits:1});
+ const mandates=new PersonalMandates(db,vault,{verify(ref){const value=facts.get(ref);if(!value)throw new Error("no authenticated fact");return structuredClone(value);}}),dispatch=new PersonalDispatch(db,vault,()=>now,mandates);
+ const input:MandateProposal={clientId:randomUUID(),caseId:c.id,spaceId:c.spaceId,caseRevision:1,rawStatement:"ask only bounded questions",interpretation:null,trigger:"new authenticated source facts only",actions:["one","two"].map(id=>({id,kind:"ask_followup" as const,purpose:"reply",compiledActionRef:id,maxCostMicros:5,workUnits:1})),processorReadGrantIds:[],recipientDisclosureGrantIds:[],maxActions:1,maxFollowups:1,maxCostMicros:5,maxWorkUnits:1,deadline:now+90000,cooldownMs:0};
+ // Explicit synthetic operation authority for these existing budget/deletion contract tests only.
+ for(const fact of facts.values())fact.effectPresentation={operation:"synthetic bounded follow-up",target:"public fixture",recipient:"synthetic host",parameters:{slot_id:"slot-1"}};
+ const auth={requirePrincipal:()=>({ownerId:"owner",sessionId:"synthetic-session",installationId:"synthetic-installation",sessionRevision:1}),verifyOperation:(proof:string,target:unknown)=>{if(!db.inTransaction||proof!==createHash("sha256").update(JSON.stringify(target)).digest("hex"))throw new Error("Synthetic operation proof mismatch");}};mandates.attachActivationAuthentication(auth);
+ const activateReviewed=(id:string)=>{const preview=mandates.previewActivation(c.spaceId,id,1,expected);return mandates.activate(c.spaceId,id,1,"owner",expected,{challengeId:preview.target.id,presentationDigest:preview.target.presentationDigest,proofRef:createHash("sha256").update(JSON.stringify(preview.target)).digest("hex")});};
+ const draft=mandates.propose(input,"owner",expected),active=activateReviewed(draft.id),host={hostId:"host",connectionId:"connection"};
+ const grant=(actionId:string)=>dispatch.createGrant({...host,sessionId:"session",nativeRequestId:null,spaceId:c.spaceId,purpose:"reply",recordIds:[],parameterDigest:dispatchEffectDigest(payload),expiresAt:now+80000,maxCalls:10,maxCostMicros:100,costUnit:"test",caseBinding:{caseId:c.id,spaceId:c.spaceId,controlGeneration:1,hardConstraintsRevision:1},mandateBinding:{mandateId:active.id,mandateRevision:active.revision,actionId}});
+ const enqueue=(id:string,g:ReturnType<typeof grant>)=>dispatch.enqueue({id,grantId:g.id,grantRevision:g.revision,...host,sessionId:"session",nativeRequestId:null,recordRevisions:{},expiresAt:now+70000,maxCostMicros:5,payload});
+ return {auth,activateReviewed,db,vault,cases,c,expected,facts,mandates,dispatch,input,active,host,grant,enqueue,advance:(n:number)=>{now+=n;},close:()=>{vault.dispose();db.close();}};
+}

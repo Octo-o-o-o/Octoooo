@@ -1,0 +1,4 @@
+{"case":"exit0","waitStatus":0,"actual":0,"expected":0}
+{"case":"exit7","waitStatus":1792,"actual":7,"expected":7}
+{"case":"SIGTERM","waitStatus":15,"actual":143,"expected":143}
+{"case":"SIGKILL","waitStatus":9,"actual":137,"expected":137}

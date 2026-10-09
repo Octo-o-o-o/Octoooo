@@ -1,0 +1,36 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |firefox| artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts (5 tests | 1 failed) 33356ms
+   × UPGRADE.T06.810 real cold entry navigation Back Forward fixed pending and metadata 16516ms
+ ❯ |webkit| artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts (5 tests | 1 failed) 26226ms
+   × UPGRADE.T06.810 real cold entry navigation Back Forward fixed pending and metadata 14883ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |firefox| artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts > UPGRADE.T06.810 real cold entry navigation Back Forward fixed pending and metadata
+TimeoutError: locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('个人空间', { exact: true }) to be visible[22m
+
+ ❯ artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts:38:97
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |webkit| artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts > UPGRADE.T06.810 real cold entry navigation Back Forward fixed pending and metadata
+TimeoutError: locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('个人空间', { exact: true }) to be visible[22m
+
+ ❯ artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts:38:97
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 13 passed (15)
+   Start at  05:29:35
+   Duration  88.57s (transform 6.27s, setup 405ms, import 19.75s, tests 67.69s, environment 0ms)
+

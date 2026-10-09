@@ -1,3 +1,4 @@
+import { assertNoPersonalRotation } from "./personal-key-rotation-schema.js";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { constants, readSync, readdirSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
@@ -13,7 +14,7 @@ import type { PersonalAttachment, PersonalAttachmentLinks, PersonalWriteBoundary
 type Row = { id: string; space_id: string; revision: number; upload_id: string; state: "pending" | "ready" | "deleted"; blob_id: string | null; created_at: number; chunk_count: number | null };
 type Metadata = { uploadBoundary?: PersonalWriteBoundary; info: PersonalAttachment; wrappedKey: string | null; binding: string | null };
 export interface AttachmentFile { relativePath: string; byteLength: number; sha256: string }
-export interface AttachmentBackupPin { pinId: string; checkpoint: number; restrictionSequence: number; vaultGeneration: number; objects: Array<{ id: string; revision: number; keyId: "vault-v1"; files: AttachmentFile[] }> }
+export interface AttachmentBackupPin { pinId: string; checkpoint: number; restrictionSequence: number; vaultGeneration: number; objects: Array<{ id: string; revision: number; keyId: string; files: AttachmentFile[] }> }
 const CHUNK = 1024 * 1024, MAX = 1024 * 1024 * 1024, FRAME_MAX = 2 * CHUNK;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
@@ -21,14 +22,16 @@ const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex")
 /** Pure read inventory for exact verification against a copied SQLite snapshot, including older databases. */
 export function attachmentSnapshotInventory(db: Database.Database): Omit<AttachmentBackupPin, "pinId"> {
   if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_attachments'").get()) return { checkpoint: 0, restrictionSequence: 0, vaultGeneration: 0, objects: [] };
-  const state = db.prepare("SELECT vault_generation,restriction_sequence FROM personal_vault WHERE singleton=1").get() as { vault_generation: number; restriction_sequence: number } | undefined;
+  const hasKeyId=(db.pragma("table_info(personal_vault)") as Array<{name:string}>).some(column=>column.name==="active_key_id");
+  const state = db.prepare(`SELECT vault_generation,restriction_sequence,${hasKeyId?"active_key_id":"'vault-v1' AS active_key_id"} FROM personal_vault WHERE singleton=1`).get() as { vault_generation: number; restriction_sequence: number;active_key_id:string } | undefined;
+  const keyId=state?.active_key_id??"vault-v1";if(keyId!=="vault-v1"&&!/^vault-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(keyId))throw new Error("Invalid backup attachment key generation");
   const checkpoint = (db.prepare("SELECT sequence FROM personal_attachment_state").get() as { sequence: number }).sequence;
   const rows = db.prepare("SELECT * FROM personal_attachments WHERE state='ready' ORDER BY id").all() as Row[];
   const objects = rows.map(row => {
     if (!row.blob_id || !uuid.test(row.blob_id)) throw new Error("Ready attachment missing blob");
     const files = db.prepare("SELECT chunk_index,byte_length,sha256 FROM personal_attachment_files WHERE blob_id=? ORDER BY chunk_index").all(row.blob_id) as Array<{ chunk_index: number; byte_length: number; sha256: string }>;
     if (!Number.isSafeInteger(row.chunk_count) || row.chunk_count! < 0 || row.chunk_count! > 1024 || files.length !== row.chunk_count) throw new Error("Incomplete attachment manifest");
-    return { id: row.id, revision: row.revision, keyId: "vault-v1" as const, files: files.map((file, index) => {
+    return { id: row.id, revision: row.revision, keyId, files: files.map((file, index) => {
       if (file.chunk_index !== index || file.byte_length < 1 || file.byte_length > FRAME_MAX || !/^[a-f0-9]{64}$/.test(file.sha256)) throw new Error("Invalid attachment manifest");
       return { relativePath: `${row.blob_id}/${file.chunk_index}.chunk`, byteLength: file.byte_length, sha256: file.sha256 };
     }) };
@@ -38,6 +41,7 @@ export function attachmentSnapshotInventory(db: Database.Database): Omit<Attachm
 /** Call inside the same IMMEDIATE transaction which serializes the database snapshot. No unlock or generation mutation. */
 export function attachmentBackupManifest(db: Database.Database, pinId: string): AttachmentBackupPin {
   if (!db.inTransaction || !/^[A-Za-z0-9_-]{1,128}$/.test(pinId)) throw new Error("Backup pin requires snapshot transaction and valid ID");
+  assertNoPersonalRotation(db);
   const inventory = attachmentSnapshotInventory(db);
   if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_attachment_pins'").get()) return { pinId, ...inventory };
   if (db.prepare("SELECT 1 FROM personal_attachment_pins WHERE pin_id=?").get(pinId)) throw new ClientError("备份pin已存在", 409);
@@ -155,7 +159,7 @@ export class PersonalAttachments {
     if (row.state !== "pending" || this.active.has(`upload:${id}`)) throw new ClientError("附件已上传或正在上传", 409);
     if (this.uploads >= 2) throw new ClientError("附件上传繁忙", 429);
     // Perform fallible cryptographic/allocation setup before reserving any lifecycle resources.
-    const blob = randomUUID(), binding = JSON.stringify([initial.nodeId, "owner", spaceId, id, revision, blob]);
+    const blob = randomUUID(), keyId=this.vault.attachmentKeyGeneration(), binding = JSON.stringify([initial.nodeId, "owner", spaceId, id, revision, blob, ...(keyId==="vault-v1"?[]:[keyId])]);
     const wrappedKey = this.vault.attachmentKey(binding), buffer = Buffer.alloc(CHUNK), digest = createHash("sha256"), files: Array<{ index: number; bytes: number; hash: string }> = [];
     const controller = new AbortController(), abort = () => controller.abort(); signal?.addEventListener("abort", abort, { once: true });
     if (signal?.aborted) controller.abort(); this.active.set(`upload:${id}`, controller); this.uploads++;
@@ -356,6 +360,7 @@ export class PersonalAttachments {
     return removePrivateAttachmentBlob(this.db, this.rootDirectory, blob);
   }
   collectGarbage(): void {
+    if (this.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_key_rotation'").get() && this.db.prepare("SELECT 1 FROM personal_key_rotation WHERE phase NOT IN ('complete','aborted')").get()) return;
     if (this.uploads || !inspectPersistentPath(this.rootDirectory).exists) return; assertExistingDedicatedDirectory(this.rootDirectory);
     for (const blob of readdirSync(this.rootDirectory)) {
       if (!uuid.test(blob)) throw new Error("Unexpected attachment directory");

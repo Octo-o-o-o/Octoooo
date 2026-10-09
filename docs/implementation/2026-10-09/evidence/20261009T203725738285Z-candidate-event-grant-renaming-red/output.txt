@@ -1,0 +1,21 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w05-controlled-tools-development/controlled-reports.test.ts (17 tests | 1 failed | 16 skipped) 179ms
+   × UPGRADE.T04.814 a new Owner grant and renewed family cannot rename the same installation source event to revive deleted memory 177ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-controlled-tools-development/controlled-reports.test.ts > UPGRADE.T04.814 a new Owner grant and renewed family cannot rename the same installation source event to revive deleted memory
+AssertionError: expected [Function] to throw an error
+ ❯ artifacts/w05-controlled-tools-development/controlled-reports.test.ts:49:794
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 skipped (2)
+      Tests  1 failed | 19 skipped (20)
+   Start at  04:37:28
+   Duration  1.71s (transform 376ms, setup 157ms, import 1.00s, tests 179ms, environment 0ms)
+

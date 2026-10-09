@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-key-rotation:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rotation"
+  ],
+  "properties": {
+    "rotation": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "jobId",
+            "nodeId",
+            "ownerId",
+            "oldKeyId",
+            "newKeyId",
+            "phase",
+            "revision",
+            "objectsStaged",
+            "objectsVerified",
+            "filesStaged",
+            "filesVerified",
+            "objectsCompacted",
+            "retainedManagedBlobs",
+            "maintenance",
+            "legacySuppressionRetention",
+            "readyToActivate",
+            "readyToFinish",
+            "cancelRequested",
+            "errorCode",
+            "repairActive",
+            "repairFramesDone",
+            "repairFramesTotal"
+          ],
+          "properties": {
+            "jobId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "nodeId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "ownerId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "oldKeyId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "newKeyId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "phase": {
+              "enum": [
+                "prepare",
+                "rewrap",
+                "verify",
+                "activate",
+                "retire",
+                "complete",
+                "aborted"
+              ]
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "objectsStaged": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "objectsVerified": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "filesStaged": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "filesVerified": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "objectsCompacted": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "retainedManagedBlobs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maintenance": {
+              "type": "boolean"
+            },
+            "legacySuppressionRetention": {
+              "type": "boolean"
+            },
+            "readyToActivate": {
+              "type": "boolean"
+            },
+            "readyToFinish": {
+              "type": "boolean"
+            },
+            "cancelRequested": {
+              "type": "boolean"
+            },
+            "errorCode": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 100
+            },
+            "repairActive": {
+              "type": "boolean"
+            },
+            "repairFramesDone": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1024
+            },
+            "repairFramesTotal": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1024
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -288,7 +288,7 @@ export interface PersonalMandateActivationPreview {state:"requires_operation_aut
 export interface PersonalMandateBudgetSnapshot {spaceId:string;id:string;revision:number;budget:PersonalMandateBudget}
 
 export interface PersonalMandateDataPrincipal {id:string;revision:number;locality:"local"|"remote";providerId:string;installationId:string;hostKeyId:string;hostId:string;connectionId:string;sessionId:string;audience:string}
-export interface PersonalMandateDataPresentation {contextId:string;digest:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:Array<"text"|"kind"|"semanticKey"|"validUntil">;expiresAt:number;byteLength:number;processor:{grantId:string;grantRevision:number;principal:PersonalMandateDataPrincipal};recipient:{grantId:string;grantRevision:number;principal:PersonalMandateDataPrincipal}}
+export interface PersonalMandateDataPresentation {caseRequirements?:{id:string;revision:number;controlGeneration:number;hardConstraintsRevision:number;values:Partial<Record<"expectations"|"hardConstraints"|"currentStatement",string|string[]>>};contextId:string;digest:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:Array<"text"|"kind"|"semanticKey"|"validUntil">;expiresAt:number;byteLength:number;processor:{grantId:string;grantRevision:number;principal:PersonalMandateDataPrincipal};recipient:{grantId:string;grantRevision:number;principal:PersonalMandateDataPrincipal}}
 // Append to protocol/src/personal-node.ts after the frozen HumanRequest increment.
 export interface PersonalDecisionAuthenticator {id:string;label:string;deviceType:"singleDevice"|"multiDevice";backedUp:boolean;createdAt:number}
 export type PersonalDecisionAuthStatus={available:false;reason:"node_not_configured"}|{available:true;origin:string;rpId:string;verification:"webauthn_uv";hardwareAttestation:false;credentials:PersonalDecisionAuthenticator[]};
@@ -298,18 +298,25 @@ export interface PersonalHumanSources {targets:Array<{projectId:string;threadId:
 export interface PersonalDecisionSessionResult {expiresAt:number;stepUpAvailable:boolean}
 export interface PersonalDecisionProof {proofRef:string}
 
+export interface PersonalKeyRotationStatus {
+ jobId:string;nodeId:string;ownerId:string;phase:"prepare"|"rewrap"|"verify"|"activate"|"retire"|"complete"|"aborted";revision:number;
+ objectsStaged:number;objectsVerified:number;oldKeyId:string;newKeyId:string;maintenance:boolean;legacySuppressionRetention:boolean;errorCode:string|null;
+ readyToActivate:boolean;readyToFinish:boolean;filesStaged:number;filesVerified:number;objectsCompacted:number;retainedManagedBlobs:number;cancelRequested:boolean;repairActive:boolean;repairFramesDone:number;repairFramesTotal:number;
+}
+export interface PersonalKeyRotationResponse {rotation:PersonalKeyRotationStatus|null}
+
 export type PersonalDataField="text"|"kind"|"semanticKey"|"validUntil";
 export type PersonalDataGrantKind="processor_read"|"recipient_disclosure";
 export interface PersonalDataPrincipal {id:string;revision:number;locality:"local"|"remote";providerId:string;installationId:string;hostKeyId:string;hostId:string;connectionId:string;sessionId:string;audience:string}
-export interface PersonalDataGrantInput {clientId:string;kind:PersonalDataGrantKind;spaceId:string;caseId:string|null;principalId:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:PersonalDataField[];expiresAt:number;maxUses:number;maxBytes:number}
+export interface PersonalDataGrantInput {caseRequirements?:PersonalDataCaseSubject;clientId:string;kind:PersonalDataGrantKind;spaceId:string;caseId:string|null;principalId:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:PersonalDataField[];expiresAt:number;maxUses:number;maxBytes:number}
 export interface PersonalDataGrant extends PersonalDataGrantInput {id:string;revision:number;state:"active"|"revoked";ownerId:string;principal:PersonalDataPrincipal;expected:PersonalWriteBoundary;createdAt:number}
 export interface PersonalDataGrantList {spaceId:string;kind:PersonalDataGrantKind;grants:Array<{grant:PersonalDataGrant;availability:"revoked"|"quarantined"|"expired"|"boundary_changed"|"within_saved_boundary"}>;nextCursor:string|null}
 export interface PersonalDataBudget {spaceId:string;id:string;grantRevision:number;maxUses:number;maxBytes:number;uses_reserved:number;bytes_reserved:number;uses_consumed:number;bytes_consumed:number}
 export interface PersonalDataHistory {spaceId:string;id:string;currentRevision:number;firstAvailableRevision:number;earlierHistoryUnavailable:boolean;entries:Array<{revision:number}>;nextCursor:string|null}
 export interface PersonalDataGrantVersion {historical:true;grant:PersonalDataGrant}
 export interface PersonalDataPrincipals {principals:PersonalDataPrincipal[];nextAfter:string|null;otherPrincipals:"requires_trusted_registration";externalDelivery:"not_attested"}
-export interface PersonalDataContextReceipt {id:string;digest:string;byteLength:number;recordCount:number;expiresAt:number;disclosure:"not_sent"|"queued"|"unknown"|"handed_to_host"}
-export type PersonalDataContextView={id:string;spaceId:string;state:"erased";disclosure:PersonalDataContextReceipt["disclosure"]}|{id:string;spaceId:string;state:"retained"|"quarantined";receipt:PersonalDataContextReceipt;scope:{caseId:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:PersonalDataField[];processorGrantId:string;disclosureGrantId:string;recipient:PersonalDataPrincipal}};
+export interface PersonalDataContextReceipt {id:string;digest:string;byteLength:number;recordCount:number;expiresAt:number;disclosure:"not_sent"|"queued"|"unknown"|"handed_to_host";recipientReports?:Array<{id:string;report:"received"|"used";principalId:string;observedAt:number;evidence:"authenticated_principal_report"}>}
+export type PersonalDataContextView={id:string;spaceId:string;state:"erased";disclosure:PersonalDataContextReceipt["disclosure"]}|{id:string;spaceId:string;state:"retained"|"quarantined";receipt:PersonalDataContextReceipt;scope:{requirementsPresentation?:{id:string;revision:number;controlGeneration:number;hardConstraintsRevision:number;values:Partial<Record<"expectations"|"hardConstraints"|"currentStatement",string|string[]>>};caseRequirements?:PersonalDataCaseSubject;caseId:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:PersonalDataField[];processorGrantId:string;disclosureGrantId:string;recipient:PersonalDataPrincipal}};
 export interface PersonalDataContextList {spaceId:string;contexts:PersonalDataContextView[];nextCursor:string|null}
 
 export interface PersonalDataRecordOption {id:string;revision:number;kind:PersonalRecord["kind"];semanticKey:string;purposes:string[];caseId:string|null;validUntil:number|null}
@@ -318,10 +325,16 @@ export type PersonalDataRecordOptions={state:"ready";spaceId:string;records:Pers
 export interface PersonalMcpInstallation {id:string;clientId:string;revision:number;ownerId:string;nodeId:string;state:"active"|"revoked";providerEvidence:"owner_registered_unverified";createdAt:number;label:string;providerId:string;redirectUris:string[];clientType:"public"|"confidential"}
 export interface PersonalMcpInstallationList {installations:Array<PersonalMcpInstallation&{quarantined:boolean}>;nextAfter:string|null}
 export interface PersonalMcpRegistration {installation:PersonalMcpInstallation;clientSecret?:string}
-export interface PersonalMcpFamily {id:string;installationId:string;principal:PersonalDataPrincipal;state:"active"|"revoked";expiresAt:number;resource:string;scope:"data:read";available:boolean;quarantined:boolean}
+export interface PersonalMcpFamily {id:string;installationId:string;principal:PersonalDataPrincipal;state:"active"|"revoked";expiresAt:number;resource:string;scope:string;available:boolean;quarantined:boolean}
 export interface PersonalMcpFamilies {families:PersonalMcpFamily[];nextAfter:string|null}
-export interface PersonalMcpAuthorizationRequest {id:string;revision:number;state:"pending"|"approved"|"denied"|"used";expiresAt:number;resource:string;issuer:string;scope:"data:read";maxFamilyLifetimeSeconds:number;redirectUri:string;installation:PersonalMcpInstallation}
+export interface PersonalMcpAuthorizationRequest {id:string;revision:number;state:"pending"|"approved"|"denied"|"used";expiresAt:number;resource:string;issuer:string;scope:string;maxFamilyLifetimeSeconds:number;redirectUri:string;installation:PersonalMcpInstallation}
 export interface PersonalMcpAuthorizationResult {redirect:string}
 export interface PersonalNativeStatusCompilation {id:string;caseId:string;spaceId:string;expiresAt:number;action:{id:string;kind:"query_status";purpose:string;compiledActionRef:string;maxCostMicros:0;workUnits:1};effectPresentation:PersonalMandateEffectPresentation}
 export interface PersonalNativeStatusReceipt {dispatchId:string;sourceRegistrationId:string;instanceEpoch:string;threadId:string;operation:"thread/read";status:"notLoaded"|"idle"|"active"|"systemError";observedAt:number;executionOutcome:"not_reported"}
 export interface PersonalNativeStatusResult {id:string;caseId:string;spaceId:string;dispatch:{id:string;state:PersonalDispatchState;revision:number};receipt:PersonalNativeStatusReceipt|null;executionOutcome:"not_reported"}
+
+export interface PersonalCandidatePermissionInput {clientId:string;spaceId:string;caseId:string|null;principalId:string;purpose:string;allowedKinds:PersonalRecordKind[];semanticKeys:string[];expiresAt:number;maxCalls:number;maxBytes:number;source:{mode:"independent"}|{mode:"derived";contextId:string;payloadDigest:string}}
+export interface PersonalCandidatePermission extends PersonalCandidatePermissionInput {id:string;revision:number;state:"active"|"revoked";principal:PersonalDataPrincipal;expected:PersonalWriteBoundary;recordRevisions:Record<string,number>;caseControlGeneration:number|null;caseRevision:number|null;calls:number;bytes:number;createdAt:number}
+export interface PersonalCandidatePermissionList {spaceId:string;grants:Array<{grant:PersonalCandidatePermission;quarantined:boolean}>;nextCursor:string|null}
+
+export interface PersonalDataCaseSubject {revision:number;fields:Array<"expectations"|"hardConstraints"|"currentStatement">}

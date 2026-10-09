@@ -1,3 +1,4 @@
+import type { PersonalKeyRotationJournal } from "./adapters/sqlite/personal-key-rotation-journal.js";
 import type {PersonalMcpIdentity} from "./adapters/sqlite/personal-mcp-identity.js";
 import type {PersonalMcpConsumer} from "./adapters/sqlite/personal-mcp-consumer.js";
 import type {PersonalMcpHttpRuntime} from "./gateway/personal-mcp-http.js";
@@ -108,6 +109,7 @@ function gatewayStartFailure(
 }
 
 export class Gateway {
+  private personalRotation:PersonalKeyRotationJournal|null=null;
   private personalLocalUnlock: LocalUnlockService | null = null;
   private personalExport: PersonalExport | null = null;
   private personalImport: PersonalImport | null = null;
@@ -254,6 +256,7 @@ export class Gateway {
     const runtime = () => this;
     this.protocol = new GatewayProtocolAdapter({
       get personal() { return runtime().personal; },
+      get personalRotation() { return runtime().personalRotation; },
       get personalLocalUnlock() { return runtime().personalLocalUnlock; },
       get personalExport() { return runtime().personalExport; },
       get personalImport() { return runtime().personalImport; },
@@ -397,6 +400,7 @@ export class Gateway {
       this.personal = services.personal;
       this.personalImport = services.personalImport;
       this.personalExport = services.personalExport;
+      this.personalRotation = services.personalRotation;
       this.personalLocalUnlock = services.personalLocalUnlock;
       this.personalAttachments = services.personalAttachments;
       this.personalDispatch = services.personalDispatch;
@@ -679,7 +683,7 @@ export class Gateway {
     await this.cleanupStep(errors, async () => { const attachments = this.personalAttachments; this.personalAttachments = null; await attachments?.dispose(); });
     await this.cleanupStep(errors, () => {
       const personal = this.personal;
-      this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalData = null;this.personalMandates = null; this.personalImport = null; this.personalLocalUnlock = null;
+      this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalData = null;this.personalMandates = null; this.personalImport = null; this.personalRotation = null; this.personalLocalUnlock = null;
       personal?.dispose();
     });
     errors.push(...await this.workers.stop());

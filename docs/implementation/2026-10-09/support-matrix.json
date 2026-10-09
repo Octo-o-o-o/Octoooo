@@ -722,12 +722,24 @@
         "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
         "apps/gateway/src/gateway/personal-mcp-http.ts",
         "apps/gateway/src/adapters/mcp-stdio.ts",
-        "apps/web/src/owner/personal-mcp.tsx"
+        "apps/web/src/owner/personal-mcp.tsx",
+        "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+        "apps/gateway/src/adapters/sqlite/data-grant-history.ts",
+        "apps/web/src/owner/personal-data-owner.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-candidate-permissions.ts",
+        "apps/gateway/src/adapters/sqlite/personal-recipient-reports.ts",
+        "apps/gateway/src/adapters/sqlite/personal-tool-schema.ts",
+        "apps/web/src/owner/personal-candidate-owner.tsx",
+        "apps/gateway/src/adapters/mcp-client-credentials.ts",
+        "apps/gateway/src/adapters/mcp-client-login.ts",
+        "apps/gateway/src/adapters/mcp-client-session.ts",
+        "apps/gateway/src/adapters/mcp-client-cli.ts"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
         "apps/gateway/src/gateway.ts",
-        "apps/gateway/src/cli.ts"
+        "apps/gateway/src/cli.ts",
+        "apps/gateway/src/adapters/sqlite/personal-schema.ts"
       ],
       "tests": [
         {
@@ -1485,6 +1497,780 @@
           "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.803",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.804",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.805",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.806",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.807",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.808",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.809",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.810",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.811",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.812",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.813",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.814",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.815",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.818",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.819",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.820",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.821",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.822",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.823",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.840",
+          "path": "tests/personal-controlled-tools-ui.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T210834513142Z-rotation-controlled-formal-three-engines"
+          ],
+          "observedTestSourceHash": "49d8fd5d662e199fa329e1a49a2dfd722ddb1b6a8d939b9a77253fbd8f2d833e",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.800",
+          "path": "tests/personal-controlled-tools.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "fcefbdea91270ab383f1431041ebbc6061074282a4181f40784cfd253a964ca4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.801",
+          "path": "tests/personal-controlled-tools.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "fcefbdea91270ab383f1431041ebbc6061074282a4181f40784cfd253a964ca4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.802",
+          "path": "tests/personal-controlled-tools.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "fcefbdea91270ab383f1431041ebbc6061074282a4181f40784cfd253a964ca4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.816",
+          "path": "tests/personal-controlled-tools.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "fcefbdea91270ab383f1431041ebbc6061074282a4181f40784cfd253a964ca4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.817",
+          "path": "tests/personal-controlled-tools.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "fcefbdea91270ab383f1431041ebbc6061074282a4181f40784cfd253a964ca4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.850",
+          "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.851",
+          "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.859",
+          "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.860",
+          "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.863",
+          "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.864",
+          "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.853",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.854",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.856",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.857",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.858",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.861",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.862",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.852",
+          "path": "tests/mcp-client-lifecycle/process.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "d7278b6ff074e46bd1485c7e4326572929d5566ee540e64b3ab52e9c4281e8af",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.791",
+          "path": "tests/mcp-client-lifecycle/production-loopback.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "102ce1b8915344d10cecb898ad9d96a0fef593e1281468ca4b2266d312e6e37e",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.866",
+          "path": "tests/mcp-client-lifecycle/review-callback.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "12062f2fe043a6a9c94eb49d205efe92ec09eeceb68489d33cbd41e4bb77a31a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.865",
+          "path": "tests/mcp-client-lifecycle/review-transplant.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "2a3ceb2a80a0ec9cb7845dca04225867d0af28d6cf47ab854ebbd0a1ea779f31",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.855",
+          "path": "tests/mcp-client-lifecycle/stdio.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "1ed673f114dd1c7dd98b0a690a7bb35729e5213b56350e8ed7330f016342cf75",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -1495,10 +2281,12 @@
       ],
       "evidence": [
         "20261009T201053474911Z-mcp-identity-formal-services",
-        "20261009T201053474464Z-mcp-identity-formal-three-engines"
+        "20261009T201053474464Z-mcp-identity-formal-three-engines",
+        "20261009T210834514130Z-rotation-controlled-formal-services",
+        "20261009T210834513142Z-rotation-controlled-formal-three-engines"
       ],
       "blockers": [],
-      "localVerificationNote": "正式OAuth身份、Owner明确资料双授权、唯一Dispatch与官方双wire客户端已实际验证；平台最终能力仍unverified，非真实dot/Grok Bot/Muse账户。候选/回执/Case工具与长期stdio凭据仍在实施，跨OS/正式制品未验收。"
+      "localVerificationNote": "正式OAuth、唯一Dispatch、官方双wire软件客户端及受控候选/回执/Case要求传递工具已接线并测试；Windows DPAPI引用凭据、PKCE与跨进程刷新已验证。Mac/Linux增量继续，跨OS签名制品未验收。各方向最终能力保持unverified；不证明真实dot/Grok Bot/Muse账户、反向会话控制或实际任务完成。"
     },
     {
       "profileId": "DATA-MCP-L",
@@ -1558,12 +2346,24 @@
         "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
         "apps/gateway/src/gateway/personal-mcp-http.ts",
         "apps/gateway/src/adapters/mcp-stdio.ts",
-        "apps/web/src/owner/personal-mcp.tsx"
+        "apps/web/src/owner/personal-mcp.tsx",
+        "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+        "apps/gateway/src/adapters/sqlite/data-grant-history.ts",
+        "apps/web/src/owner/personal-data-owner.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-candidate-permissions.ts",
+        "apps/gateway/src/adapters/sqlite/personal-recipient-reports.ts",
+        "apps/gateway/src/adapters/sqlite/personal-tool-schema.ts",
+        "apps/web/src/owner/personal-candidate-owner.tsx",
+        "apps/gateway/src/adapters/mcp-client-credentials.ts",
+        "apps/gateway/src/adapters/mcp-client-login.ts",
+        "apps/gateway/src/adapters/mcp-client-session.ts",
+        "apps/gateway/src/adapters/mcp-client-cli.ts"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
         "apps/gateway/src/gateway.ts",
-        "apps/gateway/src/cli.ts"
+        "apps/gateway/src/cli.ts",
+        "apps/gateway/src/adapters/sqlite/personal-schema.ts"
       ],
       "tests": [
         {
@@ -2321,6 +3121,780 @@
           "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.803",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.804",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.805",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.806",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.807",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.808",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.809",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.810",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.811",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.812",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.813",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.814",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.815",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.818",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.819",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.820",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.821",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.822",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.823",
+          "path": "tests/personal-controlled-reports.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "de17b6d7b908d6a0c3075c9a86e48b5ccf11da1bd8c77b6e31172dc42d200b25",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.840",
+          "path": "tests/personal-controlled-tools-ui.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T210834513142Z-rotation-controlled-formal-three-engines"
+          ],
+          "observedTestSourceHash": "49d8fd5d662e199fa329e1a49a2dfd722ddb1b6a8d939b9a77253fbd8f2d833e",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.800",
+          "path": "tests/personal-controlled-tools.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "fcefbdea91270ab383f1431041ebbc6061074282a4181f40784cfd253a964ca4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.801",
+          "path": "tests/personal-controlled-tools.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "fcefbdea91270ab383f1431041ebbc6061074282a4181f40784cfd253a964ca4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.802",
+          "path": "tests/personal-controlled-tools.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "fcefbdea91270ab383f1431041ebbc6061074282a4181f40784cfd253a964ca4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.816",
+          "path": "tests/personal-controlled-tools.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "fcefbdea91270ab383f1431041ebbc6061074282a4181f40784cfd253a964ca4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.817",
+          "path": "tests/personal-controlled-tools.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "fcefbdea91270ab383f1431041ebbc6061074282a4181f40784cfd253a964ca4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.850",
+          "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.851",
+          "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.859",
+          "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.860",
+          "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.863",
+          "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.864",
+          "path": "tests/mcp-client-lifecycle/credentials.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "44eed6dcb7c60b21fdc7011f418908c6cd2f35358d347ac15e3532576f1ee0e4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.853",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.854",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.856",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.857",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.858",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.861",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.862",
+          "path": "tests/mcp-client-lifecycle/http.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "a33b6e84f1278bf587a204046c4ea301a2bc41935ac67876af7688ba3e47f826",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.852",
+          "path": "tests/mcp-client-lifecycle/process.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "d7278b6ff074e46bd1485c7e4326572929d5566ee540e64b3ab52e9c4281e8af",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.791",
+          "path": "tests/mcp-client-lifecycle/production-loopback.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "102ce1b8915344d10cecb898ad9d96a0fef593e1281468ca4b2266d312e6e37e",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.866",
+          "path": "tests/mcp-client-lifecycle/review-callback.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "12062f2fe043a6a9c94eb49d205efe92ec09eeceb68489d33cbd41e4bb77a31a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.865",
+          "path": "tests/mcp-client-lifecycle/review-transplant.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "2a3ceb2a80a0ec9cb7845dca04225867d0af28d6cf47ab854ebbd0a1ea779f31",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.855",
+          "path": "tests/mcp-client-lifecycle/stdio.test.ts",
+          "result": "pass",
+          "fixture": "正式生产SQLite/HTTP与真实浏览器或本机OS凭据；公开合成测试资料",
+          "precondition": "Windows Node22；隔离测试节点及实际正式构建；非真实外部Agent账户",
+          "action": "运行完整轮换/修复、受控工具或明确OAuth凭据生命周期的实际生产路径",
+          "faultPoint": "过期、撤销、删除来源、并发、丢回执、身份移植或崩溃恢复",
+          "expectedLocalState": "失效权力拒绝；正文保持加密；未知结果不重放，候选不自动确认",
+          "expectedRemoteEffect": "仅明确授权软件客户端效果；不证明真实消费产品或物理设备验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T210834514130Z-rotation-controlled-formal-services"
+          ],
+          "observedTestSourceHash": "1ed673f114dd1c7dd98b0a690a7bb35729e5213b56350e8ed7330f016342cf75",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -2331,10 +3905,12 @@
       ],
       "evidence": [
         "20261009T201053474911Z-mcp-identity-formal-services",
-        "20261009T201053474464Z-mcp-identity-formal-three-engines"
+        "20261009T201053474464Z-mcp-identity-formal-three-engines",
+        "20261009T210834514130Z-rotation-controlled-formal-services",
+        "20261009T210834513142Z-rotation-controlled-formal-three-engines"
       ],
       "blockers": [],
-      "localVerificationNote": "正式OAuth身份、Owner明确资料双授权、唯一Dispatch与官方双wire客户端已实际验证；平台最终能力仍unverified，非真实dot/Grok Bot/Muse账户。候选/回执/Case工具与长期stdio凭据仍在实施，跨OS/正式制品未验收。"
+      "localVerificationNote": "正式OAuth、唯一Dispatch、官方双wire软件客户端及受控候选/回执/Case要求传递工具已接线并测试；Windows DPAPI引用凭据、PKCE与跨进程刷新已验证。Mac/Linux增量继续，跨OS签名制品未验收。各方向最终能力保持unverified；不证明真实dot/Grok Bot/Muse账户、反向会话控制或实际任务完成。"
     },
     {
       "profileId": "AG-DOT",

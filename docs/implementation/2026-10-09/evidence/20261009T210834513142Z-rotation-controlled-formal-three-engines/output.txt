@@ -1,0 +1,10 @@
+$ vitest run --config vitest.browser.config.ts "tests/personal-key-rotation-owner-ui.test.ts" "tests/personal-controlled-tools-ui.test.ts" "tests/personal-obligations-ui.test.ts" "tests/personal-vault-ui.test.ts" "tests/personal-drafts-owner-ui.test.ts" "--maxWorkers=1"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  15 passed (15)
+      Tests  54 passed (54)
+   Start at  05:08:38
+   Duration  266.92s (transform 11.49s, setup 843ms, import 46.87s, tests 460.72s, environment 2ms)
+

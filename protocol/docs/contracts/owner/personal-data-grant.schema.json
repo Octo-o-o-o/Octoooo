@@ -44,7 +44,7 @@
     },
     "recordRevisions": {
       "type": "object",
-      "minProperties": 1,
+      "minProperties": 0,
       "maxProperties": 100,
       "additionalProperties": {
         "type": "integer",
@@ -54,7 +54,7 @@
     },
     "fields": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "maxItems": 4,
       "uniqueItems": true,
       "items": {
@@ -207,6 +207,36 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 2251799813685247
+    },
+    "caseRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "contains": {
+            "const": "hardConstraints"
+          },
+          "items": {
+            "enum": [
+              "expectations",
+              "hardConstraints",
+              "currentStatement"
+            ]
+          }
+        }
+      },
+      "required": [
+        "revision",
+        "fields"
+      ]
     }
   },
   "required": [
@@ -228,5 +258,27 @@
     "principal",
     "expected",
     "createdAt"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "caseRequirements"
+      ],
+      "properties": {
+        "caseRequirements": {}
+      }
+    },
+    {
+      "properties": {
+        "recordRevisions": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1
+        }
+      }
+    }
   ]
 }

@@ -1,0 +1,144 @@
+$ vitest run --config vitest.browser.config.ts "--maxWorkers=1"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-ccc7d5ec-feda-4e6c-86f3-71ff578447d9","conversation_id":"34d44e25-5c3f-4b4a-baf4-a48ca48b3cc7","turn_id":"4600f773-9e9a-426e-8876-cf36f28104a4","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-ccc7d5ec-feda-4e6c-86f3-71ff578447d9","conversation_id":"34d44e25-5c3f-4b4a-baf4-a48ca48b3cc7","turn_id":"28fa5d9c-3133-4b4b-b87b-481df3ebe8b1","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.action","channel":"device","device_id":"web-ccc7d5ec-feda-4e6c-86f3-71ff578447d9","action":"activity.read","changed":true}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"web-ccc7d5ec-feda-4e6c-86f3-71ff578447d9","conversation_id":"34d44e25-5c3f-4b4a-baf4-a48ca48b3cc7","turn_id":"28fa5d9c-3133-4b4b-b87b-481df3ebe8b1","option":"confirm","status":"executed"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"microphone-browser","audio_id":"2452c47b-eb1e-4060-979c-32dad3e9c4c3","mode":"draft","bytes":41642,"duration_ms":1301,"status":"recognized","stt_ms":81,"stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"microphone-browser","conversation_id":"52cc23ee-7b6e-4875-9d8e-a2b93db6ffa9","turn_id":"f77ff521-1e50-4532-843a-b833fe64d70f","intent":"activities.unread","status":"completed","intent_source":"rules"}
+ ❯ |chromium| tests/personal-obligations-ui.test.ts (5 tests | 1 failed) 47979ms
+   × UPGRADE.T03.464 real committed lost ACK retries one obligation and late reads cannot cross spaces 1387ms
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-50266656-9c27-4be1-8d82-d81633cbccde","conversation_id":"1b5562a5-42bf-4b7f-aaed-e14c8af105a0","turn_id":"e8562b4e-d908-4f29-ae62-f7e89a65a8c8","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-3a85ca49-39a0-4654-bb17-81e473373c6b","conversation_id":"4f314c2a-7c5c-4d51-87fc-64168452d7e5","turn_id":"4d623d43-b211-4296-944e-2890e8b3de2e","intent":"help","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-e3a24d9c-4763-41fa-bdef-0896f2cb0c9a","conversation_id":"9a3d25d2-9ac2-4010-9a36-872be376f529","turn_id":"425ac4f9-eb16-4e04-b74d-997f553fc1eb","intent":"help","status":"completed","intent_source":"rules"}
+ ❯ |firefox| tests/personal-obligations-ui.test.ts (5 tests | 1 failed) 63479ms
+   × UPGRADE.T03.464 real committed lost ACK retries one obligation and late reads cannot cross spaces 4227ms
+ ❯ |firefox| tests/personal-vault-ui.test.ts (1 test | 1 failed) 5368ms
+   × UPGRADE.T02.204 owner UI uses real encrypted gateway for records, candidates, spaces, export and lock races 5366ms
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-70b0b5d6-a761-4cf5-8fa3-163f96042205","conversation_id":"2fe47ac7-6a0a-49ff-a3eb-aabdb47652b7","turn_id":"35db8f48-16b0-4858-96de-08b4e0f48190","intent":"help","status":"completed","intent_source":"rules"}
+stdout | tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.602 Owner deleted target requires explicit recovery decision and separate save
+DRAFT_CANDIDATE {"root":"C:\\WorkSpace\\Octoooo\\apps\\web\\dist\\owner","artifactSHA256":"5c0df45f0c12ac3f58c3b61a7fd0c5bf0a4222568bdb2e04280406ec55c85344"}
+
+stdout | tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.602 Owner deleted target requires explicit recovery decision and separate save
+RECOVERY_FAILURE_EVIDENCE C:\WorkSpace\Octoooo\artifacts\pd\ev-2d67e0985ccd39ad3aedf6eb
+
+ ❯ |webkit| tests/personal-drafts-owner-ui.test.ts (8 tests | 1 failed) 74559ms
+   × UPGRADE.T02.602 Owner deleted target requires explicit recovery decision and separate save 5588ms
+ ❯ |webkit| tests/browser-ui.test.ts (39 tests | 2 failed) 92337ms
+     × queues a live voice reply during baseline and plays it on the real page 10673ms
+     × preview Blob audio reaches the real browser media player under gateway CSP 8976ms
+ ❯ |webkit| tests/personal-obligations-ui.test.ts (5 tests | 1 failed) 57299ms
+   × UPGRADE.T03.464 real committed lost ACK retries one obligation and late reads cannot cross spaces 2731ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-obligations-ui.test.ts > UPGRADE.T03.464 real committed lost ACK retries one obligation and late reads cannot cross spaces
+AssertionError: expected 400 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 400
+
+ ❯ tests/personal-obligations-ui.test.ts:76:87
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  |firefox| tests/personal-obligations-ui.test.ts > UPGRADE.T03.464 real committed lost ACK retries one obligation and late reads cannot cross spaces
+AssertionError: expected 400 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 400
+
+ ❯ tests/personal-obligations-ui.test.ts:76:87
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  |firefox| tests/personal-vault-ui.test.ts > UPGRADE.T02.204 owner UI uses real encrypted gateway for records, candidates, spaces, export and lock races
+AssertionError: expected '' to be 'unified' // Object.is equality
+
+- Expected
++ Received
+
+- unified
+
+ ❯ tests/personal-vault-ui.test.ts:50:58
+     48|     await page.getByRole("button", { name: "创建个人资料库", exact: true }).c…
+     49|     await page.getByRole("heading", { name: "记下一条资料" }).waitFor();
+     50|     expect(await page.getByLabel("当前个人空间").inputValue()).toBe("unified…
+       |                                                          ^
+     51|     await page.getByLabel("主题标识（同一主题使用相同名称）").fill("输出语言");
+     52|     await page.getByLabel("资料正文").fill("个人秘密：中文优先");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  |webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit） > queues a live voice reply during baseline and plays it on the real page
+Error: Error: 等待 fixture speech played 超时 media=[{"event":"error","code":4,"readyState":0}] note=真实服务字段仍待固定句核对。手动朗读可能计费。
+ ❯ tests/browser-ui.test.ts:650:15
+    648|       await held.fulfill({ status: 200, contentType: "application/json…
+    649|       await waitFor("fixture speech played", () => page.evaluate("wind…
+    650|         throw new Error(`${String(error)} media=${await page.evaluate(…
+       |               ^
+    651|       });
+    652|       await waitFor("mouth follows clock", async () => (await page.loc…
+ ❯ tests/browser-ui.test.ts:649:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  |webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit） > preview Blob audio reaches the real browser media player under gateway CSP
+Error: Error: 等待 actual media playing event 超时 media=[{"event":"play-rejected","name":"NotSupportedError","message":"The operation is not supported."},{"event":"error","code":4,"error":"","readyState":0,"currentTime":0}] note=The operation is not supported.
+ ❯ tests/browser-ui.test.ts:692:13
+    690|     await page.locator("#tts-preview").click();
+    691|     await waitFor("actual media playing event", () => page.evaluate("w…
+    692|       throw new Error(`${String(error)} media=${await page.evaluate("J…
+       |             ^
+    693|     });
+    694|   });
+ ❯ tests/browser-ui.test.ts:691:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  |webkit| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.602 Owner deleted target requires explicit recovery decision and separate save
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ tests/personal-drafts-owner-ui.test.ts:23:831
+
+ ❯ fixtureRun tests/personal-drafts-owner-ui.test.ts:16:310
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  |webkit| tests/personal-obligations-ui.test.ts > UPGRADE.T03.464 real committed lost ACK retries one obligation and late reads cannot cross spaces
+AssertionError: expected 400 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 400
+
+ ❯ tests/personal-obligations-ui.test.ts:76:87
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  6 failed | 62 passed | 2 skipped (70)
+      Tests  7 failed | 332 passed | 11 skipped (350)
+   Start at  04:47:58
+   Duration  912.88s (transform 12.87s, setup 1.78s, import 144.80s, tests 1596.56s, environment 7ms)
+
+[ELIFECYCLE] Command failed with exit code 1.

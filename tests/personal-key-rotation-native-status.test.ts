@@ -1,0 +1,14 @@
+import Database from 'better-sqlite3';
+import {randomUUID} from 'node:crypto';
+import {expect,it} from 'vitest';
+import {PersonalVault} from '../apps/gateway/src/adapters/sqlite/personal-vault.js';
+import {PersonalCases} from '../apps/gateway/src/adapters/sqlite/personal-cases.js';
+import {PersonalNativeStatusCompiler} from '../apps/gateway/src/adapters/sqlite/personal-native-status-compiler.js';
+import {PersonalKeyRotationJournal} from '../apps/gateway/src/adapters/sqlite/personal-key-rotation-journal.js';
+// Synthetic source binding tests real compiler authority lifetime; this is not native product/network evidence.
+it('UPGRADE.T02.686 native status compiler history rekeys but old descriptor never becomes actionable under a new root',async()=>{
+ const db=new Database(':memory:');let now=1900000000000;const v=new PersonalVault(db,()=>now),original='PUBLIC native original root phrase',next='PUBLIC native replacement root phrase',boundary=()=>{const s=v.status();return{nodeId:s.nodeId!,authorityEpoch:s.authorityEpoch,vaultGeneration:s.vaultGeneration,restrictionSequence:s.restrictionSequence};};
+ try{await v.initialize(original);const cases=new PersonalCases(db,v),c=cases.create({clientId:randomUUID(),spaceId:'unified',rawStatement:'PUBLIC native status case',expectations:[],hardConstraints:[]},'owner',boundary()),source={registrationId:randomUUID(),projectId:'PUBLIC-project',threadId:'PUBLIC-thread',instanceEpoch:'PUBLIC-instance',caseId:c.id,spaceId:'unified',ownerId:v.status().ownerId!,hostId:'PUBLIC-host',expected:boundary(),caseRevision:1,controlGeneration:1,hardConstraintsRevision:1},compiler=new PersonalNativeStatusCompiler(db,v,{statusBinding:()=>structuredClone(source)}),input={clientId:randomUUID(),spaceId:'unified',caseId:c.id,caseRevision:1,registrationId:source.registrationId,expiresAt:now+60000,expected:boundary()},descriptor=compiler.compile(input);expect(compiler.verify(descriptor.ref)).toEqual(descriptor);const objectId=`native-status-compiler:${descriptor.ref}`,before=v.readCaseObject('unified',objectId);
+ const j=new PersonalKeyRotationJournal(db,v);let p=await j.prepare({expected:boundary(),currentPhrase:original,newPhrase:next,confirmedNewPhrase:next});expect(()=>compiler.verify(descriptor.ref)).toThrow();while(!p.readyToActivate)p=await j.advance(p.jobId,p.revision,next,boundary(),'.');p=await j.activate(p.jobId,p.revision,next,boundary());while(!p.readyToFinish)p=await j.advance(p.jobId,p.revision,next,boundary(),'.');await j.finish(p.jobId,p.revision,next,boundary());now+=2000;await v.unlock(next);expect(v.readCaseObject('unified',objectId)).toEqual(before);expect(()=>compiler.verify(descriptor.ref)).toThrow();expect(()=>compiler.compile({...input,expected:boundary()})).toThrow();const row=db.prepare('SELECT envelope FROM personal_objects WHERE id=?').get(objectId) as {envelope:string};expect(JSON.parse(row.envelope).keyId).toBe(p.newKeyId);
+ }finally{v.dispose();db.close();}
+});

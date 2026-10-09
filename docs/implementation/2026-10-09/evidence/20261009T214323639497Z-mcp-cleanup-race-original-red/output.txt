@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/mcp-cleanup-concurrency-review/review.test.ts (2 tests | 2 failed) 92ms
+   × UPGRADE.T04.875 cleanup excludes a second ledger connection until local OS removal and audit finish 79ms
+   × UPGRADE.T04.876 a revoked late token response cannot create OS key material 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/mcp-cleanup-concurrency-review/review.test.ts > UPGRADE.T04.875 cleanup excludes a second ledger connection until local OS removal and audit finish
+ FAIL  artifacts/mcp-cleanup-concurrency-review/review.test.ts > UPGRADE.T04.876 a revoked late token response cannot create OS key material
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new CredentialStore artifacts/mcp-cleanup-concurrency-review/original/credentials.ts:22:276
+
+ ❯ fixture artifacts/mcp-cleanup-concurrency-review/review.test.ts:9:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  05:43:51
+   Duration  1.23s (transform 175ms, setup 142ms, import 319ms, tests 92ms, environment 0ms)
+

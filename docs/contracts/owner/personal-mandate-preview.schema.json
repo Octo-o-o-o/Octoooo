@@ -569,11 +569,12 @@
                         "additionalProperties": {
                           "type": "integer",
                           "minimum": 1
-                        }
+                        },
+                        "minProperties": 0
                       },
                       "fields": {
                         "type": "array",
-                        "minItems": 1,
+                        "minItems": 0,
                         "maxItems": 4,
                         "uniqueItems": true,
                         "items": {
@@ -768,6 +769,64 @@
                           "grantRevision",
                           "principal"
                         ]
+                      },
+                      "caseRequirements": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "maxLength": 128
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "controlGeneration": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "hardConstraintsRevision": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "values": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "expectations": {
+                                "type": "array",
+                                "maxItems": 64,
+                                "items": {
+                                  "type": "string",
+                                  "maxLength": 32768
+                                }
+                              },
+                              "hardConstraints": {
+                                "type": "array",
+                                "maxItems": 64,
+                                "items": {
+                                  "type": "string",
+                                  "maxLength": 32768
+                                }
+                              },
+                              "currentStatement": {
+                                "type": "string",
+                                "maxLength": 32768
+                              }
+                            },
+                            "required": [
+                              "hardConstraints"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "revision",
+                          "controlGeneration",
+                          "hardConstraintsRevision",
+                          "values"
+                        ]
                       }
                     },
                     "required": [
@@ -780,6 +839,28 @@
                       "byteLength",
                       "processor",
                       "recipient"
+                    ],
+                    "anyOf": [
+                      {
+                        "required": [
+                          "caseRequirements"
+                        ],
+                        "properties": {
+                          "caseRequirements": {}
+                        }
+                      },
+                      {
+                        "properties": {
+                          "recordRevisions": {
+                            "type": "object",
+                            "minProperties": 1
+                          },
+                          "fields": {
+                            "type": "array",
+                            "minItems": 1
+                          }
+                        }
+                      }
                     ]
                   }
                 ]

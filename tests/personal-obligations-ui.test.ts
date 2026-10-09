@@ -29,7 +29,7 @@ async function ownerWeb() {
 
 async function fixture(){
  const web=await ownerWeb();cleanup.push(web.close);const gateway=await r6Gateway(undefined,{allowedOrigins:[web.url]});cleanup.push(gateway.close);
- const api=async(path:string,body?:object)=>{if(body&&["cases","case-actions","case-obligations","case-obligation-actions"].includes(path)){const status=await(await gateway.request("/v3/owner/personal/vault",owner)).json() as PersonalVaultStatus;body={...body,expected:{nodeId:status.nodeId,authorityEpoch:status.authorityEpoch,vaultGeneration:status.vaultGeneration,restrictionSequence:status.restrictionSequence}};}return gateway.request("/v3/owner/personal/"+path,owner,body?"POST":"GET",body);};
+ const api=async(path:string,body?:object)=>{if(body&&["spaces","cases","case-actions","case-obligations","case-obligation-actions"].includes(path)){const status=await(await gateway.request("/v3/owner/personal/vault",owner)).json() as PersonalVaultStatus;body={...body,expected:{nodeId:status.nodeId,authorityEpoch:status.authorityEpoch,vaultGeneration:status.vaultGeneration,restrictionSequence:status.restrictionSequence}};}return gateway.request("/v3/owner/personal/"+path,owner,body?"POST":"GET",body);};
  expect((await api("vault",{action:"initialize",passphrase:"obligation-browser-synthetic-recovery"})).status).toBe(200);
  const c=await(await api("cases",{clientId:crypto.randomUUID(),spaceId:"unified",rawStatement:"真实浏览器责任事项",expectations:["本人验收"],hardConstraints:[]})).json() as PersonalCase;
  const browser=await({chromium,firefox,webkit})[engine].launch({headless:true});cleanup.push(()=>browser.close());const page=await browser.newPage({viewport:{width:390,height:844}});observed=page;page.setDefaultTimeout(12000);

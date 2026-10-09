@@ -1,0 +1,21 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w05-controlled-tools-development/controlled-tools.test.ts (4 tests | 1 failed | 3 skipped) 322ms
+   × UPGRADE.T04.816 registered client repeatedly abandoned consent cannot accumulate unbounded expired authorization bodies 321ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-controlled-tools-development/controlled-tools.test.ts > UPGRADE.T04.816 registered client repeatedly abandoned consent cannot accumulate unbounded expired authorization bodies
+AssertionError: expected 320 to be less than or equal to 128
+ ❯ artifacts/w05-controlled-tools-development/controlled-tools.test.ts:19:675
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 skipped (2)
+      Tests  1 failed | 21 skipped (22)
+   Start at  04:40:31
+   Duration  1.77s (transform 360ms, setup 133ms, import 964ms, tests 322ms, environment 0ms)
+

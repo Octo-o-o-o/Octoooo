@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts (3 tests | 1 failed) 3185ms
+   × UPGRADE.T06.812 real nested responsibility Back retains child ownership and outer route 834ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts > UPGRADE.T06.812 real nested responsibility Back retains child ownership and outer route
+AssertionError: expected 200 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 200
+
+ ❯ artifacts/w06-product-experience-development/tests/product-navigation-ui.test.ts:62:199
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  05:02:49
+   Duration  9.13s (transform 1.74s, setup 134ms, import 5.58s, tests 3.19s, environment 0ms)
+

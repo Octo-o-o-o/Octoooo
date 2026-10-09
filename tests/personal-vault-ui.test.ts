@@ -47,7 +47,7 @@ it("UPGRADE.T02.204 owner UI uses real encrypted gateway for records, candidates
     await page.getByLabel("再次输入恢复口令").fill("ui-test-recovery-long-passphrase");
     await page.getByRole("button", { name: "创建个人资料库", exact: true }).click();
     await page.getByRole("heading", { name: "记下一条资料" }).waitFor();
-    expect(await page.getByLabel("当前个人空间").inputValue()).toBe("unified");
+    await expect.poll(() => page.getByLabel("当前个人空间").inputValue()).toBe("unified");
     await page.getByLabel("主题标识（同一主题使用相同名称）").fill("输出语言");
     await page.getByLabel("资料正文").fill("个人秘密：中文优先");
     await page.getByLabel("允许用途（多个用途用逗号分隔）").fill("delivery");

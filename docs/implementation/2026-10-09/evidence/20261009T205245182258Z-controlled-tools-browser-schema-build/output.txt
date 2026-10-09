@@ -1,0 +1,1 @@
+Built isolated full Owner app plus MCP identity overlay; separate diagnostic build, not formal dist
