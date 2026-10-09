@@ -1,0 +1,10 @@
+build: exit 0, 1141ms
+tests: exit 0, 29815ms
+typecheck: exit 1, 17943ms
+[96mtests/personal-mandate-activation.test.ts[0m:[93m57[0m:[93m653[0m - [91merror[0m[90m TS2351: [0mThis expression is not constructable.
+  Type 'typeof import("C:/WorkSpace/Octoooo/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/2020")' has no construct signatures.
+
+[7m57[0m it("UPGRADE.T03.614 activation scope comes from real private ledger exact versions and both identities, never raw text",async()=>{const f=await privateFixture();try{const p=f.mandates.previewActivation("unified",f.draft.id,2,f.expected),scope=p.presentation.effects[0]!.privacy!;expect(scope).toMatchObject({contextId:f.context.id,digest:f.context.digest,fields:["semanticKey"],recordRevisions:{[f.record.id]:f.record.revision},processor:{grantId:f.processor.id,grantRevision:1,principal:{id:"anyvia.local.compiler",locality:"local"}},recipient:{grantId:f.recipient.id,grantRevision:1,principal:{id:"recipient",locality:"remote"}}});const validate=new Ajv2020({strict:true}).compile(JSON.parse(readFileSync("artifacts/w04-mandate-owner-development/contracts/personal-mandate-preview.schema.json","utf8")));expect(validate(p),JSON.stringify(validate.errors)).toBe(true);expect(JSON.stringify(p)).not.toContain("PRIVATE BODY");f.rotate();expect(()=>f.mandates.resolveActivationTarget("unified",p.target.id,f.expected)).toThrow();}finally{f.close();}});
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ~~~~~~~[0m
+
+

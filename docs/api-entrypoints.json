@@ -5076,7 +5076,9 @@
         "personal_mandate_state",
         "personal_human_state",
         "personal_human_requests",
-        "personal_human_sources"
+        "personal_human_sources",
+        "personal_auth_ceremonies",
+        "personal_human_drafts"
       ],
       "sideEffects": [
         "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
@@ -5340,7 +5342,9 @@
         "personal_human_versions",
         "personal_human_state",
         "personal_dispatches",
-        "personal_audit"
+        "personal_audit",
+        "personal_auth_ceremonies",
+        "personal_human_drafts"
       ],
       "sideEffects": [
         "Explicit Owner native-request binding and bounded encrypted decision workflow; managed native response worker is separate; pipe send never claims source acceptance; high-impact step-up unavailable by default"
@@ -5368,7 +5372,9 @@
         "personal_dispatches",
         "personal_case_grants",
         "personal_case_dispatches",
-        "personal_audit"
+        "personal_audit",
+        "personal_auth_ceremonies",
+        "personal_human_drafts"
       ],
       "sideEffects": [
         "Explicit Owner native-request binding and bounded encrypted decision workflow; managed native response worker is separate; pipe send never claims source acceptance; high-impact step-up unavailable by default"
@@ -5464,6 +5470,88 @@
       ],
       "sideEffects": [
         "Separate processor read and recipient disclosure permissions; deterministic encrypted context; Dispatch is the only egress path; no external provider/account or native-execution claim"
+      ]
+    },
+    {
+      "id": "personal.humanDraft",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/human-draft",
+      "actor": "owner",
+      "useCase": "personal.humanDraft",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+      "handler": "apps/gateway/src/gateway/personal-human-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Trusted configured RP/origin; WebAuthn operation proof does not assert trusted transaction display or external execution."
+      ]
+    },
+    {
+      "id": "personal.saveHumanDraft",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/human-draft",
+      "actor": "owner",
+      "useCase": "personal.saveHumanDraft",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+      "handler": "apps/gateway/src/gateway/personal-human-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_human_drafts",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Trusted configured RP/origin; WebAuthn operation proof does not assert trusted transaction display or external execution."
+      ]
+    },
+    {
+      "id": "personal.humanSources",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/human-sources",
+      "actor": "owner",
+      "useCase": "personal.humanSources",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+      "handler": "apps/gateway/src/gateway/personal-human-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Trusted configured RP/origin; WebAuthn operation proof does not assert trusted transaction display or external execution."
+      ]
+    },
+    {
+      "id": "personal.decisionAuthStatus",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/decision-auth",
+      "actor": "owner",
+      "useCase": "personal.decisionAuthStatus",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-webauthn.ts",
+      "handler": "apps/gateway/src/gateway/personal-webauthn-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Trusted configured RP/origin; WebAuthn operation proof does not assert trusted transaction display or external execution."
+      ]
+    },
+    {
+      "id": "personal.decisionAuth",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/decision-auth",
+      "actor": "owner",
+      "useCase": "personal.decisionAuth",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-webauthn.ts",
+      "handler": "apps/gateway/src/gateway/personal-webauthn-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_recovery_confirmation",
+        "personal_auth_credentials",
+        "personal_auth_ceremonies",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Trusted configured RP/origin; WebAuthn operation proof does not assert trusted transaction display or external execution."
       ]
     }
   ]

@@ -1,0 +1,16 @@
+$ tsx scripts/build-api-index.ts
+C:\WorkSpace\Octoooo\scripts\api-index.ts:211
+    if (bytes.includes(13)) throw new Error(`Canonical schema must use LF line endings before byte hashing: ${path}`);
+                                  ^
+
+Error: Canonical schema must use LF line endings before byte hashing: owner/personal-human-draft.schema.json
+    at <anonymous> (C:\WorkSpace\Octoooo\scripts\api-index.ts:211:35)
+    at Array.map (<anonymous>)
+    at apiDocuments (C:\WorkSpace\Octoooo\scripts\api-index.ts:208:110)
+    at <anonymous> (C:\WorkSpace\Octoooo\scripts\build-api-index.ts:7:44)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.23.2
+[ELIFECYCLE] Command failed with exit code 1.

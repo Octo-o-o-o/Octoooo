@@ -17,9 +17,11 @@ export class OwnerClient {
     const kind = ownerResponseContract((options.method ?? "GET").toUpperCase(), url.pathname);
     if (!kind) throw new Error("Not an owner API");
     if (url.origin !== this.base || !this.token) throw new Error(t("owner.client.message001"));
+    const humanSession=["decision-session","decision-auth","human-actions"].some(name=>url.pathname==="/v3/owner/personal/"+name);
+    if(humanSession&&url.origin!==window.location.origin)throw new Error("本人回应会话需在与节点相同来源的页面打开");
     const generation = this.generation, signal = options.signal ?? AbortSignal.timeout(15000);
     const boundaryHeader = new Headers(options.headers).get("X-Anyvia-Personal-Boundary");
-    const response = await fetch(url, { ...options, signal, redirect: "error", credentials: "omit", cache: "no-store", headers: { Authorization: `Bearer ${this.token}`, "Content-Type": options.body instanceof Uint8Array || options.body instanceof Blob ? "application/octet-stream" : "application/json", "Octoooo-Protocol-Version": "1.1.0", "Octoooo-Consumption-Version": "1", ...(boundaryHeader === null ? {} : { "X-Anyvia-Personal-Boundary": boundaryHeader }) } });
+    const response = await fetch(url, { ...options, signal, redirect: "error", credentials: humanSession?"same-origin":"omit", cache: "no-store", headers: { Authorization: `Bearer ${this.token}`, "Content-Type": options.body instanceof Uint8Array || options.body instanceof Blob ? "application/octet-stream" : "application/json", "Octoooo-Protocol-Version": "1.1.0", "Octoooo-Consumption-Version": "1", ...(boundaryHeader === null ? {} : { "X-Anyvia-Personal-Boundary": boundaryHeader }) } });
     if (generation !== this.generation) throw new Error(t("owner.client.message002"));
     if ([401, 403].includes(response.status)) { this.bind(""); for (const listener of this.invalidated) listener(); throw new Error(t("owner.client.message003")); }
     let body: unknown;

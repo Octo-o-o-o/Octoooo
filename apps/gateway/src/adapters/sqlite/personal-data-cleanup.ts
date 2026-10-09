@@ -1,9 +1,14 @@
 import type Database from "better-sqlite3";
-import type { PersonalVault } from "./personal-vault.js";
 import type { DataGrant, DataCompiledContext } from "./data-access-types.js";
 import { ClientError } from "../../modules/shared/client-error.js";
+interface DataCleanupVault {
+  usesDatabase(db:Database.Database):boolean;
+  readCaseObject<T>(spaceId:string,id:string):{revision:number;value:T}|null;
+  writeCaseObject(spaceId:string,id:string,revision:number,value:unknown):void;
+  eraseCaseObject(spaceId:string,id:string):void;
+}
 /** Same deletion/restriction transaction, including missing-ref legacy contexts. No network side effects. */
-export function erasePersonalDataScope(db:Database.Database,vault:PersonalVault,scope:{recordIds?:readonly string[];caseId?:string},time:number):void {
+export function erasePersonalDataScope(db:Database.Database,vault:DataCleanupVault,scope:{recordIds?:readonly string[];caseId?:string},time:number):void {
   if(!db.inTransaction||!vault.usesDatabase(db))throw new ClientError("资料授权清理需要同事务",409);
   const ids=new Set(scope.recordIds??[]);
   function* rows<T extends {id:string}>(table:"personal_data_contexts"|"personal_data_grants"):Generator<T>{let after="";for(;;){const batch=db.prepare(`SELECT * FROM ${table} WHERE id>? ORDER BY id LIMIT 32`).all(after) as T[];if(!batch.length)return;for(const row of batch){after=row.id;yield row;}}}

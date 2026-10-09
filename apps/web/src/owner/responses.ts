@@ -3,6 +3,15 @@ import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contract
 export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
   if ((method === "GET" || method === "POST") && path === "/v3/owner/personal/data-grants") return "personal-data-grant";
   if (method === "POST" && path === "/v3/owner/personal/data-contexts") return "personal-data-context";
+  if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/human-draft")return "personal-human-draft";
+  if(path==="/v3/owner/personal/decision-auth")return method==="GET"?"personal-decision-auth-status":method==="POST"?"personal-decision-auth":null;
+  if(method==="POST"&&path==="/v3/owner/personal/decision-session")return "personal-decision-session";
+  if(method==="POST"&&path==="/v3/owner/personal/human-actions")return "personal-human-action";
+  if(method==="GET"&&path==="/v3/owner/personal/human-sources")return "personal-human-sources";
+  if(method==="POST"&&path==="/v3/owner/personal/human-sources")return "personal-human-source";
+  if(method==="GET"&&path==="/v3/owner/personal/human-requests")return "personal-human-requests";
+  if(method==="GET"&&path==="/v3/owner/personal/human-history")return "personal-human-history";
+  if(method==="GET"&&path==="/v3/owner/personal/human-version")return "personal-human-version";
   if ((method === "GET" || method === "POST") && path === "/v3/owner/personal/local-unlock") return "personal-local-unlock";
   if (method === "POST" && ["/v3/owner/personal/mandates","/v3/owner/personal/mandate-actions"].includes(path)) return "personal-mandate";
   if (method === "GET") {

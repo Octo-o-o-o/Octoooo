@@ -3,6 +3,10 @@ import type Database from "better-sqlite3";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+ {table:"personal_human_drafts",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_recovery_confirmation",content:"metadata_only",restore:"retain"},
+ {table:"personal_auth_credentials",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_auth_ceremonies",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_human_requests",content:"encrypted_reference",restore:"retain"},
  {table:"personal_human_versions",content:"encrypted_reference",restore:"retain"},
  {table:"personal_human_presentations",content:"encrypted_reference",restore:"retain"},
@@ -395,6 +399,22 @@ CREATE TRIGGER IF NOT EXISTS personal_human_attempts_delete_watermark AFTER DELE
 ${installHumanReviewWatermark ? "UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1;" : ""}
 
 `);
+  db.exec(`CREATE TABLE IF NOT EXISTS personal_recovery_confirmation(singleton INTEGER PRIMARY KEY CHECK(singleton=1),attempts INTEGER NOT NULL DEFAULT 0,next_at INTEGER NOT NULL DEFAULT 0);
+INSERT OR IGNORE INTO personal_recovery_confirmation VALUES(1,0,0);
+CREATE TABLE IF NOT EXISTS personal_auth_credentials(id TEXT PRIMARY KEY,credential_hash TEXT NOT NULL UNIQUE,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL,active INTEGER NOT NULL CHECK(active IN(0,1)));
+CREATE TABLE IF NOT EXISTS personal_auth_ceremonies(id TEXT PRIMARY KEY,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN('pending','verified','quarantined')),expires_at INTEGER NOT NULL,case_id TEXT);
+CREATE INDEX IF NOT EXISTS personal_auth_ceremony_expiry ON personal_auth_ceremonies(state,expires_at);
+CREATE TRIGGER IF NOT EXISTS personal_auth_credential_identity BEFORE UPDATE ON personal_auth_credentials WHEN NEW.id!=OLD.id OR NEW.credential_hash!=OLD.credential_hash OR NEW.object_id!=OLD.object_id OR NEW.active>OLD.active BEGIN SELECT RAISE(ABORT,'authentication credential identity immutable'); END;
+CREATE TRIGGER IF NOT EXISTS personal_auth_ceremony_identity BEFORE UPDATE ON personal_auth_ceremonies WHEN NEW.id!=OLD.id OR NEW.object_id!=OLD.object_id OR NEW.expires_at!=OLD.expires_at OR NEW.case_id IS NOT OLD.case_id OR OLD.state='quarantined' AND NEW.state!='quarantined' OR OLD.state='verified' AND NEW.state='pending' BEGIN SELECT RAISE(ABORT,'authentication ceremony cannot revive'); END;
+CREATE TRIGGER IF NOT EXISTS personal_case_auth_erased BEFORE UPDATE OF state ON personal_cases WHEN NEW.state='deleted' AND EXISTS(SELECT 1 FROM personal_auth_ceremonies c JOIN personal_objects o ON o.id=c.object_id WHERE c.case_id=OLD.id AND o.envelope!='') BEGIN SELECT RAISE(ABORT,'operation authentication payload must be erased first'); END;
+CREATE TABLE IF NOT EXISTS personal_human_drafts(request_id TEXT PRIMARY KEY,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL,input_digest TEXT NOT NULL);
+CREATE TRIGGER IF NOT EXISTS personal_human_draft_identity BEFORE UPDATE ON personal_human_drafts WHEN NEW.request_id!=OLD.request_id OR NEW.object_id!=OLD.object_id BEGIN SELECT RAISE(ABORT,'response draft identity immutable'); END;
+CREATE TRIGGER IF NOT EXISTS personal_human_draft_erased BEFORE UPDATE OF erased ON personal_human_requests WHEN NEW.erased=1 AND EXISTS(SELECT 1 FROM personal_human_drafts d JOIN personal_objects o ON o.id=d.object_id WHERE d.request_id=OLD.id AND o.envelope!='') BEGIN SELECT RAISE(ABORT,'response draft must be erased first'); END;
+
+CREATE TRIGGER IF NOT EXISTS personal_human_source_auth_page_insert AFTER INSERT ON personal_human_sources BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_source_auth_page_update AFTER UPDATE ON personal_human_sources BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_source_auth_page_delete AFTER DELETE ON personal_human_sources BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+`);
   migrateMandateReviewSchema(db);
   }).immediate();
 }
@@ -423,5 +443,7 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
   if(exists("personal_human_sources"))changes.personal_human_sources=db.prepare("UPDATE personal_human_sources SET quarantined=1").run().changes;
   if(exists("personal_decision_sessions"))changes.personal_decision_sessions=db.prepare("DELETE FROM personal_decision_sessions").run().changes;
   for(const table of ["personal_data_grants","personal_data_contexts"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
+  if(exists("personal_auth_credentials"))changes.personal_auth_credentials=db.prepare("UPDATE personal_auth_credentials SET active=0,revision=revision+1 WHERE active=1").run().changes;
+  if(exists("personal_auth_ceremonies"))changes.personal_auth_ceremonies=db.prepare("UPDATE personal_auth_ceremonies SET state='quarantined'").run().changes;
   return changes;
 }

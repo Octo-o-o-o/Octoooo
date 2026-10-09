@@ -22,6 +22,7 @@ export interface InputRepositoryPort {
     reason(id: string, reason: string): void;
     projects(): ControlProject[];
     sessions(): Session[];
+    nativeHumanTargets?(after:string,limit:number):Array<{projectId:string;threadId:string;sessionId:string;projectName:string;title:string}>;
     grant(device: string, project: string): {
         identity: string;
         expires_at: number;

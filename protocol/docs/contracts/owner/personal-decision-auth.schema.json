@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-decision-auth:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ceremonyId",
+        "options",
+        "expiresAt"
+      ],
+      "properties": {
+        "ceremonyId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "options": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "challenge",
+                "rp",
+                "user",
+                "pubKeyCredParams",
+                "timeout",
+                "attestation",
+                "excludeCredentials",
+                "authenticatorSelection"
+              ],
+              "properties": {
+                "challenge": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "rp": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "id"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 253
+                    }
+                  }
+                },
+                "user": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "name",
+                    "displayName"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "displayName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                },
+                "pubKeyCredParams": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "alg",
+                      "type"
+                    ],
+                    "properties": {
+                      "alg": {
+                        "type": "integer"
+                      },
+                      "type": {
+                        "const": "public-key"
+                      }
+                    }
+                  }
+                },
+                "timeout": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "attestation": {
+                  "const": "none"
+                },
+                "excludeCredentials": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "type"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2048
+                      },
+                      "type": {
+                        "const": "public-key"
+                      },
+                      "transports": {
+                        "type": "array",
+                        "maxItems": 8,
+                        "items": {
+                          "enum": [
+                            "ble",
+                            "cable",
+                            "hybrid",
+                            "internal",
+                            "nfc",
+                            "smart-card",
+                            "usb"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "authenticatorSelection": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "userVerification"
+                  ],
+                  "properties": {
+                    "userVerification": {
+                      "const": "required"
+                    },
+                    "residentKey": {
+                      "enum": [
+                        "preferred",
+                        "required",
+                        "discouraged"
+                      ]
+                    },
+                    "requireResidentKey": {
+                      "type": "boolean"
+                    },
+                    "authenticatorAttachment": {
+                      "enum": [
+                        "platform",
+                        "cross-platform"
+                      ]
+                    }
+                  }
+                },
+                "extensions": {
+                  "type": "object"
+                },
+                "hints": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "enum": [
+                      "security-key",
+                      "client-device",
+                      "hybrid"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "challenge",
+                "rpId",
+                "timeout",
+                "userVerification",
+                "allowCredentials"
+              ],
+              "properties": {
+                "challenge": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "rpId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "timeout": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "userVerification": {
+                  "const": "required"
+                },
+                "allowCredentials": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "type"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2048
+                      },
+                      "type": {
+                        "const": "public-key"
+                      },
+                      "transports": {
+                        "type": "array",
+                        "maxItems": 8,
+                        "items": {
+                          "enum": [
+                            "ble",
+                            "cable",
+                            "hybrid",
+                            "internal",
+                            "nfc",
+                            "smart-card",
+                            "usb"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "extensions": {
+                  "type": "object"
+                },
+                "hints": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "enum": [
+                      "security-key",
+                      "client-device",
+                      "hybrid"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registered",
+        "id"
+      ],
+      "properties": {
+        "registered": {
+          "const": true
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proofRef"
+      ],
+      "properties": {
+        "proofRef": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revoked"
+      ],
+      "properties": {
+        "revoked": {
+          "const": true
+        }
+      }
+    }
+  ]
+}

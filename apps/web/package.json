@@ -21,7 +21,8 @@
     "@anyvia/client": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "@anyvia/contracts": "workspace:*"
+    "@anyvia/contracts": "workspace:*",
+    "@simplewebauthn/browser": "14.0.0"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

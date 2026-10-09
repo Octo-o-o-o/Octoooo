@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-webauthn.test.ts" "tests/personal-webauthn-gateway.test.ts" "tests/personal-operation-auth.test.ts" "tests/personal-human-auth-erasure.test.ts" "tests/personal-human-draft-reference.test.ts" "tests/personal-human-review.test.ts" "tests/personal-human-requests.test.ts" "tests/personal-human-gateway.test.ts" "tests/personal-data-access.test.ts" "tests/personal-data-access-gateway.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  10 passed (10)
+      Tests  74 passed (74)
+   Start at  02:29:58
+   Duration  18.07s (transform 3.47s, setup 563ms, import 14.55s, tests 16.63s, environment 1ms)
+

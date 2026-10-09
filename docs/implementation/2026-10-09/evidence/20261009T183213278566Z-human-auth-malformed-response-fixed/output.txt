@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-webauthn.test.ts" "tests/personal-webauthn-gateway.test.ts" "tests/personal-operation-auth.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  3 passed (3)
+      Tests  19 passed (19)
+   Start at  02:32:17
+   Duration  9.29s (transform 2.90s, setup 343ms, import 8.95s, tests 7.05s, environment 0ms)
+

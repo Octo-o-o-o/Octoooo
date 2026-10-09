@@ -1,0 +1,36 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-webauthn.test.ts" "-t" "UPGRADE.T03.590"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-webauthn.test.ts (12 tests | 1 failed | 11 skipped) 259ms
+   × UPGRADE.T03.590 malformed signed-response identity is a client error and leaves ceremony pending 258ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-webauthn.test.ts > UPGRADE.T03.590 malformed signed-response identity is a client error and leaves ceremony pending
+AssertionError: expected TypeError: The "data" argument must be of… { code: '…' } to match object { status: 400 }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "status": 400,
++ TypeError {
++   "message": "The \"data\" argument must be of type string or an instance of Buffer, TypedArray, or DataView. Received type number (42)",
++   "code": "ERR_INVALID_ARG_TYPE",
+  }
+
+ ❯ tests/personal-webauthn.test.ts:20:503
+
+ ❯ tests/personal-webauthn.test.ts:20:191
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  02:31:52
+   Duration  2.74s (transform 781ms, setup 160ms, import 2.05s, tests 259ms, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

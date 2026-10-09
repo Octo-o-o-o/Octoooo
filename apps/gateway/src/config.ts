@@ -37,6 +37,7 @@ export interface GatewayConfig {
   sourceToken: string;
   ownerToken: string;
   personalLocalUnlock?: boolean;
+  personalWebAuthn?: {origin:string;rpId:string}|undefined;
   pairingTtlMs: number;
   maxBodyBytes: number;
   callback: CallbackConfig | null;
@@ -320,6 +321,7 @@ export function loadConfig(
     sourceToken,
     ownerToken,
     personalLocalUnlock: env.OCTO_PERSONAL_LOCAL_UNLOCK === "true",
+    personalWebAuthn: parsePersonalWebAuthn(env),
     pairingTtlMs: 10 * 60 * 1000,
     maxBodyBytes: 32 * 1024,
     callback,
@@ -350,3 +352,5 @@ export function parseAllowedOrigins(raw: string | undefined): string[] {
     return url.origin;
   });
 }
+
+function parsePersonalWebAuthn(env:NodeJS.ProcessEnv):{origin:string;rpId:string}|undefined {const origin=env.OCTO_PERSONAL_WEBAUTHN_ORIGIN,rpId=env.OCTO_PERSONAL_WEBAUTHN_RP_ID;if(!origin&&!rpId)return undefined;if(!origin||!rpId)throw new Error("WebAuthn origin and RP ID must both be configured");const u=new URL(origin);if(u.origin!==origin||u.hostname!==rpId||u.username||u.password||!(u.protocol==="https:"||u.protocol==="http:"&&u.hostname==="localhost"))throw new Error("WebAuthn requires exact trusted origin and RP hostname");return {origin,rpId};}

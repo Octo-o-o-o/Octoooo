@@ -1,0 +1,7 @@
+{
+  "scope": "Frozen raw agent review and root preapplication stage; formal LF schema normalization, expiry-test oracle and narrow storage port fixes follow separately. Not product acceptance.",
+  "sha256": "e277e4c0c2ee7d7963ffbc07aa7f9f0e21f8e35a9f62e0c45e57d65c4fb117d5",
+  "bytes": 610713,
+  "members": 173,
+  "verified": "all member SHA256 and ZIP CRC"
+}

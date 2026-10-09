@@ -108,6 +108,7 @@ export class AgentInputService {
   }
 
   /** Internal Owner-scoped native bridge; membership comes from persisted managed sessions, not caller source claims. */
+  nativeHumanTargets(after="",limit=20){if(typeof after!=="string"||after.length>128||!Number.isSafeInteger(limit)||limit<1||limit>50)throw new ApplicationError("来源分页无效","conflict");if(!this.repository.nativeHumanTargets)throw new ApplicationError("来源目录能力尚未接通","conflict");const rows=this.repository.nativeHumanTargets(after,limit+1);return {targets:rows.slice(0,limit),nextCursor:rows.length>limit?rows[limit-1]!.sessionId:null};}
   nativeHumanChannel(projectId:string,nativeThreadId:string){const project=this.repository.project(projectId);if(!this.repository.ownsNative(project.id,nativeThreadId))throw new ApplicationError("原生线程不属于已登记控制实例","conflict");const adapter=this.adapter(project);adapter.checkTarget();if(!adapter.humanRequests)throw new ApplicationError("此连接器未启用原生本人回应","conflict");return adapter.humanRequests;}
   closeNativeHumanRuntime(projectId:string):void{this.dropAdapter(this.repository.project(projectId));}
   private adapter(project: ControlProject): ControlConnector {

@@ -1,0 +1,23 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-webauthn.test.ts" "tests/personal-webauthn-gateway.test.ts" "tests/personal-operation-auth.test.ts" "tests/personal-human-auth-erasure.test.ts" "tests/personal-human-draft-reference.test.ts" "tests/personal-human-review.test.ts" "tests/personal-human-requests.test.ts" "tests/personal-human-gateway.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-webauthn.test.ts (11 tests | 1 failed) 3984ms
+   × UPGRADE.T03.560 expired proof and rollback cannot revive final authority 286ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-webauthn.test.ts > UPGRADE.T03.560 expired proof and rollback cannot revive final authority
+AssertionError: expected [Function] to throw an error
+ ❯ tests/personal-webauthn.test.ts:26:417
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 50 passed (51)
+   Start at  02:24:03
+   Duration  17.12s (transform 3.40s, setup 501ms, import 16.48s, tests 13.88s, environment 1ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

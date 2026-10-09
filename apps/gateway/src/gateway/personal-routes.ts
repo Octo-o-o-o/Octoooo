@@ -1,4 +1,9 @@
 export const personalHttpRoutes = [
+ {method:"GET",url:"/v3/owner/personal/human-draft",useCase:"personal.humanDraft"},
+ {method:"POST",url:"/v3/owner/personal/human-draft",useCase:"personal.saveHumanDraft"},
+ {method:"GET",url:"/v3/owner/personal/human-sources",useCase:"personal.humanSources"},
+ {method:"GET",url:"/v3/owner/personal/decision-auth",useCase:"personal.decisionAuthStatus"},
+ {method:"POST",url:"/v3/owner/personal/decision-auth",useCase:"personal.decisionAuth"},
  {method:"GET",url:"/v3/owner/personal/human-requests",useCase:"personal.humanRequests"},
  {method:"GET",url:"/v3/owner/personal/human-history",useCase:"personal.humanHistory"},
  {method:"GET",url:"/v3/owner/personal/human-version",useCase:"personal.humanVersion"},

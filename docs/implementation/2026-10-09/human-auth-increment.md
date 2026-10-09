@@ -1,0 +1,23 @@
+# 本人操作强认证与完整回应页面增量（2026-10-10）
+
+状态in_progress，未完成W04，也没有真实消费账户/物理UV验收。
+
+在既有受管Codex stdio原生请求、会话、冻结呈现、唯一Dispatch参与者上接入固定SimpleWebAuthn server14.0.3/browser14.0.0。工作区pnpm-lock新增262行，保留既有锁定项；实际安装182214247355Z通过。origin/RP必须节点显式配置，精确HTTPS hostname或localhost开发入口，不从Host/forwarded信任推导。登记要求Owner、当前决定session、恢复口令确认及实际WebAuthn UV；失败恢复确认节流跨重启保留。无硬件attestation/可信交易显示声明。
+
+签名绑定精确challenge、origin/RP、用户验证、凭据、会话、Owner/node/权限水位、原始决定呈现/版本/效果/期限；最终Dispatch消费再次检查。共享operation port区分Human与Mandate target kind，客户端不能自报目标快照。Mandate领域resolver尚待后续增量装配，当前默认拒绝未接线共享操作。恢复隔离认证器、proof与session，不恢复旧批准。
+
+Owner新增完整待回应页面、Case来源绑定分页、原始问题/批准上下文、独立已读/稍后、版本变化核对、加密回答草稿CAS、登记/撤销认证器。原端消费、投递、执行分开显示，发送不是成功执行。当前仍需受管stdio原生问题到浏览器到worker的完整旅程及失ACK/抢答/字段覆盖；不能以页面入口验收替代。
+
+原始auth46、operation5、erasure5与独立draft-ref2合并为50唯一路径，备份在artifacts/human-auth-operation-erasure-stage/applied-20261010T022214。所有原始base/draft SHA核验后3方合并。保留根Human旧history/事务修复、privacy/离线草稿，两个冲突语义选用认证Case身份及独立AEAD扫描。
+
+删除修复实证：SQL case_id/refs不是擦除权威。独立canonical命名和AEAD归属发现丢引用/预擦除后的派生密文，损坏或跨Case伪引用整事务回滚，unknown预算保留。根再发现draft引用可指向另一Case的合法draft，T03.589真实反例后增加精确canonical request-draft身份和已认证集合检查；原guard拒绝fixture初轮、实际红与绿分别保存。
+
+已验证：182248109856Z API首次因CRLF被规范拒绝；只规范化schema LF后182307521391Z生成通过，182320915272Z packages通过。182356082492Z正式8文件51项50pass/1fail；唯一560预期throw与实际expired取消无permit不符，改为验证持久化cancelled/no-permit及后续时钟回拨仍拒绝后182438082502Z11/11通过。同轮类型检查稳定通过。包含真实Node/Fastify HTTP、SQLite、软件P256签名、实际backup+prepareRestore。
+
+182511111744Z Web build通过；182532590756Z三引擎3文件4pass/2skip稳定：390px页面/远端锁清除3引擎，CDP虚拟认证器登记+撤销仅Chromium；Firefox/WebKit该专属探针跳过。没有等价实体Hello/TouchID/安全密钥结论。182532571979Z架构检查暴露privacy cleanup→Vault类型循环，改为局部窄存储port，182637015210Z373文件1578边通过；不放宽架构规则。
+
+182719086693Z完整gate build通过，lint6fail停下，未执行后续完整Node；root正在修fixture prefer-const/unused，原始失败保留。完整HTTP/browser故障旅程、过期密文有界维护、Mandate领域共享操作装配、生产入口可信TLS配置引导、实体UV和最终全回归仍需完成。
+
+原始review快照173成员ZIP已逐成员SHA/CRC核验，evidence/human-auth/review-snapshots.zip，SHA256 e277e4c0c2ee7d7963ffbc07aa7f9f0e21f8e35a9f62e0c45e57d65c4fb117d5。它是应用前快照，后续LF/fixture/port窄修以正式源码和运行记录为准。
+
+182837617675Z全lint稳定通过；182954634231Z十文件74/74稳定通过，182954634962Z类型稳定通过。根新增T03.590畸形credential id真实触发内部TypeError：183112初轮误用statusCode字段，改为实际status后183149305461Z仍真实红；新增输入身份结构400拒绝，保留challenge并允许合法原响应继续，183213278566Z三文件19/19稳定通过。未以这一局部结果宣称整体gate通过。

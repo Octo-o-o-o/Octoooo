@@ -1,0 +1,83 @@
+build: exit 0, 1434ms
+tests: exit 1, 34152ms
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts (15 tests | 3 failed) 1766ms
+   × UPGRADE.T03.614 activation scope comes from real private ledger exact versions and both identities, never raw text 120ms
+   × UPGRADE.T03.615 actual data Grant and final Dispatch revalidate previewed recipient identity after admission 109ms
+   × UPGRADE.T03.616 source record deletion erases exact private activation scope and frozen descriptors 114ms
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  3 failed | 36 passed (39)
+   Start at  02:24:07
+   Duration  33.45s (transform 2.20s, setup 241ms, import 11.14s, tests 20.89s, environment 1ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts > UPGRADE.T03.614 activation scope comes from real private ledger exact versions and both identities, never raw text
+ClientError: 缺少或无效的原始资料写入边界
+ ❯ PersonalVault.assertOwnerWriteBoundary artifacts/w04-mandate-owner-development/personal-vault.ts:462:13
+    460|       typeof expected.nodeId !== "string" || !expected.nodeId || expec…
+    461|       ![expected.authorityEpoch, expected.vaultGeneration, expected.re…
+    462|       throw new ClientError("缺少或无效的原始资料写入边界", 400);
+       |             ^
+    463|     const current = this.status();
+    464|     if (current.state !== "unlocked") throw new ClientError("请先解锁个人资料库…
+ ❯ PersonalDataAccess.active artifacts/w04-mandate-owner-development/personal-data-access.ts:26:16
+ ❯ Function.<anonymous> artifacts/w04-mandate-owner-development/personal-data-access.ts:64:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w04-mandate-owner-development/personal-data-access.ts:80:8
+ ❯ PersonalVault.withObservedTime artifacts/w04-mandate-owner-development/personal-vault.ts:100:18
+ ❯ PersonalDataAccess.create artifacts/w04-mandate-owner-development/personal-data-access.ts:63:23
+ ❯ grant artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts:50:67
+ ❯ privateFixture artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts:50:374
+ ❯ artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts:55:139
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts > UPGRADE.T03.615 actual data Grant and final Dispatch revalidate previewed recipient identity after admission
+ClientError: 缺少或无效的原始资料写入边界
+ ❯ PersonalVault.assertOwnerWriteBoundary artifacts/w04-mandate-owner-development/personal-vault.ts:462:13
+    460|       typeof expected.nodeId !== "string" || !expected.nodeId || expec…
+    461|       ![expected.authorityEpoch, expected.vaultGeneration, expected.re…
+    462|       throw new ClientError("缺少或无效的原始资料写入边界", 400);
+       |             ^
+    463|     const current = this.status();
+    464|     if (current.state !== "unlocked") throw new ClientError("请先解锁个人资料库…
+ ❯ PersonalDataAccess.active artifacts/w04-mandate-owner-development/personal-data-access.ts:26:16
+ ❯ Function.<anonymous> artifacts/w04-mandate-owner-development/personal-data-access.ts:64:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w04-mandate-owner-development/personal-data-access.ts:80:8
+ ❯ PersonalVault.withObservedTime artifacts/w04-mandate-owner-development/personal-vault.ts:100:18
+ ❯ PersonalDataAccess.create artifacts/w04-mandate-owner-development/personal-data-access.ts:63:23
+ ❯ grant artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts:50:67
+ ❯ privateFixture artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts:50:374
+ ❯ artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts:56:133
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts > UPGRADE.T03.616 source record deletion erases exact private activation scope and frozen descriptors
+ClientError: 缺少或无效的原始资料写入边界
+ ❯ PersonalVault.assertOwnerWriteBoundary artifacts/w04-mandate-owner-development/personal-vault.ts:462:13
+    460|       typeof expected.nodeId !== "string" || !expected.nodeId || expec…
+    461|       ![expected.authorityEpoch, expected.vaultGeneration, expected.re…
+    462|       throw new ClientError("缺少或无效的原始资料写入边界", 400);
+       |             ^
+    463|     const current = this.status();
+    464|     if (current.state !== "unlocked") throw new ClientError("请先解锁个人资料库…
+ ❯ PersonalDataAccess.active artifacts/w04-mandate-owner-development/personal-data-access.ts:26:16
+ ❯ Function.<anonymous> artifacts/w04-mandate-owner-development/personal-data-access.ts:64:12
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w04-mandate-owner-development/personal-data-access.ts:80:8
+ ❯ PersonalVault.withObservedTime artifacts/w04-mandate-owner-development/personal-vault.ts:100:18
+ ❯ PersonalDataAccess.create artifacts/w04-mandate-owner-development/personal-data-access.ts:63:23
+ ❯ grant artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts:50:67
+ ❯ privateFixture artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts:50:374
+ ❯ artifacts/w04-mandate-owner-development/personal-mandate-activation.test.ts:59:124
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+typecheck: exit 0, 22628ms

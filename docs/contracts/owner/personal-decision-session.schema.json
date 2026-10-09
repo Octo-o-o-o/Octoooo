@@ -5,6 +5,10 @@
     {
       "type": "object",
       "additionalProperties": false,
+      "required": [
+        "expiresAt",
+        "stepUpAvailable"
+      ],
       "properties": {
         "expiresAt": {
           "type": "integer",
@@ -12,25 +16,21 @@
           "maximum": 9007199254740991
         },
         "stepUpAvailable": {
-          "const": false
+          "type": "boolean"
         }
-      },
-      "required": [
-        "expiresAt",
-        "stepUpAvailable"
-      ]
+      }
     },
     {
       "type": "object",
       "additionalProperties": false,
+      "required": [
+        "revoked"
+      ],
       "properties": {
         "revoked": {
           "const": true
         }
-      },
-      "required": [
-        "revoked"
-      ]
+      }
     }
   ]
 }

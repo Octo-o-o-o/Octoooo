@@ -1,0 +1,26 @@
+$ tsx scripts/workspace-boundaries.ts
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Dependency cycle: C:\WorkSpace\Octoooo\apps\gateway\src\adapters\sqlite\human-response-worker.ts -> C:\WorkSpace\Octoooo\apps\gateway\src\adapters\sqlite\personal-human-requests.ts -> C:\WorkSpace\Octoooo\apps\gateway\src\adapters\sqlite\personal-vault.ts -> C:\WorkSpace\Octoooo\apps\gateway\src\adapters\sqlite\personal-data-cleanup.ts -> C:\WorkSpace\Octoooo\apps\gateway\src\adapters\sqlite\personal-vault.ts
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:36:5)
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:39:53)
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:39:53)
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:39:53)
+    at visit (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:39:53)
+    at assertAcyclic (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:42:36)
+    at checkWorkspaces (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:108:3)
+    at <anonymous> (C:\WorkSpace\Octoooo\scripts\workspace-boundaries.ts:112:108)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.2
+[ELIFECYCLE] Command failed with exit code 1.

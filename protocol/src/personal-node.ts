@@ -281,3 +281,12 @@ export interface PersonalHumanRequestList {caseId:string;spaceId:string;requests
 export interface PersonalHumanRequestHistory {id:string;caseId:string;spaceId:string;currentRevision:number;entries:Array<{revision:number}>;nextCursor:string|null}
 export interface PersonalHumanRequestVersion {historical:true;request:PersonalHumanRequest}
 export interface PersonalHumanPresentationResult {presentation:PersonalDecisionPresentation;challenge:{id:string;expiresAt:number}}
+
+// Append to protocol/src/personal-node.ts after the frozen HumanRequest increment.
+export interface PersonalDecisionAuthenticator {id:string;label:string;deviceType:"singleDevice"|"multiDevice";backedUp:boolean;createdAt:number}
+export type PersonalDecisionAuthStatus={available:false;reason:"node_not_configured"}|{available:true;origin:string;rpId:string;verification:"webauthn_uv";hardwareAttestation:false;credentials:PersonalDecisionAuthenticator[]};
+export interface PersonalHumanResponseDraft {caseId:string;requestId:string;spaceId:string;revision:number;requestRevision:number;nativeRef:PersonalHumanRequest["native"]["ref"];answers:Record<string,string[]>;updatedAt:number}
+export interface PersonalHumanDraftResult {draft:PersonalHumanResponseDraft|null}
+export interface PersonalHumanSources {targets:Array<{projectId:string;threadId:string;sessionId:string;projectName:string;title:string}>;targetNextCursor:string|null;bindings:Array<{id:string;projectId:string;threadId:string;active:boolean}>;bindingsNextCursor:string|null}
+export interface PersonalDecisionSessionResult {expiresAt:number;stepUpAvailable:boolean}
+export interface PersonalDecisionProof {proofRef:string}

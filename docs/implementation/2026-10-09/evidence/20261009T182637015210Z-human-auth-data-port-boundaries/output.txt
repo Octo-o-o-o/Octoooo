@@ -1,0 +1,2 @@
+$ tsx scripts/workspace-boundaries.ts
+{"packages":5,"files":373,"edges":1578}

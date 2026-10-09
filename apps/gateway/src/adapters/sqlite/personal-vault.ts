@@ -182,6 +182,22 @@ export class PersonalVault {
       throw new ClientError("口令错误或资料库损坏", 422);
     } finally { wrapping?.fill(0); clear?.fill(0); }
   }
+  /** Additional recovery-secret factor for one in-flight credential enrollment. Never unlocks or returns key material. */
+  async verifyRecoveryConfirmation(passphrase:string,expected:PersonalWriteBoundary):Promise<void>{
+    if(this.db.inTransaction)throw new ClientError("恢复确认不能在未提交事务内运行",409);
+    const snapshot=this.withObservedTime(time=>this.db.transaction(()=>{
+      this.assertOwnerWriteBoundary(expected);this.requireForwardClock();const {row}=this.requireUnlocked();if(row.restore_quarantined)throw new ClientError("恢复隔离中不能登记认证器",409);
+      const throttle=this.db.prepare("SELECT attempts,next_at FROM personal_recovery_confirmation WHERE singleton=1").get() as {attempts:number;next_at:number};
+      if(time<throttle.next_at)throw new ClientError("恢复确认过于频繁，请稍后重试",429);
+      const attempts=Math.min(throttle.attempts+1,20);this.db.prepare("UPDATE personal_recovery_confirmation SET attempts=?,next_at=? WHERE singleton=1").run(attempts,time+Math.min(300000,1000*2**Math.min(attempts-1,9)));
+      return {row,attempt:this.attemptGeneration};
+    }).immediate());
+    let wrapping:Buffer|undefined,clear:Buffer|undefined;
+    try{wrapping=await derive(passphrase,snapshot.row.salt);clear=open(wrapping,JSON.parse(snapshot.row.wrapped_key) as Sealed,`${snapshot.row.node_id}:owner:vault-v1`);
+      this.withObservedTime(time=>this.db.transaction(()=>{this.assertOwnerWriteBoundary(expected);this.requireForwardClock();const current=this.requireUnlocked();if(this.disposed||snapshot.attempt!==this.attemptGeneration||current.row.restore_quarantined||current.row.wrapped_key!==snapshot.row.wrapped_key||clear!.length!==current.key.length||!timingSafeEqual(clear!,current.key))throw new ClientError("恢复确认已取消或口令不正确",409);this.db.prepare("UPDATE personal_recovery_confirmation SET attempts=0,next_at=? WHERE singleton=1").run(time+1000);}).immediate());
+    }catch(error){if(error instanceof ClientError)throw error;throw new ClientError("恢复口令错误或加密材料损坏",422);}finally{wrapping?.fill(0);clear?.fill(0);}
+  }
+
   /** Internal adapter only; never returned by an HTTP DTO. */
   wrapLocalUnlock(wrapping: Buffer, binding: string): string {
     const { row, key } = this.requireUnlocked();
@@ -810,3 +826,4 @@ export class PersonalVault {
     return { historical: true, record, recordedAt: row.recorded_at, evidenceKind: row.evidence_kind };
   }
 }
+
