@@ -2,11 +2,11 @@ import {DataOwnerReads} from "./data-owner-reads.js";
 import {appendDataGrantHistory,assertDataGrantTombstone} from "./data-grant-history.js";
 import type {MandateDataPresentation} from "./data-access-types.js";
 import type Database from "better-sqlite3";
-import type { PersonalWriteBoundary, PersonalRecord } from "@anyvia/contracts/types";
+import type { PersonalWriteBoundary, PersonalRecord, PersonalDispatchBinding } from "@anyvia/contracts/types";
 import type { PersonalVault } from "./personal-vault.js";
 import type { DataCompileInput, DataCompiledContext, DataContextReceipt, DataGrant, DataGrantInput, DataPrincipal, DataPrincipalRegistry, PersonalDataField } from "./data-access-types.js";
 import { ClientError } from "../../modules/shared/client-error.js";
-import { dispatchEffectDigest, type DispatchGrantInput, type PersonalDispatch } from "./personal-dispatch.js";
+import { dispatchEffectDigest, type DispatchGrantInput, type DispatchGrant, type PersonalDispatch } from "./personal-dispatch.js";
 
 const fields: readonly PersonalDataField[] = ["text", "kind", "semanticKey", "validUntil"];
 const id = (x: unknown): x is string => typeof x === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/.test(x);
@@ -154,6 +154,30 @@ export class PersonalDataAccess {
     return structuredClone({contextId:c.id,digest:c.digest,processingPurpose:c.processingPurpose,recordRevisions:c.recordRevisions,fields:c.fields,expiresAt:c.expiresAt,byteLength:c.byteLength,processor:{grantId:processor.id,grantRevision:processor.revision,principal:processor.principal},recipient:{grantId:recipient.id,grantRevision:recipient.revision,principal:recipient.principal}});
   }
   /** No raw external payload API: the authoritative outbox owns the actual immutable bytes. */
+  assertRecipientDelivery(spaceId:string,contextId:string,principal:Readonly<DataPrincipal>,expected:PersonalWriteBoundary){
+    this.tx();
+    if(!id(spaceId)||!id(contextId))throw new ClientError("资料包标识无效",400);
+    this.active(expected);
+    const context=this.context(spaceId,contextId);
+    if(!equal(context.expected,expected)||!equal(context.recipient,principal)||!equal(this.principal(principal.id),principal))fail("此资料包未授权给当前安装会话");
+    return {dispatchId:`data:${contextId}`,host:{hostId:principal.hostId,connectionId:principal.connectionId}};
+  }
+  /** Recheck the exact consumed disclosure immediately before bytes leave the authenticated transport. No budget mutation. */
+  assertRecipientHandoff(spaceId:string,contextId:string,principal:Readonly<DataPrincipal>,expected:PersonalWriteBoundary,binding:PersonalDispatchBinding,payloadDigest:string):void {
+    this.tx();this.vault.withObservedTime(time=>{
+      const target=this.assertRecipientDelivery(spaceId,contextId,principal,expected),context=this.context(spaceId,contextId);
+      const row=this.db.prepare("SELECT object_id,state FROM personal_dispatches WHERE id=?").get(target.dispatchId) as {object_id:string;state:string}|undefined;
+      if(!row||row.state!=="unknown")fail("资料交付不再处于待核对的已消费状态");
+      const intent=this.vault.readServiceObject<{binding:PersonalDispatchBinding;input:{id:string;payload:unknown};payloadErased:boolean;permit:{consumed:boolean}|null;reservation:unknown}>("dispatch",row.object_id);
+      const grant=this.vault.readServiceObject<DispatchGrant>("dispatch_grant",binding.grantId);
+      if(!intent||intent.value.input.id!==target.dispatchId||!equal(intent.value.binding,binding)||intent.value.payloadErased||!intent.value.permit?.consumed||!intent.value.reservation||!grant||!grant.value.active||grant.value.revision!==binding.grantRevision||grant.value.id!==binding.grantId||grant.value.dataBinding?.contextId!==contextId||binding.expiresAt<=time||binding.expiresAt>grant.value.expiresAt||binding.parameterDigest!==payloadDigest||payloadDigest!==context.digest||dispatchEffectDigest(intent.value.input.payload)!==payloadDigest||!equal(binding.recordRevisions,context.recordRevisions)||binding.hostId!==principal.hostId||binding.connectionId!==principal.connectionId||binding.sessionId!==principal.sessionId)fail("资料交付正文、授权或期限已变化");
+      this.validate(contextId,grant.value,time);
+      const c=this.vault.caseDispatchState(spaceId,context.caseId);
+      if(!c||!["open","active","waiting"].includes(c.state)||c.hardConstraintsCount!==0||c.controlGeneration!==context.controlGeneration||c.hardConstraintsRevision!==context.hardConstraintsRevision)fail("事项限制在资料交付前已变化");
+      const reservation=this.db.prepare("SELECT context_id,grant_id,consumed,byte_length FROM personal_data_reservations WHERE dispatch_id=?").get(target.dispatchId) as {context_id:string;grant_id:string;consumed:number;byte_length:number}|undefined;
+      if(!reservation||reservation.context_id!==contextId||reservation.grant_id!==context.disclosureGrantId||reservation.consumed!==1||reservation.byte_length!==context.byteLength)fail("资料交付预留不匹配");
+    });
+  }
   enqueue(dispatch:PersonalDispatch,spaceId:string,contextId:string,expected:PersonalWriteBoundary){
     if(!dispatch.usesDatabase(this.db))fail("资料与出站必须共享权威数据库");
     return dispatch.createEnqueueAtomic(()=>{

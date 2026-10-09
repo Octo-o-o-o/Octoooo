@@ -1,0 +1,15 @@
+Scope: all 6 workspace projects
+✓ Lockfile passes supply-chain policies (verified 3m ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 872ms using pnpm v11.20.0
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  03:23:30
+   Duration  2.18s (transform 332ms, setup 148ms, import 732ms, tests 1.08s, environment 0ms)
+

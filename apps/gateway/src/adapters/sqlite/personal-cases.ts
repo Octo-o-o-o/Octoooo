@@ -1,3 +1,4 @@
+import {eraseCaseNativeStatus} from "./personal-native-status-erasure.js";
 import { eraseCaseHumanRequests } from "./personal-human-requests.js";
 import { erasePersonalDataScope } from "./personal-data-cleanup.js";
 import { eraseCaseMandates } from "./personal-mandates.js";
@@ -161,6 +162,7 @@ export class PersonalCases {
       eraseCaseResponsibilities(this.db,this.vault,spaceId,id);
       eraseCaseHumanRequests(this.db,this.vault,spaceId,id,time);
       eraseCaseMandates(this.db,this.vault,spaceId,id,time);
+      eraseCaseNativeStatus(this.db,this.vault,spaceId,id,time);
       const refs=this.db.prepare("SELECT object_id FROM personal_case_revisions WHERE case_id=?").all(id) as Array<{object_id:string}>;
       for(const ref of refs)this.vault.eraseCaseObject(spaceId,ref.object_id);
       this.vault.eraseCaseObject(spaceId,id);

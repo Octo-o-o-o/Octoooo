@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w05-mcp-independent-review/review.test.ts (5 tests | 1 failed) 766ms
+   × UPGRADE.T04.782 final ticket belongs to its exact authenticated handle and permits only one handoff check 133ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-mcp-independent-review/review.test.ts > UPGRADE.T04.782 final ticket belongs to its exact authenticated handle and permits only one handoff check
+AssertionError: expected [Function] to not throw an error but 'TypeError: this.data.assertRecipientH…' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"TypeError: this.data.assertRecipientHandoff is not a function"
+
+ ❯ artifacts/w05-mcp-independent-review/review.test.ts:40:299
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  03:49:13
+   Duration  1.83s (transform 313ms, setup 138ms, import 714ms, tests 766ms, environment 0ms)
+

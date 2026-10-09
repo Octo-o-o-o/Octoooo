@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w05-installation-identity-development/personal-mcp-identity.test.ts (16 tests | 1 failed) 2787ms
+   × UPGRADE.T04.716 maintenance batch stays bounded and eventually reclaims an expired family's token capacity 239ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-installation-identity-development/personal-mcp-identity.test.ts > UPGRADE.T04.716 maintenance batch stays bounded and eventually reclaims an expired family's token capacity
+TypeError: Cannot read properties of undefined (reading 'clientId')
+ ❯ artifacts/w05-installation-identity-development/personal-mcp-identity.ts:33:214
+
+ ❯ Function.<anonymous> artifacts/w05-installation-identity-development/personal-mcp-identity.ts:22:141
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w05-installation-identity-development/personal-mcp-identity.ts:22:160
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:100:18
+ ❯ PersonalMcpIdentity.mutate artifacts/w05-installation-identity-development/personal-mcp-identity.ts:22:81
+ ❯ PersonalMcpIdentity.exchange artifacts/w05-installation-identity-development/personal-mcp-identity.ts:33:156
+ ❯ artifacts/w05-installation-identity-development/personal-mcp-identity.test.ts:33:950
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 19 passed (20)
+   Start at  03:50:41
+   Duration  10.52s (transform 1.84s, setup 146ms, import 5.23s, tests 4.78s, environment 0ms)
+

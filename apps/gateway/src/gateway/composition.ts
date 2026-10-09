@@ -1,3 +1,5 @@
+import {PersonalNativeStatusCompiler} from "../adapters/sqlite/personal-native-status-compiler.js";
+import {PersonalNativeStatus} from "../adapters/sqlite/personal-native-status.js";
 import {mandateOperationTargets,attachMandateOperationAuthentication} from "./mandate-operation-authentication.js";
 import { PersonalHumanRuntime } from "./personal-human-runtime.js";
 import { PersonalDataAccess } from "../adapters/sqlite/personal-data-access.js";
@@ -60,11 +62,13 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personal = new PersonalVault(store.database);
   const personalData = new PersonalDataAccess(store.database,personal,new LocalDataPrincipals(personal));
   const personalCases = new PersonalCases(store.database, personal);
-  const personalMandates = new PersonalMandates(store.database, personal);
-  const personalHuman=new PersonalHumanRuntime(store.database,personal,personalCases,agentInput,()=>createHash("sha256").update(config.ownerToken).digest("hex"),config.personalWebAuthn,mandateOperationTargets(store.database,personalMandates));
+  const nativeStatusCompiler:PersonalNativeStatusCompiler=new PersonalNativeStatusCompiler(store.database,personal,{statusBinding:(id)=>personalHuman.broker.statusBinding(id)});
+  const personalMandates = new PersonalMandates(store.database, personal,nativeStatusCompiler);
+  const personalHuman:PersonalHumanRuntime=new PersonalHumanRuntime(store.database,personal,personalCases,agentInput,()=>createHash("sha256").update(config.ownerToken).digest("hex"),config.personalWebAuthn,mandateOperationTargets(store.database,personalMandates));
   attachMandateOperationAuthentication(personalMandates,personalHuman);
   const personalDispatch = new PersonalDispatch(store.database, personal, undefined, personalMandates,personalHuman.decisions);
   personalMandates.attachDataAccess(personalData);personalDispatch.attachDataAccess(personalData);
+  personalHuman.attachNativeStatus(new PersonalNativeStatus(store.database,personal,nativeStatusCompiler,personalMandates,personalDispatch,agentInput));
   const personalImport = new PersonalImport(store.database, personal);
   const personalAttachments = new PersonalAttachments(store.database, personal, `${config.databasePath}.attachments`);
   const personalLocalUnlock = process.platform === "darwin" ? new OSLocalUnlockService(store.database, personal, new MacDataProtectionProvider(desktopHost, config.personalLocalUnlock === true), config.personalLocalUnlock === true) : new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);

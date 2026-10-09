@@ -314,3 +314,7 @@ export interface PersonalDataContextList {spaceId:string;contexts:PersonalDataCo
 
 export interface PersonalDataRecordOption {id:string;revision:number;kind:PersonalRecord["kind"];semanticKey:string;purposes:string[];caseId:string|null;validUntil:number|null}
 export type PersonalDataRecordOptions={state:"ready";spaceId:string;records:PersonalDataRecordOption[];nextCursor:string|null}|{state:"not_ready";spaceId:string;reason:"building"|"budget_limited"|"stale"|"failed"};
+
+export interface PersonalNativeStatusCompilation {id:string;caseId:string;spaceId:string;expiresAt:number;action:{id:string;kind:"query_status";purpose:string;compiledActionRef:string;maxCostMicros:0;workUnits:1};effectPresentation:PersonalMandateEffectPresentation}
+export interface PersonalNativeStatusReceipt {dispatchId:string;sourceRegistrationId:string;instanceEpoch:string;threadId:string;operation:"thread/read";status:"notLoaded"|"idle"|"active"|"systemError";observedAt:number;executionOutcome:"not_reported"}
+export interface PersonalNativeStatusResult {id:string;caseId:string;spaceId:string;dispatch:{id:string;state:PersonalDispatchState;revision:number};receipt:PersonalNativeStatusReceipt|null;executionOutcome:"not_reported"}

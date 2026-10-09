@@ -1,6 +1,9 @@
 import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contracts/browser/owner";
 
 export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
+  if(method==="POST"&&path==="/v3/owner/personal/native-status-reconcile")return "personal-dispatch";
+  if(path==="/v3/owner/personal/native-status")return method==="GET"?"personal-native-status":method==="POST"?"personal-dispatch":null;
+  if(method==="POST"&&path==="/v3/owner/personal/native-status-compile")return "personal-native-status-compile";
   if(method==="GET"&&path==="/v3/owner/personal/data-record-options")return "personal-data-record-options";
   if(method==="GET"&&path==="/v3/owner/personal/data-grant-list")return "personal-data-grant-list";
   if(method==="GET"&&path==="/v3/owner/personal/data-grant-budget")return "personal-data-grant-budget";

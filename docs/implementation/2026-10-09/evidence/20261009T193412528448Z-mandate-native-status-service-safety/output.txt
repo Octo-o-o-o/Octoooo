@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w04-mandate-native-status-development/overlay/tests/personal-native-status.test.ts (11 tests | 1 failed) 19198ms
+   × UPGRADE.T03.711 lock during a real asynchronous status operation rejects the late body and retains its budget 189ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w04-mandate-native-status-development/overlay/tests/personal-native-status.test.ts > UPGRADE.T03.711 lock during a real asynchronous status operation rejects the late body and retains its budget
+AssertionError: Expected values to be strictly equal:
++ actual - expected
+
++ 'admitted'
+- 'unknown'
+
+
+Expected: "unknown"
+Received: "admitted"
+
+ ❯ artifacts/w04-mandate-native-status-development/overlay/tests/personal-native-status.test.ts:56:9
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  03:34:16
+   Duration  26.86s (transform 2.83s, setup 815ms, import 6.29s, tests 19.20s, environment 0ms)
+

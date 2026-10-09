@@ -1,0 +1,27 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  03:37:52
+   Duration  21.63s (transform 1.63s, setup 143ms, import 4.83s, tests 16.47s, environment 0ms)
+
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Start at  03:38:14
+   Duration  17.64s (transform 1.57s, setup 135ms, import 4.64s, tests 12.68s, environment 0ms)
+
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Start at  03:38:32
+   Duration  16.03s (transform 1.67s, setup 133ms, import 4.85s, tests 10.84s, environment 0ms)
+

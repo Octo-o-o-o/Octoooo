@@ -1,0 +1,49 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-integrity.test.ts (1 test | 1 failed) 786ms
+   × UPGRADE.T02.679 changed verified identity stage cannot activate or open an immutable metadata bypass 785ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-integrity.test.ts > UPGRADE.T02.679 changed verified identity stage cannot activate or open an immutable metadata bypass
+AssertionError: promise resolved "{ …(19) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "cancelRequested": false,
++   "errorCode": null,
++   "filesStaged": 0,
++   "filesVerified": 0,
++   "jobId": "525c9014-103b-4a2a-8b88-9ce2737e3a53",
++   "legacySuppressionRetention": false,
++   "maintenance": true,
++   "newKeyId": "vault-d0489961-fab6-44a6-b79f-6f7cb5e316f1",
++   "nodeId": "8c8fa570-3efa-4df0-bcec-33a9a73bd419",
++   "objectsCompacted": 0,
++   "objectsStaged": 3,
++   "objectsVerified": 3,
++   "oldKeyId": "vault-v1",
++   "ownerId": "owner",
++   "phase": "retire",
++   "readyToActivate": false,
++   "readyToFinish": false,
++   "retainedManagedBlobs": 0,
++   "revision": 9,
+  }
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-integrity.test.ts:10:284
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  03:30:03
+   Duration  1.78s (transform 332ms, setup 127ms, import 664ms, tests 786ms, environment 0ms)
+

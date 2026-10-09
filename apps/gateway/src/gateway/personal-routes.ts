@@ -1,4 +1,8 @@
 export const personalHttpRoutes = [
+ {method:"POST",url:"/v3/owner/personal/native-status-reconcile",useCase:"personal.reconcileNativeStatus"},
+ {method:"GET",url:"/v3/owner/personal/native-status",useCase:"personal.nativeStatus"},
+ {method:"POST",url:"/v3/owner/personal/native-status",useCase:"personal.submitNativeStatus"},
+ {method:"POST",url:"/v3/owner/personal/native-status-compile",useCase:"personal.compileNativeStatus"},
 {method:"GET",url:"/v3/owner/personal/data-record-options",useCase:"personal.dataRecordOptions"},
 {method:"GET",url:"/v3/owner/personal/data-grant-list",useCase:"personal.dataGrantList"},
 {method:"GET",url:"/v3/owner/personal/data-grant-budget",useCase:"personal.dataGrantBudget"},

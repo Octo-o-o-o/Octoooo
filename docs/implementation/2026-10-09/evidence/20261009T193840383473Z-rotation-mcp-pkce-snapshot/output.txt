@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-mcp.test.ts (1 test | 1 failed) 154ms
+   × UPGRADE.T02.684 actual PKCE tokens and refresh cannot survive root rotation while installation and family encrypted histories remain 153ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-mcp.test.ts > UPGRADE.T02.684 actual PKCE tokens and refresh cannot survive root rotation while installation and family encrypted histories remain
+ClientError: invalid_request
+ ❯ fail artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-mcp-identity.ts:11:50
+
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-mcp-identity.ts:28:686
+ ❯ Function.<anonymous> artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-mcp-identity.ts:22:141
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-mcp-identity.ts:22:160
+ ❯ PersonalVault.withObservedTime artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ PersonalMcpIdentity.mutate artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-mcp-identity.ts:22:81
+ ❯ PersonalMcpIdentity.authorize artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-mcp-identity.ts:28:184
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-mcp.test.ts:10:488
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  03:38:43
+   Duration  1.32s (transform 407ms, setup 155ms, import 772ms, tests 154ms, environment 0ms)
+

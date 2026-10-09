@@ -1,3 +1,4 @@
+import {personalNativeStatusHttp} from "./personal-native-status-http.js";
 import type { PersonalDataAccess } from "../adapters/sqlite/personal-data-access.js";
 import { personalDataHttp } from "./personal-data-http.js";
 import { parsePersonalWriteBoundary } from "./personal-write-boundary-http.js";
@@ -35,6 +36,7 @@ export async function personalHttp(method: string, url: URL, context: {
   const vault = context.vault;
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
+  if(["native-status","native-status-compile","native-status-reconcile"].includes(path))return personalNativeStatusHttp(method,url,context);
   if(["human-draft","decision-auth","human-requests","human-history","human-version","human-sources","human-actions","decision-session"].includes(path))return personalHumanHttp(method,url,context);
   if(["data-grants", "data-contexts", "data-record-options", "data-grant-list", "data-grant-budget", "data-grant-history", "data-grant-version", "data-context-list", "data-context-receipt", "data-principals"].includes(path)){if(!context.data||!context.dispatch)throw new HttpError(503,"资料授权服务未就绪");return personalDataHttp(method,url,{...context,data:context.data,dispatch:context.dispatch});}
   if (["mandates","mandate-actions","mandate-history","mandate-version","mandate-budget","mandate-preview"].includes(path)) return personalMandateHttp(method,url,context);

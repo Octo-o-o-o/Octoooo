@@ -2,11 +2,8 @@ import type { PersonalWriteBoundary } from "@anyvia/contracts/types";
 export type PersonalDataField = "text" | "kind" | "semanticKey" | "validUntil";
 export type PersonalDataGrantKind = "processor_read" | "recipient_disclosure";
 /** Resolved from trusted installation/connector identity registry, not from a transport's JSON body. */
-export interface DataPrincipal {
-  id: string; revision: number; locality: "local" | "remote";
-  providerId: string; installationId: string; hostKeyId: string;
-  hostId: string; connectionId: string; sessionId: string; audience: string;
-}
+import type {DataPrincipal} from "../../modules/shared/data-principal.js";
+export type {DataPrincipal} from "../../modules/shared/data-principal.js";
 export interface DataPrincipalRegistry { resolve(id: string): DataPrincipal }
 export interface DataGrantInput {
   clientId: string; kind: PersonalDataGrantKind; spaceId: string; caseId: string | null;

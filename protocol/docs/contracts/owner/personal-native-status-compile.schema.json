@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-native-status-compile:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+    },
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+    },
+    "spaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "expiresAt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "const": "query_status"
+        },
+        "purpose": {
+          "const": "query_owned_thread_status"
+        },
+        "compiledActionRef": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+        },
+        "maxCostMicros": {
+          "const": 0
+        },
+        "workUnits": {
+          "const": 1
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "purpose",
+        "compiledActionRef",
+        "maxCostMicros",
+        "workUnits"
+      ]
+    },
+    "effectPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "const": "thread/read"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "recipient": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "threadId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "includeTurns": {
+              "const": false
+            }
+          },
+          "required": [
+            "threadId",
+            "includeTurns"
+          ]
+        }
+      },
+      "required": [
+        "operation",
+        "target",
+        "recipient",
+        "parameters"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "caseId",
+    "spaceId",
+    "expiresAt",
+    "action",
+    "effectPresentation"
+  ]
+}

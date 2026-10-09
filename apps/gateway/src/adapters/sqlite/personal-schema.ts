@@ -1,3 +1,4 @@
+import {migrateNativeStatus} from "./personal-native-status-schema.js";
 import {migratePersonalDataOwner} from "./personal-data-owner-schema.js";
 import {migratePersonalAuthMaintenance} from "./personal-auth-maintenance-schema.js";
 import { migrateMandateReviewSchema } from "./mandate-review-schema.js";
@@ -5,6 +6,8 @@ import type Database from "better-sqlite3";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+ {table:"personal_native_status_compilers",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_native_status_attempts",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_data_owner_migrations",content:"metadata_only",restore:"retain"},
  {table:"personal_data_history_heads",content:"encrypted_reference",restore:"retain"},
  {table:"personal_data_grant_versions",content:"encrypted_reference",restore:"retain"},
@@ -431,6 +434,7 @@ CREATE TRIGGER IF NOT EXISTS personal_human_source_auth_page_delete AFTER DELETE
 `);
   migrateMandateReviewSchema(db);
     migratePersonalAuthMaintenance(db);
+    migrateNativeStatus(db);
   }).immediate();
 }
 
@@ -462,5 +466,6 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
   if(exists("personal_auth_credentials"))changes.personal_auth_credentials=db.prepare("UPDATE personal_auth_credentials SET active=0,revision=revision+1 WHERE active=1").run().changes;
   if(exists("personal_auth_ceremonies"))changes.personal_auth_ceremonies=db.prepare("UPDATE personal_auth_ceremonies SET state='quarantined'").run().changes;
   if(exists("personal_auth_gc_state"))changes.personal_auth_gc_state=db.prepare("UPDATE personal_auth_gc_state SET phase='reset',boundary='',error=NULL WHERE singleton=1").run().changes;
+  for(const table of ["personal_native_status_compilers","personal_native_status_attempts"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
   return changes;
 }

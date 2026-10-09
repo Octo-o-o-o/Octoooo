@@ -6076,7 +6076,9 @@
           "personal_human_sources",
           "personal_auth_ceremonies",
           "personal_human_drafts",
-          "personal_auth_gc_sequence"
+          "personal_auth_gc_sequence",
+          "personal_native_status_compilers",
+          "personal_native_status_attempts"
         ],
         "x-side-effects": [
           "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
@@ -7511,6 +7513,176 @@
               "application/json": {
                 "schema": {
                   "$ref": "../contracts/owner/personal-data-record-options.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/native-status": {
+      "get": {
+        "operationId": "personal.nativeStatus",
+        "summary": "personal.nativeStatus",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.nativeStatus",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-native-status.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-native-status-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-only encrypted status receipt; native idle does not prove Case completion"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-native-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.submitNativeStatus",
+        "summary": "personal.submitNativeStatus",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.submitNativeStatus",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-native-status.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-native-status-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_audit",
+          "personal_auth_gc_sequence",
+          "personal_native_status_attempts",
+          "personal_dispatch_clock",
+          "personal_dispatches",
+          "personal_case_grants",
+          "personal_case_dispatches",
+          "personal_mandate_dispatches",
+          "personal_mandate_triggers",
+          "personal_mandate_state"
+        ],
+        "x-side-effects": [
+          "Atomically enqueue authorized status query; separate managed worker performs RPC only after sole Dispatch permit"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-dispatch.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/native-status-compile": {
+      "post": {
+        "operationId": "personal.compileNativeStatus",
+        "summary": "personal.compileNativeStatus",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.compileNativeStatus",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-native-status-compiler.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-native-status-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_audit",
+          "personal_auth_gc_sequence",
+          "personal_native_status_compilers"
+        ],
+        "x-side-effects": [
+          "Freeze bounded deterministic owned-source status query; no external RPC"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-native-status-compile.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/native-status-reconcile": {
+      "post": {
+        "operationId": "personal.reconcileNativeStatus",
+        "summary": "personal.reconcileNativeStatus",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.reconcileNativeStatus",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-native-status.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-native-status-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_audit",
+          "personal_auth_gc_sequence",
+          "personal_dispatch_clock",
+          "personal_dispatches",
+          "personal_mandate_dispatches",
+          "personal_mandate_state"
+        ],
+        "x-side-effects": [
+          "Reconcile authenticated saved native receipt under current boundary; no additional RPC"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-dispatch.schema.json"
                 }
               }
             }

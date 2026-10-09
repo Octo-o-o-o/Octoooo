@@ -1,0 +1,45 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+stdout | artifacts/w03-rotation-independent-review/restriction.test.ts > UPGRADE.T02.690 rotation complete must not permit the next real delete to roll back the restriction log watermark
+{"mode":"complete","before":3,"after":1,"actualLog":[{"sequence":1,"kind":"record.deleted"}]}
+
+stdout | artifacts/w03-rotation-independent-review/restriction.test.ts > UPGRADE.T02.691 rotation abort must not permit the next real delete to roll back the restriction log watermark
+{"mode":"abort","before":2,"after":1,"actualLog":[{"sequence":1,"kind":"record.deleted"}]}
+
+ ❯ artifacts/w03-rotation-independent-review/restriction.test.ts (2 tests | 2 failed) 4788ms
+   × UPGRADE.T02.690 rotation complete must not permit the next real delete to roll back the restriction log watermark 3042ms
+   × UPGRADE.T02.691 rotation abort must not permit the next real delete to roll back the restriction log watermark 1745ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w03-rotation-independent-review/restriction.test.ts > UPGRADE.T02.690 rotation complete must not permit the next real delete to roll back the restriction log watermark
+AssertionError: expected 1 to be greater than 3
+ ❯ artifacts/w03-rotation-independent-review/restriction.test.ts:20:163
+     18|  await delay(1050);await f.vault.unlock(mode==="complete"?newPhrase:ol…
+     19|  f.vault.deleteRecord("unified",f.record.id,f.record.revision);const a…
+     20|  console.log(JSON.stringify({mode,before,after,actualLog:f.db.prepare(…
+       |                                                                                                                                                                   ^
+     21|  }finally{f.close();}},30000);
+     22|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  artifacts/w03-rotation-independent-review/restriction.test.ts > UPGRADE.T02.691 rotation abort must not permit the next real delete to roll back the restriction log watermark
+AssertionError: expected 1 to be greater than 2
+ ❯ artifacts/w03-rotation-independent-review/restriction.test.ts:20:163
+     18|  await delay(1050);await f.vault.unlock(mode==="complete"?newPhrase:ol…
+     19|  f.vault.deleteRecord("unified",f.record.id,f.record.revision);const a…
+     20|  console.log(JSON.stringify({mode,before,after,actualLog:f.db.prepare(…
+       |                                                                                                                                                                   ^
+     21|  }finally{f.close();}},30000);
+     22|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  03:54:54
+   Duration  6.00s (transform 383ms, setup 203ms, import 731ms, tests 4.79s, environment 0ms)
+

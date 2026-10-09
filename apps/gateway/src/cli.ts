@@ -274,6 +274,11 @@ export async function runCli(
 ): Promise<number> {
   try {
     const command = args[0];
+    if (command === "mcp-stdio") {
+      if (args.length !== 1) throw new Error("用法: octo mcp-stdio；通过 ANYVIA_MCP_RESOURCE 与 ANYVIA_MCP_ACCESS_TOKEN 凭据引用配置");
+      const {runMcpStdio} = await import("./adapters/mcp-stdio.js");
+      await runMcpStdio(env); return 0;
+    }
     const baseUrl = gatewayOrigin(env);
 
     if (command === "send") {
@@ -701,7 +706,7 @@ export async function runCli(
 }
 
 async function main(): Promise<void> {
-  applyRuntimeEnv();
+  if (process.argv[2] !== "mcp-stdio") applyRuntimeEnv();
   process.exitCode = await runCli(process.argv.slice(2));
 }
 

@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+stderr | artifacts/w05-mcp-independent-review/review.test.ts > UPGRADE.T04.780 final delivery must refuse a context that expires after atomic consumption but before socket handoff
+responseMode: 'json' drops mid-call notifications. subscriptions/listen streams are always served over SSE regardless; other notifications emitted before a result are dropped.
+
+ ❯ artifacts/w05-mcp-independent-review/review.test.ts (2 tests | 1 failed) 446ms
+   × UPGRADE.T04.780 final delivery must refuse a context that expires after atomic consumption but before socket handoff 282ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-mcp-independent-review/review.test.ts > UPGRADE.T04.780 final delivery must refuse a context that expires after atomic consumption but before socket handoff
+AssertionError: expected '{"result":{"content":[{"type":"text",…' not to contain 'public-label'
+
+Expected: "public-label"
+Received: "{"result":{"content":[{"type":"text","text":"{\"version\":1,\"purpose\":\"delivery\",\"records\":[{\"id\":\"0f6e3933-28da-4ff3-8025-c09d47a870bf\",\"revision\":2,\"values\":{\"semanticKey\":\"public-label\"}}]}"}],"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"anyvia-authorized-data","version":"1.0.0"}}},"jsonrpc":"2.0","id":1}"
+
+ ❯ artifacts/w05-mcp-independent-review/review.test.ts:44:707
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  03:42:46
+   Duration  1.68s (transform 361ms, setup 162ms, import 792ms, tests 446ms, environment 0ms)
+

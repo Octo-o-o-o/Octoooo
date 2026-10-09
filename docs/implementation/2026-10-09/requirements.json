@@ -9275,8 +9275,29 @@
         "T10"
       ],
       "dependsOn": [],
-      "code": [],
-      "composition": [],
+      "code": [
+        "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/gateway/src/adapters/sqlite/personal-human-broker.ts",
+        "apps/gateway/src/adapters/sqlite/personal-native-status-compiler.ts",
+        "apps/gateway/src/adapters/sqlite/personal-native-status-erasure.ts",
+        "apps/gateway/src/adapters/sqlite/personal-native-status-schema.ts",
+        "apps/gateway/src/adapters/sqlite/personal-native-status.ts",
+        "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/gateway/src/gateway/personal-human-runtime.ts",
+        "apps/gateway/src/gateway/personal-native-status-http.ts",
+        "apps/gateway/src/gateway/personal-routes.ts",
+        "apps/gateway/src/modules/agent-input/application/service.ts",
+        "apps/web/src/owner/personal-mandates.tsx",
+        "apps/web/src/owner/personal-native-status.tsx",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-human-runtime.ts"
+      ],
       "tests": [
         {
           "id": "UPGRADE.T03.670",
@@ -9385,14 +9406,273 @@
           "observedTestSourceHash": "f83eb22d9c7af30885112ee36bb6af24e95f4b4563b0805ef1823a5d87e4a3e6",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.700",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.701",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.702",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.703",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.704",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.705",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.708",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.709",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.710",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.711",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.712",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.713",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.706",
+          "path": "tests/personal-native-status-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T195336321901Z-native-status-worker-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "ce9c53539fdeb401a28bc3962f45a799e5115f4dadec69ef77028e08b6415e8e",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.707",
+          "path": "tests/personal-native-status-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T195336321901Z-native-status-worker-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "ce9c53539fdeb401a28bc3962f45a799e5115f4dadec69ef77028e08b6415e8e",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
-      "platform": [],
+      "platform": [
+        "Windows x64"
+      ],
       "evidence": [
-        "20261009T190033084310Z-human-native-formal-three-engines"
+        "20261009T190033084310Z-human-native-formal-three-engines",
+        "20261009T195242651868Z-native-status-worker-receipt-race-fixed",
+        "20261009T195336321901Z-native-status-worker-fixed-three-engines",
+        "20261009T195443948496Z-native-status-worker-final-types",
+        "20261009T195443946267Z-native-status-worker-final-boundaries",
+        "20261009T195444007617Z-native-status-worker-final-lint"
       ],
       "blockers": [],
       "dataOwnerNativeIncrementNote": "原生本人回应通过真实Owner页面、独立浏览器会话和托管合成stdio子进程；671/672仅Chromium软件UV通过，Firefox/WebKit跳过；无真实账户证明。"
@@ -18823,7 +19103,20 @@
         "apps/web/src/owner/personal-human.tsx",
         "apps/web/src/owner/personal-mandates.tsx",
         "apps/gateway/src/adapters/sqlite/personal-auth-maintenance.ts",
-        "apps/gateway/src/adapters/sqlite/mandate-activation-cleanup.ts"
+        "apps/gateway/src/adapters/sqlite/mandate-activation-cleanup.ts",
+        "apps/gateway/src/adapters/sqlite/personal-human-broker.ts",
+        "apps/gateway/src/adapters/sqlite/personal-native-status-compiler.ts",
+        "apps/gateway/src/adapters/sqlite/personal-native-status-erasure.ts",
+        "apps/gateway/src/adapters/sqlite/personal-native-status-schema.ts",
+        "apps/gateway/src/adapters/sqlite/personal-native-status.ts",
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/gateway/src/gateway/personal-human-runtime.ts",
+        "apps/gateway/src/gateway/personal-native-status-http.ts",
+        "apps/gateway/src/gateway/personal-routes.ts",
+        "apps/gateway/src/modules/agent-input/application/service.ts",
+        "apps/web/src/owner/personal-native-status.tsx",
+        "apps/web/src/owner/responses.ts"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -22322,6 +22615,258 @@
           "observedTestSourceHash": "f83eb22d9c7af30885112ee36bb6af24e95f4b4563b0805ef1823a5d87e4a3e6",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.700",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.701",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.702",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.703",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.704",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.705",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.708",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.709",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.710",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.711",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.712",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.713",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.706",
+          "path": "tests/personal-native-status-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T195336321901Z-native-status-worker-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "ce9c53539fdeb401a28bc3962f45a799e5115f4dadec69ef77028e08b6415e8e",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.707",
+          "path": "tests/personal-native-status-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T195336321901Z-native-status-worker-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "ce9c53539fdeb401a28bc3962f45a799e5115f4dadec69ef77028e08b6415e8e",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -22349,7 +22894,12 @@
         "20261009T184530958533Z-mandate-root-browser-r2",
         "20261009T184729304612Z-mandate-maintenance-sweep-formal",
         "20261009T185025873754Z-mandate-maintenance-full-gate",
-        "20261009T190033084310Z-human-native-formal-three-engines"
+        "20261009T190033084310Z-human-native-formal-three-engines",
+        "20261009T195242651868Z-native-status-worker-receipt-race-fixed",
+        "20261009T195336321901Z-native-status-worker-fixed-three-engines",
+        "20261009T195443948496Z-native-status-worker-final-types",
+        "20261009T195443946267Z-native-status-worker-final-boundaries",
+        "20261009T195444007617Z-native-status-worker-final-lint"
       ],
       "blockers": [],
       "caseIncrementNote": "本地Case生产接线；服务双HTTP/历史/控制/权限边界通过，三引擎422–424共9/9通过；整合gate1542pass2平台skip。Obligation/Mandate/native refs及完整W04未完成。",
@@ -25358,7 +25908,20 @@
         "apps/web/src/owner/personal-human.tsx",
         "apps/web/src/owner/personal-mandates.tsx",
         "apps/gateway/src/adapters/sqlite/personal-auth-maintenance.ts",
-        "apps/gateway/src/adapters/sqlite/mandate-activation-cleanup.ts"
+        "apps/gateway/src/adapters/sqlite/mandate-activation-cleanup.ts",
+        "apps/gateway/src/adapters/sqlite/personal-human-broker.ts",
+        "apps/gateway/src/adapters/sqlite/personal-native-status-compiler.ts",
+        "apps/gateway/src/adapters/sqlite/personal-native-status-erasure.ts",
+        "apps/gateway/src/adapters/sqlite/personal-native-status-schema.ts",
+        "apps/gateway/src/adapters/sqlite/personal-native-status.ts",
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/gateway/src/gateway/personal-human-runtime.ts",
+        "apps/gateway/src/gateway/personal-native-status-http.ts",
+        "apps/gateway/src/gateway/personal-routes.ts",
+        "apps/gateway/src/modules/agent-input/application/service.ts",
+        "apps/web/src/owner/personal-native-status.tsx",
+        "apps/web/src/owner/responses.ts"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -28226,12 +28789,266 @@
           "observedTestSourceHash": "1f01fa0dd1d8ba462da25e8a833a06511a396d10b0e38d802460cc7deceab4d2",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.700",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.701",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.702",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.703",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.704",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.705",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.708",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.709",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.710",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.711",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.712",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.713",
+          "path": "tests/personal-native-status.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "node",
+          "evidence": [
+            "20261009T195242651868Z-native-status-worker-receipt-race-fixed"
+          ],
+          "observedTestSourceHash": "dc2297f491f2b30fcbdf308f3349fb4d09c0b8e78d48e7eb5ae1b193e249e719",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.706",
+          "path": "tests/personal-native-status-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T195336321901Z-native-status-worker-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "ce9c53539fdeb401a28bc3962f45a799e5115f4dadec69ef77028e08b6415e8e",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T03.707",
+          "path": "tests/personal-native-status-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/HTTP/受管合成stdio子进程；T03.706仅Chromium软件UV通过，其余两引擎skip；不是真实账户或设备认证。",
+          "precondition": "Node22；隔离节点、Owner、测试子进程",
+          "action": "经实际授权和唯一Dispatch查询并核对原生状态",
+          "faultPoint": "锁定、来源解绑、预算预留、恢复隔离、跨连接回执删除或破坏",
+          "expectedLocalState": "旧权限失效；未知保留预算；回执最终事务内重核",
+          "expectedRemoteEffect": "仅受管合成子进程thread/read；无真实provider证明",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T195336321901Z-native-status-worker-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "ce9c53539fdeb401a28bc3962f45a799e5115f4dadec69ef77028e08b6415e8e",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
-      "platform": [],
+      "platform": [
+        "Windows x64"
+      ],
       "evidence": [
         "20261009T154028336466Z-cases-delayed-body-green",
         "20261009T155001298439Z-cases-boundary-and-schema-regression",
@@ -28248,7 +29065,12 @@
         "20261009T184413266896Z-mandate-root-regression",
         "20261009T184530958533Z-mandate-root-browser-r2",
         "20261009T184729304612Z-mandate-maintenance-sweep-formal",
-        "20261009T185025873754Z-mandate-maintenance-full-gate"
+        "20261009T185025873754Z-mandate-maintenance-full-gate",
+        "20261009T195242651868Z-native-status-worker-receipt-race-fixed",
+        "20261009T195336321901Z-native-status-worker-fixed-three-engines",
+        "20261009T195443948496Z-native-status-worker-final-types",
+        "20261009T195443946267Z-native-status-worker-final-boundaries",
+        "20261009T195444007617Z-native-status-worker-final-lint"
       ],
       "blockers": [],
       "caseIncrementNote": "本地Case生产接线；服务双HTTP/历史/控制/权限边界通过，三引擎422–424共9/9通过；整合gate1542pass2平台skip。Obligation/Mandate/native refs及完整W04未完成。",

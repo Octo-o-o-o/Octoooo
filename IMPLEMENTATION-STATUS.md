@@ -22,7 +22,7 @@
 | W01 | in_progress | 领域合同、安全不变量与威胁模型 |
 | W02 | in_progress | legacy 入口依赖解析/参考原型 lint 修复；工具链隔离实测；持久出站底座 |
 | W03 | in_progress | 已接生产 Owner API 的加密资料、来源/候选/删除/空间；TXT/Markdown/JSON 候选导入接线；完整性能、密钥和历史往返仍待完成 |
-| W04 | in_progress | Case/Obligation/Mandate/Human正式接线；完整原生本人回应UI三引擎14pass4skip（软件UV仅Chromium）；真实query_status compiler与页面在实现，未真实账号验收 |
+| W04 | in_progress | Case/Obligation/Mandate/Human正式接线；完整原生本人回应UI三引擎14pass4skip（软件UV仅Chromium）；真实query_status compiler/worker/页面已接线，15服务＋三引擎4pass2skip；未真实账号验收 |
 | W05 | in_progress | 双资料授权、历史/预算/删除、正式Owner页面已接线；96项服务与三引擎通过；MCP安装OAuth与消费者正在实现 |
 | W06 | in_progress | 正式 React 个人资料与文件导入页面接真实 API，尚非完整首页/onboarding/成果 |
 | W07—W17 | not_started | 按冻结依赖推进，未以历史证据结项 |
@@ -222,3 +222,11 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - 增量详情与原始快照见 mandate-maintenance-increment.md；完整gate准备执行。受管stdio Human浏览器旅程、完整资料授权Owner页、全Vault密钥轮换仍在独立实现/回归。W00—W17未关闭、无最终四角度验收/真实provider PASS/签名RC/上线。
 
 2026-10-10 02:59：185025873754Z完整gate通过，163文件1754pass/2skip，sourceChanged=false、artifactChanged=true（实际build）。Mandate正式浏览器三引擎已单跑3/3；新增Human完整旅程仍在隔离修竞态后复验。继续DataOwner/密钥轮换集成和W05，未改变整体in_progress。
+
+## 当前持续推进点（2026-10-10 03:57）
+
+- 当前提交9aaa34a保存DataOwner/原生Human前一检查点。正式未提交原生status29已完成API、packages、Web构建；主线追加worker fresh/saved回执最终事务重核，两项真实红后15服务全绿，三引擎4pass2skip，类型/lint/边界/追踪通过。见native-status-increment.md。
+- MCP消费者、正式SDK HTTP及stdio桥已落代码，OAuth身份包尚待正式合并。独立MCP-REV01证明处理后写出前过期仍泄露，现用一次性交付票据在最终同时间/事务中重核资料、授权、当前Case、版本、实际Dispatch及期限；5独立＋16已有实际客户端测试全过。见mcp-consumer-increment.md；这些软件客户端不代表真实dot/Grok Bot/Muse。
+- OAuth身份安装/同意/刷新/撤销/清理及Owner全页在ignored包完成最新20项服务、三引擎实际回调验证，正在冻结等待主线集成。恢复隔离覆盖守卫已补，防止仅注册表声明而漏实际清理。
+- 全Vault/key/附件轮换仍在ignored，当前三引擎6项通过；独立ROT-01实证完整轮换及取消后下一次删除将限制水位回退，正在修复，不能合并或结项。独立review继续核查磁盘变化与旧附件退休边界。
+- 失败证据、逐文件hash、原始和修改快照继续归档。W00—W17仍in_progress/not_started，尚无完整候选、最终四路review、真实provider/真机/云备份统一验收、7天观察、签名RC或上线。

@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w04-mandate-native-status-development/overlay/tests/personal-native-status.test.ts (13 tests | 2 failed | 11 skipped) 707ms
+   × UPGRADE.T03.712 another SQLite connection erases the authenticated receipt between observation and settlement 377ms
+   × UPGRADE.T03.712 another SQLite connection corrupts the authenticated receipt between observation and settlement 328ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w04-mandate-native-status-development/overlay/tests/personal-native-status.test.ts > UPGRADE.T03.712 another SQLite connection erases the authenticated receipt between observation and settlement
+ FAIL  artifacts/w04-mandate-native-status-development/overlay/tests/personal-native-status.test.ts > UPGRADE.T03.712 another SQLite connection corrupts the authenticated receipt between observation and settlement
+AssertionError: Missing expected exception.
+
+simple
+
+ ❯ artifacts/w04-mandate-native-status-development/overlay/tests/personal-native-status.test.ts:64:9
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 skipped (13)
+   Start at  03:37:29
+   Duration  5.53s (transform 1.57s, setup 146ms, import 4.50s, tests 707ms, environment 0ms)
+

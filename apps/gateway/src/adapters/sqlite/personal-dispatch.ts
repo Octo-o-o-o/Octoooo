@@ -331,8 +331,8 @@ export class PersonalDispatch {
   admit(id: string, host: DispatchHost): { view: DispatchView; permit: DispatchPermit | null } {
     return this.vault.withObservedTime(() => this.admitAt(id, host), this.now);
   }
-  private admitAt(id: string, host: DispatchHost): { view: DispatchView; permit: DispatchPermit | null } {
-    const now = this.time();
+  private admitAt(id: string, host: DispatchHost, observedTime?: number): { view: DispatchView; permit: DispatchPermit | null } {
+    const now = observedTime ?? this.time();
     return this.db.transaction(() => {
       this.authority(); const row = this.row(id), item = this.intent(row); this.host(item.value,host);
       if (row.state !== "pending") return { view: { id, state: row.state, revision: row.revision }, permit: null };
@@ -356,8 +356,8 @@ export class PersonalDispatch {
   consumePermit(id: string, host: DispatchHost, token: string): { payload: unknown; binding: PersonalDispatchBinding } {
     return this.vault.withObservedTime(() => this.consumePermitAt(id, host, token), this.now);
   }
-  private consumePermitAt(id: string, host: DispatchHost, token: string): { payload: unknown; binding: PersonalDispatchBinding } {
-    const now = this.time();
+  private consumePermitAt(id: string, host: DispatchHost, token: string, observedTime?: number): { payload: unknown; binding: PersonalDispatchBinding } {
+    const now = observedTime ?? this.time();
     const result = this.db.transaction(() => {
       this.authority(); const row = this.row(id), item = this.intent(row); this.host(item.value,host);
       const permit = item.value.permit;
@@ -381,8 +381,8 @@ export class PersonalDispatch {
   markUnknown(id: string, host: DispatchHost): DispatchView {
     return this.vault.withObservedTime(() => this.markUnknownAt(id, host), this.now);
   }
-  private markUnknownAt(id: string, host: DispatchHost): DispatchView {
-    const now = this.time();
+  private markUnknownAt(id: string, host: DispatchHost, observedTime?: number): DispatchView {
+    const now = observedTime ?? this.time();
     return this.db.transaction(() => {
       const row = this.row(id); this.host(this.intent(row).value,host);
       if (row.state !== "admitted") return {id,state:row.state,revision:row.revision};
@@ -390,14 +390,34 @@ export class PersonalDispatch {
     }).immediate();
   }
   /** Only authoritative native receipts may settle reservations; expiry/disconnect is never not_executed evidence. */
-  reconcile(id: string, host: DispatchHost, receipt: DispatchReceipt): DispatchView {
-    return this.vault.withObservedTime(() => this.reconcileAt(id, host, receipt), this.now);
+  consumeQueuedAtomic(resolve: () => {dispatchId: string; host: DispatchHost}): {payload: unknown; binding: PersonalDispatchBinding} {
+    return this.vault.withObservedTime(() => {
+      // Preserve the ordinary entry's outer-transaction prohibition and independently durable clock floor.
+      const now = this.time();
+      if (resolve.constructor.name === "AsyncFunction") throw new ClientError("资料接收身份必须同步解析", 422);
+      const result = this.db.transaction(() => {
+        const target = resolve();
+        if (!target || typeof (target as {then?: unknown}).then === "function") throw new ClientError("资料接收身份必须同步解析", 422);
+        const admitted = this.admitAt(target.dispatchId, target.host, now);
+        if (!admitted.permit) return null;
+        const consumed = this.consumePermitAt(target.dispatchId, target.host, admitted.permit.token, now);
+        this.markUnknownAt(target.dispatchId, target.host, now);
+        return consumed;
+      }).immediate();
+      if (!result) throw new ClientError("此资料包已尝试披露或不再可用，不能自动重复发送", 409);
+      return result;
+    }, this.now);
   }
-  private reconcileAt(id: string, host: DispatchHost, receipt: DispatchReceipt): DispatchView {
+  reconcile(id: string, host: DispatchHost, receipt: DispatchReceipt, expected?: PersonalWriteBoundary, verifyEvidence?: () => void): DispatchView {
+    return this.vault.withObservedTime(() => this.reconcileAt(id, host, receipt, expected, verifyEvidence), this.now);
+  }
+  private reconcileAt(id: string, host: DispatchHost, receipt: DispatchReceipt, expected?: PersonalWriteBoundary, verifyEvidence?: () => void): DispatchView {
     const now = this.time();
     if (!receipt || !keysOnly(receipt,["reference","outcome","actualCostMicros"]) || !identifier(receipt.reference) || !["completed","failed","not_executed"].includes(receipt.outcome) ||
       !integer(receipt.actualCostMicros) || (receipt.outcome === "not_executed" && receipt.actualCostMicros !== 0)) throw new ClientError("原生核对证据无效");
     return this.db.transaction(() => {
+      if(expected!==undefined)this.vault.assertOwnerWriteBoundary(expected);
+      verifyEvidence?.();
       const row = this.row(id), item = this.intent(row); this.host(item.value,host);
       if (item.value.receipt) {
         if (canonical(item.value.receipt) !== canonical(receipt)) return fail("终局回执冲突，须人工核对");

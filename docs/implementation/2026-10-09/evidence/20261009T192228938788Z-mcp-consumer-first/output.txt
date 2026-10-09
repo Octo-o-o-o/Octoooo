@@ -1,0 +1,57 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+stderr | artifacts/w05-mcp-consumer-development/consumer.test.ts > UPGRADE.T04.755 actual modern MCP HTTP rejects mismatched method metadata before admission and discloses one exact context
+responseMode: 'json' drops mid-call notifications. subscriptions/listen streams are always served over SSE regardless; other notifications emitted before a result are dropped.
+
+stderr | artifacts/w05-mcp-consumer-development/consumer.test.ts > UPGRADE.T04.755 actual modern MCP HTTP rejects mismatched method metadata before admission and discloses one exact context
+responseMode: 'json' drops mid-call notifications. subscriptions/listen streams are always served over SSE regardless; other notifications emitted before a result are dropped.
+
+ ❯ artifacts/w05-mcp-consumer-development/consumer.test.ts (7 tests | 4 failed) 1086ms
+   × UPGRADE.T04.750 actual OAuth family takes the Owner queued context exactly once through sole Dispatch 180ms
+   × UPGRADE.T04.753 audit failure atomically rolls back actual admission and both budgets before any bytes return 133ms
+   × UPGRADE.T04.754 lock after local payload handoff prevents final transport write without restoring unknown budget 132ms
+   × UPGRADE.T04.755 actual modern MCP HTTP rejects mismatched method metadata before admission and discloses one exact context 190ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-mcp-consumer-development/consumer.test.ts > UPGRADE.T04.750 actual OAuth family takes the Owner queued context exactly once through sole Dispatch
+ FAIL  artifacts/w05-mcp-consumer-development/consumer.test.ts > UPGRADE.T04.753 audit failure atomically rolls back actual admission and both budgets before any bytes return
+ FAIL  artifacts/w05-mcp-consumer-development/consumer.test.ts > UPGRADE.T04.754 lock after local payload handoff prevents final transport write without restoring unknown budget
+ClientError: 出站服务不能在外层事务中调用，时钟高水位须独立提交
+ ❯ fail apps/gateway/src/adapters/sqlite/personal-dispatch.ts:60:50
+     58| type DispatchRow = { id: string; object_id: string; state: PersonalDis…
+     59| const digest = (value: string): string => createHash("sha256").update(…
+     60| const fail = (message: string): never => { throw new ClientError(messa…
+       |                                                  ^
+     61| const integer = (v: number, minimum = 0): boolean => Number.isSafeInte…
+     62| const identifier = (v: string): boolean => typeof v === "string" && /^…
+ ❯ PersonalDispatch.time apps/gateway/src/adapters/sqlite/personal-dispatch.ts:138:39
+ ❯ PersonalDispatch.admitAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:335:22
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:332:51
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:89:37
+ ❯ PersonalDispatch.admit apps/gateway/src/adapters/sqlite/personal-dispatch.ts:332:23
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts:27:38
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts:33:8
+ ❯ artifacts/w05-installation-identity-development/personal-mcp-identity.ts:39:263
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  artifacts/w05-mcp-consumer-development/consumer.test.ts > UPGRADE.T04.755 actual modern MCP HTTP rejects mismatched method metadata before admission and discloses one exact context
+AssertionError: expected '{"result":{"content":[{"type":"text",…' to contain 'public-label'
+
+Expected: "public-label"
+Received: "{"result":{"content":[{"type":"text","text":"授权、版本或一次性资料包不可用；请在 Anyvia 核对，勿自动重试。"}],"isError":true,"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"anyvia-authorized-data","version":"1.0.0"}}},"jsonrpc":"2.0","id":1}"
+
+ ❯ artifacts/w05-mcp-consumer-development/consumer.test.ts:42:619
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 passed (7)
+   Start at  03:22:32
+   Duration  2.30s (transform 352ms, setup 144ms, import 865ms, tests 1.09s, environment 0ms)
+

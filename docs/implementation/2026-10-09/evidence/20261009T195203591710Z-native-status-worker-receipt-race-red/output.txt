@@ -1,0 +1,28 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-native-status.test.ts" "-t" "T03.713"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-native-status.test.ts (15 tests | 2 failed | 13 skipped) 728ms
+   × UPGRADE.T03.713 worker fresh receipt is reauthenticated inside final settlement 376ms
+   × UPGRADE.T03.713 worker saved receipt is reauthenticated inside final settlement 351ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-native-status.test.ts > UPGRADE.T03.713 worker fresh receipt is reauthenticated inside final settlement
+ FAIL  |node| tests/personal-native-status.test.ts > UPGRADE.T03.713 worker saved receipt is reauthenticated inside final settlement
+AssertionError: Missing expected rejection.
+
+simple
+
+ ❯ tests/personal-native-status.test.ts:71:2
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 skipped (15)
+   Start at  03:52:07
+   Duration  5.57s (transform 1.65s, setup 134ms, import 4.49s, tests 728ms, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

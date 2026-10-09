@@ -1,0 +1,113 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w05-mcp-independent-review/review.test.ts (5 tests | 5 failed) 612ms
+   × UPGRADE.T04.780 final delivery must refuse a context that expires after atomic consumption but before socket handoff 152ms
+   × UPGRADE.T04.781 final delivery rejects explicit data grant revocation after consume without releasing unknown budget 119ms
+   × UPGRADE.T04.782 final ticket belongs to its exact authenticated handle and permits only one handoff check 111ms
+   × UPGRADE.T04.783 a different actual OAuth handle cannot spend a delivery ticket 119ms
+   × UPGRADE.T04.784 deletion after consume prevents final body and preserves the consumed reservation 111ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-mcp-independent-review/review.test.ts > UPGRADE.T04.780 final delivery must refuse a context that expires after atomic consumption but before socket handoff
+ClientError: 可信资料主体身份未就绪
+ ❯ PersonalDataAccess.principal apps/gateway/src/adapters/sqlite/personal-data-access.ts:44:13
+     42|     if (!p || p.id !== opaqueId || !integer(p.revision, 1) || !["local…
+     43|       ![p.providerId, p.installationId, p.hostKeyId, p.hostId, p.conne…
+     44|       throw new ClientError("可信资料主体身份未就绪", 422);
+       |             ^
+     45|     return structuredClone(p);
+     46|   }
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-data-access.ts:80:30
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-data-access.ts:91:8
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:100:18
+ ❯ PersonalDataAccess.create apps/gateway/src/adapters/sqlite/personal-data-access.ts:73:23
+ ❯ fixture artifacts/w05-mcp-independent-review/review.test.ts:28:82
+ ❯ artifacts/w05-mcp-independent-review/review.test.ts:37:141
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  artifacts/w05-mcp-independent-review/review.test.ts > UPGRADE.T04.781 final delivery rejects explicit data grant revocation after consume without releasing unknown budget
+ClientError: 可信资料主体身份未就绪
+ ❯ PersonalDataAccess.principal apps/gateway/src/adapters/sqlite/personal-data-access.ts:44:13
+     42|     if (!p || p.id !== opaqueId || !integer(p.revision, 1) || !["local…
+     43|       ![p.providerId, p.installationId, p.hostKeyId, p.hostId, p.conne…
+     44|       throw new ClientError("可信资料主体身份未就绪", 422);
+       |             ^
+     45|     return structuredClone(p);
+     46|   }
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-data-access.ts:80:30
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-data-access.ts:91:8
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:100:18
+ ❯ PersonalDataAccess.create apps/gateway/src/adapters/sqlite/personal-data-access.ts:73:23
+ ❯ fixture artifacts/w05-mcp-independent-review/review.test.ts:28:82
+ ❯ artifacts/w05-mcp-independent-review/review.test.ts:38:141
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  artifacts/w05-mcp-independent-review/review.test.ts > UPGRADE.T04.782 final ticket belongs to its exact authenticated handle and permits only one handoff check
+ClientError: 可信资料主体身份未就绪
+ ❯ PersonalDataAccess.principal apps/gateway/src/adapters/sqlite/personal-data-access.ts:44:13
+     42|     if (!p || p.id !== opaqueId || !integer(p.revision, 1) || !["local…
+     43|       ![p.providerId, p.installationId, p.hostKeyId, p.hostId, p.conne…
+     44|       throw new ClientError("可信资料主体身份未就绪", 422);
+       |             ^
+     45|     return structuredClone(p);
+     46|   }
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-data-access.ts:80:30
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-data-access.ts:91:8
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:100:18
+ ❯ PersonalDataAccess.create apps/gateway/src/adapters/sqlite/personal-data-access.ts:73:23
+ ❯ fixture artifacts/w05-mcp-independent-review/review.test.ts:28:82
+ ❯ artifacts/w05-mcp-independent-review/review.test.ts:40:130
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  artifacts/w05-mcp-independent-review/review.test.ts > UPGRADE.T04.783 a different actual OAuth handle cannot spend a delivery ticket
+ClientError: 可信资料主体身份未就绪
+ ❯ PersonalDataAccess.principal apps/gateway/src/adapters/sqlite/personal-data-access.ts:44:13
+     42|     if (!p || p.id !== opaqueId || !integer(p.revision, 1) || !["local…
+     43|       ![p.providerId, p.installationId, p.hostKeyId, p.hostId, p.conne…
+     44|       throw new ClientError("可信资料主体身份未就绪", 422);
+       |             ^
+     45|     return structuredClone(p);
+     46|   }
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-data-access.ts:80:30
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-data-access.ts:91:8
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:100:18
+ ❯ PersonalDataAccess.create apps/gateway/src/adapters/sqlite/personal-data-access.ts:73:23
+ ❯ fixture artifacts/w05-mcp-independent-review/review.test.ts:28:82
+ ❯ artifacts/w05-mcp-independent-review/review.test.ts:41:103
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  artifacts/w05-mcp-independent-review/review.test.ts > UPGRADE.T04.784 deletion after consume prevents final body and preserves the consumed reservation
+ClientError: 可信资料主体身份未就绪
+ ❯ PersonalDataAccess.principal apps/gateway/src/adapters/sqlite/personal-data-access.ts:44:13
+     42|     if (!p || p.id !== opaqueId || !integer(p.revision, 1) || !["local…
+     43|       ![p.providerId, p.installationId, p.hostKeyId, p.hostId, p.conne…
+     44|       throw new ClientError("可信资料主体身份未就绪", 422);
+       |             ^
+     45|     return structuredClone(p);
+     46|   }
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-data-access.ts:80:30
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-data-access.ts:91:8
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:100:18
+ ❯ PersonalDataAccess.create apps/gateway/src/adapters/sqlite/personal-data-access.ts:73:23
+ ❯ fixture artifacts/w05-mcp-independent-review/review.test.ts:28:82
+ ❯ artifacts/w05-mcp-independent-review/review.test.ts:42:122
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  03:49:33
+   Duration  1.68s (transform 344ms, setup 140ms, import 712ms, tests 612ms, environment 0ms)
+

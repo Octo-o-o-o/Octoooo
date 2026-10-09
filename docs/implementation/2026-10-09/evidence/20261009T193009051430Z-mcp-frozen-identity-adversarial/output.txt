@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+stderr | artifacts/w05-mcp-consumer-development/consumer.test.ts > UPGRADE.T04.762 invalid host forwarding and oversized body are refused without consuming queue
+responseMode: 'json' drops mid-call notifications. subscriptions/listen streams are always served over SSE regardless; other notifications emitted before a result are dropped.
+
+ ❯ artifacts/w05-mcp-consumer-development/consumer.test.ts (15 tests | 1 failed) 3623ms
+   × UPGRADE.T04.762 invalid host forwarding and oversized body are refused without consuming queue 133ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-mcp-consumer-development/consumer.test.ts > UPGRADE.T04.762 invalid host forwarding and oversized body are refused without consuming queue
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ artifacts/w05-mcp-consumer-development/consumer.test.ts:55:287
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  03:30:12
+   Duration  5.09s (transform 433ms, setup 152ms, import 1.11s, tests 3.62s, environment 0ms)
+

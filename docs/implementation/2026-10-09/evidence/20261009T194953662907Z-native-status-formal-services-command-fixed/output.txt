@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-native-status.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  03:49:57
+   Duration  24.05s (transform 1.78s, setup 130ms, import 12.07s, tests 11.65s, environment 0ms)
+

@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-dispatch.test.ts" "tests/personal-data-access.test.ts" "tests/personal-time-authority.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  45 passed (45)
+   Start at  03:25:20
+   Duration  4.66s (transform 577ms, setup 290ms, import 810ms, tests 6.77s, environment 0ms)
+
