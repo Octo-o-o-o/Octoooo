@@ -47,6 +47,31 @@ export interface PersonalRecordVersion {
   recordedAt: number;
   evidenceKind: PersonalRecordHistoryEntry["evidenceKind"];
 }
+export interface PersonalRecordSearchInput {
+  spaceId: string;
+  query?: string;
+  limit?: number;
+  cursor?: string;
+  includeInactive?: boolean;
+}
+export interface PersonalRecordSearchSnapshot {
+  nodeId: string;
+  vaultGeneration: number;
+  restrictionSequence: number;
+  changeSequence: number;
+}
+export type PersonalRecordSearchResult = {
+  state: "ready";
+  spaceId: string;
+  records: PersonalRecord[];
+  nextCursor: string | null;
+  snapshot: PersonalRecordSearchSnapshot;
+} | {
+  state: "not_ready";
+  spaceId: string;
+  reason: "building" | "budget_limited" | "stale" | "failed";
+  progress: { indexed: number; total: number } | null;
+};
 export interface PersonalVaultStatus {
   initialized: boolean;
   state: "locked" | "unlocking" | "unlocked" | "locking";

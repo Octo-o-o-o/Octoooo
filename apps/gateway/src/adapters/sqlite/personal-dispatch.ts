@@ -163,7 +163,7 @@ export class PersonalDispatch {
     }
     return this.db.transaction(() => {
       this.authority();
-      const available = this.vault.records(input.spaceId);
+      const available = this.vault.recordsByIds(input.spaceId, input.recordIds);
       for (const id of input.recordIds) if (!available.some(r => r.id === id && r.state === "confirmed" && r.purposes.includes(input.purpose))) fail("授权资料未确认、过期或用途不匹配");
       const grant: DispatchGrant = { ...structuredClone(input), id: randomUUID(), revision: 1, active: true };
       this.vault.writeServiceObject("dispatch_grant", grant.id, 1, grant);
@@ -231,13 +231,13 @@ export class PersonalDispatch {
       grant.revision !== b.grantRevision || grant.hostId !== b.hostId || grant.connectionId !== b.connectionId ||
       grant.sessionId !== b.sessionId || grant.nativeRequestId !== b.nativeRequestId || grant.parameterDigest !== b.parameterDigest || dispatchEffectDigest(intent.input.payload) !== b.parameterDigest ||
       b.expiresAt > grant.expiresAt || intent.input.maxCostMicros > grant.maxCostMicros) return fail("出站授权、代次、效果或期限已失效");
-    const records = this.vault.records(grant.spaceId);
     const boundIds=Object.keys(b.recordRevisions);
     if(boundIds.length!==grant.recordIds.length || grant.recordIds.some(id=>!Object.hasOwn(b.recordRevisions,id))) {
       return fail("出站资料版本集合必须与授权资料范围完整一致");
     }
+    const records = new Map(this.vault.recordsByIds(grant.spaceId, boundIds).map(record => [record.id, record]));
     for (const [id,revision] of Object.entries(b.recordRevisions)) {
-      const record = records.find(r => r.id === id);
+      const record = records.get(id);
       if (!grant.recordIds.includes(id) || !record || record.revision !== revision || record.state !== "confirmed" ||
         (record.validUntil !== null && record.validUntil <= now) || !record.purposes.includes(grant.purpose)) return fail("出站资料版本或授权范围已失效");
     }

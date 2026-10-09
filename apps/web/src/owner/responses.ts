@@ -7,6 +7,7 @@ export function ownerResponseContract(method: string, path: string): OwnerHttpCo
       "/v3/owner/personal/vault": "personal-vault", "/v3/owner/personal/spaces": "personal-spaces",
       "/v3/owner/personal/records": "personal-records", "/v3/owner/personal/export": "personal-export",
       "/v3/owner/personal/record-history": "personal-record-history", "/v3/owner/personal/record-version": "personal-record-version",
+      "/v3/owner/personal/record-search": "personal-record-search",
       "/v3/owner/personal/context-preview": "personal-context",
       "/v1/devices": "devices", "/v1/pairings": "pairings", "/v1/context": "context", "/v1/test-inbox": "replies",
       "/v1/owner/activities": "activity-page", "/v2/owner/management": "management", "/v2/owner/feishu": "feishu",
@@ -22,6 +23,7 @@ export function ownerResponseContract(method: string, path: string): OwnerHttpCo
     const fixed: Record<string, OwnerHttpContract> = {
       "/v3/owner/personal/import": "personal-import", "/v3/owner/personal/dispatches": "personal-dispatch", "/v3/owner/personal/dispatch-grants": "personal-dispatch-grant",
       "/v3/owner/personal/vault": "personal-vault", "/v3/owner/personal/spaces": "personal-space",
+      "/v3/owner/personal/search-index": "personal-record-search",
       "/v3/owner/personal/records": "personal-record", "/v3/owner/personal/record-actions": "personal-action",
       "/v1/context": "context-update", "/v2/owner/feishu": "feishu", "/v2/owner/presentation/profiles": "profile-saved",
       "/v2/owner/presentation/preferences": "preferences", "/v2/owner/presentation/grants": "granted",

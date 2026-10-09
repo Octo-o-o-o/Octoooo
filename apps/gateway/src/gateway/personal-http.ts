@@ -15,6 +15,13 @@ export async function personalHttp(method: string, url: URL, context: {
   const vault = context.vault;
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
+  if (path === "search-index") {
+    const body = requireObject(await context.readJson());
+    assertOnlyKeys(body, ["action", "spaceId"]);
+    if (body.action !== "rebuild") throw new HttpError(400, "未知索引操作");
+    context.reply(200, vault.rebuildRecordSearch(requireText(body.spaceId, "spaceId", 200)));
+    return true;
+  }
   if (path === "import") {
     if (!context.importer) throw new HttpError(503,"导入服务尚未就绪");
     const body=requireObject(await context.readJson());
@@ -66,6 +73,15 @@ export async function personalHttp(method: string, url: URL, context: {
       const spaceId = url.searchParams.get("spaceId");
       if (!spaceId) throw new HttpError(400, "请选择个人空间");
       if (path === "records") context.reply(200, { records: vault.records(spaceId, url.searchParams.get("query") ?? "", true) });
+      else if (path === "record-search") {
+        const limit = url.searchParams.get("limit") ?? "20";
+        const inactive = url.searchParams.get("includeInactive") ?? "true";
+        if (!/^[1-9][0-9]?$/.test(limit) || Number(limit) > 50) throw new HttpError(400, "limit 无效");
+        if (inactive !== "true" && inactive !== "false") throw new HttpError(400, "includeInactive 无效");
+        const cursor = url.searchParams.get("cursor");
+        context.reply(200, vault.searchRecords({ spaceId, query: url.searchParams.get("query") ?? "", limit: Number(limit),
+          includeInactive: inactive === "true", ...(cursor === null ? {} : { cursor }) }));
+      }
       else if (path === "record-history" || path === "record-version") {
         const id = requireText(url.searchParams.get("id"), "id", 200);
         const positiveInteger = (name: string, fallback?: number): number => {

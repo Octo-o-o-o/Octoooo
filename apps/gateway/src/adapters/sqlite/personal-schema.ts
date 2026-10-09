@@ -12,6 +12,7 @@ export const personalObjects = [
   { table: "personal_vault_clock", content: "metadata_only", restore: "retain" },
   { table: "personal_record_versions", content: "encrypted", restore: "retain" },
   { table: "personal_history_migrations", content: "metadata_only", restore: "retain" },
+  { table: "personal_search_state", content: "metadata_only", restore: "retain" },
 ] as const;
 
 export function migratePersonalSchema(db: Database.Database): void {
@@ -35,6 +36,17 @@ export function migratePersonalSchema(db: Database.Database): void {
       state TEXT NOT NULL, envelope TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS personal_objects_scope ON personal_objects(space_id,kind,state,id);
+    CREATE INDEX IF NOT EXISTS personal_objects_record_scan ON personal_objects(space_id,id) WHERE kind='record' AND state!='deleted';
+    CREATE TABLE IF NOT EXISTS personal_search_state (
+      singleton INTEGER PRIMARY KEY CHECK(singleton=1), change_sequence INTEGER NOT NULL CHECK(change_sequence>=0 AND change_sequence<=9007199254740991)
+    );
+    INSERT INTO personal_search_state(singleton,change_sequence) VALUES(1,0) ON CONFLICT(singleton) DO NOTHING;
+    CREATE TRIGGER IF NOT EXISTS personal_search_insert AFTER INSERT ON personal_objects WHEN NEW.kind='record'
+      BEGIN UPDATE personal_search_state SET change_sequence=change_sequence+1 WHERE singleton=1; END;
+    CREATE TRIGGER IF NOT EXISTS personal_search_update AFTER UPDATE ON personal_objects WHEN NEW.kind='record' OR OLD.kind='record'
+      BEGIN UPDATE personal_search_state SET change_sequence=change_sequence+1 WHERE singleton=1; END;
+    CREATE TRIGGER IF NOT EXISTS personal_search_delete AFTER DELETE ON personal_objects WHEN OLD.kind='record'
+      BEGIN UPDATE personal_search_state SET change_sequence=change_sequence+1 WHERE singleton=1; END;
     CREATE TABLE IF NOT EXISTS personal_sources (
       digest TEXT PRIMARY KEY, record_id TEXT, suppressed INTEGER NOT NULL DEFAULT 0
     );

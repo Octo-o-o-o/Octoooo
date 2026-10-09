@@ -1,10 +1,12 @@
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import type Database from "better-sqlite3";
-import type { PersonalRecord, PersonalRecordInput, PersonalSpace, PersonalVaultStatus, PersonalRecordHistory, PersonalRecordVersion } from "@anyvia/contracts/types";
+import type { PersonalRecord, PersonalRecordInput, PersonalSpace, PersonalVaultStatus, PersonalRecordHistory, PersonalRecordVersion,
+  PersonalRecordSearchInput, PersonalRecordSearchResult, PersonalRecordSearchSnapshot } from "@anyvia/contracts/types";
 import { ClientError } from "../../modules/shared/client-error.js";
 import { selectPersonalContext, validatePersonalRecord } from "../../modules/personal/domain/policy.js";
 import { migratePersonalSchema, personalClockFloor } from "./personal-schema.js";
 import { redactPersonalDispatchRecords } from "./personal-dispatch.js";
+import { PersonalSearchIndex, PersonalSearchBudgetError, personalSearchDefaultBudget, type PersonalSearchHit, type PersonalSearchOptions } from "./personal-search-index.js";
 
 type VaultRow = { node_id: string; owner_id: string; salt: string; wrapped_key: string;
   authority_epoch: number; vault_generation: number; restriction_sequence: number; restore_quarantined: number };
@@ -13,6 +15,8 @@ type Sealed = { algorithm: "A256GCM"; nonce: string; ciphertext: string; tag: st
 type Envelope = { version: 1; keyId: "vault-v1"; wrappedKey: Sealed; payload: Sealed };
 type HistoryRow = { record_id: string; revision: number; space_id: string; envelope: string; recorded_at: number;
   evidence_kind: "observed_write" | "migrated_snapshot"; erased_at: number | null };
+type SearchPartition = { spaceId: string; state: "building" | "ready" | "budget_limited" | "failed"; index: PersonalSearchIndex | null;
+  indexed: number; total: number; lastId: string; used: number; delivered: boolean };
 
 function seal(key: Buffer, bytes: Buffer, aad: string): Sealed {
   const nonce = randomBytes(12);
@@ -42,7 +46,18 @@ export class PersonalVault {
   private nextUnlockAt = 0;
   private disposed = false;
   private operationClock: { effective: number; wall: number } | null = null;
-  constructor(private readonly db: Database.Database, private readonly now: () => number = Date.now) {
+  private readonly searchPartitions = new Map<string, SearchPartition>();
+  private searchSnapshot: PersonalRecordSearchSnapshot | null = null;
+  private searchQueue: string[] = [];
+  private searchHandle: NodeJS.Immediate | null = null;
+  private searchUse = 0;
+  private readonly searchBudget: number;
+  private readonly searchBatch: number;
+  constructor(private readonly db: Database.Database, private readonly now: () => number = Date.now, searchOptions: PersonalSearchOptions = {}) {
+    this.searchBudget = searchOptions.budgetBytes ?? personalSearchDefaultBudget;
+    this.searchBatch = searchOptions.batchSize ?? 32;
+    if (!Number.isSafeInteger(this.searchBudget) || this.searchBudget < 64 * 1024 || this.searchBudget > personalSearchDefaultBudget ||
+      !Number.isSafeInteger(this.searchBatch) || this.searchBatch < 1 || this.searchBatch > 32) throw new Error("Invalid personal search options");
     db.transaction(() => {
       migratePersonalSchema(db);
       db.prepare("UPDATE personal_vault SET vault_generation=vault_generation+1").run();
@@ -65,7 +80,14 @@ export class PersonalVault {
       return value;
     }).immediate();
     this.operationClock = { effective, wall };
-    try { return action(effective, wall); } finally { this.operationClock = null; }
+    try { return action(effective, wall); } finally {
+      this.operationClock = null;
+      // Only committed projection changes invalidate the shared derived cache.
+      if (this.searchSnapshot && !this.db.inTransaction) {
+        try { if (!this.sameSearchSnapshot(this.searchSnapshot, this.currentSearchSnapshot())) this.clearSearch(); }
+        catch { this.clearSearch(); }
+      }
+    }
   }
   private requireForwardClock(): void {
     if (!this.operationClock || this.operationClock.wall < this.operationClock.effective) throw new ClientError("系统时钟回拨，不能新增或确认资料", 409);
@@ -75,6 +97,11 @@ export class PersonalVault {
   usesDatabase(database: Database.Database): boolean { return this.db === database; }
   status(): PersonalVaultStatus {
     const row = this.row();
+    // External writers cannot notify this process synchronously; owner polling is another invalidation boundary.
+    if (this.searchSnapshot) {
+      try { if (!this.sameSearchSnapshot(this.searchSnapshot, this.currentSearchSnapshot())) this.clearSearch(); }
+      catch { this.clearSearch(); }
+    }
     return { initialized: !!row, state: this.state, nodeId: row?.node_id ?? null, authorityEpoch: row?.authority_epoch ?? 0,
       vaultGeneration: row?.vault_generation ?? 0, restrictionSequence: row?.restriction_sequence ?? 0, restoreQuarantined: row?.restore_quarantined === 1 };
   }
@@ -135,6 +162,7 @@ export class PersonalVault {
     } finally { wrapping?.fill(0); clear?.fill(0); }
   }
   lock(): PersonalVaultStatus {
+    this.clearSearch();
     ++this.attemptGeneration;
     this.state = "locking";
     try {
@@ -151,7 +179,7 @@ export class PersonalVault {
     try {
       // Startup rollback can close SQLite before the outer Gateway cleanup runs.
       if (this.db.open) this.lock();
-      else { ++this.attemptGeneration; this.key?.fill(0); this.key = null; this.state = "locked"; }
+      else { this.clearSearch(); ++this.attemptGeneration; this.key?.fill(0); this.key = null; this.state = "locked"; }
     } finally { this.disposed = true; }
   }
   private aad(row: Pick<ObjectRow, "id" | "kind" | "space_id" | "revision">): string {
@@ -232,6 +260,23 @@ export class PersonalVault {
   records(spaceId: string, query = "", includeInactive = false): PersonalRecord[] {
     this.requireSpace(spaceId);
     return this.withObservedTime(time => this.recordsAt(spaceId, query, includeInactive, time));
+  }
+  /** Bounded current-record lookup for authority checks; never consults the derived search cache. */
+  recordsByIds(spaceId: string, ids: string[]): PersonalRecord[] {
+    this.requireSpace(spaceId);
+    if (!Array.isArray(ids) || ids.length > 100 || ids.some(id => typeof id !== "string" || !id || id.length > 200) || new Set(ids).size !== ids.length) throw new ClientError("资料标识集合无效");
+    return this.withObservedTime(time => {
+      const read = this.db.prepare("SELECT * FROM personal_objects WHERE id=? AND space_id=? AND kind='record' AND state!='deleted'");
+      const records: PersonalRecord[] = [];
+      for (const id of ids) {
+        const row = read.get(id, spaceId) as ObjectRow | undefined;
+        if (!row) continue;
+        const record = this.read<PersonalRecord>(row);
+        if (record.id !== row.id || record.spaceId !== row.space_id || record.revision !== row.revision || record.state !== row.state || record.updatedAt !== row.updated_at) throw new ClientError("资料身份校验失败", 422);
+        if (record.validUntil === null || record.validUntil > time) records.push(record);
+      }
+      return records;
+    });
   }
   private recordsAt(spaceId: string, query: string, includeInactive: boolean, time: number): PersonalRecord[] {
     if (typeof query !== "string" || query.length > 200) throw new ClientError("搜索词过长");
@@ -331,17 +376,23 @@ export class PersonalVault {
   }
   private deleteRecordAt(spaceId: string, id: string, revision: number, time: number): { deleted: string[]; externalRetention: "not_erased" } {
     return this.db.transaction(() => {
-      const records = this.records(spaceId, "", true), record = records.find(r => r.id === id);
+      const records = this.records(spaceId, "", true), byId = new Map(records.map(r => [r.id, r])), record = byId.get(id);
       if (!record) throw new ClientError("资料不存在", 404);
       if (record.revision !== revision) throw new ClientError("资料已变化", 409);
-      const deleted = new Set([id]);
-      let size = 0;
-      while (size !== deleted.size) { size = deleted.size; for (const r of records) if (r.source.derivedFrom.some(parent => deleted.has(parent))) deleted.add(r.id); }
+      const children = new Map<string, string[]>();
+      for (const r of records) for (const parent of r.source.derivedFrom) {
+        const bucket = children.get(parent);
+        if (bucket) bucket.push(r.id); else children.set(parent, [r.id]);
+      }
+      const deleted = new Set([id]), pending = [id];
+      for (let position = 0; position < pending.length; position++) for (const child of children.get(pending[position]!) ?? []) {
+        if (!deleted.has(child)) { deleted.add(child); pending.push(child); }
+      }
       for (const recordId of deleted) {
         this.db.prepare("UPDATE personal_record_versions SET envelope='',erased_at=? WHERE record_id=? AND erased_at IS NULL").run(time, recordId);
         this.db.prepare("UPDATE personal_objects SET envelope='',state='deleted',revision=revision+1,updated_at=? WHERE id=?").run(time, recordId);
         this.db.prepare("UPDATE personal_sources SET suppressed=1 WHERE record_id=?").run(recordId);
-        this.restrict("record.deleted", recordId); this.audit("record.deleted", recordId, records.find(r => r.id === recordId)!.revision + 1);
+        this.restrict("record.deleted", recordId); this.audit("record.deleted", recordId, byId.get(recordId)!.revision + 1);
       }
       redactPersonalDispatchRecords(this.db, this, [...deleted], time);
       return { deleted: [...deleted], externalRetention: "not_erased" as const };
@@ -355,6 +406,149 @@ export class PersonalVault {
   exportSpace(spaceId: string): { schemaVersion: 1; space: PersonalSpace; records: PersonalRecord[]; recoveryPackage: false } {
     this.requireSpace(spaceId);
     return this.withObservedTime(() => ({ schemaVersion: 1, space: this.spaces().find(s => s.id === spaceId)!, records: this.records(spaceId, "", true), recoveryPackage: false }));
+  }
+  private clearSearch(): void {
+    if (this.searchHandle) clearImmediate(this.searchHandle);
+    this.searchHandle = null;
+    for (const partition of this.searchPartitions.values()) partition.index?.close();
+    this.searchPartitions.clear(); this.searchQueue = []; this.searchSnapshot = null;
+  }
+  private currentSearchSnapshot(): PersonalRecordSearchSnapshot {
+    const { row } = this.requireUnlocked();
+    const state = this.db.prepare("SELECT change_sequence FROM personal_search_state WHERE singleton=1").get() as { change_sequence: number } | undefined;
+    if (!state || !Number.isSafeInteger(state.change_sequence) || state.change_sequence < 0) throw new ClientError("检索变更水位损坏", 422);
+    return { nodeId: row.node_id, vaultGeneration: row.vault_generation, restrictionSequence: row.restriction_sequence, changeSequence: state.change_sequence };
+  }
+  private sameSearchSnapshot(a: PersonalRecordSearchSnapshot | null, b: PersonalRecordSearchSnapshot): boolean {
+    return !!a && a.nodeId === b.nodeId && a.vaultGeneration === b.vaultGeneration && a.restrictionSequence === b.restrictionSequence && a.changeSequence === b.changeSequence;
+  }
+  /** Internal resource evidence only; never contains terms, body, source or key material. */
+  searchDiagnostics() {
+    return { budgetBytes: this.searchBudget, indexBytes: [...this.searchPartitions.values()].reduce((n, p) => n + (p.index?.bytes() ?? 0), 0),
+      reservedBytes: this.searchReserved(), queueLength: this.searchQueue.length,
+      partitions: [...this.searchPartitions.values()].map(p => ({ spaceId: p.spaceId, state: p.state, indexed: p.indexed, total: p.total })) };
+  }
+  private searchReserved(): number { return [...this.searchPartitions.values()].reduce((n, p) => n + (p.index?.reservedBytes() ?? 0), 0); }
+  private searchRoom(bytes: number, protectedSpace: string): boolean {
+    while (this.searchReserved() + bytes > this.searchBudget) {
+      // Abandoned results cannot pin the entire budget indefinitely.
+      const candidate = [...this.searchPartitions.values()].filter(p => p.spaceId !== protectedSpace && p.state === "ready").sort((a, b) => a.used - b.used)[0];
+      if (!candidate) return false;
+      candidate.index?.close(); this.searchPartitions.delete(candidate.spaceId);
+    }
+    return true;
+  }
+  private scheduleSearch(): void {
+    if (!this.searchHandle && this.searchQueue.length) this.searchHandle = setImmediate(() => { this.searchHandle = null; this.buildSearchBatch(); }).unref();
+  }
+  private buildSearchBatch(): void {
+    const spaceId = this.searchQueue[0], partition = spaceId ? this.searchPartitions.get(spaceId) : undefined;
+    if (!partition) { this.searchQueue.shift(); this.scheduleSearch(); return; }
+    try {
+      if (!this.sameSearchSnapshot(this.searchSnapshot, this.currentSearchSnapshot())) { this.clearSearch(); return; }
+      // Never read an enclosing caller's uncommitted data, including import preview.
+      if (this.db.inTransaction) { partition.state = "failed"; partition.index?.close(); partition.index = null; this.searchQueue.shift(); this.scheduleSearch(); return; }
+      if (!partition.index) {
+        if (!this.searchRoom(64 * 1024, partition.spaceId)) throw new PersonalSearchBudgetError();
+        partition.index = new PersonalSearchIndex(this.searchBudget);
+      }
+      const started = performance.now();
+      const rows = this.db.prepare("SELECT * FROM personal_objects WHERE space_id=? AND kind='record' AND state!='deleted' AND id>? ORDER BY id LIMIT ?")
+        .all(partition.spaceId, partition.lastId, this.searchBatch) as ObjectRow[];
+      for (const row of rows) {
+        const record = this.read<PersonalRecord>(row);
+        if (record.id !== row.id || record.spaceId !== partition.spaceId || record.revision !== row.revision || record.updatedAt !== row.updated_at) throw new Error("Search record identity mismatch");
+        const transient = PersonalSearchIndex.transientBytes(record);
+        if (partition.index.reservedBytes() + transient > this.searchBudget) throw new PersonalSearchBudgetError();
+        if (!this.searchRoom(transient, partition.spaceId)) throw new PersonalSearchBudgetError();
+        partition.index.append(record); partition.lastId = row.id; partition.indexed++;
+        if (performance.now() - started >= 8) break;
+      }
+      if (!this.sameSearchSnapshot(this.searchSnapshot, this.currentSearchSnapshot())) { this.clearSearch(); return; }
+      if (partition.indexed === partition.total) { partition.state = "ready"; this.searchQueue.shift(); }
+      else if (!rows.length) throw new Error("Search snapshot incomplete");
+    } catch (error) {
+      partition.index?.close(); partition.index = null;
+      partition.state = error instanceof PersonalSearchBudgetError ? "budget_limited" : "failed";
+      this.searchQueue.shift();
+    }
+    this.scheduleSearch();
+  }
+  private searchPartition(spaceId: string): SearchPartition | null {
+    const existing = this.searchPartitions.get(spaceId);
+    if (existing) return existing;
+    if (this.searchPartitions.size >= 64) {
+      const idle = [...this.searchPartitions.values()].filter(p => p.state !== "building").sort((a, b) => a.used - b.used)[0];
+      if (!idle) return null;
+      idle.index?.close(); this.searchPartitions.delete(idle.spaceId);
+    }
+    const count = this.db.prepare("SELECT COUNT(*) AS total FROM personal_objects WHERE space_id=? AND kind='record' AND state!='deleted'").get(spaceId) as { total: number };
+    const partition: SearchPartition = { spaceId, state: "building", index: null, total: count.total, indexed: 0, lastId: "", used: ++this.searchUse, delivered: false };
+    this.searchPartitions.set(spaceId, partition); this.searchQueue.push(spaceId); this.scheduleSearch(); return partition;
+  }
+  rebuildRecordSearch(spaceId: string): PersonalRecordSearchResult {
+    this.requireSpace(spaceId);
+    if (this.db.inTransaction) throw new ClientError("检索不能在外层事务中构建", 409);
+    const partition = this.searchPartitions.get(spaceId); partition?.index?.close(); this.searchPartitions.delete(spaceId);
+    this.searchQueue = this.searchQueue.filter(id => id !== spaceId);
+    return this.searchRecords({ spaceId });
+  }
+  searchRecords(input: PersonalRecordSearchInput): PersonalRecordSearchResult {
+    if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).some(k => !["spaceId", "query", "limit", "cursor", "includeInactive"].includes(k))) throw new ClientError("检索参数无效");
+    const { spaceId, cursor } = input, query = input.query ?? "", limit = input.limit ?? 20, includeInactive = input.includeInactive ?? true;
+    if (typeof spaceId !== "string" || !spaceId || spaceId.length > 200 || typeof query !== "string" || query.length > 200 || query.includes("\0") ||
+      !Number.isSafeInteger(limit) || limit < 1 || limit > 50 || typeof includeInactive !== "boolean") throw new ClientError("检索参数无效");
+    this.requireSpace(spaceId);
+    if (this.db.inTransaction) throw new ClientError("检索不能在外层事务中读取或构建", 409);
+    return this.withObservedTime(time => {
+      const snapshot = this.currentSearchSnapshot(), key = this.requireUnlocked().key;
+      const changed = this.searchSnapshot !== null && !this.sameSearchSnapshot(this.searchSnapshot, snapshot);
+      if (changed) this.clearSearch();
+      this.searchSnapshot = snapshot;
+      const normalized = query.toLowerCase();
+      const queryDigest = createHmac("sha256", key).update(JSON.stringify(["personal-search-query-v1", normalized, includeInactive])).digest("hex");
+      const mac = (value: string) => createHmac("sha256", key).update(`personal-search-cursor-v1:${value}`).digest();
+      let after: PersonalSearchHit | null = null;
+      if (cursor !== undefined) {
+        if (typeof cursor !== "string" || cursor.length > 2048 || !/^[A-Za-z0-9_-]+\.[a-f0-9]{64}$/.test(cursor)) throw new ClientError("检索游标无效", 409);
+        const [encoded, signature] = cursor.split(".") as [string, string];
+        if (!timingSafeEqual(mac(encoded), Buffer.from(signature, "hex"))) throw new ClientError("检索游标无效", 409);
+        let parsed: unknown;
+        try { parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")); } catch { throw new ClientError("检索游标无效", 409); }
+        if (!Array.isArray(parsed) || parsed.length !== 9 || parsed[0] !== 1 || parsed[1] !== snapshot.nodeId || parsed[2] !== snapshot.vaultGeneration ||
+          parsed[3] !== snapshot.restrictionSequence || parsed[4] !== snapshot.changeSequence || parsed[5] !== spaceId || parsed[6] !== queryDigest ||
+          !Number.isSafeInteger(parsed[7]) || parsed[7] < 0 || typeof parsed[8] !== "string" || !parsed[8] || parsed[8].length > 200) throw new ClientError("检索游标已失效，请重新读取", 409);
+        after = { id: parsed[8], updated: parsed[7], revision: 0 };
+      }
+      const partition = this.searchPartition(spaceId);
+      if (!partition) return { state: "not_ready", spaceId, reason: "budget_limited", progress: null };
+      const progress = { indexed: partition.indexed, total: partition.total };
+      if (changed) return { state: "not_ready", spaceId, reason: "stale", progress };
+      if (partition.state !== "ready" || !partition.index) return { state: "not_ready", spaceId, reason: partition.state === "ready" ? "failed" : partition.state, progress };
+      const result = this.db.transaction((): PersonalRecordSearchResult => {
+        if (!this.sameSearchSnapshot(snapshot, this.currentSearchSnapshot())) { this.clearSearch(); return { state: "not_ready", spaceId, reason: "stale", progress: null }; }
+        const hits = partition.index!.search(normalized, limit + 1, includeInactive, time, after);
+        const records: PersonalRecord[] = [];
+        for (const hit of hits.slice(0, limit)) {
+          const row = this.db.prepare("SELECT * FROM personal_objects WHERE id=? AND space_id=? AND kind='record' AND state!='deleted'").get(hit.id, spaceId) as ObjectRow | undefined;
+          if (!row || row.revision !== hit.revision) { this.clearSearch(); return { state: "not_ready", spaceId, reason: "stale", progress: null }; }
+          const record = this.read<PersonalRecord>(row);
+          if (record.id !== hit.id || record.revision !== hit.revision || record.spaceId !== spaceId || record.updatedAt !== hit.updated ||
+            (!includeInactive && record.validUntil !== null && record.validUntil <= time) || !`${record.text}\n${record.semanticKey}`.toLowerCase().includes(normalized)) throw new ClientError("检索资料身份校验失败", 422);
+          records.push(record);
+        }
+        partition.delivered = true; partition.used = ++this.searchUse; this.scheduleSearch();
+        let nextCursor: string | null = null;
+        if (hits.length > limit) {
+          const last = hits[limit - 1]!;
+          const value = Buffer.from(JSON.stringify([1, snapshot.nodeId, snapshot.vaultGeneration, snapshot.restrictionSequence, snapshot.changeSequence, spaceId, queryDigest, last.updated, last.id])).toString("base64url");
+          nextCursor = `${value}.${mac(value).toString("hex")}`;
+        }
+        return { state: "ready", spaceId, records, nextCursor, snapshot };
+      })();
+      if (!this.sameSearchSnapshot(snapshot, this.currentSearchSnapshot())) { this.clearSearch(); return { state: "not_ready", spaceId, reason: "stale", progress: null }; }
+      return result;
+    });
   }
   private historyCurrent(spaceId: string, id: string): ObjectRow {
     this.requireUnlocked();

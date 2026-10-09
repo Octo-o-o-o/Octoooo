@@ -5082,7 +5082,8 @@
           "personal_restrictions",
           "personal_dispatches",
           "personal_vault_clock",
-          "personal_record_versions"
+          "personal_record_versions",
+          "personal_search_state"
         ],
         "x-side-effects": [
           "Owner-only local transaction; no external network execution"
@@ -5127,7 +5128,8 @@
           "personal_restrictions",
           "personal_dispatches",
           "personal_vault_clock",
-          "personal_record_versions"
+          "personal_record_versions",
+          "personal_search_state"
         ],
         "x-side-effects": [
           "Owner-only local transaction; no external network execution"
@@ -5367,7 +5369,8 @@
           "personal_sources",
           "personal_audit",
           "personal_vault_clock",
-          "personal_record_versions"
+          "personal_record_versions",
+          "personal_search_state"
         ],
         "x-side-effects": [
           "Preview rolls back; explicit commit imports candidates atomically; no action authority restored"
@@ -5451,6 +5454,82 @@
               "application/json": {
                 "schema": {
                   "$ref": "../contracts/owner/personal-record-version.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/record-search": {
+      "get": {
+        "operationId": "personal.recordSearch",
+        "summary": "personal.recordSearch",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.recordSearch",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Owner-only no-store bounded search; may build unlocked in-memory index, never persistent plaintext FTS/vector; no disclosure authority"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-record-search.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/search-index": {
+      "post": {
+        "operationId": "personal.rebuildSearch",
+        "summary": "personal.rebuildSearch",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.rebuildSearch",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Owner-only no-store bounded search; may build unlocked in-memory index, never persistent plaintext FTS/vector; no disclosure authority"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-record-search.schema.json"
                 }
               }
             }

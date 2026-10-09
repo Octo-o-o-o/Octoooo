@@ -120,14 +120,16 @@ it("UPGRADE.T02.204 owner UI uses real encrypted gateway for records, candidates
     const delayed = new Promise<void>(done => { release = done; });
     let fulfilled!: () => void;
     const delivered = new Promise<void>(done => { fulfilled = done; });
-    await page.route("**/v3/owner/personal/records?*", async route => {
-      const response = await route.fetch(); observed(); await delayed; await route.fulfill({ response }); fulfilled();
+    await page.route("**/v3/owner/personal/record-search?*", async route => {
+      const response = await route.fetch();
+      if ((await response.json()).state !== "ready") { await route.fulfill({ response }); return; }
+      observed(); await delayed; await route.fulfill({ response }); fulfilled();
     });
     await page.getByRole("button", { name: "刷新资料", exact: true }).click(); await intercepted;
     await page.getByRole("button", { name: "锁定资料库", exact: true }).click();
     await page.getByRole("heading", { name: "解锁资料库", exact: true }).waitFor();
     if (!release) throw new Error("Delayed-response barrier was not initialized");
-    release(); await delivered; await page.unroute("**/v3/owner/personal/records?*");
+    release(); await delivered; await page.unroute("**/v3/owner/personal/record-search?*");
     expect(await page.locator(".personal-page").innerText()).not.toContain("个人秘密");
     const stored = await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }));
     expect(stored).not.toContain("ui-test-recovery"); expect(stored).not.toContain("个人秘密");

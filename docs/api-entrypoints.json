@@ -4627,7 +4627,8 @@
         "personal_restrictions",
         "personal_dispatches",
         "personal_vault_clock",
-        "personal_record_versions"
+        "personal_record_versions",
+        "personal_search_state"
       ],
       "sideEffects": [
         "Owner-only local transaction; no external network execution"
@@ -4650,7 +4651,8 @@
         "personal_restrictions",
         "personal_dispatches",
         "personal_vault_clock",
-        "personal_record_versions"
+        "personal_record_versions",
+        "personal_search_state"
       ],
       "sideEffects": [
         "Owner-only local transaction; no external network execution"
@@ -4760,7 +4762,8 @@
         "personal_sources",
         "personal_audit",
         "personal_vault_clock",
-        "personal_record_versions"
+        "personal_record_versions",
+        "personal_search_state"
       ],
       "sideEffects": [
         "Preview rolls back; explicit commit imports candidates atomically; no action authority restored"
@@ -4792,6 +4795,38 @@
       "writes": [],
       "sideEffects": [
         "Owner-only no-store immutable history read; does not grant current context or dispatch authority"
+      ]
+    },
+    {
+      "id": "personal.recordSearch",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/record-search",
+      "actor": "owner",
+      "useCase": "personal.recordSearch",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner-only no-store bounded search; may build unlocked in-memory index, never persistent plaintext FTS/vector; no disclosure authority"
+      ]
+    },
+    {
+      "id": "personal.rebuildSearch",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/search-index",
+      "actor": "owner",
+      "useCase": "personal.rebuildSearch",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner-only no-store bounded search; may build unlocked in-memory index, never persistent plaintext FTS/vector; no disclosure authority"
       ]
     }
   ]

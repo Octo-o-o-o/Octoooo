@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { PersonalRecord, PersonalRecordKind, PersonalSpace, PersonalVaultStatus } from "@anyvia/contracts/types";
+import type { PersonalRecord, PersonalRecordKind, PersonalRecordSearchResult, PersonalRecordSearchSnapshot, PersonalSpace, PersonalVaultStatus } from "@anyvia/contracts/types";
 import type { OwnerClient } from "./client.js";
 import { t } from "../shared/i18n.js";
 import { PersonalImportPanel } from "./personal-import.js";
@@ -24,14 +24,25 @@ export function Personal({ client }: { client: OwnerClient }) {
   const [draft, setDraft] = useState<Draft>(emptyDraft), [editing, setEditing] = useState<PersonalRecord | null>(null);
   const [deleting, setDeleting] = useState<PersonalRecord | null>(null), [exportConsent, setExportConsent] = useState(false);
   const [historyRecord, setHistoryRecord] = useState<string | null>(null);
+  const [searchResult, setSearchResult] = useState<PersonalRecordSearchResult | null>(null), [pollPaused, setPollPaused] = useState(false);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState("");
   const draftEvent = useRef(crypto.randomUUID());
   const observedVault = useRef<PersonalVaultStatus | null>(null);
   const generation = useRef(0), activeSpace = useRef(""), exportUrl = useRef<string | null>(null), operationActive = useRef(false);
+  const searchRequest = useRef<AbortController | null>(null), searchTimer = useRef<number | null>(null), searchTimeout = useRef<number | null>(null);
+  const searchAttempts = useRef(0), appliedQuery = useRef(""), searchSnapshot = useRef<PersonalRecordSearchSnapshot | null>(null);
   const post = <T,>(path: string, body: unknown) => client.request<T>(api + path, { method: "POST", body: JSON.stringify(body) });
 
   function revokeExport() { if (exportUrl.current) { URL.revokeObjectURL(exportUrl.current); exportUrl.current = null; } }
+  function cancelSearch() {
+    searchRequest.current?.abort(); searchRequest.current = null;
+    if (searchTimer.current !== null) window.clearTimeout(searchTimer.current);
+    if (searchTimeout.current !== null) window.clearTimeout(searchTimeout.current);
+    searchTimer.current = null; searchTimeout.current = null;
+  }
+  function clearSearch() { cancelSearch(); setSearchResult(null); searchSnapshot.current = null; appliedQuery.current = ""; searchAttempts.current = 0; setPollPaused(false); setRecords([]); }
   function clearSensitive() {
+    clearSearch();
     setRecords([]); setPreview(null); setSpaces([]); setSpaceId(""); activeSpace.current = "";
     setPassphrase(""); setConfirmation(""); setSpaceName(""); setQuery(""); setPurpose(""); setPreviewCase("");
     draftEvent.current = crypto.randomUUID();
@@ -42,12 +53,56 @@ export function Personal({ client }: { client: OwnerClient }) {
     const previous = observedVault.current;
     const changed = !!previous && (previous.nodeId !== status.nodeId || previous.vaultGeneration !== status.vaultGeneration ||
       previous.authorityEpoch !== status.authorityEpoch || previous.restrictionSequence !== status.restrictionSequence);
-    if (changed || status.state !== "unlocked") clearSensitive();
+    // A repeated locked observation must not erase the recovery phrase the
+    // owner is entering. Clear on identity/authority changes or entry into a
+    // non-unlocked state, and remember successful local transitions as well.
+    if (changed || (!!previous && previous.state !== status.state && status.state !== "unlocked")) clearSensitive();
     observedVault.current = status;
     setVault(status);
     return changed;
   }
+  function acceptSearch(epoch: number, selected: string, search: string, result: PersonalRecordSearchResult, append: boolean) {
+    if (epoch !== generation.current || activeSpace.current !== selected) return;
+    if (result.spaceId !== selected) throw new Error("搜索返回的空间不一致，请刷新资料。");
+    appliedQuery.current = search;
+    if (result.state === "ready") {
+      const status = observedVault.current;
+      if (!status || result.snapshot.nodeId !== status.nodeId || result.snapshot.vaultGeneration !== status.vaultGeneration || result.snapshot.restrictionSequence !== status.restrictionSequence ||
+        (append && (!searchSnapshot.current || (Object.keys(result.snapshot) as Array<keyof PersonalRecordSearchSnapshot>).some(key => searchSnapshot.current![key] !== result.snapshot[key])))) {
+        clearSearch(); throw new Error("搜索快照已失效，请刷新资料后重新搜索。");
+      }
+      searchSnapshot.current = result.snapshot; setSearchResult(result); setPollPaused(false);
+      setRecords(previous => append ? [...previous, ...result.records] : result.records);
+      return;
+    }
+    setRecords([]); searchSnapshot.current = null; setSearchResult(result);
+    if (result.reason === "building" && searchAttempts.current < 30) {
+      searchAttempts.current++;
+      searchTimer.current = window.setTimeout(() => {
+        searchTimer.current = null;
+        if (epoch !== generation.current || activeSpace.current !== selected || document.hidden) return;
+        void run(next => searchPage(next, selected, search));
+      }, Math.min(2500, 750 + searchAttempts.current * 100));
+    } else if (result.reason === "building") setPollPaused(true);
+  }
+  async function searchPage(epoch: number, selected: string, search: string, cursor?: string) {
+    const controller = new AbortController(); searchRequest.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(new Error("搜索响应超时，请刷新资料。")), 15000); searchTimeout.current = timeout;
+    try {
+      const result = await client.request<PersonalRecordSearchResult>(api + "record-search?" + new URLSearchParams({ spaceId: selected, query: search, limit: "20", includeInactive: "true", ...(cursor ? { cursor } : {}) }), { signal: controller.signal });
+      acceptSearch(epoch, selected, search, result, !!cursor);
+    } catch (error) {
+      if (epoch !== generation.current) return;
+      setRecords([]); setSearchResult(null); searchSnapshot.current = null;
+      if (cursor) throw new Error(`分页读取已失效或未完成，请刷新资料重新搜索。${error instanceof Error ? error.message : ""}`, { cause: error });
+      throw error;
+    } finally {
+      window.clearTimeout(timeout); if (searchTimeout.current === timeout) searchTimeout.current = null;
+      if (searchRequest.current === controller) searchRequest.current = null;
+    }
+  }
   async function load(epoch: number, selected = activeSpace.current, search = "") {
+    clearSearch();
     const status = await client.request<PersonalVaultStatus>(api + "vault");
     if (epoch !== generation.current) return;
     if (receiveStatus(status)) search = "";
@@ -55,16 +110,15 @@ export function Personal({ client }: { client: OwnerClient }) {
     const result = await client.request<{ spaces: PersonalSpace[] }>(api + "spaces");
     if (epoch !== generation.current) return;
     const next = result.spaces.some(space => space.id === selected) ? selected : result.spaces[0]?.id ?? "";
-    const list = next ? await client.request<{ records: PersonalRecord[] }>(`${api}records?${new URLSearchParams({ spaceId: next, query: search })}`) : { records: [] };
-    if (epoch !== generation.current) return;
-    setSpaces(result.spaces); setSpaceId(next); activeSpace.current = next; setRecords(list.records);
+    setSpaces(result.spaces); setSpaceId(next); activeSpace.current = next;
+    if (next) await searchPage(epoch, next, search);
   }
   async function run(action: (epoch: number) => Promise<void>) {
-    const epoch = ++generation.current; operationActive.current = true; setBusy(true); setMessage(""); setPreview(null); revokeExport();
+    const epoch = ++generation.current; cancelSearch(); operationActive.current = true; setBusy(true); setMessage(""); setPreview(null); revokeExport();
     try { await action(epoch); }
     catch (error) {
       if (epoch !== generation.current) return;
-      setRecords([]); setPreview(null); setMessage(error instanceof Error ? error.message : t("owner.personal.failed"));
+      clearSearch(); setPreview(null); setMessage(error instanceof Error ? error.message : t("owner.personal.failed"));
       // Never keep stale plaintext after a rejected response (including remote lock).
       try {
         const status = await client.request<PersonalVaultStatus>(api + "vault");
@@ -94,14 +148,14 @@ export function Personal({ client }: { client: OwnerClient }) {
         }
       }).catch(() => { if (epoch === generation.current) { generation.current++; clearSensitive(); setVault(null); setBusy(false); } });
     }, 8000);
-    return () => { generation.current++; stop(); window.clearInterval(timer); document.removeEventListener("visibilitychange", visibility); revokeExport(); };
+    return () => { generation.current++; cancelSearch(); stop(); window.clearInterval(timer); document.removeEventListener("visibilitychange", visibility); revokeExport(); };
   }, [client]);
 
   function lock() {
     generation.current++; clearSensitive(); setVault(current => current ? { ...current, state: "locking" } : current);
     void run(async epoch => {
       const result = await post<PersonalVaultStatus>("vault", { action: "lock" });
-      if (epoch === generation.current) { setVault(result); setMessage(t("owner.personal.locked")); }
+      if (epoch === generation.current) { receiveStatus(result); setMessage(t("owner.personal.locked")); }
     });
   }
   function selectSpace(id: string) {
@@ -150,7 +204,7 @@ export function Personal({ client }: { client: OwnerClient }) {
     <p>未保存内容仅在当前页面内存中。切到后台、锁定或离开页面会清除，请先保存；保存结果不确定时可保留原内容重试。</p>
     <p role="status" aria-live="polite">{busy ? t("owner.personal.loading") : message}</p>
     {!vault ? <p>{t("owner.personal.unavailable")}</p> : !unlocked ? <section className="personal-card"><h2>{vault.initialized ? t("owner.personal.unlock") : t("owner.personal.initialize")}</h2>
-      <p>{t("owner.personal.recovery")}</p><form onSubmit={event => { event.preventDefault(); const secret = passphrase; const action = vault.initialized ? "unlock" : "initialize"; setPassphrase(""); setConfirmation(""); void run(async epoch => { const result = await post<PersonalVaultStatus>("vault", { action, passphrase: secret }); if (epoch !== generation.current) return; setVault(result); await load(epoch); }); }}>
+      <p>{t("owner.personal.recovery")}</p><form onSubmit={event => { event.preventDefault(); const secret = passphrase; const action = vault.initialized ? "unlock" : "initialize"; setPassphrase(""); setConfirmation(""); void run(async epoch => { const result = await post<PersonalVaultStatus>("vault", { action, passphrase: secret }); if (epoch !== generation.current) return; receiveStatus(result); await load(epoch); }); }}>
         <fieldset disabled={busy}><label htmlFor="personal-passphrase">{t("owner.personal.passphrase")}</label><input id="personal-passphrase" type="password" minLength={12} maxLength={1024} required autoComplete="off" value={passphrase} onChange={event => setPassphrase(event.target.value)} />
           {!vault.initialized ? <><label htmlFor="personal-confirmation">{t("owner.personal.repeat")}</label><input id="personal-confirmation" type="password" minLength={12} required autoComplete="off" value={confirmation} onChange={event => setConfirmation(event.target.value)} /></> : null}
           <button className="btn primary" disabled={!passphrase || (!vault.initialized && confirmation !== passphrase)}>{vault.initialized ? t("owner.personal.unlock") : t("owner.personal.initialize")}</button></fieldset></form></section>
@@ -169,12 +223,26 @@ export function Personal({ client }: { client: OwnerClient }) {
             <label htmlFor="personal-case">{t("owner.personal.case")}</label><input id="personal-case" maxLength={200} required={draft.kind === "case_requirement"} value={draft.caseId} onChange={event => setDraft({ ...draft, caseId: event.target.value })} />
             <p>{t("owner.personal.ownerSource")}</p><div className="personal-actions"><button className="btn primary">{t("owner.personal.save")}</button>{editing ? <button className="btn" type="button" onClick={() => { setEditing(null); setDraft(emptyDraft()); }}>{t("owner.personal.cancelEdit")}</button> : null}</div>
           </fieldset></form></section>
-          <section className="personal-card"><h2>{t("owner.personal.records")}</h2><form className="personal-search" onSubmit={event => { event.preventDefault(); void run(epoch => load(epoch, spaceId, query)); }}><label htmlFor="personal-query">{t("owner.personal.search")}</label><input id="personal-query" maxLength={200} value={query} onChange={event => setQuery(event.target.value)} /><button className="btn" disabled={busy}>{t("owner.personal.searchButton")}</button></form>
-            {!records.length ? <p>{t("owner.personal.empty")}</p> : <ul className="personal-records">{records.map(record => <li key={`${record.id}:${record.revision}`}><article><h3>{record.semanticKey}</h3><p className="personal-badge">{kindLabels[record.kind]} · {stateLabels[record.state]}{record.validUntil !== null && record.validUntil <= Date.now() ? " · 已过期" : ""}</p><p className="personal-body">{record.text}</p><p>{t("owner.personal.allowedFor")} {record.purposes.join("、")}</p><details><summary>{t("owner.personal.provenance")}</summary><dl><dt>来源</dt><dd>{actorLabels[record.source.actor]} · {record.source.namespace} / {record.source.eventId}</dd><dt>版本</dt><dd>{record.revision}</dd><dt>事项范围</dt><dd>{record.caseId ?? "当前空间"}</dd><dt>有效期</dt><dd>{record.validUntil === null ? "未设置" : new Date(record.validUntil).toLocaleString()}</dd><dt>派生来源</dt><dd>{record.source.derivedFrom.join("、") || "无"}</dd></dl></details>
+          <section className="personal-card"><h2>{t("owner.personal.records")}</h2><form className="personal-search" onSubmit={event => { event.preventDefault(); void run(epoch => load(epoch, spaceId, query)); }}><label htmlFor="personal-query">{t("owner.personal.search")}</label><input id="personal-query" maxLength={200} value={query} disabled={busy} onChange={event => setQuery(event.target.value)} /><button className="btn" disabled={busy}>{t("owner.personal.searchButton")}</button></form>
+            <div className="personal-actions"><button className="btn" disabled={busy || !spaceId} onClick={() => void run(async epoch => {
+              clearSearch();
+              const result = await post<PersonalRecordSearchResult>("search-index", { action: "rebuild", spaceId });
+              if (epoch !== generation.current) return;
+              if (result.state === "ready") await searchPage(epoch, spaceId, query);
+              else acceptSearch(epoch, spaceId, query, result, false);
+            })}>重建当前空间搜索索引</button></div>
+            {searchResult?.state === "not_ready" ? <div role="status" data-testid="personal-search-progress">
+              <p>{searchResult.reason === "building" ? "正在建立本节点内存搜索索引，资料尚未加载。" : searchResult.reason === "budget_limited" ? "当前空间索引达到资源预算，暂时无法搜索。资料未被删除，也不会改用无界全库扫描。" : searchResult.reason === "stale" ? "搜索索引已失效，请刷新资料或明确重建索引。" : "搜索索引建立失败，请检查节点后明确重建索引。"}</p>
+              {searchResult.progress ? <p>已索引 {searchResult.progress.indexed} / {searchResult.progress.total} 条</p> : <p>节点未提供可确认的进度。</p>}
+              {pollPaused ? <p>本次自动检查已暂停。索引可能仍在后台建立，请点击“刷新资料”重新检查。</p> : null}
+            </div> : null}
+            {searchResult?.state === "ready" ? <p>当前展示：{appliedQuery.current || "当前空间全部资料"}；已加载 {records.length} 条，每页最多 20 条。候选、冲突与过期资料保留状态标识，不表示可用于上下文。</p> : null}
+            {searchResult?.state === "ready" && !records.length ? <p>{t("owner.personal.empty")}</p> : records.length ? <ul className="personal-records">{records.map(record => <li key={`${record.id}:${record.revision}`}><article><h3>{record.semanticKey}</h3><p className="personal-badge">{kindLabels[record.kind]} · {stateLabels[record.state]}{record.validUntil !== null && record.validUntil <= Date.now() ? " · 已过期" : ""}</p><p className="personal-body">{record.text}</p><p>{t("owner.personal.allowedFor")} {record.purposes.join("、")}</p><details><summary>{t("owner.personal.provenance")}</summary><dl><dt>来源</dt><dd>{actorLabels[record.source.actor]} · {record.source.namespace} / {record.source.eventId}</dd><dt>版本</dt><dd>{record.revision}</dd><dt>事项范围</dt><dd>{record.caseId ?? "当前空间"}</dd><dt>有效期</dt><dd>{record.validUntil === null ? "未设置" : new Date(record.validUntil).toLocaleString()}</dd><dt>派生来源</dt><dd>{record.source.derivedFrom.join("、") || "无"}</dd></dl></details>
               {record.state === "conflicted" ? <p>{t("owner.personal.conflict")}</p> : null}
-              <div className="personal-actions"><button className="btn" disabled={busy} onClick={() => edit(record)}>{t("owner.personal.edit")}</button><button className="btn" disabled={busy} onClick={() => { setDraft(emptyDraft()); setEditing(null); setDeleting(null); setPreview(null); setExportConsent(false); revokeExport(); setHistoryRecord(record.id); }}>版本历史</button>{record.state !== "confirmed" ? <button className="btn" disabled={busy} onClick={() => void run(epoch => recordAction(epoch, record, "confirm"))}>{t("owner.personal.confirm")}</button> : null}<button className="btn" disabled={busy} onClick={() => setDeleting(record)}>{t("owner.personal.delete")}</button></div>
+              <div className="personal-actions"><button className="btn" disabled={busy} onClick={() => edit(record)}>{t("owner.personal.edit")}</button><button className="btn" disabled={busy} onClick={() => { setDraft(emptyDraft()); setEditing(null); setDeleting(null); setPreview(null); setExportConsent(false); revokeExport(); cancelSearch(); setHistoryRecord(record.id); }}>版本历史</button>{record.state !== "confirmed" ? <button className="btn" disabled={busy} onClick={() => void run(epoch => recordAction(epoch, record, "confirm"))}>{t("owner.personal.confirm")}</button> : null}<button className="btn" disabled={busy} onClick={() => setDeleting(record)}>{t("owner.personal.delete")}</button></div>
               {deleting?.id === record.id ? <div role="group" aria-label={t("owner.personal.deleteConfirm")}><p>{t("owner.personal.deleteNotice")}</p><button className="btn" disabled={busy} onClick={() => void run(epoch => recordAction(epoch, record, "delete"))}>{t("owner.personal.deleteConfirm")}</button><button className="btn" disabled={busy} onClick={() => setDeleting(null)}>{t("owner.personal.cancel")}</button></div> : null}
-            </article></li>)}</ul>}</section></div>
+            </article></li>)}</ul> : null}
+            {searchResult?.state === "ready" && searchResult.nextCursor ? <button className="btn" disabled={busy} onClick={() => void run(epoch => searchPage(epoch, spaceId, appliedQuery.current, searchResult.nextCursor!))}>加载更多资料</button> : null}</section></div>
         <section className="personal-card"><h2>{t("owner.personal.preview")}</h2><p>{t("owner.personal.previewNotice")}</p><form onSubmit={event => { event.preventDefault(); void run(async epoch => { const data = await client.request<{ records: PersonalRecord[]; disclosure: false }>(api + "context-preview?" + new URLSearchParams({ spaceId, purpose, ...(previewCase ? { caseId: previewCase } : {}) })); if (epoch === generation.current) setPreview(data.records); }); }}><label htmlFor="personal-purpose">{t("owner.personal.previewPurpose")}</label><input id="personal-purpose" required maxLength={100} value={purpose} onChange={event => setPurpose(event.target.value)} /><label htmlFor="personal-preview-case">{t("owner.personal.previewCase")}</label><input id="personal-preview-case" maxLength={200} value={previewCase} onChange={event => setPreviewCase(event.target.value)} /><button className="btn" disabled={busy || !spaceId}>{t("owner.personal.previewButton")}</button></form>
           {preview !== null ? <div data-testid="personal-preview">{preview.length ? preview.map(record => <p key={record.id}>{record.semanticKey}：{record.text}</p>) : <p>{t("owner.personal.noContext")}</p>}</div> : null}</section>
         <section className="personal-card"><h2>{t("owner.personal.export")}</h2><p>{t("owner.personal.exportNotice")}</p><label><input type="checkbox" checked={exportConsent} onChange={event => setExportConsent(event.target.checked)} />{t("owner.personal.exportConsent")}</label><button className="btn" disabled={busy || !spaceId || !exportConsent} onClick={() => void run(download)}>{t("owner.personal.exportButton")}</button></section>

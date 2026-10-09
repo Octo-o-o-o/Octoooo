@@ -14,6 +14,7 @@ const responseContracts: Record<string, string> = {
   "personal.spaces": "owner/personal-spaces", "personal.createSpace": "owner/personal-space",
   "personal.records": "owner/personal-records", "personal.saveRecord": "owner/personal-record",
   "personal.recordHistory": "owner/personal-record-history", "personal.recordVersion": "owner/personal-record-version",
+  "personal.recordSearch": "owner/personal-record-search", "personal.rebuildSearch": "owner/personal-record-search",
   "personal.recordAction": "owner/personal-action", "personal.exportSpace": "owner/personal-export",
   "personal.contextPreview": "owner/personal-context",
   "sourceDelivery.accept": "source-delivery/receipt", "sourceDelivery.query": "source-delivery/query",
@@ -68,7 +69,8 @@ function contractLinks(root: string, path: string): Json {
     fixtures = ["protocol/docs/contracts/source-delivery/fixtures.json", "protocol/docs/contracts/source-delivery/jcs-vectors.json"];
   } else if (path.startsWith("owner/personal-")) {
     consumers = ["apps/gateway/src/gateway/personal-http.ts", "apps/web/src/owner/client.ts", "apps/web/src/owner/responses.ts"];
-    tests = path.includes("record-history") || path.includes("record-version") ? ["tests/personal-history.test.ts", "tests/personal-history-gateway.test.ts", "tests/personal-history-ui.test.ts"]
+    tests = path.includes("record-search") ? ["tests/personal-search.test.ts", "tests/personal-search-gateway.test.ts", "tests/personal-search-ui.test.ts"]
+      : path.includes("record-history") || path.includes("record-version") ? ["tests/personal-history.test.ts", "tests/personal-history-gateway.test.ts", "tests/personal-history-ui.test.ts"]
       : path.includes("dispatch") ? ["tests/personal-dispatch.test.ts", "tests/personal-dispatch-gateway.test.ts"]
       : path.includes("import") ? ["tests/personal-import.test.ts", "tests/personal-import-gateway.test.ts", "tests/personal-import-review.test.ts", "tests/personal-import-ui.test.ts"]
       : ["tests/personal-vault.test.ts", "tests/personal-vault-gateway.test.ts", "tests/personal-vault-ui.test.ts"];

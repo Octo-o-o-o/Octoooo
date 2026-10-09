@@ -1288,6 +1288,31 @@
       "websocketMessages": []
     },
     {
+      "id": "urn:octoooo:schema:owner-personal-record-search:1",
+      "schema": "../contracts/owner/personal-record-search.schema.json",
+      "sha256": "a9eaabed334c9501d1034a0934732188804e1bf9a82135072102cc98a1d96be7",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-search.test.ts",
+        "tests/personal-search-gateway.test.ts",
+        "tests/personal-search-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.recordSearch",
+        "personal.rebuildSearch"
+      ],
+      "websocketMessages": []
+    },
+    {
       "id": "urn:octoooo:schema:owner-personal-record-version:1",
       "schema": "../contracts/owner/personal-record-version.schema.json",
       "sha256": "0233d4f47bea2a8a7a441e72989f0d6c47ea2451178a1ef0d50afb930651ac2b",

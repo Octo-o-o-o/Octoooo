@@ -8,6 +8,8 @@ export const personalHttpRoutes = [
   { method: "GET", url: "/v3/owner/personal/spaces", useCase: "personal.spaces" },
   { method: "POST", url: "/v3/owner/personal/spaces", useCase: "personal.createSpace" },
   { method: "GET", url: "/v3/owner/personal/records", useCase: "personal.records" },
+  { method: "GET", url: "/v3/owner/personal/record-search", useCase: "personal.recordSearch" },
+  { method: "POST", url: "/v3/owner/personal/search-index", useCase: "personal.rebuildSearch" },
   { method: "GET", url: "/v3/owner/personal/record-history", useCase: "personal.recordHistory" },
   { method: "GET", url: "/v3/owner/personal/record-version", useCase: "personal.recordVersion" },
   { method: "POST", url: "/v3/owner/personal/records", useCase: "personal.saveRecord" },

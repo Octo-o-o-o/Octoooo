@@ -5,7 +5,7 @@
 
 ## 恢复与基线
 
-- 源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；本轮候选为此 HEAD 加工作区增量，尚无候选 SHA。
+- 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。其后检索增量仍在工作区；检查点不是验收候选或 RC。
 - 开始时已有未跟踪目录：`design-demos/`、`docs/plan/2026-10-09-complete-implementation/`，保留原状。
 - 源码恢复包：`artifacts/complete-upgrade-recovery/20261009/source.bundle`，SHA256 `8B0B39A60DB16977627CC83D04A464BD8FB0C5BF0B1545440E138B8C9ED551DB`。
 - 用户输入恢复包：`artifacts/complete-upgrade-recovery/20261009/user-inputs.tar`，SHA256 `D9608F7E835638571DDF471887CD8F7DEEC0634FF1370A935F99C9E8491EACDF`。
@@ -70,3 +70,19 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - Windows Playwright WebKit26.5的两条Blob音频测试仍真实失败，HTTP WAV对照可播放、无WebAudio fallback；baseline拦截时序已修。详见webkit-media-compatibility.md，不跳过或冒称Safari真机通过。
 - 版本历史已实施：不可变密文、真实迁移缺口、旧写者拒绝、原子擦除、只读Owner分页API和完整页面。源文件及证据字节保留规则加入.gitattributes，避免检出换行转换破坏冻结输入/日志hash。
 - 后续W03检索按冻结合同：默认严格vault仅解锁后内存索引，不持久化明文FTS/vector；完整10万数据/1GiB索引缓存/并发与延迟预算仍待实施验证。其余工作包和外部验收范围全部保留。
+
+## 当前持续推进点（2026-10-09，基础检查点之后）
+
+- 检索增量正在接线：Owner分页检索/重建合同、真实HTTP端点、UI进度与分页、纯内存索引、事务变更序号。尚未构建验证，不能沿用历史增量gate结论。
+- 默认共享索引预算512MiB、每批至多32条/约8ms；多空间缓存和预算耗尽调度正接受独立复核。实际总内存、十万条和API延迟仍未取得通过证据。
+- 压测生成器已规划100000条当前资料/20空间/中英各半/10%历史失效冲突；只执行了plan，未生成或测量。当前机器约28.8GiB内存，不等同8GiB参考节点；尚未接线的10GiB附件、Case事件和真实Agent连接不得用替代物结项。
+- 历史检查点后隔离e2e与native回归通过，证据为`20261009T121603705611Z-history-e2e`、`20261009T121621362432Z-history-native`；已归档原始日志。归档61项包含失败/诊断记录，不代表61项验收通过。
+- 当前分工：provider_research负责搜索服务/索引/变更触发器；traceability负责搜索UI和三引擎测试；baseline_inventory负责独立资源安全复核与压测生成器；主线负责协议/HTTP/API台账及整合验证。最终四角度review仍未开始。
+
+## 当前持续推进点（2026-10-09 20:37）
+
+- 搜索HTTP分页/权限/游标测试通过；新增搜索UI三引擎3/3通过。旧资料旅程首次8pass/1fail，揭示同代locked轮询会清空输入中的恢复口令，保留原始失败证据。
+- 锁态poll问题先以真实GET响应屏障复现，再修统一status接收逻辑；三引擎3/3通过，旧资料/导入/历史三引擎9/9通过。均对应稳定源码/制品；不以模拟状态或时间代替真实轮询。
+- 服务增量8文件92/92通过，`20261009T123502349532Z-personal-performance-safety-fixed`：出站按最多100个指定ID读取当前加密正文；context分组线性遍历；删除反向邻接遍历，仍原子清历史和来源/队列；本地提交立即销毁过时索引，跨SQLite连接在下一status/search/build检测水位清理。
+- `20261009T123648197877Z-search-integrated-gate`通过：119文件1452pass/2macOS skip，含build/lint/typecheck/client/boundaries/traceability。sourceChanged=true：逐文件核对唯一变化是执行期间更新的本台账`IMPLEMENTATION-STATUS.md`，生产/测试/构建输入未变；artifactChanged=true来自构建。保留原始标志，不称冻结候选验收。证据已归档73条（含红测、失败与诊断），不是73项产品验收。
+- 尚缺十万资料压测、实际总索引/缓存预算与8GiB参考节点、附件、完整历史往返、OS密钥材料保护与后续W04—W17。独立搜索审查继续；最终四角度review尚未开始。

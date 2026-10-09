@@ -29,10 +29,11 @@ export function selectPersonalContext(records: PersonalRecord[], purpose: string
     (r.validUntil === null || r.validUntil > now) && (r.caseId === null || r.caseId === caseId));
   const rank = (r: PersonalRecord): number => r.kind === "case_requirement" ? 5 : r.kind === "context" ? 4 :
     r.source.actor === "owner" && r.kind !== "observation" ? 3 : r.kind === "observation" ? 1 : 2;
-  const groups = new Map<string, PersonalRecord[]>();
-  for (const r of eligible) groups.set(r.semanticKey, [...(groups.get(r.semanticKey) ?? []), r]);
-  return [...groups.values()].flatMap(group => {
-    const top = Math.max(...group.map(rank));
-    return group.filter(r => rank(r) === top);
-  });
+  const groups = new Map<string, { rank: number; records: PersonalRecord[] }>();
+  for (const r of eligible) {
+    const priority = rank(r), group = groups.get(r.semanticKey);
+    if (!group || priority > group.rank) groups.set(r.semanticKey, { rank: priority, records: [r] });
+    else if (priority === group.rank) group.records.push(r);
+  }
+  return [...groups.values()].flatMap(group => group.records);
 }
