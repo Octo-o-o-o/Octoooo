@@ -1,0 +1,39 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w05-controlled-tools-development/controlled-reports.test.ts (15 tests | 3 failed) 2699ms
+   × UPGRADE.T04.820 official modern SDK receives only dual-authorized typed Case requirements via sole Dispatch 194ms
+   × UPGRADE.T04.820 official legacy SDK receives only dual-authorized typed Case requirements via sole Dispatch 138ms
+   × UPGRADE.T04.822 Case amendment after permit consumption rejects final bytes and retains unknown budget 137ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-controlled-tools-development/controlled-reports.test.ts > UPGRADE.T04.820 official modern SDK receives only dual-authorized typed Case requirements via sole Dispatch
+ FAIL  artifacts/w05-controlled-tools-development/controlled-reports.test.ts > UPGRADE.T04.820 official legacy SDK receives only dual-authorized typed Case requirements via sole Dispatch
+ FAIL  artifacts/w05-controlled-tools-development/controlled-reports.test.ts > UPGRADE.T04.822 Case amendment after permit consumption rejects final bytes and retains unknown budget
+ClientError: 事项包含尚未编译的硬约束，当前不能创建或执行该事项授权
+ ❯ assertCaseBinding apps/gateway/src/adapters/sqlite/personal-dispatch.ts:472:100
+    470|     authenticated.controlGeneration!==row.control_generation || authen…
+    471|     authenticated.hardConstraintsCount!==row.hard_constraints_count) t…
+    472|   if (!Number.isSafeInteger(row.hard_constraints_count) || row.hard_co…
+       |                                                                                                    ^
+    473| }
+    474| /** Internal restriction-only SQL boundary. Caller owns the same vault…
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:232:9
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalDispatch.createGrantAt apps/gateway/src/adapters/sqlite/personal-dispatch.ts:244:8
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-dispatch.ts:210:24
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-dispatch.ts:210:169
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:100:18
+ ❯ PersonalDispatch.createEnqueueAtomic apps/gateway/src/adapters/sqlite/personal-dispatch.ts:203:23
+ ❯ PersonalDataAccess.enqueue artifacts/w05-controlled-tools-development/personal-data-access.ts:222:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 15 passed (18)
+   Start at  04:32:04
+   Duration  5.02s (transform 448ms, setup 177ms, import 1.28s, tests 3.12s, environment 0ms)
+

@@ -1,6 +1,10 @@
 import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contracts/browser/owner";
 
 export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
+  if(path==="/v3/owner/personal/mcp-installations")return "personal-mcp-installations";
+  if(path==="/v3/owner/personal/mcp-families")return "personal-mcp-families";
+  if(method==="GET"&&path==="/v3/owner/personal/mcp-authorization-requests")return "personal-mcp-authorization-request";
+  if(method==="POST"&&path==="/v3/owner/personal/mcp-authorization-actions")return "personal-mcp-authorization-result";
   if(method==="POST"&&path==="/v3/owner/personal/native-status-reconcile")return "personal-dispatch";
   if(path==="/v3/owner/personal/native-status")return method==="GET"?"personal-native-status":method==="POST"?"personal-dispatch":null;
   if(method==="POST"&&path==="/v3/owner/personal/native-status-compile")return "personal-native-status-compile";

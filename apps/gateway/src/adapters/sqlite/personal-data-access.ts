@@ -1,3 +1,4 @@
+import {canonicalMcpUrl} from "../../modules/shared/mcp-oauth-url.js";
 import {DataOwnerReads} from "./data-owner-reads.js";
 import {appendDataGrantHistory,assertDataGrantTombstone} from "./data-grant-history.js";
 import type {MandateDataPresentation} from "./data-access-types.js";
@@ -24,7 +25,7 @@ export class PersonalDataAccess {
   }
   ownerRecordOptions(spaceId:string,query:string,limit=20,cursor?:string){const result=this.vault.searchRecords({spaceId,query,limit,...(cursor?{cursor}:{})});if(result.state!=="ready")return {state:result.state,spaceId,reason:result.reason};return {state:"ready" as const,spaceId,records:result.records.filter(r=>r.state==="confirmed").map(r=>({id:r.id,revision:r.revision,kind:r.kind,semanticKey:r.semanticKey,purposes:r.purposes,caseId:r.caseId,validUntil:r.validUntil})),nextCursor:result.nextCursor};}
   ownerReads(){return new DataOwnerReads(this.db,this.vault,this);}
-  ownerPrincipals(spaceId:string){this.vault.attachmentScope(spaceId);return {principals:[this.principal("anyvia.local.compiler"),this.principal("anyvia.local.owner")],otherPrincipals:"requires_trusted_registration" as const,externalDelivery:"not_attested" as const};}
+  ownerPrincipals(spaceId:string,after=""){this.vault.attachmentScope(spaceId);const page=this.principals.listAvailable?.(after,48)??{principals:[],nextAfter:null};return {principals:[...(after?[]:[this.principal("anyvia.local.compiler"),this.principal("anyvia.local.owner")]),...page.principals.map(p=>this.principal(p.id))],nextAfter:page.nextAfter,otherPrincipals:"requires_trusted_registration" as const,externalDelivery:"not_attested" as const};}
   readContextForOwner(spaceId:string,id:string){const context=this.context(spaceId,id,true),row=this.db.prepare("SELECT quarantined FROM personal_data_contexts WHERE id=?").get(id) as {quarantined:number};return {context,quarantined:!!row.quarantined||this.vault.status().restoreQuarantined};}
   receiptForOwner(context:DataCompiledContext){return this.receipt(context);}
   usesDatabase(db: Database.Database) { return this.db === db; }
@@ -36,11 +37,12 @@ export class PersonalDataAccess {
   private audit(op: string, objectId: string, revision: number, time: number) {
     this.db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES(?,?,?,?)").run(op, objectId, revision, time);
   }
+  private validAudience(value:string,locality:string){if(id(value))return true;if(locality==="local")return false;try{return canonicalMcpUrl(value,true)===value;}catch{return false;}}
   private principal(opaqueId: string): DataPrincipal {
     if (!id(opaqueId)) throw new ClientError("资料主体标识无效", 400);
     const p = this.principals.resolve(opaqueId);
     if (!p || p.id !== opaqueId || !integer(p.revision, 1) || !["local", "remote"].includes(p.locality) ||
-      ![p.providerId, p.installationId, p.hostKeyId, p.hostId, p.connectionId, p.sessionId, p.audience].every(id))
+      ![p.providerId, p.installationId, p.hostKeyId, p.hostId, p.connectionId, p.sessionId].every(id) || !this.validAudience(p.audience,p.locality))
       throw new ClientError("可信资料主体身份未就绪", 422);
     return structuredClone(p);
   }

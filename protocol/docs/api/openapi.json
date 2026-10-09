@@ -7697,10 +7697,675 @@
           }
         ]
       }
+    },
+    "/v3/owner/personal/mcp-installations": {
+      "get": {
+        "operationId": "personal.mcpInstallations.get",
+        "summary": "personal.mcpInstallations",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.mcpInstallations",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-owner-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Read bounded authenticated installation/family/consent metadata; no token secretion, dispatch or automatic permission."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-mcp-installations.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.mcpInstallations.post",
+        "summary": "personal.mcpInstallations",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.mcpInstallations",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-owner-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_mcp_installations",
+          "personal_mcp_authorizations",
+          "personal_mcp_families",
+          "personal_restrictions",
+          "personal_dispatches",
+          "personal_audit",
+          "personal_vault"
+        ],
+        "x-side-effects": [
+          "Explicit captured Owner boundary registration/consent/revocation; OAuth connection is separate from all data permissions. Revocation raises node restriction conservatively."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-mcp-installations.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/mcp-families": {
+      "get": {
+        "operationId": "personal.mcpFamilies.get",
+        "summary": "personal.mcpFamilies",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.mcpFamilies",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-owner-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Read bounded authenticated installation/family/consent metadata; no token secretion, dispatch or automatic permission."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-mcp-families.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.mcpFamilies.post",
+        "summary": "personal.mcpFamilies",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.mcpFamilies",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-owner-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_mcp_installations",
+          "personal_mcp_authorizations",
+          "personal_mcp_families",
+          "personal_restrictions",
+          "personal_dispatches",
+          "personal_audit",
+          "personal_mcp_tokens",
+          "personal_vault",
+          "personal_mcp_gc_state"
+        ],
+        "x-side-effects": [
+          "Explicit captured Owner boundary registration/consent/revocation; OAuth connection is separate from all data permissions. Revocation raises node restriction conservatively.",
+          "Explicit bounded maintenance erases expired authenticated material; live-family used-refresh/code replay evidence and family accounting remain."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-mcp-families.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/mcp-authorization-requests": {
+      "get": {
+        "operationId": "personal.mcpAuthorizationRequest.get",
+        "summary": "personal.mcpAuthorizationRequest",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.mcpAuthorizationRequest",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-owner-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Read bounded authenticated installation/family/consent metadata; no token secretion, dispatch or automatic permission."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-mcp-authorization-request.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/mcp-authorization-actions": {
+      "post": {
+        "operationId": "personal.mcpAuthorizationDecision.post",
+        "summary": "personal.mcpAuthorizationDecision",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.mcpAuthorizationDecision",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-owner-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_mcp_installations",
+          "personal_mcp_authorizations",
+          "personal_mcp_families",
+          "personal_restrictions",
+          "personal_dispatches",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Explicit captured Owner boundary registration/consent/revocation; OAuth connection is separate from all data permissions. Revocation raises node restriction conservatively."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-mcp-authorization-result.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/.well-known/oauth-authorization-server": {
+      "get": {
+        "operationId": "mcp.authorizationMetadata.get.0",
+        "summary": "mcp.authorizationMetadata",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.authorizationMetadata",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/.well-known/oauth-authorization-server/*": {
+      "get": {
+        "operationId": "mcp.authorizationMetadata.get.1",
+        "summary": "mcp.authorizationMetadata",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.authorizationMetadata",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/.well-known/oauth-protected-resource": {
+      "get": {
+        "operationId": "mcp.resourceMetadata.get.2",
+        "summary": "mcp.resourceMetadata",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.resourceMetadata",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/.well-known/oauth-protected-resource/*": {
+      "get": {
+        "operationId": "mcp.resourceMetadata.get.3",
+        "summary": "mcp.resourceMetadata",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.resourceMetadata",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v3/mcp/oauth/authorize": {
+      "get": {
+        "operationId": "mcp.authorize.get.4",
+        "summary": "mcp.authorize",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.authorize",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_mcp_authorizations",
+          "personal_mcp_families",
+          "personal_mcp_tokens",
+          "personal_restrictions",
+          "personal_dispatches",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Creates only a short pending authorization and redirects to explicit Owner consent. No implicit DataGrant or access token."
+        ],
+        "responses": {
+          "303": {
+            "description": "Redirect to configured Owner approval; no token issued"
+          },
+          "default": {
+            "description": "Rejected exact client/PKCE/resource or limit"
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v3/mcp/oauth/token": {
+      "post": {
+        "operationId": "mcp.token.post.5",
+        "summary": "mcp.token",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.token",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_mcp_authorizations",
+          "personal_mcp_families",
+          "personal_mcp_tokens",
+          "personal_restrictions",
+          "personal_dispatches",
+          "personal_audit",
+          "personal_vault",
+          "personal_mcp_gc_state"
+        ],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Bounded form and exact client/resource/PKCE. Single-use rotation/replay revocation commits before error; invalidation cancels active leases; bounded expired-material maintenance retains live-family replay evidence."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "requestBody": {
+          "required": true,
+          "description": "Bounded form; exact grant-type fields and duplicate-parameter rejection are enforced by personal-mcp-oauth-http",
+          "content": {
+            "application/x-www-form-urlencoded": {}
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "options": {
+        "operationId": "mcp.oauthPreflight.options.6",
+        "summary": "mcp.oauthPreflight",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.oauthPreflight",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v3/mcp/oauth/revoke": {
+      "post": {
+        "operationId": "mcp.revoke.post.7",
+        "summary": "mcp.revoke",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.revoke",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_mcp_authorizations",
+          "personal_mcp_families",
+          "personal_mcp_tokens",
+          "personal_restrictions",
+          "personal_dispatches",
+          "personal_audit",
+          "personal_vault"
+        ],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Bounded form and exact client/resource/PKCE. Single-use rotation/replay revocation commits before error; invalidation cancels active leases; bounded expired-material maintenance retains live-family replay evidence."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "requestBody": {
+          "required": true,
+          "description": "Bounded form; exact grant-type fields and duplicate-parameter rejection are enforced by personal-mcp-oauth-http",
+          "content": {
+            "application/x-www-form-urlencoded": {}
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "options": {
+        "operationId": "mcp.oauthPreflight.options.8",
+        "summary": "mcp.oauthPreflight",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.oauthPreflight",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v3/mcp": {
+      "post": {
+        "operationId": "mcp.resource.post.9",
+        "summary": "mcp.resource",
+        "description": "Actor: mcp-installation. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.resource",
+        "x-actor": "mcp-installation",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_dispatch_clock",
+          "personal_dispatches",
+          "personal_objects",
+          "personal_data_reservations",
+          "personal_data_budget",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Official MCP SDK wire; final opaque identity recheck and sole Dispatch admission/consume/unknown. Handoff is not remote consumption."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "security": [
+          {
+            "mcpInstallationBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "options": {
+        "operationId": "mcp.resourcePreflight.options.10",
+        "summary": "mcp.resourcePreflight",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.resourcePreflight",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "get": {
+        "operationId": "mcp.resourceRejectMethod.get.11",
+        "summary": "mcp.resourceRejectMethod",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.resourceRejectMethod",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Configured resource GET and DELETE return 405 with Allow: POST, OPTIONS; no session resume or deletion."
+        ],
+        "responses": {
+          "405": {
+            "description": "Only POST and OPTIONS admitted; no GET stream or DELETE session"
+          },
+          "default": {
+            "description": "Rejected configured path/Host/Origin"
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "delete": {
+        "operationId": "mcp.resourceRejectMethod.delete.12",
+        "summary": "mcp.resourceRejectMethod",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "mcp.resourceRejectMethod",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-mcp-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Exact configured URL only; no Owner bearer or invented provider trust.",
+          "Configured resource GET and DELETE return 405 with Allow: POST, OPTIONS; no session resume or deletion."
+        ],
+        "responses": {
+          "405": {
+            "description": "Only POST and OPTIONS admitted; no GET stream or DELETE session"
+          },
+          "default": {
+            "description": "Rejected configured path/Host/Origin"
+          }
+        },
+        "x-protocol": "OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection",
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
     }
   },
   "components": {
     "securitySchemes": {
+      "mcpInstallationBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Short-lived audience-bound OAuth installation token; never Owner token. Separate exact DataGrants are still required."
+      },
       "ownerBearer": {
         "type": "http",
         "scheme": "bearer",

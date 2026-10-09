@@ -21,6 +21,7 @@ const responseContracts: Record<string, string> = {
  "personal.humanSource":"owner/personal-human-source",
  "personal.decisionSession":"owner/personal-decision-session",
 
+ "personal.mcpInstallations":"owner/personal-mcp-installations","personal.mcpFamilies":"owner/personal-mcp-families","personal.mcpAuthorizationRequest":"owner/personal-mcp-authorization-request","personal.mcpAuthorizationDecision":"owner/personal-mcp-authorization-result",
  "personal.dataGrantList":"owner/personal-data-grant-list","personal.dataGrantBudget":"owner/personal-data-grant-budget","personal.dataGrantHistory":"owner/personal-data-grant-history","personal.dataGrantVersion":"owner/personal-data-grant-version","personal.dataContextList":"owner/personal-data-context-list","personal.dataContextReceipt":"owner/personal-data-context-receipt","personal.dataPrincipals":"owner/personal-data-principals","personal.dataRecordOptions":"owner/personal-data-record-options","personal.dataGrant":"owner/personal-data-grant","personal.dataContext":"owner/personal-data-context",
  "personal.reconcileNativeStatus":"owner/personal-dispatch",
  "personal.nativeStatus":"owner/personal-native-status","personal.compileNativeStatus":"owner/personal-native-status-compile","personal.submitNativeStatus":"owner/personal-dispatch",
@@ -92,7 +93,8 @@ function contractLinks(root: string, path: string): Json {
     fixtures = ["protocol/docs/contracts/source-delivery/fixtures.json", "protocol/docs/contracts/source-delivery/jcs-vectors.json"];
   } else if (path.startsWith("owner/personal-")) {
     consumers = ["apps/gateway/src/gateway/personal-http.ts", "apps/web/src/owner/client.ts", "apps/web/src/owner/responses.ts"];
-    tests = path.includes("local-unlock") ? ["tests/personal-local-unlock.test.ts", "tests/personal-local-unlock-gateway.test.ts", "tests/personal-local-unlock-ui.test.ts"]
+    tests = path.includes("personal-mcp") ? ["tests/personal-mcp-identity.test.ts", "tests/personal-mcp-identity-http.test.ts", "tests/personal-mcp-identity-ui.test.ts"]
+      : path.includes("local-unlock") ? ["tests/personal-local-unlock.test.ts", "tests/personal-local-unlock-gateway.test.ts", "tests/personal-local-unlock-ui.test.ts"]
       : path.includes("personal-case") ? ["tests/personal-cases.test.ts", "tests/personal-cases-gateway.test.ts", "tests/personal-cases-boundary.test.ts", "tests/personal-cases-ui.test.ts"]
       : path.includes("attachment") ? ["tests/personal-attachments.test.ts", "tests/personal-attachments-gateway.test.ts", "tests/personal-attachments-ui.test.ts"]
       : path.includes("record-search") ? ["tests/personal-search.test.ts", "tests/personal-search-gateway.test.ts", "tests/personal-search-ui.test.ts"]
@@ -175,16 +177,23 @@ export function apiDocuments(root: string): Record<string, Json> {
       operation.responses = { "200": { description: "Authenticated original file stream; truncation or authentication failure is not a completed download.", content: { "application/octet-stream": { schema: { type: "string", format: "binary" } } } }, default: { description: "Owner, vault, scope, revision or storage check rejected." } };
     }
     if (entry.useCase === "personal.uploadAttachment") operation.requestBody = { required: true, content: { "application/octet-stream": { schema: { type: "string", format: "binary" } } } };
+    if(entry.useCase.startsWith("mcp.")){
+      operation["x-protocol"]="OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection";
+      if(entry.useCase==="mcp.token"||entry.useCase==="mcp.revoke")operation.requestBody={required:true,description:"Bounded form; exact grant-type fields and duplicate-parameter rejection are enforced by personal-mcp-oauth-http",content:{"application/x-www-form-urlencoded":{}}};
+      if(entry.useCase==="mcp.authorize")operation.responses={"303":{description:"Redirect to configured Owner approval; no token issued"},default:{description:"Rejected exact client/PKCE/resource or limit"}};
+      if(entry.useCase==="mcp.resourceRejectMethod")operation.responses={"405":{description:"Only POST and OPTIONS admitted; no GET stream or DELETE session"},default:{description:"Rejected configured path/Host/Origin"}};
+    }
     if (entry.actor.startsWith("owner")) operation.security = [{ ownerBearer: [] }];
     else if (entry.actor.startsWith("source")) operation.security = [{ sourceBearer: [] }];
     else if (entry.actor.startsWith("device")) operation.security = [{ deviceBearer: [], deviceId: [] }];
+    else if(entry.actor==="mcp-installation")operation.security=[{mcpInstallationBearer:[]}];
     else operation.security = [];
     if (!schema && !entry.useCase.startsWith("static.")) operation["x-response-validation"] = "See the named runtime handler and contract index; this operation index does not invent a permissive response schema.";
     const item = paths[path] ?? {}; assert(!item[method], `Duplicate operation ${method} ${path}`); item[method] = operation; paths[path] = item;
   }
   const openapi: Json = { openapi: "3.1.1", info: { title: "Anyvia Gateway HTTP operation index", version: "0.1.0-local.1", description: "Generated from the checked entry ledger and runtime route registry. Path versions, negotiated protocol versions and resource schema versions are separate. An operation without content schema is indexed, not claimed to have complete wire schema coverage." },
     jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema", paths,
-    components: { securitySchemes: { ownerBearer: { type: "http", scheme: "bearer", description: "Owner management trust domain only; never send through Device SDK." }, sourceBearer: { type: "http", scheme: "bearer" }, deviceBearer: { type: "http", scheme: "bearer" }, deviceId: { type: "apiKey", in: "header", name: "X-Octo-Device-Id" } } },
+    components: { securitySchemes: { mcpInstallationBearer:{type:"http",scheme:"bearer",description:"Short-lived audience-bound OAuth installation token; never Owner token. Separate exact DataGrants are still required."}, ownerBearer: { type: "http", scheme: "bearer", description: "Owner management trust domain only; never send through Device SDK." }, sourceBearer: { type: "http", scheme: "bearer" }, deviceBearer: { type: "http", scheme: "bearer" }, deviceId: { type: "apiKey", in: "header", name: "X-Octo-Device-Id" } } },
     "x-version-negotiation": { rest: "Octoooo-Protocol-Version / Accept; 1.0.0 and 1.1.0", sync: "schema_version 1.2.0", consumption: "Octoooo-Consumption-Version: 1", package: "independently versioned local candidate" },
     "x-specification": "https://spec.openapis.org/oas/v3.1.1.html" };
   const messages: Record<string, Json> = {}, operations: Record<string, Json> = {};

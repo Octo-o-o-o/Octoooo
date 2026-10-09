@@ -1,3 +1,7 @@
+import {PersonalMcpIdentity} from "../adapters/sqlite/personal-mcp-identity.js";
+import {PersonalMcpConsumer} from "../adapters/sqlite/personal-mcp-consumer.js";
+import {PersonalMcpHttpRuntime} from "./personal-mcp-http.js";
+import {PersonalMcpOAuthHttp} from "./personal-mcp-oauth-http.js";
 import {PersonalNativeStatusCompiler} from "../adapters/sqlite/personal-native-status-compiler.js";
 import {PersonalNativeStatus} from "../adapters/sqlite/personal-native-status.js";
 import {mandateOperationTargets,attachMandateOperationAuthentication} from "./mandate-operation-authentication.js";
@@ -60,20 +64,24 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   usage.importLegacy(store.listQuotaWindows()); usage.compactToLatestSample(); usage.forgetSubscriptionTokens();
   const sync = new ConsistentSync(new SqliteSyncRepository(store), authorization, observations, usage);
   const personal = new PersonalVault(store.database);
-  const personalData = new PersonalDataAccess(store.database,personal,new LocalDataPrincipals(personal));
+  const personalMcpIdentity=config.personalMcp?new PersonalMcpIdentity(store.database,personal,config.personalMcp,()=>createHash("sha256").update(config.ownerToken).digest("hex")):null;
+  const personalData = new PersonalDataAccess(store.database,personal,new LocalDataPrincipals(personal,personalMcpIdentity??undefined));
   const personalCases = new PersonalCases(store.database, personal);
   const nativeStatusCompiler:PersonalNativeStatusCompiler=new PersonalNativeStatusCompiler(store.database,personal,{statusBinding:(id)=>personalHuman.broker.statusBinding(id)});
   const personalMandates = new PersonalMandates(store.database, personal,nativeStatusCompiler);
   const personalHuman:PersonalHumanRuntime=new PersonalHumanRuntime(store.database,personal,personalCases,agentInput,()=>createHash("sha256").update(config.ownerToken).digest("hex"),config.personalWebAuthn,mandateOperationTargets(store.database,personalMandates));
   attachMandateOperationAuthentication(personalMandates,personalHuman);
   const personalDispatch = new PersonalDispatch(store.database, personal, undefined, personalMandates,personalHuman.decisions);
+  const personalMcpConsumer=personalMcpIdentity?new PersonalMcpConsumer(store.database,personalMcpIdentity,personalData,personalDispatch):null;
+  const personalMcpHttp=personalMcpIdentity&&personalMcpConsumer&&config.personalMcp?new PersonalMcpHttpRuntime(personalMcpIdentity,personalMcpConsumer,config.personalMcp):null;
+  const personalMcpOAuthHttp=personalMcpIdentity?new PersonalMcpOAuthHttp(personalMcpIdentity):null;
   personalMandates.attachDataAccess(personalData);personalDispatch.attachDataAccess(personalData);
   personalHuman.attachNativeStatus(new PersonalNativeStatus(store.database,personal,nativeStatusCompiler,personalMandates,personalDispatch,agentInput));
   const personalImport = new PersonalImport(store.database, personal);
   const personalAttachments = new PersonalAttachments(store.database, personal, `${config.databasePath}.attachments`);
   const personalLocalUnlock = process.platform === "darwin" ? new OSLocalUnlockService(store.database, personal, new MacDataProtectionProvider(desktopHost, config.personalLocalUnlock === true), config.personalLocalUnlock === true) : new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
   const personalExport = new PersonalExport(store.database, personal);
-  return { personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
+  return { personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
 }
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {

@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-mcp-identity.test.ts" "tests/personal-mcp-identity-http.test.ts" "tests/personal-mcp-consumer.test.ts" "tests/personal-mcp-delivery.test.ts" "tests/personal-mcp-gateway-consumer.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  5 passed (5)
+      Tests  49 passed (49)
+   Start at  04:10:57
+   Duration  14.06s (transform 3.22s, setup 400ms, import 10.91s, tests 14.98s, environment 1ms)
+

@@ -1,0 +1,12 @@
+$ vitest run --project node --maxWorkers=2 "tests/transport-parity.test.ts" "tests/personal-mandates-gateway.test.ts" "tests/personal-mcp-gateway-consumer.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"error","event":"gateway.internal","message":"URI malformed"}
+{"level":"error","event":"gateway.internal","message":"URI malformed"}
+
+ Test Files  3 passed (3)
+      Tests  9 passed (9)
+   Start at  04:22:39
+   Duration  11.67s (transform 3.59s, setup 301ms, import 11.95s, tests 9.38s, environment 0ms)
+

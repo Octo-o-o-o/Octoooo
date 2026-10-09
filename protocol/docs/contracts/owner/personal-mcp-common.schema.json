@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-mcp-common:1",
+  "$defs": {
+    "installation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "clientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "nodeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "state": {
+          "enum": [
+            "active",
+            "revoked"
+          ]
+        },
+        "providerEvidence": {
+          "const": "owner_registered_unverified"
+        },
+        "createdAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "providerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "redirectUris": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "clientType": {
+          "enum": [
+            "public",
+            "confidential"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "clientId",
+        "revision",
+        "ownerId",
+        "nodeId",
+        "state",
+        "providerEvidence",
+        "createdAt",
+        "label",
+        "providerId",
+        "redirectUris",
+        "clientType"
+      ]
+    },
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "providerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "installationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "hostKeyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "hostId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "locality": {
+          "enum": [
+            "local",
+            "remote"
+          ]
+        },
+        "audience": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "id",
+        "providerId",
+        "installationId",
+        "hostKeyId",
+        "hostId",
+        "connectionId",
+        "sessionId",
+        "revision",
+        "locality",
+        "audience"
+      ]
+    },
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "installationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "principal": {
+          "$ref": "urn:octoooo:schema:owner-personal-mcp-common:1#/$defs/principal"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "revoked"
+          ]
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resource": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
+        "scope": {
+          "const": "data:read"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "quarantined": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "installationId",
+        "principal",
+        "state",
+        "expiresAt",
+        "resource",
+        "scope",
+        "available",
+        "quarantined"
+      ]
+    }
+  }
+}

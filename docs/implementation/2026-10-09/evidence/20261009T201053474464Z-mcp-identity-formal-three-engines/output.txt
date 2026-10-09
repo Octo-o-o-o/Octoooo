@@ -1,0 +1,10 @@
+$ vitest run --config vitest.browser.config.ts "tests/personal-mcp-identity-ui.test.ts" "--maxWorkers=1"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  3 passed (3)
+      Tests  3 passed (3)
+   Start at  04:10:57
+   Duration  31.31s (transform 6.16s, setup 356ms, import 18.60s, tests 11.66s, environment 0ms)
+

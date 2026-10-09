@@ -1,0 +1,21 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-backup.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-backup.test.ts [ artifacts/personal-key-rotation-development/tests/personal-key-rotation-backup.test.ts ]
+Error: Cannot find package '@anyvia/contracts/types' imported from C:/WorkSpace/Octoooo/artifacts/personal-key-rotation-development/runtime/src/modules/identity/domain/profile.ts
+ ❯ artifacts/personal-key-rotation-development/runtime/src/modules/identity/domain/profile.ts:2:1
+
+ ❯ artifacts/personal-key-rotation-development/runtime/src/modules/identity/application/service.ts:5:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  35 passed (35)
+   Start at  04:25:23
+   Duration  89.31s (transform 2.46s, setup 414ms, import 8.12s, tests 77.07s, environment 2ms)
+

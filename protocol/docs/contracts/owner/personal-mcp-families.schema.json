@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-mcp-families:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "families": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "urn:octoooo:schema:owner-personal-mcp-common:1#/$defs/family"
+          }
+        },
+        "nextAfter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "families",
+        "nextAfter"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "revoked": {
+          "const": true
+        }
+      },
+      "required": [
+        "revoked"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tokensRemoved",
+        "requestsRemoved",
+        "batchLimit",
+        "retainedReplayEvidence"
+      ],
+      "properties": {
+        "tokensRemoved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "requestsRemoved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "batchLimit": {
+          "const": 32
+        },
+        "retainedReplayEvidence": {
+          "const": true
+        }
+      }
+    }
+  ]
+}

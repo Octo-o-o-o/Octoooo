@@ -307,7 +307,7 @@ export interface PersonalDataGrantList {spaceId:string;kind:PersonalDataGrantKin
 export interface PersonalDataBudget {spaceId:string;id:string;grantRevision:number;maxUses:number;maxBytes:number;uses_reserved:number;bytes_reserved:number;uses_consumed:number;bytes_consumed:number}
 export interface PersonalDataHistory {spaceId:string;id:string;currentRevision:number;firstAvailableRevision:number;earlierHistoryUnavailable:boolean;entries:Array<{revision:number}>;nextCursor:string|null}
 export interface PersonalDataGrantVersion {historical:true;grant:PersonalDataGrant}
-export interface PersonalDataPrincipals {principals:PersonalDataPrincipal[];otherPrincipals:"requires_trusted_registration";externalDelivery:"not_attested"}
+export interface PersonalDataPrincipals {principals:PersonalDataPrincipal[];nextAfter:string|null;otherPrincipals:"requires_trusted_registration";externalDelivery:"not_attested"}
 export interface PersonalDataContextReceipt {id:string;digest:string;byteLength:number;recordCount:number;expiresAt:number;disclosure:"not_sent"|"queued"|"unknown"|"handed_to_host"}
 export type PersonalDataContextView={id:string;spaceId:string;state:"erased";disclosure:PersonalDataContextReceipt["disclosure"]}|{id:string;spaceId:string;state:"retained"|"quarantined";receipt:PersonalDataContextReceipt;scope:{caseId:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:PersonalDataField[];processorGrantId:string;disclosureGrantId:string;recipient:PersonalDataPrincipal}};
 export interface PersonalDataContextList {spaceId:string;contexts:PersonalDataContextView[];nextCursor:string|null}
@@ -315,6 +315,13 @@ export interface PersonalDataContextList {spaceId:string;contexts:PersonalDataCo
 export interface PersonalDataRecordOption {id:string;revision:number;kind:PersonalRecord["kind"];semanticKey:string;purposes:string[];caseId:string|null;validUntil:number|null}
 export type PersonalDataRecordOptions={state:"ready";spaceId:string;records:PersonalDataRecordOption[];nextCursor:string|null}|{state:"not_ready";spaceId:string;reason:"building"|"budget_limited"|"stale"|"failed"};
 
+export interface PersonalMcpInstallation {id:string;clientId:string;revision:number;ownerId:string;nodeId:string;state:"active"|"revoked";providerEvidence:"owner_registered_unverified";createdAt:number;label:string;providerId:string;redirectUris:string[];clientType:"public"|"confidential"}
+export interface PersonalMcpInstallationList {installations:Array<PersonalMcpInstallation&{quarantined:boolean}>;nextAfter:string|null}
+export interface PersonalMcpRegistration {installation:PersonalMcpInstallation;clientSecret?:string}
+export interface PersonalMcpFamily {id:string;installationId:string;principal:PersonalDataPrincipal;state:"active"|"revoked";expiresAt:number;resource:string;scope:"data:read";available:boolean;quarantined:boolean}
+export interface PersonalMcpFamilies {families:PersonalMcpFamily[];nextAfter:string|null}
+export interface PersonalMcpAuthorizationRequest {id:string;revision:number;state:"pending"|"approved"|"denied"|"used";expiresAt:number;resource:string;issuer:string;scope:"data:read";maxFamilyLifetimeSeconds:number;redirectUri:string;installation:PersonalMcpInstallation}
+export interface PersonalMcpAuthorizationResult {redirect:string}
 export interface PersonalNativeStatusCompilation {id:string;caseId:string;spaceId:string;expiresAt:number;action:{id:string;kind:"query_status";purpose:string;compiledActionRef:string;maxCostMicros:0;workUnits:1};effectPresentation:PersonalMandateEffectPresentation}
 export interface PersonalNativeStatusReceipt {dispatchId:string;sourceRegistrationId:string;instanceEpoch:string;threadId:string;operation:"thread/read";status:"notLoaded"|"idle"|"active"|"systemError";observedAt:number;executionOutcome:"not_reported"}
 export interface PersonalNativeStatusResult {id:string;caseId:string;spaceId:string;dispatch:{id:string;state:PersonalDispatchState;revision:number};receipt:PersonalNativeStatusReceipt|null;executionOutcome:"not_reported"}

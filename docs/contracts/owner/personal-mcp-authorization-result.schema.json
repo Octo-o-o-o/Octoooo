@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-mcp-authorization-result:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "redirect": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048
+    }
+  },
+  "required": [
+    "redirect"
+  ]
+}

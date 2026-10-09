@@ -1,0 +1,284 @@
+Running pinned source check: gate
+$ pnpm build && pnpm lint && pnpm typecheck && pnpm check:web-client && pnpm check:boundaries && pnpm check:upgrade-traceability && pnpm test
+$ pnpm build:packages && pnpm --filter @anyvia/web build && pnpm --filter @anyvia/gateway build && node scripts/build-legacy-entrypoints.mjs
+$ pnpm --filter @anyvia/contracts --filter @anyvia/client --filter @anyvia/connector-api run build
+Scope: 3 of 6 workspace projects
+protocol build$ tsx ../scripts/build-architecture-package.ts
+protocol build: {"output":"C:\\WorkSpace\\Octoooo\\protocol\\generated","schemas":134,"files":217,"mirrors":"matched","sharedFixtures":"matched"}
+protocol build: Done
+packages/client build$ tsc -p tsconfig.json
+packages/connector-api build$ tsc -p tsconfig.json
+packages/connector-api build: Done
+packages/client build: Done
+$ pnpm build:device && pnpm build:owner
+$ node ../../scripts/build-react-web.mjs device
+vite v8.3.1 building client environment for device...
+transforming...
+✓ 47 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/device/sw.js                            0.33 kB
+dist/device/index.html                       0.51 kB │ gzip:   0.35 kB
+dist/device/favicon.svg                      0.58 kB │ gzip:   0.35 kB
+dist/device/icons/icon.svg                   0.58 kB │ gzip:   0.36 kB
+dist/device/offline.html                     0.75 kB │ gzip:   0.49 kB
+dist/device/manifest.webmanifest             0.96 kB
+dist/device/anyvia-device-sw.js              1.13 kB
+dist/device/icons/icon-192.png               5.91 kB
+dist/device/icons/icon-maskable-512.png     13.20 kB
+dist/device/icons/icon-512.png              19.58 kB
+dist/device/assets/index-B8wkHL5T.css       13.48 kB │ gzip:   3.79 kB
+dist/device/assets/index-Cj5K7hxq.js     1,626.16 kB │ gzip: 224.52 kB │ map: 5,314.74 kB
+
+✓ built in 355ms
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+$ node ../../scripts/build-react-web.mjs owner
+vite v8.3.1 building client environment for owner...
+transforming...
+✓ 105 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/owner/index.html                       0.58 kB │ gzip:   0.34 kB
+dist/owner/offline/index.html               0.74 kB │ gzip:   0.42 kB
+dist/owner/offline/drafts-sw.js             1.67 kB
+dist/owner/assets/client-jJoSvtIo.css       0.39 kB │ gzip:   0.20 kB
+dist/owner/assets/offline-gCzWprW8.css      0.68 kB │ gzip:   0.39 kB
+dist/owner/assets/owner-CQguIEca.css       20.80 kB │ gzip:   5.14 kB
+dist/owner/assets/offline-zzyRYZXg.js       6.03 kB │ gzip:   2.76 kB │ map:    15.94 kB
+dist/owner/assets/client-CvIBLbsV.js      249.62 kB │ gzip:  78.71 kB │ map: 1,132.32 kB
+dist/owner/assets/owner-DpqtKHlI.js     3,027.57 kB │ gzip: 322.98 kB │ map: 9,109.93 kB
+
+✓ built in 628ms
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+$ tsc -p tsconfig.json && node ../../scripts/copy-avatar-decoder.mjs --gateway
+$ eslint .
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+$ tsc -p tsconfig.json --noEmit
+$ tsx scripts/build-web-client.ts --check
+$ tsx scripts/workspace-boundaries.ts
+{"packages":5,"files":402,"edges":1722}
+$ node scripts/check-upgrade-traceability.mjs
+Traceability structure and evidence bindings valid. This is not product acceptance.
+$ vitest run --project node --maxWorkers=2
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-audit"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-sqlite-audit"}
+{"level":"error","event":"gateway.internal","message":"injected-sqlite-audit"}
+{"level":"error","event":"journal.jsonl","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-precommit"}
+{"level":"error","event":"journal.jsonl","message":"injected-jsonl"}
+{"level":"error","event":"journal.jsonl","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-precommit"}
+{"level":"error","event":"gateway.internal","message":"injected-precommit"}
+{"level":"error","event":"journal.jsonl","message":"持久化文件不安全"}
+{"level":"error","event":"journal.jsonl","message":"持久化文件不安全"}
+{"level":"info","event":"source.attention_retry","reason":"publication_or_storage_unavailable"}
+{"fixture":"10000 responsibilities/20000 AEAD versions","prepareMs":3951.097600000001,"maxEventLoopGapMs":25.59269999999742,"turns":404,"batches":405,"rss":244441088}
+$ tsx src/preflight.ts "--" "--env-file" "C:\\Users\\satan\\AppData\\Local\\Temp\\octoooo-preflight-isolate-d591d066fecc35e40304107c\\.env"
+$ tsx src/preflight.ts "--" "--env-file" "C:\\Users\\satan\\AppData\\Local\\Temp\\octoooo-preflight-cli-type-40308ee5f53571ebbfad201e\\web"
+$ tsx src/preflight.ts "--" "--env-file" "C:\\Users\\satan\\AppData\\Local\\Temp\\octoooo-preflight-cli-type-40308ee5f53571ebbfad201e\\env dir with space"
+$ tsx scripts/env-init.ts "--" "--env-file" "C:\\WorkSpace\\Octoooo\\.env.p0cli-23472"
+$ tsx scripts/env-init.ts "--" "--env-file" "--replace"
+--env-file 缺少参数值
+--db-path 缺少参数值
+--host 缺少参数值
+--callback-base 缺少参数值
+未知参数 --not-a-flag
+重复参数 --host
+--port 必须是 1-65535 的无前导零十进制整数
+未知参数 --weird
+$ tsx scripts/env-init.ts "--" "--env-file=C:\\WorkSpace\\Octoooo\\.env.p0eq-23472" "--replace"
+{"level":"error","event":"gateway.internal","message":"grant write failed"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-legacy","conversation_id":"f7f4d505-1854-4a98-bb8c-4645b4d25fef","turn_id":"6690c629-e2a6-48b6-881a-e40d9a08d247","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-granted","conversation_id":"66ce75d7-9f71-40a5-8fe2-97e50ec7574c","turn_id":"a26fdd2c-1702-4ae8-a097-bbad4c83b4f7","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-granted","conversation_id":"66ce75d7-9f71-40a5-8fe2-97e50ec7574c","turn_id":"5139a377-7320-4789-ab52-a2e5e8af543e","intent":"tasks.needs_attention","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-granted","conversation_id":"66ce75d7-9f71-40a5-8fe2-97e50ec7574c","turn_id":"4f14b1a2-c0a8-4eea-b42b-ee12c674314d","intent":"tasks.history","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-granted","conversation_id":"66ce75d7-9f71-40a5-8fe2-97e50ec7574c","turn_id":"abd997e0-d4f2-4d8c-b230-cacb9c0df54b","intent":"item.detail","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-granted","conversation_id":"0f40995f-5c43-4f97-8fce-5b428a9d665f","turn_id":"d741b70a-20b2-4d72-87d8-ea7ae2c95de8","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-identity","conversation_id":"03cea4bf-e2e4-48a8-8f98-f8d9594762d5","turn_id":"f3f8c311-cecc-4837-a210-816efbe0c960","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-identity","conversation_id":"425ae5b1-8788-4dd0-a4ce-5bc334206ef9","turn_id":"72001a8a-2a0f-469b-b702-48759d9c63a6","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-display","audio_id":"af1390f8-c535-407a-960f-fd2e8687da2b","mode":"assistant","bytes":16000,"duration_ms":500,"status":"recognized","stt_ms":104,"stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"voice-display","conversation_id":"04c01465-92c6-4551-bddb-faa637f91436","turn_id":"59905b20-e926-4e5f-9f01-00e8d06f788b","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-happy","audio_id":"890e726d-ba1b-401c-932e-68b822672fb0","mode":"assistant","bytes":16000,"duration_ms":500,"status":"recognized","stt_ms":95,"stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"voice-happy","conversation_id":"90c22932-c801-4241-a25d-ff5f89c9e470","turn_id":"46c86a82-4ac2-41a0-bbad-c01a7c623a3f","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-edges","audio_id":"f398930a-0b6c-45af-881a-e4092418f994","mode":"assistant","bytes":4800,"duration_ms":150,"status":"failed","code":"too_short"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-edges","audio_id":"f7a3088f-ac27-4647-bc40-5f8ceb53967c","mode":"assistant","bytes":16000,"duration_ms":500,"status":"failed","code":"silent"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-edges","audio_id":"ddd6c6fa-bd6a-472a-8544-bdc081f380d3","mode":"assistant","bytes":48000,"duration_ms":1500,"status":"failed","code":"too_long"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-echo","audio_id":"80c59522-550a-4820-8453-0d1a03926a91","mode":"assistant","bytes":16000,"duration_ms":500,"status":"failed","code":"empty_transcript","stt_ms":93,"stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-supersede","audio_id":"b7f91e70-c416-4677-ab07-2887f19255b1","mode":"assistant","bytes":16000,"duration_ms":500,"status":"cancelled","code":"cancelled","stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-supersede","audio_id":"ebc596c0-83a1-42ed-847e-dd1c748fbea8","mode":"assistant","bytes":16000,"duration_ms":500,"status":"cancelled","code":"cancelled","stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-confirm","conversation_id":"e8a4753a-f21f-45f1-b2d3-910b155cf732","turn_id":"897bddbc-388e-4eac-85a6-ae1203d85943","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-confirm","conversation_id":"e8a4753a-f21f-45f1-b2d3-910b155cf732","turn_id":"3d4e0637-e701-4065-b3c2-5087a8ee1fd9","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.action","channel":"device","device_id":"hitl-confirm","action":"activity.read","changed":true}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-confirm","conversation_id":"e8a4753a-f21f-45f1-b2d3-910b155cf732","turn_id":"3d4e0637-e701-4065-b3c2-5087a8ee1fd9","option":"confirm","status":"executed"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-confirm","conversation_id":"e8a4753a-f21f-45f1-b2d3-910b155cf732","turn_id":"3d4e0637-e701-4065-b3c2-5087a8ee1fd9","option":"confirm","status":"executed","duplicate":true}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"3511e093-d5e7-4409-8330-3305c7dcbc11","turn_id":"236c86d8-cdd0-4290-8027-1adc50049531","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"3511e093-d5e7-4409-8330-3305c7dcbc11","turn_id":"aebb1f86-b7c0-4fc7-9235-f5048ef9300a","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-guard","conversation_id":"3511e093-d5e7-4409-8330-3305c7dcbc11","turn_id":"aebb1f86-b7c0-4fc7-9235-f5048ef9300a","option":"cancel","status":"cancelled"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-guard","conversation_id":"3511e093-d5e7-4409-8330-3305c7dcbc11","turn_id":"aebb1f86-b7c0-4fc7-9235-f5048ef9300a","option":"confirm","status":"cancelled","duplicate":true}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"475d91aa-4373-4d2b-b9ce-624b23594ad4","turn_id":"cc660401-ca89-46ae-be6f-d4cc89204c47","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"475d91aa-4373-4d2b-b9ce-624b23594ad4","turn_id":"06cbc60e-69b0-4302-b012-42dc3e4f058e","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"475d91aa-4373-4d2b-b9ce-624b23594ad4","turn_id":"821b988f-696f-46cc-8dce-3414db537808","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-guard","conversation_id":"475d91aa-4373-4d2b-b9ce-624b23594ad4","turn_id":"06cbc60e-69b0-4302-b012-42dc3e4f058e","option":"confirm","status":"expired","code":"superseded"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"6a347b32-28d9-4e42-bd3b-0ad31c807e1e","turn_id":"ed3b0754-0777-4d50-a96b-dab4958a79fe","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"6a347b32-28d9-4e42-bd3b-0ad31c807e1e","turn_id":"2e49188b-2f66-4525-90c4-8302c875da82","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-other","conversation_id":"6a347b32-28d9-4e42-bd3b-0ad31c807e1e","turn_id":"2e49188b-2f66-4525-90c4-8302c875da82","option":"confirm","status":"expired","code":"confirmation_missing"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"5cd342fe-6cf9-486f-9b6a-2a1f83b3b780","turn_id":"ded9eb19-a7e6-4617-9eb6-783fcb00a1a3","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"5cd342fe-6cf9-486f-9b6a-2a1f83b3b780","turn_id":"ecfb8bf9-0c6d-4f1c-9623-0f3c5477d433","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-guard","conversation_id":"5cd342fe-6cf9-486f-9b6a-2a1f83b3b780","turn_id":"ecfb8bf9-0c6d-4f1c-9623-0f3c5477d433","option":"confirm","status":"expired","code":"expired"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"bed242bd-0246-4113-9b96-7ad01fd8f5e3","turn_id":"4a6c3272-f3b4-4bfc-adbe-d7a755bdc613","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"bed242bd-0246-4113-9b96-7ad01fd8f5e3","turn_id":"d9df625d-dda1-46ed-aa9c-58dd17bf8428","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-guard","conversation_id":"bed242bd-0246-4113-9b96-7ad01fd8f5e3","turn_id":"d9df625d-dda1-46ed-aa9c-58dd17bf8428","option":"confirm","status":"failed","code":"authorization_changed"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-viewer","conversation_id":"2f30daee-f0d8-44b6-8758-a2b5379567f7","turn_id":"07a4ed6e-76fd-4a7a-9528-d4e24356636a","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-viewer","conversation_id":"2f30daee-f0d8-44b6-8758-a2b5379567f7","turn_id":"1f148d73-6109-493b-a4df-2cd3a818fdd3","intent":"activity.mark_read","status":"failed","code":"forbidden","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"turn-idem","conversation_id":"eaab9134-7d53-47f0-a2bc-1da41d2d94e7","turn_id":"f281d4fa-c54d-4879-bfd4-1097beec3d9c","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"turn-idem","conversation_id":"eaab9134-7d53-47f0-a2bc-1da41d2d94e7","turn_id":"f281d4fa-c54d-4879-bfd4-1097beec3d9c","intent":"activities.unread","status":"completed","replayed":true,"intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"turn-idem","conversation_id":"eaab9134-7d53-47f0-a2bc-1da41d2d94e7","turn_id":"f281d4fa-c54d-4879-bfd4-1097beec3d9c","intent":null,"status":"failed","code":"turn_conflict","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"turn-other","conversation_id":"eaab9134-7d53-47f0-a2bc-1da41d2d94e7","turn_id":"9c90dc74-cd09-48c9-8aaf-670bfaab922d","intent":"item.detail","status":"failed","code":"no_context","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"siri","device_id":"http-share","conversation_id":"396abcea-ad6c-4fd0-96ca-04f2b172f699","turn_id":"1791123f-973d-42a9-8689-648d4d1a2e3e","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-share","conversation_id":"396abcea-ad6c-4fd0-96ca-04f2b172f699","turn_id":"1791123f-973d-42a9-8689-648d4d1a2e3e","intent":"activities.unread","status":"completed","replayed":true,"intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-share","conversation_id":"396abcea-ad6c-4fd0-96ca-04f2b172f699","turn_id":"1791123f-973d-42a9-8689-648d4d1a2e3e","intent":null,"status":"failed","code":"turn_conflict","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-share","conversation_id":"396abcea-ad6c-4fd0-96ca-04f2b172f699","turn_id":"980c583f-4c84-44de-b908-d59117c6f56a","intent":"item.detail","status":"failed","code":"no_context","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"77b3ce0c-ba9f-4486-a7f5-9a8382d3144c","turn_id":"5d40aff8-f1a7-46fa-b987-10bcfc59dda3","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"2b1d5c9e-d73e-4a9f-b394-4ca6c33fc03e","turn_id":"6e59dfa6-6f4e-4741-829e-1136dbe81777","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"73780c69-a272-4569-9c81-840cbcbcf0fa","turn_id":"d6534994-1779-472f-b626-71763e5dd021","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"60422926-00af-40f9-9de8-c7d381e217db","turn_id":"82592f03-056b-44af-bc81-9693b0a972de","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"462a628b-13bc-46d5-880c-0d4d6e57ccb6","turn_id":"76b071ec-a59d-48bf-b942-d2147f523622","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"2c27807b-8401-4e06-960d-16813ef94a11","turn_id":"32374f24-cd65-428f-82d5-f1e6214989c0","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"4b010e2f-0c8d-475a-b356-a1b076fd42dd","turn_id":"0e52136a-d910-4c53-a831-297ecb31d568","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"7adb21b7-d6d4-468b-ba0b-ec6923dc7a73","turn_id":"937be1bf-2f91-47b3-90f1-ece29d91739a","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"c8d78bef-8f91-4c66-beed-47301753b4dd","turn_id":"1142c0da-599b-4007-9be5-20707043e017","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"c70798bb-9564-41fc-a847-e3af03a126b2","turn_id":"be845072-4d7c-4715-8bdc-5fbf5dc08974","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"34bc69bf-d401-4128-a7bd-d56687d3c07f","turn_id":"c7cd4e26-24e0-4dbf-8e53-c65c14e40245","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"9d989cae-bac7-405a-a201-3a3fa8cb21a5","turn_id":"af78ec26-c0ea-4e16-9556-91f43a24d8a7","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"9c0a9abc-b8ad-471a-88ee-7640c29b1330","turn_id":"49fa7127-3a26-4b55-b2e2-b145ff0ba259","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"7d51e8fa-0f0d-41f2-b927-c22e76bd1bd6","turn_id":"6e854ddb-45e9-43d0-86fd-94d4268c2149","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"0027b565-06b6-46a7-a233-1cae9bc45a3f","turn_id":"d64908ca-6be5-4bab-a352-bc96647cef20","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"90ef8e89-7a99-46c0-9aea-c5b2d3c871d6","turn_id":"83e8f84f-68bc-4c44-a3e5-6b05e7cee66d","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"ab53857e-c2a9-4096-bb68-87049596a2b8","turn_id":"89cf19f0-6ca2-45bf-ba3f-3de82c25fad0","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"41348115-c64d-482e-a3f0-06e4d44e7e1a","turn_id":"1faadf3f-cb92-4448-bebd-51aa0e97c7c1","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"99bec0ce-4340-4271-a0de-20d11bd56d00","turn_id":"54576959-ff38-4197-a588-f8682abdde09","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"a6bf418e-221e-478f-8873-336d0cbca4f7","turn_id":"68032196-95bd-46a1-ae65-8d12c0e8b3bb","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"aeeb9152-f87c-4b97-9e17-c0ca28450a24","turn_id":"8f3cac5b-cb28-45cd-a368-28c0633316a6","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"4d5968c0-ea5a-46c8-a80c-72e90f6fa0e4","turn_id":"30b0dea0-0674-4a47-90c6-32b39cd5059a","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"7bba96c7-7317-474c-b838-e022e75f642e","turn_id":"6107e8b6-01ff-4f07-a4cb-7082f598e9f8","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"c352e703-e995-4050-bcb9-beb9c51a45e7","turn_id":"0e9a6aed-5f95-443c-a7b2-14383184ba97","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"46b275e3-0c60-4828-a3ac-2fb9ac92ad57","turn_id":"eb6cf535-7adf-48db-a8e8-1d0b8eac83b8","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"c58a7e44-8d0a-4f09-aea7-0a00d9808fa9","turn_id":"14033405-7f1c-4962-91fb-56d2e81c6d04","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"433f99f1-de55-4025-bbfc-f7031e82e028","turn_id":"421e37af-1a01-4d6a-b356-bb758b046cc5","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"5042c656-ef92-41e2-8e8d-30886db0cdee","turn_id":"7b4de501-59e7-4d71-a78c-936919dd56d5","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"f60bf71a-8e2f-4b70-b1fe-bd8e7b55471a","turn_id":"76430c73-89cd-4960-b803-a3e66e98f957","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"b25805bc-9860-442c-92aa-2064e3a1d4d9","turn_id":"c0af0fac-8d47-43cd-8f9a-68f72b80d261","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"7a350b9a-b4f7-4860-a847-ef1317673b5e","turn_id":"8eb401a1-7ec6-47b6-8cbc-8963f17b445e","intent":null,"status":"failed","code":"rate_limited","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"shortcuts","device_id":"http-llm","conversation_id":"5c50dc4f-f81a-45b0-a1df-33af4d3f8a90","turn_id":"80191e3f-6b22-4668-955e-aad577483ace","intent":"activities.unread","status":"completed","intent_source":"rules_fallback","llm_reason":"timeout","llm_ms":2504}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"readonly-query","conversation_id":"3e5673ce-9ef9-464e-974c-df84f9d9ec83","turn_id":"dfca8434-1248-4719-8e00-167be94301a6","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-hitl","conversation_id":"59e97766-0741-4065-b55a-49be463fe658","turn_id":"32bd2b1b-4725-458a-a2aa-d6314b977425","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"watch-siri","device_id":"http-hitl","conversation_id":"59e97766-0741-4065-b55a-49be463fe658","turn_id":"b692ff75-aac7-4915-a85e-7b5647f1b967","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.action","channel":"device","device_id":"http-hitl","action":"activity.read","changed":true}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"http-hitl","conversation_id":"59e97766-0741-4065-b55a-49be463fe658","turn_id":"b692ff75-aac7-4915-a85e-7b5647f1b967","option":"confirm","status":"executed"}
+{"level":"info","event":"voice.turn","channel":"siri","device_id":"http-quota","conversation_id":"b8b8277b-6ac4-4ef0-8606-b7a7448ecd4b","turn_id":"ff4d578d-ffb4-4403-968a-f3bc22613a1e","intent":"usage.overview","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-quota","conversation_id":"b8b8277b-6ac4-4ef0-8606-b7a7448ecd4b","turn_id":"de2bde26-af57-4bb2-b2d3-881cc0dff8e9","intent":"activities.unread","status":"failed","code":"forbidden","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-tasks","conversation_id":"005f1aaa-1ce4-46ea-ad9f-59a681bf1006","turn_id":"7f151eea-a8f2-465e-b07d-c60ecdf65988","intent":"usage.overview","status":"failed","code":"forbidden","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-usage-grant","conversation_id":"3af8cad3-dff9-4b85-96bb-a090e29654bc","turn_id":"ce7dc93f-2fc7-4004-be27-586b4ba7acd2","intent":"usage.overview","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-usage-grant","conversation_id":"c13c38fd-bbf3-4c92-b628-73c8c70e8a9c","turn_id":"f7966cdd-99bc-435e-a766-0bb58c705d2b","intent":"usage.overview","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-usage-grant","conversation_id":"c13c38fd-bbf3-4c92-b628-73c8c70e8a9c","turn_id":"25318a80-2ff3-449a-941a-317d106278d4","intent":"item.detail","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-usage-grant","conversation_id":"c13c38fd-bbf3-4c92-b628-73c8c70e8a9c","turn_id":"c20da781-658d-472f-af28-d8dc5b549349","intent":"activity.mark_read","status":"failed","code":"unsupported_target","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-usage-grant","conversation_id":"8098e4d7-9eb5-4788-8a44-7e403af14bc8","turn_id":"28ca79a2-5cca-4549-8b8a-52bf53ba8c69","intent":"usage.overview","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-happy","audio_id":"bc2fa63a-b757-4dc4-90fd-dfaef1dbaead","mode":"submit","bytes":14400,"duration_ms":450,"status":"recognized","stt_ms":82,"stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-unconf","audio_id":"d8d33c4a-99a2-4e7b-970a-6ee9844eb22d","mode":"submit","bytes":1600,"duration_ms":50,"status":"unconfigured"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-idem","audio_id":"b0c3ded4-9546-48cd-957c-874cb6a331ba","mode":"submit","bytes":16000,"duration_ms":500,"status":"recognized","stt_ms":83,"stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-idem","audio_id":"deaf959e-a6f4-4097-afc2-29af9ba125dc","mode":"submit","bytes":16000,"duration_ms":500,"status":"recognized","stt_ms":74,"stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-idem","audio_id":"7bcb61f3-761e-46be-8d8d-de9c123f6c55","mode":"submit","bytes":16000,"duration_ms":500,"status":"failed","code":"reply_rejected","stt_ms":122,"stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-draft","audio_id":"7393d151-2ac4-4056-88d1-01cc27c6e1bb","mode":"draft","bytes":16000,"duration_ms":500,"status":"recognized","stt_ms":80,"stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-hygiene","audio_id":"d0907dad-78e5-4fb6-bdbb-aaebfcfb9b75","mode":"submit","bytes":16000,"duration_ms":500,"status":"recognized","stt_ms":84,"stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"sdk-assistant","conversation_id":"6ca06d98-beca-4cfb-8182-14166c81e51e","turn_id":"37eeb120-a469-441f-987f-9d317c36f920","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"sdk-assistant","conversation_id":"6ca06d98-beca-4cfb-8182-14166c81e51e","turn_id":"a2829727-1175-4a6f-aeb2-bba434fbe0af","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.action","channel":"device","device_id":"sdk-assistant","action":"activity.read","changed":true}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"sdk-assistant","conversation_id":"6ca06d98-beca-4cfb-8182-14166c81e51e","turn_id":"a2829727-1175-4a6f-aeb2-bba434fbe0af","option":"confirm","status":"executed"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"sdk-assistant","conversation_id":"6ca06d98-beca-4cfb-8182-14166c81e51e","turn_id":"a2829727-1175-4a6f-aeb2-bba434fbe0af","option":"confirm","status":"executed","duplicate":true}
+{"level":"info","event":"voice.turn","channel":"siri","device_id":"relay-assistant","conversation_id":"00000000-0000-4000-8000-000000000001","turn_id":"00000000-0000-4000-8000-000000000002","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"error","event":"gateway.internal","message":"URI malformed"}
+{"level":"error","event":"gateway.internal","message":"URI malformed"}
+ ❯ |node| tests/transport-parity.test.ts (3 tests | 1 failed) 1210ms
+   × every registered business operation reaches the same explicit public/authentication boundary on both transports 170ms
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-phone","audio_id":"f2fbf05a-ad5e-47e8-ab42-c98d31b56461","mode":"draft","bytes":4,"duration_ms":0,"status":"unconfigured"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-phone","audio_id":"f80e50e7-84a9-4e37-8d8d-600945e291b4","mode":"draft","bytes":4,"duration_ms":0,"status":"unconfigured"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-phone","audio_id":"5caca2a3-5384-4fe1-bed0-ba62e90303da","mode":"draft","bytes":4,"duration_ms":0,"status":"unconfigured"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-a","audio_id":"907896f4-d35e-4778-a00d-8ac8680b2bfb","mode":"draft","bytes":4,"duration_ms":0,"status":"unconfigured"}
+ ❯ |node| tests/personal-mandates-gateway.test.ts (2 tests | 2 failed) 947ms
+   × UPGRADE.T03.459 real node Mandate Owner API keeps native compilation unsupported and generations strict 472ms
+   × UPGRADE.T03.459 real fastify Mandate Owner API keeps native compilation unsupported and generations strict 474ms
+{"level":"info","event":"voice.turn","channel":"device","device_id":"speech-revoke","conversation_id":"42d505a4-d6cb-478f-8b95-79e8c4052820","turn_id":"b2df780e-1b5a-48e0-a845-0b2289c86930","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"speech-confirm","conversation_id":"864b8287-5725-43aa-8da7-6372c8bb9442","turn_id":"b93100d5-420d-4a63-8657-21da77933364","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"speech-confirm","conversation_id":"864b8287-5725-43aa-8da7-6372c8bb9442","turn_id":"9f9f47a2-4960-4b04-b253-facf3a68076f","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"speech-confirm","conversation_id":"864b8287-5725-43aa-8da7-6372c8bb9442","turn_id":"56664a2b-02e7-4b46-a895-724a02ee1727","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"reference-device","audio_id":"dabb1710-b652-4163-b6dd-bbfcb4b7b5a4","mode":"assistant","bytes":19200,"duration_ms":600,"status":"recognized","stt_ms":84,"stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"reference-device","conversation_id":"2ab76de9-3cf5-44b6-8517-57311f75b027","turn_id":"6ee7178a-871e-4515-a1c3-abdaff83e98b","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"reference-device","audio_id":"d2cc47bf-acbc-43eb-9074-922bd846cc09","mode":"assistant","bytes":12800,"duration_ms":400,"status":"recognized","stt_ms":78,"stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"reference-device","conversation_id":"2ab76de9-3cf5-44b6-8517-57311f75b027","turn_id":"b86c7f2b-8182-4b76-8178-89a9aba2b84c","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"reference-device","conversation_id":"2ab76de9-3cf5-44b6-8517-57311f75b027","turn_id":"32e51783-b8d2-4af0-ae01-d0bd698d5c53","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"reference-device","conversation_id":"2ab76de9-3cf5-44b6-8517-57311f75b027","turn_id":"32e51783-b8d2-4af0-ae01-d0bd698d5c53","option":"cancel","status":"cancelled"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"llm-phone","conversation_id":"a3991b4a-2309-49f2-9b2d-622d6a13eff4","turn_id":"e82a420e-9cf6-493c-a851-d52957a7d003","intent":"activities.unread","status":"completed","intent_source":"llm","llm_reason":"ok","llm_ms":10}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"llm-phone","conversation_id":"a3991b4a-2309-49f2-9b2d-622d6a13eff4","turn_id":"820ac092-ab87-4600-b89b-bdf9fd688174","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"llm","llm_reason":"ok","llm_ms":25}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"llm-phone","conversation_id":"a3991b4a-2309-49f2-9b2d-622d6a13eff4","turn_id":"9134c20a-9880-40d9-b5d4-269b7671e3a0","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules_fallback","llm_reason":"http_error","llm_ms":28,"llm_status":500}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hook-grant","conversation_id":"c57feaf0-ae64-46b3-a2e0-70bbc6e6386e","turn_id":"8dda1ed3-ff15-4b29-a629-50a32b255471","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"grant-cli","conversation_id":"c2b204c6-a561-4096-a67c-196758314cdf","turn_id":"af801520-82b1-4563-9a49-fc66b5365602","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"presentation-sdk","conversation_id":"83f58ace-786a-45e9-9c21-de662005cae6","turn_id":"d8626c41-3c08-429e-b700-5dde825625ff","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"agent-hooks","conversation_id":"5d249b36-24a5-47fd-8fd0-f02ca8a96973","turn_id":"8ac89334-bf2e-466f-a94c-4ff40f73d906","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-mandates-gateway.test.ts > UPGRADE.T03.459 real node Mandate Owner API keeps native compilation unsupported and generations strict
+ FAIL  |node| tests/personal-mandates-gateway.test.ts > UPGRADE.T03.459 real fastify Mandate Owner API keeps native compilation unsupported and generations strict
+AssertionError: expected 409 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 409
+
+ ❯ tests/personal-mandates-gateway.test.ts:20:309
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |node| tests/transport-parity.test.ts > every registered business operation reaches the same explicit public/authentication boundary on both transports
+AssertionError: GET /.well-known/oauth-authorization-server: expected '未找到接口' not to be '未找到接口' // Object.is equality
+ ❯ tests/transport-parity.test.ts:81:64
+     79|           ...(["POST", "PUT", "PATCH"].includes(route.method) ? { body…
+     80|         const body = await response.json() as { error?: string; status…
+     81|         expect(body.error, `${route.method} ${route.url}`).not.toBe("未…
+       |                                                                ^
+     82|         if (route.useCase === "health.readiness") expect(response.stat…
+     83|         else if (route.useCase === "health.desktopInstanceProof") expe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  2 failed | 170 passed (172)
+      Tests  3 failed | 1831 passed | 2 skipped (1836)
+   Start at  04:15:32
+   Duration  334.96s (transform 8.96s, setup 2.91s, import 125.22s, tests 509.41s, environment 16ms)
+
+[ELIFECYCLE] Test failed. See above for more details.
+[ELIFECYCLE] Command failed with exit code 1.

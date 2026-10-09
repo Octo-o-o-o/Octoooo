@@ -1,3 +1,4 @@
+import {migratePersonalMcpIdentity} from "./personal-mcp-identity-schema.js";
 import {migrateNativeStatus} from "./personal-native-status-schema.js";
 import {migratePersonalDataOwner} from "./personal-data-owner-schema.js";
 import {migratePersonalAuthMaintenance} from "./personal-auth-maintenance-schema.js";
@@ -6,6 +7,12 @@ import type Database from "better-sqlite3";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+ {table:"personal_mcp_gc_state",content:"metadata_only",restore:"retain"},
+ {table:"personal_mcp_installations",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_mcp_authorizations",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_mcp_families",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_mcp_tokens",content:"encrypted_reference",restore:"quarantine"},
+
  {table:"personal_native_status_compilers",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_native_status_attempts",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_data_owner_migrations",content:"metadata_only",restore:"retain"},
@@ -211,6 +218,7 @@ CREATE TRIGGER IF NOT EXISTS personal_data_context_identity BEFORE UPDATE ON per
   db.prepare("UPDATE personal_vault_clock SET high_water=? WHERE singleton=1 AND high_water<?").run(floor, floor);
   migratePersonalHistory(db);
   migratePersonalDataOwner(db);
+  migratePersonalMcpIdentity(db);
 }
 
 function migratePersonalHistory(db: Database.Database): void {
@@ -462,10 +470,11 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
   if(exists("personal_human_challenges"))changes.personal_human_challenges=db.prepare("UPDATE personal_human_challenges SET quarantined=1").run().changes;
   if(exists("personal_human_sources"))changes.personal_human_sources=db.prepare("UPDATE personal_human_sources SET quarantined=1").run().changes;
   if(exists("personal_decision_sessions"))changes.personal_decision_sessions=db.prepare("DELETE FROM personal_decision_sessions").run().changes;
-  for(const table of ["personal_data_grants","personal_data_contexts"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
+  for(const table of ["personal_mcp_installations","personal_mcp_authorizations","personal_mcp_families","personal_mcp_tokens","personal_data_grants","personal_data_contexts"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
   if(exists("personal_auth_credentials"))changes.personal_auth_credentials=db.prepare("UPDATE personal_auth_credentials SET active=0,revision=revision+1 WHERE active=1").run().changes;
   if(exists("personal_auth_ceremonies"))changes.personal_auth_ceremonies=db.prepare("UPDATE personal_auth_ceremonies SET state='quarantined'").run().changes;
   if(exists("personal_auth_gc_state"))changes.personal_auth_gc_state=db.prepare("UPDATE personal_auth_gc_state SET phase='reset',boundary='',error=NULL WHERE singleton=1").run().changes;
   for(const table of ["personal_native_status_compilers","personal_native_status_attempts"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
+  for(const entry of personalObjects){if(entry.restore!=="retain"&&exists(entry.table)&&!Object.hasOwn(changes,entry.table))throw new Error(`Missing explicit restore handler: ${entry.table}`);}
   return changes;
 }

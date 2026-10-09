@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+stdout | artifacts/personal-key-rotation-development/tests/personal-key-rotation-owner-ui.test.ts > UPGRADE.T02.668 real Owner explicitly rebuilds a corrupted rotated attachment and downloads exact repaired content
+ROTATION_CANDIDATE {"root":"C:\\WorkSpace\\Octoooo\\artifacts\\personal-key-rotation-development\\web-runtime\\candidate-2026-10-09T20-29-32-301Z\\dist\\owner","artifactSHA256":"738f3e3ad223e6c4ef65e8ba539985855c297425e862b8cb6238ce6ae72ba7b9"}
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-owner-ui.test.ts (3 tests | 1 failed) 8028ms
+   × UPGRADE.T02.668 real Owner explicitly rebuilds a corrupted rotated attachment and downloads exact repaired content 478ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-owner-ui.test.ts > UPGRADE.T02.668 real Owner explicitly rebuilds a corrupted rotated attachment and downloads exact repaired content
+AssertionError: expected 201 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 201
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-owner-ui.test.ts:51:329
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  04:30:11
+   Duration  17.38s (transform 2.77s, setup 231ms, import 8.87s, tests 8.03s, environment 0ms)
+

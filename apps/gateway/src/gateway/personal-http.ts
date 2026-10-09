@@ -1,3 +1,5 @@
+import {personalMcpOwnerHttp} from "./personal-mcp-owner-http.js";
+import type {PersonalMcpIdentity} from "../adapters/sqlite/personal-mcp-identity.js";
 import {personalNativeStatusHttp} from "./personal-native-status-http.js";
 import type { PersonalDataAccess } from "../adapters/sqlite/personal-data-access.js";
 import { personalDataHttp } from "./personal-data-http.js";
@@ -24,6 +26,7 @@ import { personalHttpRoutes } from "./personal-routes.js";
 
 /** Owner-only entrypoint. Existing device QueryGrants confer no personal-vault access. */
 export async function personalHttp(method: string, url: URL, context: {
+  mcpIdentity:PersonalMcpIdentity|null;
   human:PersonalHumanRuntime|null;
   owner(): void; importer: PersonalImport | null; vault: PersonalVault | null; dispatch: PersonalDispatch | null; readJson(): Promise<unknown>; reply(status: number, body: unknown): void;
   exporter: PersonalExport | null;
@@ -31,11 +34,13 @@ export async function personalHttp(method: string, url: URL, context: {
   localUnlock: LocalUnlockService | null;
   attachments: PersonalAttachments | null; request: IncomingMessage; response: ServerResponse;
 }): Promise<boolean> {
+  if(!url.pathname.startsWith("/v3/owner/personal/"))return false;
   if (!personalHttpRoutes.some(route => route.method === method && route.url === url.pathname)) return false;
   context.owner();
   const vault = context.vault;
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
+  if(["mcp-installations","mcp-families","mcp-authorization-requests","mcp-authorization-actions"].includes(path)){if(!context.mcpIdentity)throw new HttpError(503,"本节点未配置MCP安装授权");return personalMcpOwnerHttp(method,url,{...context,identity:context.mcpIdentity});}
   if(["native-status","native-status-compile","native-status-reconcile"].includes(path))return personalNativeStatusHttp(method,url,context);
   if(["human-draft","decision-auth","human-requests","human-history","human-version","human-sources","human-actions","decision-session"].includes(path))return personalHumanHttp(method,url,context);
   if(["data-grants", "data-contexts", "data-record-options", "data-grant-list", "data-grant-budget", "data-grant-history", "data-grant-version", "data-context-list", "data-context-receipt", "data-principals"].includes(path)){if(!context.data||!context.dispatch)throw new HttpError(503,"资料授权服务未就绪");return personalDataHttp(method,url,{...context,data:context.data,dispatch:context.dispatch});}

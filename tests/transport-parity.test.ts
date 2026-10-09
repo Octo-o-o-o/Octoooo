@@ -77,6 +77,21 @@ it("every registered business operation reaches the same explicit public/authent
         const response = await fetch(f.url + path, { method: route.method,
           headers: { "Content-Type": "application/json", "Octoooo-Protocol-Version": "1.1.0", "Octoooo-Consumption-Version": "1" },
           ...(["POST", "PUT", "PATCH"].includes(route.method) ? { body: "{}" } : {}) });
+        // This fixture deliberately leaves MCP disabled. Configured OAuth and SDK boundaries
+        // are exercised on both real transports by T04.708/T04.790; disabled routes expose nothing.
+        if (route.useCase.startsWith("mcp.")) {
+          if (route.method === "OPTIONS") {
+            expect(response.status).toBe(403);
+            expect(await response.text()).toBe("");
+            rows.push({ entry: `${route.method} ${route.url}`, status: 403, body: "" });
+          } else {
+            expect(response.status).toBe(404);
+            const body = await response.json();
+            expect(body).toEqual({ error: "未找到接口" });
+            rows.push({ entry: `${route.method} ${route.url}`, status: 404, body });
+          }
+          continue;
+        }
         const body = await response.json() as { error?: string; status?: string };
         expect(body.error, `${route.method} ${route.url}`).not.toBe("未找到接口");
         if (route.useCase === "health.readiness") expect(response.status).toBe(200);

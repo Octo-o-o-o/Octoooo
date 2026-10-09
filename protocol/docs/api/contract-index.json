@@ -1393,7 +1393,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-data-context-list:1",
       "schema": "../contracts/owner/personal-data-context-list.schema.json",
-      "sha256": "1801df5722292acbb370cda61e725d05d803e68df227eaf175230952eec170db",
+      "sha256": "d2fb888819d8a031bb087f3c54b4df0fd8cc2cfdc77c38e49f83dc31918294ab",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1417,7 +1417,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-data-context-receipt:1",
       "schema": "../contracts/owner/personal-data-context-receipt.schema.json",
-      "sha256": "d01f6a06d03e09f9e0f675a0d5e37c66f2f6696e23b028517c2a86a39a9abc75",
+      "sha256": "c40f03b4a52ddea0eb2443cc15f4243e24b5f88a7938227286192823f0814409",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1513,7 +1513,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-data-grant-list:1",
       "schema": "../contracts/owner/personal-data-grant-list.schema.json",
-      "sha256": "0a404a3f0baf7913f443f074480586a997d4a06ff34d649196c3c3f7862916a6",
+      "sha256": "d7ea2417ee97cbf70f3b56a05485546c205104e66b8a67f53d5a4517dd3faf6d",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1537,7 +1537,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-data-grant-version:1",
       "schema": "../contracts/owner/personal-data-grant-version.schema.json",
-      "sha256": "2559e9b42290b389c8d76148e7ac6a31562232bfe8cf7a856078cbaa091fff46",
+      "sha256": "184668db23f076e19e69cc5780742c6c874be6c15317651c68c61ebc89b09ef0",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1561,7 +1561,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-data-grant:1",
       "schema": "../contracts/owner/personal-data-grant.schema.json",
-      "sha256": "2b423f3acf1d026826fa72767b71f17ce24dc3643464364b7b87ec713bc2eaa9",
+      "sha256": "76794d4b4e170ae759f3eaf8e4ffb63f110b2ed3aaff953c7371ad153c498990",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1586,7 +1586,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-data-principals:1",
       "schema": "../contracts/owner/personal-data-principals.schema.json",
-      "sha256": "2cdd49ab278b7fb3ceeebbc2d1bcb264b7dc3b965d02fa7eccfc85acbdfbd92c",
+      "sha256": "df6b31b3a8a8c83fec35dbc44e50d398537305bb5aba32c927ed077c0ee92a07",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2113,7 +2113,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-mandate-preview:1",
       "schema": "../contracts/owner/personal-mandate-preview.schema.json",
-      "sha256": "a89a848d9f920204a8ed30fa4c8282d4d0136b59b889495462e67f05a8c80d97",
+      "sha256": "78680ff473acb78fdacaf9355904770ed1628fb109d2ffdb43aaa1ff5845b457",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2204,6 +2204,126 @@
       "browserEntry": "@anyvia/contracts/browser",
       "httpOperations": [
         "personal.mandates"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-mcp-authorization-request:1",
+      "schema": "../contracts/owner/personal-mcp-authorization-request.schema.json",
+      "sha256": "3409258caec218f9b447d219a1f481b2f716ffde123e21b9785a0b51b7b47d64",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-mcp-identity.test.ts",
+        "tests/personal-mcp-identity-http.test.ts",
+        "tests/personal-mcp-identity-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.mcpAuthorizationRequest.get"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-mcp-authorization-result:1",
+      "schema": "../contracts/owner/personal-mcp-authorization-result.schema.json",
+      "sha256": "d69796e6a9773b65fde971e2d4b280ce84e6ec0e23c61b276bf53ef306f0c79e",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-mcp-identity.test.ts",
+        "tests/personal-mcp-identity-http.test.ts",
+        "tests/personal-mcp-identity-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.mcpAuthorizationDecision.post"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-mcp-common:1",
+      "schema": "../contracts/owner/personal-mcp-common.schema.json",
+      "sha256": "d21a56b91ca3f7e5dc584d5de8f5ce55af0e26d698392a60a6627d1f36fd3ffc",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-mcp-identity.test.ts",
+        "tests/personal-mcp-identity-http.test.ts",
+        "tests/personal-mcp-identity-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-mcp-families:1",
+      "schema": "../contracts/owner/personal-mcp-families.schema.json",
+      "sha256": "a6c301b92c741ce8975b052c782fa8be7170cbbdf5f293479651610e618b06fd",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-mcp-identity.test.ts",
+        "tests/personal-mcp-identity-http.test.ts",
+        "tests/personal-mcp-identity-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.mcpFamilies.get",
+        "personal.mcpFamilies.post"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-mcp-installations:1",
+      "schema": "../contracts/owner/personal-mcp-installations.schema.json",
+      "sha256": "39920e5898c9ce1e763998a7c4ba178814518e043eb7b9a7b05fdecc19d557d7",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-mcp-identity.test.ts",
+        "tests/personal-mcp-identity-http.test.ts",
+        "tests/personal-mcp-identity-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.mcpInstallations.get",
+        "personal.mcpInstallations.post"
       ],
       "websocketMessages": []
     },

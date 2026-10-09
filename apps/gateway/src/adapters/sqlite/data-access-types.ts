@@ -4,7 +4,7 @@ export type PersonalDataGrantKind = "processor_read" | "recipient_disclosure";
 /** Resolved from trusted installation/connector identity registry, not from a transport's JSON body. */
 import type {DataPrincipal} from "../../modules/shared/data-principal.js";
 export type {DataPrincipal} from "../../modules/shared/data-principal.js";
-export interface DataPrincipalRegistry { resolve(id: string): DataPrincipal }
+export interface DataPrincipalRegistry { resolve(id: string): DataPrincipal; listAvailable?(after?:string,limit?:number):{principals:DataPrincipal[];nextAfter:string|null} }
 export interface DataGrantInput {
   clientId: string; kind: PersonalDataGrantKind; spaceId: string; caseId: string | null;
   principalId: string; processingPurpose: string; recordRevisions: Record<string, number>;

@@ -671,10 +671,10 @@
       "os": "all nodes",
       "cpu": "supported nodes",
       "minimumVersion": null,
-      "runtimeVersion": null,
-      "protocolVersion": null,
+      "runtimeVersion": "Windows Node22.23.2; server2.3.1/client2.3.1; legacySDK1.32.1",
+      "protocolVersion": "2026-07-28",
       "schemaDigest": null,
-      "state": "not_started",
+      "state": "in_progress",
       "capabilityState": "unverified",
       "workPackages": [
         "W05",
@@ -711,17 +711,794 @@
           "quote": "| DATA-MCP-M / DATA-MCP-L | 所有节点；至少两类真实client验证 | modern 2026-07-28与legacy 2025-11-25双时代资料服务；stdio和Streamable HTTP分别验证 |"
         }
       ],
-      "evidenceType": [],
+      "evidenceType": [
+        "integration",
+        "browser"
+      ],
       "upstreamLimit": [],
-      "code": [],
-      "composition": [],
-      "tests": [],
+      "code": [
+        "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+        "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+        "apps/gateway/src/gateway/personal-mcp-http.ts",
+        "apps/gateway/src/adapters/mcp-stdio.ts",
+        "apps/web/src/owner/personal-mcp.tsx"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway.ts",
+        "apps/gateway/src/cli.ts"
+      ],
+      "tests": [
+        {
+          "id": "UPGRADE.T04.750",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.751",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.752",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.753",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.754",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.755",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.756",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.757",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.758",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.759",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.760",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.761",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.762",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.763",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.780",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.781",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.782",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.783",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.784",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.785",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.786",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.790",
+          "path": "tests/personal-mcp-gateway-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "51100745455c6ff87a71cecdcbccb199bb686c88a98153f8513a603399320760",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.708",
+          "path": "tests/personal-mcp-identity-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "fb64a25a760b481c24b667783f359762255117c6bcfe149836ac7eb37d0d77b4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.713",
+          "path": "tests/personal-mcp-identity-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "fb64a25a760b481c24b667783f359762255117c6bcfe149836ac7eb37d0d77b4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.712",
+          "path": "tests/personal-mcp-identity-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T201053474464Z-mcp-identity-formal-three-engines"
+          ],
+          "observedTestSourceHash": "20d768654e5797bc04af8c32004f733325389697e5fdb6b7158840140766399f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.700",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.701",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.702",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.703",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.704",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.705",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.706",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.707",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.709",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.710",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.711",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.714",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.715",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.716",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.717",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.718",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.719",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
-      "platform": [],
-      "evidence": [],
-      "blockers": []
+      "platform": [
+        "Windows; local software OAuth/HTTP/stdio clients"
+      ],
+      "evidence": [
+        "20261009T201053474911Z-mcp-identity-formal-services",
+        "20261009T201053474464Z-mcp-identity-formal-three-engines"
+      ],
+      "blockers": [],
+      "localVerificationNote": "正式OAuth身份、Owner明确资料双授权、唯一Dispatch与官方双wire客户端已实际验证；平台最终能力仍unverified，非真实dot/Grok Bot/Muse账户。候选/回执/Case工具与长期stdio凭据仍在实施，跨OS/正式制品未验收。"
     },
     {
       "profileId": "DATA-MCP-L",
@@ -730,10 +1507,10 @@
       "os": "all nodes",
       "cpu": "supported nodes",
       "minimumVersion": null,
-      "runtimeVersion": null,
-      "protocolVersion": null,
+      "runtimeVersion": "Windows Node22.23.2; server2.3.1/client2.3.1; legacySDK1.32.1",
+      "protocolVersion": "2025-11-25",
       "schemaDigest": null,
-      "state": "not_started",
+      "state": "in_progress",
       "capabilityState": "unverified",
       "workPackages": [
         "W05",
@@ -770,17 +1547,794 @@
           "quote": "| DATA-MCP-M / DATA-MCP-L | 所有节点；至少两类真实client验证 | modern 2026-07-28与legacy 2025-11-25双时代资料服务；stdio和Streamable HTTP分别验证 |"
         }
       ],
-      "evidenceType": [],
+      "evidenceType": [
+        "integration",
+        "browser"
+      ],
       "upstreamLimit": [],
-      "code": [],
-      "composition": [],
-      "tests": [],
+      "code": [
+        "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+        "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+        "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+        "apps/gateway/src/gateway/personal-mcp-http.ts",
+        "apps/gateway/src/adapters/mcp-stdio.ts",
+        "apps/web/src/owner/personal-mcp.tsx"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway.ts",
+        "apps/gateway/src/cli.ts"
+      ],
+      "tests": [
+        {
+          "id": "UPGRADE.T04.750",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.751",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.752",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.753",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.754",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.755",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.756",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.757",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.758",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.759",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.760",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.761",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.762",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.763",
+          "path": "tests/personal-mcp-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "19bfd73151a9924fa2e55b63bd7c1440cc9cb8ed39e4dca995d66c5eabeaf269",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.780",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.781",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.782",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.783",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.784",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.785",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.786",
+          "path": "tests/personal-mcp-delivery.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "2b429fca997caa88b6b602ca82d30f338a3051ee3349f27a51dfb9828afb9f3b",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.790",
+          "path": "tests/personal-mcp-gateway-consumer.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "51100745455c6ff87a71cecdcbccb199bb686c88a98153f8513a603399320760",
+          "currentTestSourceMatchesObserved": false,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.708",
+          "path": "tests/personal-mcp-identity-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "fb64a25a760b481c24b667783f359762255117c6bcfe149836ac7eb37d0d77b4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.713",
+          "path": "tests/personal-mcp-identity-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "fb64a25a760b481c24b667783f359762255117c6bcfe149836ac7eb37d0d77b4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.712",
+          "path": "tests/personal-mcp-identity-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T201053474464Z-mcp-identity-formal-three-engines"
+          ],
+          "observedTestSourceHash": "20d768654e5797bc04af8c32004f733325389697e5fdb6b7158840140766399f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.700",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.701",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.702",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.703",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.704",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.705",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.706",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.707",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.709",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.710",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.711",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.714",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.715",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.716",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.717",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.718",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T04.719",
+          "path": "tests/personal-mcp-identity.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/OAuth PKCE与官方SDK HTTP/stdio；浏览器项使用正式Owner构建和实际回调。",
+          "precondition": "隔离Owner与测试资料；Node22；软件客户端，不是真实外部产品账户",
+          "action": "执行明确同意、身份约束、唯一资料领取、撤销或故障恢复",
+          "faultPoint": "旧身份/重放/错资源/失效资料/最终写出竞态/恢复隔离",
+          "expectedLocalState": "失效权限拒绝；不重复披露，不把适配器释放冒称宿主收到",
+          "expectedRemoteEffect": "仅本机官方SDK或CLI收到明确授权字段；不证明dot/Grok Bot/Muse",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T201053474911Z-mcp-identity-formal-services"
+          ],
+          "observedTestSourceHash": "30a0051c60e874da1500ce241d784ccab11111b442afead3a56fd3f8f34683f2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
-      "platform": [],
-      "evidence": [],
-      "blockers": []
+      "platform": [
+        "Windows; local software OAuth/HTTP/stdio clients"
+      ],
+      "evidence": [
+        "20261009T201053474911Z-mcp-identity-formal-services",
+        "20261009T201053474464Z-mcp-identity-formal-three-engines"
+      ],
+      "blockers": [],
+      "localVerificationNote": "正式OAuth身份、Owner明确资料双授权、唯一Dispatch与官方双wire客户端已实际验证；平台最终能力仍unverified，非真实dot/Grok Bot/Muse账户。候选/回执/Case工具与长期stdio凭据仍在实施，跨OS/正式制品未验收。"
     },
     {
       "profileId": "AG-DOT",

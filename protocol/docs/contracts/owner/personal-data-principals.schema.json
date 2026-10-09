@@ -49,7 +49,7 @@
           "audience": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 128
+            "maxLength": 2048
           },
           "revision": {
             "type": "integer",
@@ -82,11 +82,19 @@
     },
     "externalDelivery": {
       "const": "not_attested"
+    },
+    "nextAfter": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
     }
   },
   "required": [
     "principals",
     "otherPrincipals",
-    "externalDelivery"
+    "externalDelivery",
+    "nextAfter"
   ]
 }

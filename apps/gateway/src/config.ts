@@ -1,3 +1,5 @@
+import {canonicalMcpUrl} from "./modules/shared/mcp-oauth-url.js";
+import type {McpIdentityConfiguration} from "./adapters/sqlite/mcp-identity-types.js";
 import { sourceDeliveryConfigFile, type SourceDeliveryConfig } from "./adapters/source-delivery/config.js";
 import { ExternalConnectors } from "./adapters/external-connectors.js";
 import { ExternalSources } from "./adapters/external-sources.js";
@@ -21,6 +23,7 @@ import type { NtfyConfig } from "./adapters/ntfy.js";
 import type { AssistantLlmConfig } from "./assistant-llm.js";
 
 export interface GatewayConfig {
+  personalMcp?:McpIdentityConfiguration|undefined;
   sourceDeliveries?: SourceDeliveryConfig | undefined;
   externalConnectors?: ExternalConnectors | undefined;
   externalSources?: ExternalSources | undefined;
@@ -322,6 +325,7 @@ export function loadConfig(
     ownerToken,
     personalLocalUnlock: env.OCTO_PERSONAL_LOCAL_UNLOCK === "true",
     personalWebAuthn: parsePersonalWebAuthn(env),
+    personalMcp: parsePersonalMcp(env),
     pairingTtlMs: 10 * 60 * 1000,
     maxBodyBytes: 32 * 1024,
     callback,
@@ -354,3 +358,5 @@ export function parseAllowedOrigins(raw: string | undefined): string[] {
 }
 
 function parsePersonalWebAuthn(env:NodeJS.ProcessEnv):{origin:string;rpId:string}|undefined {const origin=env.OCTO_PERSONAL_WEBAUTHN_ORIGIN,rpId=env.OCTO_PERSONAL_WEBAUTHN_RP_ID;if(!origin&&!rpId)return undefined;if(!origin||!rpId)throw new Error("WebAuthn origin and RP ID must both be configured");const u=new URL(origin);if(u.origin!==origin||u.hostname!==rpId||u.username||u.password||!(u.protocol==="https:"||u.protocol==="http:"&&u.hostname==="localhost"))throw new Error("WebAuthn requires exact trusted origin and RP hostname");return {origin,rpId};}
+
+function parsePersonalMcp(env:NodeJS.ProcessEnv):McpIdentityConfiguration|undefined {const issuer=env.OCTO_PERSONAL_MCP_ISSUER,resource=env.OCTO_PERSONAL_MCP_RESOURCE,ownerApplication=env.OCTO_PERSONAL_MCP_OWNER_APPLICATION;if(!issuer&&!resource&&!ownerApplication)return undefined;if(!issuer||!resource||!ownerApplication)throw new Error("MCP issuer/resource/Owner application must all be configured");const flag=env.OCTO_PERSONAL_MCP_ALLOW_LOOPBACK;if(flag!==undefined&&flag!=="true"&&flag!=="false")throw new Error("MCP loopback flag must be true or false");const allowLoopbackDevelopment=flag==="true",allowedOrigins=(env.OCTO_PERSONAL_MCP_ALLOWED_ORIGINS??"").split(",").map(x=>x.trim()).filter(Boolean);if(allowedOrigins.length>32)throw new Error("Too many MCP trusted origins");for(const origin of allowedOrigins){const u=new URL(origin);if(u.origin!==origin)throw new Error("MCP trusted origin must be exact");canonicalMcpUrl(u.href,allowLoopbackDevelopment);}return {issuer:canonicalMcpUrl(issuer,allowLoopbackDevelopment),resource:canonicalMcpUrl(resource,allowLoopbackDevelopment),ownerApplication:canonicalMcpUrl(ownerApplication,allowLoopbackDevelopment),allowLoopbackDevelopment,allowedOrigins};}

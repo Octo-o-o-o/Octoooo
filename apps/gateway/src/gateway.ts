@@ -1,3 +1,7 @@
+import type {PersonalMcpIdentity} from "./adapters/sqlite/personal-mcp-identity.js";
+import type {PersonalMcpConsumer} from "./adapters/sqlite/personal-mcp-consumer.js";
+import type {PersonalMcpHttpRuntime} from "./gateway/personal-mcp-http.js";
+import type {PersonalMcpOAuthHttp} from "./gateway/personal-mcp-oauth-http.js";
 import type { PersonalHumanRuntime } from "./gateway/personal-human-runtime.js";
 import type { PersonalDataAccess } from "./adapters/sqlite/personal-data-access.js";
 import type { PersonalMandates } from "./adapters/sqlite/personal-mandates.js";
@@ -110,6 +114,10 @@ export class Gateway {
   private personalAttachments: PersonalAttachments | null = null;
   private personal: PersonalVault | null = null;
   private personalDispatch: PersonalDispatch | null = null;
+  private personalMcpHttp:PersonalMcpHttpRuntime|null=null;
+  private personalMcpIdentity:PersonalMcpIdentity|null=null;
+  private personalMcpConsumer:PersonalMcpConsumer|null=null;
+  private personalMcpOAuthHttp:PersonalMcpOAuthHttp|null=null;
   private personalData: PersonalDataAccess | null = null;
   private personalMandates: PersonalMandates | null = null;
   private personalHuman:PersonalHumanRuntime|null=null;
@@ -251,6 +259,9 @@ export class Gateway {
       get personalImport() { return runtime().personalImport; },
       get personalAttachments() { return runtime().personalAttachments; },
       get personalDispatch() { return runtime().personalDispatch; },
+      get personalMcpHttp(){return runtime().personalMcpHttp;},
+      get personalMcpIdentity(){return runtime().personalMcpIdentity;},
+      get personalMcpOAuthHttp(){return runtime().personalMcpOAuthHttp;},
       get personalData() { return runtime().personalData; },
       get personalMandates() { return runtime().personalMandates; },
       get personalHuman() {return runtime().personalHuman;},
@@ -389,6 +400,7 @@ export class Gateway {
       this.personalLocalUnlock = services.personalLocalUnlock;
       this.personalAttachments = services.personalAttachments;
       this.personalDispatch = services.personalDispatch;
+      this.personalMcpHttp=services.personalMcpHttp;this.personalMcpIdentity=services.personalMcpIdentity;this.personalMcpConsumer=services.personalMcpConsumer;this.personalMcpOAuthHttp=services.personalMcpOAuthHttp;
       this.personalData = services.personalData;
     this.personalMandates = services.personalMandates;
       this.personalCases = services.personalCases;
@@ -660,6 +672,7 @@ export class Gateway {
   }
 
   private async stopServices(errors: unknown[]): Promise<void> {
+    await this.cleanupStep(errors,()=>{const http=this.personalMcpHttp;this.personalMcpHttp=null;http?.dispose();const identity=this.personalMcpIdentity;this.personalMcpIdentity=null;this.personalMcpOAuthHttp=null;this.personalMcpConsumer=null;identity?.dispose();});
     await this.cleanupStep(errors, () => { this.personalLocalUnlock?.dispose?.(); });
     await this.cleanupStep(errors,async()=>{const human=this.personalHuman;this.personalHuman=null;await human?.dispose();});
     await this.cleanupStep(errors, () => { const exporter = this.personalExport; this.personalExport = null; exporter?.dispose(); });

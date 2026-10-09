@@ -1,3 +1,6 @@
+import type {PersonalMcpIdentity} from "../adapters/sqlite/personal-mcp-identity.js";
+import type {PersonalMcpHttpRuntime} from "./personal-mcp-http.js";
+import type {PersonalMcpOAuthHttp} from "./personal-mcp-oauth-http.js";
 import type { PersonalHumanRuntime } from "./personal-human-runtime.js";
 import type { PersonalDataAccess } from "../adapters/sqlite/personal-data-access.js";
 import type { PersonalMandates } from "../adapters/sqlite/personal-mandates.js";
@@ -155,6 +158,9 @@ export interface GatewayProtocolContext {
   readonly personalAttachments: PersonalAttachments | null;
   readonly personal: PersonalVault | null;
   readonly personalDispatch: PersonalDispatch | null;
+  readonly personalMcpIdentity:PersonalMcpIdentity|null;
+  readonly personalMcpHttp:PersonalMcpHttpRuntime|null;
+  personalMcpOAuthHttp:PersonalMcpOAuthHttp|null;
   readonly personalData: PersonalDataAccess | null;
   readonly personalMandates: PersonalMandates | null;
   readonly personalCases: PersonalCases | null;
@@ -221,6 +227,9 @@ export class GatewayProtocolAdapter {
     response.setHeader("Cache-Control", "no-store");
 
     try {
+      // Public OAuth has independent configured Host/Origin checks before Owner CORS/body parsing.
+      if(this.context.ready&&await this.context.personalMcpOAuthHttp?.handle(request,response))return;
+      if(this.context.ready&&await this.context.personalMcpHttp?.handle(request,response))return;
       if (applyCors(request, response, this.context.config.allowedOrigins ?? [])) return;
       if (!this.context.ready) {
         throw new HttpError(503, "网关尚未就绪");
@@ -338,7 +347,7 @@ export class GatewayProtocolAdapter {
       })) return;
 
       if (await personalHttp(method, url, {
-        data: this.context.personalData, human:this.context.personalHuman, mandates: this.context.personalMandates, cases: this.context.personalCases, exporter: this.context.personalExport, localUnlock: this.context.personalLocalUnlock, attachments: this.context.personalAttachments, request, response,
+        mcpIdentity:this.context.personalMcpIdentity, data: this.context.personalData, human:this.context.personalHuman, mandates: this.context.personalMandates, cases: this.context.personalCases, exporter: this.context.personalExport, localUnlock: this.context.personalLocalUnlock, attachments: this.context.personalAttachments, request, response,
         owner: () => this.requireStaticToken(request, this.context.config.ownerToken), vault: this.context.personal, dispatch: this.context.personalDispatch, importer: this.context.personalImport,
         // Owner authentication occurs before this reader. JSON escaping can expand the bounded plaintext.
         readJson: () => this.readJson(request, url.pathname.endsWith("/import") ? 7 * 1024 * 1024

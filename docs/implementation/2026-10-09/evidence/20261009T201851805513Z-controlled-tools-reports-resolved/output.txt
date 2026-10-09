@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w05-controlled-tools-development/controlled-reports.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-controlled-tools-development/controlled-reports.test.ts [ artifacts/w05-controlled-tools-development/controlled-reports.test.ts ]
+Error: Cannot find package 'zod' imported from C:/WorkSpace/Octoooo/artifacts/w05-controlled-tools-development/personal-mcp-http.ts
+ ❯ artifacts/w05-controlled-tools-development/personal-mcp-http.ts:3:1
+      1| import type { IncomingMessage, ServerResponse } from "node:http";
+      2| import { McpServer, createMcpHandler } from "@modelcontextprotocol/ser…
+      3| import { z } from "zod";
+       | ^
+      4| import type { McpIdentityPort } from "../modules/shared/mcp-identity.j…
+      5| import type { PersonalMcpConsumer, McpDeliveryTicket } from "../adapte…
+ ❯ artifacts/w05-controlled-tools-development/controlled-reports.test.ts:13:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 passed (3)
+   Start at  04:18:55
+   Duration  2.13s (transform 424ms, setup 215ms, import 76ms, tests 464ms, environment 0ms)
+

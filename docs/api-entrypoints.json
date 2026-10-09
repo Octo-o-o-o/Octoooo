@@ -22,7 +22,8 @@
     "routeRegistration": "Each HTTP method/path in this index is registered by Fastify from gateway/http-routes.ts; per-route raw onRequest preserves byte limits and protocol validation. Unknown/malformed requests use the same rejection adapter. This registry does not imply all application extraction is finished.",
     "workerLifecycle": "gateway/workers.ts registers construction-owned worker cleanup, before-ready/ready starts and ordered stop/drain; startup failure and stop-during-start share the same cleanup ownership.",
     "negotiation": "gateway/protocol.ts owns HTTP/WS version and capability/profile parsing plus legacy projections; application authorization remains separate.",
-    "sourceDelivery": "Literal loopback socket and exact Host; Origin denied; dedicated source hash credentials and existing management switches. No device TLS or relay admission. Worker source-delivery drains before persistence close. Restore quarantines ledger and rotates receiver epoch; explicit reconciliation needed before reopening."
+    "sourceDelivery": "Literal loopback socket and exact Host; Origin denied; dedicated source hash credentials and existing management switches. No device TLS or relay admission. Worker source-delivery drains before persistence close. Restore quarantines ledger and rotates receiver epoch; explicit reconciliation needed before reopening.",
+    "personalMcp": "Default off. Public OAuth and MCP use exact trusted config issuer/resource/Origin/Host before Owner parsing. /v3/mcp is the documented resource path; an explicitly configured alternative is dispatched through the existing raw catch-all, never an alias or wildcard grant. Metadata wildcard registrations admit only exact path-derived configured issuer/resource metadata. MCP GET/DELETE reject 405; POST is official SDK JSON-RPC wire, not Owner DTO. Installation token authority and separate data scopes remain mandatory."
   },
   "domains": {
     "activity": {
@@ -5849,6 +5850,361 @@
       ],
       "sideEffects": [
         "Reconcile authenticated saved native receipt under current boundary; no additional RPC"
+      ]
+    },
+    {
+      "id": "personal.mcpInstallations.get",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/mcp-installations",
+      "actor": "owner",
+      "useCase": "personal.mcpInstallations",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-owner-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Read bounded authenticated installation/family/consent metadata; no token secretion, dispatch or automatic permission."
+      ]
+    },
+    {
+      "id": "personal.mcpInstallations.post",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/mcp-installations",
+      "actor": "owner",
+      "useCase": "personal.mcpInstallations",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-owner-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_mcp_installations",
+        "personal_mcp_authorizations",
+        "personal_mcp_families",
+        "personal_restrictions",
+        "personal_dispatches",
+        "personal_audit",
+        "personal_vault"
+      ],
+      "sideEffects": [
+        "Explicit captured Owner boundary registration/consent/revocation; OAuth connection is separate from all data permissions. Revocation raises node restriction conservatively."
+      ]
+    },
+    {
+      "id": "personal.mcpFamilies.get",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/mcp-families",
+      "actor": "owner",
+      "useCase": "personal.mcpFamilies",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-owner-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Read bounded authenticated installation/family/consent metadata; no token secretion, dispatch or automatic permission."
+      ]
+    },
+    {
+      "id": "personal.mcpFamilies.post",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/mcp-families",
+      "actor": "owner",
+      "useCase": "personal.mcpFamilies",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-owner-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_mcp_installations",
+        "personal_mcp_authorizations",
+        "personal_mcp_families",
+        "personal_restrictions",
+        "personal_dispatches",
+        "personal_audit",
+        "personal_mcp_tokens",
+        "personal_vault",
+        "personal_mcp_gc_state"
+      ],
+      "sideEffects": [
+        "Explicit captured Owner boundary registration/consent/revocation; OAuth connection is separate from all data permissions. Revocation raises node restriction conservatively.",
+        "Explicit bounded maintenance erases expired authenticated material; live-family used-refresh/code replay evidence and family accounting remain."
+      ]
+    },
+    {
+      "id": "personal.mcpAuthorizationRequest.get",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/mcp-authorization-requests",
+      "actor": "owner",
+      "useCase": "personal.mcpAuthorizationRequest",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-owner-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Read bounded authenticated installation/family/consent metadata; no token secretion, dispatch or automatic permission."
+      ]
+    },
+    {
+      "id": "personal.mcpAuthorizationDecision.post",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/mcp-authorization-actions",
+      "actor": "owner",
+      "useCase": "personal.mcpAuthorizationDecision",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-owner-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_mcp_installations",
+        "personal_mcp_authorizations",
+        "personal_mcp_families",
+        "personal_restrictions",
+        "personal_dispatches",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Explicit captured Owner boundary registration/consent/revocation; OAuth connection is separate from all data permissions. Revocation raises node restriction conservatively."
+      ]
+    },
+    {
+      "id": "mcp.authorizationMetadata.get.0",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/.well-known/oauth-authorization-server",
+      "actor": "public",
+      "useCase": "mcp.authorizationMetadata",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+      ]
+    },
+    {
+      "id": "mcp.authorizationMetadata.get.1",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/.well-known/oauth-authorization-server/*",
+      "actor": "public",
+      "useCase": "mcp.authorizationMetadata",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+      ]
+    },
+    {
+      "id": "mcp.resourceMetadata.get.2",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/.well-known/oauth-protected-resource",
+      "actor": "public",
+      "useCase": "mcp.resourceMetadata",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+      ]
+    },
+    {
+      "id": "mcp.resourceMetadata.get.3",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/.well-known/oauth-protected-resource/*",
+      "actor": "public",
+      "useCase": "mcp.resourceMetadata",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+      ]
+    },
+    {
+      "id": "mcp.authorize.get.4",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/mcp/oauth/authorize",
+      "actor": "public",
+      "useCase": "mcp.authorize",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_mcp_authorizations",
+        "personal_mcp_families",
+        "personal_mcp_tokens",
+        "personal_restrictions",
+        "personal_dispatches",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Creates only a short pending authorization and redirects to explicit Owner consent. No implicit DataGrant or access token."
+      ]
+    },
+    {
+      "id": "mcp.token.post.5",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/mcp/oauth/token",
+      "actor": "public",
+      "useCase": "mcp.token",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_mcp_authorizations",
+        "personal_mcp_families",
+        "personal_mcp_tokens",
+        "personal_restrictions",
+        "personal_dispatches",
+        "personal_audit",
+        "personal_vault",
+        "personal_mcp_gc_state"
+      ],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Bounded form and exact client/resource/PKCE. Single-use rotation/replay revocation commits before error; invalidation cancels active leases; bounded expired-material maintenance retains live-family replay evidence."
+      ]
+    },
+    {
+      "id": "mcp.oauthPreflight.options.6",
+      "transport": "HTTP",
+      "method": "OPTIONS",
+      "entry": "/v3/mcp/oauth/token",
+      "actor": "public",
+      "useCase": "mcp.oauthPreflight",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+      ]
+    },
+    {
+      "id": "mcp.revoke.post.7",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/mcp/oauth/revoke",
+      "actor": "public",
+      "useCase": "mcp.revoke",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_mcp_authorizations",
+        "personal_mcp_families",
+        "personal_mcp_tokens",
+        "personal_restrictions",
+        "personal_dispatches",
+        "personal_audit",
+        "personal_vault"
+      ],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Bounded form and exact client/resource/PKCE. Single-use rotation/replay revocation commits before error; invalidation cancels active leases; bounded expired-material maintenance retains live-family replay evidence."
+      ]
+    },
+    {
+      "id": "mcp.oauthPreflight.options.8",
+      "transport": "HTTP",
+      "method": "OPTIONS",
+      "entry": "/v3/mcp/oauth/revoke",
+      "actor": "public",
+      "useCase": "mcp.oauthPreflight",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-identity.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-oauth-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+      ]
+    },
+    {
+      "id": "mcp.resource.post.9",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/mcp",
+      "actor": "mcp-installation",
+      "useCase": "mcp.resource",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_dispatch_clock",
+        "personal_dispatches",
+        "personal_objects",
+        "personal_data_reservations",
+        "personal_data_budget",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Official MCP SDK wire; final opaque identity recheck and sole Dispatch admission/consume/unknown. Handoff is not remote consumption."
+      ]
+    },
+    {
+      "id": "mcp.resourcePreflight.options.10",
+      "transport": "HTTP",
+      "method": "OPTIONS",
+      "entry": "/v3/mcp",
+      "actor": "public",
+      "useCase": "mcp.resourcePreflight",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Read-only standards metadata or CORS preflight; configured path/Host/Origin gates remain authoritative."
+      ]
+    },
+    {
+      "id": "mcp.resourceRejectMethod.get.11",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/mcp",
+      "actor": "public",
+      "useCase": "mcp.resourceRejectMethod",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Configured resource GET and DELETE return 405 with Allow: POST, OPTIONS; no session resume or deletion."
+      ]
+    },
+    {
+      "id": "mcp.resourceRejectMethod.delete.12",
+      "transport": "HTTP",
+      "method": "DELETE",
+      "entry": "/v3/mcp",
+      "actor": "public",
+      "useCase": "mcp.resourceRejectMethod",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+      "handler": "apps/gateway/src/gateway/personal-mcp-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Exact configured URL only; no Owner bearer or invented provider trust.",
+        "Configured resource GET and DELETE return 405 with Allow: POST, OPTIONS; no session resume or deletion."
       ]
     }
   ]

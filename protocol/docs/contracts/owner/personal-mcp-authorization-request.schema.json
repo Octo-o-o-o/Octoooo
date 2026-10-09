@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-mcp-authorization-request:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "state": {
+      "enum": [
+        "pending",
+        "approved",
+        "denied",
+        "used"
+      ]
+    },
+    "expiresAt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "resource": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048
+    },
+    "issuer": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048
+    },
+    "scope": {
+      "const": "data:read"
+    },
+    "maxFamilyLifetimeSeconds": {
+      "const": 604800
+    },
+    "redirectUri": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048
+    },
+    "installation": {
+      "$ref": "urn:octoooo:schema:owner-personal-mcp-common:1#/$defs/installation"
+    }
+  },
+  "required": [
+    "id",
+    "revision",
+    "state",
+    "expiresAt",
+    "resource",
+    "issuer",
+    "scope",
+    "maxFamilyLifetimeSeconds",
+    "redirectUri",
+    "installation"
+  ]
+}

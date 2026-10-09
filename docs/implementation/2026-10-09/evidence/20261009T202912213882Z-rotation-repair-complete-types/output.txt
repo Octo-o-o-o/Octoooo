@@ -1,0 +1,4 @@
+artifacts/personal-key-rotation-development/tests/helpers/rotation-process-child.ts(19,179): error TS2532: Object is possibly 'undefined'.
+artifacts/personal-key-rotation-development/tests/personal-key-rotation-owner-ui.test.ts(54,277): error TS2532: Object is possibly 'undefined'.
+artifacts/personal-key-rotation-development/tests/personal-key-rotation-repair.test.ts(15,298): error TS2532: Object is possibly 'undefined'.
+artifacts/personal-key-rotation-development/tests/personal-key-rotation-repair.test.ts(28,209): error TS2532: Object is possibly 'undefined'.

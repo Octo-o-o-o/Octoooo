@@ -1,0 +1,27 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w05-controlled-tools-development/controlled-reports.test.ts (7 tests | 1 failed) 1226ms
+   × UPGRADE.T04.807 Owner reports authenticate AEAD and never label a recipient statement as completion 184ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-controlled-tools-development/controlled-reports.test.ts > UPGRADE.T04.807 Owner reports authenticate AEAD and never label a recipient statement as completion
+ClientError: 事项写入须在领域事务中
+ ❯ PersonalVault.writeCaseObject apps/gateway/src/adapters/sqlite/personal-vault.ts:348:116
+    346|   writeCaseObject(spaceId: string, id: string, revision: number, value…
+    347|     this.attachmentScope(spaceId);
+    348|     if (!this.db.inTransaction || !id || id.length > 200 || !Number.is…
+       |                                                                                                                    ^
+    349|     const existing = this.db.prepare("SELECT kind,space_id,revision FR…
+    350|     if (id.startsWith("case-revision:") && existing) throw new ClientE…
+ ❯ artifacts/w05-controlled-tools-development/controlled-reports.test.ts:45:702
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 9 passed (10)
+   Start at  04:23:03
+   Duration  3.03s (transform 349ms, setup 136ms, import 955ms, tests 1.58s, environment 0ms)
+

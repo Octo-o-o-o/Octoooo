@@ -230,3 +230,12 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - OAuth身份安装/同意/刷新/撤销/清理及Owner全页在ignored包完成最新20项服务、三引擎实际回调验证，正在冻结等待主线集成。恢复隔离覆盖守卫已补，防止仅注册表声明而漏实际清理。
 - 全Vault/key/附件轮换仍在ignored，当前三引擎6项通过；独立ROT-01实证完整轮换及取消后下一次删除将限制水位回退，正在修复，不能合并或结项。独立review继续核查磁盘变化与旧附件退休边界。
 - 失败证据、逐文件hash、原始和修改快照继续归档。W00—W17仍in_progress/not_started，尚无完整候选、最终四路review、真实provider/真机/云备份统一验收、7天观察、签名RC或上线。
+
+## 当前持续推进点（2026-10-10 04:34）
+
+- 已提交8b68e13保存原生status、MCP SDK传输与保守披露状态；安装身份60文件及正式Owner OAuth/回调/会话管理现已合入工作区，恢复前像artifacts/mcp-identity-root-stage，原始审核包SHA def13611a3a8b3c593c4cb237dd66310fbc8be8a33e4c2b15a3b9e495219ff7d。
+- 正式身份/消费者/独立交付/Gateway 49项服务通过，Owner三引擎3项通过；完整gate202545005688Z最终172文件1834pass/2平台skip、源码与制品双稳定。两轮先前lint/旧断言失败及修正9项结果全部保留，见mcp-identity-increment.md。并非gate:full或统一候选验收。
+- 资料释放到适配器不冒称matched-host交付，Owner仍unknown；MCP-REV01最终写出前过期泄露与REV02假交付状态均有真实红/绿证据。42个MCP测试编号已绑定实际快照，现代/旧协议能力矩阵为in_progress/unverified，非真实消费产品PASS。
+- 全密钥轮换仍ignored：0354/0403/0420三个不可变快照；ROT01水位回退、ROT02损坏新帧后删旧副本、ROT03缺映射误判空附件均经独立反例修正，0420原690–694五项全过。正在加入显式从保留原件重建的第三代附件、崩溃续接、Owner UI与1GiB/1024帧边界实测；尚未正式整合，不宣布W03完成。
+- 受控receipt/memory候选/Case要求工具继续artifacts/w05-controlled-tools-development；严格独立OAuth scope和Owner窄grant，不能自动确认候选或解除Dispatch unknown。长期stdio登录/OS凭据引用/单次refresh崩溃恢复继续artifacts/w05-mcp-stdio-lifecycle-development；生产HTTPS节点numeric loopback回调T04.791实际已支持，不需要为假设问题修改代码。
+- 三家消费Agent账号/资格/审核分别仍未真实验收；移动/系统入口、完整onboarding、其余provider与后续工作包未被当前增量替代。继续实施，不发布、不声称全部完成。最终四角度review、7天观察、真实设备/备份、签名RC与统一上线均未完成。

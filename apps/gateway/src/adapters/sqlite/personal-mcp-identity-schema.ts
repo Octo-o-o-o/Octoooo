@@ -1,0 +1,15 @@
+import type Database from "better-sqlite3";
+export function migratePersonalMcpIdentity(db:Database.Database){db.transaction(()=>{db.exec(`
+ CREATE TABLE IF NOT EXISTS personal_mcp_gc_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1),authorization_after TEXT NOT NULL);
+ INSERT INTO personal_mcp_gc_state(singleton,authorization_after) VALUES(1,'') ON CONFLICT(singleton) DO NOTHING;
+ CREATE TABLE IF NOT EXISTS personal_mcp_installations(id TEXT PRIMARY KEY,client_id TEXT NOT NULL UNIQUE,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN('active','revoked')),quarantined INTEGER NOT NULL DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS personal_mcp_authorizations(id TEXT PRIMARY KEY,installation_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN('pending','approved','denied','used')),expires_at INTEGER NOT NULL,code_hash TEXT UNIQUE,quarantined INTEGER NOT NULL DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS personal_mcp_families(id TEXT PRIMARY KEY,installation_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN('active','revoked')),expires_at INTEGER NOT NULL,quarantined INTEGER NOT NULL DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS personal_mcp_tokens(id TEXT PRIMARY KEY,token_hash TEXT NOT NULL UNIQUE,family_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL,kind TEXT NOT NULL CHECK(kind IN('access','refresh')),state TEXT NOT NULL CHECK(state IN('active','used','revoked')),expires_at INTEGER NOT NULL,quarantined INTEGER NOT NULL DEFAULT 0);
+ CREATE INDEX IF NOT EXISTS personal_mcp_authorization_client ON personal_mcp_authorizations(installation_id,state,expires_at);
+ CREATE INDEX IF NOT EXISTS personal_mcp_family_installation ON personal_mcp_families(installation_id,state,id);
+ CREATE INDEX IF NOT EXISTS personal_mcp_token_family ON personal_mcp_tokens(family_id,state,id);
+ CREATE TRIGGER IF NOT EXISTS personal_mcp_installation_no_revive BEFORE UPDATE ON personal_mcp_installations WHEN OLD.state='revoked' AND NEW.state!='revoked' BEGIN SELECT RAISE(ABORT,'MCP revoked installation cannot revive'); END;
+ CREATE TRIGGER IF NOT EXISTS personal_mcp_family_no_revive BEFORE UPDATE ON personal_mcp_families WHEN OLD.state='revoked' AND NEW.state!='revoked' BEGIN SELECT RAISE(ABORT,'MCP revoked family cannot revive'); END;
+ CREATE TRIGGER IF NOT EXISTS personal_mcp_token_no_reuse BEFORE UPDATE ON personal_mcp_tokens WHEN OLD.state!='active' AND NEW.state='active' BEGIN SELECT RAISE(ABORT,'MCP token cannot revive'); END;
+ `);for(const table of ["personal_mcp_installations","personal_mcp_authorizations","personal_mcp_families","personal_mcp_tokens"]){db.exec(`CREATE TRIGGER IF NOT EXISTS ${table}_identity BEFORE UPDATE ON ${table} WHEN NEW.id!=OLD.id OR NEW.object_id!=OLD.object_id OR NEW.quarantined<OLD.quarantined OR NEW.revision<OLD.revision BEGIN SELECT RAISE(ABORT,'MCP identity cannot change or leave quarantine'); END;`);}}).immediate();}

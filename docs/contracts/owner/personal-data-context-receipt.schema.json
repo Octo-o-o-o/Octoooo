@@ -198,7 +198,7 @@
                 "audience": {
                   "type": "string",
                   "minLength": 1,
-                  "maxLength": 128
+                  "maxLength": 2048
                 },
                 "revision": {
                   "type": "integer",

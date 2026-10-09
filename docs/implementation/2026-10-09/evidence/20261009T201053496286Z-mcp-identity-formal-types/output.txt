@@ -1,0 +1,14 @@
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+tests/personal-mcp-consumer.test.ts(50,594): error TS2379: Argument of type 'StreamableHTTPClientTransport | StreamableHTTPClientTransport' is not assignable to parameter of type 'Transport & Transport' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Type 'StreamableHTTPClientTransport' is not assignable to type 'Transport & Transport' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Type 'StreamableHTTPClientTransport' is not assignable to type 'Transport' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Types of property 'sessionId' are incompatible.
+        Type 'string | undefined' is not assignable to type 'string'.
+          Type 'undefined' is not assignable to type 'string'.
+tests/personal-mcp-gateway-consumer.test.ts(29,107): error TS2379: Argument of type 'StreamableHTTPClientTransport | StreamableHTTPClientTransport' is not assignable to parameter of type 'Transport & Transport' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Type 'StreamableHTTPClientTransport' is not assignable to type 'Transport & Transport' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Type 'StreamableHTTPClientTransport' is not assignable to type 'Transport' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Types of property 'sessionId' are incompatible.
+        Type 'string | undefined' is not assignable to type 'string'.
+          Type 'undefined' is not assignable to type 'string'.
+[ELIFECYCLE] Command failed with exit code 1.
