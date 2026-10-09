@@ -2,6 +2,9 @@ import type { PersonalRecordInput } from "@anyvia/contracts/types";
 import { PersonalImportError, type PersonalImport, type PersonalImportBinding } from "../adapters/sqlite/personal-import.js";
 import type { PersonalVault } from "../adapters/sqlite/personal-vault.js";
 import type { PersonalDispatch, DispatchGrantInput, DispatchInput } from "../adapters/sqlite/personal-dispatch.js";
+import type { PersonalAttachments } from "../adapters/sqlite/personal-attachments.js";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { personalAttachmentHttp } from "./personal-attachment-http.js";
 import { assertOnlyKeys, HttpError, requireObject, requireText } from "./validation.js";
 
 import { personalHttpRoutes } from "./personal-routes.js";
@@ -9,12 +12,14 @@ import { personalHttpRoutes } from "./personal-routes.js";
 /** Owner-only entrypoint. Existing device QueryGrants confer no personal-vault access. */
 export async function personalHttp(method: string, url: URL, context: {
   owner(): void; importer: PersonalImport | null; vault: PersonalVault | null; dispatch: PersonalDispatch | null; readJson(): Promise<unknown>; reply(status: number, body: unknown): void;
+  attachments: PersonalAttachments | null; request: IncomingMessage; response: ServerResponse;
 }): Promise<boolean> {
   if (!personalHttpRoutes.some(route => route.method === method && route.url === url.pathname)) return false;
   context.owner();
   const vault = context.vault;
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
+  if (["attachments", "attachment-content", "attachment-actions", "attachment-links"].includes(path)) return personalAttachmentHttp(method, url, context);
   if (path === "search-index") {
     const body = requireObject(await context.readJson());
     assertOnlyKeys(body, ["action", "spaceId"]);

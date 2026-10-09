@@ -66,3 +66,16 @@ it("Device and Gateway core entrypoints contain no Owner response validators", (
     expect(source).not.toContain("validOwnerHttpContract");
   }
 });
+
+it("UPGRADE.T01.930 an old binary authorization failure cannot clear a rebound Owner during body cancellation", async () => {
+  const client = new OwnerClient("http://127.0.0.1:1234"), invalidated = vi.fn(); client.bind(owner); client.onInvalidated(invalidated);
+  let release!: () => void;
+  vi.stubGlobal("fetch", vi.fn(async () => ({ status: 401, body: { cancel: () => new Promise<void>(resolve => { release = resolve; }) } })));
+  const pending = client.downloadAttachment("/v3/owner/personal/attachment-content?spaceId=unified&id=fixture&revision=1", { signal: new AbortController().signal });
+  await vi.waitFor(() => expect(release).toBeDefined());
+  client.bind("new-synthetic-credential"); release(); await expect(pending).rejects.toThrow();
+  expect(invalidated).toHaveBeenCalledOnce();
+  const fetcher = vi.fn(async () => Response.json({ devices: [] })); vi.stubGlobal("fetch", fetcher);
+  await expect(client.request("/v1/devices")).resolves.toEqual({ devices: [] });
+  expect(fetcher.mock.calls).toHaveLength(1);
+});

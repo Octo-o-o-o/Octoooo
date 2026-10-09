@@ -13,6 +13,7 @@ type VaultRow = { node_id: string; owner_id: string; salt: string; wrapped_key: 
 type ObjectRow = { id: string; kind: string; space_id: string; revision: number; state: string; envelope: string; created_at: number; updated_at: number };
 type Sealed = { algorithm: "A256GCM"; nonce: string; ciphertext: string; tag: string };
 type Envelope = { version: 1; keyId: "vault-v1"; wrappedKey: Sealed; payload: Sealed };
+type ReadContext = { nodeId: string; key: Buffer };
 type HistoryRow = { record_id: string; revision: number; space_id: string; envelope: string; recorded_at: number;
   evidence_kind: "observed_write" | "migrated_snapshot"; erased_at: number | null };
 type SearchPartition = { spaceId: string; state: "building" | "ready" | "budget_limited" | "failed"; index: PersonalSearchIndex | null;
@@ -46,6 +47,9 @@ export class PersonalVault {
   private nextUnlockAt = 0;
   private disposed = false;
   private operationClock: { effective: number; wall: number } | null = null;
+  private readonly lockObservers = new Set<() => void>();
+  private readonly attachmentObservers = new Set<() => void>();
+  private attachmentMutationSequence: number | null = null;
   private readonly searchPartitions = new Map<string, SearchPartition>();
   private searchSnapshot: PersonalRecordSearchSnapshot | null = null;
   private searchQueue: string[] = [];
@@ -53,6 +57,8 @@ export class PersonalVault {
   private searchUse = 0;
   private readonly searchBudget: number;
   private readonly searchBatch: number;
+  private vaultRowStatement: Database.Statement | undefined;
+  private searchRowsStatement: Database.Statement | undefined;
   constructor(private readonly db: Database.Database, private readonly now: () => number = Date.now, searchOptions: PersonalSearchOptions = {}) {
     this.searchBudget = searchOptions.budgetBytes ?? personalSearchDefaultBudget;
     this.searchBatch = searchOptions.batchSize ?? 32;
@@ -65,7 +71,8 @@ export class PersonalVault {
     })();
   }
   private row(): VaultRow | undefined {
-    return this.db.prepare("SELECT * FROM personal_vault WHERE singleton=1").get() as VaultRow | undefined;
+    this.vaultRowStatement ??= this.db.prepare("SELECT * FROM personal_vault WHERE singleton=1");
+    return this.vaultRowStatement.get() as VaultRow | undefined;
   }
   /** Synchronous application boundary. Observe once, before any transaction which may roll back. */
   withObservedTime<T>(action: (effectiveTime: number, wallTime: number) => T, clock: () => number = this.now): T {
@@ -86,6 +93,11 @@ export class PersonalVault {
       if (this.searchSnapshot && !this.db.inTransaction) {
         try { if (!this.sameSearchSnapshot(this.searchSnapshot, this.currentSearchSnapshot())) this.clearSearch(); }
         catch { this.clearSearch(); }
+      }
+      if (this.attachmentMutationSequence !== null && !this.db.inTransaction) {
+        const before = this.attachmentMutationSequence; this.attachmentMutationSequence = null;
+        const after = (this.db.prepare("SELECT sequence FROM personal_attachment_state").get() as { sequence: number }).sequence;
+        if (before !== after) for (const observer of this.attachmentObservers) observer();
       }
     }
   }
@@ -162,6 +174,7 @@ export class PersonalVault {
     } finally { wrapping?.fill(0); clear?.fill(0); }
   }
   lock(): PersonalVaultStatus {
+    for (const observer of this.lockObservers) observer();
     this.clearSearch();
     ++this.attemptGeneration;
     this.state = "locking";
@@ -182,8 +195,39 @@ export class PersonalVault {
       else { this.clearSearch(); ++this.attemptGeneration; this.key?.fill(0); this.key = null; this.state = "locked"; }
     } finally { this.disposed = true; }
   }
-  private aad(row: Pick<ObjectRow, "id" | "kind" | "space_id" | "revision">): string {
-    return JSON.stringify(["anyvia-personal-v1", this.row()!.node_id, "owner", row.kind, row.id, row.space_id, row.revision]);
+  private aad(row: Pick<ObjectRow, "id" | "kind" | "space_id" | "revision">, nodeId = this.row()!.node_id): string {
+    return JSON.stringify(["anyvia-personal-v1", nodeId, "owner", row.kind, row.id, row.space_id, row.revision]);
+  }
+  onLock(observer: () => void): () => void { this.lockObservers.add(observer); return () => { this.lockObservers.delete(observer); }; }
+  onAttachmentDeletion(observer: () => void): () => void { this.attachmentObservers.add(observer); return () => { this.attachmentObservers.delete(observer); }; }
+  attachmentScope(spaceId: string): PersonalVaultStatus { this.requireSpace(spaceId); return this.status(); }
+  attachmentWrite(id: string, spaceId: string, revision: number, value: unknown): void {
+    this.requireSpace(spaceId);
+    if (!this.db.inTransaction) throw new Error("Attachment metadata requires transaction");
+    this.put("attachment", id, spaceId, revision, "active", value);
+  }
+  attachmentRead<T>(id: string, spaceId: string): T {
+    this.requireSpace(spaceId);
+    const row = this.db.prepare("SELECT * FROM personal_objects WHERE id=? AND space_id=? AND kind='attachment' AND state='active'").get(id, spaceId) as ObjectRow | undefined;
+    if (!row) throw new ClientError("附件不存在", 404);
+    return this.read<T>(row);
+  }
+  attachmentErase(id: string): void {
+    this.requireUnlocked(); if (!this.db.inTransaction) throw new Error("Attachment deletion requires transaction");
+    this.db.prepare("UPDATE personal_objects SET envelope='',state='deleted',revision=revision+1 WHERE id=? AND kind='attachment'").run(id);
+    this.restrict("attachment.deleted", id); this.audit("attachment.deleted", id, 1);
+  }
+  attachmentKey(binding: string): string {
+    const { key, row } = this.requireUnlocked(), dataKey = randomBytes(32);
+    try { return JSON.stringify(seal(key, dataKey, JSON.stringify(["attachment-key-v1", row.node_id, "owner", binding]))); }
+    finally { dataKey.fill(0); }
+  }
+  attachmentCursor(value: string): string { return createHmac("sha256", this.requireUnlocked().key).update(`attachment-cursor-v1:${value}`).digest("hex"); }
+  attachmentCrypt(binding: string, wrapped: string, aad: string, bytes: Buffer, decrypt = false): Buffer {
+    const { key, row } = this.requireUnlocked();
+    const dataKey = open(key, JSON.parse(wrapped) as Sealed, JSON.stringify(["attachment-key-v1", row.node_id, "owner", binding]));
+    try { return decrypt ? open(dataKey, JSON.parse(bytes.toString("utf8")) as Sealed, aad) : Buffer.from(JSON.stringify(seal(dataKey, bytes, aad))); }
+    finally { dataKey.fill(0); }
   }
   private put(kind: string, id: string, spaceId: string, revision: number, state: string, value: unknown): void {
     const { key } = this.requireUnlocked();
@@ -205,13 +249,17 @@ export class PersonalVault {
     } finally { dataKey.fill(0); bytes.fill(0); }
   }
   private read<T>(object: ObjectRow): T {
-    const { key } = this.requireUnlocked();
+    const { row, key } = this.requireUnlocked();
+    return this.readInContext<T>(object, { nodeId: row.node_id, key });
+  }
+  /** Only a synchronous read boundary may retain this context; never store it with a partition. */
+  private readInContext<T>(object: ObjectRow, context: ReadContext): T {
     let dataKey: Buffer | undefined, bytes: Buffer | undefined;
     try {
       const envelope = JSON.parse(object.envelope) as Envelope;
       if (envelope.version !== 1 || envelope.keyId !== "vault-v1") throw new Error("Unsupported envelope");
-      const aad = this.aad(object);
-      dataKey = open(key, envelope.wrappedKey, `${aad}:key`);
+      const aad = this.aad(object, context.nodeId);
+      dataKey = open(context.key, envelope.wrappedKey, `${aad}:key`);
       bytes = open(dataKey, envelope.payload, aad);
       return JSON.parse(bytes.toString("utf8")) as T;
     } catch { throw new ClientError("加密资料校验失败", 422); }
@@ -393,6 +441,13 @@ export class PersonalVault {
         this.db.prepare("UPDATE personal_objects SET envelope='',state='deleted',revision=revision+1,updated_at=? WHERE id=?").run(time, recordId);
         this.db.prepare("UPDATE personal_sources SET suppressed=1 WHERE record_id=?").run(recordId);
         this.restrict("record.deleted", recordId); this.audit("record.deleted", recordId, byId.get(recordId)!.revision + 1);
+        const attachments = this.db.prepare("SELECT attachment_id FROM personal_attachment_refs WHERE record_id=?").all(recordId) as Array<{ attachment_id: string }>;
+        this.db.prepare("DELETE FROM personal_attachment_refs WHERE record_id=?").run(recordId);
+        for (const attachment of attachments) if (!this.db.prepare("SELECT 1 FROM personal_attachment_refs WHERE attachment_id=?").get(attachment.attachment_id)) {
+          this.attachmentMutationSequence ??= (this.db.prepare("SELECT sequence FROM personal_attachment_state").get() as { sequence: number }).sequence;
+          this.db.prepare("UPDATE personal_attachments SET state='deleted',revision=revision+1 WHERE id=? AND state!='deleted'").run(attachment.attachment_id);
+          this.attachmentErase(attachment.attachment_id);
+        }
       }
       redactPersonalDispatchRecords(this.db, this, [...deleted], time);
       return { deleted: [...deleted], externalRetention: "not_erased" as const };
@@ -453,17 +508,23 @@ export class PersonalVault {
         partition.index = new PersonalSearchIndex(this.searchBudget);
       }
       const started = performance.now();
-      const rows = this.db.prepare("SELECT * FROM personal_objects WHERE space_id=? AND kind='record' AND state!='deleted' AND id>? ORDER BY id LIMIT ?")
-        .all(partition.spaceId, partition.lastId, this.searchBatch) as ObjectRow[];
-      for (const row of rows) {
-        const record = this.read<PersonalRecord>(row);
+      const unlocked = this.requireUnlocked();
+      const context: ReadContext = { nodeId: unlocked.row.node_id, key: unlocked.key };
+      this.searchRowsStatement ??= this.db.prepare("SELECT * FROM personal_objects WHERE space_id=? AND kind='record' AND state!='deleted' AND id>? ORDER BY id LIMIT ?");
+      const rows = this.searchRowsStatement.all(partition.spaceId, partition.lastId, this.searchBatch) as ObjectRow[];
+      let transient = 0, processed = 0, lastId = partition.lastId;
+      partition.index.batch(() => { for (const row of rows) {
+        const record = this.readInContext<PersonalRecord>(row, context);
         if (record.id !== row.id || record.spaceId !== partition.spaceId || record.revision !== row.revision || record.updatedAt !== row.updated_at) throw new Error("Search record identity mismatch");
-        const transient = PersonalSearchIndex.transientBytes(record);
-        if (partition.index.reservedBytes() + transient > this.searchBudget) throw new PersonalSearchBudgetError();
+        // Pending FTS transaction terms are not yet counted in SQLite pages. Reserve the whole batch.
+        transient += PersonalSearchIndex.transientBytes(record);
+        if (partition.index!.reservedBytes() + transient > this.searchBudget) throw new PersonalSearchBudgetError();
         if (!this.searchRoom(transient, partition.spaceId)) throw new PersonalSearchBudgetError();
-        partition.index.append(record); partition.lastId = row.id; partition.indexed++;
+        partition.index!.append(record); lastId = row.id; processed++;
         if (performance.now() - started >= 8) break;
-      }
+      } });
+      if (this.searchReserved() > this.searchBudget) throw new PersonalSearchBudgetError();
+      partition.lastId = lastId; partition.indexed += processed;
       if (!this.sameSearchSnapshot(this.searchSnapshot, this.currentSearchSnapshot())) { this.clearSearch(); return; }
       if (partition.indexed === partition.total) { partition.state = "ready"; this.searchQueue.shift(); }
       else if (!rows.length) throw new Error("Search snapshot incomplete");
@@ -500,7 +561,6 @@ export class PersonalVault {
       !Number.isSafeInteger(limit) || limit < 1 || limit > 50 || typeof includeInactive !== "boolean") throw new ClientError("检索参数无效");
     this.requireSpace(spaceId);
     if (this.db.inTransaction) throw new ClientError("检索不能在外层事务中读取或构建", 409);
-    return this.withObservedTime(time => {
       const snapshot = this.currentSearchSnapshot(), key = this.requireUnlocked().key;
       const changed = this.searchSnapshot !== null && !this.sameSearchSnapshot(this.searchSnapshot, snapshot);
       if (changed) this.clearSearch();
@@ -525,6 +585,8 @@ export class PersonalVault {
       const progress = { indexed: partition.indexed, total: partition.total };
       if (changed) return { state: "not_ready", spaceId, reason: "stale", progress };
       if (partition.state !== "ready" || !partition.index) return { state: "not_ready", spaceId, reason: partition.state === "ready" ? "failed" : partition.state, progress };
+      // Readiness contains no body or expiry decision. Observe durable time only before a ready disclosure.
+      return this.withObservedTime(time => {
       const result = this.db.transaction((): PersonalRecordSearchResult => {
         if (!this.sameSearchSnapshot(snapshot, this.currentSearchSnapshot())) { this.clearSearch(); return { state: "not_ready", spaceId, reason: "stale", progress: null }; }
         const hits = partition.index!.search(normalized, limit + 1, includeInactive, time, after);

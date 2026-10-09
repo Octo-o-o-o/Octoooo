@@ -73,6 +73,7 @@ import { applyCors } from "./origin.js";
 import { ownerReadHttp } from "./owner-http.js";
 import { personalHttp } from "./personal-http.js";
 import type { PersonalImport } from "../adapters/sqlite/personal-import.js";
+import type { PersonalAttachments } from "../adapters/sqlite/personal-attachments.js";
 import type { PersonalVault } from "../adapters/sqlite/personal-vault.js";
 import type { PersonalDispatch } from "../adapters/sqlite/personal-dispatch.js";
 import { presentationHttp } from "./presentation-http.js";
@@ -142,6 +143,7 @@ interface DeviceProtocolRepository extends Pick<IdentityRepository, "getDevice" 
 
 export interface GatewayProtocolContext {
   readonly personalImport: PersonalImport | null;
+  readonly personalAttachments: PersonalAttachments | null;
   readonly personal: PersonalVault | null;
   readonly personalDispatch: PersonalDispatch | null;
   readonly activities: ActivityService;
@@ -324,6 +326,7 @@ export class GatewayProtocolAdapter {
       })) return;
 
       if (await personalHttp(method, url, {
+        attachments: this.context.personalAttachments, request, response,
         owner: () => this.requireStaticToken(request, this.context.config.ownerToken), vault: this.context.personal, dispatch: this.context.personalDispatch, importer: this.context.personalImport,
         // Owner authentication occurs before this reader. JSON escaping can expand the bounded plaintext.
         readJson: () => this.readJson(request, url.pathname.endsWith("/import") ? 7 * 1024 * 1024

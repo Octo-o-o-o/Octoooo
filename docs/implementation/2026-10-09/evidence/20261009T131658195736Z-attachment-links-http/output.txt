@@ -1,0 +1,16 @@
+Scope: all 6 workspace projects
+✓ Lockfile passes supply-chain policies (verified 22h ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.3s using pnpm v11.20.0
+$ vitest run --project node --maxWorkers=2 "tests/personal-attachments-gateway.test.ts" "tests/personal-attachments-backup.test.ts" "tests/owner-response-contracts.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Start at  21:17:04
+   Duration  23.62s (transform 3.44s, setup 381ms, import 9.00s, tests 23.52s, environment 0ms)
+

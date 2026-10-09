@@ -1,5 +1,6 @@
 import { sourceDeliveryHttp, sourceDeliveryPath } from "./gateway/source-delivery-http.js";
 import type { PersonalImport } from "./adapters/sqlite/personal-import.js";
+import type { PersonalAttachments } from "./adapters/sqlite/personal-attachments.js";
 import type { PersonalVault } from "./adapters/sqlite/personal-vault.js";
 import type { PersonalDispatch } from "./adapters/sqlite/personal-dispatch.js";
 import { type SourceDeliveryService } from "./modules/source-delivery/application/service.js";
@@ -97,6 +98,7 @@ function gatewayStartFailure(
 
 export class Gateway {
   private personalImport: PersonalImport | null = null;
+  private personalAttachments: PersonalAttachments | null = null;
   private personal: PersonalVault | null = null;
   private personalDispatch: PersonalDispatch | null = null;
   private readonly protocol: GatewayProtocolAdapter;
@@ -229,6 +231,7 @@ export class Gateway {
     this.protocol = new GatewayProtocolAdapter({
       get personal() { return runtime().personal; },
       get personalImport() { return runtime().personalImport; },
+      get personalAttachments() { return runtime().personalAttachments; },
       get personalDispatch() { return runtime().personalDispatch; },
       get activities() { return runtime().activities; },
       get agentInputInternal() { return runtime().agentInputInternal; },
@@ -360,6 +363,7 @@ export class Gateway {
       this.syncInternal = services.sync;
       this.personal = services.personal;
       this.personalImport = services.personalImport;
+      this.personalAttachments = services.personalAttachments;
       this.personalDispatch = services.personalDispatch;
       this.sourceDeliveries = composeSourceDeliveries(this.config, store, this.activities, this.authorization, this.providers, async (activity, event) => {
         await this.activityDelivery().deliver({ changed: true, activity, event });
@@ -628,6 +632,7 @@ export class Gateway {
   }
 
   private async stopServices(errors: unknown[]): Promise<void> {
+    await this.cleanupStep(errors, async () => { const attachments = this.personalAttachments; this.personalAttachments = null; await attachments?.dispose(); });
     await this.cleanupStep(errors, () => {
       const personal = this.personal;
       this.personal = null; this.personalDispatch = null; this.personalImport = null;

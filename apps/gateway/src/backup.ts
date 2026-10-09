@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 import { isEntrypoint } from "./entrypoint.js";
 import { quarantineRestoredWork } from "./adapters/sqlite/restore.js";
+import { attachmentBackupManifest, attachmentSnapshotInventory, type AttachmentBackupPin } from "./adapters/sqlite/personal-attachments.js";
+import { releaseAttachmentPinAndCollect } from "./adapters/sqlite/personal-attachment-gc.js";
 import { mkdtempSync, lstatSync } from "./windows-private-fs.js";
 
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { chmodSync,  readdirSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -22,6 +24,7 @@ import {
   inspectPersistentPath,
   PrivateCreationTracker,
   readRegularFileBuffer,
+  hashRegularFileNoFollow,
   readRegularFileSync,
   rethrowAfterOwnedCleanup,
   writePrivateFileExclusive,
@@ -53,14 +56,9 @@ const ONE_OH_SCHEMA_IDS = {
   "docs/contracts/provider-inventory.schema.json": "urn:octoooo:schema:provider-inventory:1.0.0",
 } as const;
 
-function sha256(buffer: Buffer): string {
-  return createHash("sha256").update(buffer).digest("hex");
-}
-
 function fileEvidence(path: string): { bytes: number; sha256: string } {
-  const stats = assertSafeWritableFile(path);
-  const buffer = readRegularFileBuffer(path);
-  return { bytes: stats.size, sha256: sha256(buffer) };
+  assertSafeWritableFile(path);
+  return hashRegularFileNoFollow(path);
 }
 
 function assertSafeChild(parent: string, child: string): void {
@@ -68,6 +66,37 @@ function assertSafeChild(parent: string, child: string): void {
   if (relation === "" || relation.startsWith("..") || relation.startsWith("/")) {
     throw new Error("备份目标越出备份根目录");
   }
+}
+
+function attachmentFiles(manifest: AttachmentBackupPin): Array<{ relativePath: string; byteLength: number; sha256: string }> {
+  const files = manifest.objects.flatMap(object => object.files);
+  const names = new Set<string>();
+  for (const file of files) {
+    if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(0|[1-9][0-9]{0,3})\.chunk$/.test(file.relativePath) || names.has(file.relativePath)) throw new Error("附件备份路径或重复清单无效");
+    names.add(file.relativePath);
+  }
+  return files;
+}
+
+function copyAttachmentFiles(manifest: AttachmentBackupPin, source: string, destination: string, tracker: PrivateCreationTracker): void {
+  for (const file of attachmentFiles(manifest)) {
+    const from = join(source, file.relativePath), to = join(destination, file.relativePath);
+    assertSafeChild(source, from); assertSafeChild(destination, to);
+    ensurePrivateDirectory(dirname(to), tracker);
+    copyRegularFileNoFollow(from, to, { tracker }); finalizeNewPrivateFile(to);
+    const copied = fileEvidence(to);
+    if (copied.bytes !== file.byteLength || copied.sha256 !== file.sha256) throw new Error("附件备份副本校验失败");
+  }
+}
+
+function assertAttachmentSnapshot(database: Database.Database, manifest: AttachmentBackupPin | undefined): void {
+  const expected = attachmentSnapshotInventory(database);
+  if (!manifest) {
+    if (expected.objects.length) throw new Error("备份缺少加密附件清单");
+    return;
+  }
+  const { pinId, ...actual } = manifest;
+  if (typeof pinId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(pinId) || JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error("附件清单不对应SQLite精确快照");
 }
 
 function validateJsonl(path: string): number {
@@ -223,6 +252,7 @@ export function verifyBackup(
     schema_version?: unknown;
     files?: Record<string, { bytes?: unknown; sha256?: unknown }>;
     event_records?: unknown;
+    attachments?: AttachmentBackupPin;
   };
   if (manifest.schema_version !== "1.0.0" || typeof manifest.files !== "object" || manifest.files === null) {
     throw new Error("备份 manifest 格式无效");
@@ -242,7 +272,20 @@ export function verifyBackup(
       throw new Error(`${name} 校验和不匹配`);
     }
   }
-  verifySqlite(databasePath, options);
+  withCopiedSqlite(databasePath, options, database => {
+    if (database.pragma("integrity_check", { simple: true }) !== "ok") throw new Error("SQLite integrity_check 失败");
+    if (!database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_attachments'").get()) {
+      if (manifest.attachments !== undefined) throw new Error("附件清单与快照不匹配");
+      return;
+    }
+    assertAttachmentSnapshot(database, manifest.attachments);
+    if (!manifest.attachments) return;
+    for (const file of attachmentFiles(manifest.attachments)) {
+      const path = join(root, "attachments", file.relativePath); assertSafeChild(root, path);
+      const evidence = fileEvidence(path);
+      if (evidence.bytes !== file.byteLength || evidence.sha256 !== file.sha256) throw new Error("附件备份内容校验失败");
+    }
+  });
   const events = validateJsonl(eventLogPath);
   if (events !== manifest.event_records) {
     throw new Error("JSONL 记录数与 manifest 不一致");
@@ -340,6 +383,8 @@ export async function createBackup(
   }
   const tracker = new PrivateCreationTracker(options.ownedCleanup ?? {});
   const exclusiveWrite = options.exclusiveWrite ?? {};
+  let pinnedDatabase: Database.Database | undefined;
+  let attachmentPin: AttachmentBackupPin | undefined;
 
   try {
     ensurePrivateDirectory(partial, tracker);
@@ -349,14 +394,21 @@ export async function createBackup(
     });
     let snapshot: Buffer;
     try {
-      snapshot = sourceDatabase.serialize();
+      if (sourceDatabase.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_attachments'").get()) {
+        sourceDatabase.close();
+        pinnedDatabase = new Database(databasePath, { fileMustExist: true });
+        snapshot = pinnedDatabase.transaction(() => {
+          attachmentPin = attachmentBackupManifest(pinnedDatabase!, `backup_${randomBytes(16).toString("hex")}`);
+          return pinnedDatabase!.serialize();
+        }).immediate();
+      } else snapshot = sourceDatabase.serialize();
     } finally {
-      sourceDatabase.close();
+      if (sourceDatabase.open) sourceDatabase.close();
     }
     if (!Buffer.isBuffer(snapshot) || snapshot.byteLength === 0) {
       throw new Error("SQLite 备份序列化失败");
     }
-    writePrivateFileExclusive(databaseBackup, snapshot, exclusiveWrite);
+    try { writePrivateFileExclusive(databaseBackup, snapshot, exclusiveWrite); } finally { snapshot.fill(0); }
     finalizeNewPrivateFile(databaseBackup);
     verifySqlite(databaseBackup, options);
 
@@ -393,6 +445,7 @@ export async function createBackup(
       finalizeNewPrivateFile(copied);
       files[relative] = fileEvidence(copied);
     }
+    if (attachmentPin) copyAttachmentFiles(attachmentPin, `${databasePath}.attachments`, join(partial, "attachments"), tracker);
 
     const manifest = {
       schema_version: "1.0.0",
@@ -405,6 +458,7 @@ export async function createBackup(
       event_records: eventRecords,
       omitted_partial_event_record: omittedPartialRecord,
       files,
+      ...(attachmentPin ? { attachments: attachmentPin } : {}),
     };
     writePrivateFileExclusive(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, exclusiveWrite);
     const verified = verifyBackup(partial, options);
@@ -454,6 +508,12 @@ export async function createBackup(
     };
   } catch (error) {
     rethrowAfterOwnedCleanup(tracker, error, "备份失败清理失败");
+    throw error;
+  } finally {
+    if (pinnedDatabase) {
+      try { if (attachmentPin) releaseAttachmentPinAndCollect(pinnedDatabase, attachmentPin.pinId, `${databasePath}.attachments`); }
+      finally { pinnedDatabase.close(); }
+    }
   }
 }
 
@@ -475,12 +535,20 @@ export function prepareRestore(directory: string, destination: string): {
   try {
     ensurePrivateDirectory(output, tracker);
     const copied = join(output, "octoooo.sqlite");
-    writePrivateFileExclusive(copied, readRegularFileBuffer(join(resolve(directory), "octoooo.sqlite")));
+    copyRegularFileNoFollow(join(resolve(directory), "octoooo.sqlite"), copied, { tracker });
+    const restoreManifest = JSON.parse(readRegularFileSync(join(resolve(directory), "manifest.json"))) as { attachments?: AttachmentBackupPin; files?: Record<string, { bytes: number; sha256: string }> };
+    const expectedDatabase = restoreManifest.files?.["octoooo.sqlite"], copiedDatabase = fileEvidence(copied);
+    if (!expectedDatabase || expectedDatabase.bytes !== copiedDatabase.bytes || expectedDatabase.sha256 !== copiedDatabase.sha256) throw new Error("实际恢复副本与备份清单不一致");
     const database = new Database(copied, { fileMustExist: true });
     try {
+      // Verify the bytes actually copied, after all source reads; the earlier verification is not a lease.
+      assertAttachmentSnapshot(database, restoreManifest.attachments);
+      if (restoreManifest.attachments) copyAttachmentFiles(restoreManifest.attachments, join(resolve(directory), "attachments"), `${copied}.attachments`, tracker);
       database.pragma("journal_mode = DELETE");
       database.transaction(() => {
         quarantined = quarantineRestoredWork(database);
+        // Snapshot pins belong to the old backup jobs, never to jobs on the restored node.
+        if (database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_attachment_pins'").get()) database.exec("DELETE FROM personal_attachment_pins");
         revokedDevices = database.prepare("UPDATE devices SET revoked_at = ?, token_hash = lower(hex(randomblob(32)))")
           .run(new Date().toISOString()).changes;
         for (const table of ["pairings", "legacy_object_grants", "query_authorizations",
@@ -493,12 +561,15 @@ export function prepareRestore(directory: string, destination: string): {
       if (database.pragma("integrity_check", { simple: true }) !== "ok") throw new Error("恢复副本完整性检查失败");
     } finally { database.close(); }
     finalizeNewPrivateFile(copied);
-    const snapshot = readRegularFileBuffer(copied);
-    writePrivateFileExclusive(join(output, "events.jsonl"), readRegularFileBuffer(join(resolve(directory), "events.jsonl")));
+    const restoredDatabaseEvidence = fileEvidence(copied);
+    const restoredEvents = join(output, "events.jsonl");
+    copyRegularFileNoFollow(join(resolve(directory), "events.jsonl"), restoredEvents, { tracker }); finalizeNewPrivateFile(restoredEvents);
+    const expectedEvents = restoreManifest.files?.["events.jsonl"], copiedEvents = fileEvidence(restoredEvents);
+    if (!expectedEvents || expectedEvents.bytes !== copiedEvents.bytes || expectedEvents.sha256 !== copiedEvents.sha256) throw new Error("实际恢复事件与备份清单不一致");
     writePrivateFileExclusive(join(output, "restore.json"), JSON.stringify({
       created_at: new Date().toISOString(), revoked_devices: revokedDevices,
       requires_pairing: true, requires_native_reconciliation: true, quarantined,
-      database_sha256: sha256(snapshot),
+      database_sha256: restoredDatabaseEvidence.sha256,
     }, null, 2) + "\n");
     return { status: "prepared", directory: output, revoked_devices: revokedDevices };
   } catch (error) {

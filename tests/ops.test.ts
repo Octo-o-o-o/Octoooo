@@ -1315,7 +1315,11 @@ describe("运维脚本", () => {
       const directory = privateDir();
       const prepared = await prepareSource(directory);
       const backupSpy = vi.spyOn(Database.prototype, "backup");
-      const serializeSpy = vi.spyOn(Database.prototype, "serialize");
+      const serialize = Database.prototype.serialize;
+      let expectedSnapshot: Buffer | undefined;
+      const serializeSpy = vi.spyOn(Database.prototype, "serialize").mockImplementation(function (this: Database.Database, ...args: Parameters<typeof serialize>) {
+        const snapshot = serialize.apply(this, args); expectedSnapshot = Buffer.from(snapshot); return snapshot;
+      });
       try {
         const created = await createBackup(prepared.env, directory);
         expect(backupSpy).not.toHaveBeenCalled();
@@ -1324,7 +1328,9 @@ describe("运维脚本", () => {
         expect(Buffer.isBuffer(snapshot)).toBe(true);
         if (!Buffer.isBuffer(snapshot)) throw new Error("serialize 未返回 Buffer");
         expect(snapshot.byteLength).toBeGreaterThan(0);
-        expect(readFileSync(join(created.backup, "octoooo.sqlite")).equals(snapshot)).toBe(true);
+        expect(expectedSnapshot).toBeDefined();
+        expect(readFileSync(join(created.backup, "octoooo.sqlite")).equals(expectedSnapshot!)).toBe(true);
+        expect(snapshot.every(byte => byte === 0)).toBe(true);
         const restored = new Database(join(created.backup, "octoooo.sqlite"), {
           readonly: true,
           fileMustExist: true,

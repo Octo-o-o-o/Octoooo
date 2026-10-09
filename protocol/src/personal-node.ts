@@ -130,3 +130,45 @@ export interface PersonalImportReport {
   expiredSkipped: number;
   authorityRestored: false;
 }
+
+/** Original files are encrypted independently; saving does not parse or disclose them. */
+export interface PersonalAttachment {
+  id: string;
+  spaceId: string;
+  revision: number;
+  fileName: string;
+  mimeType: string;
+  byteLength: number;
+  sha256: string | null;
+  createdAt: number;
+  state: "pending" | "ready";
+}
+export interface PersonalAttachmentInput {
+  spaceId: string;
+  fileName: string;
+  mimeType: string;
+  byteLength: number;
+  uploadId: string;
+}
+export interface PersonalAttachmentList {
+  attachments: PersonalAttachment[];
+  nextCursor: string | null;
+}
+export interface PersonalAttachmentDeletion {
+  deleted: true;
+  storageDisposition: "removed" | "retained_by_pin" | "retained_for_safety";
+  externalRetention: "not_erased";
+}
+
+export interface PersonalAttachmentLinks {
+  attachmentId: string;
+  attachmentRevision: number;
+  links: Array<{
+    recordId: string;
+    recordRevision: number;
+    semanticKey: string;
+    kind: PersonalRecordKind;
+    state: PersonalRecordState;
+  }>;
+  nextCursor: string | null;
+}

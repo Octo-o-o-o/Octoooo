@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-attachment-links:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "attachmentId",
+    "attachmentRevision",
+    "links",
+    "nextCursor"
+  ],
+  "properties": {
+    "attachmentId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "attachmentRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "links": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "recordId",
+          "recordRevision",
+          "semanticKey",
+          "kind",
+          "state"
+        ],
+        "properties": {
+          "recordId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "recordRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "semanticKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "enum": [
+              "fact",
+              "preference",
+              "direction",
+              "observation",
+              "context",
+              "case_requirement"
+            ]
+          },
+          "state": {
+            "enum": [
+              "confirmed",
+              "candidate",
+              "conflicted"
+            ]
+          }
+        }
+      }
+    },
+    "nextCursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2048
+    }
+  }
+}

@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-attachments-backup.test.ts (1 test | 1 failed) 3480ms
+   × UPGRADE.T11.301 backup pins survive concurrent deletion and restore exact authenticated file bytes in quarantine 3478ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-attachments-backup.test.ts > UPGRADE.T11.301 backup pins survive concurrent deletion and restore exact authenticated file bytes in quarantine
+AssertionError: expected [Function] to throw error including '精确快照' but got 'SQLite 检查清理失败'
+
+Expected: "精确快照"
+Received: "SQLite 检查清理失败"
+
+ ❯ tests/personal-attachments-backup.test.ts:50:47
+     48|     manifest.attachments.objects = [];
+     49|     writeFileSync(manifestPath, JSON.stringify(manifest));
+     50|     expect(() => verifyBackup(backup.backup)).toThrow("精确快照");
+       |                                               ^
+     51|   } finally { await files.dispose(); vault.dispose(); store.close(); r…
+     52| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 55 passed (56)
+   Start at  20:57:15
+   Duration  14.62s (transform 1.51s, setup 172ms, import 3.75s, tests 10.35s, environment 0ms)
+

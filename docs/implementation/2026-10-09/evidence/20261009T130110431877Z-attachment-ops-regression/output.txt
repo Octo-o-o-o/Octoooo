@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+No test files found, exiting with code 1
+
+filter: tests/ops.test.ts
+projects: tooling
+
+|tooling| 
+
+include: tests/agent-connection-probe.test.ts, tests/device-evidence.test.ts, tests/firmware-manifest.test.ts
+exclude:  **/node_modules/**, **/.git/**
+

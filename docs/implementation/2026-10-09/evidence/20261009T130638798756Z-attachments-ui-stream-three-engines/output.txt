@@ -1,0 +1,70 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-attachments-ui.test.ts (2 tests | 1 failed) 2830ms
+   × UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload ACK, downloads exact bytes and deletes explicitly 1709ms
+ ❯ |firefox| tests/personal-attachments-ui.test.ts (2 tests | 1 failed) 7316ms
+   × UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload ACK, downloads exact bytes and deletes explicitly 3994ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-attachments-ui.test.ts > UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload ACK, downloads exact bytes and deletes explicitly
+AssertionError: expected [ { status: 200, …(1) }, …(1) ] to match object [ { status: 200, …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "contentType": "application/octet-stream",
+      "status": 200,
+    },
++   {
++     "contentType": "application/octet-stream",
++     "status": 409,
++   },
+  ]
+
+ ❯ tests/personal-attachments-ui.test.ts:97:30
+     95|     await page.getByRole("button", { name: "上传所选附件", exact: true }).cl…
+     96|     await expect.poll(() => page.getByRole("button", { name: "上传所选附件",…
+     97|     expect(transportResults).toMatchObject([{ status: 200, contentType…
+       |                              ^
+     98|     expect(await page.getByTestId("personal-attachment-selected").inne…
+     99|     // The real PUT committed; repeat prepare with the same uploadId m…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |firefox| tests/personal-attachments-ui.test.ts > UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload ACK, downloads exact bytes and deletes explicitly
+AssertionError: expected [ { status: 200, …(1) }, …(1) ] to match object [ { status: 200, …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "contentType": "application/octet-stream",
+      "status": 200,
+    },
++   {
++     "contentType": "application/octet-stream",
++     "status": 409,
++   },
+  ]
+
+ ❯ tests/personal-attachments-ui.test.ts:97:30
+     95|     await page.getByRole("button", { name: "上传所选附件", exact: true }).cl…
+     96|     await expect.poll(() => page.getByRole("button", { name: "上传所选附件",…
+     97|     expect(transportResults).toMatchObject([{ status: 200, contentType…
+       |                              ^
+     98|     expect(await page.getByTestId("personal-attachment-selected").inne…
+     99|     // The real PUT committed; repeat prepare with the same uploadId m…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 4 passed (6)
+   Start at  21:06:41
+   Duration  27.74s (transform 4.44s, setup 293ms, import 10.99s, tests 15.84s, environment 0ms)
+

@@ -1,0 +1,83 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |webkit| tests/personal-attachments-ui.test.ts (2 tests | 2 failed) 63540ms
+   × UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload ACK, downloads exact bytes and deletes explicitly 3477ms
+   × UPGRADE.T02.921 user cancellation and lock discard a late real upload acknowledgment without claiming rollback 60062ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |webkit| tests/personal-attachments-ui.test.ts > UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload ACK, downloads exact bytes and deletes explicitly
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/personal-attachments-ui.test.ts:66:100
+     64|     expect(await page.getByTestId("personal-attachment-selected").inne…
+     65|     await page.getByRole("button", { name: "上传所选附件", exact: true }).cl…
+     66|     await expect.poll(() => page.getByRole("button", { name: "上传所选附件",…
+       |                                                                                                    ^
+     67|     expect(await page.getByTestId("personal-attachment-selected").inne…
+     68|     // The real PUT committed; repeat prepare with the same uploadId m…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ tests/personal-attachments-ui.test.ts:66:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |webkit| tests/personal-attachments-ui.test.ts > UPGRADE.T02.921 user cancellation and lock discard a late real upload acknowledgment without claiming rollback
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/personal-attachments-ui.test.ts:110:1
+    108| });
+    109|
+    110| it("UPGRADE.T02.921 user cancellation and lock discard a late real upl…
+       | ^
+    111|   const web = await ownerWeb(); cleanup.push(web.close);
+    112|   const gateway = await r6Gateway(undefined, { allowedOrigins: [web.ur…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 2 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+AssertionError: expected false to be true // Object.is equality
+ ❯ tests/personal-attachments-ui.test.ts:60:67
+ ❯ RouteHandler._handleInternal node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js:59784:27
+ ❯ RouteHandler._handleImpl node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js:59753:18
+ ❯ RouteHandler.handle node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js:59747:16
+ ❯ _Page._onRoute node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js:61037:27
+
+This error originated in "tests/personal-attachments-ui.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload ACK, downloads exact bytes and deletes explicitly". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+AssertionError: expected false to be true // Object.is equality
+ ❯ tests/personal-attachments-ui.test.ts:126:67
+ ❯ RouteHandler._handleInternal node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js:59784:27
+ ❯ RouteHandler._handleImpl node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js:59753:18
+ ❯ RouteHandler.handle node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js:59747:16
+ ❯ _Page._onRoute node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js:61037:27
+
+This error originated in "tests/personal-attachments-ui.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UPGRADE.T02.921 user cancellation and lock discard a late real upload acknowledgment without claiming rollback". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 4 passed (6)
+     Errors  2 errors
+   Start at  21:01:01
+   Duration  88.05s (transform 4.43s, setup 298ms, import 11.87s, tests 75.25s, environment 0ms)
+

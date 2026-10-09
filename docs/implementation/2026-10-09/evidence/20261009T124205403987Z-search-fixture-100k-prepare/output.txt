@@ -1,0 +1,16 @@
+C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:513
+    throw new Error("持久化目录权限过宽");
+          ^
+
+Error: 持久化目录权限过宽
+    at assertExistingDedicatedDirectory (C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:513:11)
+    at assertDedicatedDirectoryOrCreatable (C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:522:5)
+    at assertPersistentRuntimePaths (C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:789:3)
+    at new Gateway (C:\WorkSpace\Octoooo\apps\gateway\src\gateway.ts:209:5)
+    at prepare (C:\WorkSpace\Octoooo\scripts\benchmark-personal-search.ts:105:19)
+    at <anonymous> (C:\WorkSpace\Octoooo\scripts\benchmark-personal-search.ts:182:15)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.23.2

@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 
 interface NativePrivateFs {
   inspect(path: string): boolean;
+  remove(path: string, expectedIno: string, directory: boolean, volume: number): void;
   open(path: string, flags: number): number;
   openSqliteSidecar(path: string): number;
   isPrivate(fd: number): boolean;
@@ -114,4 +115,12 @@ export function inspectWindowsPath(path: string) {
     if (index === parts.length - 1) return { lexical, canonical: lexical, existingParent, stats, exists: true, realpath: fs.realpathSync(current).toLowerCase() };
   }
   return { lexical, canonical: lexical, existingParent: dirname(lexical), stats: fs.lstatSync(root), exists: true, realpath: root.toLowerCase() };
+}
+
+/** Exact-object removal; callers must retain the identity observed when selecting the owned object. */
+export function removePrivateSync(path: string, expected: { ino: number | bigint; dev: number; type: "file" | "directory" }): void {
+  if (!expected || !Number.isSafeInteger(expected.dev) || expected.dev < 0 || expected.dev > 0xffffffff || (expected.type !== "file" && expected.type !== "directory") ||
+    (typeof expected.ino !== "bigint" && (typeof expected.ino !== "number" || !Number.isSafeInteger(expected.ino))) || expected.ino < 0) throw new Error("Invalid removal identity");
+  if (process.platform !== "win32") throw Object.assign(new Error("Handle-bound private removal unavailable on this platform"), { code: "ENOTSUP" });
+  binding().remove(resolve(path), String(expected.ino), expected.type === "directory", expected.dev);
 }

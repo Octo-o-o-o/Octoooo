@@ -1,0 +1,36 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-attachments-review.test.ts (1 test | 1 failed) 1393ms
+   × UPGRADE.T02.941 lock releases held old download slots without requiring an untrusted consumer to pull again 1392ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-attachments-review.test.ts > UPGRADE.T02.941 lock releases held old download slots without requiring an untrusted consumer to pull again
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ tests/personal-attachments-review.test.ts:30:81
+     28|     vault.lock(); time += 2000;
+     29|     await vault.unlock("independent-review-recovery-phrase");
+     30|     await expect.poll(() => service.diagnostics().downloads, { timeout…
+       |                                                                                 ^
+     31|     const fresh = service.download("unified", pending.id, 1).body[Symb…
+     32|     expect((await fresh.next()).value).toHaveLength(1024 * 1024);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ tests/personal-attachments-review.test.ts:30:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  21:33:18
+   Duration  1.98s (transform 176ms, setup 157ms, import 228ms, tests 1.39s, environment 0ms)
+

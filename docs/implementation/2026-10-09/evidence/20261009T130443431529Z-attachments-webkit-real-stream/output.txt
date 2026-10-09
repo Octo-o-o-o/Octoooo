@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |webkit| tests/personal-attachments-ui.test.ts (2 tests | 1 failed) 17823ms
+   × UPGRADE.T02.921 user cancellation and lock discard a late real upload acknowledgment without claiming rollback 13770ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |webkit| tests/personal-attachments-ui.test.ts > UPGRADE.T02.921 user cancellation and lock discard a late real upload acknowledgment without claiming rollback
+TimeoutError: locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByText('附件操作已中断。节点可能已保存附件或待上传条目，可刷新列表核对。', { exact: true }) to be visible[22m
+
+ ❯ tests/personal-attachments-ui.test.ts:164:79
+    162|     expect(uploadStatus).toBe(200);
+    163|     await page.getByRole("button", { name: "中断附件操作", exact: true }).cl…
+    164|     await page.getByText("附件操作已中断。节点可能已保存附件或待上传条目，可刷新列表核对。", { exact: …
+       |                                                                               ^
+    165|     expect(await page.getByText("原始附件已保存。未自动解析，也未发送给 Agent。", { exact:…
+    166|     const stored = await (await gateway.request("/v3/owner/personal/at…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  21:04:46
+   Duration  22.64s (transform 1.75s, setup 178ms, import 4.41s, tests 17.82s, environment 0ms)
+

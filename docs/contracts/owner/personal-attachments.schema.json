@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-attachments:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "attachments",
+    "nextCursor"
+  ],
+  "properties": {
+    "attachments": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "urn:octoooo:schema:owner-personal-attachment:1"
+      }
+    },
+    "nextCursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2048
+    }
+  }
+}

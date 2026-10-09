@@ -16,7 +16,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ARTIFACT_ROOTS = ("dist", "apps/gateway/dist", "apps/web/dist", "protocol/generated",
                   "packages/client/dist", "packages/connector-api/dist")
-ARTIFACT_FILES = ("web/client.js", "apps/web/legacy/client.js")
+ARTIFACT_FILES = ("web/client.js", "apps/web/legacy/client.js",
+                  "artifacts/windows-native/anyvia-private-fs.node",
+                  "artifacts/windows-native/anyvia-decoder.exe")
 # Build/API generators and installer/NOTICE assembly read these production inputs.
 # Implementation ledgers and private/recording documents are deliberately outside this scope.
 PRODUCTION_DOC_ROOTS = ("docs/contracts", "docs/third-party-licenses")

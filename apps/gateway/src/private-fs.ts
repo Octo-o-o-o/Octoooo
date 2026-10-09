@@ -1,4 +1,5 @@
 import { accessSync } from "./windows-private-fs.js";
+import { createHash } from "node:crypto";
 import {
   constants,
   fsyncSync,
@@ -1015,6 +1016,27 @@ export function readRegularFileBuffer(path: string): Buffer {
   } finally {
     closeSync(fd);
   }
+}
+
+/** Bounded file evidence; the inspected file must remain the opened, unchanged regular file. */
+export function hashRegularFileNoFollow(path: string): { bytes: number; sha256: string } {
+  const abs = resolve(path), expected = assertSafeReadableFile(abs);
+  const fd = wrapFs("持久化文件不是普通文件", () => openSync(abs, READ_NOFOLLOW_FLAGS));
+  const buffer = Buffer.alloc(64 * 1024);
+  try {
+    const before = fstatSync(fd);
+    if (!before.isFile() || before.nlink !== 1 || before.dev !== expected.dev || before.ino !== expected.ino) throw new Error("文件身份在读取前发生变化");
+    const digest = createHash("sha256"); let total = 0;
+    for (;;) {
+      const count = readSync(fd, buffer, 0, buffer.length, null);
+      if (!count) break;
+      digest.update(buffer.subarray(0, count)); total += count;
+    }
+    const after = fstatSync(fd), current = assertSafeReadableFile(abs);
+    if (total !== before.size || after.size !== before.size || after.mtimeMs !== before.mtimeMs || after.ctimeMs !== before.ctimeMs ||
+      current.dev !== before.dev || current.ino !== before.ino) throw new Error("文件在读取期间发生变化");
+    return { bytes: total, sha256: digest.digest("hex") };
+  } finally { buffer.fill(0); closeSync(fd); }
 }
 
 export function writePrivateFileExclusive(

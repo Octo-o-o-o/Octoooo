@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/ops.test.ts" "tests/personal-attachments-gateway.test.ts" "tests/personal-attachments-backup.test.ts" "tests/owner-response-contracts.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  4 passed (4)
+      Tests  74 passed | 1 skipped (75)
+   Start at  21:07:51
+   Duration  17.15s (transform 2.57s, setup 284ms, import 6.68s, tests 26.30s, environment 0ms)
+

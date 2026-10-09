@@ -7,17 +7,18 @@ export class OwnerClient {
   readonly base: string;
   private token = "";
   private generation = 0;
+  private readonly streams = new Set<AbortController>();
   private readonly invalidated = new Set<() => void>();
   onInvalidated(listener: () => void): () => void { this.invalidated.add(listener); return () => { this.invalidated.delete(listener); }; }
   constructor(base: string) { this.base = gatewayEndpoint(base); }
-  bind(token: string): void { this.token = token; this.generation++; }
+  bind(token: string): void { for (const stream of this.streams) stream.abort(); this.streams.clear(); this.token = token; this.generation++; }
   async request<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
     const url = new URL(path, this.base);
     const kind = ownerResponseContract((options.method ?? "GET").toUpperCase(), url.pathname);
     if (!kind) throw new Error("Not an owner API");
     if (url.origin !== this.base || !this.token) throw new Error(t("owner.client.message001"));
     const generation = this.generation;
-    const response = await fetch(url, { ...options, signal: options.signal ?? AbortSignal.timeout(15000), redirect: "error", credentials: "omit", cache: "no-store", headers: { Authorization: `Bearer ${this.token}`, "Content-Type": options.body instanceof Uint8Array ? "application/octet-stream" : "application/json", "Octoooo-Protocol-Version": "1.1.0", "Octoooo-Consumption-Version": "1" } });
+    const response = await fetch(url, { ...options, signal: options.signal ?? AbortSignal.timeout(15000), redirect: "error", credentials: "omit", cache: "no-store", headers: { Authorization: `Bearer ${this.token}`, "Content-Type": options.body instanceof Uint8Array || options.body instanceof Blob ? "application/octet-stream" : "application/json", "Octoooo-Protocol-Version": "1.1.0", "Octoooo-Consumption-Version": "1" } });
     if (generation !== this.generation) throw new Error(t("owner.client.message002"));
     if ([401, 403].includes(response.status)) { this.bind(""); for (const listener of this.invalidated) listener(); throw new Error(t("owner.client.message003")); }
     let body: unknown;
@@ -33,5 +34,46 @@ export class OwnerClient {
       throw new Error(t("owner.client.invalidContract"));
     }
     return body as T;
+  }
+
+  /** This one binary route keeps credentials out of URLs and checks identity before each delivered chunk. */
+  async downloadAttachment(path: string, options: { signal: AbortSignal }): Promise<Response> {
+    const url = new URL(path, this.base), generation = this.generation;
+    if (url.origin !== this.base || url.pathname !== "/v3/owner/personal/attachment-content" || !this.token) throw new Error(t("owner.client.message001"));
+    const active = new AbortController(); this.streams.add(active);
+    const signal = AbortSignal.any([options.signal, active.signal]);
+    const finish = () => { this.streams.delete(active); };
+    let response: Response;
+    try { response = await fetch(url, { signal, redirect: "error", credentials: "omit", cache: "no-store",
+      headers: { Authorization: `Bearer ${this.token}`, "Octoooo-Protocol-Version": "1.1.0" } }); }
+    catch (error) { finish(); throw error; }
+    if (generation !== this.generation) { finish(); await response.body?.cancel(); throw new Error(t("owner.client.message002")); }
+    if ([401, 403].includes(response.status)) {
+      // Invalidate this identity before awaiting transport cleanup, which may outlive a rebind.
+      this.bind(""); for (const listener of this.invalidated) listener();
+      await response.body?.cancel().catch(() => undefined); throw new Error(t("owner.client.message003"));
+    }
+    if (!response.ok) {
+      finish();
+      let error: unknown;
+      try { error = await response.json(); } catch { /* No successful binary response is inferred from an error body. */ }
+      throw new Error(error !== null && typeof error === "object" && "error" in error && typeof error.error === "string" ? error.error : `HTTP ${response.status}`);
+    }
+    if (!response.body || response.headers.get("content-type") !== "application/octet-stream") {
+      finish(); await response.body?.cancel(); throw new Error(t("owner.client.invalidContract"));
+    }
+    const reader = response.body.getReader();
+    const body = new ReadableStream<Uint8Array>({
+      pull: async controller => {
+        try {
+          if (generation !== this.generation || signal.aborted) throw new Error(t("owner.client.message002"));
+          const next = await reader.read();
+          if (generation !== this.generation || signal.aborted) { next.value?.fill(0); throw new Error(t("owner.client.message002")); }
+          if (next.done) { finish(); controller.close(); } else controller.enqueue(next.value);
+        } catch (error) { finish(); await reader.cancel().catch(() => undefined); controller.error(error); }
+      },
+      cancel: reason => { finish(); active.abort(); return reader.cancel(reason); },
+    }, { highWaterMark: 0 });
+    return new Response(body, { status: response.status, headers: response.headers });
   }
 }

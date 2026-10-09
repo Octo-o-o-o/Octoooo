@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |firefox| tests/personal-attachments-ui.test.ts (2 tests | 1 failed) 19349ms
+   × UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload ACK, downloads exact bytes and deletes explicitly 15780ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |firefox| tests/personal-attachments-ui.test.ts > UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload ACK, downloads exact bytes and deletes explicitly
+TimeoutError: locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for locator('.personal-attachment-list article').filter({ hasText: '原始附件-fixture.txt' }).getByRole('heading', { name: '原始附件-fixture.txt', exact: true }) to be visible[22m
+
+ ❯ tests/personal-attachments-ui.test.ts:109:81
+    107|     expect(await page.getByLabel("选择原始附件（最多 1 GiB）", { exact: true }).…
+    108|     const fileArticle = page.locator(".personal-attachment-list articl…
+    109|     await fileArticle.getByRole("heading", { name: fixture.name, exact…
+       |                                                                                 ^
+    110|     expect(await fileArticle.count()).toBe(1);
+    111|     expect(await fileArticle.innerText()).toContain("已保存原始文件，未自动解析");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 5 passed (6)
+   Start at  21:07:35
+   Duration  40.06s (transform 4.32s, setup 341ms, import 10.71s, tests 28.45s, environment 0ms)
+

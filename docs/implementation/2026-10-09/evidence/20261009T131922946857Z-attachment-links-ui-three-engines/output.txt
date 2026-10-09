@@ -1,0 +1,46 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-attachments-ui.test.ts (3 tests | 1 failed) 18273ms
+   × UPGRADE.T02.922 owners choose named paged records for attachment links, recover stale CAS and retain the file after the last unlink 13846ms
+ ❯ |firefox| tests/personal-attachments-ui.test.ts (3 tests | 1 failed) 25031ms
+   × UPGRADE.T02.922 owners choose named paged records for attachment links, recover stale CAS and retain the file after the last unlink 16159ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-attachments-ui.test.ts > UPGRADE.T02.922 owners choose named paged records for attachment links, recover stale CAS and retain the file after the last unlink
+TimeoutError: locator.click: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('group', { name: '管理附件关联：要关联的附件.bin', exact: true }).getByRole('button', { name: '选择资料：关联测试目标，版本 2', exact: true })[22m
+
+ ❯ tests/personal-attachments-ui.test.ts:235:82
+    233|     expect(await manager.getByRole("button", { name: "关联所选资料", exact: …
+    234|     await manager.getByRole("button", { name: "刷新关联与资料", exact: true }…
+    235|     await manager.getByRole("button", { name: "选择资料：关联测试目标，版本 2", exac…
+       |                                                                                  ^
+    236|     await manager.getByRole("button", { name: "关联所选资料", exact: true })…
+    237|     await manager.getByText("关联已保存。资料状态和用途没有因此改变，附件未发送给 Agent。", { exa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |firefox| tests/personal-attachments-ui.test.ts > UPGRADE.T02.922 owners choose named paged records for attachment links, recover stale CAS and retain the file after the last unlink
+TimeoutError: locator.click: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('group', { name: '管理附件关联：要关联的附件.bin', exact: true }).getByRole('button', { name: '选择资料：关联测试目标，版本 2', exact: true })[22m
+
+ ❯ tests/personal-attachments-ui.test.ts:235:82
+    233|     expect(await manager.getByRole("button", { name: "关联所选资料", exact: …
+    234|     await manager.getByRole("button", { name: "刷新关联与资料", exact: true }…
+    235|     await manager.getByRole("button", { name: "选择资料：关联测试目标，版本 2", exac…
+       |                                                                                  ^
+    236|     await manager.getByRole("button", { name: "关联所选资料", exact: true })…
+    237|     await manager.getByText("关联已保存。资料状态和用途没有因此改变，附件未发送给 Agent。", { exa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 7 passed (9)
+   Start at  21:19:30
+   Duration  69.98s (transform 5.11s, setup 409ms, import 13.20s, tests 55.67s, environment 0ms)
+

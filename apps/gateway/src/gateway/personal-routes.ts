@@ -1,4 +1,11 @@
 export const personalHttpRoutes = [
+  { method: "GET", url: "/v3/owner/personal/attachment-links", useCase: "personal.attachmentLinks" },
+  { method: "POST", url: "/v3/owner/personal/attachment-links", useCase: "personal.changeAttachmentLinks" },
+  { method: "GET", url: "/v3/owner/personal/attachments", useCase: "personal.attachments" },
+  { method: "POST", url: "/v3/owner/personal/attachments", useCase: "personal.prepareAttachment" },
+  { method: "PUT", url: "/v3/owner/personal/attachment-content", useCase: "personal.uploadAttachment" },
+  { method: "GET", url: "/v3/owner/personal/attachment-content", useCase: "personal.downloadAttachment" },
+  { method: "POST", url: "/v3/owner/personal/attachment-actions", useCase: "personal.deleteAttachment" },
   { method: "POST", url: "/v3/owner/personal/import", useCase: "personal.import" },
   { method: "GET", url: "/v3/owner/personal/dispatches", useCase: "personal.dispatches" },
   { method: "POST", url: "/v3/owner/personal/dispatches", useCase: "personal.enqueue" },

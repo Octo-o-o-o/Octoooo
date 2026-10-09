@@ -1,0 +1,8 @@
+$ eslint .
+
+C:\WorkSpace\Octoooo\apps\gateway\src\backup.ts
+  59:10  error  'sha256' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (1 error, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

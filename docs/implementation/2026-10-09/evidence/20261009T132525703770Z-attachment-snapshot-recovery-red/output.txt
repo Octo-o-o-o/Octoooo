@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-attachments-ui.test.ts (4 tests | 1 failed | 3 skipped) 14819ms
+   × UPGRADE.T02.923 a real search snapshot mismatch clears sensitive drafts and reloads the unlocked personal space 14817ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-attachments-ui.test.ts > UPGRADE.T02.923 a real search snapshot mismatch clears sensitive drafts and reloads the unlocked personal space
+TimeoutError: locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for locator('.personal-records').getByText('跨处修改后的当前正文', { exact: true }) to be visible[22m
+
+ ❯ tests/personal-attachments-ui.test.ts:304:86
+    302|     expect(restriction).toBeGreaterThan(before.restrictionSequence);
+    303|     release!();
+    304|     await page.locator(".personal-records").getByText("跨处修改后的当前正文", { …
+       |                                                                                      ^
+    305|     expect(await page.getByLabel("当前个人空间", { exact: true }).inputValue…
+    306|     expect(await page.locator("#personal-text").inputValue()).toBe("");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  21:25:28
+   Duration  19.82s (transform 1.78s, setup 163ms, import 4.59s, tests 14.82s, environment 0ms)
+

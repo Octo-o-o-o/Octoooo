@@ -8,6 +8,7 @@ import Database from "better-sqlite3";
 import type { PersonalRecord, PersonalRecordInput } from "@anyvia/contracts/types";
 import { Gateway } from "../apps/gateway/src/gateway.js";
 import { PersonalVault } from "../apps/gateway/src/adapters/sqlite/personal-vault.js";
+import { ensurePrivateDirectory } from "../apps/gateway/src/private-fs.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const artifactRoot = join(root, "artifacts", "complete-upgrade-search-benchmark");
@@ -25,9 +26,10 @@ function hostProfile() {
     diskAvailableBytes: Number(disk.bavail) * Number(disk.bsize) };
 }
 function plan() {
-  return { schemaVersion: 1, syntheticFixture: true, generator: "personal-search-v1", seed: "anyvia-search-20261009-v1",
+  return { schemaVersion: 1, syntheticFixture: true, generator: "personal-search-v2-rich-text", seed: "anyvia-search-20261009-v2",
     logicalCurrentRecords: count, spaces, currentRecordsPerSpace: 5000, chinese: 50000, english: 50000,
     textBytesPerRecord: 1024, totalCurrentTextBytes: 102400000,
+    textConstruction: "Deterministic rotating bilingual topic sentences, varied record references, explicit negation/correction/synonym pairs; UTF-8 codepoint-safe cut, at most two ASCII digits for final byte alignment; no whitespace padding",
     specialDisjoint: { historical: 4000, expired: 3000, conflicted: 3000 }, extraHistoricalVersions: 4000,
     legacyActivityEvents: 10000, caseEvents: { state: "not_run", reason: "new Case event domain is not wired" },
     attachments: { targetBytes: 10 * 1024 ** 3, actualBytes: 0, state: "not_run", reason: "attachment lifecycle not wired; arbitrary files do not satisfy the contract" },
@@ -40,10 +42,35 @@ function plan() {
 function textFor(index: number, historical = false): string {
   const chinese = index % 2 === 0;
   const head = `BENCH_PRIVATE_SENTINEL_${String(index).padStart(6, "0")} ${historical ? "prior" : "current"} `;
-  const sentence = chinese ? "索引检索 中文短词 生日 项目预算 不要自动批准 仅供合成测试。" : "search index birthday project budget never approve automatically synthetic fixture only. ";
-  let text = head;
-  while (Buffer.byteLength(text + sentence) <= 1024) text += sentence;
-  return text + " ".repeat(1024 - Buffer.byteLength(text));
+  const topics = chinese ? ["生日", "预算", "旅行", "日程", "采购", "写作", "照片", "代码", "研究", "家庭", "阅读", "邮件", "会议", "语言", "备份", "花园", "音乐", "健康", "学习", "食谱"]
+    : ["birthday", "budget", "travel", "calendar", "purchase", "writing", "photograph", "code", "research", "family", "reading", "message", "meeting", "language", "backup", "garden", "music", "health", "learning", "recipe"];
+  let text = head, turn = 0;
+  while (Buffer.byteLength(text) < 1024) {
+    const topic = topics[(Math.floor(index / 2) + turn * 7) % topics.length]!;
+    const reference = (index * 7919 + turn * 104729) % 1000003;
+    const sentences = chinese ? [
+      `${topic}方案编号${reference}包含核对来源、说明不确定性和保留原文的要求。`,
+      `不要自动批准${topic}支出；须本人核对金额、接收方及授权期限。`,
+      `更正：${topic}时间以前说周二，当前确认周四；旧版本仅供追溯。`,
+      `${topic}检索同义表达使用车辆和汽车、费用和成本，但否定词不能丢失。`,
+      `项目${reference}分为准备、讨论、修改、检查、交付；中文短词和长句共同保留。`,
+      `观察不等于事实，${topic}偏好尚需确认，跨空间共享必须另获许可。`,
+    ] : [
+      `The ${topic} proposal reference ${reference} preserves sources, original wording, and uncertainty. `,
+      `Never approve ${topic} spending automatically; the owner verifies amount, recipient, and expiry. `,
+      `Correction: the earlier ${topic} appointment was Tuesday; the current date is Thursday. `,
+      `Synonym examples include car and automobile, cost and expense; negation must remain explicit. `,
+      `Project ${reference} includes preparation, discussion, revision, review, and delivery of the ${topic} plan. `,
+      `An observation is not a confirmed fact; ${topic} preferences and sharing require separate consent. `,
+    ];
+    for (const char of sentences[turn % sentences.length]!) {
+      if (Buffer.byteLength(text) + Buffer.byteLength(char) > 1024) return text + "7".repeat(1024 - Buffer.byteLength(text));
+      text += char;
+      if (Buffer.byteLength(text) === 1024) return text;
+    }
+    turn++;
+  }
+  return text;
 }
 type Sealed = { algorithm: "A256GCM"; nonce: string; ciphertext: string; tag: string };
 function seal(key: Buffer, bytes: Buffer, aad: string): Sealed {
@@ -152,7 +179,7 @@ mkdirSync(artifactRoot, { recursive: true });
 const mode = process.argv[2] ?? "--plan";
 if (mode === "--plan") { json(join(artifactRoot, "benchmark-plan.json"), plan()); console.log(JSON.stringify(plan(), null, 2)); }
 else if (mode === "--prepare") {
-  const directory = join(artifactRoot, new Date().toISOString().replace(/[:.]/g, "-")); mkdirSync(directory);
+  const directory = join(artifactRoot, new Date().toISOString().replace(/[:.]/g, "-")); ensurePrivateDirectory(directory);
   try { await prepare(directory); console.log(JSON.stringify({ directory, state: "fixture_built_not_benchmark_pass" })); }
   catch (error) { json(join(directory, "failure.json"), { at: new Date().toISOString(), error: String(error) }); throw error; }
 } else throw new Error("Supported modes: --plan, --prepare. Measurement is pending production search endpoint freeze.");

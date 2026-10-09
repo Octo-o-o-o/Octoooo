@@ -4,6 +4,7 @@ import type { OwnerClient } from "./client.js";
 import { t } from "../shared/i18n.js";
 import { PersonalImportPanel } from "./personal-import.js";
 import { PersonalHistory } from "./personal-history.js";
+import { PersonalAttachments } from "./personal-attachments.js";
 import "./personal.css";
 
 const api = "/v3/owner/personal/";
@@ -122,7 +123,14 @@ export function Personal({ client }: { client: OwnerClient }) {
       // Never keep stale plaintext after a rejected response (including remote lock).
       try {
         const status = await client.request<PersonalVaultStatus>(api + "vault");
-        if (epoch === generation.current) receiveStatus(status);
+        if (epoch === generation.current) {
+          const selected = activeSpace.current;
+          const changed = receiveStatus(status);
+          // A new authority snapshot clears the old space and all sensitive
+          // selections. Rebuild the projection instead of leaving an unlocked
+          // page permanently waiting for a space that no later poll will reload.
+          if (status.state === "unlocked" && (changed || !activeSpace.current)) await load(epoch, selected);
+        }
       } catch { if (epoch === generation.current) { clearSensitive(); setVault(null); } }
     } finally { if (epoch === generation.current) { operationActive.current = false; setBusy(false); } }
   }
@@ -143,7 +151,7 @@ export function Personal({ client }: { client: OwnerClient }) {
         const selected = activeSpace.current;
         const changed = receiveStatus(status);
         if (status.state !== "unlocked") { generation.current++; setBusy(false); }
-        else if (changed) {
+        else if (changed || !activeSpace.current) {
           void run(next => load(next, selected));
         }
       }).catch(() => { if (epoch === generation.current) { generation.current++; clearSensitive(); setVault(null); setBusy(false); } });
@@ -212,6 +220,7 @@ export function Personal({ client }: { client: OwnerClient }) {
         {vault.restoreQuarantined ? <p role="alert">{t("owner.personal.quarantined")}</p> : null}
         <section className="personal-card"><h2>{t("owner.personal.space")}</h2><label htmlFor="personal-space">{t("owner.personal.currentSpace")}</label><select id="personal-space" value={spaceId} disabled={busy} onChange={event => selectSpace(event.target.value)}>{spaces.map(space => <option key={space.id} value={space.id}>{space.name}</option>)}</select>
           <details><summary>{t("owner.personal.newSpace")}</summary><form onSubmit={event => { event.preventDefault(); void run(async epoch => { const result = await post<PersonalSpace>("spaces", { name: spaceName }); if (epoch !== generation.current) return; clearSensitive(); await load(epoch, result.id); }); }}><label htmlFor="personal-space-name">{t("owner.personal.spaceName")}</label><input id="personal-space-name" required maxLength={100} value={spaceName} onChange={event => setSpaceName(event.target.value)} /><button className="btn" disabled={busy}>{t("owner.personal.createSpace")}</button></form></details></section>
+        {spaceId ? <PersonalAttachments key={`attachments:${spaceId}:${vault.vaultGeneration}`} client={client} spaceId={spaceId} /> : null}
         {spaceId ? <PersonalImportPanel key={`${spaceId}:${vault.vaultGeneration}`} client={client} spaceId={spaceId} onCommitted={() => void run(epoch => load(epoch, spaceId, query))} /> : <p>正在读取个人空间…</p>}
         <div className="personal-columns"><section className="personal-card"><h2>{editing ? t("owner.personal.edit") : t("owner.personal.newRecord")}</h2>
           <form onSubmit={event => { event.preventDefault(); void run(save); }}><fieldset disabled={busy || !spaceId}>

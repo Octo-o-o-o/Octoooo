@@ -247,7 +247,14 @@
         "apps/web/src/owner/personal-history.tsx",
         "apps/web/src/owner/personal-history.css",
         "apps/gateway/src/adapters/sqlite/personal-search-index.ts",
-        "protocol/docs/contracts/owner/personal-record-search.schema.json"
+        "protocol/docs/contracts/owner/personal-record-search.schema.json",
+        "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "apps/gateway/src/backup.ts",
+        "apps/gateway/src/private-fs.ts",
+        "apps/web/src/owner/personal-attachments.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
+        "apps/gateway/src/windows-private-fs.ts",
+        "surfaces/desktop/windows/native/private_fs.cc"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -257,7 +264,8 @@
         "apps/gateway/src/gateway/personal-routes.ts",
         "apps/web/src/owner/personal.tsx",
         "protocol/src/owner-contracts.ts",
-        "protocol/src/owner-schema-runtime.ts"
+        "protocol/src/owner-schema-runtime.ts",
+        "apps/gateway/src/gateway/personal-attachment-http.ts"
       ],
       "tests": [
         {
@@ -733,6 +741,48 @@
           "scope": "completed_snapshot_only",
           "executionNote": "先红后绿；仅局部源码快照，不代替候选验收",
           "postObservationChange": "检查点仅移除测试文件EOF多余空行；保留原始执行hash，不重新冒充字节相同。"
+        },
+        {
+          "id": "UPGRADE.T02.900",
+          "path": "tests/personal-attachments-gateway.test.ts",
+          "result": "pass",
+          "fixture": "临时SQLite/vault/附件目录/真实Owner HTTP，独立测试密钥",
+          "precondition": "真实加密原件，独立身份和备份目标",
+          "action": "Node/Fastify真实上传、丢ACK对账、下载与Owner身份切换",
+          "faultPoint": "source/locked/space越权、旧身份读取、不可变文件重传",
+          "expectedLocalState": "未授权不读原件，真实字节完整，旧身份流中止",
+          "expectedRemoteEffect": "无真实外部Agent、云备份或真机调用",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T130749275053Z-attachment-restoration-security",
+            "20261009T134130161569Z-attachment-safe-delete-integration"
+          ],
+          "observedResult": "pass",
+          "observedTestSourceHash": "dddcd3ccaedd5abe2f1d464c8f3a79b6fa4bf2bfa9ebd34176b37b36bedcc7e6",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
+        },
+        {
+          "id": "UPGRADE.T11.301",
+          "path": "tests/personal-attachments-backup.test.ts",
+          "result": "pass",
+          "fixture": "临时SQLite/vault/附件目录/真实Owner HTTP，独立测试密钥",
+          "precondition": "真实加密原件，独立身份和备份目标",
+          "action": "一致快照、删除期间pin保护、真实恢复与篡改拒绝",
+          "faultPoint": "复制失败、删除并发、restore期间manifest替换",
+          "expectedLocalState": "失败释放pin，恢复actual DB与清单精确一致，保持隔离",
+          "expectedRemoteEffect": "无真实外部Agent、云备份或真机调用",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T130749275053Z-attachment-restoration-security",
+            "20261009T134130161569Z-attachment-safe-delete-integration"
+          ],
+          "observedResult": "pass",
+          "observedTestSourceHash": "1e6149847b3eff1b8e85bf3639bcc099700b6db433ad7d7fba37d5b760af9201",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
         }
       ],
       "candidate": null,
@@ -761,7 +811,16 @@
         "20261009T123023288478Z-personal-search-ui-three-engines",
         "20261009T123501275045Z-locked-poll-three-engines",
         "20261009T123502349532Z-personal-performance-safety-fixed",
-        "20261009T123504850836Z-search-existing-personal-fixed-three-engines"
+        "20261009T123504850836Z-search-existing-personal-fixed-three-engines",
+        "20261009T130749275053Z-attachment-restoration-security",
+        "20261009T131821188004Z-attachment-links-integrated-gate",
+        "20261009T132729103194Z-attachment-stalled-http-graceful-close",
+        "20261009T132810562463Z-personal-attachment-lifecycle-fixed",
+        "20261009T132724886084Z-attachment-links-recovery-three-engines",
+        "20261009T132845715840Z-personal-snapshot-recovery-legacy-three-engines",
+        "20261009T134130161569Z-attachment-safe-delete-integration",
+        "20261009T134134611600Z-attachment-review-safe-removal",
+        "20261009T134512025021Z-attachment-native-boundary-bound-evidence"
       ],
       "blockers": [],
       "implementationNote": "已生产装配 Owner 加密资料库、空间/用途、候选确认/冲突、来源版本与派生删除抑制、TXT/Markdown/Anyvia JSON 预览/原子导入和可读导出。最新独立 CLOCK 8项通过：持久时间水位跨失败业务/预览回滚保留，旧 dispatch 时钟迁移、损坏时钟关闭及单次取时已检查。旧导入/API/UI证据仅证明对应历史快照；源码变更后不自动继承通过。候选/制品验收字段仍为空。",
@@ -777,7 +836,10 @@
         "本次只绑定已结束局部快照；源码变化的HTTP/schema结果不计稳定候选通过，运行中的整合gate不预判。"
       ],
       "historyImplementationNote": "已装配不可变加密版本、真实当前版迁移快照/缺口标识、派生删除全部历史正文、受限签名分页及Owner单版读取；完整页列表/详情只读，不把历史confirmed当当前授权。已结束历史UI三引擎3项、代次/导入三引擎6项、独立历史review5项通过。HTTP/schema6项运行期间源码变化，仅诊断；当前history-integrated-gate仍未结束且未引用。原有测试观察/hash保留，后续通过追加subsequentObservations，不冒充旧证据的代码版本。",
-      "searchImplementationNote": "严格vault默认纯内存多空间索引、事务元数据变更水位、Owner分页/重建与UI已接线。真实HTTP和新增搜索UI三引擎通过；旧个人旅程8pass/1fail发现锁态poll清空口令，已用真实屏障先红后绿修复，新增3引擎3pass与旧旅程9pass。服务性能安全92pass（指定ID读取、线性分组与删除）。100000条性能、实际总内存和8GiB节点未验收；精确子串检索不能代替同义/否定/更正全合同。"
+      "searchImplementationNote": "严格vault默认纯内存多空间索引、事务元数据变更水位、Owner分页/重建与UI已接线。真实HTTP和新增搜索UI三引擎通过；旧个人旅程8pass/1fail发现锁态poll清空口令，已用真实屏障先红后绿修复，新增3引擎3pass与旧旅程9pass。服务性能安全92pass（指定ID读取、线性分组与删除）。100000条性能、实际总内存和8GiB节点未验收；精确子串检索不能代替同义/否定/更正全合同。",
+      "attachmentImplementationNote": "独立分块AEAD原件已生产装配Owner HTTP/UI/私有文件/备份pin与恢复复核；74pass/1平台skip稳定快照。关联管理正在实现，不能继承旧测试。10GiB、1GiB原生保存、解析隔离、硬崩溃pin、真实云端和恢复新鲜度仍未完成。详见personal-attachments.md。 关联12项三引擎与旧资料9项已验证；父页snapshot恢复先红后绿，source漂移仅benchmark脚本。取消真实socket12项及服务17项稳定通过；新增事务内审计仍在实施，后续验证不能继承。",
+      "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
+      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。"
     },
     {
       "id": "R04",
@@ -1260,7 +1322,7 @@
       "id": "R17",
       "title": "加密、密钥与恢复",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/00-总方案与完成定义.md",
@@ -1279,15 +1341,83 @@
         "T12"
       ],
       "dependsOn": [],
-      "code": [],
-      "composition": [],
-      "tests": [],
+      "code": [
+        "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "apps/gateway/src/backup.ts",
+        "apps/gateway/src/private-fs.ts",
+        "apps/web/src/owner/personal-attachments.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
+        "apps/gateway/src/windows-private-fs.ts",
+        "surfaces/desktop/windows/native/private_fs.cc"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "apps/web/src/owner/personal.tsx"
+      ],
+      "tests": [
+        {
+          "id": "UPGRADE.T02.900",
+          "path": "tests/personal-attachments-gateway.test.ts",
+          "result": "pass",
+          "fixture": "临时SQLite/vault/附件目录/真实Owner HTTP，独立测试密钥",
+          "precondition": "真实加密原件，独立身份和备份目标",
+          "action": "Node/Fastify真实上传、丢ACK对账、下载与Owner身份切换",
+          "faultPoint": "source/locked/space越权、旧身份读取、不可变文件重传",
+          "expectedLocalState": "未授权不读原件，真实字节完整，旧身份流中止",
+          "expectedRemoteEffect": "无真实外部Agent、云备份或真机调用",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T130749275053Z-attachment-restoration-security",
+            "20261009T134130161569Z-attachment-safe-delete-integration"
+          ],
+          "observedResult": "pass",
+          "observedTestSourceHash": "dddcd3ccaedd5abe2f1d464c8f3a79b6fa4bf2bfa9ebd34176b37b36bedcc7e6",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
+        },
+        {
+          "id": "UPGRADE.T11.301",
+          "path": "tests/personal-attachments-backup.test.ts",
+          "result": "pass",
+          "fixture": "临时SQLite/vault/附件目录/真实Owner HTTP，独立测试密钥",
+          "precondition": "真实加密原件，独立身份和备份目标",
+          "action": "一致快照、删除期间pin保护、真实恢复与篡改拒绝",
+          "faultPoint": "复制失败、删除并发、restore期间manifest替换",
+          "expectedLocalState": "失败释放pin，恢复actual DB与清单精确一致，保持隔离",
+          "expectedRemoteEffect": "无真实外部Agent、云备份或真机调用",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T130749275053Z-attachment-restoration-security",
+            "20261009T134130161569Z-attachment-safe-delete-integration"
+          ],
+          "observedResult": "pass",
+          "observedTestSourceHash": "1e6149847b3eff1b8e85bf3639bcc099700b6db433ad7d7fba37d5b760af9201",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261009T130749275053Z-attachment-restoration-security",
+        "20261009T131821188004Z-attachment-links-integrated-gate",
+        "20261009T132729103194Z-attachment-stalled-http-graceful-close",
+        "20261009T132810562463Z-personal-attachment-lifecycle-fixed",
+        "20261009T132724886084Z-attachment-links-recovery-three-engines",
+        "20261009T132845715840Z-personal-snapshot-recovery-legacy-three-engines",
+        "20261009T134130161569Z-attachment-safe-delete-integration",
+        "20261009T134134611600Z-attachment-review-safe-removal",
+        "20261009T134512025021Z-attachment-native-boundary-bound-evidence"
+      ],
+      "blockers": [],
+      "attachmentImplementationNote": "独立分块AEAD原件已生产装配Owner HTTP/UI/私有文件/备份pin与恢复复核；74pass/1平台skip稳定快照。关联管理正在实现，不能继承旧测试。10GiB、1GiB原生保存、解析隔离、硬崩溃pin、真实云端和恢复新鲜度仍未完成。详见personal-attachments.md。 关联12项三引擎与旧资料9项已验证；父页snapshot恢复先红后绿，source漂移仅benchmark脚本。取消真实socket12项及服务17项稳定通过；新增事务内审计仍在实施，后续验证不能继承。",
+      "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
+      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。"
     },
     {
       "id": "R18",
@@ -1654,7 +1784,14 @@
         "apps/web/src/owner/personal-history.tsx",
         "apps/web/src/owner/personal-history.css",
         "apps/gateway/src/adapters/sqlite/personal-search-index.ts",
-        "protocol/docs/contracts/owner/personal-record-search.schema.json"
+        "protocol/docs/contracts/owner/personal-record-search.schema.json",
+        "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "apps/gateway/src/backup.ts",
+        "apps/gateway/src/private-fs.ts",
+        "apps/web/src/owner/personal-attachments.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
+        "apps/gateway/src/windows-private-fs.ts",
+        "surfaces/desktop/windows/native/private_fs.cc"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -1664,7 +1801,8 @@
         "apps/gateway/src/gateway/personal-routes.ts",
         "apps/web/src/owner/personal.tsx",
         "protocol/src/owner-contracts.ts",
-        "protocol/src/owner-schema-runtime.ts"
+        "protocol/src/owner-schema-runtime.ts",
+        "apps/gateway/src/gateway/personal-attachment-http.ts"
       ],
       "tests": [
         {
@@ -2162,6 +2300,48 @@
           "scope": "completed_snapshot_only",
           "executionNote": "先红后绿；仅局部源码快照，不代替候选验收",
           "postObservationChange": "检查点仅移除测试文件EOF多余空行；保留原始执行hash，不重新冒充字节相同。"
+        },
+        {
+          "id": "UPGRADE.T02.900",
+          "path": "tests/personal-attachments-gateway.test.ts",
+          "result": "pass",
+          "fixture": "临时SQLite/vault/附件目录/真实Owner HTTP，独立测试密钥",
+          "precondition": "真实加密原件，独立身份和备份目标",
+          "action": "Node/Fastify真实上传、丢ACK对账、下载与Owner身份切换",
+          "faultPoint": "source/locked/space越权、旧身份读取、不可变文件重传",
+          "expectedLocalState": "未授权不读原件，真实字节完整，旧身份流中止",
+          "expectedRemoteEffect": "无真实外部Agent、云备份或真机调用",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T130749275053Z-attachment-restoration-security",
+            "20261009T134130161569Z-attachment-safe-delete-integration"
+          ],
+          "observedResult": "pass",
+          "observedTestSourceHash": "dddcd3ccaedd5abe2f1d464c8f3a79b6fa4bf2bfa9ebd34176b37b36bedcc7e6",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
+        },
+        {
+          "id": "UPGRADE.T11.301",
+          "path": "tests/personal-attachments-backup.test.ts",
+          "result": "pass",
+          "fixture": "临时SQLite/vault/附件目录/真实Owner HTTP，独立测试密钥",
+          "precondition": "真实加密原件，独立身份和备份目标",
+          "action": "一致快照、删除期间pin保护、真实恢复与篡改拒绝",
+          "faultPoint": "复制失败、删除并发、restore期间manifest替换",
+          "expectedLocalState": "失败释放pin，恢复actual DB与清单精确一致，保持隔离",
+          "expectedRemoteEffect": "无真实外部Agent、云备份或真机调用",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T130749275053Z-attachment-restoration-security",
+            "20261009T134130161569Z-attachment-safe-delete-integration"
+          ],
+          "observedResult": "pass",
+          "observedTestSourceHash": "1e6149847b3eff1b8e85bf3639bcc099700b6db433ad7d7fba37d5b760af9201",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
         }
       ],
       "candidate": null,
@@ -2190,7 +2370,16 @@
         "20261009T123023288478Z-personal-search-ui-three-engines",
         "20261009T123501275045Z-locked-poll-three-engines",
         "20261009T123502349532Z-personal-performance-safety-fixed",
-        "20261009T123504850836Z-search-existing-personal-fixed-three-engines"
+        "20261009T123504850836Z-search-existing-personal-fixed-three-engines",
+        "20261009T130749275053Z-attachment-restoration-security",
+        "20261009T131821188004Z-attachment-links-integrated-gate",
+        "20261009T132729103194Z-attachment-stalled-http-graceful-close",
+        "20261009T132810562463Z-personal-attachment-lifecycle-fixed",
+        "20261009T132724886084Z-attachment-links-recovery-three-engines",
+        "20261009T132845715840Z-personal-snapshot-recovery-legacy-three-engines",
+        "20261009T134130161569Z-attachment-safe-delete-integration",
+        "20261009T134134611600Z-attachment-review-safe-removal",
+        "20261009T134512025021Z-attachment-native-boundary-bound-evidence"
       ],
       "blockers": [],
       "implementationNote": "已生产装配 Owner 加密资料库、空间/用途、候选确认/冲突、来源版本与派生删除抑制、TXT/Markdown/Anyvia JSON 预览/原子导入和可读导出。最新独立 CLOCK 8项通过：持久时间水位跨失败业务/预览回滚保留，旧 dispatch 时钟迁移、损坏时钟关闭及单次取时已检查。旧导入/API/UI证据仅证明对应历史快照；源码变更后不自动继承通过。候选/制品验收字段仍为空。",
@@ -2206,7 +2395,10 @@
         "本次只绑定已结束局部快照；源码变化的HTTP/schema结果不计稳定候选通过，运行中的整合gate不预判。"
       ],
       "historyImplementationNote": "已装配不可变加密版本、真实当前版迁移快照/缺口标识、派生删除全部历史正文、受限签名分页及Owner单版读取；完整页列表/详情只读，不把历史confirmed当当前授权。已结束历史UI三引擎3项、代次/导入三引擎6项、独立历史review5项通过。HTTP/schema6项运行期间源码变化，仅诊断；当前history-integrated-gate仍未结束且未引用。原有测试观察/hash保留，后续通过追加subsequentObservations，不冒充旧证据的代码版本。",
-      "searchImplementationNote": "严格vault默认纯内存多空间索引、事务元数据变更水位、Owner分页/重建与UI已接线。真实HTTP和新增搜索UI三引擎通过；旧个人旅程8pass/1fail发现锁态poll清空口令，已用真实屏障先红后绿修复，新增3引擎3pass与旧旅程9pass。服务性能安全92pass（指定ID读取、线性分组与删除）。100000条性能、实际总内存和8GiB节点未验收；精确子串检索不能代替同义/否定/更正全合同。"
+      "searchImplementationNote": "严格vault默认纯内存多空间索引、事务元数据变更水位、Owner分页/重建与UI已接线。真实HTTP和新增搜索UI三引擎通过；旧个人旅程8pass/1fail发现锁态poll清空口令，已用真实屏障先红后绿修复，新增3引擎3pass与旧旅程9pass。服务性能安全92pass（指定ID读取、线性分组与删除）。100000条性能、实际总内存和8GiB节点未验收；精确子串检索不能代替同义/否定/更正全合同。",
+      "attachmentImplementationNote": "独立分块AEAD原件已生产装配Owner HTTP/UI/私有文件/备份pin与恢复复核；74pass/1平台skip稳定快照。关联管理正在实现，不能继承旧测试。10GiB、1GiB原生保存、解析隔离、硬崩溃pin、真实云端和恢复新鲜度仍未完成。详见personal-attachments.md。 关联12项三引擎与旧资料9项已验证；父页snapshot恢复先红后绿，source漂移仅benchmark脚本。取消真实socket12项及服务17项稳定通过；新增事务内审计仍在实施，后续验证不能继承。",
+      "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
+      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。"
     },
     {
       "id": "W04",
@@ -2875,7 +3067,14 @@
         "apps/web/src/owner/personal-history.tsx",
         "apps/web/src/owner/personal-history.css",
         "apps/gateway/src/adapters/sqlite/personal-search-index.ts",
-        "protocol/docs/contracts/owner/personal-record-search.schema.json"
+        "protocol/docs/contracts/owner/personal-record-search.schema.json",
+        "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "apps/gateway/src/backup.ts",
+        "apps/gateway/src/private-fs.ts",
+        "apps/web/src/owner/personal-attachments.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
+        "apps/gateway/src/windows-private-fs.ts",
+        "surfaces/desktop/windows/native/private_fs.cc"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -2885,7 +3084,8 @@
         "apps/gateway/src/gateway/personal-routes.ts",
         "apps/web/src/owner/personal.tsx",
         "protocol/src/owner-contracts.ts",
-        "protocol/src/owner-schema-runtime.ts"
+        "protocol/src/owner-schema-runtime.ts",
+        "apps/gateway/src/gateway/personal-attachment-http.ts"
       ],
       "tests": [
         {
@@ -3438,6 +3638,48 @@
           "scope": "completed_snapshot_only",
           "executionNote": "先红后绿；仅局部源码快照，不代替候选验收",
           "postObservationChange": "检查点仅移除测试文件EOF多余空行；保留原始执行hash，不重新冒充字节相同。"
+        },
+        {
+          "id": "UPGRADE.T02.900",
+          "path": "tests/personal-attachments-gateway.test.ts",
+          "result": "pass",
+          "fixture": "临时SQLite/vault/附件目录/真实Owner HTTP，独立测试密钥",
+          "precondition": "真实加密原件，独立身份和备份目标",
+          "action": "Node/Fastify真实上传、丢ACK对账、下载与Owner身份切换",
+          "faultPoint": "source/locked/space越权、旧身份读取、不可变文件重传",
+          "expectedLocalState": "未授权不读原件，真实字节完整，旧身份流中止",
+          "expectedRemoteEffect": "无真实外部Agent、云备份或真机调用",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T130749275053Z-attachment-restoration-security",
+            "20261009T134130161569Z-attachment-safe-delete-integration"
+          ],
+          "observedResult": "pass",
+          "observedTestSourceHash": "dddcd3ccaedd5abe2f1d464c8f3a79b6fa4bf2bfa9ebd34176b37b36bedcc7e6",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
+        },
+        {
+          "id": "UPGRADE.T11.301",
+          "path": "tests/personal-attachments-backup.test.ts",
+          "result": "pass",
+          "fixture": "临时SQLite/vault/附件目录/真实Owner HTTP，独立测试密钥",
+          "precondition": "真实加密原件，独立身份和备份目标",
+          "action": "一致快照、删除期间pin保护、真实恢复与篡改拒绝",
+          "faultPoint": "复制失败、删除并发、restore期间manifest替换",
+          "expectedLocalState": "失败释放pin，恢复actual DB与清单精确一致，保持隔离",
+          "expectedRemoteEffect": "无真实外部Agent、云备份或真机调用",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T130749275053Z-attachment-restoration-security",
+            "20261009T134130161569Z-attachment-safe-delete-integration"
+          ],
+          "observedResult": "pass",
+          "observedTestSourceHash": "1e6149847b3eff1b8e85bf3639bcc099700b6db433ad7d7fba37d5b760af9201",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
         }
       ],
       "candidate": null,
@@ -3463,7 +3705,16 @@
         "20261009T123023288478Z-personal-search-ui-three-engines",
         "20261009T123501275045Z-locked-poll-three-engines",
         "20261009T123502349532Z-personal-performance-safety-fixed",
-        "20261009T123504850836Z-search-existing-personal-fixed-three-engines"
+        "20261009T123504850836Z-search-existing-personal-fixed-three-engines",
+        "20261009T130749275053Z-attachment-restoration-security",
+        "20261009T131821188004Z-attachment-links-integrated-gate",
+        "20261009T132729103194Z-attachment-stalled-http-graceful-close",
+        "20261009T132810562463Z-personal-attachment-lifecycle-fixed",
+        "20261009T132724886084Z-attachment-links-recovery-three-engines",
+        "20261009T132845715840Z-personal-snapshot-recovery-legacy-three-engines",
+        "20261009T134130161569Z-attachment-safe-delete-integration",
+        "20261009T134134611600Z-attachment-review-safe-removal",
+        "20261009T134512025021Z-attachment-native-boundary-bound-evidence"
       ],
       "blockers": [],
       "implementationNote": "已生产装配 Owner 加密资料库、空间/用途、候选确认/冲突、来源版本与派生删除抑制、TXT/Markdown/Anyvia JSON 预览/原子导入和可读导出。最新独立 CLOCK 8项通过：持久时间水位跨失败业务/预览回滚保留，旧 dispatch 时钟迁移、损坏时钟关闭及单次取时已检查。旧导入/API/UI证据仅证明对应历史快照；源码变更后不自动继承通过。候选/制品验收字段仍为空。",
@@ -3479,7 +3730,10 @@
         "本次只绑定已结束局部快照；源码变化的HTTP/schema结果不计稳定候选通过，运行中的整合gate不预判。"
       ],
       "historyImplementationNote": "已装配不可变加密版本、真实当前版迁移快照/缺口标识、派生删除全部历史正文、受限签名分页及Owner单版读取；完整页列表/详情只读，不把历史confirmed当当前授权。已结束历史UI三引擎3项、代次/导入三引擎6项、独立历史review5项通过。HTTP/schema6项运行期间源码变化，仅诊断；当前history-integrated-gate仍未结束且未引用。原有测试观察/hash保留，后续通过追加subsequentObservations，不冒充旧证据的代码版本。",
-      "searchImplementationNote": "严格vault默认纯内存多空间索引、事务元数据变更水位、Owner分页/重建与UI已接线。真实HTTP和新增搜索UI三引擎通过；旧个人旅程8pass/1fail发现锁态poll清空口令，已用真实屏障先红后绿修复，新增3引擎3pass与旧旅程9pass。服务性能安全92pass（指定ID读取、线性分组与删除）。100000条性能、实际总内存和8GiB节点未验收；精确子串检索不能代替同义/否定/更正全合同。"
+      "searchImplementationNote": "严格vault默认纯内存多空间索引、事务元数据变更水位、Owner分页/重建与UI已接线。真实HTTP和新增搜索UI三引擎通过；旧个人旅程8pass/1fail发现锁态poll清空口令，已用真实屏障先红后绿修复，新增3引擎3pass与旧旅程9pass。服务性能安全92pass（指定ID读取、线性分组与删除）。100000条性能、实际总内存和8GiB节点未验收；精确子串检索不能代替同义/否定/更正全合同。",
+      "attachmentImplementationNote": "独立分块AEAD原件已生产装配Owner HTTP/UI/私有文件/备份pin与恢复复核；74pass/1平台skip稳定快照。关联管理正在实现，不能继承旧测试。10GiB、1GiB原生保存、解析隔离、硬崩溃pin、真实云端和恢复新鲜度仍未完成。详见personal-attachments.md。 关联12项三引擎与旧资料9项已验证；父页snapshot恢复先红后绿，source漂移仅benchmark脚本。取消真实socket12项及服务17项稳定通过；新增事务内审计仍在实施，后续验证不能继承。",
+      "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
+      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。"
     },
     {
       "id": "T03",
@@ -3784,7 +4038,7 @@
       "id": "T11",
       "title": "加密备份",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/05-完整实施步骤与测试验收.md",
@@ -3801,15 +4055,62 @@
         "T11"
       ],
       "dependsOn": [],
-      "code": [],
-      "composition": [],
-      "tests": [],
+      "code": [
+        "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "apps/gateway/src/backup.ts",
+        "apps/gateway/src/private-fs.ts",
+        "apps/web/src/owner/personal-attachments.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
+        "apps/gateway/src/windows-private-fs.ts",
+        "surfaces/desktop/windows/native/private_fs.cc"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "apps/web/src/owner/personal.tsx"
+      ],
+      "tests": [
+        {
+          "id": "UPGRADE.T11.301",
+          "path": "tests/personal-attachments-backup.test.ts",
+          "result": "pass",
+          "fixture": "临时SQLite/vault/附件目录/真实Owner HTTP，独立测试密钥",
+          "precondition": "真实加密原件，独立身份和备份目标",
+          "action": "一致快照、删除期间pin保护、真实恢复与篡改拒绝",
+          "faultPoint": "复制失败、删除并发、restore期间manifest替换",
+          "expectedLocalState": "失败释放pin，恢复actual DB与清单精确一致，保持隔离",
+          "expectedRemoteEffect": "无真实外部Agent、云备份或真机调用",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T130749275053Z-attachment-restoration-security",
+            "20261009T134130161569Z-attachment-safe-delete-integration"
+          ],
+          "observedResult": "pass",
+          "observedTestSourceHash": "1e6149847b3eff1b8e85bf3639bcc099700b6db433ad7d7fba37d5b760af9201",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261009T130749275053Z-attachment-restoration-security",
+        "20261009T131821188004Z-attachment-links-integrated-gate",
+        "20261009T132729103194Z-attachment-stalled-http-graceful-close",
+        "20261009T132810562463Z-personal-attachment-lifecycle-fixed",
+        "20261009T132724886084Z-attachment-links-recovery-three-engines",
+        "20261009T132845715840Z-personal-snapshot-recovery-legacy-three-engines",
+        "20261009T134130161569Z-attachment-safe-delete-integration",
+        "20261009T134134611600Z-attachment-review-safe-removal",
+        "20261009T134512025021Z-attachment-native-boundary-bound-evidence"
+      ],
+      "blockers": [],
+      "attachmentImplementationNote": "独立分块AEAD原件已生产装配Owner HTTP/UI/私有文件/备份pin与恢复复核；74pass/1平台skip稳定快照。关联管理正在实现，不能继承旧测试。10GiB、1GiB原生保存、解析隔离、硬崩溃pin、真实云端和恢复新鲜度仍未完成。详见personal-attachments.md。 关联12项三引擎与旧资料9项已验证；父页snapshot恢复先红后绿，source漂移仅benchmark脚本。取消真实socket12项及服务17项稳定通过；新增事务内审计仍在实施，后续验证不能继承。",
+      "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
+      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。"
     },
     {
       "id": "T12",

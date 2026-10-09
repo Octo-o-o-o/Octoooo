@@ -58,7 +58,8 @@ class UpgradeCheckRunnerTests(unittest.TestCase):
                 self.assertNotEqual(before["sha256"], after["sha256"])
 
     def test_ignored_compiled_outputs_have_separate_fingerprint(self):
-        paths = ["dist/index.js", "apps/gateway/dist/index.js", "apps/web/dist/device/index.html", "protocol/generated/node/types.js"]
+        paths = ["dist/index.js", "apps/gateway/dist/index.js", "apps/web/dist/device/index.html", "protocol/generated/node/types.js",
+                 "artifacts/windows-native/anyvia-private-fs.node", "artifacts/windows-native/anyvia-decoder.exe"]
         for path in paths:
             self.write(path, "old")
         source_before = runner.fingerprint(self.root)
@@ -66,8 +67,10 @@ class UpgradeCheckRunnerTests(unittest.TestCase):
         for path in paths:
             self.assertIn(path, before["files"])
             self.assertNotIn(path, source_before["files"])
-        self.write(paths[0], "changed")
-        self.assertNotEqual(before["sha256"], runner.artifact_fingerprint(self.root)["sha256"])
+        for path in paths:
+            previous = runner.artifact_fingerprint(self.root)
+            self.write(path, "changed")
+            self.assertNotEqual(previous["sha256"], runner.artifact_fingerprint(self.root)["sha256"])
         self.assertEqual(source_before["sha256"], runner.fingerprint(self.root)["sha256"])
 
     def test_private_runtime_files_are_not_hashed(self):

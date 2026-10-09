@@ -13,6 +13,11 @@ export const personalObjects = [
   { table: "personal_record_versions", content: "encrypted", restore: "retain" },
   { table: "personal_history_migrations", content: "metadata_only", restore: "retain" },
   { table: "personal_search_state", content: "metadata_only", restore: "retain" },
+  { table: "personal_attachments", content: "encrypted_reference", restore: "retain" },
+  { table: "personal_attachment_pins", content: "metadata_only", restore: "retain" },
+  { table: "personal_attachment_refs", content: "metadata_only", restore: "retain" },
+  { table: "personal_attachment_files", content: "metadata_only", restore: "retain" },
+  { table: "personal_attachment_state", content: "metadata_only", restore: "retain" },
 ] as const;
 
 export function migratePersonalSchema(db: Database.Database): void {
@@ -50,6 +55,29 @@ export function migratePersonalSchema(db: Database.Database): void {
     CREATE TABLE IF NOT EXISTS personal_sources (
       digest TEXT PRIMARY KEY, record_id TEXT, suppressed INTEGER NOT NULL DEFAULT 0
     );
+    CREATE TABLE IF NOT EXISTS personal_attachments (
+      id TEXT PRIMARY KEY, space_id TEXT NOT NULL, revision INTEGER NOT NULL, upload_id TEXT NOT NULL UNIQUE,
+      state TEXT NOT NULL CHECK(state IN ('pending','ready','deleted')), blob_id TEXT, created_at INTEGER NOT NULL,
+      chunk_count INTEGER
+    );
+    CREATE TABLE IF NOT EXISTS personal_attachment_pins (
+      pin_id TEXT NOT NULL, blob_id TEXT NOT NULL, PRIMARY KEY(pin_id,blob_id)
+    );
+    CREATE TABLE IF NOT EXISTS personal_attachment_refs (
+      record_id TEXT NOT NULL, attachment_id TEXT NOT NULL, PRIMARY KEY(record_id,attachment_id)
+    );
+    CREATE INDEX IF NOT EXISTS personal_attachment_refs_by_attachment ON personal_attachment_refs(attachment_id,record_id);
+    CREATE TABLE IF NOT EXISTS personal_attachment_files (
+      blob_id TEXT NOT NULL, chunk_index INTEGER NOT NULL, byte_length INTEGER NOT NULL, sha256 TEXT NOT NULL,
+      PRIMARY KEY(blob_id,chunk_index)
+    );
+    CREATE TABLE IF NOT EXISTS personal_attachment_state (singleton INTEGER PRIMARY KEY CHECK(singleton=1), sequence INTEGER NOT NULL);
+    INSERT INTO personal_attachment_state VALUES(1,0) ON CONFLICT DO NOTHING;
+    CREATE TRIGGER IF NOT EXISTS attachment_sequence_insert AFTER INSERT ON personal_attachments BEGIN UPDATE personal_attachment_state SET sequence=sequence+1; END;
+    CREATE TRIGGER IF NOT EXISTS attachment_sequence_update AFTER UPDATE ON personal_attachments BEGIN UPDATE personal_attachment_state SET sequence=sequence+1; END;
+    CREATE TRIGGER IF NOT EXISTS attachment_refs_sequence_insert AFTER INSERT ON personal_attachment_refs BEGIN UPDATE personal_attachment_state SET sequence=sequence+1; END;
+    CREATE TRIGGER IF NOT EXISTS attachment_refs_sequence_delete AFTER DELETE ON personal_attachment_refs BEGIN UPDATE personal_attachment_state SET sequence=sequence+1; END;
+    CREATE TRIGGER IF NOT EXISTS attachment_refs_sequence_update AFTER UPDATE ON personal_attachment_refs BEGIN UPDATE personal_attachment_state SET sequence=sequence+1; END;
     CREATE TABLE IF NOT EXISTS personal_restrictions (
       sequence INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, object_id TEXT NOT NULL,
       authority_epoch INTEGER NOT NULL, created_at INTEGER NOT NULL
@@ -64,6 +92,7 @@ export function migratePersonalSchema(db: Database.Database): void {
       revision INTEGER NOT NULL, admitted_at INTEGER, updated_at INTEGER NOT NULL
     );
   `);
+  if (!(db.pragma("table_info(personal_attachments)") as Array<{ name: string }>).some(column => column.name === "chunk_count")) db.exec("ALTER TABLE personal_attachments ADD COLUMN chunk_count INTEGER");
   // Existing durable observations are evidence, even when the predecessor had no vault clock.
   let floor = personalClockFloor(db);
   for (const [table, columns] of [

@@ -5,7 +5,7 @@
 
 ## 恢复与基线
 
-- 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。其后检索增量仍在工作区；检查点不是验收候选或 RC。
+- 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。检索检查点：`27dae030706dc9994dd311ab61316a91256c4b94`。附件与搜索性能增量仍在工作区；检查点不是验收候选或 RC。
 - 开始时已有未跟踪目录：`design-demos/`、`docs/plan/2026-10-09-complete-implementation/`，保留原状。
 - 源码恢复包：`artifacts/complete-upgrade-recovery/20261009/source.bundle`，SHA256 `8B0B39A60DB16977627CC83D04A464BD8FB0C5BF0B1545440E138B8C9ED551DB`。
 - 用户输入恢复包：`artifacts/complete-upgrade-recovery/20261009/user-inputs.tar`，SHA256 `D9608F7E835638571DDF471887CD8F7DEEC0634FF1370A935F99C9E8491EACDF`。
@@ -86,3 +86,23 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - 服务增量8文件92/92通过，`20261009T123502349532Z-personal-performance-safety-fixed`：出站按最多100个指定ID读取当前加密正文；context分组线性遍历；删除反向邻接遍历，仍原子清历史和来源/队列；本地提交立即销毁过时索引，跨SQLite连接在下一status/search/build检测水位清理。
 - `20261009T123648197877Z-search-integrated-gate`通过：119文件1452pass/2macOS skip，含build/lint/typecheck/client/boundaries/traceability。sourceChanged=true：逐文件核对唯一变化是执行期间更新的本台账`IMPLEMENTATION-STATUS.md`，生产/测试/构建输入未变；artifactChanged=true来自构建。保留原始标志，不称冻结候选验收。证据已归档73条（含红测、失败与诊断），不是73项产品验收。
 - 尚缺十万资料压测、实际总索引/缓存预算与8GiB参考节点、附件、完整历史往返、OS密钥材料保护与后续W04—W17。独立搜索审查继续；最终四角度review尚未开始。
+
+
+## 当前持续推进点（2026-10-09，附件整合门禁之后）
+
+- 加密独立附件已生产接通 prepare/原始PUT/流式GET/分页/删除及当前资料关联管理；每块AEAD、不可变上传、Owner/空间/CAS边界、锁定流中止、备份pin和精确恢复清单见 personal-attachments.md。服务/HTTP部分已验证，不能据此关闭完整附件/解析/云备份需求。
+- `20261009T131821188004Z-attachment-links-integrated-gate`：完整gate通过，122文件1474pass/2平台skip；源码稳定，制品变化来自构建。三引擎附件旧六例通过；加入关联旅程后7pass/2fail揭示父页搜索失效恢复会丢space并长期等待，正在修复与确定性红绿验证。不能将gate当浏览器全部通过。
+- 真实100k/20scope/平均1KiB/中英各半与历史失效冲突fixture完成；连续两轮完整6000温查询0错误，p95分别74.939ms与83.066ms，20空间驻留，进程RSS峰值约580–601MiB。冷启动约50s及更慢，均未满足≤30s；ready-clock减少写操作已安全验证，但未带来可确认冷启动改善。
+- 独立CPU profile确认主要成本在FTS append与重复SQLite prepare/解密元数据查询；idle不足10%，不把unref等待假设写成事实。基于实测继续优化，保持32条/8ms批次、512MiB索引预算与原固定样本。当前物理机约28.8GiB，不能冒充8GiB参考节点；Activity及3设备WS不是Case/真实provider。
+- 完整三轮原始测量、CPUprofile及源码指纹已压缩归档到 evidence/search-benchmark，zip SHA256 `a9b3d9fb599b37b5328c7e6b69bcb44aad605ebac4c5f987ed6c89fb4364400f`，不包含近1GBfixture数据库/用户数据。失败和partial保留，不改写为通过。
+- 新增独立取消审查发现upload iterator未收到return，正在修服务清理与HTTP未读请求关闭，必须验证真实socket而非只看计数归零。10GiB附件联合fixture脚本正在准备，尚未执行，不声称1GiB浏览器磁盘分支或完整大库备份已验收。
+- 下一步先关闭父页恢复/上传资源清理问题并重跑受影响HTTP与三引擎，再做10GiB附件/性能、密钥保护、完整历史往返和剩余W03及W04—W17。当前无签名RC、无真实provider PASS、无上线；最终四角度审查、真机/账号/云后端/试用和7天窗口全部保留。
+
+## 当前持续推进点（2026-10-09 21:59，附件检查点）
+
+- 附件当前关联UI和权限快照恢复已修，真实三引擎12/12及旧资料旅程9/9通过；证据132724886084Z、132845715840Z期间只有benchmark脚本漂移，构建制品未变。后续retained_for_safety文案/合同更改须再验，不能冒用旧浏览器证据。
+- 挂起上传/未拉取下载/HTTP背压锁定与删除取消、审计原子回滚已修。Windows删除改为验证文件ID/volume/type并固定祖先句柄，真实junction竞态测试不再删除外部文件；非Windows安全物理GC尚未实现，返回retained_for_safety保留密文及账本。跨平台测试期望仍需调整为真实边界，不冒称跨平台通过。
+- 134130161569Z受影响服务/HTTP/备份/Owner：20文件210pass/1平台skip；之后typecheck/lint及生产build通过。新wrapper将实际native addon/decoder纳入制品指纹，134512025021Z独立7/7测试源码/制品双稳定，native SHA256=13a550167893c0edd1718045faf1ef73a213f7ec9b9ecac117730ab202427436。旧wrapper记录不追溯改写。
+- 第四轮100k检索6000温查询零错，p95=66.1835ms；5次cold=45.430/47.145/54.595/49.515/44.722秒，仍全部超过30秒。压测档案SHA256=cc99de291eb0b57b5e9500e3271c5f2f955185944eb4b063e6825e3477f0e36c。不降规模/不将28.8GiB主机说成8GiB参考节点。
+- 首次10GiB上传在0B payload时因fixture ACL失败，失败目录/证据保留；脚本修复后全新fixture 2026-10-09T13-49-34-578Z完成prepare/oracle/upload。135019023592Z上传stage稳定exit0，10个1GiB均真实HTTP ready且SHA匹配独立oracle，无复用ready对象。上传283.724秒、进程RSS峰2375462912B、external峰2204004462B；这是生成器/客户端/服务器同进程测量，尚待归因，不能把128MiB逻辑预留说成实测总内存上限。verify/faults/backup/restore尚未执行。
+- 本机OS保护解锁设计已完成官方核查，Windows DPAPI草案仅在忽略artifacts待合入，未编译未验证、没有HTTP/UI接线；Mac/Linux仍未实施。现有恢复仍要求口令。完整历史往返/大库导出/附件隔离解析及其余W03/W04—W17继续保留；完整最终四角度review、签名RC、真实provider/真机/云备份/试用/7天观察与上线均未完成。

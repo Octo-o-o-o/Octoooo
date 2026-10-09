@@ -1,0 +1,38 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-attachments-review.test.ts (3 tests | 2 failed | 1 skipped) 5670ms
+   × UPGRADE.T02.942 node lock cancels a genuinely backpressured HTTP download 2792ms
+   × UPGRADE.T02.942 fastify lock cancels a genuinely backpressured HTTP download 2877ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-attachments-review.test.ts > UPGRADE.T02.942 node lock cancels a genuinely backpressured HTTP download
+ FAIL  |node| tests/personal-attachments-review.test.ts > UPGRADE.T02.942 fastify lock cancels a genuinely backpressured HTTP download
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/personal-attachments-review.test.ts:68:83
+     66|     expect(observed?.diagnostics().downloads).toBe(1); // Real socket …
+     67|     expect((await gateway.request(api + "vault", owner, "POST", { acti…
+     68|     await expect.poll(() => observed?.diagnostics().downloads, { timeo…
+       |                                                                                   ^
+     69|     let bytes = 0;
+     70|     const closed = new Promise<void>(resolve => response!.once("close"…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ tests/personal-attachments-review.test.ts:68:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 skipped (3)
+   Start at  21:34:34
+   Duration  10.11s (transform 1.56s, setup 140ms, import 4.05s, tests 5.67s, environment 0ms)
+

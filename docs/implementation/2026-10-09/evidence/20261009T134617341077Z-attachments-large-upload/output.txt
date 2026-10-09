@@ -1,0 +1,14 @@
+C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:570
+    throw new Error("持久化文件权限过宽");
+          ^
+
+Error: 持久化文件权限过宽
+    at assertSafeWritableFile (C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:570:11)
+    at assertWritablePersistentFileOrAbsent (C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:553:3)
+    at assertPersistentRuntimePaths (C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:791:3)
+    at new Gateway (C:\WorkSpace\Octoooo\apps\gateway\src\gateway.ts:211:5)
+    at withGateway (C:\WorkSpace\Octoooo\scripts\benchmark-personal-attachments.ts:60:19)
+    at main (C:\WorkSpace\Octoooo\scripts\benchmark-personal-attachments.ts:128:13)
+    at <anonymous> (C:\WorkSpace\Octoooo\scripts\benchmark-personal-attachments.ts:184:7)
+
+Node.js v22.23.2

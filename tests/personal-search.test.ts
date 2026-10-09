@@ -2,10 +2,11 @@ import Database from "better-sqlite3";
 import { mkdtempSync, readFileSync, readdirSync, unlinkSync, rmdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import type { PersonalRecordInput, PersonalRecordSearchInput } from "@anyvia/contracts/types";
 import { PersonalVault } from "../apps/gateway/src/adapters/sqlite/personal-vault.js";
 import type { PersonalSearchOptions } from "../apps/gateway/src/adapters/sqlite/personal-search-index.js";
+import { PersonalSearchIndex } from "../apps/gateway/src/adapters/sqlite/personal-search-index.js";
 
 const live: Array<{ db: Database.Database; vault: PersonalVault }> = [];
 afterEach(() => { for (const f of live.splice(0)) { f.vault.dispose(); f.db.close(); } });
@@ -118,4 +119,104 @@ it("UPGRADE.T02.707 ready index expiry uses persistent effective time after cloc
   time -= 1500;
   expect(vault.searchRecords({ spaceId: "unified", includeInactive: false })).toMatchObject({ state: "ready", records: [] });
   const inactive = vault.searchRecords({ spaceId: "unified" }); expect(inactive.state === "ready" && inactive.records.length).toBe(1);
+});
+it("UPGRADE.T02.708 compact trigram candidates preserve full Unicode and punctuation literal semantics", async () => {
+  const { vault } = await fixture();
+  const texts = ["中文资料甲", "中文资料乙", 'Alpha quote"hello', 'Alpha quote"other', "literal %_[]() punctuation", "😀😺🚀星空", "😀😺🚀深海", 'three """ quotes', "abc prefix one", "abc prefix two"];
+  const saved = texts.map((text, i) => vault.saveRecord(input(`unicode-${i}`, "unified", text))); await settle(vault);
+  for (const query of ["中文资料甲", "中文", "中", "ALPHA", 'quote"hello', "%_[]()", "😀😺🚀星空", "😀😺", "😀", '"""', "abc prefix two", "abc nonexistent"]) {
+    const result = vault.searchRecords({ spaceId: "unified", query, limit: 50 });
+    expect(result.state).toBe("ready");
+    if (result.state === "ready") expect(result.records.map(r => r.id).sort()).toEqual(saved.filter(r => `${r.text}\n${r.semanticKey}`.toLowerCase().includes(query.toLowerCase())).map(r => r.id).sort());
+  }
+});
+it("UPGRADE.T02.709 in-memory batch rollback exposes no partial rows and the same index can recover", () => {
+  const index = new PersonalSearchIndex(128 * 1024);
+  const record = { ...input("first"), id: "first", revision: 1, state: "confirmed" as const, createdAt: 1, updatedAt: 1 };
+  try {
+    expect(() => index.batch(() => { index.append(record); throw new Error("rollback"); })).toThrow("rollback");
+    expect(index.search("", 20, true, 1, null)).toEqual([]);
+    index.batch(() => index.append(record)); expect(index.search("", 20, true, 1, null)).toHaveLength(1);
+    expect(() => index.batch(() => index.append({ ...record, id: "oversized", text: "界".repeat(4000) }))).toThrow("budget");
+    expect(index.search("", 20, true, 1, null).map(r => r.id)).toEqual(["first"]);
+  } finally { index.close(); }
+});
+it("UPGRADE.T02.710 readiness, rebuild, invalid cursors and failed partitions do not observe clock or write durable state", async () => {
+  const db = new Database(":memory:"); let allowClock = true, samples = 0;
+  const vault = new PersonalVault(db, () => { if (!allowClock) throw new Error("unexpected clock sample"); samples++; return 1_900_000_000_000; }, { budgetBytes: 128 * 1024 });
+  live.push({ db, vault }); await vault.initialize("search-test-recovery-phrase");
+  const failedSpace = vault.createSpace("failed"), readySpace = vault.createSpace("ready");
+  vault.saveRecord(input("large", "unified", "界".repeat(4000)));
+  const broken = vault.saveRecord(input("broken", failedSpace.id));
+  vault.saveRecord(input("ok-a", readySpace.id)); vault.saveRecord(input("ok-b", readySpace.id));
+  db.exec("DROP TRIGGER personal_history_project_update"); db.prepare("UPDATE personal_objects SET envelope='broken' WHERE id=?").run(broken.id);
+  allowClock = false;
+  const changes = () => db.prepare("SELECT total_changes() AS n").get();
+  const before = changes(), beforeSamples = samples;
+  for (let i = 0; i < 100; i++) expect(vault.searchRecords({ spaceId: "unified" })).toMatchObject({ state: "not_ready", reason: "building" });
+  vault.searchRecords({ spaceId: failedSpace.id }); vault.searchRecords({ spaceId: readySpace.id });
+  for (let i = 0; i < 200 && vault.searchDiagnostics().queueLength; i++) await new Promise(resolve => setTimeout(resolve, 2));
+  expect(vault.searchRecords({ spaceId: "unified" })).toMatchObject({ state: "not_ready", reason: "budget_limited" });
+  expect(vault.searchRecords({ spaceId: failedSpace.id })).toMatchObject({ state: "not_ready", reason: "failed" });
+  expect(() => vault.searchRecords({ spaceId: readySpace.id, cursor: "invalid" })).toThrow("游标");
+  expect(changes()).toEqual(before); expect(samples).toBe(beforeSamples);
+  allowClock = true; const ready = vault.searchRecords({ spaceId: readySpace.id, limit: 1 }); expect(ready.state).toBe("ready"); expect(samples).toBe(beforeSamples + 1);
+  allowClock = false; const beforeRebuild = changes();
+  expect(vault.rebuildRecordSearch(readySpace.id)).toMatchObject({ state: "not_ready", reason: "building" }); expect(changes()).toEqual(beforeRebuild);
+  db.prepare("UPDATE personal_vault SET vault_generation=vault_generation+1").run(); const beforeStale = changes();
+  expect(vault.searchRecords({ spaceId: readySpace.id })).toMatchObject({ state: "not_ready", reason: "stale" });
+  if (ready.state === "ready") expect(() => vault.searchRecords({ spaceId: readySpace.id, cursor: ready.nextCursor! })).toThrow("失效");
+  expect(changes()).toEqual(beforeStale);
+  allowClock = true; // Teardown lock audit observes time; it is not a readiness read.
+});
+it("UPGRADE.T02.714 ready expiry observation remains durable across disk restart and wall-clock rollback", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "anyvia-search-clock-")), path = join(directory, "vault.sqlite"); let time = 1_900_000_000_000;
+  let db = new Database(path), vault = new PersonalVault(db, () => time);
+  try {
+    await vault.initialize("search-test-recovery-phrase"); const record = vault.saveRecord({ ...input("disk-expiry"), validUntil: time + 1000 });
+    await settle(vault); time += 2000;
+    expect(vault.searchRecords({ spaceId: "unified", includeInactive: false })).toMatchObject({ state: "ready", records: [] });
+    vault.dispose(); db.close(); time -= 1500;
+    db = new Database(path); vault = new PersonalVault(db, () => time); await vault.unlock("search-test-recovery-phrase");
+    expect(await settle(vault, { spaceId: "unified", includeInactive: false })).toMatchObject({ state: "ready", records: [] });
+    const manual = vault.searchRecords({ spaceId: "unified", includeInactive: true }); expect(manual.state === "ready" && manual.records.length).toBe(1);
+    expect(() => vault.confirmRecord("unified", record.id, 1)).toThrow("时钟回拨");
+  } finally { vault.dispose(); db.close(); for (const file of readdirSync(directory)) unlinkSync(join(directory, file)); rmdirSync(directory); }
+});
+it("UPGRADE.T02.715 batch decryption still authenticates every record identity with the original AAD", async () => {
+  const { vault, db } = await fixture();
+  const first = vault.saveRecord(input("aad-first")), second = vault.saveRecord(input("aad-second"));
+  db.exec("DROP TRIGGER personal_history_project_update");
+  db.prepare("UPDATE personal_objects SET envelope=(SELECT envelope FROM personal_objects WHERE id=?) WHERE id=?").run(first.id, second.id);
+  expect(await settle(vault)).toMatchObject({ state: "not_ready", reason: "failed" });
+  expect(vault.searchDiagnostics().indexBytes).toBe(0);
+});
+it.each(["deletion", "generation"] as const)("UPGRADE.T02.716 cached batch context discards results after an external %s commit during append", async change => {
+  const directory = mkdtempSync(join(tmpdir(), "anyvia-search-batch-")), path = join(directory, "vault.sqlite");
+  const db = new Database(path), vault = new PersonalVault(db, () => 1_900_000_000_000);
+  let other: Database.Database | null = null, writer: PersonalVault | null = null;
+  const append = PersonalSearchIndex.prototype.append;
+  let mutated = false;
+  const spy = vi.spyOn(PersonalSearchIndex.prototype, "append").mockImplementation(function (this: PersonalSearchIndex, record) {
+    append.call(this, record);
+    if (!mutated) {
+      mutated = true;
+      if (change === "deletion") writer!.deleteRecord("unified", record.id, record.revision);
+      else other!.prepare("UPDATE personal_vault SET vault_generation=vault_generation+1").run();
+    }
+  });
+  try {
+    await vault.initialize("search-test-recovery-phrase"); vault.saveRecord(input("batch-first")); vault.saveRecord(input("batch-second"));
+    other = new Database(path); writer = new PersonalVault(other, () => 1_900_000_000_000); await writer.unlock("search-test-recovery-phrase");
+    expect(vault.searchRecords({ spaceId: "unified" })).toMatchObject({ state: "not_ready", reason: "building" });
+    await new Promise<void>(resolve => setImmediate(resolve));
+    expect(mutated).toBe(true);
+    expect(vault.searchDiagnostics().partitions).toEqual([]);
+    expect(vault.searchDiagnostics().indexBytes).toBe(0);
+    const result = await settle(vault);
+    expect(result.state === "ready" && result.records.length).toBe(change === "deletion" ? 1 : 2);
+  } finally {
+    spy.mockRestore(); writer?.dispose(); other?.close(); vault.dispose(); db.close();
+    for (const file of readdirSync(directory)) unlinkSync(join(directory, file)); rmdirSync(directory);
+  }
 });

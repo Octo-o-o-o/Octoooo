@@ -4652,10 +4652,15 @@
         "personal_dispatches",
         "personal_vault_clock",
         "personal_record_versions",
-        "personal_search_state"
+        "personal_search_state",
+        "personal_attachments",
+        "personal_attachment_refs",
+        "personal_attachment_files",
+        "personal_attachment_state"
       ],
       "sideEffects": [
-        "Owner-only local transaction; no external network execution"
+        "Owner-only local transaction; no external network execution",
+        "Deleting the last linked record atomically deletes its attachment metadata; post-commit garbage collection respects active backup pins and aborts streams."
       ]
     },
     {
@@ -4822,11 +4827,135 @@
       "useCase": "personal.rebuildSearch",
       "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
       "handler": "apps/gateway/src/gateway/personal-http.ts",
-      "writes": [
-        "personal_vault_clock"
-      ],
+      "writes": [],
       "sideEffects": [
         "Owner-only no-store bounded search; may build unlocked in-memory index, never persistent plaintext FTS/vector; no disclosure authority"
+      ]
+    },
+    {
+      "id": "personal.attachments",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/attachments",
+      "actor": "owner",
+      "useCase": "personal.attachments",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+      "handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only unlocked scope; bounded authenticated encrypted file storage/stream; no parsing or external disclosure; files outside SQLite are governed by immutable version and backup pin."
+      ]
+    },
+    {
+      "id": "personal.prepareAttachment",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/attachments",
+      "actor": "owner",
+      "useCase": "personal.prepareAttachment",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+      "handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+      "writes": [
+        "personal_attachments",
+        "personal_attachment_state",
+        "personal_objects",
+        "personal_vault_clock",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Owner-only unlocked scope; bounded authenticated encrypted file storage/stream; no parsing or external disclosure; files outside SQLite are governed by immutable version and backup pin."
+      ]
+    },
+    {
+      "id": "personal.uploadAttachment",
+      "transport": "HTTP",
+      "method": "PUT",
+      "entry": "/v3/owner/personal/attachment-content",
+      "actor": "owner",
+      "useCase": "personal.uploadAttachment",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+      "handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+      "writes": [
+        "personal_attachments",
+        "personal_attachment_state",
+        "personal_attachment_files",
+        "personal_objects",
+        "personal_vault_clock",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Owner-only unlocked scope; bounded authenticated encrypted file storage/stream; no parsing or external disclosure; files outside SQLite are governed by immutable version and backup pin."
+      ]
+    },
+    {
+      "id": "personal.downloadAttachment",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/attachment-content",
+      "actor": "owner",
+      "useCase": "personal.downloadAttachment",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+      "handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only unlocked scope; bounded authenticated encrypted file storage/stream; no parsing or external disclosure; files outside SQLite are governed by immutable version and backup pin."
+      ]
+    },
+    {
+      "id": "personal.deleteAttachment",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/attachment-actions",
+      "actor": "owner",
+      "useCase": "personal.deleteAttachment",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+      "handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+      "writes": [
+        "personal_attachments",
+        "personal_attachment_state",
+        "personal_attachment_refs",
+        "personal_attachment_files",
+        "personal_objects",
+        "personal_vault",
+        "personal_restrictions",
+        "personal_vault_clock",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Owner-only unlocked scope; bounded authenticated encrypted file storage/stream; no parsing or external disclosure; files outside SQLite are governed by immutable version and backup pin."
+      ]
+    },
+    {
+      "id": "personal.attachmentLinks",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/attachment-links",
+      "actor": "owner",
+      "useCase": "personal.attachmentLinks",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+      "handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only current-space attachment associations with record revision CAS; does not confirm records or grant disclosure. Unlink retains the independent file."
+      ]
+    },
+    {
+      "id": "personal.changeAttachmentLinks",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/attachment-links",
+      "actor": "owner",
+      "useCase": "personal.changeAttachmentLinks",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+      "handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+      "writes": [
+        "personal_attachment_refs",
+        "personal_attachment_state",
+        "personal_vault_clock",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Owner-only current-space attachment associations with record revision CAS; does not confirm records or grant disclosure. Unlink retains the independent file."
       ]
     }
   ]

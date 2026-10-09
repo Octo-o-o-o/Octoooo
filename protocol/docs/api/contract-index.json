@@ -1100,6 +1100,104 @@
       "websocketMessages": []
     },
     {
+      "id": "urn:octoooo:schema:owner-personal-attachment-deletion:1",
+      "schema": "../contracts/owner/personal-attachment-deletion.schema.json",
+      "sha256": "f36350e1fa6718ffd3e79891f46dcecc40c4a544e7104211ed95fee6ac82a4d5",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-attachments.test.ts",
+        "tests/personal-attachments-gateway.test.ts",
+        "tests/personal-attachments-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.deleteAttachment"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-attachment-links:1",
+      "schema": "../contracts/owner/personal-attachment-links.schema.json",
+      "sha256": "7291e44cdc7f042ac91a48cb0535f41533bdec175738a727cd3083d0b636c928",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-attachments.test.ts",
+        "tests/personal-attachments-gateway.test.ts",
+        "tests/personal-attachments-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.attachmentLinks",
+        "personal.changeAttachmentLinks"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-attachment:1",
+      "schema": "../contracts/owner/personal-attachment.schema.json",
+      "sha256": "8585e2710a673a5f45d9fb8e51455cd3cda1a6f71ff15d6d2176223f7c246d5e",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-attachments.test.ts",
+        "tests/personal-attachments-gateway.test.ts",
+        "tests/personal-attachments-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.prepareAttachment",
+        "personal.uploadAttachment"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-attachments:1",
+      "schema": "../contracts/owner/personal-attachments.schema.json",
+      "sha256": "88b469bd94b7dc2623fafb5db42f827138cd199dd147a1bdd54d18f208d0deff",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-attachments.test.ts",
+        "tests/personal-attachments-gateway.test.ts",
+        "tests/personal-attachments-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.attachments"
+      ],
+      "websocketMessages": []
+    },
+    {
       "id": "urn:octoooo:schema:owner-personal-common:1",
       "schema": "../contracts/owner/personal-common.schema.json",
       "sha256": "f7e48af4c21177eb0ddf8095bcbd771da74174f152f138cc35d1aec6087dddda",

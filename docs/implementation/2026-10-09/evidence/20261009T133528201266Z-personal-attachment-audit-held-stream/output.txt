@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-attachments.test.ts (19 tests | 1 failed) 14133ms
+   × UPGRADE.T02.819 lock and deletion abort held download signals and release slots without another pull 431ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-attachments.test.ts > UPGRADE.T02.819 lock and deletion abort held download signals and release slots without another pull
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/personal-attachments.test.ts:254:98
+    252|   const third = f.service.download("unified", pending.id, 1); await th…
+    253|   f.service.delete("unified", pending.id, 1); expect(third.signal.abor…
+    254|   await new Promise(resolve => setImmediate(resolve)); expect(f.servic…
+       |                                                                                                  ^
+    255| });
+    256|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 21 passed (22)
+   Start at  21:35:30
+   Duration  21.47s (transform 1.50s, setup 150ms, import 3.69s, tests 17.22s, environment 0ms)
+

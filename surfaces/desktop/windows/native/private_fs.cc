@@ -9,6 +9,7 @@
 #include <map>
 #include <stdexcept>
 #include <mutex>
+#include <climits>
 
 // Every path component is opened without following reparse points and without
 // FILE_SHARE_DELETE. Ancestor handles live for the entire Node descriptor life.
@@ -101,7 +102,7 @@ struct Descriptor {
 };
 static napi_value run(napi_env env, napi_callback_info cb) {
   try {
-    size_t argc = 3; napi_value args[3]; void* data;
+    size_t argc = 4; napi_value args[4]; void* data;
     check(napi_get_cb_info(env, cb, &argc, args, nullptr, &data) == napi_ok);
     int op = static_cast<int>(reinterpret_cast<intptr_t>(data));
     napi_value result; napi_get_undefined(env, &result);
@@ -143,6 +144,7 @@ static napi_value run(napi_env env, napi_callback_info cb) {
       check(!create || (flags & UV_FS_O_EXCL));
       Descriptor sd; SECURITY_ATTRIBUTES sa{sizeof(sa), sd.value, FALSE};
       DWORD access = FILE_READ_ATTRIBUTES | READ_CONTROL;
+      if (op == 9) access |= DELETE;
       if (op == 6) access |= ((flags & 4) ? GENERIC_READ : 0) | ((flags & 2) ? GENERIC_WRITE : 0) | ((flags & 1) ? GENERIC_EXECUTE : 0);
       if (op == 1 || sidecar) access |= (flags & UV_FS_O_WRONLY) ? (GENERIC_WRITE | WRITE_DAC) : GENERIC_READ;
       if (sidecar) access |= WRITE_OWNER;
@@ -156,6 +158,29 @@ static napi_value run(napi_env env, napi_callback_info cb) {
           error == ERROR_FILE_EXISTS || error == ERROR_ALREADY_EXISTS ? "EEXIST" : "EACCES", "Windows private open failed"); return nullptr;
       }
       held->values.push_back(h); auto openedInfo = info(h);
+      if (op == 9) {
+        // Delete the authenticated open object, never resolve its pathname again.
+        check(argc == 4 && privateAcl(h));
+        double volume = 0; check(napi_get_value_double(env, args[3], &volume) == napi_ok);
+        check(volume >= 0 && volume <= 4294967295.0 && volume == openedInfo.dwVolumeSerialNumber);
+        bool directory = false; check(napi_get_value_bool(env, args[2], &directory) == napi_ok);
+        check(directory == !!(openedInfo.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY));
+        check(openedInfo.nNumberOfLinks == 1);
+        size_t length = 0; check(napi_get_value_string_utf8(env, args[1], nullptr, 0, &length) == napi_ok);
+        check(length > 0 && length <= 20); std::vector<char> encoded(length + 1);
+        check(napi_get_value_string_utf8(env, args[1], encoded.data(), encoded.size(), &length) == napi_ok);
+        unsigned long long expected = 0;
+        for (size_t i = 0; i < length; ++i) {
+          check(encoded[i] >= '0' && encoded[i] <= '9');
+          unsigned digit = encoded[i] - '0'; check(expected <= (ULLONG_MAX - digit) / 10); expected = expected * 10 + digit;
+        }
+        unsigned long long actual = (static_cast<unsigned long long>(openedInfo.nFileIndexHigh) << 32) | openedInfo.nFileIndexLow;
+        check(expected == actual);
+        FILE_DISPOSITION_INFO disposition{}; disposition.DeleteFile = TRUE;
+        check(SetFileInformationByHandle(h, FileDispositionInfo, &disposition, sizeof(disposition)));
+        // Close target while ancestor pins still exist; empty-directory checks are enforced by Windows.
+        CloseHandle(h); held->values.pop_back(); delete held; return result;
+      }
       if (op == 7) check(!(openedInfo.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY));
       if (op == 1 || sidecar) {
         if (create || sidecar || (flags & (UV_FS_O_WRONLY | UV_FS_O_RDWR))) check(privateAcl(h, false, sidecar));
@@ -169,8 +194,8 @@ static napi_value run(napi_env env, napi_callback_info cb) {
   } catch (const std::exception& e) { napi_throw_error(env, "EACCES", e.what()); return nullptr; }
 }
 static napi_value init(napi_env env, napi_value exports) {
-  const char* names[] = {"inspect", "open", "isPrivate", "secure", "release", "mkdir", "access", "openSqliteSidecar", "openGeneratedOutput"};
-  for (intptr_t i = 0; i < 9; ++i) {
+  const char* names[] = {"inspect", "open", "isPrivate", "secure", "release", "mkdir", "access", "openSqliteSidecar", "openGeneratedOutput", "remove"};
+  for (intptr_t i = 0; i < 10; ++i) {
     napi_value fn; napi_create_function(env, names[i], NAPI_AUTO_LENGTH, run, reinterpret_cast<void*>(i), &fn);
     napi_set_named_property(env, exports, names[i], fn);
   }

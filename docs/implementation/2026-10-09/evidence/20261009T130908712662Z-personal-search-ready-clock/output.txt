@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-search.test.ts (11 tests | 1 failed) 2024ms
+   × UPGRADE.T02.710 readiness, rebuild, invalid cursors and failed partitions do not observe clock or write durable state 138ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-search.test.ts > UPGRADE.T02.710 readiness, rebuild, invalid cursors and failed partitions do not observe clock or write durable state
+Error: unexpected clock sample
+ ❯ PersonalVault.PersonalVault.budgetBytes [as now] tests/personal-search.test.ts:146:70
+    144| it("UPGRADE.T02.710 readiness, rebuild, invalid cursors and failed par…
+    145|   const db = new Database(":memory:"); let allowClock = true, samples …
+    146|   const vault = new PersonalVault(db, () => { if (!allowClock) throw n…
+       |                                                                      ^
+    147|   live.push({ db, vault }); await vault.initialize("search-test-recove…
+    148|   const failedSpace = vault.createSpace("failed"), readySpace = vault.…
+ ❯ PersonalVault.timestamp apps/gateway/src/adapters/sqlite/personal-vault.ts:103:79
+ ❯ PersonalVault.audit apps/gateway/src/adapters/sqlite/personal-vault.ts:261:142
+ ❯ apps/gateway/src/adapters/sqlite/personal-vault.ts:181:30
+ ❯ sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ PersonalVault.lock apps/gateway/src/adapters/sqlite/personal-vault.ts:182:9
+ ❯ PersonalVault.dispose apps/gateway/src/adapters/sqlite/personal-vault.ts:190:30
+ ❯ tests/personal-search.test.ts:12:61
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 96 passed (97)
+   Start at  21:09:11
+   Duration  22.62s (transform 1.80s, setup 245ms, import 4.53s, tests 16.18s, environment 1ms)
+

@@ -5129,10 +5129,15 @@
           "personal_dispatches",
           "personal_vault_clock",
           "personal_record_versions",
-          "personal_search_state"
+          "personal_search_state",
+          "personal_attachments",
+          "personal_attachment_refs",
+          "personal_attachment_files",
+          "personal_attachment_state"
         ],
         "x-side-effects": [
-          "Owner-only local transaction; no external network execution"
+          "Owner-only local transaction; no external network execution",
+          "Deleting the last linked record atomically deletes its attachment metadata; post-commit garbage collection respects active backup pins and aborts streams."
         ],
         "responses": {
           "2XX": {
@@ -5517,9 +5522,7 @@
         "x-actor": "owner",
         "x-authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
         "x-handler": "apps/gateway/src/gateway/personal-http.ts",
-        "x-write-upper-bound": [
-          "personal_vault_clock"
-        ],
+        "x-write-upper-bound": [],
         "x-side-effects": [
           "Owner-only no-store bounded search; may build unlocked in-memory index, never persistent plaintext FTS/vector; no disclosure authority"
         ],
@@ -5530,6 +5533,293 @@
               "application/json": {
                 "schema": {
                   "$ref": "../contracts/owner/personal-record-search.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/attachments": {
+      "get": {
+        "operationId": "personal.attachments",
+        "summary": "personal.attachments",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.attachments",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-only unlocked scope; bounded authenticated encrypted file storage/stream; no parsing or external disclosure; files outside SQLite are governed by immutable version and backup pin."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-attachments.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.prepareAttachment",
+        "summary": "personal.prepareAttachment",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.prepareAttachment",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "x-write-upper-bound": [
+          "personal_attachments",
+          "personal_attachment_state",
+          "personal_objects",
+          "personal_vault_clock",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Owner-only unlocked scope; bounded authenticated encrypted file storage/stream; no parsing or external disclosure; files outside SQLite are governed by immutable version and backup pin."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-attachment.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/attachment-content": {
+      "put": {
+        "operationId": "personal.uploadAttachment",
+        "summary": "personal.uploadAttachment",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.uploadAttachment",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "x-write-upper-bound": [
+          "personal_attachments",
+          "personal_attachment_state",
+          "personal_attachment_files",
+          "personal_objects",
+          "personal_vault_clock",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Owner-only unlocked scope; bounded authenticated encrypted file storage/stream; no parsing or external disclosure; files outside SQLite are governed by immutable version and backup pin."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-attachment.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "personal.downloadAttachment",
+        "summary": "personal.downloadAttachment",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.downloadAttachment",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-only unlocked scope; bounded authenticated encrypted file storage/stream; no parsing or external disclosure; files outside SQLite are governed by immutable version and backup pin."
+        ],
+        "responses": {
+          "200": {
+            "description": "Authenticated original file stream; truncation or authentication failure is not a completed download.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Owner, vault, scope, revision or storage check rejected."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v3/owner/personal/attachment-actions": {
+      "post": {
+        "operationId": "personal.deleteAttachment",
+        "summary": "personal.deleteAttachment",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.deleteAttachment",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "x-write-upper-bound": [
+          "personal_attachments",
+          "personal_attachment_state",
+          "personal_attachment_refs",
+          "personal_attachment_files",
+          "personal_objects",
+          "personal_vault",
+          "personal_restrictions",
+          "personal_vault_clock",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Owner-only unlocked scope; bounded authenticated encrypted file storage/stream; no parsing or external disclosure; files outside SQLite are governed by immutable version and backup pin."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-attachment-deletion.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/attachment-links": {
+      "get": {
+        "operationId": "personal.attachmentLinks",
+        "summary": "personal.attachmentLinks",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.attachmentLinks",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-only current-space attachment associations with record revision CAS; does not confirm records or grant disclosure. Unlink retains the independent file."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-attachment-links.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.changeAttachmentLinks",
+        "summary": "personal.changeAttachmentLinks",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.changeAttachmentLinks",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "x-write-upper-bound": [
+          "personal_attachment_refs",
+          "personal_attachment_state",
+          "personal_vault_clock",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Owner-only current-space attachment associations with record revision CAS; does not confirm records or grant disclosure. Unlink retains the independent file."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-attachment-links.schema.json"
                 }
               }
             }

@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-attachments-review.test.ts (4 tests | 1 failed) 3273ms
+   × UPGRADE.SEC03.941 attachment garbage removal cannot follow a directory swapped after file validation 238ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-attachments-review.test.ts > UPGRADE.SEC03.941 attachment garbage removal cannot follow a directory swapped after file validation
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/personal-attachments-review.test.ts:66:32
+     64|     try { service.delete("unified", pending.id, 1); } catch { /* Rejec…
+     65|     expect(swapped).toBe(true);
+     66|     expect(existsSync(victim)).toBe(true);
+       |                                ^
+     67|   } finally {
+     68|     probe?.mockRestore(); await service.dispose(); vault.dispose(); db…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 28 passed (29)
+   Start at  21:36:18
+   Duration  47.63s (transform 2.56s, setup 182ms, import 6.18s, tests 40.40s, environment 0ms)
+

@@ -3,6 +3,8 @@ import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contract
 export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
   if (method === "GET") {
     const fixed: Record<string, OwnerHttpContract | "consumption"> = {
+      "/v3/owner/personal/attachment-links": "personal-attachment-links",
+      "/v3/owner/personal/attachments": "personal-attachments",
       "/v3/owner/personal/dispatches": "personal-dispatches",
       "/v3/owner/personal/vault": "personal-vault", "/v3/owner/personal/spaces": "personal-spaces",
       "/v3/owner/personal/records": "personal-records", "/v3/owner/personal/export": "personal-export",
@@ -21,6 +23,8 @@ export function ownerResponseContract(method: string, path: string): OwnerHttpCo
   }
   if (method === "POST") {
     const fixed: Record<string, OwnerHttpContract> = {
+      "/v3/owner/personal/attachment-links": "personal-attachment-links",
+      "/v3/owner/personal/attachments": "personal-attachment", "/v3/owner/personal/attachment-actions": "personal-attachment-deletion",
       "/v3/owner/personal/import": "personal-import", "/v3/owner/personal/dispatches": "personal-dispatch", "/v3/owner/personal/dispatch-grants": "personal-dispatch-grant",
       "/v3/owner/personal/vault": "personal-vault", "/v3/owner/personal/spaces": "personal-space",
       "/v3/owner/personal/search-index": "personal-record-search",
@@ -40,6 +44,7 @@ export function ownerResponseContract(method: string, path: string): OwnerHttpCo
   }
   if (method === "PATCH" && /^\/v2\/owner\/presentation\/profiles\/[a-f0-9]{32}$/.test(path)) return "profile-saved";
   if (method === "PUT") {
+    if (path === "/v3/owner/personal/attachment-content") return "personal-attachment";
     if (/^\/v1\/owner\/devices\/[^/]+\/(query-grant|parent)$/.test(path)) return "authorization";
     if (/^\/v2\/owner\/management\/(device|source)\/[^/]+$/.test(path)) return "updated";
   }

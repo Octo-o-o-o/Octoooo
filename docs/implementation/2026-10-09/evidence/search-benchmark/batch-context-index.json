@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "syntheticFixture": true,
+  "scope": "fourth complete fixed-fixture run: 5 cold, 300 warmup, 6000 HTTP samples; production batch-context snapshot and safety tests",
+  "members": {
+    "fixture/batch-context-summary-and-drift.json": {
+      "bytes": 2160,
+      "sha256": "74e69e9edec9944b42ee6db073b87efb218e703384fa135c610d669198ea65e0"
+    },
+    "fixture/cold-2026-10-09T13-26-37-974Z-requests.jsonl": {
+      "bytes": 3114,
+      "sha256": "ec1359fc00aa394ce0d56d340d13f8b3892b58bc031985890ace263970021787"
+    },
+    "fixture/cold-2026-10-09T13-26-37-974Z.json": {
+      "bytes": 1416896,
+      "sha256": "4130d92ba997143ed62821e02e91055f3335b195fb1ca04679114ceaf71b9231"
+    },
+    "fixture/cold-2026-10-09T13-27-28-821Z-requests.jsonl": {
+      "bytes": 3098,
+      "sha256": "c37e87f8a5da3679a8d68b28b3d87ac1c0c10c968271c9934beaca4348a94444"
+    },
+    "fixture/cold-2026-10-09T13-27-28-821Z.json": {
+      "bytes": 1478843,
+      "sha256": "5b15d8eaa3574d7d30150cb9c17adf6fb078baf34b88fdcdb851ccf786be2b4f"
+    },
+    "fixture/cold-2026-10-09T13-28-21-649Z-requests.jsonl": {
+      "bytes": 3117,
+      "sha256": "9b544389b28253f408e141158bf946660ab7bc33b97baaed2944fe75e98489c3"
+    },
+    "fixture/cold-2026-10-09T13-28-21-649Z.json": {
+      "bytes": 1718657,
+      "sha256": "8c7e6b1e12fe96dd97b693882f15908073c027b4578e18782c8d0b6b6f3acae2"
+    },
+    "fixture/cold-2026-10-09T13-29-24-853Z-requests.jsonl": {
+      "bytes": 3171,
+      "sha256": "7ad764941d043aeb705e1df6402070939086a9455e69d0774aab9bba7d78b464"
+    },
+    "fixture/cold-2026-10-09T13-29-24-853Z.json": {
+      "bytes": 1540687,
+      "sha256": "b64b3d7526898ca7f3e39f2203bea7497e99016412d015a23ed74e0b76629575"
+    },
+    "fixture/cold-2026-10-09T13-30-47-881Z-requests.jsonl": {
+      "bytes": 3108,
+      "sha256": "ccfffa3888220285ff4dc004f5238ff1d2a1d69bc8cd0437249f4b3247af1e60"
+    },
+    "fixture/cold-2026-10-09T13-30-47-881Z.json": {
+      "bytes": 1381299,
+      "sha256": "e663880d5c9d44876d5ce02f89508551c6bd0769b2665a4f12da5bc347073ae1"
+    },
+    "fixture/fixture-validation.json": {
+      "bytes": 1134,
+      "sha256": "1794d42fa6eab90a5112091ec3b5540a5d045f18ad46dbddf86ce6b7fb289089"
+    },
+    "fixture/manifest.json": {
+      "bytes": 3796,
+      "sha256": "f2c7f6970be691525bc0e9795cabd51b21efc01018a9c3bb997cea460276dcf5"
+    },
+    "fixture/measure-2026-10-09T13-26-20-264Z-cold-processes.log": {
+      "bytes": 1145,
+      "sha256": "eb55194b2e8b38f601bd847e4c4f02596053268b681722430b6f1d8eeec88241"
+    },
+    "fixture/measure-2026-10-09T13-26-20-264Z-progress.json": {
+      "bytes": 275,
+      "sha256": "f34f4b040b77de589cfc2833359c705ec35ea519a8fdb38d46d6e5e0e78a69a3"
+    },
+    "fixture/measure-2026-10-09T13-26-20-264Z-requests.jsonl": {
+      "bytes": 976086,
+      "sha256": "c4ee0237005cff16020dbea70f4ba9e3802c3e22efc9909d3e51cb1c78159a36"
+    },
+    "fixture/measure-2026-10-09T13-26-20-264Z.json": {
+      "bytes": 2326159,
+      "sha256": "52f53b8aa97532f5a6f1bd1aac7515f8a8dbed26ed01bab282c5be7c055ded41"
+    },
+    "fixture/query-oracle.json": {
+      "bytes": 184272,
+      "sha256": "84e1909a9af7b6e5bc08bf325fdfbd21223d481d69a88946a9fcd01cfa7f4c15"
+    },
+    "runner/20261009T132520266742Z-search-batch-context/result.json": {
+      "bytes": 882512,
+      "sha256": "956c34aa3a15df2d63df3ffa7d94e263b82088b3c9b766b9f649a78aefe13f2c"
+    },
+    "runner/20261009T132520266742Z-search-batch-context/output.log": {
+      "bytes": 210,
+      "sha256": "e67be262d1b254bdfd4f330ebae934f09c4d59776f1a2920292a4ff6ddbb0ba9"
+    },
+    "runner/20261009T132617556859Z-search-100k-batch-context/result.json": {
+      "bytes": 882557,
+      "sha256": "5a6e0ffcdfebefa87fbad38123cabad819205a478907330196cf5b2fe045c84b"
+    },
+    "runner/20261009T132617556859Z-search-100k-batch-context/output.log": {
+      "bytes": 234,
+      "sha256": "efbc364bbcef15e22f63df294c79da79ba3b2fd29ebdbf79657821db440892ba"
+    },
+    "source-snapshot/scripts/benchmark-personal-search.ts": {
+      "bytes": 14990,
+      "sha256": "6f726d32403f18b36ba89dae6873bcbe83699c00c14bffff2cc747f04d54b43f"
+    },
+    "source-snapshot/scripts/benchmark-personal-search-measure.ts": {
+      "bytes": 14778,
+      "sha256": "7a14f4774d245b69a058f093d391f85dff96efb67b905e577c266a2c34e2bd48"
+    },
+    "source-snapshot/apps/gateway/src/adapters/sqlite/personal-search-index.ts": {
+      "bytes": 5458,
+      "sha256": "bd6eba6db9b27eb6ad80f49118a1101bbae339375129a2220e0d1a43cbc5e9ed"
+    },
+    "source-snapshot/apps/gateway/src/adapters/sqlite/personal-vault.ts": {
+      "bytes": 50236,
+      "sha256": "b004d9ae3da44192c09475164c60225aa0756ea904f00ef674e28048165dc00b"
+    },
+    "source-snapshot/tests/personal-search.test.ts": {
+      "bytes": 17725,
+      "sha256": "19c9327f1cd6363820886793a46cdc9125e8ea209b843d1d72405e08fce12ae5"
+    }
+  },
+  "archive": "search-benchmark-batch-context.zip",
+  "archiveBytes": 1058748,
+  "archiveSha256": "cc99de291eb0b57b5e9500e3271c5f2f955185944eb4b063e6825e3477f0e36c",
+  "verified": "ZIP CRC and every uncompressed member SHA256"
+}
