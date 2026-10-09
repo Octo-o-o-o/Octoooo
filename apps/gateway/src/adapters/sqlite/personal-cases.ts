@@ -1,3 +1,4 @@
+import { eraseCaseHumanRequests } from "./personal-human-requests.js";
 import { eraseCaseMandates } from "./personal-mandates.js";
 import type { CommunicationHost, CommunicationHostRegistry } from "./mandate-types.js";
 import { PersonalObligations, eraseCaseResponsibilities } from "./personal-obligations.js";
@@ -14,6 +15,8 @@ type CaseState = PersonalCaseState;
 type Projection = { hard_constraints_count:number; input_digest: string; state: CaseState | "deleted"; id: string; space_id: string; revision: number; control_generation: number; hard_constraints_revision: number };
 /** Encrypted local aggregate; native execution facts arrive through separate authenticated adapters. */
 export class PersonalCases {
+  private deletionListeners=new Set<(spaceId:string,id:string)=>void>();
+  onDeleted(listener:(spaceId:string,id:string)=>void){this.deletionListeners.add(listener);return()=>this.deletionListeners.delete(listener);}
   constructor(private readonly db: Database.Database, private readonly vault: PersonalVault,private readonly hostRegistry:CommunicationHostRegistry={resolve(){throw new ClientError("原生来源主持登记尚未接通",422);}}) {
     if (!vault.usesDatabase(db)) throw new Error("Case service must share vault database");
   }
@@ -150,11 +153,12 @@ export class PersonalCases {
   }
   delete(spaceId:string,id:string,revision:number,actor:string,expected?:PersonalWriteBoundary):{deleted:true;remoteState:"unknown";externalRetention:"not_erased"} {
     this.owner(actor);
-    return this.vault.withObservedTime(time=>this.db.transaction(()=>{
+    const result=this.vault.withObservedTime(time=>this.db.transaction(()=>{
       this.boundary(expected);
       const value=this.get(spaceId,id);if(value.revision!==revision)throw new ClientError("事项已变化",409);
       tightenCaseDispatches(this.db,this.vault,id,time);redactCaseDispatchPayloads(this.db,this.vault,id,time);
       eraseCaseResponsibilities(this.db,this.vault,spaceId,id);
+      eraseCaseHumanRequests(this.db,this.vault,spaceId,id,time);
       eraseCaseMandates(this.db,this.vault,spaceId,id,time);
       const refs=this.db.prepare("SELECT object_id FROM personal_case_revisions WHERE case_id=?").all(id) as Array<{object_id:string}>;
       for(const ref of refs)this.vault.eraseCaseObject(spaceId,ref.object_id);
@@ -164,6 +168,8 @@ export class PersonalCases {
       this.db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('case.deleted',?,?,?)").run(id,revision+1,time);
       return {deleted:true as const,remoteState:"unknown" as const,externalRetention:"not_erased" as const};
     }).immediate());
+    for(const listener of this.deletionListeners)listener(spaceId,id);
+    return result;
   }
 // Insert into PersonalCases, and import PersonalCaseConclusionInput and PersonalObligations.
 // Reuses private change(): one clock + immediate SQLite TX + immutable Case history + grant tightening.

@@ -1,0 +1,168 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-human-review.test.ts" "tests/personal-human-requests.test.ts" "tests/personal-human-gateway.test.ts" "tests/codex-human-requests.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-human-review.test.ts (9 tests | 8 failed) 968ms
+   × UPGRADE.T03.530 failed Human submit leaves no separately committed active Grant or budget 125ms
+   × UPGRADE.T03.531 deleting a legacy missing-ref request still erases authenticated orphan history 100ms
+   × UPGRADE.T03.532 history enumeration rejects a missing immutable version instead of presenting complete-looking history 96ms
+   × UPGRADE.T03.533 history object deletion invalidates an already issued cursor 99ms
+   × UPGRADE.T03.534 pre-erased legacy projection cannot hide retained private Human bodies from Case deletion 108ms
+   × UPGRADE.T03.536 Case cleanup authenticates orphan presentation ownership and preserves another Case 107ms
+   × UPGRADE.T03.537 corrupted orphan history cannot be silently ignored during successful deletion 101ms
+   × UPGRADE.T03.538 a newer explicit decision cancels only its prior pending intent atomically 116ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.530 failed Human submit leaves no separately committed active Grant or budget
+AssertionError: expected [ { …(3) }, { …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "envelope": "{\"version\":1,\"keyId\":\"vault-v1\",\"wrappedKey\":{\"algorithm\":\"A256GCM\",\"nonce\":\"woGk6bpEHFrP/vO8\",\"ciphertext\":\"75p/WddY9lJN3elkvUampXnyBv9mSIGkQckq6MO1r5Y=\",\"tag\":\"joyT946fkGiW2gLLRRf1PA==\"},\"payload\":{\"algorithm\":\"A256GCM\",\"nonce\":\"P78azVoiaU95Tq78\",\"ciphertext\":\"BF0SPqbdzsnsfGtD3XhjHFa0K8ns8FwTd9g8ls+sZbdrc6F5RIVYyQgv/qwOUPCvTqvT1rzekXj4ntpgNBmyWJ6JP0wi3NXpDw5VS9nSfRhu\",\"tag\":\"MtwV9wMwwn0QMjUzsK0x/g==\"}}",
++     "id": "budget:cba5f48d-90bc-415c-8e93-8f976797cf69",
++     "revision": 1,
++   },
++   {
++     "envelope": "{\"version\":1,\"keyId\":\"vault-v1\",\"wrappedKey\":{\"algorithm\":\"A256GCM\",\"nonce\":\"yeSNmf7V1yeyUeRk\",\"ciphertext\":\"zPyyh9e6b9/rLtLmvIDZb6ZZTnXAO5/HtXMZgoLJCeU=\",\"tag\":\"IQZ+cNXbIytmYkhvMOy2aw==\"},\"payload\":{\"algorithm\":\"A256GCM\",\"nonce\":\"hjt7PPypLDudwmgY\",\"ciphertext\":\"V2HRxqfXeFKwRVvJnqj3S6cBCRVPZUuXMn0YUUuORwQHA0W1GC3kxsgu+2aSxYfTVUtz2jh0q6L1pSe8laV8YgkBnd4pwPca8T2P8OjU70lN94SvZNci2iJMcDsIkAVLl4YDzwHQ/JYn9R2YuW9x2M1laeYdbOsrQ6OLqP+K9274ckA6QVxnBS6JOJ0cEEt87W4B/AS0V5viCzRd6AXZTdLbFh9nOwipYZUfK4+mBAJagANN53tPQPG7JKrQo3LgcFuqL+LhflHO+eE7gzd8HpeczVXA2NApsypL3I34YvHQ2krDQFd64pUxro0gN1MjYsVblKw00j4JqpMiNNlr3+nED2wBLteo/PcqGwX71AH1CP5ecShP22blk/J7Qg+vf1nVdZIfYfW+8u1pExmnqZTLeCSaFJ0uuDNpKbQAUCj1hsLbENZbeLSDlmyOe/xJn+VT7L2RPGwQgwibybriy/3E9rd4pFHUSwfBACNHg8FTb6ve1XVtayQJzf+xSdmZkwgd530SYAw4bPsCgW0hXiE3965UJSa/5BDskZJMxOem6atE6E8tlQI0DzqxbU1UtFEzgWRsKvpDQgxk7vnSxq4Xa3I8x1cAKzL9DM/tn7M6X1KUEPN4zxL539AX3hhR6py447+MlElx8msdmHvMJdUK7ofFRv0syNWRlVwfYWl2tTtUJ7p9t/RSVBQ1vj/QsXyWFnY8EvdS7G0r9dgnx8OBHc2VTxVvpQbIwYAtLvS4YPE8QwfFVzm1TTk5X99m04eqhIGjo5kgsYAwftW91efggplOPox46RJBLC0gUY45fWi3fj7ayEN1UPUl46h+py7AMnUXZ64iZkEAPupwz0UgvscA0D5+5DMFsnMczkgcu/1OC8YAPQ6Mtlda7kIjb1P90mAu3fy7J3spg+/pMmQT6OjkwGOEm6KVr3s=\",\"tag\":\"fLIJwSRlwjQO/HJOZsRTNw==\"}}",
++     "id": "cba5f48d-90bc-415c-8e93-8f976797cf69",
++     "revision": 1,
++   },
++ ]
+
+ ❯ tests/personal-human-review.test.ts:39:148
+     37|     f.db.exec("CREATE TRIGGER review_submit_failure BEFORE INSERT ON p…
+     38|     expect(() => f.submit(p.challenge.id)).toThrow("review intentional…
+     39|     expect(f.db.prepare("SELECT id,revision,envelope FROM personal_obj…
+       |                                                                                                                                                    ^
+     40|     expect(f.db.prepare("SELECT count(*) AS n FROM personal_dispatches…
+     41|     expect(f.db.prepare("SELECT consumed FROM personal_human_challenge…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.531 deleting a legacy missing-ref request still erases authenticated orphan history
+AssertionError: expected { Object (envelope) } to deeply equal { envelope: '' }
+
+- Expected
++ Received
+
+  {
+-   "envelope": "",
++   "envelope": "{\"version\":1,\"keyId\":\"vault-v1\",\"wrappedKey\":{\"algorithm\":\"A256GCM\",\"nonce\":\"unMus5s3pIgVXLbl\",\"ciphertext\":\"a2F9t69PYS/lowETDzsww0zw6UVyDKfLNZHP/isdCeI=\",\"tag\":\"cJDyup4c9YC3kK7blYdERQ==\"},\"payload\":{\"algorithm\":\"A256GCM\",\"nonce\":\"RtkJkoOVGxMMC/MX\",\"ciphertext\":\"Tg3pqwf8KFOye9/iIR2Y2yyhcWRjCQJjPtIALkTc8ifYXYcI4bTB8goopIc0L2RJSBUj910URG1358+JUpwnacWpt1Tn/q0eGz2qHujdpEkfK3OHlONiN2mTNLqLZh85GJ1Fjt5WJ2mlOsk2HAwi6LRkFc7QbgZt+mb8qovjAvfJCbL4neBUBu5PqDD49wzTmh/aJhRxGjl+1cK7Dqlby/8DAcFaqT1MLAOzHRwji+N3eXXZ4aLL4Gmke552ILae5oQIUY23BZDI4Y8zrUEWlS/PwmP1F34lIuGEm1PeT/sVS4uMzVQfRvLOpj1OWvNzZHl9FuJlUIgROtKCwiB7Zpip+/erTK8fsqkzd9xsLc5DB8dYNVJyyMfjUBm0fY1BtW+HvKMXJQzZk+4xkTw4Rn4XpnVU0g8dg/LmWrFYFBQkAm5bTphUdEV9tkw+n0Jcs4797RfN55tTMtQdbSDxR2JsH0GmTgekqatTInpWA7C74UpHfzJ6pEkkgbxYN0GgDSCupcLzs3YsGFvehy75IBbTQxujBI2G/a5TH0YUWrS1NafcVyMGzxIkmSWOJnHrmZlfmu7n7MkDTlmTj5ZM/fy8x2fGFUh+hgK4FI1xBQ9YoR+bq3MHeq2lpfOlQWODJ68VdiPJ5Fe2OSu9BV3rUxktIdEpY9/7McF70kdsRk6V0r6Zj5VtE76r3PKp89JK786YfzkoZR/vTQ27J0wsfO2x4IbWfckn8+ksEdH1PDQmuNthfG1x1qjB0v9lBNcirwPi4TaOuzexI7aRACVX2e33JNR+aX/uZvDQWvvytFLqEPQOWLxuC+bdwdvw7DEWp4cunAvxgRjYEsrolDhZgPJZ4IjxHtRaiAT3wDLUeIvQN3pk8yctrQj0cSFqETbxpMCrY51zj+3+QCGqFGws/hFfLonOMirFqswWahA6xXiLN06RArYHaAjcx07B6HvNeODr9hrcU1gjbzM1l4Li6UIEiUpD5cFnoH8ypYklEGlwo3m+MvJPRYNZZNaGIvR+kSMRd4yAY16uLKmV+VsAXI63JbBOb66nYW5VSQjkmfBL/DJ2WEmEynaY0+TKkbJBbw/IsFRk5Ym9anEBC93uLS7Ft6SXZWGsajiU4/KAqvXEnMoG36Kfu8tuZjVLSlvZvZW/6cpKQafPXCAnFUA8R+4mIwGVhaaotrdJpIEbM/kO2rLSsw==\",\"tag\":\"uZdCEdWspMPBTfcusd4c0A==\"}}",
+  }
+
+ ❯ tests/personal-human-review.test.ts:54:90
+     52|     migratePersonalSchema(f.db);
+     53|     f.cases.delete("unified", f.c.id, f.c.revision, "owner", f.expecte…
+     54|     expect(f.db.prepare("SELECT envelope FROM personal_objects WHERE i…
+       |                                                                                          ^
+     55|   } finally { f.close(); }
+     56| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.532 history enumeration rejects a missing immutable version instead of presenting complete-looking history
+AssertionError: expected [Function] to throw an error
+ ❯ tests/personal-human-review.test.ts:63:63
+     61|     f.requests.attention("unified", f.request.id, 2, "later", f.expect…
+     62|     f.db.exec("DROP TRIGGER personal_human_history_no_remove"); f.db.p…
+     63|     expect(() => f.requests.history("unified", f.request.id)).toThrow(…
+       |                                                               ^
+     64|   } finally { f.close(); }
+     65| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.533 history object deletion invalidates an already issued cursor
+AssertionError: expected [Function] to throw an error
+ ❯ tests/personal-human-review.test.ts:73:84
+     71|     const page = f.requests.history("unified", f.request.id, 1); expec…
+     72|     f.db.prepare("DELETE FROM personal_objects WHERE id=?").run(`case-…
+     73|     expect(() => f.requests.history("unified", f.request.id, 1, page.n…
+       |                                                                                    ^
+     74|   } finally { f.close(); }
+     75| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.534 pre-erased legacy projection cannot hide retained private Human bodies from Case deletion
+AssertionError: expected { Object (envelope) } to deeply equal { envelope: '' }
+
+- Expected
++ Received
+
+  {
+-   "envelope": "",
++   "envelope": "{\"version\":1,\"keyId\":\"vault-v1\",\"wrappedKey\":{\"algorithm\":\"A256GCM\",\"nonce\":\"+p3QD7ftFZECUBYS\",\"ciphertext\":\"wNHGqIOom+zd0Mo+1e6U+3s7CDCI4muL8wfFPhvCCVM=\",\"tag\":\"1R2UC7nGfrpVbz5BpG9Lsg==\"},\"payload\":{\"algorithm\":\"A256GCM\",\"nonce\":\"/g5S79ImA3soKZgF\",\"ciphertext\":\"9xjwfvGNRkeetsJKytNJ8qdh27/7OQN8TdbZrvXoceOU3UvrNAxmjtdkvD4TxPPREXCepwlwIh8E/6V/khk+to4to8K09C3nFdJcd6a+MyyyhZoBTDaAcWkXUUoi7tBoOpOIxvsibENHwBvVbbjf2O7ji53DtifCwRWbB6qRWh8zxGlehqhpIszt5xCL17TChjEB6fM8J87qe1n9uhV6ks0+2oed1XL2ETbJlrq6lVKmehl0qOplc/jRGh/gBbt9rv/ftLYICWHHD0DbB06RVNiygsm0w8qnImGTNO7Hjgbl/uixBLKOGR7d6p6kdaScFovN7SB5OIiJCz0/n98XnU2WWTBgVfXahc+zL7rDmzPh1Plpz2UkdPmCRCh0Fvehc5sDYDnFaDJzl7Ii1dDtiWc2Ym/5Kq5kdtyhOBJDxotx7dDq1jI0QL129FnmQ9xq0mucSwHMYF6TuEvS8Wb0Iuwwq6+/zz2Qaecb3+bpORbJiiBovQGvnyN5CMYODDoiALObWNskHJa/V2XwHtM9nPOoW2O5oyYsVv+M/BOg8bWthqxbzx9vHnclptXbZSbnVzEzN4ty3qDxG+iXbdyb4YxElILzQ6F5ta/+hTCX+W5bkopq82DDz0Vsshmr2mw/HW7OPaaBPkmtLRQe3G5q8a4nuyq50Y45QJaTOM5EJIDdcoNHCXsn4l3sZ6W43P5GSqZMU/bMcricN/6xZSnT+cu165Q42AixWBsB/SbD67yjVjhsq6mhkHKVEenwYF83D8j4HfTYlcoHrHgAMVfQzVhdqT8gtPRc5Z1KvSUrI2GFon9rrVAN7Fffzw1o7fTdQplgRyZJGrU1nqO/ANw21SzEiUPzR7U8tJc+sIRDL2dY+j3Ky5Qq19Rt6MBCia0BDfdfx+lNZNPA4Ez7xmhwayazopu5ERxpaIb0wiHW9kIIkJ0j6rFx3aMLoLoSJuljGApXkcWtVINYw1YSeZQSq5E4Cq3156o/n/kTnRqTjxc/VWn/vYqNgwHkv1eXFnA7GneJug7kgOQUtpd/FBWQLun8UDI0Kg2zqNCQhk4W07TKg41V9mTPgvdYlUeDHvF1ritpn73pQcgNJiIoVwY9wTSLEf3lqQQIMSXARg+gBVejkzoFzuAoWDYPolPDTx2GgAl42suSHDxOjUrqR4y7/CiaqlF9qTXAXGIzI0w2NCgJfZ3zSg==\",\"tag\":\"5dLBrXh1XGEJgk1wEVY/Ag==\"}}",
+  }
+
+ ❯ tests/personal-human-review.test.ts:84:88
+     82|     f.cases.delete("unified", f.c.id, f.c.revision, "owner", f.expecte…
+     83|     for (const id of [`human:${f.request.id}`, `case-revision:human:${…
+     84|       expect(f.db.prepare("SELECT envelope FROM personal_objects WHERE…
+       |                                                                                        ^
+     85|   } finally { f.close(); }
+     86| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.536 Case cleanup authenticates orphan presentation ownership and preserves another Case
+AssertionError: expected { Object (envelope) } to deeply equal { envelope: '' }
+
+- Expected
++ Received
+
+  {
+-   "envelope": "",
++   "envelope": "{\"version\":1,\"keyId\":\"vault-v1\",\"wrappedKey\":{\"algorithm\":\"A256GCM\",\"nonce\":\"fWfMYXgsWSNnzSod\",\"ciphertext\":\"HStm+NGnn/zjdryMuzkjFFAxT/yBp6jWO+wL0Tjare4=\",\"tag\":\"UHVFE3WklbefLb5s/QSt0g==\"},\"payload\":{\"algorithm\":\"A256GCM\",\"nonce\":\"9RHjdr/M0pbU/Tf6\",\"ciphertext\":\"rBt76rrsO1UZVhyPITJRGhYrxbd0na4ppm6Wdwi1eHvSJjv8TBXJz+SHs9Te5gwwc6C6xprujFy2oi7kr6wlwtug5B5My9X8wVUI2c8wb5R3I2CVtdSQ5D0+rLT2nZXHfKiShThqFbrgnN0ifDGrcjDX51WXZrk5Wg8bVF2b0UkSos2JqA53HCYT8wgye159i4XO1BPR9Lpr43zwamsH+iUPTcFdwraBr2vIwe+SWg7h9p0ohx1ykRVRgZaqkCTcogoQgWIHPP3GapdmVAZIhymqguiFcMTYjfScAk4X6sAkEDdqEBoHgHCOmt24KDuLtS2r8JkkohsPl3J85lVq1i0Vo3xnV1i9UbpvWnX70QbiZ7iBwGi1zM/8g3whu647/ObZzaw6gUKtHv+7NEfmYPLCBPxjamGyAb/YVOliCd9sbQQHxoe+txxqvVj9SctElCrDCeVhEpwNSHOakLhTunH0hw2TJbT8p4Z5MlrQm7G48k/tAjOZzWFhP7C3BbPKw2FC5bNlCM2/ElSfLP1JzpNVYYtjoAmm2SEXfQ7c1QF18C/1eBkn1IgpVQfOavTEnINpENdiNor3rzPA0myANi8lvt5mAqMmmKXAdUUcRjFgDdH0dcu72YixHX8LUBm7eCxMXoEHjsFx2pqb/tPcm1uR6IS9Cj4FylkLWNmgfPUg/SEznM4eT1xT8UIJMO8QxI5lXCe2m5/4hdxiw4kL5/Bl7YiJdxBIepCRuBC/rezXwM39CiNnG96pzmxfroiMMbwWmSyClJY6+JL3QEdx0zTZtB9Styrsy4LqM654NeRH7OpbC19EGyfVBTS+BqWe6PPGVvfE6SbfyhGTgRDkxhAKGwmdRI5kJ2m7Vw6VYA5nNEGUvPb1wcrT03IL0Tlprmqu8QEL7a/W5A4at5iX8B8H55Sq/zGMPJlpOSBHFBZ1vea+9salCppppVC1hOGdO9AKjVmrfFZ0SGgxks0NO1VAK+grX0no1u+/L0e6TyqsZENvk4BItnAXTUQGsUwCI8+eeu+lbwbO4nlDMGRQlmad8v/8zszZOiLKNJljwbY6H8xqn56zdwemfxjS3fMJftCdgA/jJjB5mlWPQpUEH2U+/IeO/6ILzK6QRLF+BZIPoNUYWsp9Pp4x/MIb+j5Jh0+oHZh/iGIWE6Wqy/6YRvjk7Gt42eJov4x1uMoZBySdAWxjNdMEm7lRYOMuGmzAXAJzSXw7EuSxcuS6ZLSl8EWLvrgmiIBbE2KMf49zt240hmk4mQt0KsPrKVfsKQyvJUHSQCB2\",\"tag\":\"mb7T+8uA0dKiEckHZJC+Xw==\"}}",
+  }
+
+ ❯ tests/personal-human-review.test.ts:107:139
+    105|     f.db.exec("DROP TRIGGER personal_human_presentation_no_remove"); f…
+    106|     f.cases.delete("unified", f.c.id, f.c.revision, "owner", f.expecte…
+    107|     expect(f.db.prepare("SELECT envelope FROM personal_objects WHERE i…
+       |                                                                                                                                           ^
+    108|     expect(f.requests.get("unified", second.id).caseId).toBe(other.id);
+    109|     expect(f.requests.version("unified", second.id, 1).request.native.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.537 corrupted orphan history cannot be silently ignored during successful deletion
+AssertionError: expected [Function] to throw an error
+ ❯ tests/personal-human-review.test.ts:118:88
+    116|     f.db.exec("DROP TRIGGER personal_human_history_no_remove"); f.db.p…
+    117|     f.db.prepare("UPDATE personal_objects SET envelope='corrupted-revi…
+    118|     expect(() => f.cases.delete("unified", f.c.id, f.c.revision, "owne…
+       |                                                                                        ^
+    119|     expect(f.db.prepare("SELECT state FROM personal_cases WHERE id=?")…
+    120|     expect(f.requests.get("unified", f.request.id).native.params.comma…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.538 a newer explicit decision cancels only its prior pending intent atomically
+AssertionError: expected 'pending' to be 'cancelled' // Object.is equality
+
+Expected: "cancelled"
+Received: "pending"
+
+ ❯ tests/personal-human-review.test.ts:127:48
+    125|   const f = await fixture(); try {
+    126|     const first = f.submit(f.prepare().challenge.id), next = f.submit(…
+    127|     expect(f.dispatch.inspect(first.id).state).toBe("cancelled");
+       |                                                ^
+    128|     expect(f.dispatch.inspect(next.id).state).toBe("pending");
+    129|     expect(f.db.prepare("SELECT count(*) AS n FROM personal_human_atte…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  8 failed | 22 passed (30)
+   Start at  01:46:37
+   Duration  5.83s (transform 2.14s, setup 288ms, import 5.32s, tests 4.17s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

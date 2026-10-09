@@ -1,0 +1,351 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-human-review.test.ts" "tests/personal-human-requests.test.ts" "tests/codex-human-requests.test.ts" "tests/personal-human-gateway.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-human-review.test.ts (9 tests | 9 failed) 905ms
+   × UPGRADE.T03.530 failed Human submit leaves no separately committed active Grant or budget 121ms
+   × UPGRADE.T03.531 deleting a legacy missing-ref request still erases authenticated orphan history 96ms
+   × UPGRADE.T03.532 history enumeration rejects a missing immutable version instead of presenting complete-looking history 95ms
+   × UPGRADE.T03.533 history object deletion invalidates an already issued cursor 96ms
+   × UPGRADE.T03.534 pre-erased legacy projection cannot hide retained private Human bodies from Case deletion 99ms
+   × UPGRADE.T03.535 a second real session cannot reuse another session's challenge and revocation blocks admission 97ms
+   × UPGRADE.T03.536 Case cleanup authenticates orphan presentation ownership and preserves another Case 96ms
+   × UPGRADE.T03.537 corrupted orphan history cannot be silently ignored during successful deletion 100ms
+   × UPGRADE.T03.538 a newer explicit decision cancels only its prior pending intent atomically 101ms
+ ❯ |node| tests/personal-human-requests.test.ts (12 tests | 12 failed) 1199ms
+   × UPGRADE.T03.494 attention never answers or extends native request 111ms
+   × UPGRADE.T03.495 challenge is device-bound and effect-bound, no stale approval 98ms
+   × UPGRADE.T03.496 enqueue audit failure rolls back decision challenge and outbox together 96ms
+   × UPGRADE.T03.497 native revision change rejects old effect before final admission 95ms
+   × UPGRADE.T03.498 native cleanup preserves local decision and unknown reservation 93ms
+   × UPGRADE.T03.500 bounded history cursor fails after attention and Case deletion erases all response bodies 97ms
+   × UPGRADE.T03.501 delete audit rollback keeps originals and does not notify connection erasure 100ms
+   × UPGRADE.T03.502 real browser session is distinct from operation proof and revoked credentials never admit 93ms
+   × UPGRADE.T03.503 source unbind preserves unknown execution and deletion releases managed plaintext after commit 92ms
+   × UPGRADE.T03.504 real backup and restored restart retain history but quarantine challenges sessions and old attempts 137ms
+   × UPGRADE.T03.505 concurrent source winner after presentation blocks stale decision without source send 92ms
+   × UPGRADE.T03.509 response contracts reject empty authority and malformed native identities 92ms
+{"level":"error","event":"gateway.internal","message":"no such table: personal_human_state"}
+{"level":"error","event":"gateway.internal","message":"no such table: personal_human_state"}
+ ❯ |node| tests/personal-human-gateway.test.ts (2 tests | 2 failed) 644ms
+   × UPGRADE.T03.506 real node Owner authentication, session cookie, source binding and locked reads 324ms
+   × UPGRADE.T03.506 real fastify Owner authentication, session cookie, source binding and locked reads 319ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 23 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-human-gateway.test.ts > UPGRADE.T03.506 real node Owner authentication, session cookie, source binding and locked reads
+ FAIL  |node| tests/personal-human-gateway.test.ts > UPGRADE.T03.506 real fastify Owner authentication, session cookie, source binding and locked reads
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ tests/personal-human-gateway.test.ts:9:113
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/23]⎯
+
+ FAIL  |node| tests/personal-human-requests.test.ts > UPGRADE.T03.494 attention never answers or extends native request
+SqliteError: no such table: personal_human_requests
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-human-requests.ts:37:22
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-human-requests.ts:52:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalHumanRequests.observe apps/gateway/src/adapters/sqlite/personal-human-requests.ts:33:21
+ ❯ fixture tests/personal-human-requests.test.ts:13:175
+ ❯ tests/personal-human-requests.test.ts:20:90
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/23]⎯
+
+ FAIL  |node| tests/personal-human-requests.test.ts > UPGRADE.T03.495 challenge is device-bound and effect-bound, no stale approval
+SqliteError: no such table: personal_human_requests
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-human-requests.ts:37:22
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-human-requests.ts:52:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalHumanRequests.observe apps/gateway/src/adapters/sqlite/personal-human-requests.ts:33:21
+ ❯ fixture tests/personal-human-requests.test.ts:13:175
+ ❯ tests/personal-human-requests.test.ts:21:102
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/23]⎯
+
+ FAIL  |node| tests/personal-human-requests.test.ts > UPGRADE.T03.496 enqueue audit failure rolls back decision challenge and outbox together
+SqliteError: no such table: personal_human_requests
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-human-requests.ts:37:22
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-human-requests.ts:52:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalHumanRequests.observe apps/gateway/src/adapters/sqlite/personal-human-requests.ts:33:21
+ ❯ fixture tests/personal-human-requests.test.ts:13:175
+ ❯ tests/personal-human-requests.test.ts:22:112
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/23]⎯
+
+ FAIL  |node| tests/personal-human-requests.test.ts > UPGRADE.T03.497 native revision change rejects old effect before final admission
+SqliteError: no such table: personal_human_requests
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-human-requests.ts:37:22
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-human-requests.ts:52:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalHumanRequests.observe apps/gateway/src/adapters/sqlite/personal-human-requests.ts:33:21
+ ❯ fixture tests/personal-human-requests.test.ts:13:175
+ ❯ tests/personal-human-requests.test.ts:23:105
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/23]⎯
+
+ FAIL  |node| tests/personal-human-requests.test.ts > UPGRADE.T03.498 native cleanup preserves local decision and unknown reservation
+SqliteError: no such table: personal_human_requests
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-human-requests.ts:37:22
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-human-requests.ts:52:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalHumanRequests.observe apps/gateway/src/adapters/sqlite/personal-human-requests.ts:33:21
+ ❯ fixture tests/personal-human-requests.test.ts:13:175
+ ❯ tests/personal-human-requests.test.ts:24:104
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/23]⎯
+
+ FAIL  |node| tests/personal-human-requests.test.ts > UPGRADE.T03.500 bounded history cursor fails after attention and Case deletion erases all response bodies
+SqliteError: no such table: personal_human_requests
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-human-requests.ts:37:22
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-human-requests.ts:52:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalHumanRequests.observe apps/gateway/src/adapters/sqlite/personal-human-requests.ts:33:21
+ ❯ fixture tests/personal-human-requests.test.ts:13:175
+ ❯ tests/personal-human-requests.test.ts:25:130
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/23]⎯
+
+ FAIL  |node| tests/personal-human-requests.test.ts > UPGRADE.T03.501 delete audit rollback keeps originals and does not notify connection erasure
+SqliteError: no such table: personal_human_requests
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-human-requests.ts:37:22
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-human-requests.ts:52:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalHumanRequests.observe apps/gateway/src/adapters/sqlite/personal-human-requests.ts:33:21
+ ❯ fixture tests/personal-human-requests.test.ts:13:175
+ ❯ tests/personal-human-requests.test.ts:26:117
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/23]⎯
+
+ FAIL  |node| tests/personal-human-requests.test.ts > UPGRADE.T03.502 real browser session is distinct from operation proof and revoked credentials never admit
+SqliteError: no such table: personal_human_requests
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-human-requests.ts:37:22
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-human-requests.ts:52:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalHumanRequests.observe apps/gateway/src/adapters/sqlite/personal-human-requests.ts:33:21
+ ❯ fixture tests/personal-human-requests.test.ts:13:175
+ ❯ tests/personal-human-requests.test.ts:28:130
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/23]⎯
+
+ FAIL  |node| tests/personal-human-requests.test.ts > UPGRADE.T03.503 source unbind preserves unknown execution and deletion releases managed plaintext after commit
+SqliteError: no such table: personal_human_requests
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-human-requests.ts:37:22
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-human-requests.ts:52:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalHumanRequests.observe apps/gateway/src/adapters/sqlite/personal-human-requests.ts:33:21
+ ❯ fixture tests/personal-human-requests.test.ts:13:175
+ ❯ tests/personal-human-requests.test.ts:30:135
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/23]⎯
+
+ FAIL  |node| tests/personal-human-requests.test.ts > UPGRADE.T03.504 real backup and restored restart retain history but quarantine challenges sessions and old attempts
+SqliteError: no such table: personal_human_requests
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-human-requests.ts:37:22
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-human-requests.ts:52:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalHumanRequests.observe apps/gateway/src/adapters/sqlite/personal-human-requests.ts:33:21
+ ❯ fixture tests/personal-human-requests.test.ts:13:175
+ ❯ tests/personal-human-requests.test.ts:37:286
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/23]⎯
+
+ FAIL  |node| tests/personal-human-requests.test.ts > UPGRADE.T03.505 concurrent source winner after presentation blocks stale decision without source send
+SqliteError: no such table: personal_human_requests
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-human-requests.ts:37:22
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-human-requests.ts:52:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalHumanRequests.observe apps/gateway/src/adapters/sqlite/personal-human-requests.ts:33:21
+ ❯ fixture tests/personal-human-requests.test.ts:13:175
+ ❯ tests/personal-human-requests.test.ts:38:126
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/23]⎯
+
+ FAIL  |node| tests/personal-human-requests.test.ts > UPGRADE.T03.509 response contracts reject empty authority and malformed native identities
+SqliteError: no such table: personal_human_requests
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-human-requests.ts:37:22
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-human-requests.ts:52:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalHumanRequests.observe apps/gateway/src/adapters/sqlite/personal-human-requests.ts:33:21
+ ❯ fixture tests/personal-human-requests.test.ts:13:175
+ ❯ tests/personal-human-requests.test.ts:40:114
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/23]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.530 failed Human submit leaves no separately committed active Grant or budget
+SqliteError: no such table: personal_decision_sessions
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:146
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:1056
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalDecisionSessions.mint apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:57
+ ❯ fixture tests/personal-human-review.test.ts:22:46
+ ❯ tests/personal-human-review.test.ts:35:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/23]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.531 deleting a legacy missing-ref request still erases authenticated orphan history
+SqliteError: no such table: personal_decision_sessions
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:146
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:1056
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalDecisionSessions.mint apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:57
+ ❯ fixture tests/personal-human-review.test.ts:22:46
+ ❯ tests/personal-human-review.test.ts:46:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/23]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.532 history enumeration rejects a missing immutable version instead of presenting complete-looking history
+SqliteError: no such table: personal_decision_sessions
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:146
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:1056
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalDecisionSessions.mint apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:57
+ ❯ fixture tests/personal-human-review.test.ts:22:46
+ ❯ tests/personal-human-review.test.ts:59:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/23]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.533 history object deletion invalidates an already issued cursor
+SqliteError: no such table: personal_decision_sessions
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:146
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:1056
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalDecisionSessions.mint apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:57
+ ❯ fixture tests/personal-human-review.test.ts:22:46
+ ❯ tests/personal-human-review.test.ts:68:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/23]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.534 pre-erased legacy projection cannot hide retained private Human bodies from Case deletion
+SqliteError: no such table: personal_decision_sessions
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:146
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:1056
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalDecisionSessions.mint apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:57
+ ❯ fixture tests/personal-human-review.test.ts:22:46
+ ❯ tests/personal-human-review.test.ts:78:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/23]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.535 a second real session cannot reuse another session's challenge and revocation blocks admission
+SqliteError: no such table: personal_decision_sessions
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:146
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:1056
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalDecisionSessions.mint apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:57
+ ❯ fixture tests/personal-human-review.test.ts:22:46
+ ❯ tests/personal-human-review.test.ts:89:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/23]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.536 Case cleanup authenticates orphan presentation ownership and preserves another Case
+SqliteError: no such table: personal_decision_sessions
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:146
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:1056
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalDecisionSessions.mint apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:57
+ ❯ fixture tests/personal-human-review.test.ts:22:46
+ ❯ tests/personal-human-review.test.ts:101:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/23]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.537 corrupted orphan history cannot be silently ignored during successful deletion
+SqliteError: no such table: personal_decision_sessions
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:146
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:1056
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalDecisionSessions.mint apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:57
+ ❯ fixture tests/personal-human-review.test.ts:22:46
+ ❯ tests/personal-human-review.test.ts:114:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/23]⎯
+
+ FAIL  |node| tests/personal-human-review.test.ts > UPGRADE.T03.538 a newer explicit decision cancels only its prior pending intent atomically
+SqliteError: no such table: personal_decision_sessions
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ Function.<anonymous> apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:146
+
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:1056
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:18
+ ❯ PersonalDecisionSessions.mint apps/gateway/src/adapters/sqlite/personal-decision-sessions.ts:15:57
+ ❯ fixture tests/personal-human-review.test.ts:22:46
+ ❯ tests/personal-human-review.test.ts:125:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/23]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  23 failed | 7 passed (30)
+   Start at  01:45:06
+   Duration  6.14s (transform 2.03s, setup 317ms, import 5.33s, tests 3.05s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

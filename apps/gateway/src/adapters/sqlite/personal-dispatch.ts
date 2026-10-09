@@ -7,7 +7,13 @@ import type { PersonalDispatchVault } from "../../modules/personal/ports/vault.j
 
 /** Internal service: callers must authenticate owner operations and bind hosts from trusted transport identity. */
 export interface CaseGrantBinding { caseId: string; spaceId: string; controlGeneration: number; hardConstraintsRevision: number }
+export interface HumanDispatchBinding {requestId:string;challengeId:string}
+export interface HumanDispatchParticipant {
+ validate(grant:DispatchGrantInput,now:number,dispatchId?:string):void;
+ commitEnqueue(grant:DispatchGrant,input:DispatchInput,now:number):void;
+}
 export interface DispatchGrantInput {
+  humanBinding?:HumanDispatchBinding;
   caseBinding?: CaseGrantBinding;
   mandateBinding?: MandateBinding;
   hostId: string; connectionId: string; sessionId: string; nativeRequestId: string | null;
@@ -103,7 +109,7 @@ export function redactPersonalDispatchRecords(db: Database.Database, vault: Pers
 
 /** Durable queue and final-admission authority. It performs no network calls and grants no native approval bypass. */
 export class PersonalDispatch {
-  constructor(private readonly db: Database.Database, private readonly vault: PersonalDispatchVault, private readonly now: () => number = Date.now, private readonly mandates?:MandateParticipant) {
+  constructor(private readonly db: Database.Database, private readonly vault: PersonalDispatchVault, private readonly now: () => number = Date.now, private readonly mandates?:MandateParticipant, private readonly human?:HumanDispatchParticipant) {
     if(mandates&&!mandates.usesDatabase(db))throw new Error("Dispatch/Mandate must share database");
     db.transaction(()=>{
       db.exec(`CREATE TABLE IF NOT EXISTS personal_dispatch_clock (
@@ -112,6 +118,7 @@ export class PersonalDispatch {
       db.prepare("INSERT INTO personal_dispatch_clock(singleton,high_water) VALUES(1,0) ON CONFLICT(singleton) DO NOTHING").run();
     }).immediate();
   }
+  usesDatabase(db:Database.Database):boolean{return this.db===db;}
   private time(restrictOnly = false): number {
     if (this.db.inTransaction) return fail("出站服务不能在外层事务中调用，时钟高水位须独立提交");
     return this.vault.withObservedTime((effective, wall) => {
@@ -160,6 +167,17 @@ export class PersonalDispatch {
     if (!result) return fail("额度账本缺失，停止出站");
     return result;
   }
+  /** Trusted Human service only. Observe clock before entering one business transaction. */
+  createEnqueueAtomic(prepare: () => { grant: DispatchGrantInput; intent: Omit<DispatchInput, "grantId" | "grantRevision"> }): DispatchView {
+    return this.vault.withObservedTime(() => {
+      const now = this.time();
+      return this.db.transaction(() => {
+        const prepared = prepare();
+        const grant = this.createGrantAt(prepared.grant, undefined, now);
+        return this.enqueueAt({ ...prepared.intent, grantId: grant.id, grantRevision: grant.revision }, undefined, now);
+      }).immediate();
+    }, this.now);
+  }
   createOwnerGrant(input: DispatchGrantInput, expected: PersonalWriteBoundary): DispatchGrant {
     if(expected===undefined)throw new ClientError("缺少原始出站边界",400);
     return this.vault.withObservedTime(() => this.createGrantAt(input, expected), this.now);
@@ -180,9 +198,8 @@ export class PersonalDispatch {
   createGrant(input: DispatchGrantInput): DispatchGrant {
     return this.vault.withObservedTime(() => this.createGrantAt(input), this.now);
   }
-  private createGrantAt(input: DispatchGrantInput, expected?: PersonalWriteBoundary): DispatchGrant {
-    const now = this.time();
-    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding"]) ||
+  private createGrantAt(input: DispatchGrantInput, expected?: PersonalWriteBoundary, now = this.time()): DispatchGrant {
+    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding","humanBinding"]) ||
       ![input.hostId,input.connectionId,input.sessionId,input.spaceId].every(identifier) ||
       (input.nativeRequestId !== null && !identifier(input.nativeRequestId)) ||
       typeof input.purpose !== "string" || !input.purpose || input.purpose.length > 100 ||
@@ -200,6 +217,7 @@ export class PersonalDispatch {
         assertCaseBinding(this.db, this.vault, b);
       }
       if(input.mandateBinding!==undefined){const binding=input.mandateBinding;if(!binding||!keysOnly(binding,["mandateId","mandateRevision","actionId"])||!identifier(binding.mandateId)||!integer(binding.mandateRevision,1)||!identifier(binding.actionId))throw new ClientError("委托绑定无效");if(!this.mandates)throw new ClientError("有界代表未接通",422);this.mandates.validate(binding,input,now);}
+      if(input.humanBinding!==undefined){const b=input.humanBinding;if(!b||!keysOnly(b,["requestId","challengeId"])||!identifier(b.requestId)||!identifier(b.challengeId))throw new ClientError("本人回应绑定无效");if(!this.human)throw new ClientError("本人回应授权服务未接通",422);this.human.validate(input,now);}
       const available = this.vault.recordsByIds(input.spaceId, input.recordIds);
       for (const id of input.recordIds) if (!available.some(r => r.id === id && r.state === "confirmed" && r.purposes.includes(input.purpose))) fail("授权资料未确认、过期或用途不匹配");
       const grant: DispatchGrant = { ...structuredClone(input), id: randomUUID(), revision: 1, active: true };
@@ -233,8 +251,7 @@ export class PersonalDispatch {
   enqueue(input: DispatchInput): DispatchView {
     return this.vault.withObservedTime(() => this.enqueueAt(input), this.now);
   }
-  private enqueueAt(input: DispatchInput, expected?: PersonalWriteBoundary): DispatchView {
-    const now = this.time();
+  private enqueueAt(input: DispatchInput, expected?: PersonalWriteBoundary, now = this.time()): DispatchView {
     if (!input || !keysOnly(input,["id","grantId","grantRevision","hostId","connectionId","sessionId","nativeRequestId","recordRevisions","expiresAt","maxCostMicros","payload"]) ||
       ![input.id,input.grantId,input.hostId,input.connectionId,input.sessionId].every(identifier) ||
       !integer(input.grantRevision,1) || !integer(input.expiresAt,1) || !integer(input.maxCostMicros) ||
@@ -261,6 +278,7 @@ export class PersonalDispatch {
       this.vault.writeServiceObject("dispatch", objectId, 1, intent);
       this.db.prepare("INSERT INTO personal_dispatches(id,object_id,state,revision,admitted_at,updated_at) VALUES(?,?,'pending',1,NULL,?)").run(input.id,objectId,now);
       const grant = this.grant(input.grantId).value;
+      if(grant.humanBinding){if(!this.human)throw new ClientError("本人回应授权服务未接通",422);this.human.commitEnqueue(grant,input,now);}
       if (grant.caseBinding) this.db.prepare("INSERT INTO personal_case_dispatches VALUES(?,?)").run(input.id,grant.caseBinding.caseId);
       this.audit("dispatch.pending", input.id, 1, now);
       return { id: input.id, state: "pending" as const, revision: 1 };
@@ -279,6 +297,7 @@ export class PersonalDispatch {
       if (!link || link.case_id !== grant.caseBinding.caseId || link.space_id !== grant.spaceId || link.control_generation !== grant.caseBinding.controlGeneration || link.hard_constraints_revision !== grant.caseBinding.hardConstraintsRevision) return fail("事项授权关联缺失或变化");
     }
     if(grant.mandateBinding){if(!this.mandates)throw new ClientError("有界代表未接通",422);this.mandates.validate(grant.mandateBinding,grant,now);}
+    if(grant.humanBinding){if(!this.human)throw new ClientError("本人回应授权服务未接通",422);this.human.validate(grant,now,intent.input.id);}
     const boundIds=Object.keys(b.recordRevisions);
     if(boundIds.length!==grant.recordIds.length || grant.recordIds.some(id=>!Object.hasOwn(b.recordRevisions,id))) {
       return fail("出站资料版本集合必须与授权资料范围完整一致");

@@ -1,0 +1,6 @@
+.personal-drafts { min-width: 0; overflow-wrap: anywhere; }
+.personal-drafts label:has(> input[type="checkbox"]) { display: flex; gap: .5rem; align-items: center; }
+.personal-drafts label > input[type="checkbox"] { flex: 0 0 20px; }
+.personal-drafts label > span { flex: 1 1 0%; min-width: 0; overflow-wrap: anywhere; }
+.personal-drafts li > span { display: block; }
+.personal-drafts button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

@@ -1,0 +1,6 @@
+:root { font-family: system-ui, sans-serif; color-scheme: light dark; line-height: 1.6; }
+body { margin: 0; } main { max-width: 46rem; margin: auto; padding: 1rem; overflow-wrap: anywhere; }
+label { display: block; margin-top: .75rem; } input:not([type=checkbox]),textarea,select { box-sizing: border-box; width: 100%; font: inherit; }
+button { font: inherit; min-height: 2.75rem; max-width: 100%; margin: .5rem .5rem .5rem 0; }
+input[type=checkbox] { width: 1.25rem; height: 1.25rem; vertical-align: middle; }
+fieldset { min-width: 0; margin: 1rem 0; } :focus-visible { outline: 3px solid #4b89dc; outline-offset: 3px; }

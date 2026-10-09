@@ -1,0 +1,18 @@
+$ eslint .
+
+C:\WorkSpace\Octoooo\packages\connector-api\src\native-human.ts
+  2:15  error  'NativeHumanMethod' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\WorkSpace\Octoooo\tests\codex-human-requests.test.ts
+  33:167  error  '_wire' is defined but never used      @typescript-eslint/no-unused-vars
+  33:173  error  '_callback' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\WorkSpace\Octoooo\tests\personal-drafts-kill-ui.test.ts
+  12:87  error  Empty block statement  no-empty
+
+C:\WorkSpace\Octoooo\tests\personal-human-requests.test.ts
+  38:2142  error  Unsafe usage of ThrowStatement  no-unsafe-finally
+
+✖ 5 problems (5 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

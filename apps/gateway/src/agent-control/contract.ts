@@ -1,3 +1,4 @@
+import type { NativeHumanChannel } from "@anyvia/connector-api";
 /** Effective native evidence, distinct from a requested default or owner grant. */
 export interface ControlPolicy {
   filesystem: "read-only" | "workspace-write" | "unrestricted" | "unknown";
@@ -9,6 +10,7 @@ export interface ControlPolicy {
 export interface NativeTurn { id: string; status: string; items: Array<{ type: string; text?: string }>; itemsView?: string }
 export interface NativeThread { id: string; cwd: string; status: { type: string; activeFlags?: string[] }; turns: NativeTurn[]; policy?: ControlPolicy }
 export interface AgentControl {
+  readonly humanRequests?: NativeHumanChannel | undefined;
   readonly stopped?: Promise<void>;
   prepare?(): Promise<unknown>;
   onInvalidated?(listener: (threadId: string) => void): void;

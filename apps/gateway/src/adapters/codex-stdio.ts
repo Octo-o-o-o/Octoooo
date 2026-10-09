@@ -8,7 +8,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { readPrivateFileSync } from "../private-fs.js";
 import { ClientError } from "../client-error.js";
 
-interface Profile { executable: string; home: string; cwd: string }
+interface Profile { executable: string; home: string; cwd: string; nativeHumanRequests?: boolean }
 export interface OwnedRuntime { pid: number; generation: string; profile_digest: string; cwd: string }
 const live = new Map<string, CodexStdio>();
 function privatePath(path: string, directory: boolean): void {
@@ -24,7 +24,7 @@ export function stdioProfile(endpoint: string): { profile: Profile; digest: stri
   const content = readPrivateFileSync(path);
   if (Buffer.byteLength(content) > 16384) throw new ClientError("控制配置过大");
   const p = JSON.parse(content) as Profile;
-  if (!p || typeof p !== "object" || Array.isArray(p) || Object.keys(p).sort().join(",") !== "cwd,executable,home" ||
+  if (!p || typeof p !== "object" || Array.isArray(p) || Object.keys(p).some(k=>!["cwd","executable","home","nativeHumanRequests"].includes(k)) || (p.nativeHumanRequests!==undefined&&typeof p.nativeHumanRequests!=="boolean") ||
       ![p.cwd, p.home, p.executable].every(v => typeof v === "string" && isAbsolute(v))) throw new ClientError("控制配置字段无效");
   privatePath(p.home, true); privatePath(p.cwd, true);
   if (realpathSync(p.home) !== p.home || realpathSync(p.cwd) !== p.cwd || p.home === p.cwd) throw new ClientError("控制目录必须独立且使用真实路径");
@@ -58,8 +58,8 @@ export class CodexStdio extends EventEmitter {
     let fd: number;
     try { fd = openSync(this.lock, constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL, 0o600); } catch { throw new ClientError("控制实例锁已存在；须核对旧进程后人工恢复",409); }
     try { this.lockIdentity = fstatSync(fd); writeSync(fd, JSON.stringify({gateway_pid:process.pid,generation:randomUUID()})); } finally { closeSync(fd); }
-    const overrides = ["approval_policy=\"never\"","sandbox_mode=\"read-only\"","web_search=\"disabled\"",
-      ...["apps","plugins","remote_plugin","shell_tool","unified_exec","hooks","multi_agent","multi_agent_v2","goals","memories","tool_suggest","code_mode","code_mode_host","image_generation"].map(k => "features."+k+"=false")];
+    const overrides = [`approval_policy="${profile.nativeHumanRequests===true?"on-request":"never"}"`,"sandbox_mode=\"read-only\"","web_search=\"disabled\"",
+      ...["apps","plugins","remote_plugin","shell_tool","unified_exec","hooks","multi_agent","multi_agent_v2","goals","memories","tool_suggest","code_mode","code_mode_host","image_generation"].map(k => "features."+k+"="+(profile.nativeHumanRequests===true&&["shell_tool","unified_exec"].includes(k)?"true":"false"))];
     this.child = spawn(profile.executable, ["app-server","--strict-config","--listen","stdio://", ...overrides.flatMap(v => ["-c",v])], {
       cwd: profile.cwd, env: { PATH: process.env.PATH, HOME: profile.home, CODEX_HOME: profile.home, LANG:"en_US.UTF-8" }, stdio:["pipe","pipe","pipe"],
     });

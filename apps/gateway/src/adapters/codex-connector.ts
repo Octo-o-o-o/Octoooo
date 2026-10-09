@@ -33,6 +33,7 @@ export function codexConnector(project: ControlProject, factory: (endpoint: stri
   });
   return {
     id: "codex", target,
+    get humanRequests() { return runtime().humanRequests; },
     get stopped() { return control?.stopped; },
     prepare: async () => {
       const instance = runtime();

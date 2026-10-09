@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "scope": "Merge-ready personal-record browser encrypted drafts; not full W03",
+  "createdAt": "2026-10-09T17:44:44.442699+00:00",
+  "testedCandidateEvidence": "20261009T173842194274Z-drafts-complete-candidate-three-engines",
+  "testedCounts": "33 passed / 3 skipped",
+  "warning": "Production path/name/default-dist adaptations and formal Vite/Vitest overlays require root integration build/test; original ignored evidence proves unchanged implementation semantics only, not yet merged artifacts. Verify each exact baseSHA before mutation. No permission to overwrite a changed base.",
+  "files": [
+    {
+      "path": "apps/web/draft-offline-plugin.ts",
+      "baseSHA256": null,
+      "baseBytes": null,
+      "rawOriginal": null,
+      "overlaySHA256": "330b04876f0592bd333283f688575811ffc2610464dfc73f401dd04f609752e9",
+      "overlayBytes": 2917,
+      "overlay": "overlay/apps/web/draft-offline-plugin.ts",
+      "frozenSource": "apps/web/draft-offline-plugin.ts",
+      "frozenSourceSHA256": "330b04876f0592bd333283f688575811ffc2610464dfc73f401dd04f609752e9"
+    },
+    {
+      "path": "apps/web/owner/offline/index.html",
+      "baseSHA256": null,
+      "baseBytes": null,
+      "rawOriginal": null,
+      "overlaySHA256": "ac8b07a4e84d64ffe9352d03dcd1bd4fd8d98cbea55892b72f2d586876038b19",
+      "overlayBytes": 499,
+      "overlay": "overlay/apps/web/owner/offline/index.html",
+      "frozenSource": "apps/web/owner/offline/index.html",
+      "frozenSourceSHA256": "ac8b07a4e84d64ffe9352d03dcd1bd4fd8d98cbea55892b72f2d586876038b19"
+    },
+    {
+      "path": "apps/web/src/offline/main.tsx",
+      "baseSHA256": null,
+      "baseBytes": null,
+      "rawOriginal": null,
+      "overlaySHA256": "f13ab204feade13f217389253479ea4b16c5a5db0b2f2a849be49dc2256bf5bd",
+      "overlayBytes": 7817,
+      "overlay": "overlay/apps/web/src/offline/main.tsx",
+      "frozenSource": "apps/web/src/offline/main.tsx",
+      "frozenSourceSHA256": "f13ab204feade13f217389253479ea4b16c5a5db0b2f2a849be49dc2256bf5bd"
+    },
+    {
+      "path": "apps/web/src/offline/offline.css",
+      "baseSHA256": null,
+      "baseBytes": null,
+      "rawOriginal": null,
+      "overlaySHA256": "3069aeba94491118d0f0bbeba04fb615ca0a0269b8827a6f59badc975d2d9bb2",
+      "overlayBytes": 622,
+      "overlay": "overlay/apps/web/src/offline/offline.css",
+      "frozenSource": "apps/web/src/offline/offline.css",
+      "frozenSourceSHA256": "3069aeba94491118d0f0bbeba04fb615ca0a0269b8827a6f59badc975d2d9bb2"
+    },
+    {
+      "path": "apps/web/src/owner/personal-record-drafts.css",
+      "baseSHA256": null,
+      "baseBytes": null,
+      "rawOriginal": null,
+      "overlaySHA256": "39f75d7bc9ad6d9f0eae4203bf7275661443d3ec5a8da51b6c1cfd48e544feb2",
+      "overlayBytes": 464,
+      "overlay": "overlay/apps/web/src/owner/personal-record-drafts.css",
+      "frozenSource": "apps/web/src/owner/personal-record-drafts.css",
+      "frozenSourceSHA256": "39f75d7bc9ad6d9f0eae4203bf7275661443d3ec5a8da51b6c1cfd48e544feb2"
+    },
+    {
+      "path": "apps/web/src/owner/personal-record-drafts.tsx",
+      "baseSHA256": null,
+      "baseBytes": null,
+      "rawOriginal": null,
+      "overlaySHA256": "e815762395df51cf0704b93fdb2383ab50a5dd296d59b7c10ddf616463358f0e",
+      "overlayBytes": 18501,
+      "overlay": "overlay/apps/web/src/owner/personal-record-drafts.tsx",
+      "frozenSource": "apps/web/src/owner/personal-record-drafts.tsx",
+      "frozenSourceSHA256": "e815762395df51cf0704b93fdb2383ab50a5dd296d59b7c10ddf616463358f0e"
+    },
+    {
+      "path": "apps/web/src/owner/personal.tsx",
+      "baseSHA256": "b36f97337b9daf71b191fee571c9f8f278aa9a9bdadbb770fd46227af024d81f",
+      "baseBytes": 27911,
+      "rawOriginal": "original/apps/web/src/owner/personal.tsx",
+      "overlaySHA256": "1f995f8bc8ed2cedad6e5382f77033179a04d55b304831de183cddaf7950cc2c",
+      "overlayBytes": 33922,
+      "overlay": "overlay/apps/web/src/owner/personal.tsx",
+      "frozenSource": "apps/web/src/owner/personal.tsx",
+      "frozenSourceSHA256": "1f995f8bc8ed2cedad6e5382f77033179a04d55b304831de183cddaf7950cc2c"
+    },
+    {
+      "path": "apps/web/src/shared/encrypted-drafts.ts",
+      "baseSHA256": null,
+      "baseBytes": null,
+      "rawOriginal": null,
+      "overlaySHA256": "8dffae20fffa3e248bb95c7ec37609ae40e11bff298453d88a828e14a6e42e1d",
+      "overlayBytes": 32510,
+      "overlay": "overlay/apps/web/src/shared/encrypted-drafts.ts",
+      "frozenSource": "apps/web/src/shared/encrypted-drafts.ts",
+      "frozenSourceSHA256": "8dffae20fffa3e248bb95c7ec37609ae40e11bff298453d88a828e14a6e42e1d"
+    },
+    {
+      "path": "apps/web/vite.config.ts",
+      "baseSHA256": "9f74f377c4e0c2031471385b8e027a6e29e98540015f1b2b03ca552a94b42d2c",
+      "baseBytes": 3452,
+      "rawOriginal": "original/apps/web/vite.config.ts",
+      "overlaySHA256": "3ea55c847b016bfc7b099399d394ab1e641e31a3f1196e602db129c8b75bf011",
+      "overlayBytes": 3767,
+      "overlay": "overlay/apps/web/vite.config.ts",
+      "frozenSource": null,
+      "frozenSourceSHA256": null
+    },
+    {
+      "path": "tests/helpers/personal-drafts-web.ts",
+      "baseSHA256": null,
+      "baseBytes": null,
+      "rawOriginal": null,
+      "overlaySHA256": "768f66798fa731d7b779e3f9193e1bade1b8737fe79a58da7d58bf8dfbffca6f",
+      "overlayBytes": 9428,
+      "overlay": "overlay/tests/helpers/personal-drafts-web.ts",
+      "frozenSource": "tests/draft-fixture.ts",
+      "frozenSourceSHA256": "9e9178139c85863c42165bf03abd1995f4c9a09aaf617f8fcdd425ed6fe127fb"
+    },
+    {
+      "path": "tests/personal-drafts-storage-ui.test.ts",
+      "baseSHA256": null,
+      "baseBytes": null,
+      "rawOriginal": null,
+      "overlaySHA256": "65bda0000073b0d01dc75f20b6b50813a984beea42a44645f7903e83ab285a29",
+      "overlayBytes": 9312,
+      "overlay": "overlay/tests/personal-drafts-storage-ui.test.ts",
+      "frozenSource": "tests/encrypted-drafts-browser.test.ts",
+      "frozenSourceSHA256": "cf67d09ae3262938229dc2298ca54227dc75f3a6b0c327ab4130f07f18d1a311"
+    },
+    {
+      "path": "tests/personal-drafts-owner-ui.test.ts",
+      "baseSHA256": null,
+      "baseBytes": null,
+      "rawOriginal": null,
+      "overlaySHA256": "14c9ef23d8498f92eca702094630b4ccf4320498293e43d67deb702fad5d374b",
+      "overlayBytes": 18781,
+      "overlay": "overlay/tests/personal-drafts-owner-ui.test.ts",
+      "frozenSource": "tests/drafts-owner-recovery-browser.test.ts",
+      "frozenSourceSHA256": "c57845c00d9f089d5cbac5df6e2d96966b76fdca3ebbfdf7ba7a0388c6cc77c4"
+    },
+    {
+      "path": "tests/personal-drafts-cold-ui.test.ts",
+      "baseSHA256": null,
+      "baseBytes": null,
+      "rawOriginal": null,
+      "overlaySHA256": "a6baddbb68aeea15230c159b6d086c51fa18dcaad18913d5eb810f0f96c56671",
+      "overlayBytes": 2293,
+      "overlay": "overlay/tests/personal-drafts-cold-ui.test.ts",
+      "frozenSource": "tests/drafts-cold-offline-browser.test.ts",
+      "frozenSourceSHA256": "dae9e2096cb8fcf2238e775d09855eeaad542edcf0f441aba667ff9f0d73625e"
+    },
+    {
+      "path": "tests/personal-drafts-kill-ui.test.ts",
+      "baseSHA256": null,
+      "baseBytes": null,
+      "rawOriginal": null,
+      "overlaySHA256": "71f9c9d0b9bd8bf649d4d49ab6ee0ede9df3be703c02c1385c6e797f161d48f1",
+      "overlayBytes": 4622,
+      "overlay": "overlay/tests/personal-drafts-kill-ui.test.ts",
+      "frozenSource": "tests/drafts-kill-offline-browser.test.ts",
+      "frozenSourceSHA256": "7b14c52c5b1c20f24342d1571d8b440a206bcb85109687a954fbc033d9f533ea"
+    },
+    {
+      "path": "vitest.browser.config.ts",
+      "baseSHA256": "f977e5d6697831b924f561d026c6b67c64c6c126c0b15bac4cadd519fcd85ed3",
+      "baseBytes": 1293,
+      "rawOriginal": "original/vitest.browser.config.ts",
+      "overlaySHA256": "4cee13ac716c3bce0f9bf91fe2f31ee79255d89664c40bfe540a97f350b09a6d",
+      "overlayBytes": 1461,
+      "overlay": "overlay/vitest.browser.config.ts",
+      "frozenSource": null,
+      "frozenSourceSHA256": null
+    },
+    {
+      "path": "vitest.config.ts",
+      "baseSHA256": "df68d9cf786873becd441d0eec43826235fc3da9c43c25bcfc8a0ffe0cdd5cf8",
+      "baseBytes": 1579,
+      "rawOriginal": "original/vitest.config.ts",
+      "overlaySHA256": "8d8aa415a0c3a9c9eca07ac2a498b19378878440ceb01c4a7d228335bffea2ca",
+      "overlayBytes": 1747,
+      "overlay": "overlay/vitest.config.ts",
+      "frozenSource": null,
+      "frozenSourceSHA256": null
+    }
+  ]
+}

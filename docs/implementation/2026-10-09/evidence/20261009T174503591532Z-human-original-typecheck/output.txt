@@ -1,0 +1,5 @@
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+apps/gateway/src/adapters/codex-human-requests.ts(7,15): error TS2351: This expression is not constructable.
+  Type 'typeof import("C:/WorkSpace/Octoooo/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/ajv")' has no construct signatures.
+tests/personal-human-requests.test.ts(37,2100): error TS2339: Property 'rmSync' does not exist on type 'typeof import("C:/WorkSpace/Octoooo/apps/gateway/src/windows-private-fs")'.
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-human-review.test.ts" "tests/personal-human-requests.test.ts" "tests/personal-human-gateway.test.ts" "tests/codex-human-requests.test.ts" "tests/personal-dispatch.test.ts" "tests/personal-owner-boundaries.test.ts" "tests/personal-mandates.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  7 passed (7)
+      Tests  85 passed (85)
+   Start at  01:47:36
+   Duration  36.13s (transform 3.04s, setup 364ms, import 8.56s, tests 40.50s, environment 1ms)
+

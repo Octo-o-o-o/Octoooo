@@ -3,6 +3,14 @@ import type Database from "better-sqlite3";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+ {table:"personal_human_requests",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_human_versions",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_human_presentations",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_human_challenges",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_human_attempts",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_human_state",content:"metadata_only",restore:"retain"},
+ {table:"personal_human_sources",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_decision_sessions",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_mandate_activations",content:"encrypted_reference",restore:"retain"},
  {table:"personal_mandate_state",content:"metadata_only",restore:"retain"},
  {table:"personal_mandates",content:"encrypted_reference",restore:"retain"},
@@ -158,6 +166,7 @@ export function migratePersonalSchema(db: Database.Database): void {
 }
 
 function migratePersonalHistory(db: Database.Database): void {
+  const installHumanReviewWatermark = !db.prepare("SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='personal_human_object_delete_watermark'").get();
   db.transaction(() => {
     db.exec(`
       CREATE TABLE IF NOT EXISTS personal_record_versions (
@@ -293,6 +302,72 @@ CREATE TRIGGER IF NOT EXISTS personal_mandate_identity BEFORE UPDATE ON personal
 CREATE TRIGGER IF NOT EXISTS personal_case_mandates_erased BEFORE UPDATE OF state ON personal_cases WHEN NEW.state='deleted' AND EXISTS(SELECT 1 FROM personal_mandates WHERE case_id=OLD.id AND erased=0) BEGIN SELECT RAISE(ABORT,'mandate payloads must be erased first'); END;
 
  `);
+ db.exec(`
+CREATE TABLE IF NOT EXISTS personal_human_requests(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,space_id TEXT NOT NULL,source_key TEXT NOT NULL UNIQUE,source_registration_id TEXT NOT NULL,revision INTEGER NOT NULL,object_id TEXT NOT NULL UNIQUE,erased INTEGER NOT NULL DEFAULT 0 CHECK(erased IN(0,1)));
+CREATE INDEX IF NOT EXISTS personal_human_case ON personal_human_requests(case_id,id);
+CREATE TABLE IF NOT EXISTS personal_human_versions(id TEXT NOT NULL,revision INTEGER NOT NULL,object_id TEXT NOT NULL UNIQUE,PRIMARY KEY(id,revision));
+CREATE TABLE IF NOT EXISTS personal_human_presentations(id TEXT PRIMARY KEY,request_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS personal_human_challenges(id TEXT PRIMARY KEY,request_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,consumed INTEGER NOT NULL DEFAULT 0,quarantined INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS personal_human_attempts(dispatch_id TEXT PRIMARY KEY,request_id TEXT NOT NULL,decision_id TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS personal_human_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1),sequence INTEGER NOT NULL);
+INSERT OR IGNORE INTO personal_human_state VALUES(1,0);
+CREATE TRIGGER IF NOT EXISTS personal_human_insert_sequence AFTER INSERT ON personal_human_requests BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_update_sequence AFTER UPDATE ON personal_human_requests BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_no_remove BEFORE DELETE ON personal_human_requests BEGIN SELECT RAISE(ABORT,'human request source suppression must remain'); END;
+
+CREATE TABLE IF NOT EXISTS personal_human_sources(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,space_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,quarantined INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS personal_decision_sessions(session_id TEXT PRIMARY KEY,token_hash TEXT NOT NULL UNIQUE,object_id TEXT NOT NULL UNIQUE,expires_at INTEGER NOT NULL);
+CREATE TRIGGER IF NOT EXISTS personal_human_identity BEFORE UPDATE ON personal_human_requests WHEN OLD.erased=1 OR NEW.id!=OLD.id OR NEW.case_id!=OLD.case_id OR NEW.space_id!=OLD.space_id OR NEW.source_key!=OLD.source_key OR NEW.source_registration_id!=OLD.source_registration_id OR NEW.object_id!=OLD.object_id BEGIN SELECT RAISE(ABORT,'human source identity immutable'); END;
+CREATE TRIGGER IF NOT EXISTS personal_human_history_immutable BEFORE UPDATE ON personal_human_versions BEGIN SELECT RAISE(ABORT,'human history immutable'); END;
+CREATE TRIGGER IF NOT EXISTS personal_case_humans_erased BEFORE UPDATE OF state ON personal_cases WHEN NEW.state='deleted' AND (EXISTS(SELECT 1 FROM personal_human_requests WHERE case_id=OLD.id AND erased=0) OR EXISTS(SELECT 1 FROM personal_human_sources s JOIN personal_objects o ON o.id=s.object_id WHERE s.case_id=OLD.id AND o.envelope!='')) BEGIN SELECT RAISE(ABORT,'human request children must be erased first'); END;
+
+CREATE INDEX IF NOT EXISTS personal_human_source_requests ON personal_human_requests(source_registration_id,id);
+CREATE TRIGGER IF NOT EXISTS personal_human_object_watermark AFTER UPDATE ON personal_objects WHEN NEW.kind='case' AND (EXISTS(SELECT 1 FROM personal_human_requests WHERE object_id=NEW.id) OR EXISTS(SELECT 1 FROM personal_human_versions WHERE object_id=NEW.id)) BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_source_watermark AFTER UPDATE ON personal_human_sources BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_erasure_guard BEFORE UPDATE OF erased ON personal_human_requests WHEN NEW.erased=1 AND (EXISTS(SELECT 1 FROM personal_objects WHERE id=OLD.object_id AND envelope!='') OR EXISTS(SELECT 1 FROM personal_human_versions v JOIN personal_objects o ON o.id=v.object_id WHERE v.id=OLD.id AND o.envelope!='') OR EXISTS(SELECT 1 FROM personal_human_presentations p JOIN personal_objects o ON o.id=p.object_id WHERE p.request_id=OLD.id AND o.envelope!='') OR EXISTS(SELECT 1 FROM personal_human_challenges c JOIN personal_objects o ON o.id=c.object_id WHERE c.request_id=OLD.id AND o.envelope!='')) BEGIN SELECT RAISE(ABORT,'human current and derived history must be erased first'); END;
+CREATE TRIGGER IF NOT EXISTS personal_human_history_no_remove BEFORE DELETE ON personal_human_versions BEGIN SELECT RAISE(ABORT,'human history identity must remain'); END;
+CREATE TRIGGER IF NOT EXISTS personal_human_presentation_immutable BEFORE UPDATE ON personal_human_presentations BEGIN SELECT RAISE(ABORT,'human presentation identity immutable'); END;
+CREATE TRIGGER IF NOT EXISTS personal_human_presentation_no_remove BEFORE DELETE ON personal_human_presentations BEGIN SELECT RAISE(ABORT,'human presentation erasure reference must remain'); END;
+CREATE TRIGGER IF NOT EXISTS personal_human_challenge_identity BEFORE UPDATE ON personal_human_challenges WHEN NEW.id!=OLD.id OR NEW.request_id!=OLD.request_id OR NEW.object_id!=OLD.object_id OR NEW.consumed<OLD.consumed OR NEW.quarantined<OLD.quarantined BEGIN SELECT RAISE(ABORT,'human challenge cannot revive or change identity'); END;
+CREATE TRIGGER IF NOT EXISTS personal_human_challenge_no_remove BEFORE DELETE ON personal_human_challenges BEGIN SELECT RAISE(ABORT,'human challenge erasure reference must remain'); END;
+CREATE TRIGGER IF NOT EXISTS personal_human_dispatch_watermark AFTER UPDATE ON personal_dispatches WHEN EXISTS(SELECT 1 FROM personal_human_attempts WHERE dispatch_id=NEW.id) BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+
+DROP TRIGGER IF EXISTS personal_human_object_watermark;
+DROP TRIGGER IF EXISTS personal_case_humans_erased;
+CREATE TRIGGER personal_case_humans_erased BEFORE UPDATE OF state ON personal_cases WHEN NEW.state='deleted' AND (
+ EXISTS(SELECT 1 FROM personal_human_requests WHERE case_id=OLD.id AND erased=0) OR
+ EXISTS(SELECT 1 FROM personal_human_requests r JOIN personal_objects o ON o.id='human:'||r.id OR (o.id>='case-revision:human:'||r.id||':' AND o.id<'case-revision:human:'||r.id||';') WHERE r.case_id=OLD.id AND o.envelope!='') OR
+ EXISTS(SELECT 1 FROM personal_human_presentations p JOIN personal_human_requests r ON r.id=p.request_id JOIN personal_objects o ON o.id=p.object_id WHERE r.case_id=OLD.id AND o.envelope!='') OR
+ EXISTS(SELECT 1 FROM personal_human_challenges c JOIN personal_human_requests r ON r.id=c.request_id JOIN personal_objects o ON o.id=c.object_id WHERE r.case_id=OLD.id AND o.envelope!='') OR
+ EXISTS(SELECT 1 FROM personal_human_sources s JOIN personal_objects o ON o.id=s.object_id WHERE s.case_id=OLD.id AND o.envelope!=''))
+ BEGIN SELECT RAISE(ABORT,'human bodies must be erased before case deletion'); END;
+CREATE TRIGGER IF NOT EXISTS personal_human_object_insert_watermark AFTER INSERT ON personal_objects
+WHEN NEW.id GLOB 'human:*' OR NEW.id GLOB 'human-challenge:*' OR NEW.id GLOB 'human-source:*' OR NEW.id GLOB 'case-revision:human:*' OR NEW.id GLOB 'case-revision:human-presentation:*'
+BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_object_all_update_watermark AFTER UPDATE ON personal_objects
+WHEN OLD.id GLOB 'human:*' OR OLD.id GLOB 'human-challenge:*' OR OLD.id GLOB 'human-source:*' OR OLD.id GLOB 'case-revision:human:*' OR OLD.id GLOB 'case-revision:human-presentation:*' OR NEW.id GLOB 'human:*' OR NEW.id GLOB 'human-challenge:*' OR NEW.id GLOB 'human-source:*' OR NEW.id GLOB 'case-revision:human:*' OR NEW.id GLOB 'case-revision:human-presentation:*'
+BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_object_delete_watermark AFTER DELETE ON personal_objects
+WHEN OLD.id GLOB 'human:*' OR OLD.id GLOB 'human-challenge:*' OR OLD.id GLOB 'human-source:*' OR OLD.id GLOB 'case-revision:human:*' OR OLD.id GLOB 'case-revision:human-presentation:*'
+BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_versions_insert_watermark AFTER INSERT ON personal_human_versions BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_versions_update_watermark AFTER UPDATE ON personal_human_versions BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_versions_delete_watermark AFTER DELETE ON personal_human_versions BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_presentations_insert_watermark AFTER INSERT ON personal_human_presentations BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_presentations_update_watermark AFTER UPDATE ON personal_human_presentations BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_presentations_delete_watermark AFTER DELETE ON personal_human_presentations BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_challenges_insert_watermark AFTER INSERT ON personal_human_challenges BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_challenges_update_watermark AFTER UPDATE ON personal_human_challenges BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_challenges_delete_watermark AFTER DELETE ON personal_human_challenges BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_sources_insert_watermark AFTER INSERT ON personal_human_sources BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_sources_update_watermark AFTER UPDATE ON personal_human_sources BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_sources_delete_watermark AFTER DELETE ON personal_human_sources BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_attempts_insert_watermark AFTER INSERT ON personal_human_attempts BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_attempts_update_watermark AFTER UPDATE ON personal_human_attempts BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+CREATE TRIGGER IF NOT EXISTS personal_human_attempts_delete_watermark AFTER DELETE ON personal_human_attempts BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
+${installHumanReviewWatermark ? "UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1;" : ""}
+
+`);
   migrateMandateReviewSchema(db);
   }).immediate();
 }
@@ -302,6 +377,7 @@ export function personalClockFloor(db: Database.Database): number {
   const rows = db.prepare("SELECT high_water FROM personal_vault_clock WHERE singleton=1 UNION ALL SELECT high_water FROM personal_dispatch_clock WHERE singleton=1").all() as Array<{ high_water: number }>;
   if (rows.length !== 2 || rows.some(row => !Number.isSafeInteger(row.high_water) || row.high_water < 0)) throw new Error("资料时钟损坏");
   return Math.max(...rows.map(row => row.high_water));
+
 }
 
 /** Restore never grants old action authority; unknown is not retryable. Called by the existing restore path. */
@@ -316,5 +392,8 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
   if (exists("personal_closure_witnesses")) changes.personal_closure_witnesses=db.prepare("UPDATE personal_closure_witnesses SET consumed=1 WHERE consumed=0").run().changes;
   if (exists("personal_local_os_registration")) changes.personal_local_os_registration = db.prepare("UPDATE personal_local_os_registration SET enabled=0,revision=revision+1,envelope=NULL").run().changes;
   if (exists("personal_local_os_materials")) changes.personal_local_os_materials = db.prepare("UPDATE personal_local_os_materials SET state='revoked' WHERE state!='removed'").run().changes;
+  if(exists("personal_human_challenges"))changes.personal_human_challenges=db.prepare("UPDATE personal_human_challenges SET quarantined=1").run().changes;
+  if(exists("personal_human_sources"))changes.personal_human_sources=db.prepare("UPDATE personal_human_sources SET quarantined=1").run().changes;
+  if(exists("personal_decision_sessions"))changes.personal_decision_sessions=db.prepare("DELETE FROM personal_decision_sessions").run().changes;
   return changes;
 }

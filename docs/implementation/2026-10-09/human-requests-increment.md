@@ -1,0 +1,23 @@
+# 本人回应与原生请求增量
+
+状态：in_progress，非完整W04/全产品验收。开发检查点前基线f47b6d7；正式合入恢复点artifacts/human-root-review-stage-after-mac/applied-20261010T014440；独立修复恢复点artifacts/human-reviewed-root-stage/applied-20261010T014733。
+
+真实方向：既有由Anyvia独占的Codex App Server stdio连接提供原生server request，以typed request ID、实例epoch、原生revision及完整item上下文绑定。显式nativeHumanRequests profile变更需重新登记；旧默认保持原安全模式。WebSocket loopback不自动成为可信批准通道。响应通过原连接真实JSON-RPC写出；管道写入只记sent/unknown，不冒称源端消费或执行。
+
+已接线：AEAD本人请求/历史/呈现/挑战，Case来源绑定，浏览器HttpOnly决定会话，唯一Dispatch的第五Human参与者，outbox worker，真实Node/Fastify HTTP，DTO/schema及恢复隔离。来源只能绑定已有owned AgentInput会话，先订阅再快照；重连、原生消费归因与实际账号验收仍未完整。高影响批准/不透明问答在缺操作绑定加强认证时422，既有低风险decline/cancel需真实Owner浏览器会话。设备会话是逻辑凭据，不是物理设备认证。
+
+## 原始失败与独立修复
+
+174503575552Z首轮30项：23fail/7pass。Human DDL在原草案personalClockFloor返回后不可达，导致表未创建/真实HTTP500；不是八项安全漏洞复现。根将DDL移入实际migratePersonalHistory事务，并修Ajv命名导入及测试rmSync错误。174503591532Z初类型检查2fail及后续174704401544Z稳定通过均保留。
+
+174634429379Z迁移修正后22pass/8fail，真实复现：提交审计失败留下独立Grant/预算；旧引用遗失或预erased投影使Case删除残留历史/呈现；历史缺页未拒绝、对象删除未使旧cursor失效；孤立损坏密文被忽略；新明确回应后旧pending仍留队。独立真实会话隔离/撤销反例535通过。测试中的旧schema模拟明确先移除对应guard，不声称新正常写者可越过现有trigger。
+
+修复将stage/Grant/enqueue合为一个IMMEDIATE业务事务，观察时钟在外独立提交，保留Owner expected参数；删除按严格命名空间与真实AEAD身份检查残留，损坏即回滚；完整历史和引用/内容变更水位拒绝缺页；旧pending只在新enqueue同事务取消，admitted/unknown不假称终止，不释放未知预算。
+
+174733478926Z七文件85/85稳定通过，含本人请求/独立九反例、双HTTP、真实owned子进程JSON-RPC字节、实际加密备份恢复、既有Dispatch/Owner边界/Mandate回归。174748831171Z类型与174748851185Z边界检查稳定通过。原生源为明确合成协议夹具，真实物理加强认证和外部账号业务均未验收。后续任何增量仍需受影响回归。
+
+## 仍待实施和验证
+
+完整待回应Owner页面、操作绑定WebAuthn在独立下一增量；过期session/presentation/challenge/proof的有界保留和安全清理仍是工程工作。Case同步删除扫描成本需规模测量。Mandate激活亦缺独立所见预览/挑战与操作绑定认证，不可复用或强转Human票。最终四角度review、真实provider/设备/云备份、试用/7天观察、签名RC及上线均未完成。
+
+175932210515Z API台账/追踪两文件22/22稳定通过；175932210561Z静态ID小修后类型检查稳定通过。仍保留完整gate175322的2fail，未伪称整轮重跑。

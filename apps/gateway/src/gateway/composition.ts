@@ -1,3 +1,4 @@
+import { PersonalHumanRuntime } from "./personal-human-runtime.js";
 import { PersonalMandates } from "../adapters/sqlite/personal-mandates.js";
 import { MacDataProtectionProvider, type AuthenticatedDesktopHost } from "../adapters/macos/local-protection.js";
 import { OSLocalUnlockService } from "../adapters/sqlite/personal-os-local-unlock.js";
@@ -56,12 +57,13 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personal = new PersonalVault(store.database);
   const personalCases = new PersonalCases(store.database, personal);
   const personalMandates = new PersonalMandates(store.database, personal);
-  const personalDispatch = new PersonalDispatch(store.database, personal, undefined, personalMandates);
+  const personalHuman=new PersonalHumanRuntime(store.database,personal,personalCases,agentInput,()=>createHash("sha256").update(config.ownerToken).digest("hex"));
+  const personalDispatch = new PersonalDispatch(store.database, personal, undefined, personalMandates,personalHuman.decisions);
   const personalImport = new PersonalImport(store.database, personal);
   const personalAttachments = new PersonalAttachments(store.database, personal, `${config.databasePath}.attachments`);
   const personalLocalUnlock = process.platform === "darwin" ? new OSLocalUnlockService(store.database, personal, new MacDataProtectionProvider(desktopHost, config.personalLocalUnlock === true), config.personalLocalUnlock === true) : new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
   const personalExport = new PersonalExport(store.database, personal);
-  return { personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
+  return { personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
 }
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {

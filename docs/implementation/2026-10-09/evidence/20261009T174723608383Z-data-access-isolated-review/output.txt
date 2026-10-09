@@ -1,0 +1,27 @@
+{
+  "directory": "C:\\WorkSpace\\Octoooo\\artifacts\\personal-data-access-development\\evidence\\20261009T174725422230Z",
+  "overlayChanged": false,
+  "results": [
+    {
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "artifacts/personal-data-access-development/isolated-vitest.config.mts"
+      ],
+      "start": "2026-10-09T17:47:25.483937+00:00",
+      "exitCode": 0,
+      "logSHA256": "2b7a35921de8fe3eed0705836953940f0a40010c05bd5e7b8d0a072a682f2cce"
+    },
+    {
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "artifacts/personal-data-access-development/check-overlay.cjs"
+      ],
+      "start": "2026-10-09T17:47:32.962771+00:00",
+      "exitCode": 1,
+      "logSHA256": "81073ac2b6a7acc0fa58956e407fe98d997ea379f4b992e010c7350ed2daee32"
+    }
+  ]
+}

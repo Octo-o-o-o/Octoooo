@@ -1,0 +1,10 @@
+$ vitest run --config vitest.browser.config.ts "tests/personal-drafts-owner-ui.test.ts" "tests/personal-drafts-storage-ui.test.ts" "tests/personal-drafts-cold-ui.test.ts" "tests/personal-drafts-kill-ui.test.ts" "--maxWorkers=1"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  10 passed | 2 skipped (12)
+      Tests  33 passed | 3 skipped (36)
+   Start at  01:49:49
+   Duration  150.66s (transform 5.83s, setup 811ms, import 21.14s, tests 176.50s, environment 1ms)
+

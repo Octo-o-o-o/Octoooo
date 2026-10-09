@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-human-action:1",
+  "oneOf": [
+    {
+      "$ref": "urn:octoooo:schema:owner-personal-human-request:1"
+    },
+    {
+      "$ref": "urn:octoooo:schema:owner-personal-human-presentation:1"
+    },
+    {
+      "$ref": "urn:octoooo:schema:owner-personal-dispatch:1"
+    }
+  ]
+}

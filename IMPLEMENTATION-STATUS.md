@@ -188,3 +188,14 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - 草稿冻结候选173842194274Z三引擎33pass/3skip，仍ignored；精确ZIP86a4b180472b6d6793fac8f00a35e2802c55bd71c0af5c6aad5efe4f518dc11b。需要根核验/正式三方整合后再验。仅PersonalRecord UI，不代表其余四类草稿、媒体或跨设备已实现。local_unlock_ui继续补可合入manifest并研究真实全量密钥轮换。
 - provider_research继续Human全页/操作绑定WebAuthn；baseline_inventory继续真实两类隐私授权ledger，远程主体目录仍缺，不接受Owner自报身份。会话/呈现/认证过期密文有界整理是可实施残留，不能标外部阻塞。
 - 工作仍in_progress。真实provider账户、物理设备、云备份、签名及7日日用等未验收；最终四角度审查、统一RC及上线未完成。
+
+## 2026-10-10 02:00 持续实施位置
+
+- 已保存f47b6d7（Mandate/Owner边界/Mac异步保护）。后续Human49+独立修复和PersonalRecord加密草稿16文件已正式接线；尚未签名RC/上线。
+- Human原包DDL不可达导致174503575552Z 23fail/7pass；根移入真实迁移事务后174634429379Z真实八安全/数据反例失败、22pass。独立修复后174733478926Z七文件85/85稳定，类型/架构边界稳定通过。详见human-requests-increment.md。
+- 草稿正式174946499320Z三引擎33pass/3平台skip稳定；根复核冻结ZIP逐成员SHA/CRC和正式39文件证据、390px实图。仅PersonalRecord本机草稿，其他四类与原生/媒体/跨设备未完成。随后仅静态测试ID及kill catch注释改变，旧证据hash不冒充新文件。
+- 175322104998Z完整gate的build/lint/type/client/boundaries/traceability通过，Node152文件1663pass/2fail/2skip；2fail是Human API读行为缺说明与根先绑后归档证据的台账时序。修后175932210515Z两文件22/22稳定，175932210561Z类型稳定。原完整gate失败保留，不改写成通过。
+- 下一步privacy27文件：artifacts/data-access-root-stage/tree已按当前Human三方合并，正式未应用；metadata docs/api-entrypoints刚补只读说明，要同步stage的这三项说明及before hash再应用。源冻结ZIP c81f4dc1ae4bc64444f9f1cff8f6fb58c7fe8a6ad2f0a1a5b4ed819d5a90ad1b，独立真实19项通过但旧base虚拟type冲突。根需原包测试+T04.630编译回执重试不得把已handoff误报not_sent，再修状态/合同。原raw-record Dispatch正向fixture需真实双ledger明确接线，不能auto补授权。
+- 后继Human UI/WebAuthn46文件在artifacts/w04-human-ui-auth-development冻结，根叠加privacy预览artifacts/human-auth-root-after-data-stage；未应用。其deps精确server14.0.3/browser14.0.0尚需正式pnpm lock。provider继续独立shared operation-auth包及auth/draft孤立删除审查，不能覆盖冻结包。
+- baseline_inventory继续Mandate专用preview/challenge/操作绑定认证及全页UI，测试改T03.600–639避免与WebAuthn550–589冲突；旧激活无需认证实证红日志保留旧550标识并解释迁移。local_unlock_ui继续完整root/DEK/附件重加密与断点轮换，不能把wrap重置当全量rotation。
+- W00–W17全部需求仍保留。未最终四角度review、真实provider/设备/备份/7日观察、签名RC或统一上线。

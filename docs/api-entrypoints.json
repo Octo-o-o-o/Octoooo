@@ -4553,7 +4553,8 @@
         "personal_audit",
         "personal_restrictions",
         "personal_dispatches",
-        "personal_vault_clock"
+        "personal_vault_clock",
+        "personal_human_state"
       ],
       "sideEffects": [
         "Owner-only local transaction; no external network execution"
@@ -4588,7 +4589,8 @@
         "personal_sources",
         "personal_audit",
         "personal_restrictions",
-        "personal_dispatches"
+        "personal_dispatches",
+        "personal_human_state"
       ],
       "sideEffects": [
         "Owner-only local transaction; no external network execution"
@@ -4628,7 +4630,8 @@
         "personal_dispatches",
         "personal_vault_clock",
         "personal_record_versions",
-        "personal_search_state"
+        "personal_search_state",
+        "personal_human_state"
       ],
       "sideEffects": [
         "Owner-only local transaction; no external network execution"
@@ -4656,7 +4659,8 @@
         "personal_attachments",
         "personal_attachment_refs",
         "personal_attachment_files",
-        "personal_attachment_state"
+        "personal_attachment_state",
+        "personal_human_state"
       ],
       "sideEffects": [
         "Owner-only local transaction; no external network execution",
@@ -4725,7 +4729,8 @@
         "personal_restrictions",
         "personal_audit",
         "personal_dispatch_clock",
-        "personal_vault_clock"
+        "personal_vault_clock",
+        "personal_human_state"
       ],
       "sideEffects": [
         "Owner-only local transaction; no external network execution"
@@ -4747,7 +4752,8 @@
         "personal_restrictions",
         "personal_audit",
         "personal_dispatch_clock",
-        "personal_vault_clock"
+        "personal_vault_clock",
+        "personal_human_state"
       ],
       "sideEffects": [
         "Owner-only local transaction; no external network execution"
@@ -4986,7 +4992,8 @@
         "personal_audit",
         "personal_vault_clock",
         "personal_vault",
-        "personal_dispatches"
+        "personal_dispatches",
+        "personal_human_state"
       ],
       "sideEffects": [
         "Owner-authenticated node-local OS protection; enable/use require explicit runtime opt-in; startup remains locked; no external dispatch; protected sidecar excluded from backups"
@@ -5065,7 +5072,10 @@
         "personal_closure_witnesses",
         "personal_mandates",
         "personal_mandate_versions",
-        "personal_mandate_state"
+        "personal_mandate_state",
+        "personal_human_state",
+        "personal_human_requests",
+        "personal_human_sources"
       ],
       "sideEffects": [
         "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
@@ -5235,7 +5245,8 @@
         "personal_mandate_versions",
         "personal_mandate_state",
         "personal_audit",
-        "personal_dispatches"
+        "personal_dispatches",
+        "personal_human_state"
       ],
       "sideEffects": [
         "Encrypted bounded Mandate drafts; default native/compiler integration unsupported; no execution or native cancellation claim"
@@ -5267,6 +5278,118 @@
       "writes": [],
       "sideEffects": [
         "Encrypted bounded Mandate drafts; default native/compiler integration unsupported; no execution or native cancellation claim"
+      ]
+    },
+    {
+      "id": "personal.humanRequests",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/human-requests",
+      "actor": "owner",
+      "useCase": "personal.humanRequests",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+      "handler": "apps/gateway/src/gateway/personal-human-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Authenticated read of encrypted native-request state/history with current scope and watermark validation; does not submit a decision or claim native execution"
+      ]
+    },
+    {
+      "id": "personal.humanHistory",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/human-history",
+      "actor": "owner",
+      "useCase": "personal.humanHistory",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+      "handler": "apps/gateway/src/gateway/personal-human-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Authenticated read of encrypted native-request state/history with current scope and watermark validation; does not submit a decision or claim native execution"
+      ]
+    },
+    {
+      "id": "personal.humanVersion",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/human-version",
+      "actor": "owner",
+      "useCase": "personal.humanVersion",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+      "handler": "apps/gateway/src/gateway/personal-human-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Authenticated read of encrypted native-request state/history with current scope and watermark validation; does not submit a decision or claim native execution"
+      ]
+    },
+    {
+      "id": "personal.humanSource",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/human-sources",
+      "actor": "owner",
+      "useCase": "personal.humanSource",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+      "handler": "apps/gateway/src/gateway/personal-human-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_human_sources",
+        "personal_human_requests",
+        "personal_human_versions",
+        "personal_human_state",
+        "personal_dispatches",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Explicit Owner native-request binding and bounded encrypted decision workflow; managed native response worker is separate; pipe send never claims source acceptance; high-impact step-up unavailable by default"
+      ]
+    },
+    {
+      "id": "personal.humanAction",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/human-actions",
+      "actor": "owner",
+      "useCase": "personal.humanAction",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+      "handler": "apps/gateway/src/gateway/personal-human-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_dispatch_clock",
+        "personal_objects",
+        "personal_human_requests",
+        "personal_human_versions",
+        "personal_human_presentations",
+        "personal_human_challenges",
+        "personal_human_attempts",
+        "personal_human_state",
+        "personal_dispatches",
+        "personal_case_grants",
+        "personal_case_dispatches",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Explicit Owner native-request binding and bounded encrypted decision workflow; managed native response worker is separate; pipe send never claims source acceptance; high-impact step-up unavailable by default"
+      ]
+    },
+    {
+      "id": "personal.decisionSession",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/decision-session",
+      "actor": "owner",
+      "useCase": "personal.decisionSession",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+      "handler": "apps/gateway/src/gateway/personal-human-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_decision_sessions",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Explicit Owner native-request binding and bounded encrypted decision workflow; managed native response worker is separate; pipe send never claims source acceptance; high-impact step-up unavailable by default"
       ]
     }
   ]

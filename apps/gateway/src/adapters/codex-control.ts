@@ -1,3 +1,4 @@
+import { CodexHumanRequests } from "./codex-human-requests.js";
 import { WebSocket, type RawData } from "ws";
 import { CodexStdio, ownedRuntime, stdioProfile } from "./codex-stdio.js";
 import { NativeRejected as PortNativeRejected } from "@anyvia/connector-api";
@@ -29,6 +30,8 @@ export class NativeRejected extends PortNativeRejected {
 
 /** A separately configured, exclusively managed runtime; never the read observer. */
 export class CodexControl implements AgentControl {
+  private readonly nativeInteraction: boolean;
+  readonly humanRequests: CodexHumanRequests | undefined;
   private readonly socket: WebSocket | CodexStdio;
   get stopped(): Promise<void> { return this.socket instanceof CodexStdio ? this.socket.stopped : Promise.resolve(); }
   private readonly ready: Promise<void>;
@@ -37,17 +40,24 @@ export class CodexControl implements AgentControl {
   private sequence = 0;
   private closed = false;
   private readonly pending = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>();
-  constructor(private readonly endpoint: string) {
+  constructor(private readonly endpoint: string, options: { humanRequests?: boolean } = {}) {
     const url = new URL(endpoint);
+    if(options.humanRequests===true&&url.protocol!=="stdio:")throw new ClientError("原生回应只允许独占受管stdio实例，loopback不是来源身份",409);
     if (url.protocol !== "stdio:" && (url.protocol !== "ws:" || !["127.0.0.1", "[::1]"].includes(url.hostname) || url.username || url.password || url.search || url.hash || url.pathname !== "/")) {
       throw new ClientError("控制实例必须使用显式配置的本机 WebSocket 根地址");
     }
+    const configuredNative=url.protocol==="stdio:"&&stdioProfile(endpoint).profile.nativeHumanRequests===true;
+    if(options.humanRequests===true&&!configuredNative)throw new ClientError("私有stdio profile尚未显式启用原生回应",409);
+    this.nativeInteraction=configuredNative&&options.humanRequests!==false;
     this.socket = url.protocol === "stdio:" ? new CodexStdio(endpoint) : new WebSocket(url, { maxPayload: 4 * 1024 * 1024, handshakeTimeout: 5000 });
+    this.humanRequests = this.nativeInteraction ? new CodexHumanRequests((wire,callback)=>this.socket.send(wire,callback)) : undefined;
     this.socket.on("message", (wire: RawData) => {
       try {
         if (this.closed) return;
         const value = JSON.parse(wire.toString()) as { id?: number | string; method?: string; params?: {threadId?:unknown}; result?: unknown; error?: unknown };
-        // No approval or server-side tool request is silently approved.
+        // Explicitly enabled channel stores the full pending request. It never auto-approves.
+        if (this.humanRequests?.receive(value)) return;
+        // Unsupported native request kinds still fail closed.
         if (value.method && value.id !== undefined) {
           this.socket.send(JSON.stringify({ id: value.id, error: { code: -32601, message: "Use the native approval interface" } }));
           return;
@@ -123,7 +133,7 @@ export class CodexControl implements AgentControl {
   }
   create(cwd: string): Promise<NativeThread> {
     if (this.socket instanceof CodexStdio && stdioProfile(this.endpoint).profile.cwd !== cwd) throw new ClientError("私有实例工作区不匹配");
-    return this.thread("thread/start", { cwd, sandbox: "read-only", approvalPolicy: "never" });
+    return this.thread("thread/start", { cwd, sandbox: "read-only", approvalPolicy: this.nativeInteraction?"on-request":"never" });
   }
   inspect(id: string): Promise<NativeThread> { return this.thread("thread/read", { threadId: id, includeTurns: false }); }
   resume(id: string): Promise<NativeThread> { return this.thread("thread/resume", { threadId: id }); }
@@ -155,7 +165,7 @@ export class CodexControl implements AgentControl {
 
   async append(id: string, text: string): Promise<string> {
     await this.ready;
-    const result = await this.rpc("turn/start", { threadId: id, ...(this.socket instanceof CodexStdio ? {approvalPolicy:"never",sandboxPolicy:{type:"readOnly",networkAccess:false}} : {}), input: [{ type: "text", text, text_elements: [] }] }) as { turn?: { id?: string } };
+    const result = await this.rpc("turn/start", { threadId: id, ...(this.socket instanceof CodexStdio ? {approvalPolicy:this.nativeInteraction?"on-request":"never",sandboxPolicy:{type:"readOnly",networkAccess:false}} : {}), input: [{ type: "text", text, text_elements: [] }] }) as { turn?: { id?: string } };
     if (typeof result?.turn?.id !== "string") throw new ClientError("原生接受回执无效", 503);
     return result.turn.id;
   }
@@ -167,7 +177,7 @@ export class CodexControl implements AgentControl {
   }
   close(): void {
     if (this.closed) return;
-    this.closed = true;
+    this.closed = true; this.humanRequests?.close();
     for (const waiter of this.pending.values()) waiter.reject(new ClientError("控制连接中断，送达结果需要核对", 503));
     this.pending.clear(); this.socket.terminate();
   }

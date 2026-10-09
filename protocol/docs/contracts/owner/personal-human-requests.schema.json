@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-human-requests:1",
+  "oneOf": [
+    {
+      "$ref": "urn:octoooo:schema:owner-personal-human-request:1"
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:octoooo:schema:owner-personal-human-request:1"
+          },
+          "maxItems": 50
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "caseId",
+        "spaceId",
+        "requests",
+        "nextCursor"
+      ]
+    }
+  ]
+}

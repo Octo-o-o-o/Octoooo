@@ -259,3 +259,25 @@ export interface PersonalMandateBudget {actionsReserved:number;actionsSettled:nu
 export interface PersonalMandateList {spaceId:string;caseId:string;mandates:PersonalMandate[];nextCursor:string|null}
 export interface PersonalMandateHistory {spaceId:string;caseId:string;id:string;currentRevision:number;entries:Array<{revision:number}>;nextCursor:string|null}
 export interface PersonalMandateVersion {historical:true;mandate:PersonalMandate}
+
+// Native HumanRequest wire identity and Owner decision snapshots.
+export type NativeHumanMethod = "item/commandExecution/requestApproval"|"item/fileChange/requestApproval"|"item/tool/requestUserInput";
+export interface NativeHumanRef {instanceEpoch:string;requestId:string|number;threadId:string;turnId:string;itemId:string;revision:number}
+export interface NativeHumanRequest {ref:NativeHumanRef;method:NativeHumanMethod;params:Record<string,unknown>;item:Record<string,unknown>|null;contextComplete:boolean;state:"pending"|"sent"|"cleared"|"unknown";outcome:"unknown"|"completed"|"failed"|"declined";sequence:number;observedAt:number}
+export interface NativeHumanSnapshot {instanceEpoch:string;sequence:number;coverage:"connection_only";requests:NativeHumanRequest[]}
+
+export interface PersonalHumanRequest {
+ id:string;ownerId:string;sourceRegistrationId:string;spaceId:string;caseId:string;revision:number;native:NativeHumanRequest;
+ localDecision:{id:string;actor:"owner"|"representative"|"policy";presentationId:string;presentationRevision:number;response:unknown;consumption:"not_confirmed"|"confirmed_by_source"}|null;
+ attention:{read:boolean;later:boolean};
+ attempts:Array<{dispatchId:string;state:"pending"|"admitted"|"unknown"|"acknowledged"|"cancelled"}>;
+ remoteState:{state:"pending"|"resolved"|"unknown";origin:"native";result:"unknown"|"completed"|"failed"|"declined"};
+ createdAt:number;updatedAt:number;expiresAt:number;expiryOrigin:"source"|"local_cap";
+}
+export interface PersonalDecisionPresentation {id:string;requestId:string;requestRevision:number;nativeRef:NativeHumanRef;ownerId:string;spaceId:string;caseId:string;caseRevision:number;controlGeneration:number;hardConstraintsRevision:number;body:NativeHumanRequest;renderVersion:"native-structured-v1";createdAt:number;expiresAt:number}
+export interface PersonalDecisionChallenge {id:string;presentationId:string;requestId:string;requestRevision:number;expiresAt:number;expected:PersonalWriteBoundary;sessionId:string;installationId:string;ownerId:string;consumed:boolean}
+
+export interface PersonalHumanRequestList {caseId:string;spaceId:string;requests:PersonalHumanRequest[];nextCursor:string|null}
+export interface PersonalHumanRequestHistory {id:string;caseId:string;spaceId:string;currentRevision:number;entries:Array<{revision:number}>;nextCursor:string|null}
+export interface PersonalHumanRequestVersion {historical:true;request:PersonalHumanRequest}
+export interface PersonalHumanPresentationResult {presentation:PersonalDecisionPresentation;challenge:{id:string;expiresAt:number}}

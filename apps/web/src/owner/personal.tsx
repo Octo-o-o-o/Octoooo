@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import type { PersonalRecord, PersonalRecordKind, PersonalRecordSearchResult, PersonalRecordSearchSnapshot, PersonalSpace, PersonalVaultStatus, PersonalWriteBoundary } from "@anyvia/contracts/types";
+import { PersonalRecordDrafts, type PersonalEditorDraft } from "./personal-record-drafts.js";
+import type { DraftTarget } from "../shared/encrypted-drafts.js";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { PersonalRecord, PersonalRecordKind, PersonalRecordSearchResult, PersonalRecordSearchSnapshot, PersonalSpace, PersonalVaultStatus, PersonalRecordHistory, PersonalRecordVersion, PersonalWriteBoundary } from "@anyvia/contracts/types";
 import type { OwnerClient } from "./client.js";
 import { t } from "../shared/i18n.js";
 import { PersonalImportPanel } from "./personal-import.js";
@@ -18,6 +20,9 @@ const emptyDraft = () => ({ kind: "fact" as PersonalRecordKind, semanticKey: "",
 type Draft = ReturnType<typeof emptyDraft>;
 
 export function Personal({ client }: { client: OwnerClient }) {
+  const [draftBusy,setDraftBusy]=useState(false);
+  const [restoredTarget,setRestoredTarget]=useState<Extract<DraftTarget,{kind:"none"|"record"}>|null>(null);
+  const [recoveryReview,setRecoveryReview]=useState<{message:string;current:PersonalRecord|null}|null>(null);
   const [vault, setVault] = useState<PersonalVaultStatus | null>(null);
   const [spaces, setSpaces] = useState<PersonalSpace[]>([]), [spaceId, setSpaceId] = useState("");
   const [records, setRecords] = useState<PersonalRecord[]>([]), [preview, setPreview] = useState<PersonalRecord[] | null>(null);
@@ -44,6 +49,7 @@ export function Personal({ client }: { client: OwnerClient }) {
   }
   function clearSearch() { cancelSearch(); setSearchResult(null); searchSnapshot.current = null; appliedQuery.current = ""; searchAttempts.current = 0; setPollPaused(false); setRecords([]); }
   function clearSensitive() {
+    setDraftBusy(false);setRestoredTarget(null);setRecoveryReview(null);
     clearSearch();
     setRecords([]); setPreview(null); setSpaces([]); setSpaceId(""); activeSpace.current = "";
     setPassphrase(""); setConfirmation(""); setSpaceName(""); setQuery(""); setPurpose(""); setPreviewCase("");
@@ -53,7 +59,7 @@ export function Personal({ client }: { client: OwnerClient }) {
   }
   function receiveStatus(status: PersonalVaultStatus): boolean {
     const previous = observedVault.current;
-    const changed = !!previous && (previous.nodeId !== status.nodeId || previous.vaultGeneration !== status.vaultGeneration ||
+    const changed = !!previous && (previous.nodeId !== status.nodeId || previous.ownerId !== status.ownerId || previous.vaultGeneration !== status.vaultGeneration ||
       previous.authorityEpoch !== status.authorityEpoch || previous.restrictionSequence !== status.restrictionSequence);
     // A repeated locked observation must not erase the recovery phrase the
     // owner is entering. Clear on identity/authority changes or entry into a
@@ -172,6 +178,7 @@ export function Personal({ client }: { client: OwnerClient }) {
     void run(epoch => load(epoch, id));
   }
   function edit(record: PersonalRecord) {
+    setRestoredTarget(null);setRecoveryReview(null);
     draftEvent.current = crypto.randomUUID();
     setEditing(record); setDeleting(null);
     setDraft({ kind: record.kind, semanticKey: record.semanticKey, text: record.text, purposes: record.purposes.join(", "),
@@ -180,12 +187,13 @@ export function Personal({ client }: { client: OwnerClient }) {
   function captureRecordBoundary(selected: string): PersonalWriteBoundary {
     const rendered = vault, observed = observedVault.current;
     if (!rendered || !observed || rendered.state !== "unlocked" || observed.state !== "unlocked" || !rendered.nodeId ||
-      selected !== spaceId || selected !== activeSpace.current || rendered.nodeId !== observed.nodeId ||
+      selected !== spaceId || selected !== activeSpace.current || rendered.nodeId !== observed.nodeId || rendered.ownerId !== observed.ownerId ||
       rendered.authorityEpoch !== observed.authorityEpoch || rendered.vaultGeneration !== observed.vaultGeneration ||
       rendered.restrictionSequence !== observed.restrictionSequence) throw new Error("资料范围或权限已变化，请刷新后重新核对。");
     return { nodeId: rendered.nodeId, authorityEpoch: rendered.authorityEpoch, vaultGeneration: rendered.vaultGeneration, restrictionSequence: rendered.restrictionSequence };
   }
   async function save(epoch: number) {
+    if(draftBusy||recoveryReview)throw new Error("恢复草稿仍需核对，尚未提交资料。");
     const expected = captureRecordBoundary(spaceId);
     const result = await post<PersonalRecord>("records", { expected, record: { spaceId, kind: draft.kind, semanticKey: draft.semanticKey.trim(), text: draft.text,
       purposes: [...new Set(draft.purposes.split(/[,，]/).map(value => value.trim()).filter(Boolean))],
@@ -194,15 +202,40 @@ export function Personal({ client }: { client: OwnerClient }) {
       ...(editing ? { edit: { id: editing.id, revision: editing.revision } } : {}) });
     if (epoch !== generation.current) return;
     draftEvent.current = crypto.randomUUID();
-    setDraft(emptyDraft()); setEditing(null); await load(epoch, spaceId, query);
+    setRestoredTarget(null);setRecoveryReview(null);setDraft(emptyDraft()); setEditing(null); await load(epoch, spaceId, query);
     if (epoch === generation.current) setMessage(result.state === "conflicted" ? t("owner.personal.conflict") : t("owner.personal.saved"));
   }
   async function recordAction(epoch: number, record: PersonalRecord, action: "delete" | "confirm") {
     const expected = captureRecordBoundary(record.spaceId);
     await post("record-actions", { expected, action, spaceId: record.spaceId, id: record.id, revision: record.revision });
     if (epoch !== generation.current) return;
-    setDeleting(null); setEditing(null); setDraft(emptyDraft()); await load(epoch, spaceId, query);
+    setRestoredTarget(null);setRecoveryReview(null);setDeleting(null); setEditing(null); setDraft(emptyDraft()); await load(epoch, spaceId, query);
     if (epoch === generation.current) setMessage(action === "delete" ? t("owner.personal.deleted") : t("owner.personal.confirmed"));
+  }
+  const draftTarget=useMemo<Extract<DraftTarget,{kind:"none"|"record"}>>(()=>restoredTarget??(editing?{kind:"record",recordId:editing.id,recordRevision:editing.revision}:{kind:"none"}),[restoredTarget,editing?.id,editing?.revision]);
+  async function restoreLocalDraft(value:PersonalEditorDraft,target:Extract<DraftTarget,{kind:"none"|"record"}>,signal:AbortSignal):Promise<boolean>{
+    const epoch=generation.current,selectedSpace=spaceId,expected=observedVault.current;
+    if(!expected?.nodeId||!expected.ownerId||expected.state!=="unlocked")return false;
+    const identity=(status:PersonalVaultStatus)=>JSON.stringify([status.nodeId,status.ownerId,status.vaultGeneration,status.authorityEpoch,status.restrictionSequence,status.state,status.restoreQuarantined]);
+    const valid=()=>!signal.aborted&&epoch===generation.current&&selectedSpace===activeSpace.current&&!document.hidden;
+    const before=await client.request<PersonalVaultStatus>(api+"vault",{signal});if(!valid())return false;
+    if(identity(before)!==identity(expected)){clearSensitive();throw new Error("资料库保护状态已变化，没有恢复明文。");}
+    let current:PersonalRecord|null=null,review:string|null=expected.restoreQuarantined?"此节点处于恢复隔离；草稿只供本地核对。":null;
+    if(target.kind==="record"){
+      try{
+        const query=new URLSearchParams({spaceId:selectedSpace,id:target.recordId,limit:"1"});
+        const history=await client.request<PersonalRecordHistory>(api+"record-history?"+query,{signal});if(!valid())return false;
+        const version=await client.request<PersonalRecordVersion>(api+"record-version?"+new URLSearchParams({spaceId:selectedSpace,id:target.recordId,revision:String(history.currentRevision)}),{signal});if(!valid())return false;
+        const latest=await client.request<PersonalRecordHistory>(api+"record-history?"+query,{signal});if(!valid())return false;
+        if(latest.currentRevision!==history.currentRevision||version.record.revision!==history.currentRevision||version.record.id!==target.recordId||version.record.spaceId!==selectedSpace)throw new Error("资料在核对期间变化。");
+        current=version.record;if(current.revision!==target.recordRevision)review="原资料已被修改。下面保留当前资料与恢复内容，尚未选择覆盖版本。";
+      }catch(error){if(!valid())return false;review=error instanceof Error?`原资料目前无法核实（可能已删除或离线）：${error.message}`:"原资料目前无法核实。";current=null;}
+    }
+    const after=await client.request<PersonalVaultStatus>(api+"vault",{signal});if(!valid())return false;
+    if(identity(after)!==identity(expected)){clearSensitive();throw new Error("核对期间身份或锁态变化，没有恢复明文。");}
+    setDraft({...value});setRestoredTarget(target);setEditing(!review&&target.kind==="record"?current:null);
+    setRecoveryReview(review?{message:review,current}:null);draftEvent.current=crypto.randomUUID();
+    setMessage("已恢复本机草稿到编辑器；没有发送或保存为正式资料。");return true;
   }
   const unlocked = vault?.state === "unlocked";
   if (unlocked && spaceId && historyRecord) return <PersonalHistory client={client} spaceId={spaceId} recordId={historyRecord} onClose={() => setHistoryRecord(null)} />;
@@ -212,7 +245,7 @@ export function Personal({ client }: { client: OwnerClient }) {
         {vault?.initialized ? <button className="btn" onClick={lock}>{t("owner.personal.lock")}</button> : null}</div></header>
     <p className="personal-notice">{t("owner.personal.boundary")}</p>
     <details><summary>当前资料节点</summary><p>连接地址：{client.base}</p><p>节点标识：{vault?.nodeId ?? "尚未创建资料库"}</p><p>资料保存在这个网关节点；此处不代表已启用跨设备同步或异地备份。</p></details>
-    <p>未保存内容仅在当前页面内存中。切到后台、锁定或离开页面会清除，请先保存；保存结果不确定时可保留原内容重试。</p>
+    <p>默认草稿仅在页面内存。可明确启用本浏览器加密草稿并等待保存完成；后台、锁定或离开页面会清除明文。正式资料保存仍需另行点击。</p>
     <p role="status" aria-live="polite">{busy ? t("owner.personal.loading") : message}</p>
     {!vault ? <p>{t("owner.personal.unavailable")}</p> : !unlocked ? <section className="personal-card"><h2>{vault.initialized ? t("owner.personal.unlock") : t("owner.personal.initialize")}</h2>
       <p>{t("owner.personal.recovery")}</p><form onSubmit={event => { event.preventDefault(); const secret = passphrase; const action = vault.initialized ? "unlock" : "initialize"; setPassphrase(""); setConfirmation(""); void run(async epoch => { const result = await post<PersonalVaultStatus>("vault", { action, passphrase: secret }); if (epoch !== generation.current) return; receiveStatus(result); await load(epoch); }); }}>
@@ -226,14 +259,16 @@ export function Personal({ client }: { client: OwnerClient }) {
         {spaceId ? <PersonalAttachments key={`attachments:${spaceId}:${vault.nodeId}:${vault.authorityEpoch}:${vault.vaultGeneration}:${vault.restrictionSequence}`} client={client} spaceId={spaceId} boundary={{ nodeId: vault.nodeId!, authorityEpoch: vault.authorityEpoch, vaultGeneration: vault.vaultGeneration, restrictionSequence: vault.restrictionSequence }} /> : null}
         {spaceId ? <PersonalImportPanel key={`${spaceId}:${vault.vaultGeneration}`} client={client} spaceId={spaceId} onCommitted={() => void run(epoch => load(epoch, spaceId, query))} /> : <p>正在读取个人空间…</p>}
         <div className="personal-columns"><section className="personal-card"><h2>{editing ? t("owner.personal.edit") : t("owner.personal.newRecord")}</h2>
-          <form onSubmit={event => { event.preventDefault(); void run(save); }}><fieldset disabled={busy || !spaceId}>
+          {vault.nodeId&&vault.ownerId&&spaceId?<PersonalRecordDrafts key={JSON.stringify([vault.nodeId,vault.ownerId,vault.vaultGeneration,vault.authorityEpoch,vault.restrictionSequence,vault.restoreQuarantined,spaceId])} scope={{nodeId:vault.nodeId,ownerId:vault.ownerId}} spaceId={spaceId} value={draft} target={draftTarget} onBusy={setDraftBusy} onRestore={restoreLocalDraft} onClear={()=>{setDraft(emptyDraft());setEditing(null);setRestoredTarget(null);setRecoveryReview(null);draftEvent.current=crypto.randomUUID();}}/>:null}
+          {recoveryReview&&<section aria-label="恢复资料待核对"><p role="alert">{recoveryReview.message}</p>{recoveryReview.current&&<><h3>当前节点资料 v{recoveryReview.current.revision}</h3><p className="personal-body">{recoveryReview.current.text}</p><p>用途：{recoveryReview.current.purposes.join("、")}</p></>}<p>下方编辑器保留恢复内容。需手动选择后再单独保存；不会自动覆盖当前资料。</p>{recoveryReview.current&&!vault.restoreQuarantined&&<button className="btn" disabled={busy||draftBusy} onClick={()=>{setEditing(recoveryReview.current);setRestoredTarget(null);setRecoveryReview(null);draftEvent.current=crypto.randomUUID();}}>我已核对，以当前版本继续编辑</button>}<button className="btn" disabled={busy||draftBusy||vault.restoreQuarantined} onClick={()=>{setEditing(null);setRestoredTarget(null);setRecoveryReview(null);draftEvent.current=crypto.randomUUID();}}>将恢复内容改为一条新资料草稿</button></section>}
+          <form onSubmit={event => { event.preventDefault(); void run(save); }}><fieldset disabled={busy || draftBusy || !spaceId}>
             <label htmlFor="personal-kind">{t("owner.personal.kind")}</label><select id="personal-kind" value={draft.kind} onChange={event => setDraft({ ...draft, kind: event.target.value as PersonalRecordKind })}>{kinds.map(kind => <option key={kind} value={kind}>{kindLabels[kind]}</option>)}</select>
             <label htmlFor="personal-key">{t("owner.personal.key")}</label><input id="personal-key" required maxLength={200} value={draft.semanticKey} onChange={event => setDraft({ ...draft, semanticKey: event.target.value })} />
             <label htmlFor="personal-text">{t("owner.personal.text")}</label><textarea id="personal-text" required rows={5} value={draft.text} onChange={event => setDraft({ ...draft, text: event.target.value })} />
             <label htmlFor="personal-purposes">{t("owner.personal.purposes")}</label><input id="personal-purposes" required value={draft.purposes} onChange={event => setDraft({ ...draft, purposes: event.target.value })} />
             <label htmlFor="personal-expiry">{t("owner.personal.expiry")}</label><input id="personal-expiry" type="datetime-local" required={draft.kind === "context"} value={draft.validUntil} onChange={event => setDraft({ ...draft, validUntil: event.target.value })} />
             <label htmlFor="personal-case">{t("owner.personal.case")}</label><input id="personal-case" maxLength={200} required={draft.kind === "case_requirement"} value={draft.caseId} onChange={event => setDraft({ ...draft, caseId: event.target.value })} />
-            <p>{t("owner.personal.ownerSource")}</p><div className="personal-actions"><button className="btn primary">{t("owner.personal.save")}</button>{editing ? <button className="btn" type="button" onClick={() => { setEditing(null); setDraft(emptyDraft()); }}>{t("owner.personal.cancelEdit")}</button> : null}</div>
+            <p>{t("owner.personal.ownerSource")}</p><div className="personal-actions"><button className="btn primary" disabled={!!recoveryReview}>{t("owner.personal.save")}</button>{editing ? <button className="btn" type="button" onClick={() => { setRestoredTarget(null);setRecoveryReview(null);setEditing(null); setDraft(emptyDraft()); }}>{t("owner.personal.cancelEdit")}</button> : null}</div>
           </fieldset></form></section>
           <section className="personal-card"><h2>{t("owner.personal.records")}</h2><form className="personal-search" onSubmit={event => { event.preventDefault(); void run(epoch => load(epoch, spaceId, query)); }}><label htmlFor="personal-query">{t("owner.personal.search")}</label><input id="personal-query" maxLength={200} value={query} disabled={busy} onChange={event => setQuery(event.target.value)} /><button className="btn" disabled={busy}>{t("owner.personal.searchButton")}</button></form>
             <div className="personal-actions"><button className="btn" disabled={busy || !spaceId} onClick={() => void run(async epoch => {
@@ -251,7 +286,7 @@ export function Personal({ client }: { client: OwnerClient }) {
             {searchResult?.state === "ready" ? <p>当前展示：{appliedQuery.current || "当前空间全部资料"}；已加载 {records.length} 条，每页最多 20 条。候选、冲突与过期资料保留状态标识，不表示可用于上下文。</p> : null}
             {searchResult?.state === "ready" && !records.length ? <p>{t("owner.personal.empty")}</p> : records.length ? <ul className="personal-records">{records.map(record => <li key={`${record.id}:${record.revision}`}><article><h3>{record.semanticKey}</h3><p className="personal-badge">{kindLabels[record.kind]} · {stateLabels[record.state]}{record.validUntil !== null && record.validUntil <= Date.now() ? " · 已过期" : ""}</p><p className="personal-body">{record.text}</p><p>{t("owner.personal.allowedFor")} {record.purposes.join("、")}</p><details><summary>{t("owner.personal.provenance")}</summary><dl><dt>来源</dt><dd>{actorLabels[record.source.actor]} · {record.source.namespace} / {record.source.eventId}</dd><dt>版本</dt><dd>{record.revision}</dd><dt>事项范围</dt><dd>{record.caseId ?? "当前空间"}</dd><dt>有效期</dt><dd>{record.validUntil === null ? "未设置" : new Date(record.validUntil).toLocaleString()}</dd><dt>派生来源</dt><dd>{record.source.derivedFrom.join("、") || "无"}</dd></dl></details>
               {record.state === "conflicted" ? <p>{t("owner.personal.conflict")}</p> : null}
-              <div className="personal-actions"><button className="btn" disabled={busy} onClick={() => edit(record)}>{t("owner.personal.edit")}</button><button className="btn" disabled={busy} onClick={() => { setDraft(emptyDraft()); setEditing(null); setDeleting(null); setPreview(null); cancelSearch(); setHistoryRecord(record.id); }}>版本历史</button>{record.state !== "confirmed" ? <button className="btn" disabled={busy} onClick={() => void run(epoch => recordAction(epoch, record, "confirm"))}>{t("owner.personal.confirm")}</button> : null}<button className="btn" disabled={busy} onClick={() => setDeleting(record)}>{t("owner.personal.delete")}</button></div>
+              <div className="personal-actions"><button className="btn" disabled={busy || draftBusy} onClick={() => edit(record)}>{t("owner.personal.edit")}</button><button className="btn" disabled={busy || draftBusy} onClick={() => { setRestoredTarget(null);setRecoveryReview(null);setDraft(emptyDraft()); setEditing(null); setDeleting(null); setPreview(null); cancelSearch(); setHistoryRecord(record.id); }}>版本历史</button>{record.state !== "confirmed" ? <button className="btn" disabled={busy} onClick={() => void run(epoch => recordAction(epoch, record, "confirm"))}>{t("owner.personal.confirm")}</button> : null}<button className="btn" disabled={busy} onClick={() => setDeleting(record)}>{t("owner.personal.delete")}</button></div>
               {deleting?.id === record.id ? <div role="group" aria-label={t("owner.personal.deleteConfirm")}><p>{t("owner.personal.deleteNotice")}</p><button className="btn" disabled={busy} onClick={() => void run(epoch => recordAction(epoch, record, "delete"))}>{t("owner.personal.deleteConfirm")}</button><button className="btn" disabled={busy} onClick={() => setDeleting(null)}>{t("owner.personal.cancel")}</button></div> : null}
             </article></li>)}</ul> : null}
             {searchResult?.state === "ready" && searchResult.nextCursor ? <button className="btn" disabled={busy} onClick={() => void run(epoch => searchPage(epoch, spaceId, appliedQuery.current, searchResult.nextCursor!))}>加载更多资料</button> : null}</section></div>

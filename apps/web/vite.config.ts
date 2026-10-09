@@ -1,3 +1,4 @@
+import { personalDraftOfflineShell } from "./draft-offline-plugin.js";
 import { defineConfig, type Plugin } from "vite";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
@@ -31,11 +32,11 @@ export default defineConfig(({ mode }) => {
     root: resolve(import.meta.dirname, mode),
     base: "./",
     publicDir: resolve(import.meta.dirname, "public"),
-    plugins: [...(mode === "device" ? [offlineShell()] : []), { name: "runtime-notice-inputs", generateBundle() {
+    plugins: [...(mode === "owner" ? [personalDraftOfflineShell()] : []),...(mode === "device" ? [offlineShell()] : []), { name: "runtime-notice-inputs", generateBundle() {
       const directory = resolve(import.meta.dirname, "dist"); mkdirSync(directory, { recursive: true });
       writeFileSync(resolve(directory, `${mode}-inputs.json`), JSON.stringify([...this.getModuleIds()].filter(id => id.includes("node_modules/") && !id.startsWith("\0"))));
     } }],
-    build: { outDir: resolve(import.meta.dirname, "dist", mode), emptyOutDir: true, sourcemap: true },
+    build: { rollupOptions: mode === "owner" ? { input: { owner: resolve(import.meta.dirname, "owner/index.html"), offline: resolve(import.meta.dirname, "owner/offline/index.html") } } : undefined, outDir: resolve(import.meta.dirname, "dist", mode), emptyOutDir: true, sourcemap: true },
     server: { host: "127.0.0.1", strictPort: true, port: mode === "device" ? 4173 : 4174 },
     preview: { host: "127.0.0.1", strictPort: true, port: mode === "device" ? 4173 : 4174 },
   };

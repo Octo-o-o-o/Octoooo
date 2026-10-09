@@ -1,4 +1,6 @@
 import { parsePersonalWriteBoundary } from "./personal-write-boundary-http.js";
+import type { PersonalHumanRuntime } from "./personal-human-runtime.js";
+import { personalHumanHttp } from "./personal-human-http.js";
 import type { PersonalMandates } from "../adapters/sqlite/personal-mandates.js";
 import { personalMandateHttp } from "./personal-mandate-http.js";
 import type { PersonalCases } from "../adapters/sqlite/personal-cases.js";
@@ -19,6 +21,7 @@ import { personalHttpRoutes } from "./personal-routes.js";
 
 /** Owner-only entrypoint. Existing device QueryGrants confer no personal-vault access. */
 export async function personalHttp(method: string, url: URL, context: {
+  human:PersonalHumanRuntime|null;
   owner(): void; importer: PersonalImport | null; vault: PersonalVault | null; dispatch: PersonalDispatch | null; readJson(): Promise<unknown>; reply(status: number, body: unknown): void;
   exporter: PersonalExport | null;
   cases: PersonalCases | null; mandates: PersonalMandates | null;
@@ -30,6 +33,7 @@ export async function personalHttp(method: string, url: URL, context: {
   const vault = context.vault;
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
+  if(["human-requests","human-history","human-version","human-sources","human-actions","decision-session"].includes(path))return personalHumanHttp(method,url,context);
   if (["mandates","mandate-actions","mandate-history","mandate-version"].includes(path)) return personalMandateHttp(method,url,context);
   if (["cases", "case-actions", "case-history", "case-version", "case-obligations", "case-obligation-actions", "case-obligation-history", "case-obligation-version"].includes(path)) return personalCaseHttp(method,url,context);
   if (["attachments", "attachment-content", "attachment-actions", "attachment-links"].includes(path)) return personalAttachmentHttp(method, url, context);

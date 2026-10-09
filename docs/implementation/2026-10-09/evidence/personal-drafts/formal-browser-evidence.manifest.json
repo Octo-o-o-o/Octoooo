@@ -1,0 +1,9 @@
+{
+  "run": "20261009T174946499320Z-drafts-formal-three-engines",
+  "fixtureDirectories": 30,
+  "bundleSHA256": "321d38b76cf5d6e624887ac5d1fd8ff13f382664f41e03141a90ce922d3185a0",
+  "zipSHA256": "6f38869cf5a4a4b90a243fe8bd987ab5067922d087e3223a7ddbb8f16d2382f7",
+  "members": 39,
+  "platform": "Windows desktop browsers, not physical mobile",
+  "testSourceChangedLater": "kill fixture empty catch now has explanatory comment; no changed action/assertion"
+}

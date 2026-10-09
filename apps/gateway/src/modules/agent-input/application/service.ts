@@ -106,6 +106,10 @@ export class AgentInputService {
     return (this.repository.sessions())
       .filter((s) => this.allowed(device, s.project_id)).map((s) => ({ ...s, steer: this.canSteer(device, s.project_id) }));
   }
+
+  /** Internal Owner-scoped native bridge; membership comes from persisted managed sessions, not caller source claims. */
+  nativeHumanChannel(projectId:string,nativeThreadId:string){const project=this.repository.project(projectId);if(!this.repository.ownsNative(project.id,nativeThreadId))throw new ApplicationError("原生线程不属于已登记控制实例","conflict");const adapter=this.adapter(project);adapter.checkTarget();if(!adapter.humanRequests)throw new ApplicationError("此连接器未启用原生本人回应","conflict");return adapter.humanRequests;}
+  closeNativeHumanRuntime(projectId:string):void{this.dropAdapter(this.repository.project(projectId));}
   private adapter(project: ControlProject): ControlConnector {
     let adapter = this.adapters.get(project.id);
     if (!adapter) {

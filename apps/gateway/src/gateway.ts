@@ -1,3 +1,4 @@
+import type { PersonalHumanRuntime } from "./gateway/personal-human-runtime.js";
 import type { PersonalMandates } from "./adapters/sqlite/personal-mandates.js";
 import type { AuthenticatedDesktopHost } from "./adapters/macos/local-protection.js";
 import type { PersonalCases } from "./adapters/sqlite/personal-cases.js";
@@ -109,6 +110,7 @@ export class Gateway {
   private personal: PersonalVault | null = null;
   private personalDispatch: PersonalDispatch | null = null;
   private personalMandates: PersonalMandates | null = null;
+  private personalHuman:PersonalHumanRuntime|null=null;
   private personalCases: PersonalCases | null = null;
   private readonly protocol: GatewayProtocolAdapter;
   private syncInternal: ConsistentSync | null = null;
@@ -248,6 +250,7 @@ export class Gateway {
       get personalAttachments() { return runtime().personalAttachments; },
       get personalDispatch() { return runtime().personalDispatch; },
       get personalMandates() { return runtime().personalMandates; },
+      get personalHuman() {return runtime().personalHuman;},
       get personalCases() { return runtime().personalCases; },
       get activities() { return runtime().activities; },
       get agentInputInternal() { return runtime().agentInputInternal; },
@@ -385,6 +388,7 @@ export class Gateway {
       this.personalDispatch = services.personalDispatch;
       this.personalMandates = services.personalMandates;
       this.personalCases = services.personalCases;
+      this.personalHuman=services.personalHuman;this.personalHuman.start(services.personalDispatch);
       this.sourceDeliveries = composeSourceDeliveries(this.config, store, this.activities, this.authorization, this.providers, async (activity, event) => {
         await this.activityDelivery().deliver({ changed: true, activity, event });
       });
@@ -653,6 +657,7 @@ export class Gateway {
 
   private async stopServices(errors: unknown[]): Promise<void> {
     await this.cleanupStep(errors, () => { this.personalLocalUnlock?.dispose?.(); });
+    await this.cleanupStep(errors,async()=>{const human=this.personalHuman;this.personalHuman=null;await human?.dispose();});
     await this.cleanupStep(errors, () => { const exporter = this.personalExport; this.personalExport = null; exporter?.dispose(); });
     await this.cleanupStep(errors, async () => { const attachments = this.personalAttachments; this.personalAttachments = null; await attachments?.dispose(); });
     await this.cleanupStep(errors, () => {

@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/api-entrypoints.test.ts" "tests/upgrade-traceability.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  01:59:35
+   Duration  8.04s (transform 187ms, setup 323ms, import 81ms, tests 7.65s, environment 0ms)
+

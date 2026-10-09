@@ -1,3 +1,5 @@
+export type * from "./native-human.js";
+import type { NativeHumanChannel } from "./native-human.js";
 export type ConnectorErrorCode = "native_rejected" | "unsupported_capability" | "duplicate_registration" | "target_mismatch";
 export class ConnectorError extends Error {
   constructor(readonly code: ConnectorErrorCode, message: string) { super(message); this.name = "ConnectorError"; }
@@ -47,6 +49,7 @@ export class UnsupportedCapability extends ConnectorError {
   constructor(capability: string) { super("unsupported_capability", `Connector 不支持能力: ${capability}`); }
 }
 export interface ControlConnector {
+  readonly humanRequests?: NativeHumanChannel | undefined;
   readonly stopped?: Promise<void> | undefined;
   prepare?(): Promise<unknown>;
   onInvalidated?(listener: (sessionId: string) => void): void;

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-human-source:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "coverage": {
+          "const": "connection_only"
+        },
+        "execution": {
+          "const": "not_performed"
+        }
+      },
+      "required": [
+        "id",
+        "caseId",
+        "spaceId",
+        "coverage",
+        "execution"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "localBinding": {
+          "const": "stopped"
+        },
+        "remoteState": {
+          "const": "unknown"
+        }
+      },
+      "required": [
+        "localBinding",
+        "remoteState"
+      ]
+    }
+  ]
+}

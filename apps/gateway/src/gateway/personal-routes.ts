@@ -1,4 +1,11 @@
 export const personalHttpRoutes = [
+ {method:"GET",url:"/v3/owner/personal/human-requests",useCase:"personal.humanRequests"},
+ {method:"GET",url:"/v3/owner/personal/human-history",useCase:"personal.humanHistory"},
+ {method:"GET",url:"/v3/owner/personal/human-version",useCase:"personal.humanVersion"},
+ {method:"POST",url:"/v3/owner/personal/human-sources",useCase:"personal.humanSource"},
+ {method:"POST",url:"/v3/owner/personal/human-actions",useCase:"personal.humanAction"},
+ {method:"POST",url:"/v3/owner/personal/decision-session",useCase:"personal.decisionSession"},
+
  {method:"GET",url:"/v3/owner/personal/mandates",useCase:"personal.mandates"},
  {method:"POST",url:"/v3/owner/personal/mandates",useCase:"personal.createMandate"},
  {method:"POST",url:"/v3/owner/personal/mandate-actions",useCase:"personal.mandateAction"},
