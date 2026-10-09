@@ -1,3 +1,8 @@
+import type {PersonalWorkspace} from "./adapters/sqlite/personal-workspace.js";
+import type {PersonalProductConnections} from "./adapters/sqlite/personal-product-connections.js";
+import type {PersonalConnectionTrials} from "./adapters/sqlite/personal-connection-trials.js";
+import type {PersonalConnections} from "./adapters/sqlite/personal-connections.js";
+import type {OwnedCodexConnections} from "./gateway/personal-connections-runtime.js";
 import type { PersonalKeyRotationJournal } from "./adapters/sqlite/personal-key-rotation-journal.js";
 import type {PersonalMcpIdentity} from "./adapters/sqlite/personal-mcp-identity.js";
 import type {PersonalMcpConsumer} from "./adapters/sqlite/personal-mcp-consumer.js";
@@ -117,6 +122,10 @@ export class Gateway {
   private personal: PersonalVault | null = null;
   private personalDispatch: PersonalDispatch | null = null;
   private personalMcpHttp:PersonalMcpHttpRuntime|null=null;
+  private personalProductConnections:PersonalProductConnections|null=null;
+  private personalConnectionTrials:PersonalConnectionTrials|null=null;
+  private personalConnections:PersonalConnections|null=null;
+  private personalConnectionsRuntime:OwnedCodexConnections|null=null;
   private personalMcpIdentity:PersonalMcpIdentity|null=null;
   private personalMcpConsumer:PersonalMcpConsumer|null=null;
   private personalMcpOAuthHttp:PersonalMcpOAuthHttp|null=null;
@@ -124,6 +133,7 @@ export class Gateway {
   private personalMandates: PersonalMandates | null = null;
   private personalHuman:PersonalHumanRuntime|null=null;
   private personalCases: PersonalCases | null = null;
+  private personalWorkspace: PersonalWorkspace | null = null;
   private readonly protocol: GatewayProtocolAdapter;
   private syncInternal: ConsistentSync | null = null;
   private usageInternal: UsageFacts | null = null;
@@ -263,12 +273,16 @@ export class Gateway {
       get personalAttachments() { return runtime().personalAttachments; },
       get personalDispatch() { return runtime().personalDispatch; },
       get personalMcpHttp(){return runtime().personalMcpHttp;},
+      get personalProductConnections(){return runtime().personalProductConnections;},
+      get personalConnectionTrials(){return runtime().personalConnectionTrials;},
+      get personalConnections(){return runtime().personalConnections;},
       get personalMcpIdentity(){return runtime().personalMcpIdentity;},
       get personalMcpOAuthHttp(){return runtime().personalMcpOAuthHttp;},
       get personalData() { return runtime().personalData; },
       get personalMandates() { return runtime().personalMandates; },
       get personalHuman() {return runtime().personalHuman;},
       get personalCases() { return runtime().personalCases; },
+      get personalWorkspace() { return runtime().personalWorkspace; },
       get activities() { return runtime().activities; },
       get agentInputInternal() { return runtime().agentInputInternal; },
       get assistantInternal() { return runtime().assistantInternal; },
@@ -404,10 +418,12 @@ export class Gateway {
       this.personalLocalUnlock = services.personalLocalUnlock;
       this.personalAttachments = services.personalAttachments;
       this.personalDispatch = services.personalDispatch;
+      this.personalProductConnections=services.personalProductConnections;this.personalConnectionTrials=services.personalConnectionTrials;this.personalConnections=services.personalConnections;this.personalConnectionsRuntime=services.personalConnectionsRuntime;
       this.personalMcpHttp=services.personalMcpHttp;this.personalMcpIdentity=services.personalMcpIdentity;this.personalMcpConsumer=services.personalMcpConsumer;this.personalMcpOAuthHttp=services.personalMcpOAuthHttp;
       this.personalData = services.personalData;
     this.personalMandates = services.personalMandates;
       this.personalCases = services.personalCases;
+      this.personalWorkspace = services.personalWorkspace;
       this.personalHuman=services.personalHuman;this.personalHuman.start(services.personalDispatch);
       this.sourceDeliveries = composeSourceDeliveries(this.config, store, this.activities, this.authorization, this.providers, async (activity, event) => {
         await this.activityDelivery().deliver({ changed: true, activity, event });
@@ -676,6 +692,7 @@ export class Gateway {
   }
 
   private async stopServices(errors: unknown[]): Promise<void> {
+    await this.cleanupStep(errors,async()=>{const connections=this.personalConnections,runtime=this.personalConnectionsRuntime;this.personalConnections=null;this.personalConnectionsRuntime=null;this.personalConnectionTrials=null;this.personalProductConnections=null;connections?.dispose();await runtime?.dispose();});
     await this.cleanupStep(errors,()=>{const http=this.personalMcpHttp;this.personalMcpHttp=null;http?.dispose();const identity=this.personalMcpIdentity;this.personalMcpIdentity=null;this.personalMcpOAuthHttp=null;this.personalMcpConsumer=null;identity?.dispose();});
     await this.cleanupStep(errors, () => { this.personalLocalUnlock?.dispose?.(); });
     await this.cleanupStep(errors,async()=>{const human=this.personalHuman;this.personalHuman=null;await human?.dispose();});
@@ -683,7 +700,7 @@ export class Gateway {
     await this.cleanupStep(errors, async () => { const attachments = this.personalAttachments; this.personalAttachments = null; await attachments?.dispose(); });
     await this.cleanupStep(errors, () => {
       const personal = this.personal;
-      this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalData = null;this.personalMandates = null; this.personalImport = null; this.personalRotation = null; this.personalLocalUnlock = null;
+      this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalWorkspace = null; this.personalData = null;this.personalMandates = null; this.personalImport = null; this.personalRotation = null; this.personalLocalUnlock = null;
       personal?.dispose();
     });
     errors.push(...await this.workers.stop());

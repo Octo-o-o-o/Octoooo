@@ -1,0 +1,16 @@
+artifacts/w09-server-connectors-development/opencode-contract.ts(5,15): error TS2351: This expression is not constructable.
+  Type 'typeof import("C:/WorkSpace/Octoooo/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/2020")' has no construct signatures.
+artifacts/w09-server-connectors-development/opencode-contract.ts(8,277): error TS2345: Argument of type 'ValidateFunction<unknown> | undefined' is not assignable to parameter of type 'ValidateFunction<unknown>'.
+  Type 'undefined' is not assignable to type 'ValidateFunction<unknown>'.
+artifacts/w09-server-connectors-development/opencode-contract.ts(8,289): error TS2722: Cannot invoke an object which is possibly 'undefined'.
+artifacts/w09-server-connectors-development/opencode-contract.ts(13,82): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+artifacts/w09-server-connectors-development/opencode-owned-http.ts(1,23): error TS2591: Cannot find name 'node:http'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+artifacts/w09-server-connectors-development/opencode-owned-http.ts(22,243): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+artifacts/w09-server-connectors-development/opencode-owned-http.ts(22,279): error TS7006: Parameter 'response' implicitly has an 'any' type.
+artifacts/w09-server-connectors-development/opencode-owned-http.ts(25,19): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+artifacts/w09-server-connectors-development/opencode-owned-http.ts(25,68): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+artifacts/w09-server-connectors-development/opencode-owned-http.ts(26,195): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+artifacts/w09-server-connectors-development/owned-http.test.ts(1,48): error TS2591: Cannot find name 'node:http'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+artifacts/w09-server-connectors-development/owned-http.test.ts(6,41): error TS7006: Parameter '_request' implicitly has an 'any' type.
+artifacts/w09-server-connectors-development/owned-http.test.ts(6,50): error TS7006: Parameter 'response' implicitly has an 'any' type.
+artifacts/w09-server-connectors-development/owned-http.test.ts(12,106): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.

@@ -1,3 +1,5 @@
+import {CodexLogin} from "./codex-login.js";
+import { validateCodexLifecycleResponse } from "./codex-lifecycle-validation.js";
 import { CodexHumanRequests } from "./codex-human-requests.js";
 import { WebSocket, type RawData } from "ws";
 import { CodexStdio, ownedRuntime, stdioProfile } from "./codex-stdio.js";
@@ -37,10 +39,13 @@ export class CodexControl implements AgentControl {
   private readonly ready: Promise<void>;
   private invalidated: ((threadId: string) => void) | undefined;
   onInvalidated(listener: (threadId: string) => void): void { this.invalidated = listener; }
+  private serverIdentity:unknown;
+  private readonly login=new CodexLogin();
+  private accountEpoch=0;
   private sequence = 0;
   private closed = false;
   private readonly pending = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>();
-  constructor(private readonly endpoint: string, options: { humanRequests?: boolean } = {}) {
+  constructor(private readonly endpoint: string, private readonly options: { humanRequests?: boolean; lifecycleSchemas?: boolean } = {}) {
     const url = new URL(endpoint);
     if(options.humanRequests===true&&url.protocol!=="stdio:")throw new ClientError("原生回应只允许独占受管stdio实例，loopback不是来源身份",409);
     if (url.protocol !== "stdio:" && (url.protocol !== "ws:" || !["127.0.0.1", "[::1]"].includes(url.hostname) || url.username || url.password || url.search || url.hash || url.pathname !== "/")) {
@@ -55,6 +60,8 @@ export class CodexControl implements AgentControl {
       try {
         if (this.closed) return;
         const value = JSON.parse(wire.toString()) as { id?: number | string; method?: string; params?: {threadId?:unknown}; result?: unknown; error?: unknown };
+        if(value.id===undefined&&value.method==='account/updated'&&this.options.lifecycleSchemas){validateCodexLifecycleResponse(value.method,value.params);this.accountEpoch++;return;}
+        if(value.id===undefined&&value.method==='account/login/completed'&&this.options.lifecycleSchemas){this.login.receive(value.params);return;}
         // Explicitly enabled channel stores the full pending request. It never auto-approves.
         if (this.humanRequests?.receive(value)) return;
         // Unsupported native request kinds still fail closed.
@@ -78,7 +85,7 @@ export class CodexControl implements AgentControl {
       this.socket.once("close", () => reject(new ClientError("控制实例离线", 503)));
       this.socket.once("error", () => reject(new ClientError("控制实例离线", 503)));
     }).then(async () => {
-      await this.rpc("initialize", { clientInfo: { name: "anyvia_control", version: "1.0.0" } });
+      this.serverIdentity=await this.rpc("initialize", { clientInfo: { name: "anyvia_control", version: "1.0.0" } });
       this.socket.send(JSON.stringify({ method: "initialized", params: {} }));
     });
     void this.ready.catch(() => this.close());
@@ -92,7 +99,7 @@ export class CodexControl implements AgentControl {
         reject(new ClientError("原生响应超时，送达结果需要核对", 503));
       }, 10000);
       this.pending.set(id, {
-        resolve: (value) => { clearTimeout(timer); resolve(value); },
+        resolve: (value) => { clearTimeout(timer); try { if(this.options.lifecycleSchemas)validateCodexLifecycleResponse(method,value);resolve(value); } catch(error) { reject(error); } },
         reject: (error) => { clearTimeout(timer); reject(error); },
       });
       this.socket.send(JSON.stringify({ id, method, params }), (error) => {
@@ -112,10 +119,10 @@ export class CodexControl implements AgentControl {
       ...(typeof turn.itemsView === "string" ? { itemsView: turn.itemsView } : {}),
     };
   }
-  private async thread(method: string, params: unknown): Promise<NativeThread> {
-    await this.ready;
+  private async thread(method: string, params: unknown,guard?:()=>void,verify?:(result:unknown)=>void): Promise<NativeThread> {
+    await this.ready;guard?.();
     const result = await this.rpc(method, params) as { thread?: NativeThread };
-    const thread = result?.thread;
+    verify?.(result);const thread = result?.thread;
     if (!thread || typeof thread.id !== "string" || typeof thread.cwd !== "string" || typeof thread.status?.type !== "string" || (thread.turns !== undefined && !Array.isArray(thread.turns))) {
       throw new ClientError("原生会话响应无效，需要核对", 503);
     }
@@ -130,6 +137,28 @@ export class CodexControl implements AgentControl {
     const config=Object.fromEntries(["model","model_reasoning_effort","sandbox_mode","approval_policy","web_search","features"].map(key=>[key,c[key]]));
     const responseMcp = await this.rpc("mcpServerStatus/list", {}) as {data?: unknown[];nextCursor?:unknown};
     return {runtime,config,mcp:{count:Array.isArray(responseMcp.data)?responseMcp.data.length:null,complete:responseMcp.nextCursor===null}};
+  }
+  /** Read-only probe of this exclusively owned child, not a model-access or task-success assertion. */
+  /** Call only after the Owner lifecycle ticket has been persisted. Never called by diagnostics. */
+  connectionAccountEpoch(){if(!this.connectionRuntimeAlive()||!this.login.authenticated())throw new ClientError("没有本实例已完成的官方配对",409);return this.accountEpoch;}
+  async connectionModels(guard:()=>void){await this.ready;guard();const result=await this.rpc('model/list',{limit:50,includeHidden:false}) as {data:Array<{id:string;model:string;displayName:string}>};guard();if(result.data.length>50)throw new ClientError("官方模型目录超出请求上限",422);return result.data.map(m=>({id:m.model,label:m.displayName}));}
+  createConnectionTrial(cwd:string,model:string,guard:()=>void){return this.thread('thread/start',{cwd,model,sandbox:'read-only',approvalPolicy:'never',ephemeral:true},guard,value=>{const result=value as {model?:unknown;sandbox?:{type?:unknown;networkAccess?:unknown};approvalPolicy?:unknown};if(result.model!==model||result.sandbox?.type!=='readOnly'||result.sandbox.networkAccess!==false||result.approvalPolicy!=='never')throw new ClientError("试运行实际模型或隔离策略不符",409);});}
+  async appendConnectionTrial(id:string,text:string,guard:()=>void){await this.ready;guard();const result=await this.rpc('turn/start',{threadId:id,approvalPolicy:'never',sandboxPolicy:{type:'readOnly',networkAccess:false},input:[{type:'text',text,text_elements:[]}]}) as {turn:{id:string}};if(typeof result.turn?.id!=='string')throw new ClientError("试运行接受回执无效",409);return result.turn.id;}
+  connectionRuntimeAlive():boolean{return !this.closed&&this.socket instanceof CodexStdio&&!!ownedRuntime(this.endpoint);}
+  async beginConnectionLogin(){
+    await this.ready;if(!this.options.lifecycleSchemas||!(this.socket instanceof CodexStdio)||!ownedRuntime(this.endpoint))throw new ClientError("Official pairing requires the pinned owned instance",409);
+    await this.prepare();this.login.start();
+    try{return this.login.accept(await this.rpc('account/login/start',{type:'chatgptDeviceCode'}));}catch(error){this.login.cancel();this.close();throw error;}
+  }
+  connectionLoginStatus(id:string){if(this.closed)throw new ClientError("Official pairing instance has exited",409);return this.login.inspect(id);}
+  async cancelConnectionLogin(id:string){this.login.inspect(id);this.login.cancel();try{await this.rpc('account/login/cancel',{loginId:id});}finally{this.close();await this.stopped;}}
+  async connectionDiagnostic():Promise<unknown>{
+    await this.ready;
+    if(!(this.socket instanceof CodexStdio)||!ownedRuntime(this.endpoint))throw new ClientError("Only the owned stdio instance may be diagnosed",409);
+    const preparation=await this.prepare();
+    const account=await this.rpc("account/read",{refreshToken:false});
+    if(!ownedRuntime(this.endpoint))throw new ClientError("Owned instance changed during diagnostic",409);
+    return {initialize:this.serverIdentity,preparation,account,taskRoundTrip:"not_run"};
   }
   create(cwd: string): Promise<NativeThread> {
     if (this.socket instanceof CodexStdio && stdioProfile(this.endpoint).profile.cwd !== cwd) throw new ClientError("私有实例工作区不匹配");
@@ -177,7 +206,7 @@ export class CodexControl implements AgentControl {
   }
   close(): void {
     if (this.closed) return;
-    this.closed = true; this.humanRequests?.close();
+    this.closed = true; this.login.cancel(); this.humanRequests?.close();
     for (const waiter of this.pending.values()) waiter.reject(new ClientError("控制连接中断，送达结果需要核对", 503));
     this.pending.clear(); this.socket.terminate();
   }

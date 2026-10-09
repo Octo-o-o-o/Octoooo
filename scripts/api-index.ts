@@ -8,6 +8,8 @@ interface Entry { id: string; transport: string; method?: string; entry: string;
 type Json = Record<string, unknown>;
 const reference = (name: string) => ({ $ref: `../contracts/${name}.schema.json` });
 const responseContracts: Record<string, string> = {
+ "personal.productConnectionsRead":"owner/personal-product-connections","personal.productConnectionsMutation":"owner/personal-product-connections",
+ "personal.connectionsList":"owner/personal-connections","personal.connectionsMutation":"owner/personal-connections",
  "personal.candidatePermissions":"owner/personal-candidate-permissions", "personal.candidatePermissionWrite":"owner/personal-candidate-permission",
  "personal.humanDraft":"owner/personal-human-draft",
  "personal.saveHumanDraft":"owner/personal-human-draft",
@@ -29,6 +31,7 @@ const responseContracts: Record<string, string> = {
  "personal.mandates":"owner/personal-mandates","personal.createMandate":"owner/personal-mandate","personal.mandateAction":"owner/personal-mandate","personal.mandateHistory":"owner/personal-mandate-history","personal.mandateVersion":"owner/personal-mandate-version","personal.mandateBudget":"owner/personal-mandate-budget","personal.mandatePreview":"owner/personal-mandate-preview",
  "personal.obligations":"owner/personal-obligations", "personal.createObligation":"owner/personal-obligation", "personal.obligationAction":"owner/personal-obligation", "personal.obligationHistory":"owner/personal-obligation-history", "personal.obligationVersion":"owner/personal-obligation-version",
   "personal.cases":"owner/personal-cases", "personal.createCase":"owner/personal-case", "personal.caseAction":"owner/personal-case-action", "personal.caseHistory":"owner/personal-case-history", "personal.caseVersion":"owner/personal-case-version",
+  "personal.workspaceHistory":"owner/personal-workspace-history", "personal.workspacePending":"owner/personal-workspace-pending",
   "personal.keyRotationStatus":"owner/personal-key-rotation", "personal.keyRotation":"owner/personal-key-rotation",
   "personal.localUnlockStatus": "owner/personal-local-unlock", "personal.localUnlockManage": "owner/personal-local-unlock",
   "personal.attachmentLinks": "owner/personal-attachment-links", "personal.changeAttachmentLinks": "owner/personal-attachment-links",
@@ -95,7 +98,7 @@ function contractLinks(root: string, path: string): Json {
     fixtures = ["protocol/docs/contracts/source-delivery/fixtures.json", "protocol/docs/contracts/source-delivery/jcs-vectors.json"];
   } else if (path.startsWith("owner/personal-")) {
     consumers = ["apps/gateway/src/gateway/personal-http.ts", "apps/web/src/owner/client.ts", "apps/web/src/owner/responses.ts"];
-    tests = path.includes("candidate-permission") ? ["tests/personal-controlled-tools.test.ts", "tests/personal-controlled-reports.test.ts", "tests/personal-controlled-tools-ui.test.ts"] : path.includes("key-rotation") ? ["tests/personal-key-rotation-journal.test.ts", "tests/personal-key-rotation-http.test.ts", "tests/personal-key-rotation-owner-ui.test.ts"] : path.includes("personal-mcp") ? ["tests/personal-mcp-identity.test.ts", "tests/personal-mcp-identity-http.test.ts", "tests/personal-mcp-identity-ui.test.ts"]
+    tests = path.includes("workspace-") ? ["tests/personal-workspace-history.test.ts", "tests/personal-workspace-gateway.test.ts", "tests/personal-workspace-ui.test.ts"] : path.includes("candidate-permission") ? ["tests/personal-controlled-tools.test.ts", "tests/personal-controlled-reports.test.ts", "tests/personal-controlled-tools-ui.test.ts"] : path.includes("key-rotation") ? ["tests/personal-key-rotation-journal.test.ts", "tests/personal-key-rotation-http.test.ts", "tests/personal-key-rotation-owner-ui.test.ts"] : path.includes("personal-mcp") ? ["tests/personal-mcp-identity.test.ts", "tests/personal-mcp-identity-http.test.ts", "tests/personal-mcp-identity-ui.test.ts"]
       : path.includes("local-unlock") ? ["tests/personal-local-unlock.test.ts", "tests/personal-local-unlock-gateway.test.ts", "tests/personal-local-unlock-ui.test.ts"]
       : path.includes("personal-case") ? ["tests/personal-cases.test.ts", "tests/personal-cases-gateway.test.ts", "tests/personal-cases-boundary.test.ts", "tests/personal-cases-ui.test.ts"]
       : path.includes("attachment") ? ["tests/personal-attachments.test.ts", "tests/personal-attachments-gateway.test.ts", "tests/personal-attachments-ui.test.ts"]

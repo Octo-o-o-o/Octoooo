@@ -1,0 +1,27 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts (2 tests | 1 failed) 4159ms
+   × UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back 1664ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts > UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back
+Error: locator.waitFor: Error: strict mode violation: getByText('PUBLIC original case 3', { exact: true }) resolved to 2 elements:
+    1) <p class="workspace-excerpt">PUBLIC original case 3</p> aka getByRole('paragraph').filter({ hasText: 'PUBLIC original case' })
+    2) <p class="workspace-excerpt">PUBLIC original case 3</p> aka getByText('PUBLIC original case').nth(1)
+
+Call log:
+[2m  - waiting for getByText('PUBLIC original case 3', { exact: true }) to be visible[22m
+
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:34:96
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  06:13:19
+   Duration  10.20s (transform 1.88s, setup 0ms, import 5.84s, tests 4.16s, environment 0ms)
+

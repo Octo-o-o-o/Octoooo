@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w07-product-connections-development/personal-product-connections.test.ts (9 tests | 1 failed) 1605ms
+   × UPGRADE.T06.138 restore registry actually quarantines product connections without reviving OAuth authority 147ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w07-product-connections-development/personal-product-connections.test.ts > UPGRADE.T06.138 restore registry actually quarantines product connections without reviving OAuth authority
+ClientError: temporarily_unavailable
+ ❯ McpIdentityStorage.boundary apps/gateway/src/adapters/sqlite/mcp-identity-storage.ts:18:127
+
+ ❯ McpIdentityStorage.assert apps/gateway/src/adapters/sqlite/mcp-identity-storage.ts:19:60
+ ❯ artifacts/w07-product-connections-development/personal-mcp-identity.ts:43:133
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:98:37
+ ❯ PersonalMcpIdentity.ownerConnectionBinding artifacts/w07-product-connections-development/personal-mcp-identity.ts:43:91
+ ❯ PersonalProductConnections.view artifacts/w07-product-connections-development/personal-product-connections.ts:21:120
+ ❯ artifacts/w07-product-connections-development/personal-product-connections.ts:24:1718
+ ❯ artifacts/w07-product-connections-development/personal-product-connections.ts:24:1699
+ ❯ sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  06:28:39
+   Duration  4.41s (transform 432ms, setup 149ms, import 2.46s, tests 1.60s, environment 0ms)
+

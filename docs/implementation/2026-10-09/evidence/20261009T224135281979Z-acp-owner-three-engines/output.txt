@@ -1,0 +1,1 @@
+{"folder":"C:\\WorkSpace\\Octoooo\\artifacts\\w08-acp-development\\verification-20261009T224137885Z","exit":0,"stable":true}

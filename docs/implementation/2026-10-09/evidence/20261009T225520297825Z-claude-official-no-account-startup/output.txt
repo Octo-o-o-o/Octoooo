@@ -1,0 +1,16 @@
+file:///C:/WorkSpace/Octoooo/artifacts/w08-claude-development/probe.mjs:8
+try{warm=await startup({initializeTimeoutMs:20000,options:{pathToClaudeCodeExecutable:binary,cwd,env,settingSources:[],persistSession:false,tools:[],disallowedTools:['*'],allowedTools:[],mcpServers:{},strictMcpConfig:true,plugins:[],permissionMode:'default',canUseTool:async()=>({behavior:'deny',message:'Diagnostic profile rejects tools'}),hooks:{PreToolUse:[{hooks:[async()=>({hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:'deny',permissionDecisionReason:'Diagnostic profile rejects tools'}})]}]},});result.nativeStartup='initialized';}catch(e){result.nativeStartup='failed';result.error=String(e);}finally{if(warm)await warm[Symbol.asyncDispose]();writeFileSync(join(base,'report.json'),JSON.stringify(result,null,2));console.log(JSON.stringify({report:join(base,'report.json'),...result}));}if(result.nativeStartup!=='initialized')process.exitCode=1;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ^
+
+SyntaxError: Unexpected token ')'
+    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:110:18)
+    at #translate (node:internal/modules/esm/loader:559:20)
+    at afterLoad (node:internal/modules/esm/loader:612:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:617:12)
+    at #createModuleJob (node:internal/modules/esm/loader:640:36)
+    at #getJobFromResolveResult (node:internal/modules/esm/loader:353:34)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:321:41)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:680:25)
+
+Node.js v22.23.2

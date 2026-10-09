@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-product-connections.test.ts" "tests/personal-product-connections-http.test.ts" "tests/personal-connections-recovery.test.ts" "tests/personal-connections.test.ts" "tests/personal-connection-trials.test.ts" "tests/codex-lifecycle-validation.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  6 passed (6)
+      Tests  39 passed (39)
+   Start at  06:45:38
+   Duration  22.09s (transform 3.87s, setup 863ms, import 13.67s, tests 18.46s, environment 1ms)
+

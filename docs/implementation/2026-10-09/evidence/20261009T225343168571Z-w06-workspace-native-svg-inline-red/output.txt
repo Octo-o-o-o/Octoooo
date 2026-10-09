@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts (7 tests | 1 failed | 6 skipped) 2540ms
+   × UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape 2539ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts > UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:96:105
+
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:96:6
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  06:53:53
+   Duration  11.11s (transform 2.66s, setup 0ms, import 8.32s, tests 2.54s, environment 0ms)
+

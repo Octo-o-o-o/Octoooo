@@ -1,0 +1,1 @@
+{"test":"UPGRADE.T06.925","elapsedMs":506,"result":"pass","signal":"SIGKILL"}

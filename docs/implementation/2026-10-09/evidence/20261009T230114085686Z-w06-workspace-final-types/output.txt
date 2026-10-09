@@ -1,0 +1,4 @@
+artifacts/w06-workspace-projection-development/tests/workspace-browser-fixture.ts(45,25): error TS2379: Argument of type '{ host: string; port: number; databasePath: string; eventLogPath: string; providerInventoryPath: string; sourceToken: string; ownerToken: string; pairingTtlMs: number; maxBodyBytes: number; callback: null; ntfy: null; serveWeb: boolean; webRoot: string | undefined; allowedOrigins: string[]; personalWebAuthn: { ...; ...' is not assignable to parameter of type 'GatewayConfig' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'webRoot' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.

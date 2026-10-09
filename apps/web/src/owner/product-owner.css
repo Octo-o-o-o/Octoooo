@@ -1,0 +1,42 @@
+html[data-product="owner"][data-skin="paper"]{
+  --bg:#F7F5F0;--bg-grad:none;--panel:#fffdfa;--panel-2:#f0ede5;--text:#202320;
+  --muted:#5e625d;--faint:#686c66;--border:#dcded5;--border-strong:#b8bcb3;
+  --accent:#9E4F33;--accent-contrast:#ffffff;--accent-soft:#B7654614;
+  --font-display:var(--font-ui);--radius-s:10px;--radius-m:14px;--radius-l:18px;
+}
+.owner-product-nav{display:grid;gap:14px;min-width:0;width:100%}
+.owner-product-brand{display:flex;align-items:center;gap:12px;font-size:.9rem;color:var(--muted)}
+.owner-product-brand img{width:46px;height:38px;object-fit:contain}
+.owner-primary-pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.owner-primary-pages button{min-height:48px;min-width:0;padding:8px 5px;white-space:normal}
+.owner-other-pages{width:100%;font-size:.95rem}.owner-other-pages summary{min-height:44px;display:list-item;padding-block:10px;cursor:pointer}
+.owner-other-pages>div{display:flex;flex-wrap:wrap;gap:8px;padding-block:10px}
+html[data-product="owner"] .product-nav:has(.owner-product-nav){display:flex;flex-direction:column;align-items:stretch;overflow:visible;white-space:normal}
+html[data-product="owner"] .workspace-space-control{min-width:0;flex:1}
+html[data-product="owner"] .workspace-selector select{width:100%;max-width:100%}
+html[data-product="owner"] .workspace-selector{padding-block:8px;border-block:1px solid var(--border)}
+@media(min-width:1000px){.owner-primary-pages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Keep the selected space readable in both the narrow sidebar and the phone header. */
+html[data-product="owner"] .workspace-space-control{flex-basis:100%}
+html[data-product="owner"] .workspace-selector>button{min-height:44px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-s);background:var(--panel);color:var(--text)}
+html[data-product="owner"] .product-shell .owner-other-pages{margin-block:0;padding-bottom:0}
+html[data-product="owner"] .product-shell .owner-primary-pages button{margin-inline-start:0}
+html[data-product="owner"] .workspace-records button{padding:8px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-s);background:var(--panel);color:var(--text)}
+html[data-product="owner"] .workspace-records button[aria-pressed="true"]{background:var(--accent);color:var(--accent-contrast)}
+html[data-product="owner"] .product-shell .workspace-event-list,html[data-product="owner"] .product-shell .workspace-event-grid{padding-left:0}
+@media(max-width:959px){
+ html[data-product="owner"] .product-header{min-height:64px;padding-block:12px;gap:8px}
+ html[data-product="owner"] .product-header>span{display:none}
+ html[data-product="owner"] .product-header p{flex-basis:auto;order:0;margin:0}
+ html[data-product="owner"] .owner-product-nav{gap:8px}
+ html[data-product="owner"] .owner-product-brand{font-size:.8rem}
+ html[data-product="owner"] .owner-product-brand img{width:32px;height:26px}
+ html[data-product="owner"] .product-nav:has(.owner-product-nav){padding-block:10px;gap:8px}
+ html[data-product="owner"] .workspace-selector{align-items:end;gap:6px}
+ html[data-product="owner"] .workspace-space-control{flex-basis:55%}
+ html[data-product="owner"] .workspace-selector>button{flex:1}
+ html[data-product="owner"] .workspace-space-control label{margin-bottom:0}
+ html[data-product="owner"] .workspace-space-control select{margin-top:4px}
+ html[data-product="owner"] .product-shell main{padding-top:8px}
+ html[data-product="owner"] .workspace-records{padding:12px 0}
+}

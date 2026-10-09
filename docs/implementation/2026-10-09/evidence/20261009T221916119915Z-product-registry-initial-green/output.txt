@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w07-product-connections-development/personal-product-connections.test.ts (5 tests | 3 failed) 897ms
+   × UPGRADE.T06.132 one installation cannot masquerade as another product and pause invalidates every old local family 185ms
+   × UPGRADE.T06.133 lifecycle audit failure rolls back family revocation and authority epoch in the same business transaction 166ms
+   × UPGRADE.T06.134 old-node boundary and AEAD metadata tampering cannot revoke a different family 150ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w07-product-connections-development/personal-product-connections.test.ts > UPGRADE.T06.132 one installation cannot masquerade as another product and pause invalidates every old local family
+ClientError: 资料写入边界须在事务内核验
+ ❯ PersonalVault.assertOwnerWriteBoundary apps/gateway/src/adapters/sqlite/personal-vault.ts:495:39
+    493|   /** Mandatory external Owner boundary. Never capture a newer status …
+    494|   assertOwnerWriteBoundary(expected: PersonalWriteBoundary): void {
+    495|     if (!this.db.inTransaction) throw new ClientError("资料写入边界须在事务内核验",…
+       |                                       ^
+    496|     if (!expected || typeof expected !== "object" || Array.isArray(exp…
+    497|       Object.keys(expected).some(key => !["nodeId", "authorityEpoch", …
+ ❯ PersonalProductConnections.boundary artifacts/w07-product-connections-development/personal-product-connections.ts:14:62
+ ❯ PersonalProductConnections.restrict artifacts/w07-product-connections-development/personal-product-connections.ts:21:193
+ ❯ artifacts/w07-product-connections-development/personal-product-connections.test.ts:12:535
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  artifacts/w07-product-connections-development/personal-product-connections.test.ts > UPGRADE.T06.133 lifecycle audit failure rolls back family revocation and authority epoch in the same business transaction
+AssertionError: expected [Function] to throw error including 'public audit failure' but got '资料写入边界须在事务内核验'
+
+Expected: "public audit failure"
+Received: "资料写入边界须在事务内核验"
+
+ ❯ artifacts/w07-product-connections-development/personal-product-connections.test.ts:13:637
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  artifacts/w07-product-connections-development/personal-product-connections.test.ts > UPGRADE.T06.134 old-node boundary and AEAD metadata tampering cannot revoke a different family
+AssertionError: expected [Function] to throw error including '身份损坏' but got '资料写入边界须在事务内核验'
+
+Expected: "身份损坏"
+Received: "资料写入边界须在事务内核验"
+
+ ❯ artifacts/w07-product-connections-development/personal-product-connections.test.ts:14:633
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 2 passed (5)
+   Start at  06:19:19
+   Duration  2.02s (transform 328ms, setup 192ms, import 691ms, tests 897ms, environment 0ms)
+

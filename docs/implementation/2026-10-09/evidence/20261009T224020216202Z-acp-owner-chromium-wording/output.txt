@@ -1,0 +1,73 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/acp.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/index.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/zod.gen.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema-deserialize.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/jsonrpc.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/line-buffer.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream-limits.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/guards.gen.js" points to missing source files
+ ❯ artifacts/w08-acp-development/tests/acp-owner.browser.ts (1 test | 1 failed) 16010ms
+   × UPGRADE.T06.918 real Owner entry diagnoses and authenticates a managed ACP child without claiming account or sandbox 16008ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-acp-development/tests/acp-owner.browser.ts > UPGRADE.T06.918 real Owner entry diagnoses and authenticates a managed ACP child without claiming account or sandbox
+AssertionError: expected '跳到内容\nAnyvia\n\n已连接\n\n搜索事项与页面\n你的资料、…' to contain '请先解锁当前节点'
+
+- Expected
++ Received
+
+- 请先解锁当前节点
++ 跳到内容
++ Anyvia
++
++ 已连接
++
++ 搜索事项与页面
++ 你的资料、事项与回应
++ 记录
++ 待回应
++ 我的事项
++ 我的资料
++ 更多功能与设置
++ 本人回应身份与设置
++ 连接中心
++ MCP连接
++ 操作设备
++ 配对与设备
++ 管理授权
++ 设备历史
++ 回复收件箱
++ 通知场景
++ AI 消耗
++ 语音服务
++ 形象制作
++ 飞书渠道
++ 设置
++ 刷新空间状态
++ 刷新设备
++ 锁定
++ 连接中心
++
++ 请先读取当前节点与空间。连接不会自动获得资料或行动许可。
++
++ 打开我的资料
+
+ ❯ artifacts/w08-acp-development/tests/acp-owner.browser.ts:29:106
+
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w08-acp-development/tests/acp-owner.browser.ts:29:34
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  06:40:23
+   Duration  22.76s (transform 2.23s, setup 0ms, import 6.53s, tests 16.01s, environment 0ms)
+

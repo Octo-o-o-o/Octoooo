@@ -8550,6 +8550,248 @@
           }
         ]
       }
+    },
+    "/v3/owner/personal/connections": {
+      "get": {
+        "operationId": "personal.connectionsList",
+        "summary": "personal.connectionsList",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.connectionsList",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-connections.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-connections-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Bounded authenticated list; historical account observation separated from current owned process liveness"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-connections.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.connectionsMutation",
+        "summary": "personal.connectionsMutation",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.connectionsMutation",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-connections.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-connections-http.ts",
+        "x-write-upper-bound": [
+          "personal_connections",
+          "personal_connection_versions",
+          "personal_connection_attempts",
+          "personal_connection_state",
+          "personal_objects",
+          "personal_audit",
+          "personal_vault_clock",
+          "personal_connection_trials",
+          "personal_dispatches",
+          "personal_dispatch_clock",
+          "agent_projects",
+          "agent_sessions"
+        ],
+        "x-side-effects": [
+          "Owner captured boundary; AEAD/CAS lifecycle and read-only signed history pages; dedicated local child probe and explicitly requested official device-code login. Trial preview performs model catalog read only. Explicit per-preview usage consent may create one sole-Dispatch request, an isolated native thread, registered session and one fixed public prompt turn. Unknown delivery retains request budget; source observations retain bounded actual text and native item identities. No implicit private data, history import, default routing or remote business completion assertion.",
+          "Current owned Codex runtime refuses trial model/task entry until complete local-tool isolation is independently verified; historical trial evidence remains readable without restarting a process."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-connections.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/product-connections": {
+      "get": {
+        "operationId": "personal.productConnectionsRead",
+        "summary": "personal.productConnectionsRead",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.productConnectionsRead",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-product-connections.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-product-connections-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Bounded authenticated three-profile registry; identity remains unverified; original Owner boundary and same-TX existing OAuth family revocation, no new action authority; historical authenticated principal receipt is not official product identity or business completion."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-product-connections.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.productConnectionsMutation",
+        "summary": "personal.productConnectionsMutation",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.productConnectionsMutation",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-product-connections.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-product-connections-http.ts",
+        "x-write-upper-bound": [
+          "personal_product_connections",
+          "personal_product_connection_versions",
+          "personal_product_connection_state",
+          "personal_objects",
+          "personal_audit",
+          "personal_mcp_families",
+          "personal_mcp_tokens",
+          "personal_vault",
+          "personal_restrictions",
+          "personal_dispatches",
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Bounded authenticated three-profile registry; identity remains unverified; original Owner boundary and same-TX existing OAuth family revocation, no new action authority; historical authenticated principal receipt is not official product identity or business completion."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-product-connections.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/workspace-history": {
+      "get": {
+        "operationId": "personal.workspaceHistory",
+        "summary": "personal.workspaceHistory",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.workspaceHistory",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-workspace-history.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-workspace-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Bounded synchronous read of authenticated persisted original revisions in current Owner/node/space scope; signed cursor invalidated by relevant state changes; no new action, grant, external send or completion assertion"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-workspace-history.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/workspace-pending": {
+      "get": {
+        "operationId": "personal.workspacePending",
+        "summary": "personal.workspacePending",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.workspacePending",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-workspace-pending.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-workspace-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Bounded synchronous read of authenticated persisted original revisions in current Owner/node/space scope; signed cursor invalidated by relevant state changes; no new action, grant, external send or completion assertion"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-workspace-pending.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {

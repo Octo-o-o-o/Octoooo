@@ -1,0 +1,1 @@
+{"schemas":139,"output":"C:\\WorkSpace\\Octoooo\\artifacts\\w09-server-connectors-development\\lifecycle-generated"}

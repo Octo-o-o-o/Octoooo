@@ -1,0 +1,45 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts (2 tests | 2 failed) 50547ms
+   × UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back 25439ms
+   × UPGRADE.T07.838 encrypted record draft remains independent across new workspace navigation 25106ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts > UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back
+TimeoutError: locator.inputValue: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('当前空间', { exact: true })[22m
+
+ ❯ fixture artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:19:335
+
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:25:22
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ fixture artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:19:262
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:25:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts > UPGRADE.T07.838 encrypted record draft remains independent across new workspace navigation
+TimeoutError: locator.inputValue: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('当前空间', { exact: true })[22m
+
+ ❯ fixture artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:19:335
+
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:40:20
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ fixture artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:19:262
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:40:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  06:09:19
+   Duration  58.29s (transform 2.30s, setup 0ms, import 7.54s, tests 50.55s, environment 0ms)
+

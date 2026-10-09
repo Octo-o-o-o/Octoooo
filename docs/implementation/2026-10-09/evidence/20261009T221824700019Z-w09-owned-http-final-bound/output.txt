@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  06:18:28
+   Duration  930ms (transform 77ms, setup 0ms, import 326ms, tests 244ms, environment 0ms)
+
+{"boundReport": "C:\\WorkSpace\\Octoooo\\artifacts\\w09-server-connectors-development\\bound-1791584309049424100.json", "stable": true, "exitCode": 0}

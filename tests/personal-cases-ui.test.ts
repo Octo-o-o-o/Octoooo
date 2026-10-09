@@ -79,7 +79,7 @@ it("UPGRADE.T03.422 real Owner Case page lost ACK, complete rules, control histo
  await page.getByLabel("修订说明",{exact:true}).fill("保留全部硬规则");await page.getByRole("button",{name:"保存修订",exact:true}).click();await page.getByRole("heading",{name:"事项详情 v2",exact:true}).waitFor();
  await page.getByLabel("控制理由",{exact:true}).fill("本人核对");await page.getByRole("button",{name:"暂停事项",exact:true}).click();await page.getByRole("heading",{name:"事项详情 v3",exact:true}).waitFor();
  await page.getByRole("button",{name:"事项历史",exact:true}).click();await page.getByRole("button",{name:"查看事项版本 v1",exact:true}).click();expect(await page.getByLabel("历史事项正文").innerText()).toContain("浏览器原话私密");expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await page.getByLabel("事项原话").fill("必须在锁定时清理的草稿");expect((await api("vault",{action:"lock"})).status).toBe(200);await page.getByText("请先到“我的资料”解锁资料库。").waitFor();expect(await page.locator("body").innerText()).not.toContain("浏览器原话私密");expect(await page.getByLabel("事项原话").count()).toBe(0);
+ await page.getByLabel("事项原话").fill("必须在锁定时清理的草稿");expect((await api("vault",{action:"lock"})).status).toBe(200);await page.getByText("请先解锁个人资料并选择当前空间。").waitFor();expect(await page.locator("body").innerText()).not.toContain("浏览器原话私密");expect(await page.getByLabel("事项原话").count()).toBe(0);
 });
 
 it("UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review",{timeout:90000},async()=>{
@@ -126,9 +126,11 @@ it("UPGRADE.T03.424 older polling network failure cannot clear a newer Case edit
  try {
  // Real interval time; no fake clock or invented HTTP response.
  await expect.poll(()=>held!==null,{timeout:12000}).toBe(true);
+ // Arm before the superseding poll actually aborts the older request.
+ const failed=page.waitForEvent("requestfailed",{predicate:r=>r.url().endsWith("/vault")});
  const newer=page.waitForResponse(r=>r.url().endsWith("/spaces")&&r.request().method()==="GET");await newer;
  await page.getByLabel("事项原话").fill("新轮询后的草稿不能被旧失败擦除");
- const failed=page.waitForEvent("requestfailed",{predicate:r=>r.url().endsWith("/vault")});release();await failed;
+ release();await failed;
  // A real UI action provides a DOM turn after the rejected request's catch.
  await page.getByRole("button",{name:"添加期待",exact:true}).click();
  expect(await page.getByLabel("事项原话").inputValue()).toBe("新轮询后的草稿不能被旧失败擦除");

@@ -1,4 +1,10 @@
 export const personalHttpRoutes = [
+ {method:"GET",url:"/v3/owner/personal/workspace-history",useCase:"personal.workspaceHistory"},
+ {method:"GET",url:"/v3/owner/personal/workspace-pending",useCase:"personal.workspacePending"},
+ {method:"GET",url:"/v3/owner/personal/product-connections",useCase:"personal.productConnectionsRead"},
+ {method:"POST",url:"/v3/owner/personal/product-connections",useCase:"personal.productConnectionsMutation"},
+  {method:"GET",url:"/v3/owner/personal/connections",useCase:"personal.connectionsList"},
+  {method:"POST",url:"/v3/owner/personal/connections",useCase:"personal.connectionsMutation"},
  {method:"GET",url:"/v3/owner/personal/key-rotation",useCase:"personal.keyRotationStatus"},
  {method:"POST",url:"/v3/owner/personal/key-rotation",useCase:"personal.keyRotation"},
  {method:"GET",url:"/v3/owner/personal/candidate-permissions",useCase:"personal.candidatePermissions"},

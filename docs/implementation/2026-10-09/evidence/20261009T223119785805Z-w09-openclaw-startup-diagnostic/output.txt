@@ -1,0 +1,1 @@
+{"out":"C:\\WorkSpace\\Octoooo\\artifacts\\w09-server-connectors-development\\probes\\openclaw-startup-1791585083132","passed":true,"childStopped":true}

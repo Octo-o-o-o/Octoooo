@@ -1,0 +1,7 @@
+import type {PersonalConnection} from "../../modules/shared/connection-types.js";
+export const connectionTrialPrompt="Reply with exactly ANYVIA_CONNECTION_OK. Do not use tools, read files, browse, or perform any other task.";
+export interface ConnectionTrialBinding {instanceId:string;accountEpoch:number;profileDigest:string;processGeneration:string}
+export interface ConnectionTrialPayload {operation:"codex_isolated_trial_v1";modelId:string;prompt:typeof connectionTrialPrompt;maxRequests:1;outputLimit:null;currencyAmount:null;costUnit:"subscription-request";costMicrounits:1000000}
+export interface ConnectionTrialAccepted {threadId:string;turnId:string;projectId:string;sessionId:string;binding:ConnectionTrialBinding}
+export interface ConnectionTrialObservation {threadId:string;turnId:string;state:"running"|"completed"|"failed"|"interrupted"|"unknown";outputDigest:string|null;messages:Array<{itemId:string;text:string}>;truncated:boolean;expectedMarker:boolean}
+export interface ConnectionTrialRuntime {binding(c:Readonly<PersonalConnection>):ConnectionTrialBinding;models(c:Readonly<PersonalConnection>,signal:AbortSignal):Promise<Array<{id:string;label:string}>>;execute(c:Readonly<PersonalConnection>,payload:ConnectionTrialPayload,guard:()=>void,signal:AbortSignal):Promise<ConnectionTrialAccepted>;observeTrial(c:Readonly<PersonalConnection>,receipt:ConnectionTrialAccepted,guard:()=>void):Promise<ConnectionTrialObservation>}

@@ -1,0 +1,1789 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-connections:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "spaceId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "connectionEpoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nodeId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "hostId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "instanceId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "accountBindingId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "profileId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "provider": {
+          "const": "codex"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "state": {
+          "enum": [
+            "configured",
+            "authentication_required",
+            "verified_transport",
+            "available",
+            "paused",
+            "removed",
+            "incompatible",
+            "unavailable"
+          ]
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "nodeId": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "authorityEpoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "vaultGeneration": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "restrictionSequence": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "nodeId",
+            "authorityEpoch",
+            "vaultGeneration",
+            "restrictionSequence"
+          ]
+        },
+        "createdAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updatedAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "diagnostic": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "binaryVersion": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "binarySHA256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "schemaDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "experimental": {
+                  "const": true
+                },
+                "account": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "missing",
+                        "present"
+                      ]
+                    },
+                    "mode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 320
+                    },
+                    "vendorAccountId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 320
+                    },
+                    "label": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 320
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "mode",
+                    "vendorAccountId",
+                    "label"
+                  ]
+                },
+                "policy": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "readOnly": {
+                      "type": "boolean"
+                    },
+                    "toolsDisabled": {
+                      "type": "boolean"
+                    },
+                    "networkDisabled": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "readOnly",
+                    "toolsDisabled",
+                    "networkDisabled"
+                  ]
+                },
+                "evidence": {
+                  "type": "array",
+                  "maxItems": 32,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "operation": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "state": {
+                        "enum": [
+                          "passed",
+                          "not_run",
+                          "unsupported",
+                          "blocked_external",
+                          "failed"
+                        ]
+                      },
+                      "observedAt": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "detail": {
+                        "type": "string",
+                        "maxLength": 2000
+                      }
+                    },
+                    "required": [
+                      "operation",
+                      "state",
+                      "observedAt",
+                      "detail"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "binaryVersion",
+                "binarySHA256",
+                "schemaDigest",
+                "experimental",
+                "account",
+                "policy",
+                "evidence"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "defaultForQuestions": {
+          "const": false
+        },
+        "memoryAccess": {
+          "const": "none"
+        },
+        "historyImport": {
+          "const": "none"
+        }
+      },
+      "required": [
+        "id",
+        "spaceId",
+        "revision",
+        "connectionEpoch",
+        "nodeId",
+        "hostId",
+        "instanceId",
+        "accountBindingId",
+        "profileId",
+        "provider",
+        "label",
+        "state",
+        "expected",
+        "createdAt",
+        "updatedAt",
+        "diagnostic",
+        "defaultForQuestions",
+        "memoryAccess",
+        "historyImport"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "connections": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "connection": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "spaceId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "connectionEpoch": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "nodeId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "hostId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "instanceId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "accountBindingId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "profileId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "provider": {
+                    "const": "codex"
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "state": {
+                    "enum": [
+                      "configured",
+                      "authentication_required",
+                      "verified_transport",
+                      "available",
+                      "paused",
+                      "removed",
+                      "incompatible",
+                      "unavailable"
+                    ]
+                  },
+                  "expected": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "nodeId": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "authorityEpoch": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "vaultGeneration": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "restrictionSequence": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "nodeId",
+                      "authorityEpoch",
+                      "vaultGeneration",
+                      "restrictionSequence"
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "updatedAt": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "diagnostic": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "binaryVersion": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "binarySHA256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          },
+                          "schemaDigest": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          },
+                          "experimental": {
+                            "const": true
+                          },
+                          "account": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "state": {
+                                "enum": [
+                                  "missing",
+                                  "present"
+                                ]
+                              },
+                              "mode": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "maxLength": 320
+                              },
+                              "vendorAccountId": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "maxLength": 320
+                              },
+                              "label": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "maxLength": 320
+                              }
+                            },
+                            "required": [
+                              "state",
+                              "mode",
+                              "vendorAccountId",
+                              "label"
+                            ]
+                          },
+                          "policy": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "readOnly": {
+                                "type": "boolean"
+                              },
+                              "toolsDisabled": {
+                                "type": "boolean"
+                              },
+                              "networkDisabled": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "readOnly",
+                              "toolsDisabled",
+                              "networkDisabled"
+                            ]
+                          },
+                          "evidence": {
+                            "type": "array",
+                            "maxItems": 32,
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "operation": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "state": {
+                                  "enum": [
+                                    "passed",
+                                    "not_run",
+                                    "unsupported",
+                                    "blocked_external",
+                                    "failed"
+                                  ]
+                                },
+                                "observedAt": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "detail": {
+                                  "type": "string",
+                                  "maxLength": 2000
+                                }
+                              },
+                              "required": [
+                                "operation",
+                                "state",
+                                "observedAt",
+                                "detail"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "binaryVersion",
+                          "binarySHA256",
+                          "schemaDigest",
+                          "experimental",
+                          "account",
+                          "policy",
+                          "evidence"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "defaultForQuestions": {
+                    "const": false
+                  },
+                  "memoryAccess": {
+                    "const": "none"
+                  },
+                  "historyImport": {
+                    "const": "none"
+                  }
+                },
+                "required": [
+                  "id",
+                  "spaceId",
+                  "revision",
+                  "connectionEpoch",
+                  "nodeId",
+                  "hostId",
+                  "instanceId",
+                  "accountBindingId",
+                  "profileId",
+                  "provider",
+                  "label",
+                  "state",
+                  "expected",
+                  "createdAt",
+                  "updatedAt",
+                  "diagnostic",
+                  "defaultForQuestions",
+                  "memoryAccess",
+                  "historyImport"
+                ]
+              },
+              "quarantined": {
+                "type": "boolean"
+              },
+              "runtime": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "running",
+                      "stopped",
+                      "unknown"
+                    ]
+                  },
+                  "credentials": {
+                    "const": "ephemeral"
+                  }
+                },
+                "required": [
+                  "state",
+                  "credentials"
+                ]
+              }
+            },
+            "required": [
+              "connection",
+              "quarantined",
+              "runtime"
+            ]
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "connections",
+        "nextCursor"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ticketId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "prompt": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "loginId": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "verificationUrl": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "userCode": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "storage": {
+              "const": "ephemeral"
+            },
+            "expiresAt": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "loginId",
+            "verificationUrl",
+            "userCode",
+            "storage",
+            "expiresAt"
+          ]
+        }
+      },
+      "required": [
+        "ticketId",
+        "prompt"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "pending",
+            "cancelled"
+          ]
+        }
+      },
+      "required": [
+        "state"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "const": "completed"
+        },
+        "connection": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "spaceId": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "connectionEpoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "nodeId": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "hostId": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "instanceId": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "accountBindingId": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "profileId": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "provider": {
+              "const": "codex"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "state": {
+              "enum": [
+                "configured",
+                "authentication_required",
+                "verified_transport",
+                "available",
+                "paused",
+                "removed",
+                "incompatible",
+                "unavailable"
+              ]
+            },
+            "expected": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "nodeId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "authorityEpoch": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "vaultGeneration": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "restrictionSequence": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "nodeId",
+                "authorityEpoch",
+                "vaultGeneration",
+                "restrictionSequence"
+              ]
+            },
+            "createdAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "updatedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "diagnostic": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "binaryVersion": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "binarySHA256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "schemaDigest": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "experimental": {
+                      "const": true
+                    },
+                    "account": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "state": {
+                          "enum": [
+                            "missing",
+                            "present"
+                          ]
+                        },
+                        "mode": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 320
+                        },
+                        "vendorAccountId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 320
+                        },
+                        "label": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 320
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "mode",
+                        "vendorAccountId",
+                        "label"
+                      ]
+                    },
+                    "policy": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "readOnly": {
+                          "type": "boolean"
+                        },
+                        "toolsDisabled": {
+                          "type": "boolean"
+                        },
+                        "networkDisabled": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "readOnly",
+                        "toolsDisabled",
+                        "networkDisabled"
+                      ]
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "maxItems": 32,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "operation": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "state": {
+                            "enum": [
+                              "passed",
+                              "not_run",
+                              "unsupported",
+                              "blocked_external",
+                              "failed"
+                            ]
+                          },
+                          "observedAt": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "detail": {
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "operation",
+                          "state",
+                          "observedAt",
+                          "detail"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "binaryVersion",
+                    "binarySHA256",
+                    "schemaDigest",
+                    "experimental",
+                    "account",
+                    "policy",
+                    "evidence"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "defaultForQuestions": {
+              "const": false
+            },
+            "memoryAccess": {
+              "const": "none"
+            },
+            "historyImport": {
+              "const": "none"
+            }
+          },
+          "required": [
+            "id",
+            "spaceId",
+            "revision",
+            "connectionEpoch",
+            "nodeId",
+            "hostId",
+            "instanceId",
+            "accountBindingId",
+            "profileId",
+            "provider",
+            "label",
+            "state",
+            "expected",
+            "createdAt",
+            "updatedAt",
+            "diagnostic",
+            "defaultForQuestions",
+            "memoryAccess",
+            "historyImport"
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "connection"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "models": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ]
+          }
+        },
+        "entitlement": {
+          "const": "unverified"
+        }
+      },
+      "required": [
+        "models",
+        "entitlement"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "spaceId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "connectionId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "connectionRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accountBindingId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "accountObservation": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "state": {
+                  "enum": [
+                    "missing",
+                    "present"
+                  ]
+                },
+                "mode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 320
+                },
+                "vendorAccountId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 320
+                },
+                "label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 320
+                }
+              },
+              "required": [
+                "state",
+                "mode",
+                "vendorAccountId",
+                "label"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instanceId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "previewDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "codex_isolated_trial_v1"
+            },
+            "modelId": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "prompt": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "maxRequests": {
+              "const": 1
+            },
+            "outputLimit": {
+              "type": "null"
+            },
+            "currencyAmount": {
+              "type": "null"
+            },
+            "costUnit": {
+              "const": "subscription-request"
+            },
+            "costMicrounits": {
+              "const": 1000000
+            }
+          },
+          "required": [
+            "operation",
+            "modelId",
+            "prompt",
+            "maxRequests",
+            "outputLimit",
+            "currencyAmount",
+            "costUnit",
+            "costMicrounits"
+          ]
+        },
+        "pricing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "const": "subscription-request"
+            },
+            "requests": {
+              "const": 1
+            },
+            "currencyAmount": {
+              "type": "null"
+            },
+            "certainty": {
+              "const": "unknown"
+            },
+            "hardOutputLimit": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "unit",
+            "requests",
+            "currencyAmount",
+            "certainty",
+            "hardOutputLimit"
+          ]
+        },
+        "notice": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "id",
+        "spaceId",
+        "connectionId",
+        "connectionRevision",
+        "accountBindingId",
+        "accountObservation",
+        "instanceId",
+        "previewDigest",
+        "expiresAt",
+        "payload",
+        "pricing",
+        "notice"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "spaceId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "connectionId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "connectionRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accountBindingId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "accountObservation": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "state": {
+                  "enum": [
+                    "missing",
+                    "present"
+                  ]
+                },
+                "mode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 320
+                },
+                "vendorAccountId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 320
+                },
+                "label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 320
+                }
+              },
+              "required": [
+                "state",
+                "mode",
+                "vendorAccountId",
+                "label"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instanceId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "previewDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "codex_isolated_trial_v1"
+            },
+            "modelId": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "prompt": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "maxRequests": {
+              "const": 1
+            },
+            "outputLimit": {
+              "type": "null"
+            },
+            "currencyAmount": {
+              "type": "null"
+            },
+            "costUnit": {
+              "const": "subscription-request"
+            },
+            "costMicrounits": {
+              "const": 1000000
+            }
+          },
+          "required": [
+            "operation",
+            "modelId",
+            "prompt",
+            "maxRequests",
+            "outputLimit",
+            "currencyAmount",
+            "costUnit",
+            "costMicrounits"
+          ]
+        },
+        "pricing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "const": "subscription-request"
+            },
+            "requests": {
+              "const": 1
+            },
+            "currencyAmount": {
+              "type": "null"
+            },
+            "certainty": {
+              "const": "unknown"
+            },
+            "hardOutputLimit": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "unit",
+            "requests",
+            "currencyAmount",
+            "certainty",
+            "hardOutputLimit"
+          ]
+        },
+        "notice": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "state": {
+          "enum": [
+            "preview",
+            "queued"
+          ]
+        },
+        "accepted": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "threadId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "turnId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "projectId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "sessionId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "binding": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "instanceId": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "accountEpoch": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "profileDigest": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "processGeneration": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  },
+                  "required": [
+                    "instanceId",
+                    "accountEpoch",
+                    "profileDigest",
+                    "processGeneration"
+                  ]
+                }
+              },
+              "required": [
+                "threadId",
+                "turnId",
+                "projectId",
+                "sessionId",
+                "binding"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observation": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "threadId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "turnId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "state": {
+                  "enum": [
+                    "running",
+                    "completed",
+                    "failed",
+                    "interrupted",
+                    "unknown"
+                  ]
+                },
+                "outputDigest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 64
+                },
+                "expectedMarker": {
+                  "type": "boolean"
+                },
+                "messages": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "itemId",
+                      "text"
+                    ],
+                    "properties": {
+                      "itemId": {
+                        "type": "string",
+                        "maxLength": 1024
+                      },
+                      "text": {
+                        "type": "string",
+                        "maxLength": 64000
+                      }
+                    }
+                  }
+                },
+                "truncated": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "threadId",
+                "turnId",
+                "state",
+                "outputDigest",
+                "expectedMarker",
+                "messages",
+                "truncated"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dispatch": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "state": {
+                  "enum": [
+                    "pending",
+                    "admitted",
+                    "cancelled",
+                    "unknown",
+                    "acknowledged",
+                    "failed"
+                  ]
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "state",
+                "revision"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "spaceId",
+        "connectionId",
+        "connectionRevision",
+        "accountBindingId",
+        "accountObservation",
+        "instanceId",
+        "previewDigest",
+        "expiresAt",
+        "payload",
+        "pricing",
+        "notice",
+        "state",
+        "accepted",
+        "observation",
+        "dispatch"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "connectionId",
+        "versions",
+        "nextCursor"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "versions": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "historical",
+              "connection"
+            ],
+            "properties": {
+              "historical": {
+                "const": true
+              },
+              "connection": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "spaceId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "connectionEpoch": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "nodeId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "hostId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "instanceId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "accountBindingId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "profileId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "provider": {
+                    "const": "codex"
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "state": {
+                    "enum": [
+                      "configured",
+                      "authentication_required",
+                      "verified_transport",
+                      "available",
+                      "paused",
+                      "removed",
+                      "incompatible",
+                      "unavailable"
+                    ]
+                  },
+                  "expected": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "nodeId": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "authorityEpoch": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "vaultGeneration": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "restrictionSequence": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "nodeId",
+                      "authorityEpoch",
+                      "vaultGeneration",
+                      "restrictionSequence"
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "updatedAt": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "diagnostic": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "binaryVersion": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "binarySHA256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          },
+                          "schemaDigest": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          },
+                          "experimental": {
+                            "const": true
+                          },
+                          "account": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "state": {
+                                "enum": [
+                                  "missing",
+                                  "present"
+                                ]
+                              },
+                              "mode": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "maxLength": 320
+                              },
+                              "vendorAccountId": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "maxLength": 320
+                              },
+                              "label": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "maxLength": 320
+                              }
+                            },
+                            "required": [
+                              "state",
+                              "mode",
+                              "vendorAccountId",
+                              "label"
+                            ]
+                          },
+                          "policy": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "readOnly": {
+                                "type": "boolean"
+                              },
+                              "toolsDisabled": {
+                                "type": "boolean"
+                              },
+                              "networkDisabled": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "readOnly",
+                              "toolsDisabled",
+                              "networkDisabled"
+                            ]
+                          },
+                          "evidence": {
+                            "type": "array",
+                            "maxItems": 32,
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "operation": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "state": {
+                                  "enum": [
+                                    "passed",
+                                    "not_run",
+                                    "unsupported",
+                                    "blocked_external",
+                                    "failed"
+                                  ]
+                                },
+                                "observedAt": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "detail": {
+                                  "type": "string",
+                                  "maxLength": 2000
+                                }
+                              },
+                              "required": [
+                                "operation",
+                                "state",
+                                "observedAt",
+                                "detail"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "binaryVersion",
+                          "binarySHA256",
+                          "schemaDigest",
+                          "experimental",
+                          "account",
+                          "policy",
+                          "evidence"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "defaultForQuestions": {
+                    "const": false
+                  },
+                  "memoryAccess": {
+                    "const": "none"
+                  },
+                  "historyImport": {
+                    "const": "none"
+                  }
+                },
+                "required": [
+                  "id",
+                  "spaceId",
+                  "revision",
+                  "connectionEpoch",
+                  "nodeId",
+                  "hostId",
+                  "instanceId",
+                  "accountBindingId",
+                  "profileId",
+                  "provider",
+                  "label",
+                  "state",
+                  "expected",
+                  "createdAt",
+                  "updatedAt",
+                  "diagnostic",
+                  "defaultForQuestions",
+                  "memoryAccess",
+                  "historyImport"
+                ]
+              }
+            }
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        }
+      }
+    }
+  ]
+}

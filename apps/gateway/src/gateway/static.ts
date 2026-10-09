@@ -8,7 +8,7 @@ export function staticFile(pathname: string, root = new URL("../../apps/web/dist
       const asset = product === "owner" ? pathname.replace(/^\/owner-assets\//, "") : pathname.slice(1);
       const html = pathname === "/" || pathname === "/index.html" || pathname === "/owner";
       const publicAssets: Record<string, string> = { "sw.js": "text/javascript", "manifest.webmanifest": "application/manifest+json", "offline.html": "text/html", "favicon.svg": "image/svg+xml", "icons/icon.svg": "image/svg+xml", "icons/icon-192.png": "image/png", "icons/icon-512.png": "image/png", "icons/icon-maskable-512.png": "image/png" };
-      const allowed = html || (product === "device" && !!publicAssets[asset]) || /^(?:assets\/[A-Za-z0-9_-]+\.(?:js|css)|pcm-capture\.js|anyvia-device-sw\.js)$/.test(asset);
+      const allowed = html || (product === "device" && !!publicAssets[asset]) || /^(?:assets\/[A-Za-z0-9_-]+\.(?:js|css|svg)|pcm-capture\.js|anyvia-device-sw\.js)$/.test(asset);
       if (!allowed || (product === "owner" && asset === "anyvia-device-sw.js")) return null;
       const file = new URL(html ? "index.html" : asset, productRoot);
       if (!existsSync(file)) return null;
@@ -20,7 +20,7 @@ export function staticFile(pathname: string, root = new URL("../../apps/web/dist
         text = text.replace("<head>", '<head><meta name="anyvia-embedded-gateway" content="1">');
         content = Buffer.from(text);
       }
-      return { contentType: html ? "text/html; charset=utf-8" : publicAssets[asset] ?? (asset.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8"), content };
+      return { contentType: html ? "text/html; charset=utf-8" : publicAssets[asset] ?? (asset.endsWith(".svg") ? "image/svg+xml; charset=utf-8" : asset.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8"), content };
     }
     const files: Record<string, { name: string; contentType: string }> = {
       "/owner": { name: "index.html", contentType: "text/html; charset=utf-8" },

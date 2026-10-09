@@ -1,0 +1,127 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/acp.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/index.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/zod.gen.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema-deserialize.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/jsonrpc.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/line-buffer.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream-limits.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/guards.gen.js" points to missing source files
+ ❯ artifacts/w08-acp-development/tests/acp-owner.browser.ts (1 test | 1 failed) 4313ms
+   × UPGRADE.T06.918 real Owner entry diagnoses and authenticates a managed ACP child without claiming account or sandbox 4312ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-acp-development/tests/acp-owner.browser.ts > UPGRADE.T06.918 real Owner entry diagnoses and authenticates a managed ACP child without claiming account or sandbox
+AssertionError: expected '跳到内容\nAnyvia\n\n已连接\n\n搜索事项与页面\n你的资料、…' to contain '原生认证方法已返回'
+
+- Expected
++ Received
+
+- 原生认证方法已返回
++ 跳到内容
++ Anyvia
++
++ 已连接
++
++ 搜索事项与页面
++ 你的资料、事项与回应
++ 记录
++ 待回应
++ 我的事项
++ 我的资料
++ 更多功能与设置
++ 本人回应身份与设置
++ 连接中心
++ MCP连接
++ 操作设备
++ 配对与设备
++ 管理授权
++ 设备历史
++ 回复收件箱
++ 通知场景
++ AI 消耗
++ 语音服务
++ 形象制作
++ 飞书渠道
++ 设置
++ 当前空间
++ 统一空间
++ 刷新空间状态
++ 刷新设备
++ 锁定
++ 连接中心
++
++ 添加连接不会设为默认 Agent，不会读取历史、开启记忆共享或代表你发送任务。握手、账户、真实任务回执分别核对。
++
++ 通过官方资料连接
++ ChatGPT dot
++
++ 通过允许的插件连接；需实际 dot 账户安装与调用。 当前没有该产品原端调用的验证证据。MCP 安装名或打开原服务不证明已连接；原生任务控制尚未验证。
++
++ 管理 ChatGPT dot 的独立 MCP 安装
++ Grok Bot
++
++ Team Bot 文档支持自定义 MCP；个人 Bot 与团队共享身份必须分别核对。 当前没有该产品原端调用的验证证据。MCP 安装名或打开原服务不证明已连接；原生任务控制尚未验证。
++
++ 管理 Grok Bot 的独立 MCP 安装
++ Meta Muse
++
++ 通过正式 Connector Platform；需要审核和真实账户验证。 当前没有该产品原端调用的验证证据。MCP 安装名或打开原服务不证明已连接；原生任务控制尚未验证。
++
++ 管理 Meta Muse 的独立 MCP 安装
++ 独占工作方实例
++
++ 本地个人用途的实验性 App Server 接入；当前仅独立核验 Windows x64 Codex 0.162.1 profile，其他平台尚未验证。只启动节点配置的已核验二进制和新的私有工作区，不接管已打开的会话。Codex 当前凭据仅在受管进程内存；暂停、锁定、退出或重启后需明确重新配对。ACP 握手只核对协议，账户、内置工具隔离与实际执行另行验证；当前未验证隔离的 profile 不允许发起 prompt。
++
++ 添加受管实例
++ 节点已安装的工作方
++ generic-acp · software-conformance-only · synthetic-acp
++ 连接名称
++ 保存连接配置
++ 刷新连接
++
++ 来源认证方法已返回；账户身份与执行隔离仍未核验。
++
++ Browser actual ACP child
++
++ 配置状态：verified_transport · 版本 3；当前进程：stopped。
++
++ 上次账户观察：unknown；进程停止后此历史观察不表示仍已登录。真实任务试运行：尚未完成。
++
++ 记忆：未共享；历史：未导入；默认 Agent：未设置。
++
++ 只检测握手与配置通过官方设备码配对暂停连接移除连接
++ 更改连接名称
++ 新名称
++ 仅保存名称
++ 读取连接历史
++
++ ACP 握手、登录方法返回和账户身份分开核对。即使原生登录返回，账户仍未独立验证；可强制的内置工具隔离尚未完成，不会自动发起任务或套用 Codex 试运行。
++
++ 原生登录可能在运行节点打开来源自己的浏览器；远程浏览器不会接管它。来源可在专用私有 profile 保存自身凭据；暂停只停止连接，不等于撤销来源账户或擦除这些材料。超时后先暂停并以新账户绑定重加，不能重放旧登录。
++
++ Synthetic login · 明确启动原生认证Synthetic terminal · 交互终端尚未接入
+
+ ❯ artifacts/w08-acp-development/tests/acp-owner.browser.ts:26:134
+     24|   const auth=page.getByRole('region',{name:'ACP 原生认证'});await auth.wai…
+     25|   expect(await page.getByRole('button',{name:'读取官方模型目录',exact:true}).c…
+     26|   await auth.getByRole('button').filter({hasText:'Synthetic login'}).c…
+       |                                                                                                                                      ^
+     27|   expect(await page.locator('body').innerText()).toContain('上次账户观察：unk…
+     28|   await page.getByRole('button',{name:'暂停连接',exact:true}).click();awai…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w08-acp-development/tests/acp-owner.browser.ts:26:78
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  06:39:57
+   Duration  10.53s (transform 2.07s, setup 0ms, import 6.01s, tests 4.31s, environment 0ms)
+

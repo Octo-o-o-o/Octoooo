@@ -1,0 +1,606 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-product-connections:1",
+  "$defs": {
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1
+        },
+        "spaceId": {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1
+        },
+        "profileId": {
+          "enum": [
+            "chatgpt-dot-plugin",
+            "grok-team-bot-mcp",
+            "meta-muse-connector"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "enum": [
+            "linked",
+            "paused",
+            "removed"
+          ]
+        },
+        "installationId": {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1
+        },
+        "familyId": {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1
+        },
+        "principal": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "providerId": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "installationId": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "hostKeyId": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "hostId": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "connectionId": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "sessionId": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "audience": {
+              "type": "string",
+              "maxLength": 2048,
+              "minLength": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "locality": {
+              "enum": [
+                "local",
+                "remote"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "providerId",
+            "installationId",
+            "hostKeyId",
+            "hostId",
+            "connectionId",
+            "sessionId",
+            "audience",
+            "revision",
+            "locality"
+          ]
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "nodeId": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "authorityEpoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "vaultGeneration": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "restrictionSequence": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "nodeId",
+            "authorityEpoch",
+            "vaultGeneration",
+            "restrictionSequence"
+          ]
+        },
+        "createdAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updatedAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "officialIdentity": {
+          "const": "unverified"
+        },
+        "defaultAgent": {
+          "const": false
+        },
+        "memorySharing": {
+          "const": "none"
+        },
+        "historyImport": {
+          "const": "none"
+        },
+        "receiptObservation": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "contextId": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "minLength": 1
+                },
+                "checkedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "reports": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "minLength": 1
+                      },
+                      "report": {
+                        "enum": [
+                          "received",
+                          "used"
+                        ]
+                      },
+                      "principalId": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "minLength": 1
+                      },
+                      "observedAt": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "evidence": {
+                        "const": "authenticated_principal_report"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "report",
+                      "principalId",
+                      "observedAt",
+                      "evidence"
+                    ]
+                  }
+                },
+                "disclosure": {
+                  "enum": [
+                    "not_sent",
+                    "queued",
+                    "unknown",
+                    "handed_to_host"
+                  ]
+                },
+                "businessCompletion": {
+                  "const": "not_attested"
+                }
+              },
+              "required": [
+                "contextId",
+                "checkedAt",
+                "reports",
+                "disclosure",
+                "businessCompletion"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "spaceId",
+        "profileId",
+        "label",
+        "revision",
+        "epoch",
+        "state",
+        "installationId",
+        "familyId",
+        "principal",
+        "expected",
+        "createdAt",
+        "updatedAt",
+        "officialIdentity",
+        "defaultAgent",
+        "memorySharing",
+        "historyImport",
+        "receiptObservation"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "connection": {
+          "$ref": "#/$defs/connection"
+        },
+        "localOAuth": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "scope": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "expiresAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "resource": {
+              "type": "string",
+              "maxLength": 2048,
+              "minLength": 1
+            },
+            "installationLabel": {
+              "type": "string",
+              "maxLength": 160,
+              "minLength": 1
+            }
+          },
+          "required": [
+            "available",
+            "scope",
+            "expiresAt",
+            "resource",
+            "installationLabel"
+          ]
+        },
+        "officialProductIdentity": {
+          "const": "unverified"
+        },
+        "remoteTaskControl": {
+          "const": "unverified"
+        },
+        "recipientSelfReport": {
+          "enum": [
+            "not_observed",
+            "historical_authenticated_principal_report"
+          ]
+        }
+      },
+      "required": [
+        "connection",
+        "localOAuth",
+        "officialProductIdentity",
+        "remoteTaskControl",
+        "recipientSelfReport"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profiles": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "enum": [
+                  "chatgpt-dot-plugin",
+                  "grok-team-bot-mcp",
+                  "meta-muse-connector"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              "officialUrl": {
+                "type": "string",
+                "maxLength": 2048,
+                "minLength": 1
+              },
+              "direction": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              "accountStep": {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              "verification": {
+                "const": "blocked_external"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "officialUrl",
+              "direction",
+              "accountStep",
+              "verification"
+            ]
+          }
+        },
+        "identityConfigured": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "profiles",
+        "identityConfigured"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profiles": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "enum": [
+                  "chatgpt-dot-plugin",
+                  "grok-team-bot-mcp",
+                  "meta-muse-connector"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              "officialUrl": {
+                "type": "string",
+                "maxLength": 2048,
+                "minLength": 1
+              },
+              "direction": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              "accountStep": {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              "verification": {
+                "const": "blocked_external"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "officialUrl",
+              "direction",
+              "accountStep",
+              "verification"
+            ]
+          }
+        },
+        "connections": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "connection": {
+                "$ref": "#/$defs/connection"
+              },
+              "localOAuth": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "available": {
+                    "type": "boolean"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 1
+                  },
+                  "expiresAt": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "resource": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "minLength": 1
+                  },
+                  "installationLabel": {
+                    "type": "string",
+                    "maxLength": 160,
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "available",
+                  "scope",
+                  "expiresAt",
+                  "resource",
+                  "installationLabel"
+                ]
+              },
+              "officialProductIdentity": {
+                "const": "unverified"
+              },
+              "remoteTaskControl": {
+                "const": "unverified"
+              },
+              "recipientSelfReport": {
+                "enum": [
+                  "not_observed",
+                  "historical_authenticated_principal_report"
+                ]
+              },
+              "quarantined": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "connection",
+              "localOAuth",
+              "officialProductIdentity",
+              "remoteTaskControl",
+              "recipientSelfReport",
+              "quarantined"
+            ]
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "profiles",
+        "connections",
+        "nextCursor"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "connection": {
+          "$ref": "#/$defs/connection"
+        },
+        "revoked": {
+          "const": true
+        },
+        "globalPendingAuthorityInvalidated": {
+          "const": true
+        },
+        "unknownBudgetRetained": {
+          "const": true
+        }
+      },
+      "required": [
+        "connection",
+        "revoked",
+        "globalPendingAuthorityInvalidated",
+        "unknownBudgetRetained"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1
+        },
+        "versions": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "historical": {
+                "const": true
+              },
+              "connection": {
+                "$ref": "#/$defs/connection"
+              }
+            },
+            "required": [
+              "historical",
+              "connection"
+            ]
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "connectionId",
+        "versions",
+        "nextCursor"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w08-acp-delivery-delta/tests/final-sqlite.test.ts (2 tests | 1 failed) 352ms
+   × UPGRADE.T06.922 final adapter write validates actual SQLite authority without consuming budget again 183ms
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/acp.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/index.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/zod.gen.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema-deserialize.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/jsonrpc.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/line-buffer.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream-limits.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/guards.gen.js" points to missing source files
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-acp-delivery-delta/tests/final-sqlite.test.ts > UPGRADE.T06.922 final adapter write validates actual SQLite authority without consuming budget again
+SqliteError: no such table: personal_dispatch_reservations
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ artifacts/w08-acp-delivery-delta/tests/final-sqlite.test.ts:11:371
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 3 passed (4)
+   Start at  07:03:05
+   Duration  2.65s (transform 446ms, setup 0ms, import 1.18s, tests 1.03s, environment 0ms)
+

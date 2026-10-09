@@ -13,6 +13,7 @@ export interface HumanDispatchParticipant {
  commitEnqueue(grant:DispatchGrant,input:DispatchInput,now:number):void;
 }
 export interface DispatchGrantInput {
+  connectionTrialBinding?:{trialId:string};
   humanBinding?:HumanDispatchBinding;
   caseBinding?: CaseGrantBinding;
   mandateBinding?: MandateBinding;
@@ -117,7 +118,13 @@ interface DataAccessParticipant {
   reserve(contextId:string,grant:DispatchGrantInput,dispatchId:string,time:number):void;
   consume(contextId:string,grant:DispatchGrantInput,dispatchId:string,time:number):void;
 }
+export interface ConnectionTrialParticipant {usesDatabase(db:unknown):boolean;validate(grant:DispatchGrantInput,time:number):void;commitEnqueue(grant:DispatchGrantInput,dispatchId:string,time:number):void}
 export class PersonalDispatch {
+  private connectionTrials:ConnectionTrialParticipant|undefined;
+  attachConnectionTrials(participant:ConnectionTrialParticipant):void{if(this.connectionTrials||!participant.usesDatabase(this.db))throw new Error("Trial participant must attach once to the authoritative database");this.connectionTrials=participant;}
+  private validateConnectionTrial(grant:DispatchGrantInput,time:number){if(grant.connectionTrialBinding){const b=grant.connectionTrialBinding;if(!keysOnly(b,["trialId"])||!identifier(b.trialId)||!this.connectionTrials)throw new ClientError("连接试运行编译未接通",422);this.connectionTrials.validate(grant,time);}}
+  /** Internal tightening only; caller already owns observed time and authoritative business transaction. */
+  tightenConnectionTrial(id:string,now:number):void{if(!this.db.inTransaction||!integer(now))throw new ClientError("连接收紧需要已有事务",409);const row=this.row(id),item=this.intent(row),grant=this.grant(item.value.input.grantId);if(grant.value.connectionTrialBinding?.trialId!==id)throw new ClientError("连接试运行授权身份不符",422);if(row.state==='pending')this.transition(row,'cancelled',now);else if(row.state==='admitted')this.transition(row,'unknown',now);}
   private dataAccess:DataAccessParticipant|undefined;
   attachDataAccess(data:DataAccessParticipant):void{if(this.dataAccess||!data.usesDatabase(this.db))throw new Error("Data participant may be attached once to the same database");this.dataAccess=data;}
   private validateData(grant:DispatchGrantInput,time:number):void{
@@ -214,7 +221,7 @@ export class PersonalDispatch {
     return this.vault.withObservedTime(() => this.createGrantAt(input), this.now);
   }
   private createGrantAt(input: DispatchGrantInput, expected?: PersonalWriteBoundary, now = this.time()): DispatchGrant {
-    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding","humanBinding","dataBinding"]) ||
+    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding","humanBinding","dataBinding","connectionTrialBinding"]) ||
       ![input.hostId,input.connectionId,input.sessionId,input.spaceId].every(identifier) ||
       (input.nativeRequestId !== null && !identifier(input.nativeRequestId)) ||
       typeof input.purpose !== "string" || !input.purpose || input.purpose.length > 100 ||
@@ -226,7 +233,7 @@ export class PersonalDispatch {
     return this.db.transaction(() => {
       if(expected!==undefined)this.vault.assertOwnerWriteBoundary(expected);
       this.authority();
-      this.validateData(input,now);
+      this.validateData(input,now);this.validateConnectionTrial(input,now);
       if (input.caseBinding !== undefined) {
         const b = input.caseBinding;
         if (!b || typeof b !== "object" || !keysOnly(b, ["caseId", "spaceId", "controlGeneration", "hardConstraintsRevision"]) || !identifier(b.caseId) || b.spaceId !== input.spaceId || !integer(b.controlGeneration,1) || !integer(b.hardConstraintsRevision,1)) throw new ClientError("事项授权绑定无效");
@@ -295,6 +302,7 @@ export class PersonalDispatch {
       this.db.prepare("INSERT INTO personal_dispatches(id,object_id,state,revision,admitted_at,updated_at) VALUES(?,?,'pending',1,NULL,?)").run(input.id,objectId,now);
       const grant = this.grant(input.grantId).value;
       if(grant.dataBinding){if(!this.dataAccess)throw new ClientError("资料授权服务未接通",422);this.dataAccess.commitEnqueue(grant.dataBinding.contextId,grant,input.id,now);}
+      if(grant.connectionTrialBinding)this.connectionTrials!.commitEnqueue(grant,input.id,now);
       if(grant.humanBinding){if(!this.human)throw new ClientError("本人回应授权服务未接通",422);this.human.commitEnqueue(grant,input,now);}
       if (grant.caseBinding) this.db.prepare("INSERT INTO personal_case_dispatches VALUES(?,?)").run(input.id,grant.caseBinding.caseId);
       this.audit("dispatch.pending", input.id, 1, now);
@@ -315,7 +323,7 @@ export class PersonalDispatch {
     }
     if(grant.mandateBinding){if(!this.mandates)throw new ClientError("有界代表未接通",422);this.mandates.validate(grant.mandateBinding,grant,now);}
     if(grant.humanBinding){if(!this.human)throw new ClientError("本人回应授权服务未接通",422);this.human.validate(grant,now,intent.input.id);}
-    this.validateData(grant,now);
+    this.validateData(grant,now);this.validateConnectionTrial(grant,now);
     const boundIds=Object.keys(b.recordRevisions);
     if(boundIds.length!==grant.recordIds.length || grant.recordIds.some(id=>!Object.hasOwn(b.recordRevisions,id))) {
       return fail("出站资料版本集合必须与授权资料范围完整一致");

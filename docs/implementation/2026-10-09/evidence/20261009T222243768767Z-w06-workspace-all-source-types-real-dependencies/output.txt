@@ -1,0 +1,23 @@
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(2,70): error TS2307: Cannot find module 'fastify' or its corresponding type declarations.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(11,64): error TS7006: Parameter '_path' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(11,71): error TS7006: Parameter 'request' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(11,80): error TS7006: Parameter 'response' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(12,26): error TS7006: Parameter '_path' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(12,33): error TS7006: Parameter 'request' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(12,42): error TS7006: Parameter 'response' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(13,23): error TS7006: Parameter '_error' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(13,31): error TS7006: Parameter 'request' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(13,40): error TS7006: Parameter 'reply' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(15,38): error TS7006: Parameter 'request' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(15,47): error TS7006: Parameter 'reply' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(15,54): error TS7006: Parameter 'done' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(26,27): error TS7006: Parameter 'request' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/fastify-http.ts(26,36): error TS7006: Parameter 'reply' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/personal-mcp-http.ts(2,45): error TS2307: Cannot find module '@modelcontextprotocol/server' or its corresponding type declarations.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/personal-mcp-http.ts(3,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/personal-mcp-http.ts(105,10): error TS7006: Parameter 'input' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/personal-mcp-http.ts(117,9): error TS7006: Parameter 'input' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/personal-mcp-http.ts(122,9): error TS7006: Parameter 'input' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/transport.ts(21,30): error TS7006: Parameter 'request' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/transport.ts(21,39): error TS7006: Parameter 'socket' implicitly has an 'any' type.
+artifacts/w06-workspace-projection-development/runtime/src/gateway/transport.ts(21,47): error TS7006: Parameter 'head' implicitly has an 'any' type.

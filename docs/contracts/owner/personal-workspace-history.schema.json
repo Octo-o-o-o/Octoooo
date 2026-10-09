@@ -1,0 +1,351 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-workspace-history:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "scope": {
+      "$ref": "urn:octoooo:schema:owner-personal-workspace-common:1#/$defs/scope"
+    },
+    "nextCursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4096
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^local-audit:[1-9][0-9]*$",
+                "maxLength": 80
+              },
+              "domain": {
+                "const": "record"
+              },
+              "objectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "caseId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "operation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "observedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "evidence": {
+                "enum": [
+                  "observed_write",
+                  "migrated_snapshot"
+                ]
+              },
+              "body": {
+                "$ref": "urn:octoooo:schema:owner-personal-record:1"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "objectId",
+              "caseId",
+              "revision",
+              "operation",
+              "observedAt",
+              "evidence",
+              "body"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^local-audit:[1-9][0-9]*$",
+                "maxLength": 80
+              },
+              "domain": {
+                "const": "case"
+              },
+              "objectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "caseId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "operation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "observedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "evidence": {
+                "enum": [
+                  "observed_write",
+                  "migrated_snapshot"
+                ]
+              },
+              "body": {
+                "$ref": "urn:octoooo:schema:owner-personal-case:1"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "objectId",
+              "caseId",
+              "revision",
+              "operation",
+              "observedAt",
+              "evidence",
+              "body"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^local-audit:[1-9][0-9]*$",
+                "maxLength": 80
+              },
+              "domain": {
+                "const": "obligation"
+              },
+              "objectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "caseId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "operation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "observedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "evidence": {
+                "enum": [
+                  "observed_write",
+                  "migrated_snapshot"
+                ]
+              },
+              "body": {
+                "$ref": "urn:octoooo:schema:owner-personal-obligation:1"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "objectId",
+              "caseId",
+              "revision",
+              "operation",
+              "observedAt",
+              "evidence",
+              "body"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^local-audit:[1-9][0-9]*$",
+                "maxLength": 80
+              },
+              "domain": {
+                "const": "mandate"
+              },
+              "objectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "caseId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "operation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "observedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "evidence": {
+                "enum": [
+                  "observed_write",
+                  "migrated_snapshot"
+                ]
+              },
+              "body": {
+                "$ref": "urn:octoooo:schema:owner-personal-mandate:1"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "objectId",
+              "caseId",
+              "revision",
+              "operation",
+              "observedAt",
+              "evidence",
+              "body"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^local-audit:[1-9][0-9]*$",
+                "maxLength": 80
+              },
+              "domain": {
+                "const": "human"
+              },
+              "objectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "caseId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "operation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "observedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "evidence": {
+                "enum": [
+                  "observed_write",
+                  "migrated_snapshot"
+                ]
+              },
+              "body": {
+                "$ref": "urn:octoooo:schema:owner-personal-human-request:1"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "objectId",
+              "caseId",
+              "revision",
+              "operation",
+              "observedAt",
+              "evidence",
+              "body"
+            ]
+          }
+        ]
+      }
+    },
+    "scanned": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200
+    },
+    "coverage": {
+      "const": "local_persisted_revisions"
+    }
+  },
+  "required": [
+    "scope",
+    "nextCursor",
+    "events",
+    "scanned",
+    "coverage"
+  ]
+}

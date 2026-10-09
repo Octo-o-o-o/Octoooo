@@ -1,0 +1,2 @@
+{"base":"/home/octoooo/projects/anyvia-claude-startup-20261010/1791587661286","test":"UPGRADE.T06.930","platform":"linux","arch":"x64","node":"v22.23.2","versionExit":0,"version":"2.1.296 (Claude Code)","startup":"initialized","scope":"Official SDK startup only; no query, login, inference or history"}
+

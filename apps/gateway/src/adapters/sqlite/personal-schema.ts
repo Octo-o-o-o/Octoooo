@@ -1,3 +1,6 @@
+import {migratePersonalWorkspace,personalWorkspaceObjects} from "./personal-workspace-schema.js";
+import {migrateProductConnections} from "./personal-product-connections-schema.js";
+import {migratePersonalConnections} from "./personal-connections-schema.js";
 import {personalKeyRotationObjects} from "./personal-key-rotation-schema.js";
 import {migratePersonalToolSchema} from "./personal-tool-schema.js";
 import {migratePersonalMcpIdentity} from "./personal-mcp-identity-schema.js";
@@ -9,6 +12,15 @@ import type Database from "better-sqlite3";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+ ...personalWorkspaceObjects,
+ {table:"personal_connection_trials",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_product_connections",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_product_connection_versions",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_product_connection_state",content:"metadata",restore:"retain"},
+ {table:"personal_connections",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_connection_attempts",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_connection_versions",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_connection_state",content:"metadata_only",restore:"retain"},
  ...personalKeyRotationObjects,
  {table:"personal_candidate_permissions",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_candidate_events",content:"encrypted_reference",restore:"quarantine"},
@@ -226,6 +238,8 @@ CREATE TRIGGER IF NOT EXISTS personal_data_context_identity BEFORE UPDATE ON per
   migratePersonalDataOwner(db);
   migratePersonalMcpIdentity(db);
   migratePersonalToolSchema(db);
+  migratePersonalWorkspace(db);
+  db.transaction(()=>{migratePersonalConnections(db);migrateProductConnections(db);}).immediate();
 }
 
 function migratePersonalHistory(db: Database.Database): void {
@@ -482,6 +496,10 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
   if(exists("personal_auth_ceremonies"))changes.personal_auth_ceremonies=db.prepare("UPDATE personal_auth_ceremonies SET state='quarantined'").run().changes;
   if(exists("personal_auth_gc_state"))changes.personal_auth_gc_state=db.prepare("UPDATE personal_auth_gc_state SET phase='reset',boundary='',error=NULL WHERE singleton=1").run().changes;
   for(const table of ["personal_native_status_compilers","personal_native_status_attempts"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
+  if(exists("personal_connection_trials"))changes.personal_connection_trials=db.prepare("UPDATE personal_connection_trials SET quarantined=1 WHERE quarantined=0").run().changes;
+  if(exists("personal_product_connections"))changes.personal_product_connections=db.prepare("UPDATE personal_product_connections SET quarantined=1 WHERE quarantined=0").run().changes;
+  if(exists("personal_connections"))changes.personal_connections=db.prepare("UPDATE personal_connections SET quarantined=1 WHERE quarantined=0").run().changes;
+  if(exists("personal_connection_attempts"))changes.personal_connection_attempts=db.prepare("UPDATE personal_connection_attempts SET quarantined=1,state=CASE WHEN state='pending' THEN 'cancelled' ELSE state END WHERE quarantined=0").run().changes;
   for(const entry of personalObjects){if(entry.restore!=="retain"&&exists(entry.table)&&!Object.hasOwn(changes,entry.table))throw new Error(`Missing explicit restore handler: ${entry.table}`);}
   return changes;
 }

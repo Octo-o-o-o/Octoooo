@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/acp.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/index.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/zod.gen.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema-deserialize.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/jsonrpc.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/line-buffer.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream-limits.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/guards.gen.js" points to missing source files
+ ❯ artifacts/w08-acp-development/tests/acp-owner.browser.ts (1 test | 1 failed) 16252ms
+   × UPGRADE.T06.918 real Owner entry diagnoses and authenticates a managed ACP child without claiming account or sandbox 16251ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-acp-development/tests/acp-owner.browser.ts > UPGRADE.T06.918 real Owner entry diagnoses and authenticates a managed ACP child without claiming account or sandbox
+TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '连接中心', exact: true })[22m
+
+ ❯ artifacts/w08-acp-development/tests/acp-owner.browser.ts:19:221
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  06:39:18
+   Duration  23.36s (transform 2.54s, setup 0ms, import 6.92s, tests 16.25s, environment 0ms)
+

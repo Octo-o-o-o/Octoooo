@@ -3,6 +3,8 @@
 本次唯一实施入口：`docs/plan/2026-10-09-complete-implementation/START-HERE.md`。
 开始日期：2026-10-09。状态：in_progress。尚未形成 RC、未整体验收、未上线。
 
+最新增量（2026-10-10 07:15）：HEAD `872853a` 后已合入 W07 生命周期33路径、三产品独立registry24路径、Codex工具隔离门禁4路径和W06真实记录/待回应/共享空间52路径。正式46服务、21项三浏览器与types通过；lint两项unused已窄修并复验。上一完整gate1959通过/1失败/3跳过，契约登记遗漏已修，合并后新全量仍待。真实Codex特征暴露图片/skill工具未证明隔离，现拒绝试运行，不宣称账号或任务已接通。ACP48+9已冻结待三方整合，真实SDK排队撤权与POSIX有界关闭已红绿；W09真实OpenCode双Gateway生命周期和OpenClaw官方只读客户端仍在ignored候选。完整onboarding、稳定Human、Claude SDK及其余工作包继续实施。原始红/绿、SHA及能力边界见 `docs/implementation/2026-10-09/w07-w09-integration.md`；dot/Grok Bot/Meta Muse仍分别缺真实产品验证，不以MCP/SDK fixture替代。
+
 ## 恢复与基线
 
 - 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。检索检查点：`27dae030706dc9994dd311ab61316a91256c4b94`。附件检查点：`218b56e93d6a3d8b47c4c873b1750ceadedf7642`；本机解锁/导出检查点 `070de009a99a602ec1414a177544ce14a3ea4a80`；Case 基础检查点 `c175d72d0a428c2016dfbcfb96e268fb309e013a`；责任项/本人结项/身份检查点 `0c414047c56df6585260114398c4243943c3965b`；后续Mandate仍在工作区，检查点不是验收候选或 RC。
@@ -24,22 +26,25 @@
 | W03 | in_progress | 已接生产 Owner API 的加密资料、来源/候选/删除/空间；TXT/Markdown/JSON 候选导入接线；完整性能、密钥和历史往返仍待完成 |
 | W04 | in_progress | Case/Obligation/Mandate/Human正式接线；完整原生本人回应UI三引擎14pass4skip（软件UV仅Chromium）；真实query_status compiler/worker/页面已接线，15服务＋三引擎4pass2skip；未真实账号验收 |
 | W05 | in_progress | 双资料授权、MCP安装OAuth、受控资料/回执/候选工具及Windows凭据生命周期已正式接线；Mac/Linux后端与真实产品验收继续 |
-| W06 | in_progress | 正式个人资料/文件导入已接真实 API；产品导航隔离增量真实三引擎15pass，待审查合入；完整首页/onboarding/成果继续 |
-| W07 | in_progress | 连接生命周期与Codex官方0.162.1私有owned实例/schema探测隔离实施；实际未登录，尚无真实任务往返 |
-| W08—W17 | not_started | 按冻结依赖推进，未以历史证据结项 |
+| W06 | in_progress | 第一轮导航已提交872853a；空间/跨Case待回应/记录投影与纸墨铜候选真实三引擎15pass，相邻回归修复中；完整首页/onboarding/成果继续 |
+| W07 | in_progress | Codex官方0.162.1 owned生命周期33路径已接正式树、24服务及types/lint/boundaries通过；三消费产品registry隔离实施；实际未登录/无真实模型任务往返 |
+| W08 | in_progress | 实际Gemini/Cursor/Hermes ACP初始化；候选SDK/本人请求/sole Dispatch/Node与Fastify接线通过部分验证，工具隔离与完整执行未闭环 |
+| W09 | in_progress | 官方OpenCode真实schema/权限/历史游标、OpenClaw v4设备认证/只读health已验证；生产Server连接器、执行/恢复继续实施 |
+| W10—W17 | not_started | 按冻结依赖推进，未以历史证据结项；具体前置增量与阻塞保留在追踪矩阵 |
 
 ## 分工与写入边界
 
 - 主 agent：生产代码、集成、主台账、最终证据核对。
-- provider_research：`provider-research.md`，只读官方接入研究与仓内现状。
-- baseline_inventory：`baseline-inventory.md`、`test-results/complete-upgrade-baseline/`，盘点与旧基线测试。
-- traceability：requirements/support-matrix/external-prerequisites/decisions/evidence-index/threat-model、追踪校验脚本及测试。
+- provider_research：W08 ACP官方研究与隔离候选实现，仅写ignored overlay，由主agent核对并接正式树。
+- baseline_inventory：W07连接生命周期/消费产品registry隔离候选，仅写ignored overlay，由主agent核对并接正式树。
+- local_unlock_ui：W06真实空间/记录/待回应/连接入口及视觉候选，仅写ignored overlay，由主agent核对并接正式树。
+- traceability：早期追踪底座已完成交接；唯一requirements/support-matrix/evidence-index由主agent维护。
 
 最终四角度实现 review 尚未开始；现阶段分工不等于最终独立验收。
 
 ## 下一步与未关闭条件
 
-继续 W00 工具链证据，集成和复核个人资料 UI 与出站底座，然后推进全对象登记、密钥/导入/检索、Case/委托/本人请求及 MCP/连接器。详见 personal-foundation.md，不把当前增量作为完整 W03 结项。
+当前整合W06第二导航/投影与已接线W07连接中心，继续W08受控ACP和W09两个原生Server协议；随后按完整依赖推进尚未完成工作包。现有资料/密钥/Case/MCP增量均保留未关闭要求，详见各工作包实施证据，不由局部测试替代统一验收。
 
 旧基线：102 个 Node 文件、1323 pass、2 macOS skip；初始 gate 在 design-demos lint 失败，已修复参考目录边界。2026-10-09 19:27 整合 pnpm gate 通过：112 个 Node 文件，1401 pass、2 macOS skip；包含 build/lint/typecheck/client/boundaries/traceability。真实 Chromium 资料丢失ACK重试、PWA同源离线与文件导入共3项通过；隔离 e2e 通过。精确命令与源码/制品指纹见 evidence-index.json。原型历史证据不作新验收。
 

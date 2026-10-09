@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts (4 tests | 1 failed) 18903ms
+   × UPGRADE.T07.840 explicit Owner lock and browser Back cannot restore projected private content 12999ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts > UPGRADE.T07.840 explicit Owner lock and browser Back cannot restore projected private content
+TimeoutError: locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByText('PUBLIC original case 1', { exact: true }).first() to be visible[22m
+[2m    26 × locator resolved to hidden <p class="workspace-excerpt">PUBLIC original case 1</p>[22m
+
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:61:100
+     59|
+     60| it("UPGRADE.T07.840 explicit Owner lock and browser Back cannot restor…
+     61|   const {page}=await fixture();await page.getByText("PUBLIC original c…
+       |                                                                                                    ^
+     62|   await navigate(page,"human");await expect.poll(()=>page.getByRole("b…
+     63|   await page.getByRole("button",{name:"锁定",exact:true}).click();await …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  06:20:23
+   Duration  25.80s (transform 2.10s, setup 0ms, import 6.69s, tests 18.90s, environment 0ms)
+

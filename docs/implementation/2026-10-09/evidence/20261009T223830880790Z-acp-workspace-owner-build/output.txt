@@ -1,0 +1,72 @@
+node_modules\.pnpm\vite@8.3.1_@types+node@22.2_e89b86a1870f2456ea023e3c255d6c95\node_modules\vite\dist\node\chunks\node.js (36980:69) [33m[UNRESOLVED_IMPORT] [0mCould not resolve '@vitejs/devtools/config' in node_modules/.pnpm/vite@8.3.1_@types+node@22.2_e89b86a1870f2456ea023e3c255d6c95/node_modules/vite/dist/node/chunks/node.js
+       [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/.pnpm/vite@8.3.1_@types+node@22.2_e89b86a1870f2456ea023e3c255d6c95/node_modules/vite/dist/node/chunks/node.js:36980:70 [38;5;246m][0m
+       [38;5;246m│[0m
+ [38;5;246m36980 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249mc[0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249ms[0m[38;5;249mt[0m[38;5;249m [0m[38;5;249m{[0m[38;5;249m [0m[38;5;249mi[0m[38;5;249ms[0m[38;5;249mD[0m[38;5;249me[0m[38;5;249mv[0m[38;5;249mT[0m[38;5;249mo[0m[38;5;249mo[0m[38;5;249ml[0m[38;5;249ms[0m[38;5;249mE[0m[38;5;249mn[0m[38;5;249ma[0m[38;5;249mb[0m[38;5;249ml[0m[38;5;249me[0m[38;5;249md[0m[38;5;249m,[0m[38;5;249m [0m[38;5;249mn[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mm[0m[38;5;249ma[0m[38;5;249ml[0m[38;5;249mi[0m[38;5;249mz[0m[38;5;249me[0m[38;5;249mD[0m[38;5;249me[0m[38;5;249mv[0m[38;5;249mT[0m[38;5;249mo[0m[38;5;249mo[0m[38;5;249ml[0m[38;5;249ms[0m[38;5;249mC[0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249mf[0m[38;5;249mi[0m[38;5;249mg[0m[38;5;249m [0m[38;5;249m}[0m[38;5;249m [0m[38;5;249m=[0m[38;5;249m [0m[38;5;249ma[0m[38;5;249mw[0m[38;5;249ma[0m[38;5;249mi[0m[38;5;249mt[0m[38;5;249m [0m[38;5;249mi[0m[38;5;249mm[0m[38;5;249mp[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mt[0m[38;5;249m([0m"@vitejs/devtools/config"[38;5;249m)[0m[38;5;249m;[0m
+ [38;5;240m      │[0m                                                                         ────────────┬────────────  
+ [38;5;240m      │[0m                                                                                     ╰────────────── Module not found, treating it as an external dependency
+[38;5;246m───────╯[0m
+
+vite v8.3.1 building client environment for production...
+transforming...
+✓ 20 modules transformed.
+✗ Build failed in 76ms
+error during build:
+Build failed with 4 errors:
+
+[31m[UNRESOLVED_IMPORT] [0mCould not resolve './workspace-connections.js' in apps/web/src/owner/main.tsx
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m apps/web/src/owner/main.tsx:1:38 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m [38;5;249mi[0m[38;5;249mm[0m[38;5;249mp[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mt[0m[38;5;249m [0m[38;5;249m{[0m[38;5;249m [0m[38;5;249mW[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mk[0m[38;5;249ms[0m[38;5;249mp[0m[38;5;249ma[0m[38;5;249mc[0m[38;5;249me[0m[38;5;249mC[0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249mn[0m[38;5;249me[0m[38;5;249mc[0m[38;5;249mt[0m[38;5;249mi[0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249ms[0m[38;5;249m [0m[38;5;249m}[0m[38;5;249m [0m[38;5;249mf[0m[38;5;249mr[0m[38;5;249mo[0m[38;5;249mm[0m[38;5;249m [0m"./workspace-connections.js"[38;5;249m;[0m
+ [38;5;240m  │[0m                                      ──────────────┬─────────────  
+ [38;5;240m  │[0m                                                    ╰─────────────── Module not found.
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: 'apps/web/src/owner/main.tsx' is imported by the following path:
+ [38;5;240m  │[0m         - apps/web/src/owner/main.tsx
+ [38;5;240m  │[0m         - apps/web/owner/index.html
+[38;5;246m───╯[0m
+
+[31m[UNRESOLVED_IMPORT] [0mCould not resolve './personal-workspace.js' in apps/web/src/owner/main.tsx
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m apps/web/src/owner/main.tsx:2:70 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m [38;5;249mi[0m[38;5;249mm[0m[38;5;249mp[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mt[0m[38;5;249m [0m[38;5;249m{[0m[38;5;249m [0m[38;5;249mP[0m[38;5;249me[0m[38;5;249mr[0m[38;5;249ms[0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249ma[0m[38;5;249ml[0m[38;5;249mW[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mk[0m[38;5;249ms[0m[38;5;249mp[0m[38;5;249ma[0m[38;5;249mc[0m[38;5;249me[0m[38;5;249mP[0m[38;5;249mr[0m[38;5;249mo[0m[38;5;249mv[0m[38;5;249mi[0m[38;5;249md[0m[38;5;249me[0m[38;5;249mr[0m[38;5;249m,[0m[38;5;249m [0m[38;5;249mP[0m[38;5;249me[0m[38;5;249mr[0m[38;5;249ms[0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249ma[0m[38;5;249ml[0m[38;5;249mW[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mk[0m[38;5;249ms[0m[38;5;249mp[0m[38;5;249ma[0m[38;5;249mc[0m[38;5;249me[0m[38;5;249mS[0m[38;5;249me[0m[38;5;249ml[0m[38;5;249me[0m[38;5;249mc[0m[38;5;249mt[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249m [0m[38;5;249m}[0m[38;5;249m [0m[38;5;249mf[0m[38;5;249mr[0m[38;5;249mo[0m[38;5;249mm[0m[38;5;249m [0m"./personal-workspace.js"[38;5;249m;[0m
+ [38;5;240m  │[0m                                                                      ────────────┬────────────  
+ [38;5;240m  │[0m                                                                                  ╰────────────── Module not found.
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: 'apps/web/src/owner/main.tsx' is imported by the following path:
+ [38;5;240m  │[0m         - apps/web/src/owner/main.tsx
+ [38;5;240m  │[0m         - apps/web/owner/index.html
+[38;5;246m───╯[0m
+
+[31m[UNRESOLVED_IMPORT] [0mCould not resolve './workspace-records.js' in apps/web/src/owner/main.tsx
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m apps/web/src/owner/main.tsx:3:34 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m3 │[0m [38;5;249mi[0m[38;5;249mm[0m[38;5;249mp[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mt[0m[38;5;249m [0m[38;5;249m{[0m[38;5;249m [0m[38;5;249mW[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mk[0m[38;5;249ms[0m[38;5;249mp[0m[38;5;249ma[0m[38;5;249mc[0m[38;5;249me[0m[38;5;249mR[0m[38;5;249me[0m[38;5;249mc[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249md[0m[38;5;249ms[0m[38;5;249m [0m[38;5;249m}[0m[38;5;249m [0m[38;5;249mf[0m[38;5;249mr[0m[38;5;249mo[0m[38;5;249mm[0m[38;5;249m [0m"./workspace-records.js"[38;5;249m;[0m
+ [38;5;240m  │[0m                                  ────────────┬───────────  
+ [38;5;240m  │[0m                                              ╰───────────── Module not found.
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: 'apps/web/src/owner/main.tsx' is imported by the following path:
+ [38;5;240m  │[0m         - apps/web/src/owner/main.tsx
+ [38;5;240m  │[0m         - apps/web/owner/index.html
+[38;5;246m───╯[0m
+
+[31m[UNRESOLVED_IMPORT] [0mCould not resolve './product-menu.js' in apps/web/src/owner/main.tsx
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m apps/web/src/owner/main.tsx:4:34 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m4 │[0m [38;5;249mi[0m[38;5;249mm[0m[38;5;249mp[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mt[0m[38;5;249m [0m[38;5;249m{[0m[38;5;249m [0m[38;5;249mO[0m[38;5;249mw[0m[38;5;249mn[0m[38;5;249me[0m[38;5;249mr[0m[38;5;249mP[0m[38;5;249mr[0m[38;5;249mo[0m[38;5;249md[0m[38;5;249mu[0m[38;5;249mc[0m[38;5;249mt[0m[38;5;249mM[0m[38;5;249me[0m[38;5;249mn[0m[38;5;249mu[0m[38;5;249m [0m[38;5;249m}[0m[38;5;249m [0m[38;5;249mf[0m[38;5;249mr[0m[38;5;249mo[0m[38;5;249mm[0m[38;5;249m [0m"./product-menu.js"[38;5;249m;[0m
+ [38;5;240m  │[0m                                  ─────────┬─────────  
+ [38;5;240m  │[0m                                           ╰─────────── Module not found.
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: 'apps/web/src/owner/main.tsx' is imported by the following path:
+ [38;5;240m  │[0m         - apps/web/src/owner/main.tsx
+ [38;5;240m  │[0m         - apps/web/owner/index.html
+[38;5;246m───╯[0m
+
+    at aggregateBindingErrorsIntoJsError (file:///C:/WorkSpace/Octoooo/node_modules/.pnpm/rolldown@1.2.11/node_modules/rolldown/dist/shared/error-C7pxws0W.mjs:48:18)
+    at unwrapBindingResult (file:///C:/WorkSpace/Octoooo/node_modules/.pnpm/rolldown@1.2.11/node_modules/rolldown/dist/shared/error-C7pxws0W.mjs:18:128)
+    at #build (file:///C:/WorkSpace/Octoooo/node_modules/.pnpm/rolldown@1.2.11/node_modules/rolldown/dist/shared/rolldown-CgWItHdG.mjs:133:34)
+    at async buildEnvironment (file:///C:/WorkSpace/Octoooo/node_modules/.pnpm/vite@8.3.1_@types+node@22.2_e89b86a1870f2456ea023e3c255d6c95/node_modules/vite/dist/node/chunks/node.js:34445:66)
+    at async Object.build (file:///C:/WorkSpace/Octoooo/node_modules/.pnpm/vite@8.3.1_@types+node@22.2_e89b86a1870f2456ea023e3c255d6c95/node_modules/vite/dist/node/chunks/node.js:34866:19)
+    at async Object.buildApp (file:///C:/WorkSpace/Octoooo/node_modules/.pnpm/vite@8.3.1_@types+node@22.2_e89b86a1870f2456ea023e3c255d6c95/node_modules/vite/dist/node/chunks/node.js:34863:153)
+    at async CAC.<anonymous> (file:///C:/WorkSpace/Octoooo/node_modules/.pnpm/vite@8.3.1_@types+node@22.2_e89b86a1870f2456ea023e3c255d6c95/node_modules/vite/dist/node/cli.js:780:3) {
+  errors: [Getter/Setter]
+}

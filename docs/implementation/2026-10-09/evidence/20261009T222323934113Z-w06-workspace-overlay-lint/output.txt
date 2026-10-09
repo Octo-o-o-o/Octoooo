@@ -1,0 +1,10 @@
+
+C:\WorkSpace\Octoooo\artifacts\w06-workspace-projection-development\tests\workspace-browser-fixture.ts
+  17:77   error  The value assigned to 'other' is not used in subsequent statements  no-useless-assignment
+  31:111  error  There is no `cause` attached to the symptom error being thrown      preserve-caught-error
+
+C:\WorkSpace\Octoooo\artifacts\w06-workspace-projection-development\tests\workspace-gateway.test.ts
+  32:84  error  Unsafe usage of ThrowStatement  no-unsafe-finally
+
+✖ 3 problems (3 errors, 0 warnings)
+

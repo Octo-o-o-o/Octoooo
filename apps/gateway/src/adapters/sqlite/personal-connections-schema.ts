@@ -1,0 +1,18 @@
+import type Database from "better-sqlite3";
+export function migratePersonalConnections(db:Database.Database):void {
+ if(!db.inTransaction)throw new Error("Connections migration requires the existing atomic schema transaction");
+ db.exec(`CREATE TABLE IF NOT EXISTS personal_connection_trials(id TEXT PRIMARY KEY,space_id TEXT NOT NULL,connection_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,quarantined INTEGER NOT NULL DEFAULT 0 CHECK(quarantined IN(0,1)));
+ CREATE TRIGGER IF NOT EXISTS personal_connection_trial_identity BEFORE UPDATE ON personal_connection_trials WHEN NEW.id!=OLD.id OR NEW.space_id!=OLD.space_id OR NEW.connection_id!=OLD.connection_id OR NEW.object_id!=OLD.object_id OR NEW.quarantined<OLD.quarantined BEGIN SELECT RAISE(ABORT,'connection trial identity cannot change'); END;
+ CREATE INDEX IF NOT EXISTS personal_connection_trials_owner ON personal_connection_trials(connection_id,id);
+ CREATE TABLE IF NOT EXISTS personal_connections(id TEXT PRIMARY KEY,space_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL,epoch INTEGER NOT NULL,instance_id TEXT NOT NULL UNIQUE,state TEXT NOT NULL,quarantined INTEGER NOT NULL DEFAULT 0 CHECK(quarantined IN(0,1)));
+ CREATE TABLE IF NOT EXISTS personal_connection_versions(id TEXT NOT NULL,revision INTEGER NOT NULL,object_id TEXT NOT NULL UNIQUE,PRIMARY KEY(id,revision));
+ CREATE TABLE IF NOT EXISTS personal_connection_attempts(id TEXT PRIMARY KEY,connection_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,state TEXT NOT NULL CHECK(state IN('pending','completed','cancelled')),quarantined INTEGER NOT NULL DEFAULT 0 CHECK(quarantined IN(0,1)));
+ CREATE TABLE IF NOT EXISTS personal_connection_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1),sequence INTEGER NOT NULL);INSERT OR IGNORE INTO personal_connection_state VALUES(1,0);
+ CREATE INDEX IF NOT EXISTS personal_connections_page ON personal_connections(space_id,id);
+ CREATE INDEX IF NOT EXISTS personal_connection_attempts_owner ON personal_connection_attempts(connection_id,state,id);
+ CREATE TRIGGER IF NOT EXISTS personal_connection_identity BEFORE UPDATE ON personal_connections WHEN NEW.id!=OLD.id OR NEW.space_id!=OLD.space_id OR NEW.object_id!=OLD.object_id OR NEW.revision<OLD.revision OR NEW.epoch<OLD.epoch OR NEW.quarantined<OLD.quarantined BEGIN SELECT RAISE(ABORT,'connection identity cannot rewind'); END;
+ CREATE TRIGGER IF NOT EXISTS personal_connection_history_immutable BEFORE UPDATE ON personal_connection_versions BEGIN SELECT RAISE(ABORT,'connection history immutable'); END;
+ CREATE TRIGGER IF NOT EXISTS personal_connection_attempt_identity BEFORE UPDATE ON personal_connection_attempts WHEN NEW.id!=OLD.id OR NEW.connection_id!=OLD.connection_id OR NEW.object_id!=OLD.object_id OR NEW.quarantined<OLD.quarantined OR OLD.state!='pending' AND NEW.state!=OLD.state BEGIN SELECT RAISE(ABORT,'connection attempt cannot revive'); END;`);
+ for(const table of ["personal_connections","personal_connection_versions","personal_connection_attempts","personal_connection_trials"])for(const op of ["INSERT","UPDATE","DELETE"])db.exec(`CREATE TRIGGER IF NOT EXISTS ${table}_${op.toLowerCase()}_watermark AFTER ${op} ON ${table} BEGIN UPDATE personal_connection_state SET sequence=sequence+1 WHERE singleton=1;END;`);
+ for(const op of ["INSERT","UPDATE","DELETE"]){const subject=op==='DELETE'?'OLD':'NEW';db.exec(`CREATE TRIGGER IF NOT EXISTS personal_connection_object_${op.toLowerCase()}_watermark AFTER ${op} ON personal_objects WHEN ${subject}.id GLOB 'connection:*' OR ${subject}.id GLOB 'connection-version:*' OR ${subject}.id GLOB 'connection-attempt:*' OR ${subject}.id GLOB 'connection-trial:*' BEGIN UPDATE personal_connection_state SET sequence=sequence+1 WHERE singleton=1;END;`);}
+}

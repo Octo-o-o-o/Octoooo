@@ -1,0 +1,56 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/acp.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/index.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/zod.gen.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema-deserialize.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/jsonrpc.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/line-buffer.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/stream-limits.js" points to missing source files
+Sourcemap for "C:/WorkSpace/Octoooo/artifacts/w08-acp-development/sdk/package/dist/schema/guards.gen.js" points to missing source files
+ ❯ artifacts/w08-acp-delivery-delta/tests/wire-guard.test.ts (2 tests | 2 failed) 771ms
+   × UPGRADE.T06.920 real SDK writable queue must recheck source and authority before native response bytes 358ms
+   × UPGRADE.T06.921 real SDK writable queue must not release a revoked prompt 411ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-acp-delivery-delta/tests/wire-guard.test.ts > UPGRADE.T06.920 real SDK writable queue must recheck source and authority before native response bytes
+AssertionError: promise resolved "{ state: 'sent', execution: 'unknown' }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "execution": "unknown",
++   "state": "sent",
+  }
+
+ ❯ artifacts/w08-acp-delivery-delta/tests/wire-guard.test.ts:9:658
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  artifacts/w08-acp-delivery-delta/tests/wire-guard.test.ts > UPGRADE.T06.921 real SDK writable queue must not release a revoked prompt
+AssertionError: expected [ { ref: { …(7) }, …(6) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ artifacts/w08-acp-delivery-delta/tests/wire-guard.test.ts:10:456
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  06:58:10
+   Duration  1.50s (transform 209ms, setup 0ms, import 487ms, tests 771ms, environment 0ms)
+

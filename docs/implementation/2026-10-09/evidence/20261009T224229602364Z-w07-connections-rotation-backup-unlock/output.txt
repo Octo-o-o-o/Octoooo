@@ -1,0 +1,30 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-connections-recovery.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-connections-recovery.test.ts (1 test | 1 failed) 1648ms
+   × UPGRADE.T06.160 actual rotated backup preserves connection history but never revives provider authority 1647ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-connections-recovery.test.ts > UPGRADE.T06.160 actual rotated backup preserves connection history but never revives provider authority
+ClientError: 请稍后重试解锁
+ ❯ PersonalVault.beginUnlock apps/gateway/src/adapters/sqlite/personal-vault.ts:154:41
+    152|     const time = this.now();
+    153|     if (!Number.isSafeInteger(time) || time < 0) throw new ClientError…
+    154|     if (time < this.nextUnlockAt) throw new ClientError("请稍后重试解锁", 429…
+       |                                         ^
+    155|     this.nextUnlockAt = time + 1000;
+    156|     this.state = "unlocking";
+ ❯ PersonalVault.unlock apps/gateway/src/adapters/sqlite/personal-vault.ts:186:29
+ ❯ tests/personal-connections-recovery.test.ts:34:70
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  06:42:33
+   Duration  3.71s (transform 785ms, setup 133ms, import 1.72s, tests 1.65s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

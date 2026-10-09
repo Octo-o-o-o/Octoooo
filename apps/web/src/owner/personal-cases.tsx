@@ -1,3 +1,4 @@
+import {usePersonalWorkspace,workspaceLifetime} from "./personal-workspace.js";
 import {PersonalMandates} from "./personal-mandates.js";
 import { useEffect, useId, useRef, useState } from "react";
 import type { PersonalCase, PersonalCaseInput, PersonalCaseList, PersonalCaseHistory, PersonalCaseVersion, PersonalSpace, PersonalVaultStatus, PersonalWriteBoundary } from "@anyvia/contracts/types";
@@ -6,7 +7,15 @@ import { PersonalObligations } from "./personal-obligations.js";
 const base="/v3/owner/personal/";
 const boundary=(s:PersonalVaultStatus)=>JSON.stringify([s.nodeId,s.ownerId,s.vaultGeneration,s.authorityEpoch,s.restrictionSequence,s.state]);
 const empty=()=>({clientId:crypto.randomUUID(),rawStatement:"",interpretation:"",expectations:[] as string[],hardConstraints:[] as string[]});
-export function PersonalCasesPage({client}:{client:OwnerClient}){
+export function PersonalCasesPage({client,initialCaseId=""}:{client:OwnerClient;initialCaseId?:string}){
+ const workspace=usePersonalWorkspace();
+ if(!workspace)return <StandaloneCasesPage client={client}/>;
+ const status=workspace.status;
+ return <section className="workspace-records"><h1>我的事项</h1><p>原话、期待、硬规则与真实状态分别保留。切换空间或离开会清除本页尚未保存的编辑。</p>
+ {status?.state!=="unlocked"||!status.nodeId||!workspace.spaceId?<p>请先解锁个人资料并选择当前空间。</p>:<CaseScope key={workspaceLifetime(status)+workspace.spaceId+initialCaseId} client={client} spaceId={workspace.spaceId} expectedStatus={status} initialCaseId={initialCaseId} invalidate={workspace.invalidate}/>}
+ </section>;
+}
+function StandaloneCasesPage({client}:{client:OwnerClient}){
  const [status,setStatus]=useState<PersonalVaultStatus|null>(null),[spaces,setSpaces]=useState<PersonalSpace[]>([]),[space,setSpace]=useState(""),[error,setError]=useState("");
  const generation=useRef(0);
  useEffect(()=>{let live=true;const controller=new AbortController();
@@ -21,7 +30,7 @@ export function PersonalCasesPage({client}:{client:OwnerClient}){
  return <section style={{maxWidth:900,overflowWrap:"anywhere"}}><h1>我的事项</h1><p>保存在本节点 {status?.nodeId??"尚未读取"} · {client.base}。仅本地保存；外部执行状态未知，尚未连接执行。切换空间、离开页面、隐藏页面或锁定会清除未保存草稿。</p>{error&&<p role="alert">{error}</p>}
  {(status?.state!=="unlocked"||!status.nodeId)?<p>请先到“我的资料”解锁资料库。</p>:<><label>事项空间<select value={space} onChange={e=>setSpace(e.target.value)}>{spaces.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>{space&&<CaseScope key={boundary(status)+space} client={client} spaceId={space} expectedStatus={status} invalidate={()=>{generation.current++;setStatus(null);setSpaces([]);setSpace("");}}/>}</>}</section>;
 }
-function CaseScope({client,spaceId,expectedStatus,invalidate}:{client:OwnerClient;spaceId:string;expectedStatus:PersonalVaultStatus;invalidate():void}){
+function CaseScope({client,spaceId,expectedStatus,invalidate,initialCaseId=""}:{client:OwnerClient;spaceId:string;expectedStatus:PersonalVaultStatus;invalidate():void;initialCaseId?:string}){
  const ids=useId();
  const [responsibilities,setResponsibilities]=useState(false),[mandates,setMandates]=useState(false);
  const expected=boundary(expectedStatus);
@@ -42,7 +51,7 @@ function CaseScope({client,spaceId,expectedStatus,invalidate}:{client:OwnerClien
  async function list(cursor?:string){const page=await request<PersonalCaseList>("cases?"+query({...(cursor?{cursor}:{})}));setItems(old=>cursor?[...old,...page.cases]:page.cases);setNext(page.nextCursor);}
  const choose=(c:PersonalCase)=>{setReview("none");setSelected(c);setStatement("");setExpectations([...c.expectations]);setRules([...c.hardConstraints]);setHistory(null);setHistorical(null);setReason("");setDeleting(false);};
 
- useEffect(()=>{live.current=true;lifetime.current=new AbortController();running.current=false;void run(()=>list());return()=>{live.current=false;lifetime.current.abort();};},[]);
+ useEffect(()=>{live.current=true;lifetime.current=new AbortController();running.current=false;void run(async()=>{await list();if(initialCaseId)choose(await request<PersonalCase>("cases?"+query({id:initialCaseId})));});return()=>{live.current=false;lifetime.current.abort();};},[]);
  async function change(action:string,extra:object={}){if(!selected||needsReview)return;const value=await request<PersonalCase>("case-actions",{action,spaceId,id:selected.id,revision:selected.revision,...extra});choose(value);await list();}
  if(mandates&&selected)return <PersonalMandates key={expected+selected.id} client={client} caseItem={selected} expectedStatus={expectedStatus} onBack={()=>setMandates(false)} onCaseChanged={value=>{setSelected(value);setItems(current=>current.map(item=>item.id===value.id?value:item));}} invalidate={invalidate}/>;
  if(responsibilities&&selected)return <PersonalObligations key={expected+selected.id} client={client} caseItem={selected} expectedStatus={expectedStatus} onBack={()=>setResponsibilities(false)} onCaseChanged={value=>{if(value.revision!==selected.revision)setReview("reload");setSelected(value);setItems(current=>current.map(item=>item.id===value.id?value:item));}} invalidate={invalidate}/>;

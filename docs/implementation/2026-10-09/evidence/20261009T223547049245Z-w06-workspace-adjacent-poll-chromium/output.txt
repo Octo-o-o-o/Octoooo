@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/w06-workspace-projection-development/regressions/personal-cases-ui.test.ts (3 tests | 1 failed | 1 skipped) 38792ms
+   × UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session 28933ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/regressions/personal-cases-ui.test.ts > UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session
+TimeoutError: page.waitForEvent: Timeout 12000ms exceeded while waiting for event "requestfailed"
+=========================== logs ===========================
+waiting for event "requestfailed"
+============================================================
+ ❯ artifacts/w06-workspace-projection-development/regressions/personal-cases-ui.test.ts:133:20
+    131|  const newer=page.waitForResponse(r=>r.url().endsWith("/spaces")&&r.re…
+    132|  await page.getByLabel("事项原话").fill("新轮询后的草稿不能被旧失败擦除");
+    133|  const failed=page.waitForEvent("requestfailed",{predicate:r=>r.url().…
+       |                    ^
+    134|  // A real UI action provides a DOM turn after the rejected request's …
+    135|  await page.getByRole("button",{name:"添加期待",exact:true}).click();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed | 2 skipped (4)
+      Tests  1 failed | 2 passed | 8 skipped (11)
+   Start at  06:36:00
+   Duration  71.62s (transform 2.65s, setup 271ms, import 21.34s, tests 48.07s, environment 0ms)
+

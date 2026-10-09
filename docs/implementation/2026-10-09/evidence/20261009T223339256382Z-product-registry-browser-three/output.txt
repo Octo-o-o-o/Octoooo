@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w07-product-connections-development/product-connections-ui.test.ts (3 tests | 3 failed) 7605ms
+   × UPGRADE.T06.140 chromium isolated production component binds real OAuth without certifying the product 1461ms
+   × UPGRADE.T06.140 firefox isolated production component binds real OAuth without certifying the product 3969ms
+   × UPGRADE.T06.140 webkit isolated production component binds real OAuth without certifying the product 2173ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w07-product-connections-development/product-connections-ui.test.ts > UPGRADE.T06.140 chromium isolated production component binds real OAuth without certifying the product
+ FAIL  artifacts/w07-product-connections-development/product-connections-ui.test.ts > UPGRADE.T06.140 firefox isolated production component binds real OAuth without certifying the product
+ FAIL  artifacts/w07-product-connections-development/product-connections-ui.test.ts > UPGRADE.T06.140 webkit isolated production component binds real OAuth without certifying the product
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ artifacts/w07-product-connections-development/product-connections-ui.test.ts:12:1471
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  06:33:42
+   Duration  13.76s (transform 1.92s, setup 157ms, import 5.75s, tests 7.60s, environment 0ms)
+

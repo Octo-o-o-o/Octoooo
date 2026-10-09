@@ -1,0 +1,9 @@
+$ eslint .
+
+C:\WorkSpace\Octoooo\apps\gateway\src\gateway\codex-tool-isolation.ts
+  6:36  error  '_features' is defined but never used  @typescript-eslint/no-unused-vars
+  6:82  error  '_mcp' is defined but never used       @typescript-eslint/no-unused-vars
+
+✖ 2 problems (2 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

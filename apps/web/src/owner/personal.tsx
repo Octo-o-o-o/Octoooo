@@ -1,3 +1,4 @@
+import {usePersonalWorkspace} from "./personal-workspace.js";
 import {PersonalKeyRotation} from "./personal-key-rotation.js";
 import {PersonalDataOwner} from "./personal-data-owner.js";
 import { PersonalRecordDrafts, type PersonalEditorDraft } from "./personal-record-drafts.js";
@@ -21,7 +22,14 @@ const actorLabels = { owner: "本人", external_agent: "外部来源（含导入
 const emptyDraft = () => ({ kind: "fact" as PersonalRecordKind, semanticKey: "", text: "", purposes: "", validUntil: "", caseId: "" });
 type Draft = ReturnType<typeof emptyDraft>;
 
-export function Personal({ client }: { client: OwnerClient }) {
+export function Personal({client,initialRecordId=""}:{client:OwnerClient;initialRecordId?:string}){
+ const workspace=usePersonalWorkspace();
+ if(!workspace)return <PersonalBody client={client}/>;
+ if(!workspace.status)return <section><h1>我的资料</h1><p>正在读取资料库状态…</p><button type="button" onClick={()=>void workspace.refresh()}>重新读取</button></section>;
+ const select=(id:string)=>{if(id===workspace.spaceId)return;if(workspace.spaces.some(space=>space.id===id))workspace.selectSpace(id);else void workspace.refresh(id);};
+ return <PersonalBody key={JSON.stringify([workspace.status.nodeId,workspace.status.ownerId,workspace.spaceId,initialRecordId])} client={client} initialSpaceId={workspace.spaceId} initialRecordId={initialRecordId} onSpaceSelected={select}/>;
+}
+function PersonalBody({client,initialSpaceId="",initialRecordId="",onSpaceSelected}:{client:OwnerClient;initialSpaceId?:string;initialRecordId?:string;onSpaceSelected?:(id:string)=>void}) {
   const [dataOwner,setDataOwner]=useState(false);
   const [draftBusy,setDraftBusy]=useState(false);
   const [restoredTarget,setRestoredTarget]=useState<Extract<DraftTarget,{kind:"none"|"record"}>|null>(null);
@@ -113,7 +121,7 @@ export function Personal({ client }: { client: OwnerClient }) {
       if (searchRequest.current === controller) searchRequest.current = null;
     }
   }
-  async function load(epoch: number, selected = activeSpace.current, search = "") {
+  async function load(epoch: number, selected = activeSpace.current||initialSpaceId, search = "") {
     clearSearch();
     const status = await client.request<PersonalVaultStatus>(api + "vault");
     if (epoch !== generation.current) return;
@@ -122,7 +130,7 @@ export function Personal({ client }: { client: OwnerClient }) {
     const result = await client.request<{ spaces: PersonalSpace[] }>(api + "spaces");
     if (epoch !== generation.current) return;
     const next = result.spaces.some(space => space.id === selected) ? selected : result.spaces[0]?.id ?? "";
-    setSpaces(result.spaces); setSpaceId(next); activeSpace.current = next;
+    setSpaces(result.spaces); setSpaceId(next); activeSpace.current = next;if(next)onSpaceSelected?.(next);
     if (next) await searchPage(epoch, next, search);
   }
   async function run(action: (epoch: number) => Promise<void>) {
@@ -146,7 +154,7 @@ export function Personal({ client }: { client: OwnerClient }) {
     } finally { if (epoch === generation.current) { operationActive.current = false; setBusy(false); } }
   }
   useEffect(() => {
-    void run(epoch => load(epoch));
+    void run(async epoch => {await load(epoch);if(epoch===generation.current&&initialRecordId)setHistoryRecord(initialRecordId);});
     const stop = client.onInvalidated(() => { generation.current++; operationActive.current = false; clearSensitive(); setVault(null); setBusy(false); });
     const visibility = () => {
       if (document.hidden) { generation.current++; operationActive.current = false; clearSensitive(); setVault(null); setBusy(false); }
@@ -178,7 +186,7 @@ export function Personal({ client }: { client: OwnerClient }) {
     });
   }
   function selectSpace(id: string) {
-    generation.current++; clearSensitive(); activeSpace.current = id;
+    generation.current++; clearSensitive(); activeSpace.current = id;onSpaceSelected?.(id);
     void run(epoch => load(epoch, id));
   }
   function edit(record: PersonalRecord) {

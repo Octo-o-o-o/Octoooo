@@ -36,7 +36,7 @@ export default defineConfig(({ mode }) => {
       const directory = resolve(import.meta.dirname, "dist"); mkdirSync(directory, { recursive: true });
       writeFileSync(resolve(directory, `${mode}-inputs.json`), JSON.stringify([...this.getModuleIds()].filter(id => id.includes("node_modules/") && !id.startsWith("\0"))));
     } }],
-    build: { rollupOptions: mode === "owner" ? { input: { owner: resolve(import.meta.dirname, "owner/index.html"), offline: resolve(import.meta.dirname, "owner/offline/index.html") } } : undefined, outDir: resolve(import.meta.dirname, "dist", mode), emptyOutDir: true, sourcemap: true },
+    build: { assetsInlineLimit: mode === "owner" ? 0 : undefined, rollupOptions: mode === "owner" ? { input: { owner: resolve(import.meta.dirname, "owner/index.html"), offline: resolve(import.meta.dirname, "owner/offline/index.html") } } : undefined, outDir: resolve(import.meta.dirname, "dist", mode), emptyOutDir: true, sourcemap: true },
     server: { host: "127.0.0.1", strictPort: true, port: mode === "device" ? 4173 : 4174 },
     preview: { host: "127.0.0.1", strictPort: true, port: mode === "device" ? 4173 : 4174 },
   };

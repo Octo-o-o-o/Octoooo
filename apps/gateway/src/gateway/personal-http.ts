@@ -1,3 +1,10 @@
+import {personalWorkspaceHttp} from "./personal-workspace-http.js";
+import type {PersonalWorkspace} from "../adapters/sqlite/personal-workspace.js";
+import {personalProductConnectionsHttp} from "./personal-product-connections-http.js";
+import type {PersonalProductConnections} from "../adapters/sqlite/personal-product-connections.js";
+import type {PersonalConnectionTrials} from "../adapters/sqlite/personal-connection-trials.js";
+import type {PersonalConnections} from "../adapters/sqlite/personal-connections.js";
+import {personalConnectionsHttp} from "./personal-connections-http.js";
 import {personalKeyRotationHttp} from "./personal-key-rotation-http.js";
 import type {PersonalKeyRotationJournal} from "../adapters/sqlite/personal-key-rotation-journal.js";
 import {personalMcpOwnerHttp} from "./personal-mcp-owner-http.js";
@@ -28,6 +35,10 @@ import { personalHttpRoutes } from "./personal-routes.js";
 
 /** Owner-only entrypoint. Existing device QueryGrants confer no personal-vault access. */
 export async function personalHttp(method: string, url: URL, context: {
+  productConnections?:PersonalProductConnections|null;
+  connectionTrials?:PersonalConnectionTrials|null;
+  connections?:PersonalConnections|null;
+  workspace?:PersonalWorkspace|null;
   rotation?:PersonalKeyRotationJournal|null;
   mcpIdentity:PersonalMcpIdentity|null;
   human:PersonalHumanRuntime|null;
@@ -43,6 +54,9 @@ export async function personalHttp(method: string, url: URL, context: {
   const vault = context.vault;
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
+  if(path==="product-connections")return personalProductConnectionsHttp(method,url,{...context,products:context.productConnections??null});
+  if(path==="connections"){if(!context.connections)throw new HttpError(503,"本节点未配置受管连接 profile");return personalConnectionsHttp(method,url,{...context,connections:context.connections});}
+  if(path==="workspace-history"||path==="workspace-pending")return personalWorkspaceHttp(method,url,{...context,workspace:context.workspace??null});
   if(path==="key-rotation"){if(!context.rotation||!context.attachments)throw new HttpError(503,"密钥轮换服务尚未就绪");return personalKeyRotationHttp(method,url,{...context,rotation:context.rotation,attachmentRoot:context.attachments.rootDirectory});}
   if(["mcp-installations","mcp-families","mcp-authorization-requests","mcp-authorization-actions"].includes(path)){if(!context.mcpIdentity)throw new HttpError(503,"本节点未配置MCP安装授权");return personalMcpOwnerHttp(method,url,{...context,identity:context.mcpIdentity});}
   if(["native-status","native-status-compile","native-status-reconcile"].includes(path))return personalNativeStatusHttp(method,url,context);

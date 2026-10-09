@@ -1,0 +1,24 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts (5 tests | 1 failed | 4 skipped) 13603ms
+   × UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock 13601ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts > UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock
+TimeoutError: locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('此认证器名称') to be visible[22m
+
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:76:132
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  06:27:00
+   Duration  31.48s (transform 2.49s, setup 0ms, import 17.06s, tests 13.60s, environment 0ms)
+

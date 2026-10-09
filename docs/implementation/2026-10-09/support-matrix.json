@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "inventoryState": "in_progress",
-  "inventoryNote": "Minimum versions and runtime/schema are deliberately unset until inventory and current official verification. Named historical GT3/Mosaico are not silently promoted to required; source inventory must reconcile all maintained surfaces.",
+  "inventoryNote": "本矩阵区分部分实际证据与完整profile验收；minimum/runtime正式支持合同未锁定时仍null。增量observed字段不等于全部能力通过；真实账户、设备和平台要求不被跨平台探针替代。",
   "historical": [
     {
       "profileId": "HIST-GT3",
@@ -25,7 +25,7 @@
       "runtimeVersion": null,
       "protocolVersion": null,
       "schemaDigest": null,
-      "state": "not_started",
+      "state": "in_progress",
       "capabilityState": "unverified",
       "workPackages": [
         "W07",
@@ -72,7 +72,10 @@
       "artifactHash": null,
       "platform": [],
       "evidence": [],
-      "blockers": []
+      "blockers": [],
+      "incrementalObservation": "实际官方Windows x64 0.162.1空账户owned stdio握手/config/account通过，锁定binary/schema；33路径正式接线及24服务测试通过。真实账户试运行、stable Human、完整生命周期/默认Agent仍未验收。",
+      "observedRuntimeVersion": "0.162.1",
+      "observedSchemaDigest": "ea986b4974c55530c041c1d7366d65c1c2e065c03cf867d0976a6eb04308c070"
     },
     {
       "profileId": "AG-CX-M",
@@ -379,7 +382,7 @@
       "runtimeVersion": null,
       "protocolVersion": null,
       "schemaDigest": null,
-      "state": "not_started",
+      "state": "in_progress",
       "capabilityState": "unverified",
       "workPackages": [
         "W09",
@@ -426,7 +429,8 @@
       "artifactHash": null,
       "platform": [],
       "evidence": [],
-      "blockers": []
+      "blockers": [],
+      "incrementalObservation": "W09进行中：实际Windows官方1.18.35隔离Server schema/空会话/合成权限拒绝/有界HTTP与历史读取已通过；不得外推为本Linux profile通过。正式Anyvia Dispatch/生命周期接线未完成。"
     },
     {
       "profileId": "AG-OW-L",
@@ -438,7 +442,7 @@
       "runtimeVersion": null,
       "protocolVersion": null,
       "schemaDigest": null,
-      "state": "not_started",
+      "state": "in_progress",
       "capabilityState": "unverified",
       "workPackages": [
         "W09",
@@ -485,7 +489,8 @@
       "artifactHash": null,
       "platform": [],
       "evidence": [],
-      "blockers": []
+      "blockers": [],
+      "incrementalObservation": "官方gateway-client/gateway-protocol2026.9.9完整性校验与合同研究已开始；真实Gateway与本Linux profile尚未验证。"
     },
     {
       "profileId": "AG-HE-A",
@@ -4239,7 +4244,7 @@
       "runtimeVersion": null,
       "protocolVersion": null,
       "schemaDigest": null,
-      "state": "not_started",
+      "state": "in_progress",
       "capabilityState": "unverified",
       "workPackages": [
         "W02",
@@ -4273,7 +4278,8 @@
       "artifactHash": null,
       "platform": [],
       "evidence": [],
-      "blockers": []
+      "blockers": [],
+      "incrementalObservation": "正式Node22/SQLite多轮gate与DPAPI/CLI已有部分验证；最近平台1921pass/3skip gate，后续连接增量尚未完整gate；不等同全个人节点验收。"
     },
     {
       "profileId": "NODE-M-ARM64",
@@ -4285,7 +4291,7 @@
       "runtimeVersion": null,
       "protocolVersion": null,
       "schemaDigest": null,
-      "state": "not_started",
+      "state": "in_progress",
       "capabilityState": "unverified",
       "workPackages": [
         "W02",
@@ -4319,7 +4325,8 @@
       "artifactHash": null,
       "platform": [],
       "evidence": [],
-      "blockers": []
+      "blockers": [],
+      "incrementalObservation": "实际Mac unsigned launcher拒绝与退出码探针通过；正向签名Keychain待certificate/profile，其他节点能力未整体通过。"
     },
     {
       "profileId": "NODE-M-X64",
@@ -4377,7 +4384,7 @@
       "runtimeVersion": null,
       "protocolVersion": null,
       "schemaDigest": null,
-      "state": "not_started",
+      "state": "in_progress",
       "capabilityState": "unverified",
       "workPackages": [
         "W02",
@@ -4411,7 +4418,8 @@
       "artifactHash": null,
       "platform": [],
       "evidence": [],
-      "blockers": []
+      "blockers": [],
+      "incrementalObservation": "实际WSL Node22/SQLite平台CLI/OAuth/stdin7项通过214805388556Z；不是全部Linux节点能力。"
     },
     {
       "profileId": "NODE-L-ARM64",
@@ -4469,7 +4477,7 @@
       "runtimeVersion": null,
       "protocolVersion": null,
       "schemaDigest": null,
-      "state": "not_started",
+      "state": "in_progress",
       "capabilityState": "unverified",
       "workPackages": [
         "W00",
@@ -4502,7 +4510,8 @@
       "artifactHash": null,
       "platform": [],
       "evidence": [],
-      "blockers": []
+      "blockers": [],
+      "incrementalObservation": "实际浏览器多个正式Owner流程通过；最近214737217042Z三project矩阵63/63。完整W06视觉/onboarding/移动产品仍在实施。"
     },
     {
       "profileId": "WEB-FIREFOX",
@@ -4514,7 +4523,7 @@
       "runtimeVersion": null,
       "protocolVersion": null,
       "schemaDigest": null,
-      "state": "not_started",
+      "state": "in_progress",
       "capabilityState": "unverified",
       "workPackages": [
         "W00",
@@ -4547,7 +4556,8 @@
       "artifactHash": null,
       "platform": [],
       "evidence": [],
-      "blockers": []
+      "blockers": [],
+      "incrementalObservation": "实际浏览器多个正式Owner流程通过；最近214737217042Z三project矩阵63/63。不是全量浏览器验收。"
     },
     {
       "profileId": "WEB-WEBKIT",
@@ -4559,7 +4569,7 @@
       "runtimeVersion": null,
       "protocolVersion": null,
       "schemaDigest": null,
-      "state": "not_started",
+      "state": "in_progress",
       "capabilityState": "unverified",
       "workPackages": [
         "W00",
@@ -4592,7 +4602,8 @@
       "artifactHash": null,
       "platform": [],
       "evidence": [],
-      "blockers": []
+      "blockers": [],
+      "incrementalObservation": "实际浏览器多个正式Owner流程通过；214737217042Z三project矩阵63/63。Windows Blob音频两失败及历史Case422间歇原因仍开放。"
     },
     {
       "profileId": "IOS-PWA",

@@ -1,0 +1,1 @@
+{"report":"C:\\WorkSpace\\Octoooo\\artifacts\\w08-claude-development\\probes\\2026-10-09T23-11-07.301Z\\report.json","scope":"official native SDK startup only; no query prompt, no login, no inference, no history","versionExit":0,"version":"2.1.296 (Claude Code)","sdk":"0.3.296","nativeStartup":"initialized","error":null}

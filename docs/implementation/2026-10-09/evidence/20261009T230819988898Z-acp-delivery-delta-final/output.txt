@@ -1,0 +1,1 @@
+{"output": "C:\\WorkSpace\\Octoooo\\artifacts\\w08-acp-delivery-delta\\verification-20261009T230822698981Z", "results": [{"name": "tests", "exitCode": 0}, {"name": "types", "exitCode": 1}, {"name": "lint", "exitCode": 0}], "inputsChanged": false}

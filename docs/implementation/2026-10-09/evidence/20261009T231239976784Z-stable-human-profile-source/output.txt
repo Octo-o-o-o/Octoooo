@@ -1,0 +1,38 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w07-codex-human-stable-development/codex-human-stable.test.ts (6 tests | 1 failed) 166ms
+   × UPGRADE.T06.176 stable partial answer preserves phase and root turn without becoming a final answer 3ms
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-binary.probe.test.ts (2 tests | 1 failed) 4418ms
+   × UPGRADE.T06.175 actual owned lifecycle chooses separate stable Human profile and remains incompatible for execution 1489ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w07-codex-human-stable-development/codex-human-stable.test.ts > UPGRADE.T06.176 stable partial answer preserves phase and root turn without becoming a final answer
+ClientError: 原生结构不匹配已锁定的 Codex 0.162.1 schema
+ ❯ validateCodexStableSchema artifacts/w07-codex-human-stable-development/codex-human-stable-validation.ts:15:143
+
+ ❯ artifacts/w07-codex-human-stable-development/codex-human-stable.test.ts:19:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  artifacts/w07-codex-human-stable-development/stable-human-binary.probe.test.ts > UPGRADE.T06.175 actual owned lifecycle chooses separate stable Human profile and remains incompatible for execution
+ClientError: Only the owned stdio instance may be diagnosed
+ ❯ CodexControl.connectionDiagnostic artifacts/w07-codex-human-stable-development/codex-control.ts:166:81
+    164|   async connectionDiagnostic():Promise<unknown>{
+    165|     await this.ready;
+    166|     if(!(this.socket instanceof CodexStdio)||!ownedRuntime(this.endpoi…
+       |                                                                                 ^
+    167|     const preparation=await this.prepare();
+    168|     const account=await this.rpc("account/read",{refreshToken:false});
+ ❯ OwnedCodexConnections.diagnostic artifacts/w07-codex-human-stable-development/personal-connections-runtime.ts:36:17
+ ❯ artifacts/w07-codex-human-stable-development/stable-human-binary.probe.test.ts:19:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 6 passed (8)
+   Start at  07:12:42
+   Duration  7.70s (transform 560ms, setup 160ms, import 2.58s, tests 4.58s, environment 0ms)
+

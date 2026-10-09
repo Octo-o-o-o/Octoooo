@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w06-onboarding-development/tests/personal-onboarding.test.ts (4 tests | 1 failed) 617ms
+   × UPGRADE.T07.853 audit rejection rolls back checkpoint and no locked or stale lifetime writer is accepted 154ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w06-onboarding-development/tests/personal-onboarding.test.ts > UPGRADE.T07.853 audit rejection rolls back checkpoint and no locked or stale lifetime writer is accepted
+ClientError: 请稍后重试解锁
+ ❯ PersonalVault.beginUnlock artifacts/w06-onboarding-development/runtime/src/adapters/sqlite/personal-vault.ts:154:41
+    152|     const time = this.now();
+    153|     if (!Number.isSafeInteger(time) || time < 0) throw new ClientError…
+    154|     if (time < this.nextUnlockAt) throw new ClientError("请稍后重试解锁", 429…
+       |                                         ^
+    155|     this.nextUnlockAt = time + 1000;
+    156|     this.state = "unlocking";
+ ❯ PersonalVault.unlock artifacts/w06-onboarding-development/runtime/src/adapters/sqlite/personal-vault.ts:186:29
+ ❯ artifacts/w06-onboarding-development/tests/personal-onboarding.test.ts:12:787
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  07:12:02
+   Duration  1.44s (transform 246ms, setup 0ms, import 628ms, tests 617ms, environment 0ms)
+

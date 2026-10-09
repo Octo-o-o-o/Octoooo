@@ -1,0 +1,30 @@
+node_modules\.pnpm\vite@8.3.1_@types+node@22.2_e89b86a1870f2456ea023e3c255d6c95\node_modules\vite\dist\node\chunks\node.js (36980:69) [33m[UNRESOLVED_IMPORT] [0mCould not resolve '@vitejs/devtools/config' in node_modules/.pnpm/vite@8.3.1_@types+node@22.2_e89b86a1870f2456ea023e3c255d6c95/node_modules/vite/dist/node/chunks/node.js
+       [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/.pnpm/vite@8.3.1_@types+node@22.2_e89b86a1870f2456ea023e3c255d6c95/node_modules/vite/dist/node/chunks/node.js:36980:70 [38;5;246m][0m
+       [38;5;246m│[0m
+ [38;5;246m36980 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249mc[0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249ms[0m[38;5;249mt[0m[38;5;249m [0m[38;5;249m{[0m[38;5;249m [0m[38;5;249mi[0m[38;5;249ms[0m[38;5;249mD[0m[38;5;249me[0m[38;5;249mv[0m[38;5;249mT[0m[38;5;249mo[0m[38;5;249mo[0m[38;5;249ml[0m[38;5;249ms[0m[38;5;249mE[0m[38;5;249mn[0m[38;5;249ma[0m[38;5;249mb[0m[38;5;249ml[0m[38;5;249me[0m[38;5;249md[0m[38;5;249m,[0m[38;5;249m [0m[38;5;249mn[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mm[0m[38;5;249ma[0m[38;5;249ml[0m[38;5;249mi[0m[38;5;249mz[0m[38;5;249me[0m[38;5;249mD[0m[38;5;249me[0m[38;5;249mv[0m[38;5;249mT[0m[38;5;249mo[0m[38;5;249mo[0m[38;5;249ml[0m[38;5;249ms[0m[38;5;249mC[0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249mf[0m[38;5;249mi[0m[38;5;249mg[0m[38;5;249m [0m[38;5;249m}[0m[38;5;249m [0m[38;5;249m=[0m[38;5;249m [0m[38;5;249ma[0m[38;5;249mw[0m[38;5;249ma[0m[38;5;249mi[0m[38;5;249mt[0m[38;5;249m [0m[38;5;249mi[0m[38;5;249mm[0m[38;5;249mp[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mt[0m[38;5;249m([0m"@vitejs/devtools/config"[38;5;249m)[0m[38;5;249m;[0m
+ [38;5;240m      │[0m                                                                         ────────────┬────────────  
+ [38;5;240m      │[0m                                                                                     ╰────────────── Module not found, treating it as an external dependency
+[38;5;246m───────╯[0m
+
+vite v8.3.1 building client environment for production...
+transforming...
+✓ 123 modules transformed.
+rendering chunks...
+computing gzip size...
+artifacts/w08-acp-development/web-dist/owner/assets/anyvia-mark-CjMgJ8gM.svg      0.47 kB │ gzip:   0.28 kB
+artifacts/w08-acp-development/web-dist/owner/index.html                           0.58 kB │ gzip:   0.34 kB
+artifacts/w08-acp-development/web-dist/owner/offline/index.html                   0.74 kB │ gzip:   0.42 kB
+artifacts/w08-acp-development/web-dist/owner/offline/drafts-sw.js                 1.71 kB
+artifacts/w08-acp-development/web-dist/owner/assets/client-jJoSvtIo.css           0.39 kB │ gzip:   0.20 kB
+artifacts/w08-acp-development/web-dist/owner/assets/offline-gCzWprW8.css          0.68 kB │ gzip:   0.39 kB
+artifacts/w08-acp-development/web-dist/owner/assets/owner-BffXQYZ1.css           25.43 kB │ gzip:   5.89 kB
+artifacts/w08-acp-development/web-dist/owner/assets/offline-9h9IO68R.js           6.03 kB │ gzip:   2.76 kB │ map:    15.97 kB
+artifacts/w08-acp-development/web-dist/owner/assets/client-C4hSt1RX.js          250.13 kB │ gzip:  78.96 kB │ map: 1,132.57 kB
+artifacts/w08-acp-development/web-dist/owner/assets/owner-vHf9c0p_.js         3,700.51 kB │ gzip: 381.02 kB │ map: 9,646.90 kB
+
+✓ built in 677ms
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.

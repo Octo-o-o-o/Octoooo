@@ -35,7 +35,7 @@ it("UPGRADE.T07.810 real cold entry navigation Back Forward fixed pending and me
  await navigate(page,"cases");await page.getByLabel("事项原话",{exact:true}).waitFor();
  await navigate(page,"human");await page.getByRole("heading",{name:"待回应",exact:true}).waitFor();
  await page.goBack();await selected(page,"cases");await page.getByLabel("事项原话",{exact:true}).waitFor();
- await page.goForward();await selected(page,"human");await expect.poll(()=>page.locator(".personal-human-page > label select").inputValue()).toBe("unified");
+ await page.goForward();await selected(page,"human");await expect.poll(()=>page.getByLabel("当前空间",{exact:true}).inputValue()).toBe("unified");
  const state=await page.evaluate(()=>history.state) as Record<string,unknown>;expect(Object.keys(state).sort()).toEqual(["anyviaOwnerNavigation","view"]);expect(state.view).toBe("human");expect(JSON.stringify(state)).not.toContain(owner);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const dir=resolve(evidenceRoot,"T07.810");mkdirSync(dir,{recursive:true});await page.screenshot({path:resolve(dir,"390.png")});await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:resolve(dir,"desktop.png")});

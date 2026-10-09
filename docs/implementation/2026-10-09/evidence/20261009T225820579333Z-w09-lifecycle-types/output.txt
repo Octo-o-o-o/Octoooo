@@ -1,0 +1,4 @@
+Type '{ feishu?: FeishuConfig; feishuError?: string; sessionScan: SessionScanConfig; stt: SttConfig; assistantLlm: AssistantLlmConfig | null; ... 25 more ...; nativePush: NativePushConfig; }' is not assignable to type 'GatewayConfig' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'personalOpenCode' are incompatible.
+    Type 'OwnedOpenCodeProfile | undefined' is not assignable to type 'OwnedOpenCodeProfile'.
+      Type 'undefined' is not assignable to type 'OwnedOpenCodeProfile'. C:/WorkSpace/Octoooo/apps/gateway/src/config.ts:320

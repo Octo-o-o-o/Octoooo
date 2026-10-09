@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w06-onboarding-development/tests/personal-onboarding-http.test.ts (2 tests | 2 failed) 524ms
+   × UPGRADE.T07.854 real node Owner onboarding persists across stopped Gateway restart and refuses old boundaries 265ms
+   × UPGRADE.T07.855 real fastify Owner onboarding persists across stopped Gateway restart and refuses old boundaries 258ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w06-onboarding-development/tests/personal-onboarding-http.test.ts > UPGRADE.T07.854 real node Owner onboarding persists across stopped Gateway restart and refuses old boundaries
+ FAIL  artifacts/w06-onboarding-development/tests/personal-onboarding-http.test.ts > UPGRADE.T07.855 real fastify Owner onboarding persists across stopped Gateway restart and refuses old boundaries
+AssertionError: expected 401 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 401
+
+ ❯ artifacts/w06-onboarding-development/tests/personal-onboarding-http.test.ts:15:137
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 4 passed (6)
+   Start at  07:13:59
+   Duration  9.42s (transform 2.11s, setup 0ms, import 6.41s, tests 2.58s, environment 0ms)
+

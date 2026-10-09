@@ -6315,6 +6315,120 @@
       "sideEffects": [
         "Explicit Owner recovery phrase and captured boundary/job CAS; bounded re-encryption and managed attachment files, same-transaction audit; invalidates action authority and OS convenience unlock; preserves old copies on verification failure; no external dispatch"
       ]
+    },
+    {
+      "id": "personal.connectionsList",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/connections",
+      "actor": "owner",
+      "useCase": "personal.connectionsList",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-connections.ts",
+      "handler": "apps/gateway/src/gateway/personal-connections-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Bounded authenticated list; historical account observation separated from current owned process liveness"
+      ]
+    },
+    {
+      "id": "personal.connectionsMutation",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/connections",
+      "actor": "owner",
+      "useCase": "personal.connectionsMutation",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-connections.ts",
+      "handler": "apps/gateway/src/gateway/personal-connections-http.ts",
+      "writes": [
+        "personal_connections",
+        "personal_connection_versions",
+        "personal_connection_attempts",
+        "personal_connection_state",
+        "personal_objects",
+        "personal_audit",
+        "personal_vault_clock",
+        "personal_connection_trials",
+        "personal_dispatches",
+        "personal_dispatch_clock",
+        "agent_projects",
+        "agent_sessions"
+      ],
+      "sideEffects": [
+        "Owner captured boundary; AEAD/CAS lifecycle and read-only signed history pages; dedicated local child probe and explicitly requested official device-code login. Trial preview performs model catalog read only. Explicit per-preview usage consent may create one sole-Dispatch request, an isolated native thread, registered session and one fixed public prompt turn. Unknown delivery retains request budget; source observations retain bounded actual text and native item identities. No implicit private data, history import, default routing or remote business completion assertion.",
+        "Current owned Codex runtime refuses trial model/task entry until complete local-tool isolation is independently verified; historical trial evidence remains readable without restarting a process."
+      ]
+    },
+    {
+      "id": "personal.productConnectionsRead",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/product-connections",
+      "actor": "owner",
+      "useCase": "personal.productConnectionsRead",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-product-connections.ts",
+      "handler": "apps/gateway/src/gateway/personal-product-connections-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Bounded authenticated three-profile registry; identity remains unverified; original Owner boundary and same-TX existing OAuth family revocation, no new action authority; historical authenticated principal receipt is not official product identity or business completion."
+      ]
+    },
+    {
+      "id": "personal.productConnectionsMutation",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/product-connections",
+      "actor": "owner",
+      "useCase": "personal.productConnectionsMutation",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-product-connections.ts",
+      "handler": "apps/gateway/src/gateway/personal-product-connections-http.ts",
+      "writes": [
+        "personal_product_connections",
+        "personal_product_connection_versions",
+        "personal_product_connection_state",
+        "personal_objects",
+        "personal_audit",
+        "personal_mcp_families",
+        "personal_mcp_tokens",
+        "personal_vault",
+        "personal_restrictions",
+        "personal_dispatches",
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Bounded authenticated three-profile registry; identity remains unverified; original Owner boundary and same-TX existing OAuth family revocation, no new action authority; historical authenticated principal receipt is not official product identity or business completion."
+      ]
+    },
+    {
+      "id": "personal.workspaceHistory",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/workspace-history",
+      "actor": "owner",
+      "useCase": "personal.workspaceHistory",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-workspace-history.ts",
+      "handler": "apps/gateway/src/gateway/personal-workspace-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Bounded synchronous read of authenticated persisted original revisions in current Owner/node/space scope; signed cursor invalidated by relevant state changes; no new action, grant, external send or completion assertion"
+      ]
+    },
+    {
+      "id": "personal.workspacePending",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/workspace-pending",
+      "actor": "owner",
+      "useCase": "personal.workspacePending",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-workspace-pending.ts",
+      "handler": "apps/gateway/src/gateway/personal-workspace-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Bounded synchronous read of authenticated persisted original revisions in current Owner/node/space scope; signed cursor invalidated by relevant state changes; no new action, grant, external send or completion assertion"
+      ]
     }
   ]
 }

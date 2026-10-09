@@ -1,0 +1,59 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts (5 tests | 1 failed | 4 skipped) 380ms
+   × UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock 379ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts > UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock
+ClientError: OAuth URL必须是规范HTTPS地址或显式本机回环地址
+ ❯ canonicalMcpUrl artifacts/w06-workspace-projection-development/runtime/src/modules/shared/mcp-oauth-url.ts:5:131
+      3|  if(typeof value!=="string"||value.length>2048)throw new ClientError("…
+      4|  const loopback=url.protocol==="http:"&&["127.0.0.1","[::1]"].includes…
+      5|  if(url.href!==value||url.username||url.password||url.hash||url.search…
+       |                                                                                                                                   ^
+      6| }
+      7| export function canonicalMcpRedirect(value:unknown,allowLoopback=false…
+ ❯ new McpIdentityStorage artifacts/w06-workspace-projection-development/runtime/src/adapters/sqlite/mcp-identity-storage.ts:17:284
+ ❯ new PersonalMcpIdentity artifacts/w06-workspace-projection-development/runtime/src/adapters/sqlite/personal-mcp-identity.ts:15:127
+ ❯ composeServices artifacts/w06-workspace-projection-development/runtime/src/gateway/composition.ts:78:48
+ ❯ Gateway.initializePersistence artifacts/w06-workspace-projection-development/runtime/src/gateway.ts:403:24
+ ❯ Gateway.startInternal artifacts/w06-workspace-projection-development/runtime/src/gateway.ts:613:18
+ ❯ Gateway.start artifacts/w06-workspace-projection-development/runtime/src/gateway.ts:583:18
+ ❯ workspaceBrowserFixture artifacts/w06-workspace-projection-development/tests/workspace-browser-fixture.ts:44:531
+ ❯ fixture artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:14:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts > UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock
+AggregateError: 持久化回滚失败
+ ❯ PrivateCreationTracker.rollback artifacts/w06-workspace-projection-development/runtime/src/private-fs.ts:152:13
+    150|     this.identities.clear();
+    151|     if (failures.length > 0) {
+    152|       throw new AggregateError(failures, "持久化回滚失败", { cause: failures[…
+       |             ^
+    153|     }
+    154|   }
+ ❯ Gateway.startInternal artifacts/w06-workspace-projection-development/runtime/src/gateway.ts:642:19
+ ❯ Gateway.start artifacts/w06-workspace-projection-development/runtime/src/gateway.ts:583:18
+ ❯ workspaceBrowserFixture artifacts/w06-workspace-projection-development/tests/workspace-browser-fixture.ts:44:531
+ ❯ fixture artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:14:16
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:72:19
+
+Caused by: Error: 持久化回滚失败（absent）
+ ❯ PrivateCreationTracker.rollback artifacts/w06-workspace-projection-development/runtime/src/private-fs.ts:141:23
+ ❯ Gateway.startInternal artifacts/w06-workspace-projection-development/runtime/src/gateway.ts:642:19
+ ❯ Gateway.start artifacts/w06-workspace-projection-development/runtime/src/gateway.ts:583:18
+ ❯ workspaceBrowserFixture artifacts/w06-workspace-projection-development/tests/workspace-browser-fixture.ts:44:531
+ ❯ fixture artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:14:16
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:72:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  06:28:01
+   Duration  7.25s (transform 2.14s, setup 0ms, import 6.66s, tests 380ms, environment 0ms)
+

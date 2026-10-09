@@ -1,0 +1,49 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/w06-workspace-projection-development/regressions/personal-cases-ui.test.ts (3 tests | 2 failed) 37591ms
+   × UPGRADE.T03.422 real Owner Case page lost ACK, complete rules, control history and lock cleanup 12188ms
+   × UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session 21658ms
+ ❯ |chromium| artifacts/w06-workspace-projection-development/regressions/personal-obligations-ui.test.ts (5 tests | 1 failed) 60362ms
+   × UPGRADE.T03.462 conflicting obligation revision preserves judgment and stale closure proof fails closed 13954ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/regressions/personal-cases-ui.test.ts > UPGRADE.T03.422 real Owner Case page lost ACK, complete rules, control history and lock cleanup
+TimeoutError: locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for getByText('请先到“我的资料”解锁资料库。') to be visible[22m
+
+ ❯ artifacts/w06-workspace-projection-development/regressions/personal-cases-ui.test.ts:84:154
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/regressions/personal-cases-ui.test.ts > UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session
+TimeoutError: page.waitForResponse: Timeout 12000ms exceeded while waiting for event "response"
+ ❯ artifacts/w06-workspace-projection-development/regressions/personal-cases-ui.test.ts:131:19
+    129|  // Real interval time; no fake clock or invented HTTP response.
+    130|  await expect.poll(()=>held!==null,{timeout:12000}).toBe(true);
+    131|  const newer=page.waitForResponse(r=>r.url().endsWith("/spaces")&&r.re…
+       |                   ^
+    132|  await page.getByLabel("事项原话").fill("新轮询后的草稿不能被旧失败擦除");
+    133|  const failed=page.waitForEvent("requestfailed",{predicate:r=>r.url().…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/regressions/personal-obligations-ui.test.ts > UPGRADE.T03.462 conflicting obligation revision preserves judgment and stale closure proof fails closed
+TimeoutError: locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByText('请先到“我的资料”解锁资料库。') to be visible[22m
+
+ ❯ artifacts/w06-workspace-projection-development/regressions/personal-obligations-ui.test.ts:68:104
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  3 failed | 8 passed (11)
+   Start at  06:32:24
+   Duration  124.18s (transform 2.15s, setup 203ms, import 10.87s, tests 112.24s, environment 0ms)
+

@@ -1,3 +1,5 @@
+export type * from "./personal-workspace.js";
+import type {PersonalWriteBoundary,PersonalDispatchState,PersonalDataPrincipal} from "./personal-node.js";
 export const activityStatuses = ["unread", "read", "dismissed"] as const;
 
 export type ActivityStatus = (typeof activityStatuses)[number];
@@ -224,3 +226,27 @@ export interface ReplyRecord {
   created_at: string;
 }
 export type * from "./personal-node.js";
+
+// Owned connection lifecycle observations; not action authority.
+export type ConnectionState="configured"|"authentication_required"|"verified_transport"|"available"|"paused"|"removed"|"incompatible"|"unavailable";
+export interface ConnectionEvidence {operation:string;state:"passed"|"not_run"|"unsupported"|"blocked_external"|"failed";observedAt:number;detail:string}
+export interface ConnectionDiagnostic {binaryVersion:string;binarySHA256:string;schemaDigest:string;experimental:true;account:{state:"missing"|"present";mode:string|null;vendorAccountId:string|null;label:string|null};policy:{readOnly:boolean;toolsDisabled:boolean;networkDisabled:boolean|null};evidence:ConnectionEvidence[]}
+export interface PersonalConnection {id:string;spaceId:string;revision:number;connectionEpoch:number;nodeId:string;hostId:string;instanceId:string;accountBindingId:string;profileId:string;provider:"codex";label:string;state:ConnectionState;expected:PersonalWriteBoundary;createdAt:number;updatedAt:number;diagnostic:ConnectionDiagnostic|null;defaultForQuestions:false;memoryAccess:"none";historyImport:"none"}
+export interface ConnectionCreate {clientId:string;spaceId:string;profileId:string;label:string}
+export interface ConnectionTicket {id:string;connectionId:string;connectionRevision:number;connectionEpoch:number;instanceId:string;expected:PersonalWriteBoundary;expiresAt:number;kind:"diagnose"|"pair";state:"pending"|"completed"|"cancelled";createdAt:number}
+export interface TrustedConnectionProfile {id:string;provider:"codex";hostId:string;mode:"local_personal";experimental:true;binaryVersion:string;binarySHA256:string;schemaDigest:string}
+export interface ConnectionPairingPrompt {loginId:string;verificationUrl:string;userCode:string;storage:"ephemeral";expiresAt:number}
+export interface PersonalConnectionList {connections:Array<{connection:PersonalConnection;quarantined:boolean;runtime:{state:"running"|"stopped"|"unknown";credentials:"ephemeral"}}> ;nextCursor:string|null}
+
+export interface PersonalConnectionModels {models:Array<{id:string;label:string}>;entitlement:"unverified"}
+export interface PersonalConnectionTrialPreview {id:string;spaceId:string;connectionId:string;connectionRevision:number;accountBindingId:string;accountObservation:ConnectionDiagnostic["account"]|null;instanceId:string;previewDigest:string;expiresAt:number;payload:{operation:"codex_isolated_trial_v1";modelId:string;prompt:string;maxRequests:1;outputLimit:null;currencyAmount:null;costUnit:"subscription-request";costMicrounits:1000000};pricing:{unit:"subscription-request";requests:1;currencyAmount:null;certainty:"unknown";hardOutputLimit:null};notice:string}
+export interface PersonalConnectionTrialResult extends PersonalConnectionTrialPreview {state:"preview"|"queued";accepted:{threadId:string;turnId:string;projectId:string;sessionId:string;binding:{instanceId:string;accountEpoch:number;profileDigest:string;processGeneration:string}}|null;observation:{threadId:string;turnId:string;state:"running"|"completed"|"failed"|"interrupted"|"unknown";outputDigest:string|null;messages:Array<{itemId:string;text:string}>;truncated:boolean;expectedMarker:boolean}|null;dispatch:{id:string;state:PersonalDispatchState;revision:number}|null}
+
+export interface PersonalConnectionHistory {connectionId:string;versions:Array<{historical:true;connection:PersonalConnection}>;nextCursor:string|null}
+
+export type ProductProfileId="chatgpt-dot-plugin"|"grok-team-bot-mcp"|"meta-muse-connector";
+export interface PersonalProductProfile {id:ProductProfileId;name:string;officialUrl:string;direction:string;accountStep:string;verification:"blocked_external"}
+export interface PersonalProductConnection {id:string;spaceId:string;profileId:ProductProfileId;label:string;revision:number;epoch:number;state:"linked"|"paused"|"removed";installationId:string;familyId:string;principal:PersonalDataPrincipal;expected:PersonalWriteBoundary;createdAt:number;updatedAt:number;officialIdentity:"unverified";defaultAgent:false;memorySharing:"none";historyImport:"none";receiptObservation:null|{contextId:string;checkedAt:number;reports:Array<{id:string;report:"received"|"used";principalId:string;observedAt:number;evidence:"authenticated_principal_report"}>;disclosure:"not_sent"|"queued"|"unknown"|"handed_to_host";businessCompletion:"not_attested"}}
+export interface PersonalProductConnectionView {connection:PersonalProductConnection;localOAuth:{available:boolean;scope:string;expiresAt:number;resource:string;installationLabel:string};officialProductIdentity:"unverified";remoteTaskControl:"unverified";recipientSelfReport:"not_observed"|"historical_authenticated_principal_report"}
+export interface PersonalProductConnectionList {profiles:PersonalProductProfile[];connections:Array<PersonalProductConnectionView&{quarantined:boolean}>;nextCursor:string|null}
+export interface PersonalProductConnectionHistory {connectionId:string;versions:Array<{historical:true;connection:PersonalProductConnection}>;nextCursor:string|null}

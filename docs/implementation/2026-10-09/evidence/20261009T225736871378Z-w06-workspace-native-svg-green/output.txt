@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts (7 tests | 1 failed | 6 skipped) 1338ms
+   × UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape 1336ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts > UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape
+AssertionError: expected 'default-src \'self\'; script-src \'se…' to match /img-src 'self'(?:;|$)/
+
+- Expected:
+/img-src 'self'(?:;|$)/
+
++ Received:
+"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' ws: wss:; img-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+
+ ❯ artifacts/w06-workspace-projection-development/tests/workspace-ui.test.ts:99:91
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  06:57:39
+   Duration  8.26s (transform 2.28s, setup 0ms, import 6.70s, tests 1.34s, environment 0ms)
+
