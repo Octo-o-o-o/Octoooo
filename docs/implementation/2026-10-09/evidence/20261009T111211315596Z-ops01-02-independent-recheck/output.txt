@@ -1,0 +1,2 @@
+{"finding":"OPS-01","status":"fixed-rechecked","emptyBindingsRejected":true,"legacyPayloadErased":true,"postDeleteNewIntentRejected":true}
+{"finding":"OPS-02","status":"fixed-rechecked","physicalReopen":true,"expiredObservationPersisted":true,"rollbackRejected":true}

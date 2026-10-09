@@ -1,0 +1,411 @@
+import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
+import type Database from "better-sqlite3";
+import type { PersonalRecord, PersonalRecordInput, PersonalSpace, PersonalVaultStatus, PersonalRecordHistory, PersonalRecordVersion } from "@anyvia/contracts/types";
+import { ClientError } from "../../modules/shared/client-error.js";
+import { selectPersonalContext, validatePersonalRecord } from "../../modules/personal/domain/policy.js";
+import { migratePersonalSchema, personalClockFloor } from "./personal-schema.js";
+import { redactPersonalDispatchRecords } from "./personal-dispatch.js";
+
+type VaultRow = { node_id: string; owner_id: string; salt: string; wrapped_key: string;
+  authority_epoch: number; vault_generation: number; restriction_sequence: number; restore_quarantined: number };
+type ObjectRow = { id: string; kind: string; space_id: string; revision: number; state: string; envelope: string; created_at: number; updated_at: number };
+type Sealed = { algorithm: "A256GCM"; nonce: string; ciphertext: string; tag: string };
+type Envelope = { version: 1; keyId: "vault-v1"; wrappedKey: Sealed; payload: Sealed };
+type HistoryRow = { record_id: string; revision: number; space_id: string; envelope: string; recorded_at: number;
+  evidence_kind: "observed_write" | "migrated_snapshot"; erased_at: number | null };
+
+function seal(key: Buffer, bytes: Buffer, aad: string): Sealed {
+  const nonce = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, nonce);
+  cipher.setAAD(Buffer.from(aad));
+  const ciphertext = Buffer.concat([cipher.update(bytes), cipher.final()]);
+  return { algorithm: "A256GCM", nonce: nonce.toString("base64"), ciphertext: ciphertext.toString("base64"), tag: cipher.getAuthTag().toString("base64") };
+}
+function open(key: Buffer, value: Sealed, aad: string): Buffer {
+  if (value.algorithm !== "A256GCM" || Buffer.from(value.nonce, "base64").length !== 12 || Buffer.from(value.tag, "base64").length !== 16) throw new Error("Invalid sealed object");
+  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(value.nonce, "base64"));
+  decipher.setAAD(Buffer.from(aad));
+  decipher.setAuthTag(Buffer.from(value.tag, "base64"));
+  return Buffer.concat([decipher.update(Buffer.from(value.ciphertext, "base64")), decipher.final()]);
+}
+function derive(passphrase: string, salt: string): Promise<Buffer> {
+  if (typeof passphrase !== "string" || passphrase.length < 12 || Buffer.byteLength(passphrase) > 1024) throw new ClientError("恢复口令需为 12–1024 字节，建议使用随机长口令");
+  return new Promise((resolve, reject) => scrypt(passphrase, Buffer.from(salt, "base64"), 32,
+    { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (error, key) => error ? reject(error) : resolve(key)));
+}
+
+/** Single gateway-owned vault. No key is persisted outside an authenticated recovery envelope. */
+export class PersonalVault {
+  private key: Buffer | null = null;
+  private state: PersonalVaultStatus["state"] = "locked";
+  private attemptGeneration = 0;
+  private nextUnlockAt = 0;
+  private disposed = false;
+  private operationClock: { effective: number; wall: number } | null = null;
+  constructor(private readonly db: Database.Database, private readonly now: () => number = Date.now) {
+    db.transaction(() => {
+      migratePersonalSchema(db);
+      db.prepare("UPDATE personal_vault SET vault_generation=vault_generation+1").run();
+      db.prepare("UPDATE personal_dispatches SET state='unknown', revision=revision+1 WHERE state='admitted'").run();
+    })();
+  }
+  private row(): VaultRow | undefined {
+    return this.db.prepare("SELECT * FROM personal_vault WHERE singleton=1").get() as VaultRow | undefined;
+  }
+  /** Synchronous application boundary. Observe once, before any transaction which may roll back. */
+  withObservedTime<T>(action: (effectiveTime: number, wallTime: number) => T, clock: () => number = this.now): T {
+    if (this.operationClock) return action(this.operationClock.effective, this.operationClock.wall);
+    if (this.disposed || !this.db.open) throw new ClientError("资料库已关闭", 503);
+    if (this.db.inTransaction) throw new ClientError("资料时钟必须在外层事务之前观察", 409);
+    const wall = clock();
+    if (!Number.isSafeInteger(wall) || wall < 0) throw new ClientError("资料时钟不可置信", 409);
+    const effective = this.db.transaction(() => {
+      const value = Math.max(wall, personalClockFloor(this.db));
+      this.db.prepare("UPDATE personal_vault_clock SET high_water=? WHERE singleton=1 AND high_water<?").run(value, value);
+      return value;
+    }).immediate();
+    this.operationClock = { effective, wall };
+    try { return action(effective, wall); } finally { this.operationClock = null; }
+  }
+  private requireForwardClock(): void {
+    if (!this.operationClock || this.operationClock.wall < this.operationClock.effective) throw new ClientError("系统时钟回拨，不能新增或确认资料", 409);
+  }
+  private timestamp(): number { return this.operationClock?.effective ?? this.now(); }
+  /** Prevent a caller from mistaking another connection's rollback for this vault's atomic boundary. */
+  usesDatabase(database: Database.Database): boolean { return this.db === database; }
+  status(): PersonalVaultStatus {
+    const row = this.row();
+    return { initialized: !!row, state: this.state, nodeId: row?.node_id ?? null, authorityEpoch: row?.authority_epoch ?? 0,
+      vaultGeneration: row?.vault_generation ?? 0, restrictionSequence: row?.restriction_sequence ?? 0, restoreQuarantined: row?.restore_quarantined === 1 };
+  }
+  private requireUnlocked(): { row: VaultRow; key: Buffer } {
+    const row = this.row();
+    if (this.disposed || !row || !this.key || this.state !== "unlocked") throw new ClientError("请先解锁个人资料库", 423);
+    return { row, key: this.key };
+  }
+  private beginUnlock(): number {
+    if (this.disposed) throw new ClientError("资料库已关闭", 503);
+    if (this.state !== "locked") throw new ClientError("资料库正在处理或已解锁", 409);
+    const time = this.now();
+    if (!Number.isSafeInteger(time) || time < 0) throw new ClientError("资料时钟不可置信", 409);
+    if (time < this.nextUnlockAt) throw new ClientError("请稍后重试解锁", 429);
+    this.nextUnlockAt = time + 1000;
+    this.state = "unlocking";
+    return ++this.attemptGeneration;
+  }
+  async initialize(passphrase: string): Promise<PersonalVaultStatus> {
+    if (this.row()) throw new ClientError("资料库已存在，请解锁或在新节点恢复", 409);
+    const generation = this.beginUnlock();
+    const nodeId = randomUUID(), salt = randomBytes(32).toString("base64"), dataKey = randomBytes(32);
+    let wrapping: Buffer | undefined;
+    try {
+      wrapping = await derive(passphrase, salt);
+      if (this.disposed || generation !== this.attemptGeneration) throw new ClientError("初始化已取消", 409);
+      const wrapped = JSON.stringify(seal(wrapping, dataKey, `${nodeId}:owner:vault-v1`));
+      this.withObservedTime(() => this.db.transaction(() => {
+        if (this.row()) throw new ClientError("资料库已存在", 409);
+        this.db.prepare(`INSERT INTO personal_vault(singleton,schema_version,node_id,owner_id,salt,wrapped_key,authority_epoch,vault_generation)
+          VALUES(1,1,?,'owner',?,?,1,1)`).run(nodeId, salt, wrapped);
+        this.key = Buffer.from(dataKey); this.state = "unlocked";
+        this.put("space", "unified", "unified", 1, "active", { id: "unified", name: "统一空间", revision: 1 });
+        this.audit("vault.initialized", nodeId, 1);
+      })());
+      return this.status();
+    } catch (error) {
+      if (generation === this.attemptGeneration) { this.key?.fill(0); this.key = null; this.state = "locked"; }
+      throw error;
+    } finally { wrapping?.fill(0); dataKey.fill(0); }
+  }
+  async unlock(passphrase: string): Promise<PersonalVaultStatus> {
+    const row = this.row();
+    if (!row) throw new ClientError("尚未创建个人资料库", 409);
+    const generation = this.beginUnlock();
+    let wrapping: Buffer | undefined, clear: Buffer | undefined;
+    try {
+      wrapping = await derive(passphrase, row.salt);
+      clear = open(wrapping, JSON.parse(row.wrapped_key) as Sealed, `${row.node_id}:owner:vault-v1`);
+      if (this.disposed || generation !== this.attemptGeneration) throw new ClientError("解锁已取消", 409);
+      if (clear.length !== 32) throw new Error("Invalid key");
+      this.key = Buffer.from(clear); this.state = "unlocked";
+      return this.status();
+    } catch (error) {
+      if (generation === this.attemptGeneration) this.state = "locked";
+      if (error instanceof ClientError) throw error;
+      throw new ClientError("口令错误或资料库损坏", 422);
+    } finally { wrapping?.fill(0); clear?.fill(0); }
+  }
+  lock(): PersonalVaultStatus {
+    ++this.attemptGeneration;
+    this.state = "locking";
+    try {
+      this.db.transaction(() => {
+        this.db.prepare("UPDATE personal_vault SET vault_generation=vault_generation+1").run();
+        this.db.prepare("UPDATE personal_dispatches SET state='cancelled', revision=revision+1 WHERE state='pending'").run();
+        if (this.row()) this.audit("vault.locked", "vault", this.row()!.vault_generation);
+      })();
+    } finally { this.key?.fill(0); this.key = null; this.state = "locked"; }
+    return this.status();
+  }
+  dispose(): void {
+    if (this.disposed) return;
+    try {
+      // Startup rollback can close SQLite before the outer Gateway cleanup runs.
+      if (this.db.open) this.lock();
+      else { ++this.attemptGeneration; this.key?.fill(0); this.key = null; this.state = "locked"; }
+    } finally { this.disposed = true; }
+  }
+  private aad(row: Pick<ObjectRow, "id" | "kind" | "space_id" | "revision">): string {
+    return JSON.stringify(["anyvia-personal-v1", this.row()!.node_id, "owner", row.kind, row.id, row.space_id, row.revision]);
+  }
+  private put(kind: string, id: string, spaceId: string, revision: number, state: string, value: unknown): void {
+    const { key } = this.requireUnlocked();
+    const aad = this.aad({ id, kind, space_id: spaceId, revision });
+    const dataKey = randomBytes(32), bytes = Buffer.from(JSON.stringify(value));
+    try {
+      const envelope: Envelope = { version: 1, keyId: "vault-v1", wrappedKey: seal(key, dataKey, `${aad}:key`), payload: seal(dataKey, bytes, aad) };
+      const serialized = JSON.stringify(envelope), time = this.timestamp();
+      if (kind === "record") {
+        if (!this.db.inTransaction) throw new Error("Record history requires an atomic transaction");
+        const previous = this.db.prepare("SELECT first_revision FROM personal_record_versions WHERE record_id=? AND revision=? AND erased_at IS NULL").get(id, revision - 1) as { first_revision: number } | undefined;
+        if (revision !== 1 && !previous) throw new ClientError("资料历史不完整", 422);
+        this.db.prepare(`INSERT INTO personal_record_versions(record_id,revision,space_id,envelope,recorded_at,first_revision,evidence_kind)
+          VALUES(?,?,?,?,?,?,'observed_write')`).run(id, revision, spaceId, serialized, time, previous?.first_revision ?? 1);
+      }
+      this.db.prepare(`INSERT INTO personal_objects(id,kind,space_id,revision,state,envelope,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)
+        ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,state=excluded.state,envelope=excluded.envelope,updated_at=excluded.updated_at`)
+        .run(id, kind, spaceId, revision, state, serialized, time, time);
+    } finally { dataKey.fill(0); bytes.fill(0); }
+  }
+  private read<T>(object: ObjectRow): T {
+    const { key } = this.requireUnlocked();
+    let dataKey: Buffer | undefined, bytes: Buffer | undefined;
+    try {
+      const envelope = JSON.parse(object.envelope) as Envelope;
+      if (envelope.version !== 1 || envelope.keyId !== "vault-v1") throw new Error("Unsupported envelope");
+      const aad = this.aad(object);
+      dataKey = open(key, envelope.wrappedKey, `${aad}:key`);
+      bytes = open(dataKey, envelope.payload, aad);
+      return JSON.parse(bytes.toString("utf8")) as T;
+    } catch { throw new ClientError("加密资料校验失败", 422); }
+    finally { dataKey?.fill(0); bytes?.fill(0); }
+  }
+  private audit(operation: string, id: string, revision: number): void {
+    this.db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES(?,?,?,?)").run(operation, id, revision, this.timestamp());
+  }
+  /** Internal application storage; never exposed as a generic HTTP write capability. */
+  writeServiceObject(kind: "dispatch" | "dispatch_grant" | "dispatch_budget", id: string, revision: number, value: unknown): void {
+    this.requireUnlocked();
+    if (!["dispatch", "dispatch_grant", "dispatch_budget"].includes(kind) || !id || id.length > 200) throw new ClientError("无效服务对象");
+    const existing = this.db.prepare("SELECT kind,revision FROM personal_objects WHERE id=?").get(id) as {kind:string;revision:number}|undefined;
+    if ((existing && existing.kind !== kind) || revision !== (existing?.revision ?? 0) + 1) throw new ClientError("服务对象版本冲突", 409);
+    this.put(kind, id, "unified", revision, "active", value);
+  }
+  readServiceObject<T>(kind: "dispatch" | "dispatch_grant" | "dispatch_budget", id: string): { revision: number; value: T } | null {
+    this.requireUnlocked();
+    if (!["dispatch", "dispatch_grant", "dispatch_budget"].includes(kind)) throw new ClientError("无效服务对象");
+    const row = this.db.prepare("SELECT * FROM personal_objects WHERE id=? AND kind=? AND state='active'").get(id,kind) as ObjectRow|undefined;
+    return row ? {revision:row.revision,value:this.read<T>(row)} : null;
+  }
+  private restrict(kind: string, id: string): void {
+    const row = this.row()!;
+    const result = this.db.prepare("INSERT INTO personal_restrictions(kind,object_id,authority_epoch,created_at) VALUES(?,?,?,?)")
+      .run(kind, id, row.authority_epoch + 1, this.timestamp());
+    this.db.prepare("UPDATE personal_vault SET authority_epoch=authority_epoch+1, restriction_sequence=?").run(Number(result.lastInsertRowid));
+    this.db.prepare("UPDATE personal_dispatches SET state='cancelled', revision=revision+1 WHERE state='pending'").run();
+  }
+  spaces(): PersonalSpace[] {
+    this.requireUnlocked();
+    return (this.db.prepare("SELECT * FROM personal_objects WHERE kind='space' AND state='active' ORDER BY created_at,id").all() as ObjectRow[])
+      .map(row => this.read<PersonalSpace>(row));
+  }
+  createSpace(name: string): PersonalSpace {
+    this.requireUnlocked();
+    if (typeof name !== "string" || !name.trim() || name.length > 100) throw new ClientError("空间名称无效");
+    const space = { id: randomUUID(), name: name.trim(), revision: 1 };
+    this.withObservedTime(() => this.db.transaction(() => { this.put("space", space.id, space.id, 1, "active", space); this.audit("space.created", space.id, 1); })());
+    return space;
+  }
+  private requireSpace(id: string): void {
+    this.requireUnlocked();
+    if (!this.db.prepare("SELECT 1 FROM personal_objects WHERE kind='space' AND id=? AND state='active'").get(id)) throw new ClientError("空间不存在", 404);
+  }
+  records(spaceId: string, query = "", includeInactive = false): PersonalRecord[] {
+    this.requireSpace(spaceId);
+    return this.withObservedTime(time => this.recordsAt(spaceId, query, includeInactive, time));
+  }
+  private recordsAt(spaceId: string, query: string, includeInactive: boolean, time: number): PersonalRecord[] {
+    if (typeof query !== "string" || query.length > 200) throw new ClientError("搜索词过长");
+    // Strict vault: decrypt only the selected partition; no persistent plaintext search index.
+    return (this.db.prepare("SELECT * FROM personal_objects WHERE kind='record' AND space_id=? AND state!='deleted' ORDER BY updated_at DESC,id").all(spaceId) as ObjectRow[])
+      .map(row => this.read<PersonalRecord>(row)).filter(r => (includeInactive || r.validUntil === null || r.validUntil > time) &&
+        (!query || `${r.text}\n${r.semanticKey}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())));
+  }
+  private sourceDigest(input: PersonalRecordInput): string {
+    const { key } = this.requireUnlocked();
+    // Suppress the entire old root event, including unseen/late revisions and cross-space reimports.
+    // An explicit new owner statement must carry a new event ID; it never revives old grants.
+    return createHmac("sha256", key).update(JSON.stringify([input.source.namespace, input.source.eventId])).digest("hex");
+  }
+  saveRecord(input: PersonalRecordInput, edit?: { id: string; revision: number }): PersonalRecord {
+    this.requireUnlocked();
+    return this.withObservedTime(time => { this.requireForwardClock(); return this.saveRecordAt(input, edit, time); });
+  }
+  private saveRecordAt(input: PersonalRecordInput, edit: { id: string; revision: number } | undefined, time: number): PersonalRecord {
+    validatePersonalRecord(input, time); this.requireSpace(input.spaceId);
+    return this.db.transaction(() => {
+      const digest = this.sourceDigest(input);
+      const source = this.db.prepare("SELECT record_id,suppressed FROM personal_sources WHERE digest=?").get(digest) as { record_id: string; suppressed: number } | undefined;
+      if (source?.suppressed) throw new ClientError("该旧来源已删除，不能重新生成资料", 409);
+      if (source && source.record_id !== edit?.id) {
+        const object = this.db.prepare("SELECT * FROM personal_objects WHERE id=? AND kind='record' AND state!='deleted'").get(source.record_id) as ObjectRow | undefined;
+        if (!edit && object && object.space_id === input.spaceId) {
+          const existing = this.read<PersonalRecord>(object);
+          const fields = ["spaceId", "kind", "semanticKey", "text", "purposes", "validUntil", "caseId"] as const;
+          const sourceFields = ["namespace", "eventId", "revision", "actor", "derivedFrom"] as const;
+          if (fields.every(field => JSON.stringify(existing[field]) === JSON.stringify(input[field])) &&
+            sourceFields.every(field => JSON.stringify(existing.source[field]) === JSON.stringify(input.source[field]))) return existing;
+        }
+        throw new ClientError("该来源已导入；内容不一致时请读取原记录后编辑", 409);
+      }
+      let previous: ObjectRow | undefined;
+      if (edit) {
+        previous = this.db.prepare("SELECT * FROM personal_objects WHERE id=? AND kind='record' AND space_id=? AND state!='deleted'").get(edit.id, input.spaceId) as ObjectRow | undefined;
+        if (!previous) throw new ClientError("资料不存在", 404);
+        if (previous.revision !== edit.revision) throw new ClientError("资料已变化，请重新读取", 409);
+        const original = this.read<PersonalRecord>(previous);
+        // Editing text cannot detach its deletion lineage. A genuinely new statement is a new record.
+        input = { ...input, source: { ...input.source,
+          derivedFrom: [...new Set([...original.source.derivedFrom, ...input.source.derivedFrom])] } };
+        if (input.source.derivedFrom.length > 100) throw new ClientError("派生来源过多");
+      }
+      const record: PersonalRecord = { ...input, id: edit?.id ?? randomUUID(), revision: (previous?.revision ?? 0) + 1,
+        state: input.source.actor === "owner" && input.source.derivedFrom.length === 0 ? "confirmed" : "candidate",
+        createdAt: previous?.created_at ?? time, updatedAt: time };
+      const conflicts = this.records(input.spaceId, "", true).filter(r => r.id !== record.id && r.semanticKey === record.semanticKey &&
+        r.caseId === record.caseId && r.kind === record.kind && r.purposes.some(p => record.purposes.includes(p)) && r.state === "confirmed" && r.text !== record.text &&
+        (r.validUntil === null || r.validUntil > time));
+      if (conflicts.length) record.state = "conflicted";
+      for (const ancestor of input.source.derivedFrom) {
+        const row = this.db.prepare("SELECT state,space_id FROM personal_objects WHERE id=? AND kind='record'").get(ancestor) as {state: string; space_id: string} | undefined;
+        if (!row || row.state === "deleted" || row.space_id !== input.spaceId) throw new ClientError("派生来源不存在、已删除或不在此空间", 409);
+      }
+      if (edit) {
+        const lineage = new Map(this.records(input.spaceId, "", true).map(r => [r.id, r.source.derivedFrom]));
+        const pending = [...input.source.derivedFrom], visited = new Set<string>();
+        while (pending.length) {
+          const ancestor = pending.pop()!;
+          if (ancestor === edit.id) throw new ClientError("派生来源不能形成循环", 409);
+          if (!visited.has(ancestor)) { visited.add(ancestor); pending.push(...(lineage.get(ancestor) ?? [])); }
+        }
+      }
+      this.put("record", record.id, record.spaceId, record.revision, record.state, record);
+      this.db.prepare("INSERT INTO personal_sources(digest,record_id,suppressed) VALUES(?,?,0) ON CONFLICT(digest) DO NOTHING").run(digest, record.id);
+      if (edit) this.restrict("record.changed", record.id);
+      this.audit("record.saved", record.id, record.revision);
+      return record;
+    })();
+  }
+  confirmRecord(spaceId: string, id: string, revision: number): PersonalRecord {
+    this.requireSpace(spaceId);
+    return this.withObservedTime(time => { this.requireForwardClock(); return this.confirmRecordAt(spaceId, id, revision, time); });
+  }
+  private confirmRecordAt(spaceId: string, id: string, revision: number, time: number): PersonalRecord {
+    return this.db.transaction(() => {
+      const object = this.db.prepare("SELECT * FROM personal_objects WHERE id=? AND kind='record' AND space_id=? AND state!='deleted'").get(id, spaceId) as ObjectRow | undefined;
+      if (!object) throw new ClientError("资料不存在", 404);
+      if (object.revision !== revision) throw new ClientError("资料已变化", 409);
+      const record = this.read<PersonalRecord>(object);
+      if (this.records(spaceId, "", true).some(other => other.id !== id && other.state === "confirmed" &&
+        other.semanticKey === record.semanticKey && other.caseId === record.caseId && other.kind === record.kind &&
+        other.purposes.some(p => record.purposes.includes(p)) && other.text !== record.text &&
+        (other.validUntil === null || other.validUntil > time))) throw new ClientError("请先编辑或删除冲突资料再确认", 409);
+      if (record.validUntil !== null && record.validUntil <= time) throw new ClientError("资料已过期", 409);
+      record.state = "confirmed"; record.revision++; record.updatedAt = time;
+      this.put("record", id, spaceId, record.revision, record.state, record); this.audit("record.owner_confirmed", id, record.revision);
+      return record;
+    })();
+  }
+  deleteRecord(spaceId: string, id: string, revision: number): { deleted: string[]; externalRetention: "not_erased" } {
+    this.requireSpace(spaceId);
+    return this.withObservedTime(time => this.deleteRecordAt(spaceId, id, revision, time));
+  }
+  private deleteRecordAt(spaceId: string, id: string, revision: number, time: number): { deleted: string[]; externalRetention: "not_erased" } {
+    return this.db.transaction(() => {
+      const records = this.records(spaceId, "", true), record = records.find(r => r.id === id);
+      if (!record) throw new ClientError("资料不存在", 404);
+      if (record.revision !== revision) throw new ClientError("资料已变化", 409);
+      const deleted = new Set([id]);
+      let size = 0;
+      while (size !== deleted.size) { size = deleted.size; for (const r of records) if (r.source.derivedFrom.some(parent => deleted.has(parent))) deleted.add(r.id); }
+      for (const recordId of deleted) {
+        this.db.prepare("UPDATE personal_record_versions SET envelope='',erased_at=? WHERE record_id=? AND erased_at IS NULL").run(time, recordId);
+        this.db.prepare("UPDATE personal_objects SET envelope='',state='deleted',revision=revision+1,updated_at=? WHERE id=?").run(time, recordId);
+        this.db.prepare("UPDATE personal_sources SET suppressed=1 WHERE record_id=?").run(recordId);
+        this.restrict("record.deleted", recordId); this.audit("record.deleted", recordId, records.find(r => r.id === recordId)!.revision + 1);
+      }
+      redactPersonalDispatchRecords(this.db, this, [...deleted], time);
+      return { deleted: [...deleted], externalRetention: "not_erased" as const };
+    })();
+  }
+  contextPreview(spaceId: string, purpose: string, caseId: string | null): PersonalRecord[] {
+    this.requireSpace(spaceId);
+    if (!purpose || purpose.length > 100) throw new ClientError("用途无效");
+    return this.withObservedTime(time => selectPersonalContext(this.records(spaceId), purpose, caseId, time));
+  }
+  exportSpace(spaceId: string): { schemaVersion: 1; space: PersonalSpace; records: PersonalRecord[]; recoveryPackage: false } {
+    this.requireSpace(spaceId);
+    return this.withObservedTime(() => ({ schemaVersion: 1, space: this.spaces().find(s => s.id === spaceId)!, records: this.records(spaceId, "", true), recoveryPackage: false }));
+  }
+  private historyCurrent(spaceId: string, id: string): ObjectRow {
+    this.requireUnlocked();
+    if (typeof spaceId !== "string" || !spaceId || spaceId.length > 200 || typeof id !== "string" || !id || id.length > 200) throw new ClientError("资料不存在", 404);
+    const row = this.db.prepare("SELECT * FROM personal_objects WHERE id=? AND space_id=? AND kind='record' AND state!='deleted'").get(id, spaceId) as ObjectRow | undefined;
+    if (!row) throw new ClientError("资料不存在", 404);
+    return row;
+  }
+  /** Metadata only, indexed keyset pagination. History grants no current context or execution authority. */
+  recordHistory(spaceId: string, id: string, limit = 20, cursor?: string): PersonalRecordHistory {
+    const current = this.historyCurrent(spaceId, id), { key, row: vault } = this.requireUnlocked();
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50) throw new ClientError("历史分页数量无效");
+    let highest = current.revision, before: number | null = null;
+    const mac = (value: string) => createHmac("sha256", key).update(`personal-history-cursor-v1:${value}`).digest();
+    if (cursor !== undefined) {
+      if (typeof cursor !== "string" || cursor.length > 2048 || !/^[A-Za-z0-9_-]+\.[a-f0-9]{64}$/.test(cursor)) throw new ClientError("历史游标无效", 409);
+      const [encoded, signature] = cursor.split(".") as [string, string];
+      if (!timingSafeEqual(mac(encoded), Buffer.from(signature, "hex"))) throw new ClientError("历史游标无效", 409);
+      let parsed: unknown;
+      try { parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")); } catch { throw new ClientError("历史游标无效", 409); }
+      const item = parsed as Record<string, unknown>;
+      if (!item || typeof item !== "object" || Array.isArray(item) || Object.keys(item).sort().join(",") !== "before,generation,highest,id,node,restriction,space,v" ||
+        item.v !== 1 || item.node !== vault.node_id || item.space !== spaceId || item.id !== id || item.generation !== vault.vault_generation || item.restriction !== vault.restriction_sequence ||
+        !Number.isSafeInteger(item.highest) || Number(item.highest) < 1 || Number(item.highest) > current.revision ||
+        !Number.isSafeInteger(item.before) || Number(item.before) < 1 || Number(item.before) > Number(item.highest)) throw new ClientError("历史游标已失效，请重新读取", 409);
+      highest = Number(item.highest); before = Number(item.before);
+    }
+    const rows = this.db.prepare(`SELECT revision,recorded_at,evidence_kind FROM personal_record_versions
+      WHERE record_id=? AND space_id=? AND erased_at IS NULL AND revision<=? ORDER BY revision DESC LIMIT ?`)
+      .all(id, spaceId, Math.min(highest, before === null ? highest : before - 1), limit + 1) as HistoryRow[];
+    const start = this.db.prepare("SELECT MIN(revision) AS revision FROM personal_record_versions WHERE record_id=? AND space_id=? AND erased_at IS NULL").get(id, spaceId) as { revision: number | null };
+    if (start.revision === null) throw new ClientError("资料历史不完整", 422);
+    const entries = rows.slice(0, limit).map(row => ({ revision: row.revision, recordedAt: row.recorded_at, evidenceKind: row.evidence_kind }));
+    let nextCursor: string | null = null;
+    if (rows.length > limit) {
+      const value = Buffer.from(JSON.stringify({ v: 1, node: vault.node_id, space: spaceId, id, generation: vault.vault_generation,
+        restriction: vault.restriction_sequence, highest, before: entries.at(-1)!.revision })).toString("base64url");
+      nextCursor = `${value}.${mac(value).toString("hex")}`;
+    }
+    return { spaceId, recordId: id, currentRevision: current.revision, highestRevision: highest, historyStartRevision: start.revision,
+      earlierVersionsUnavailable: start.revision > 1, entries, nextCursor };
+  }
+  recordVersion(spaceId: string, id: string, revision: number): PersonalRecordVersion {
+    const current = this.historyCurrent(spaceId, id);
+    if (!Number.isSafeInteger(revision) || revision < 1) throw new ClientError("历史版本无效");
+    if (revision > current.revision) throw new ClientError("历史版本不存在", 404);
+    const row = this.db.prepare("SELECT * FROM personal_record_versions WHERE record_id=? AND space_id=? AND revision=? AND erased_at IS NULL").get(id, spaceId, revision) as HistoryRow | undefined;
+    if (!row) throw new ClientError("历史版本不存在", 404);
+    const record = this.read<PersonalRecord>({ id: row.record_id, revision: row.revision, space_id: row.space_id, envelope: row.envelope,
+      kind: "record", state: "historical", created_at: 0, updated_at: row.recorded_at });
+    if (record.id !== row.record_id || record.revision !== row.revision || record.spaceId !== row.space_id || record.updatedAt !== row.recorded_at) throw new ClientError("历史身份校验失败", 422);
+    return { historical: true, record, recordedAt: row.recorded_at, evidenceKind: row.evidence_kind };
+  }
+}

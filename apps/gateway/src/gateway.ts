@@ -1,4 +1,7 @@
 import { sourceDeliveryHttp, sourceDeliveryPath } from "./gateway/source-delivery-http.js";
+import type { PersonalImport } from "./adapters/sqlite/personal-import.js";
+import type { PersonalVault } from "./adapters/sqlite/personal-vault.js";
+import type { PersonalDispatch } from "./adapters/sqlite/personal-dispatch.js";
 import { type SourceDeliveryService } from "./modules/source-delivery/application/service.js";
 import { composeSourceDeliveries } from "./gateway/composition.js";
 import { DeviceChannelQuery } from "./modules/channel/application/device-query.js";
@@ -93,6 +96,9 @@ function gatewayStartFailure(
 }
 
 export class Gateway {
+  private personalImport: PersonalImport | null = null;
+  private personal: PersonalVault | null = null;
+  private personalDispatch: PersonalDispatch | null = null;
   private readonly protocol: GatewayProtocolAdapter;
   private syncInternal: ConsistentSync | null = null;
   private usageInternal: UsageFacts | null = null;
@@ -221,6 +227,9 @@ export class Gateway {
         : new NtfyAdapter(config.ntfy, dependencies.fetch ?? fetch);
     const runtime = () => this;
     this.protocol = new GatewayProtocolAdapter({
+      get personal() { return runtime().personal; },
+      get personalImport() { return runtime().personalImport; },
+      get personalDispatch() { return runtime().personalDispatch; },
       get activities() { return runtime().activities; },
       get agentInputInternal() { return runtime().agentInputInternal; },
       get assistantInternal() { return runtime().assistantInternal; },
@@ -349,6 +358,9 @@ export class Gateway {
       this.agentInputInternal = services.agentInput;
       this.usageInternal = services.usage;
       this.syncInternal = services.sync;
+      this.personal = services.personal;
+      this.personalImport = services.personalImport;
+      this.personalDispatch = services.personalDispatch;
       this.sourceDeliveries = composeSourceDeliveries(this.config, store, this.activities, this.authorization, this.providers, async (activity, event) => {
         await this.activityDelivery().deliver({ changed: true, activity, event });
       });
@@ -616,6 +628,11 @@ export class Gateway {
   }
 
   private async stopServices(errors: unknown[]): Promise<void> {
+    await this.cleanupStep(errors, () => {
+      const personal = this.personal;
+      this.personal = null; this.personalDispatch = null; this.personalImport = null;
+      personal?.dispose();
+    });
     errors.push(...await this.workers.stop());
   }
 

@@ -4522,6 +4522,277 @@
         "closed no-store receipt response; no external action"
       ],
       "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
+    },
+    {
+      "id": "personal.vaultStatus",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/vault",
+      "actor": "owner",
+      "useCase": "personal.vaultStatus",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only local read; decrypted data is no-store; no external dispatch"
+      ]
+    },
+    {
+      "id": "personal.vaultManage",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/vault",
+      "actor": "owner",
+      "useCase": "personal.vaultManage",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_vault",
+        "personal_objects",
+        "personal_sources",
+        "personal_audit",
+        "personal_restrictions",
+        "personal_dispatches",
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner-only local transaction; no external network execution"
+      ]
+    },
+    {
+      "id": "personal.spaces",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/spaces",
+      "actor": "owner",
+      "useCase": "personal.spaces",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only local read; decrypted data is no-store; no external dispatch"
+      ]
+    },
+    {
+      "id": "personal.createSpace",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/spaces",
+      "actor": "owner",
+      "useCase": "personal.createSpace",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_vault",
+        "personal_objects",
+        "personal_sources",
+        "personal_audit",
+        "personal_restrictions",
+        "personal_dispatches"
+      ],
+      "sideEffects": [
+        "Owner-only local transaction; no external network execution"
+      ]
+    },
+    {
+      "id": "personal.records",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/records",
+      "actor": "owner",
+      "useCase": "personal.records",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner-only no-store local read; advance metadata-only expiry clock high-water once; no external dispatch"
+      ]
+    },
+    {
+      "id": "personal.saveRecord",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/records",
+      "actor": "owner",
+      "useCase": "personal.saveRecord",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_vault",
+        "personal_objects",
+        "personal_sources",
+        "personal_audit",
+        "personal_restrictions",
+        "personal_dispatches",
+        "personal_vault_clock",
+        "personal_record_versions"
+      ],
+      "sideEffects": [
+        "Owner-only local transaction; no external network execution"
+      ]
+    },
+    {
+      "id": "personal.recordAction",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/record-actions",
+      "actor": "owner",
+      "useCase": "personal.recordAction",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_vault",
+        "personal_objects",
+        "personal_sources",
+        "personal_audit",
+        "personal_restrictions",
+        "personal_dispatches",
+        "personal_vault_clock",
+        "personal_record_versions"
+      ],
+      "sideEffects": [
+        "Owner-only local transaction; no external network execution"
+      ]
+    },
+    {
+      "id": "personal.exportSpace",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/export",
+      "actor": "owner",
+      "useCase": "personal.exportSpace",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner-only no-store local read; advance metadata-only expiry clock high-water once; no external dispatch"
+      ]
+    },
+    {
+      "id": "personal.contextPreview",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/context-preview",
+      "actor": "owner",
+      "useCase": "personal.contextPreview",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner-only no-store local read; advance metadata-only expiry clock high-water once; no external dispatch"
+      ]
+    },
+    {
+      "id": "personal.dispatches",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/dispatches",
+      "actor": "owner",
+      "useCase": "personal.dispatches",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only local read; decrypted data is no-store; no external dispatch"
+      ]
+    },
+    {
+      "id": "personal.enqueue",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/dispatches",
+      "actor": "owner",
+      "useCase": "personal.enqueue",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_objects",
+        "personal_dispatches",
+        "personal_vault",
+        "personal_restrictions",
+        "personal_audit",
+        "personal_dispatch_clock",
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner-only local transaction; no external network execution"
+      ]
+    },
+    {
+      "id": "personal.dispatchGrants",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/dispatch-grants",
+      "actor": "owner",
+      "useCase": "personal.dispatchGrants",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_objects",
+        "personal_dispatches",
+        "personal_vault",
+        "personal_restrictions",
+        "personal_audit",
+        "personal_dispatch_clock",
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner-only local transaction; no external network execution"
+      ]
+    },
+    {
+      "id": "personal.import",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/import",
+      "actor": "owner",
+      "useCase": "personal.import",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-import.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_objects",
+        "personal_sources",
+        "personal_audit",
+        "personal_vault_clock",
+        "personal_record_versions"
+      ],
+      "sideEffects": [
+        "Preview rolls back; explicit commit imports candidates atomically; no action authority restored"
+      ]
+    },
+    {
+      "id": "personal.recordHistory",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/record-history",
+      "actor": "owner",
+      "useCase": "personal.recordHistory",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only no-store immutable history read; does not grant current context or dispatch authority"
+      ]
+    },
+    {
+      "id": "personal.recordVersion",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/record-version",
+      "actor": "owner",
+      "useCase": "personal.recordVersion",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only no-store immutable history read; does not grant current context or dispatch authority"
+      ]
     }
   ]
 }

@@ -27,7 +27,7 @@
     "test:browser": "vitest run --config vitest.browser.config.ts --project chromium",
     "test:browser:all": "vitest run --config vitest.browser.config.ts",
     "test:contracts": "vitest run tests/contracts.test.ts",
-    "gate": "pnpm build && pnpm lint && pnpm typecheck && pnpm check:web-client && pnpm check:boundaries && pnpm test",
+    "gate": "pnpm build && pnpm lint && pnpm typecheck && pnpm check:web-client && pnpm check:boundaries && pnpm check:upgrade-traceability && pnpm test",
     "start": "node dist/index.js",
     "surface:mac": "tsx src/adapters/mac-surface.ts",
     "build:architecture-package": "tsx scripts/build-architecture-package.ts",
@@ -53,7 +53,8 @@
     "test:native": "vitest run --project native --maxWorkers=1",
     "test:smoke": "vitest run --project smoke",
     "gate:full": "pnpm gate && pnpm test:tooling && pnpm test:smoke && pnpm test:native && pnpm test:browser && pnpm e2e",
-    "test:tooling": "vitest run --project tooling --maxWorkers=2"
+    "test:tooling": "vitest run --project tooling --maxWorkers=2",
+    "check:upgrade-traceability": "node scripts/check-upgrade-traceability.mjs"
   },
   "dependencies": {
     "@larksuiteoapi/node-sdk": "1.74.0",

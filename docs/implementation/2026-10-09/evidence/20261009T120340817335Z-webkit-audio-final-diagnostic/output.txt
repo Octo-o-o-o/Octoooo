@@ -1,0 +1,42 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-20ccbfe7-d0c6-49f2-9717-3f88c962967d","conversation_id":"d66a8368-3483-4fd2-8ae7-58c8a60d28d3","turn_id":"f8172597-87a1-40e5-9669-0622f43539a1","intent":"help","status":"completed","intent_source":"rules"}
+ ❯ |webkit| tests/browser-ui.test.ts (39 tests | 2 failed | 37 skipped) 21362ms
+     × queues a live voice reply during baseline and plays it on the real page 12443ms
+     × preview Blob audio reaches the real browser media player under gateway CSP 8854ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit） > queues a live voice reply during baseline and plays it on the real page
+Error: Error: 等待 fixture speech played 超时 media=[{"event":"error","code":4,"readyState":0}] note=真实服务字段仍待固定句核对。手动朗读可能计费。
+ ❯ tests/browser-ui.test.ts:650:15
+    648|       await held.fulfill({ status: 200, contentType: "application/json…
+    649|       await waitFor("fixture speech played", () => page.evaluate("wind…
+    650|         throw new Error(`${String(error)} media=${await page.evaluate(…
+       |               ^
+    651|       });
+    652|       await waitFor("mouth follows clock", async () => (await page.loc…
+ ❯ tests/browser-ui.test.ts:649:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit） > preview Blob audio reaches the real browser media player under gateway CSP
+Error: Error: 等待 actual media playing event 超时 media=[{"event":"play-rejected","name":"NotSupportedError","message":"The operation is not supported."},{"event":"error","code":4,"error":"","readyState":0,"currentTime":0}] note=The operation is not supported.
+ ❯ tests/browser-ui.test.ts:692:13
+    690|     await page.locator("#tts-preview").click();
+    691|     await waitFor("actual media playing event", () => page.evaluate("w…
+    692|       throw new Error(`${String(error)} media=${await page.evaluate("J…
+       |             ^
+    693|     });
+    694|   });
+ ❯ tests/browser-ui.test.ts:691:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 37 skipped (39)
+   Start at  20:03:42
+   Duration  25.38s (transform 1.55s, setup 120ms, import 3.73s, tests 21.36s, environment 0ms)
+

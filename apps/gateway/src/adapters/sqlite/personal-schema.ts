@@ -1,0 +1,156 @@
+import type Database from "better-sqlite3";
+
+/** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
+export const personalObjects = [
+  { table: "personal_vault", content: "wrapped_key", restore: "quarantine" },
+  { table: "personal_objects", content: "encrypted", restore: "retain" },
+  { table: "personal_sources", content: "keyed_digest", restore: "retain" },
+  { table: "personal_restrictions", content: "metadata_only", restore: "retain" },
+  { table: "personal_audit", content: "metadata_only", restore: "retain" },
+  { table: "personal_dispatches", content: "encrypted_reference", restore: "unknown" },
+  { table: "personal_dispatch_clock", content: "metadata_only", restore: "retain" },
+  { table: "personal_vault_clock", content: "metadata_only", restore: "retain" },
+  { table: "personal_record_versions", content: "encrypted", restore: "retain" },
+  { table: "personal_history_migrations", content: "metadata_only", restore: "retain" },
+] as const;
+
+export function migratePersonalSchema(db: Database.Database): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS personal_vault_clock (
+      singleton INTEGER PRIMARY KEY CHECK(singleton=1), high_water INTEGER NOT NULL CHECK(high_water>=0)
+    );
+    INSERT INTO personal_vault_clock(singleton,high_water) VALUES(1,0) ON CONFLICT(singleton) DO NOTHING;
+    CREATE TABLE IF NOT EXISTS personal_dispatch_clock (
+      singleton INTEGER PRIMARY KEY CHECK(singleton=1), high_water INTEGER NOT NULL CHECK(high_water>=0)
+    );
+    INSERT INTO personal_dispatch_clock(singleton,high_water) VALUES(1,0) ON CONFLICT(singleton) DO NOTHING;
+    CREATE TABLE IF NOT EXISTS personal_vault (
+      singleton INTEGER PRIMARY KEY CHECK(singleton=1), schema_version INTEGER NOT NULL CHECK(schema_version=1),
+      node_id TEXT NOT NULL, owner_id TEXT NOT NULL, salt TEXT NOT NULL, wrapped_key TEXT NOT NULL,
+      authority_epoch INTEGER NOT NULL, vault_generation INTEGER NOT NULL,
+      restriction_sequence INTEGER NOT NULL DEFAULT 0, restore_quarantined INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS personal_objects (
+      id TEXT PRIMARY KEY, kind TEXT NOT NULL, space_id TEXT NOT NULL, revision INTEGER NOT NULL,
+      state TEXT NOT NULL, envelope TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS personal_objects_scope ON personal_objects(space_id,kind,state,id);
+    CREATE TABLE IF NOT EXISTS personal_sources (
+      digest TEXT PRIMARY KEY, record_id TEXT, suppressed INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS personal_restrictions (
+      sequence INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, object_id TEXT NOT NULL,
+      authority_epoch INTEGER NOT NULL, created_at INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS personal_audit (
+      sequence INTEGER PRIMARY KEY AUTOINCREMENT, operation TEXT NOT NULL, object_id TEXT NOT NULL,
+      revision INTEGER NOT NULL, created_at INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS personal_dispatches (
+      id TEXT PRIMARY KEY, object_id TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN
+      ('pending','admitted','acknowledged','unknown','cancelled','failed')),
+      revision INTEGER NOT NULL, admitted_at INTEGER, updated_at INTEGER NOT NULL
+    );
+  `);
+  // Existing durable observations are evidence, even when the predecessor had no vault clock.
+  let floor = personalClockFloor(db);
+  for (const [table, columns] of [
+    ["personal_objects", ["created_at", "updated_at"]], ["personal_audit", ["created_at"]],
+    ["personal_restrictions", ["created_at"]], ["personal_dispatches", ["admitted_at", "updated_at"]],
+  ] as const) {
+    for (const column of columns) {
+      const invalid = db.prepare(`SELECT 1 FROM ${table} WHERE ${column} IS NOT NULL AND (typeof(${column})!='integer' OR ${column}<0 OR ${column}>9007199254740991) LIMIT 1`).get();
+      if (invalid) throw new Error("资料时钟损坏：持久时间无效");
+      const row = db.prepare(`SELECT MAX(${column}) AS value FROM ${table}`).get() as { value: number | null };
+      floor = Math.max(floor, row.value ?? 0);
+    }
+  }
+  db.prepare("UPDATE personal_vault_clock SET high_water=? WHERE singleton=1 AND high_water<?").run(floor, floor);
+  migratePersonalHistory(db);
+}
+
+function migratePersonalHistory(db: Database.Database): void {
+  db.transaction(() => {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS personal_record_versions (
+        record_id TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>=1), space_id TEXT NOT NULL,
+        envelope TEXT NOT NULL, recorded_at INTEGER NOT NULL, first_revision INTEGER NOT NULL CHECK(first_revision>=1 AND first_revision<=revision),
+        evidence_kind TEXT NOT NULL CHECK(evidence_kind IN ('observed_write','migrated_snapshot')),
+        erased_at INTEGER, PRIMARY KEY(record_id,revision),
+        CHECK((erased_at IS NULL AND envelope!='') OR (erased_at IS NOT NULL AND envelope=''))
+      );
+      CREATE TABLE IF NOT EXISTS personal_history_migrations (
+        singleton INTEGER PRIMARY KEY CHECK(singleton=1), version INTEGER NOT NULL CHECK(version=1)
+      );
+    `);
+    const marker = db.prepare("SELECT version FROM personal_history_migrations WHERE singleton=1").get();
+    if (!marker) {
+      const mismatch = db.prepare(`SELECT 1 FROM personal_record_versions h LEFT JOIN personal_objects o ON o.id=h.record_id
+        WHERE o.id IS NULL OR o.kind!='record' OR o.state='deleted' OR h.revision!=o.revision OR h.space_id!=o.space_id
+          OR h.envelope!=o.envelope OR h.recorded_at!=o.updated_at OR h.first_revision!=o.revision OR h.evidence_kind!='migrated_snapshot' OR h.erased_at IS NOT NULL LIMIT 1`).get();
+      if (mismatch) throw new Error("资料历史迁移内容不一致");
+      db.exec(`INSERT INTO personal_record_versions(record_id,revision,space_id,envelope,recorded_at,first_revision,evidence_kind)
+        SELECT id,revision,space_id,envelope,updated_at,revision,'migrated_snapshot' FROM personal_objects o
+        WHERE kind='record' AND state!='deleted' AND NOT EXISTS
+          (SELECT 1 FROM personal_record_versions h WHERE h.record_id=o.id AND h.revision=o.revision);
+        INSERT INTO personal_history_migrations(singleton,version) VALUES(1,1);`);
+    }
+    const broken = db.prepare(`SELECT 1 FROM personal_objects o WHERE o.kind='record' AND o.state!='deleted' AND (
+      NOT EXISTS(SELECT 1 FROM personal_record_versions h WHERE h.record_id=o.id AND h.revision=o.revision
+        AND h.space_id=o.space_id AND h.envelope=o.envelope AND h.recorded_at=o.updated_at AND h.erased_at IS NULL)
+      OR (SELECT COUNT(*) FROM personal_record_versions h WHERE h.record_id=o.id AND h.erased_at IS NULL)
+        != o.revision-(SELECT first_revision FROM personal_record_versions h WHERE h.record_id=o.id AND h.revision=o.revision)+1
+      OR EXISTS(SELECT 1 FROM personal_record_versions h WHERE h.record_id=o.id AND
+        (h.space_id!=o.space_id OR h.revision>o.revision OR h.erased_at IS NOT NULL OR h.first_revision!=
+          (SELECT first_revision FROM personal_record_versions head WHERE head.record_id=o.id AND head.revision=o.revision)))) LIMIT 1`).get();
+    if (broken) throw new Error("资料历史不完整，不能自动补造版本");
+    const retained = db.prepare(`SELECT 1 FROM personal_record_versions h LEFT JOIN personal_objects o ON o.id=h.record_id
+      WHERE h.erased_at IS NULL AND (o.id IS NULL OR o.kind!='record' OR o.state='deleted') LIMIT 1`).get();
+    if (retained) throw new Error("已删除资料仍有历史正文，不能忽略删除限制");
+    db.exec(`
+      CREATE TRIGGER IF NOT EXISTS personal_history_immutable BEFORE UPDATE ON personal_record_versions
+      WHEN NOT (OLD.envelope!='' AND OLD.erased_at IS NULL AND NEW.envelope='' AND NEW.erased_at IS NOT NULL
+        AND typeof(NEW.erased_at)='integer' AND NEW.erased_at>=0
+        AND NEW.record_id=OLD.record_id AND NEW.revision=OLD.revision AND NEW.space_id=OLD.space_id
+        AND NEW.recorded_at=OLD.recorded_at AND NEW.evidence_kind=OLD.evidence_kind AND NEW.first_revision=OLD.first_revision)
+      BEGIN SELECT RAISE(ABORT,'immutable personal history'); END;
+      CREATE TRIGGER IF NOT EXISTS personal_history_no_delete BEFORE DELETE ON personal_record_versions
+      BEGIN SELECT RAISE(ABORT,'immutable personal history'); END;
+      CREATE TRIGGER IF NOT EXISTS personal_history_project_insert BEFORE INSERT ON personal_objects
+      WHEN NEW.kind='record' AND NEW.state!='deleted' AND NOT EXISTS
+        (SELECT 1 FROM personal_record_versions h WHERE h.record_id=NEW.id AND h.revision=NEW.revision
+          AND h.space_id=NEW.space_id AND h.envelope=NEW.envelope AND h.recorded_at=NEW.updated_at AND h.erased_at IS NULL)
+      BEGIN SELECT RAISE(ABORT,'record history required'); END;
+      CREATE TRIGGER IF NOT EXISTS personal_history_project_update BEFORE UPDATE ON personal_objects
+      WHEN NEW.kind='record' AND NEW.state!='deleted' AND NOT EXISTS
+        (SELECT 1 FROM personal_record_versions h WHERE h.record_id=NEW.id AND h.revision=NEW.revision
+          AND h.space_id=NEW.space_id AND h.envelope=NEW.envelope AND h.recorded_at=NEW.updated_at AND h.erased_at IS NULL)
+      BEGIN SELECT RAISE(ABORT,'record history required'); END;
+      CREATE TRIGGER IF NOT EXISTS personal_history_project_erase BEFORE UPDATE ON personal_objects
+      WHEN OLD.kind='record' AND (NEW.state='deleted' OR NEW.kind!='record' OR NEW.id!=OLD.id OR NEW.space_id!=OLD.space_id)
+        AND EXISTS(SELECT 1 FROM personal_record_versions h WHERE h.record_id=OLD.id AND h.erased_at IS NULL)
+      BEGIN SELECT RAISE(ABORT,'record history erasure required'); END;
+      CREATE TRIGGER IF NOT EXISTS personal_history_project_remove BEFORE DELETE ON personal_objects
+      WHEN OLD.kind='record' AND EXISTS(SELECT 1 FROM personal_record_versions h WHERE h.record_id=OLD.id AND h.erased_at IS NULL)
+      BEGIN SELECT RAISE(ABORT,'record history erasure required'); END;
+    `);
+  })();
+}
+
+/** Both clocks are durable evidence; neither reader may forget the other service's observation. */
+export function personalClockFloor(db: Database.Database): number {
+  const rows = db.prepare("SELECT high_water FROM personal_vault_clock WHERE singleton=1 UNION ALL SELECT high_water FROM personal_dispatch_clock WHERE singleton=1").all() as Array<{ high_water: number }>;
+  if (rows.length !== 2 || rows.some(row => !Number.isSafeInteger(row.high_water) || row.high_water < 0)) throw new Error("资料时钟损坏");
+  return Math.max(...rows.map(row => row.high_water));
+}
+
+/** Restore never grants old action authority; unknown is not retryable. Called by the existing restore path. */
+export function quarantinePersonalWork(db: Database.Database): Record<string, number> {
+  const changes: Record<string, number> = {};
+  const exists = (table: string) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table);
+  if (exists("personal_vault")) changes.personal_vault = db.prepare(`UPDATE personal_vault SET
+    authority_epoch=authority_epoch+1, vault_generation=vault_generation+1, restore_quarantined=1`).run().changes;
+  if (exists("personal_dispatches")) changes.personal_dispatches = db.prepare(`UPDATE personal_dispatches SET
+    state='unknown', revision=revision+1 WHERE state IN ('pending','admitted')`).run().changes;
+  return changes;
+}

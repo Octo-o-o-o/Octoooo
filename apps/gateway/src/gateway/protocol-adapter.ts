@@ -71,6 +71,10 @@ import { feishuHttp, pushHttp } from "./integration-http.js";
 import { managementHttp } from "./management-http.js";
 import { applyCors } from "./origin.js";
 import { ownerReadHttp } from "./owner-http.js";
+import { personalHttp } from "./personal-http.js";
+import type { PersonalImport } from "../adapters/sqlite/personal-import.js";
+import type { PersonalVault } from "../adapters/sqlite/personal-vault.js";
+import type { PersonalDispatch } from "../adapters/sqlite/personal-dispatch.js";
 import { presentationHttp } from "./presentation-http.js";
 import { HELLO_CAPABILITIES, SocketNegotiationError, assertContentTypeMatchesProtocol, deviceProfile, firstVersionedMedia, headerText, isPlainRecord, isProtocolVersion, pairing11View, pairingRequestTuple, parseOwnerProfile, parseRequestedProfile, projectOutbound, selectWsSession, storedPairingTuple, unsupportedProtocol } from "./protocol.js";
 import { resourceReadHttp, resourceReadPaths } from "./resources-http.js";
@@ -137,6 +141,9 @@ interface DeviceProtocolRepository extends Pick<IdentityRepository, "getDevice" 
 }
 
 export interface GatewayProtocolContext {
+  readonly personalImport: PersonalImport | null;
+  readonly personal: PersonalVault | null;
+  readonly personalDispatch: PersonalDispatch | null;
   readonly activities: ActivityService;
   readonly agentInputInternal: AgentInput | null;
   readonly assistantInternal: AssistantService | null;
@@ -314,6 +321,14 @@ export class GatewayProtocolAdapter {
         secret: this.context.config.callback?.secret ?? null, cors: channel => this.setCallbackCors(response, channel),
         empty: status => { response.statusCode = status; response.end(); }, reply: (status, body) => this.sendJson(response, status, body),
         publish: result => this.broadcastForActivity(result.activity, { type: "activity.delivery.updated", activity: result.activity, event: result.event }),
+      })) return;
+
+      if (await personalHttp(method, url, {
+        owner: () => this.requireStaticToken(request, this.context.config.ownerToken), vault: this.context.personal, dispatch: this.context.personalDispatch, importer: this.context.personalImport,
+        // Owner authentication occurs before this reader. JSON escaping can expand the bounded plaintext.
+        readJson: () => this.readJson(request, url.pathname.endsWith("/import") ? 7 * 1024 * 1024
+          : /\/(records|dispatches)$/.test(url.pathname) ? 512 * 1024 : this.context.config.maxBodyBytes),
+        reply: (status, body) => this.sendJson(response, status, body),
       })) return;
 
       if (await ownerReadHttp(method, url, {
@@ -1335,8 +1350,8 @@ export class GatewayProtocolAdapter {
     return activity;
   }
 
-  private async readJson(request: IncomingMessage): Promise<unknown> {
-    const raw = await this.readJsonBytes(request);
+  private async readJson(request: IncomingMessage, maxBytes = this.context.config.maxBodyBytes): Promise<unknown> {
+    const raw = await this.readJsonBytes(request, maxBytes);
     if (raw === null) {
       throw new HttpError(400, "请求体不能为空");
     }
@@ -1351,13 +1366,13 @@ export class GatewayProtocolAdapter {
     return parseJsonBytes(raw);
   }
 
-  private async readJsonBytes(request: IncomingMessage): Promise<Buffer | null> {
+  private async readJsonBytes(request: IncomingMessage, maxBytes = this.context.config.maxBodyBytes): Promise<Buffer | null> {
     const chunks: Buffer[] = [];
     let size = 0;
     for await (const chunk of request) {
       const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
       size += buffer.length;
-      if (size > this.context.config.maxBodyBytes) {
+      if (size > maxBytes) {
         throw new HttpError(413, "请求体过大");
       }
       chunks.push(buffer);

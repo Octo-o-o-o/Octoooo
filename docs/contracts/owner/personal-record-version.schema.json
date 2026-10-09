@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "$id": "urn:octoooo:schema:owner-personal-record-version:1",
+  "properties": {
+    "historical": {
+      "const": true
+    },
+    "record": {
+      "$ref": "urn:octoooo:schema:owner-personal-common:1#/$defs/record"
+    },
+    "recordedAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "evidenceKind": {
+      "enum": [
+        "observed_write",
+        "migrated_snapshot"
+      ]
+    }
+  },
+  "required": [
+    "historical",
+    "record",
+    "recordedAt",
+    "evidenceKind"
+  ]
+}

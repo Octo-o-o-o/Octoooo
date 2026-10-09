@@ -1,8 +1,9 @@
 import type Database from "better-sqlite3";
+import { quarantinePersonalWork } from "./personal-schema.js";
 
 /** A backup cannot prove what happened after its snapshot. Keep receipts, never replay them. */
 export function quarantineRestoredWork(database: Database.Database): Record<string, number> {
-  const changed: Record<string, number> = {};
+  const changed: Record<string, number> = quarantinePersonalWork(database);
   const apply = (table: string, sql: string): void => {
     if (database.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table)) {
       changed[table] = database.prepare(sql).run().changes;

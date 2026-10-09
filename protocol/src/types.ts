@@ -223,3 +223,4 @@ export interface ReplyRecord {
   request_id: string | null;
   created_at: string;
 }
+export type * from "./personal-node.js";

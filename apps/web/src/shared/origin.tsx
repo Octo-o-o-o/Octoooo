@@ -7,7 +7,9 @@ export async function prepareWebOrigin(product: "device" | "owner"): Promise<"re
   if (!("serviceWorker" in navigator)) return "ready";
   const obsolete = (script: string): boolean => {
     const url = new URL(script);
-    return url.origin === location.origin && (url.pathname === "/sw.js" || (product === "owner" && url.pathname === "/anyvia-device-sw.js"));
+    // The current device worker intercepts an exact static-shell allowlist only.
+    // Owner may share the gateway origin; visiting it must not destroy device offline support.
+    return url.origin === location.origin && url.pathname === "/sw.js";
   };
   const controlled = navigator.serviceWorker.controller && obsolete(navigator.serviceWorker.controller.scriptURL);
   for (const registration of await navigator.serviceWorker.getRegistrations()) {
@@ -16,7 +18,7 @@ export async function prepareWebOrigin(product: "device" | "owner"): Promise<"re
     }
   }
   if ("caches" in window) for (const key of await caches.keys()) {
-    if (key.startsWith("octoooo-shell-") || (product === "owner" && key.startsWith("anyvia-device-shell-"))) await caches.delete(key);
+    if (key.startsWith("octoooo-shell-")) await caches.delete(key);
   }
   if (controlled) return "reload";
   if (product === "device" && import.meta.env.PROD) {

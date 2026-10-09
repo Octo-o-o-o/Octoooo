@@ -1,0 +1,353 @@
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import type Database from "better-sqlite3";
+import type { PersonalDispatchBinding, PersonalDispatchState } from "@anyvia/contracts/types";
+import { ClientError } from "../../modules/shared/client-error.js";
+import type { PersonalDispatchVault } from "../../modules/personal/ports/vault.js";
+
+/** Internal service: callers must authenticate owner operations and bind hosts from trusted transport identity. */
+export interface DispatchGrantInput {
+  hostId: string; connectionId: string; sessionId: string; nativeRequestId: string | null;
+  spaceId: string; purpose: string; recordIds: string[];
+  parameterDigest: string; expiresAt: number;
+  maxCalls: number; maxCostMicros: number; costUnit: string;
+}
+export interface DispatchGrant extends DispatchGrantInput { id: string; revision: number; active: boolean }
+export interface DispatchBudget {
+  callsReserved: number; callsSettled: number; costReservedMicros: number; costSettledMicros: number;
+}
+export interface DispatchInput {
+  id: string; grantId: string; grantRevision: number;
+  hostId: string; connectionId: string; sessionId: string; nativeRequestId: string | null;
+  recordRevisions: Record<string, number>; expiresAt: number; maxCostMicros: number; payload: unknown;
+}
+export interface DispatchView { id: string; state: PersonalDispatchState; revision: number }
+export interface DispatchHost { hostId: string; connectionId: string }
+export interface DispatchPermit {
+  dispatchId: string; token: string; expiresAt: number; binding: PersonalDispatchBinding;
+}
+interface Intent {
+  input: DispatchInput; fingerprint: string; binding: PersonalDispatchBinding;
+  payloadErased: boolean;
+  permit: { digest: string; expiresAt: number; consumed: boolean } | null;
+  reservation: { calls: number; costMicros: number } | null;
+  receipt: DispatchReceipt | null;
+}
+/** Evidence is supplied only by an authenticated connector reconciler, never inferred from a timeout. */
+export interface DispatchReceipt {
+  reference: string; outcome: "completed" | "failed" | "not_executed"; actualCostMicros: number;
+}
+type DispatchRow = { id: string; object_id: string; state: PersonalDispatchState; revision: number };
+const digest = (value: string): string => createHash("sha256").update(value).digest("hex");
+const fail = (message: string): never => { throw new ClientError(message, 409); };
+const integer = (v: number, minimum = 0): boolean => Number.isSafeInteger(v) && v >= minimum && v <= Number.MAX_SAFE_INTEGER / 4;
+const identifier = (v: string): boolean => typeof v === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/.test(v);
+const keysOnly = (v: object, allowed: readonly string[]): boolean => Object.getPrototypeOf(v) === Object.prototype && Object.keys(v).every(k=>allowed.includes(k));
+function canonical(value: unknown, depth = 0): string {
+  if (depth > 20) throw new ClientError("意图结构过深");
+  if (value === null || typeof value === "string" || typeof value === "boolean") return JSON.stringify(value);
+  if (typeof value === "number" && Number.isFinite(value)) return JSON.stringify(value);
+  if (Array.isArray(value)) {
+    if(value.length>4096 || Array.from({length:value.length},(_,i)=>i).some(i=>!Object.hasOwn(value,i))) throw new ClientError("意图数组无效或过大");
+    return `[${value.map(v => canonical(v, depth + 1)).join(",")}]`;
+  }
+  if (typeof value === "object" && value && Object.getPrototypeOf(value) === Object.prototype) {
+    return `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonical((value as Record<string, unknown>)[k], depth + 1)}`).join(",")}}`;
+  }
+  throw new ClientError("意图必须为有效 JSON");
+}
+export function dispatchEffectDigest(payload: unknown): string {
+  const encoded = canonical(payload);
+  if (Buffer.byteLength(encoded) > 64 * 1024) throw new ClientError("意图内容过大");
+  return digest(encoded);
+}
+
+/** Called within the source deletion transaction. Receipts/bindings survive, local source-derived text does not. */
+export function redactPersonalDispatchRecords(db: Database.Database, vault: PersonalDispatchVault, ids: readonly string[], now = Date.now()): number {
+  const deleted = new Set(ids);
+  return db.transaction(() => {
+    let changed = 0;
+    const rows = db.prepare("SELECT id,object_id,state,revision FROM personal_dispatches").all() as DispatchRow[];
+    for (const row of rows) {
+      const item = vault.readServiceObject<Intent>("dispatch",row.object_id);
+      if (!item) throw new ClientError("出站意图缺失，删除事务停止以免漏清正文",409);
+      if (item.value.payloadErased) continue;
+      // Legacy intents could omit versions. The authoritative grant still identifies their source scope.
+      const grant = vault.readServiceObject<DispatchGrant>("dispatch_grant",item.value.binding.grantId);
+      if (!grant) throw new ClientError("出站授权缺失，删除事务停止以免漏清正文",409);
+      const sourceIds = new Set([...Object.keys(item.value.binding.recordRevisions),...grant.value.recordIds]);
+      if (![...sourceIds].some(id => deleted.has(id))) continue;
+      item.value.input.payload = null;
+      item.value.payloadErased = true;
+      if (item.value.permit) item.value.permit.consumed = true;
+      vault.writeServiceObject("dispatch",row.object_id,item.revision+1,item.value);
+      const state = row.state === "pending" ? "cancelled" : row.state === "admitted" ? "unknown" : row.state;
+      db.prepare("UPDATE personal_dispatches SET state=?,revision=revision+1,updated_at=? WHERE id=?").run(state,now,row.id);
+      db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('dispatch.payload_erased',?,?,?)").run(row.id,row.revision+1,now);
+      changed++;
+    }
+    return changed;
+  })();
+}
+
+/** Durable queue and final-admission authority. It performs no network calls and grants no native approval bypass. */
+export class PersonalDispatch {
+  constructor(private readonly db: Database.Database, private readonly vault: PersonalDispatchVault, private readonly now: () => number = Date.now) {
+    db.transaction(()=>{
+      db.exec(`CREATE TABLE IF NOT EXISTS personal_dispatch_clock (
+        singleton INTEGER PRIMARY KEY CHECK(singleton=1), high_water INTEGER NOT NULL CHECK(high_water>=0)
+      )`);
+      db.prepare("INSERT INTO personal_dispatch_clock(singleton,high_water) VALUES(1,0) ON CONFLICT(singleton) DO NOTHING").run();
+    }).immediate();
+  }
+  private time(restrictOnly = false): number {
+    if (this.db.inTransaction) return fail("出站服务不能在外层事务中调用，时钟高水位须独立提交");
+    return this.vault.withObservedTime((effective, wall) => {
+      // The outer boundary already persisted the single observation before business validation.
+      this.db.prepare("UPDATE personal_dispatch_clock SET high_water=? WHERE singleton=1 AND high_water<?").run(effective, effective);
+      if (!restrictOnly && wall < effective) return fail("系统时钟回拨或不可置信，停止新的出站操作");
+      return effective;
+    });
+  }
+  private authority() {
+    const status = this.vault.status();
+    if (status.state !== "unlocked") throw new ClientError("请先解锁个人资料库", 423);
+    if (status.restoreQuarantined) return fail("恢复资料仍在隔离，不能授予或消费行动权限");
+    return status;
+  }
+  private audit(operation: string, id: string, revision: number, now: number): void {
+    this.db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES(?,?,?,?)").run(operation, id, revision, now);
+  }
+  private row(id: string): DispatchRow {
+    if (!identifier(id)) throw new ClientError("意图身份无效");
+    const row = this.db.prepare("SELECT id,object_id,state,revision FROM personal_dispatches WHERE id=?").get(id) as DispatchRow | undefined;
+    if (!row) throw new ClientError("意图不存在", 404);
+    return row;
+  }
+  private intent(row: DispatchRow) {
+    const item = this.vault.readServiceObject<Intent>("dispatch", row.object_id);
+    if (!item || item.value.input.id !== row.id) return fail("出站意图损坏，必须核对");
+    return item;
+  }
+  private transition(row: DispatchRow, state: PersonalDispatchState, now: number): DispatchView {
+    this.db.prepare("UPDATE personal_dispatches SET state=?,revision=revision+1,updated_at=?,admitted_at=CASE WHEN ?='admitted' THEN ? ELSE admitted_at END WHERE id=?")
+      .run(state, now, state, now, row.id);
+    this.audit(`dispatch.${state}`, row.id, row.revision + 1, now);
+    return { id: row.id, state, revision: row.revision + 1 };
+  }
+  private host(intent: Intent, host: DispatchHost): void {
+    if (intent.binding.hostId !== host.hostId || intent.binding.connectionId !== host.connectionId) fail("出站宿主身份不匹配");
+  }
+  private grant(id: string) {
+    const result = this.vault.readServiceObject<DispatchGrant>("dispatch_grant", id);
+    if (!result) throw new ClientError("出站授权不存在", 404);
+    return result;
+  }
+  private budget(id: string) {
+    const result = this.vault.readServiceObject<DispatchBudget>("dispatch_budget", `budget:${id}`);
+    if (!result) return fail("额度账本缺失，停止出站");
+    return result;
+  }
+  createGrant(input: DispatchGrantInput): DispatchGrant {
+    return this.vault.withObservedTime(() => this.createGrantAt(input), this.now);
+  }
+  private createGrantAt(input: DispatchGrantInput): DispatchGrant {
+    const now = this.time();
+    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit"]) ||
+      ![input.hostId,input.connectionId,input.sessionId,input.spaceId].every(identifier) ||
+      (input.nativeRequestId !== null && !identifier(input.nativeRequestId)) ||
+      typeof input.purpose !== "string" || !input.purpose || input.purpose.length > 100 ||
+      !Array.isArray(input.recordIds) || input.recordIds.length > 100 || !input.recordIds.every(identifier) ||
+      new Set(input.recordIds).size !== input.recordIds.length || !/^[a-f0-9]{64}$/.test(input.parameterDigest) ||
+      !integer(input.expiresAt, now + 1) || !integer(input.maxCalls, 1) || !integer(input.maxCostMicros) || !identifier(input.costUnit)) {
+      throw new ClientError("出站授权范围或额度无效");
+    }
+    return this.db.transaction(() => {
+      this.authority();
+      const available = this.vault.records(input.spaceId);
+      for (const id of input.recordIds) if (!available.some(r => r.id === id && r.state === "confirmed" && r.purposes.includes(input.purpose))) fail("授权资料未确认、过期或用途不匹配");
+      const grant: DispatchGrant = { ...structuredClone(input), id: randomUUID(), revision: 1, active: true };
+      this.vault.writeServiceObject("dispatch_grant", grant.id, 1, grant);
+      this.vault.writeServiceObject("dispatch_budget", `budget:${grant.id}`, 1,
+        { callsReserved: 0, callsSettled: 0, costReservedMicros: 0, costSettledMicros: 0 } satisfies DispatchBudget);
+      this.audit("dispatch.grant_created", grant.id, 1, now); return grant;
+    }).immediate();
+  }
+  revokeGrant(id: string, expectedRevision: number): DispatchGrant {
+    return this.vault.withObservedTime(() => this.revokeGrantAt(id, expectedRevision), this.now);
+  }
+  private revokeGrantAt(id: string, expectedRevision: number): DispatchGrant {
+    const now = this.time(true);
+    return this.db.transaction(() => {
+      this.authority(); const item = this.grant(id);
+      if (item.value.revision !== expectedRevision) return fail("授权版本已变化");
+      const grant = { ...item.value, revision: item.value.revision + 1, active: false };
+      this.vault.writeServiceObject("dispatch_grant", id, item.revision + 1, grant);
+      const row = this.vault.status();
+      const restriction = this.db.prepare("INSERT INTO personal_restrictions(kind,object_id,authority_epoch,created_at) VALUES('dispatch.grant_revoked',?,?,?)")
+        .run(id, row.authorityEpoch + 1, now);
+      this.db.prepare("UPDATE personal_vault SET authority_epoch=authority_epoch+1, restriction_sequence=?").run(Number(restriction.lastInsertRowid));
+      // Pending intents have no reservation. Admitted/unknown work retains its reservation and needs reconciliation.
+      this.db.prepare("UPDATE personal_dispatches SET state='cancelled',revision=revision+1,updated_at=? WHERE state='pending'").run(now);
+      this.audit("dispatch.grant_revoked", id, grant.revision, now); return grant;
+    }).immediate();
+  }
+  enqueue(input: DispatchInput): DispatchView {
+    return this.vault.withObservedTime(() => this.enqueueAt(input), this.now);
+  }
+  private enqueueAt(input: DispatchInput): DispatchView {
+    const now = this.time();
+    if (!input || !keysOnly(input,["id","grantId","grantRevision","hostId","connectionId","sessionId","nativeRequestId","recordRevisions","expiresAt","maxCostMicros","payload"]) ||
+      ![input.id,input.grantId,input.hostId,input.connectionId,input.sessionId].every(identifier) ||
+      !integer(input.grantRevision,1) || !integer(input.expiresAt,1) || !integer(input.maxCostMicros) ||
+      (input.nativeRequestId !== null && !identifier(input.nativeRequestId)) || !input.recordRevisions ||
+      Object.getPrototypeOf(input.recordRevisions) !== Object.prototype || Object.keys(input.recordRevisions).length > 100 ||
+      Object.entries(input.recordRevisions).some(([id,rev]) => !identifier(id) || !integer(rev,1))) throw new ClientError("出站意图绑定无效");
+    const parameterDigest = dispatchEffectDigest(input.payload), fingerprint = digest(canonical(input));
+    return this.db.transaction(() => {
+      this.authority();
+      const existing = this.db.prepare("SELECT id,object_id,state,revision FROM personal_dispatches WHERE id=?").get(input.id) as DispatchRow | undefined;
+      if (existing) {
+        if (this.intent(existing).value.fingerprint !== fingerprint) return fail("相同意图身份的内容不同");
+        return { id: existing.id, state: existing.state, revision: existing.revision };
+      }
+      const status = this.vault.status();
+      const binding: PersonalDispatchBinding = { hostId: input.hostId, connectionId: input.connectionId, sessionId: input.sessionId,
+        nativeRequestId: input.nativeRequestId, parameterDigest, grantId: input.grantId, grantRevision: input.grantRevision,
+        recordRevisions: structuredClone(input.recordRevisions), authorityEpoch: status.authorityEpoch, vaultGeneration: status.vaultGeneration,
+        restrictionSequence: status.restrictionSequence, expiresAt: input.expiresAt };
+      const intent: Intent = { input: structuredClone(input), fingerprint, binding, payloadErased: false, permit: null, reservation: null, receipt: null };
+      this.validate(intent, now);
+      const objectId = `dispatch:${input.id}`;
+      this.vault.writeServiceObject("dispatch", objectId, 1, intent);
+      this.db.prepare("INSERT INTO personal_dispatches(id,object_id,state,revision,admitted_at,updated_at) VALUES(?,?,'pending',1,NULL,?)").run(input.id,objectId,now);
+      this.audit("dispatch.pending", input.id, 1, now);
+      return { id: input.id, state: "pending" as const, revision: 1 };
+    }).immediate();
+  }
+  private validate(intent: Intent, now: number): DispatchGrant {
+    const status = this.authority(), b = intent.binding, grant = this.grant(b.grantId).value;
+    if (intent.payloadErased || b.authorityEpoch !== status.authorityEpoch || b.vaultGeneration !== status.vaultGeneration ||
+      b.restrictionSequence !== status.restrictionSequence || b.expiresAt <= now || !grant.active || grant.expiresAt <= now ||
+      grant.revision !== b.grantRevision || grant.hostId !== b.hostId || grant.connectionId !== b.connectionId ||
+      grant.sessionId !== b.sessionId || grant.nativeRequestId !== b.nativeRequestId || grant.parameterDigest !== b.parameterDigest || dispatchEffectDigest(intent.input.payload) !== b.parameterDigest ||
+      b.expiresAt > grant.expiresAt || intent.input.maxCostMicros > grant.maxCostMicros) return fail("出站授权、代次、效果或期限已失效");
+    const records = this.vault.records(grant.spaceId);
+    const boundIds=Object.keys(b.recordRevisions);
+    if(boundIds.length!==grant.recordIds.length || grant.recordIds.some(id=>!Object.hasOwn(b.recordRevisions,id))) {
+      return fail("出站资料版本集合必须与授权资料范围完整一致");
+    }
+    for (const [id,revision] of Object.entries(b.recordRevisions)) {
+      const record = records.find(r => r.id === id);
+      if (!grant.recordIds.includes(id) || !record || record.revision !== revision || record.state !== "confirmed" ||
+        (record.validUntil !== null && record.validUntil <= now) || !record.purposes.includes(grant.purpose)) return fail("出站资料版本或授权范围已失效");
+    }
+    return grant;
+  }
+  /** This transaction commit is the revocation/admission linearization point. Never return an old permit on a retry. */
+  admit(id: string, host: DispatchHost): { view: DispatchView; permit: DispatchPermit | null } {
+    return this.vault.withObservedTime(() => this.admitAt(id, host), this.now);
+  }
+  private admitAt(id: string, host: DispatchHost): { view: DispatchView; permit: DispatchPermit | null } {
+    const now = this.time();
+    return this.db.transaction(() => {
+      this.authority(); const row = this.row(id), item = this.intent(row); this.host(item.value,host);
+      if (row.state !== "pending") return { view: { id, state: row.state, revision: row.revision }, permit: null };
+      if (item.value.binding.expiresAt <= now) return {view:this.transition(row,"cancelled",now),permit:null};
+      const grant = this.validate(item.value,now), budget = this.budget(grant.id), value = budget.value;
+      const reserve = item.value.input.maxCostMicros;
+      if (value.callsReserved + value.callsSettled >= grant.maxCalls || value.costReservedMicros + value.costSettledMicros > grant.maxCostMicros - reserve) return fail("出站额度不足");
+      value.callsReserved++; value.costReservedMicros += reserve;
+      this.vault.writeServiceObject("dispatch_budget", `budget:${grant.id}`, budget.revision + 1, value);
+      const token = randomBytes(32).toString("base64url"), expiresAt = Math.min(now + 30_000, item.value.binding.expiresAt, grant.expiresAt);
+      item.value.permit = { digest: digest(token), expiresAt, consumed: false };
+      item.value.reservation = { calls: 1, costMicros: reserve };
+      this.vault.writeServiceObject("dispatch", row.object_id, item.revision + 1, item.value);
+      const view = this.transition(row,"admitted",now);
+      return { view, permit: { dispatchId: id, token, expiresAt, binding: structuredClone(item.value.binding) } };
+    }).immediate();
+  }
+  /** Only the admitted host receives the payload once. The host must send immediately, outside this transaction. */
+  consumePermit(id: string, host: DispatchHost, token: string): { payload: unknown; binding: PersonalDispatchBinding } {
+    return this.vault.withObservedTime(() => this.consumePermitAt(id, host, token), this.now);
+  }
+  private consumePermitAt(id: string, host: DispatchHost, token: string): { payload: unknown; binding: PersonalDispatchBinding } {
+    const now = this.time();
+    const result = this.db.transaction(() => {
+      this.authority(); const row = this.row(id), item = this.intent(row); this.host(item.value,host);
+      const permit = item.value.permit;
+      if (typeof token !== "string" || token.length > 100 || !permit || row.state !== "admitted" || permit.consumed ||
+        !timingSafeEqual(Buffer.from(digest(token),"hex"),Buffer.from(permit.digest,"hex"))) return fail("发送许可无效或已消费");
+      // Lock/delete/revoke after admission cannot promise recall; before payload release we can still stop this host.
+      try { this.validate(item.value,now); } catch {
+        this.transition(row,"unknown",now); return null;
+      }
+      if (permit.expiresAt <= now) { this.transition(row,"unknown",now); return null; }
+      permit.consumed = true;
+      this.vault.writeServiceObject("dispatch",row.object_id,item.revision+1,item.value);
+      this.audit("dispatch.permit_consumed",id,row.revision,now);
+      return { payload: structuredClone(item.value.input.payload), binding: structuredClone(item.value.binding) };
+    }).immediate();
+    if (!result) return fail("许可已失效；保留未知结果与预算，等待源端核对");
+    return result;
+  }
+  markUnknown(id: string, host: DispatchHost): DispatchView {
+    return this.vault.withObservedTime(() => this.markUnknownAt(id, host), this.now);
+  }
+  private markUnknownAt(id: string, host: DispatchHost): DispatchView {
+    const now = this.time();
+    return this.db.transaction(() => {
+      const row = this.row(id); this.host(this.intent(row).value,host);
+      if (row.state !== "admitted") return {id,state:row.state,revision:row.revision};
+      return this.transition(row,"unknown",now);
+    }).immediate();
+  }
+  /** Only authoritative native receipts may settle reservations; expiry/disconnect is never not_executed evidence. */
+  reconcile(id: string, host: DispatchHost, receipt: DispatchReceipt): DispatchView {
+    return this.vault.withObservedTime(() => this.reconcileAt(id, host, receipt), this.now);
+  }
+  private reconcileAt(id: string, host: DispatchHost, receipt: DispatchReceipt): DispatchView {
+    const now = this.time();
+    if (!receipt || !keysOnly(receipt,["reference","outcome","actualCostMicros"]) || !identifier(receipt.reference) || !["completed","failed","not_executed"].includes(receipt.outcome) ||
+      !integer(receipt.actualCostMicros) || (receipt.outcome === "not_executed" && receipt.actualCostMicros !== 0)) throw new ClientError("原生核对证据无效");
+    return this.db.transaction(() => {
+      const row = this.row(id), item = this.intent(row); this.host(item.value,host);
+      if (item.value.receipt) {
+        if (canonical(item.value.receipt) !== canonical(receipt)) return fail("终局回执冲突，须人工核对");
+        return {id,state:row.state,revision:row.revision};
+      }
+      if (!["admitted","unknown"].includes(row.state) || !item.value.reservation) return fail("当前意图没有可核对的受理记录");
+      const budget = this.budget(item.value.binding.grantId), value = budget.value, reservation = item.value.reservation;
+      value.callsReserved -= reservation.calls; value.costReservedMicros -= reservation.costMicros;
+      if (receipt.outcome !== "not_executed") { value.callsSettled++; value.costSettledMicros += receipt.actualCostMicros; }
+      if (Object.values(value).some(n => !integer(n))) return fail("额度账本不一致");
+      this.vault.writeServiceObject("dispatch_budget",`budget:${item.value.binding.grantId}`,budget.revision+1,value);
+      item.value.receipt = structuredClone(receipt);
+      this.vault.writeServiceObject("dispatch",row.object_id,item.revision+1,item.value);
+      return this.transition(row,receipt.outcome === "completed" ? "acknowledged" : "failed",now);
+    }).immediate();
+  }
+  inspect(id: string): DispatchView {
+    const row = this.row(id); this.intent(row);
+    return {id,state:row.state,revision:row.revision};
+  }
+  inspectBudget(grantId: string): DispatchBudget { return structuredClone(this.budget(grantId).value); }
+  pending(limit = 20): DispatchView[] {
+    this.authority();
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new ClientError("出站批量范围无效");
+    return this.db.prepare("SELECT id,state,revision FROM personal_dispatches WHERE state='pending' ORDER BY updated_at,id LIMIT ?").all(limit) as DispatchView[];
+  }
+  /** A local cancellation is not evidence that an admitted native action stopped. */
+  cancel(id: string, expectedRevision: number): DispatchView {
+    return this.vault.withObservedTime(() => this.cancelAt(id, expectedRevision), this.now);
+  }
+  private cancelAt(id: string, expectedRevision: number): DispatchView {
+    const now = this.time(true);
+    return this.db.transaction(() => {
+      const row = this.row(id);this.intent(row);
+      if (row.revision !== expectedRevision) return fail("意图版本已变化，请重新读取");
+      if (row.state === "pending") return this.transition(row,"cancelled",now);
+      if (row.state === "admitted") return this.transition(row,"unknown",now);
+      return {id,state:row.state,revision:row.revision};
+    }).immediate();
+  }
+}

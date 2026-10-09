@@ -18,6 +18,9 @@ export default tseslint.config(
       ".playwright-browsers/**",
       ".pnpm-store/**",
       "test-results/**",
+      // User-supplied design reference prototypes, never production inputs.
+      "design-demos/2026-10-09/**",
+      "design-demos/2026-10-09-ai-native/**",
       "playwright-report/**",
       ".claude/worktrees/**",
       // Watch Lite W0 固化的 Aindle 只读参考副本，非产品代码、位于 gitignore 内；eslint 不读 .gitignore，故单独最小排除。

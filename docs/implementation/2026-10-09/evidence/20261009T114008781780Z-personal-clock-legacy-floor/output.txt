@@ -1,0 +1,57 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-clock-review.test.ts (5 tests | 1 failed) 651ms
+   × UPGRADE.T02.454 legacy migration retains a known durable dispatch expiry observation 184ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-clock-review.test.ts > UPGRADE.T02.454 legacy migration retains a known durable dispatch expiry observation
+AssertionError: expected [ { spaceId: 'unified', …(12) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "caseId": null,
++     "createdAt": 1900000000000,
++     "id": "3806133f-2f27-4ae6-a1e4-a71a3b192fd6",
++     "kind": "fact",
++     "purposes": [
++       "reply",
++     ],
++     "revision": 1,
++     "semanticKey": "legacy expiry",
++     "source": {
++       "actor": "owner",
++       "derivedFrom": [],
++       "eventId": "legacy expiry",
++       "namespace": "review",
++       "revision": 1,
++     },
++     "spaceId": "unified",
++     "state": "confirmed",
++     "text": "legacy expiry",
++     "updatedAt": 1900000000000,
++     "validUntil": 1900000001000,
++   },
++ ]
+
+ ❯ tests/personal-clock-review.test.ts:79:61
+     77|   live[live.length - 1]!.vault = migrated;
+     78|   await migrated.unlock(password);
+     79|   expect(migrated.contextPreview("unified", "reply", null)).toEqual([]…
+       |                                                             ^
+     80| });
+     81|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  19:40:11
+   Duration  1.12s (transform 137ms, setup 119ms, import 172ms, tests 651ms, environment 0ms)
+

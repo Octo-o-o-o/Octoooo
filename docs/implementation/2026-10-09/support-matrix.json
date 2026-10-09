@@ -1,0 +1,2185 @@
+{
+  "schemaVersion": 1,
+  "inventoryState": "in_progress",
+  "inventoryNote": "Minimum versions and runtime/schema are deliberately unset until inventory and current official verification. Named historical GT3/Mosaico are not silently promoted to required; source inventory must reconcile all maintained surfaces.",
+  "historical": [
+    {
+      "profileId": "HIST-GT3",
+      "state": "deferred_or_retired_pending_inventory",
+      "required": false
+    },
+    {
+      "profileId": "HIST-MOSAICO",
+      "state": "deferred_or_retired_pending_inventory",
+      "required": false
+    }
+  ],
+  "profiles": [
+    {
+      "profileId": "AG-CX-W",
+      "title": "Codex App Server",
+      "required": true,
+      "os": "Windows",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W07",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 11,
+          "endLine": 11,
+          "quote": "| AG-CX-W / AG-CX-M / AG-CX-L | Windows x64 / macOS arm64 / Linux x64 | Codex App Server stdio，02§3完整闭环；官方实验性标签保留 |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "AG-CX-M",
+      "title": "Codex App Server",
+      "required": true,
+      "os": "macOS",
+      "cpu": "arm64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W07",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 11,
+          "endLine": 11,
+          "quote": "| AG-CX-W / AG-CX-M / AG-CX-L | Windows x64 / macOS arm64 / Linux x64 | Codex App Server stdio，02§3完整闭环；官方实验性标签保留 |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "AG-CX-L",
+      "title": "Codex App Server",
+      "required": true,
+      "os": "Linux",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W07",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 11,
+          "endLine": 11,
+          "quote": "| AG-CX-W / AG-CX-M / AG-CX-L | Windows x64 / macOS arm64 / Linux x64 | Codex App Server stdio，02§3完整闭环；官方实验性标签保留 |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "AG-CL-L",
+      "title": "Claude Agent SDK",
+      "required": true,
+      "os": "Linux",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W08",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 12,
+          "endLine": 12,
+          "quote": "| AG-CL-L | Linux x64 | Claude官方SDK，会话/流/上下文/原生问题批准/取消/持久暂停或诚实失效恢复 |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "AG-GM-L",
+      "title": "Gemini ACP",
+      "required": true,
+      "os": "Linux",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W08",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 13,
+          "endLine": 13,
+          "quote": "| AG-GM-L | Linux x64 | Gemini ACP，会话/流/资料/权限/取消；load按真实上游能力，不伪造 |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "AG-CU-L",
+      "title": "Cursor ACP",
+      "required": true,
+      "os": "Linux",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W08",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 14,
+          "endLine": 14,
+          "quote": "| AG-CU-L | Linux x64 | Cursor ACP，会话/流/资料/权限/取消/已支持load |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "AG-OC-L",
+      "title": "OpenCode Server",
+      "required": true,
+      "os": "Linux",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W09",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 15,
+          "endLine": 15,
+          "quote": "| AG-OC-L | Linux x64 | OpenCode Server，完整02§6闭环 |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "AG-OW-L",
+      "title": "OpenClaw Gateway",
+      "required": true,
+      "os": "Linux",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W09",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 16,
+          "endLine": 16,
+          "quote": "| AG-OW-L | Linux x64 | OpenClaw Gateway，完整02§7闭环 |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "AG-HE-A",
+      "title": "Hermes ACP",
+      "required": true,
+      "os": "Linux",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W08",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 17,
+          "endLine": 17,
+          "quote": "| AG-HE-A / AG-HE-T | Linux x64 | Hermes ACP基础闭环及TUI Gateway精确原生请求/重连/状态深入profile，二者均必交，不再“有需求才做” |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "AG-HE-T",
+      "title": "Hermes TUI Gateway",
+      "required": true,
+      "os": "Linux",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W09",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 17,
+          "endLine": 17,
+          "quote": "| AG-HE-A / AG-HE-T | Linux x64 | Hermes ACP基础闭环及TUI Gateway精确原生请求/重连/状态深入profile，二者均必交，不再“有需求才做” |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "AG-SD-W",
+      "title": "Saydo",
+      "required": true,
+      "os": "Windows",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W10",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 18,
+          "endLine": 18,
+          "quote": "| AG-SD-W | Windows x64 | 当前Saydo所在主机的受保护本地provider/事件适配，完整02§9合同 |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "DATA-MCP-M",
+      "title": "MCP modern",
+      "required": true,
+      "os": "all nodes",
+      "cpu": "supported nodes",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W05",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 19,
+          "endLine": 19,
+          "quote": "| DATA-MCP-M / DATA-MCP-L | 所有节点；至少两类真实client验证 | modern 2026-07-28与legacy 2025-11-25双时代资料服务；stdio和Streamable HTTP分别验证 |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "DATA-MCP-L",
+      "title": "MCP legacy",
+      "required": true,
+      "os": "all nodes",
+      "cpu": "supported nodes",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W05",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 19,
+          "endLine": 19,
+          "quote": "| DATA-MCP-M / DATA-MCP-L | 所有节点；至少两类真实client验证 | modern 2026-07-28与legacy 2025-11-25双时代资料服务；stdio和Streamable HTTP分别验证 |"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "AG-DOT",
+      "title": "ChatGPT dot",
+      "required": true,
+      "os": "unverified",
+      "cpu": "unverified",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "blocked_external",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W05",
+        "W08",
+        "W09",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/START-HERE.md",
+          "line": 47,
+          "endLine": 47,
+          "quote": "- **ChatGPT dot、Grok Bot、Meta Muse：三个独立 provider profile，全部必须调查、实现当前官方允许的接入路径，并验收真实能力。不能遗漏或改成同名模型。**"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [
+        "docs/implementation/2026-10-09/provider-research.md: documented inbound plugin/MCP route; actual account approval and reverse task-control remain unverified."
+      ],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": [
+        "EXT-CONSUMERS"
+      ]
+    },
+    {
+      "profileId": "AG-GROK",
+      "title": "Grok Bot",
+      "required": true,
+      "os": "unverified",
+      "cpu": "unverified",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "blocked_external",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W05",
+        "W08",
+        "W09",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/START-HERE.md",
+          "line": 47,
+          "endLine": 47,
+          "quote": "- **ChatGPT dot、Grok Bot、Meta Muse：三个独立 provider profile，全部必须调查、实现当前官方允许的接入路径，并验收真实能力。不能遗漏或改成同名模型。**"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [
+        "docs/implementation/2026-10-09/provider-research.md: documented inbound plugin/MCP route; actual account approval and reverse task-control remain unverified."
+      ],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": [
+        "EXT-CONSUMERS"
+      ]
+    },
+    {
+      "profileId": "AG-MUSE",
+      "title": "Meta Muse",
+      "required": true,
+      "os": "unverified",
+      "cpu": "unverified",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "blocked_external",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W05",
+        "W08",
+        "W09",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/START-HERE.md",
+          "line": 47,
+          "endLine": 47,
+          "quote": "- **ChatGPT dot、Grok Bot、Meta Muse：三个独立 provider profile，全部必须调查、实现当前官方允许的接入路径，并验收真实能力。不能遗漏或改成同名模型。**"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [
+        "docs/implementation/2026-10-09/provider-research.md: documented inbound plugin/MCP route; actual account approval and reverse task-control remain unverified."
+      ],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": [
+        "EXT-CONSUMERS"
+      ]
+    },
+    {
+      "profileId": "AG-OCTODESK",
+      "title": "OctoDesk",
+      "required": true,
+      "os": "unverified",
+      "cpu": "unverified",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W05",
+        "W08",
+        "W09",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/START-HERE.md",
+          "line": 46,
+          "endLine": 46,
+          "quote": "- OctoDesk：可选外部 Agent/能力来源，经版本化适配接入，不合并整个工程。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "DATA-ACP",
+      "title": "通用 ACP",
+      "required": true,
+      "os": "unverified",
+      "cpu": "unverified",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W05",
+        "W08",
+        "W09",
+        "W16"
+      ],
+      "operations": {
+        "agent_to_anyvia": {
+          "contextRead": "unverified",
+          "candidatePropose": "unverified",
+          "receiptWrite": "unverified"
+        },
+        "anyvia_to_agent": {
+          "identity": "unverified",
+          "create": "unverified",
+          "stream": "unverified",
+          "list": "unverified",
+          "resume": "unverified",
+          "humanQuestion": "unverified",
+          "approval": "unverified",
+          "cancel": "unverified",
+          "reconcile": "unverified",
+          "artifacts": "unverified",
+          "usage": "unverified",
+          "multimodal": "unverified",
+          "delete": "unverified",
+          "revoke": "unverified"
+        }
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/START-HERE.md",
+          "line": 44,
+          "endLine": 44,
+          "quote": "- Claude Code / Claude Agent SDK；Gemini、Cursor 的适用官方 ACP/SDK；OpenCode Server；OpenClaw Gateway；Hermes Agent 的适用官方接入；通用 ACP 和受控 MCP。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "NODE-W-X64",
+      "title": "个人节点",
+      "required": true,
+      "os": "Windows",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W02",
+        "W14",
+        "W15",
+        "W17"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 7,
+          "endLine": 7,
+          "quote": "节点发布集合：Windows x64、macOS arm64/x64、Linux x64/arm64。每个节点需运行完整个人数据/授权/手动/自动服务；可以通过 connector-host 使用别的机器上的agent，不能据此宣称该agent支持所有节点OS。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "NODE-M-ARM64",
+      "title": "个人节点",
+      "required": true,
+      "os": "macOS",
+      "cpu": "arm64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W02",
+        "W14",
+        "W15",
+        "W17"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 7,
+          "endLine": 7,
+          "quote": "节点发布集合：Windows x64、macOS arm64/x64、Linux x64/arm64。每个节点需运行完整个人数据/授权/手动/自动服务；可以通过 connector-host 使用别的机器上的agent，不能据此宣称该agent支持所有节点OS。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "NODE-M-X64",
+      "title": "个人节点",
+      "required": true,
+      "os": "macOS",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W02",
+        "W14",
+        "W15",
+        "W17"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 7,
+          "endLine": 7,
+          "quote": "节点发布集合：Windows x64、macOS arm64/x64、Linux x64/arm64。每个节点需运行完整个人数据/授权/手动/自动服务；可以通过 connector-host 使用别的机器上的agent，不能据此宣称该agent支持所有节点OS。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "NODE-L-X64",
+      "title": "个人节点",
+      "required": true,
+      "os": "Linux",
+      "cpu": "x64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W02",
+        "W14",
+        "W15",
+        "W17"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 7,
+          "endLine": 7,
+          "quote": "节点发布集合：Windows x64、macOS arm64/x64、Linux x64/arm64。每个节点需运行完整个人数据/授权/手动/自动服务；可以通过 connector-host 使用别的机器上的agent，不能据此宣称该agent支持所有节点OS。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "NODE-L-ARM64",
+      "title": "个人节点",
+      "required": true,
+      "os": "Linux",
+      "cpu": "arm64",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W02",
+        "W14",
+        "W15",
+        "W17"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 7,
+          "endLine": 7,
+          "quote": "节点发布集合：Windows x64、macOS arm64/x64、Linux x64/arm64。每个节点需运行完整个人数据/授权/手动/自动服务；可以通过 connector-host 使用别的机器上的agent，不能据此宣称该agent支持所有节点OS。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "WEB-CHROMIUM",
+      "title": "桌面 Chromium",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "WEB-FIREFOX",
+      "title": "桌面 Firefox",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "WEB-WEBKIT",
+      "title": "桌面 WebKit",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "IOS-PWA",
+      "title": "iOS Safari/PWA 真机",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "ANDROID-PWA",
+      "title": "Android 浏览器/PWA 真机",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "NATIVE-WINDOWS",
+      "title": "Windows 原生",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "NATIVE-MACOS",
+      "title": "macOS 原生",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "NATIVE-IOS",
+      "title": "Apple 手机/平板",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "NATIVE-ANDROID",
+      "title": "Android 手机/平板",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "NATIVE-WATCH",
+      "title": "Apple Watch",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "NATIVE-WEAR",
+      "title": "Wear OS",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "NATIVE-HARMONY",
+      "title": "Harmony",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "SURFACE-GM800",
+      "title": "GM800",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "SURFACE-TAB5",
+      "title": "Tab5",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "SURFACE-PASSPORT",
+      "title": "Passport",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "SURFACE-LINUX",
+      "title": "Linux 智慧屏",
+      "required": true,
+      "os": "inventory_pending",
+      "cpu": "inventory_pending",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W00",
+        "W13",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 23,
+          "endLine": 23,
+          "quote": "客户端必交：桌面Web三引擎；iOS Safari/PWA真机与Android浏览器/PWA真机核心旅程；现有Windows/macOS native host；现役Apple/Android native客户端、Wear、Harmony、GM800、Tab5、Passport等按已有源码/历史承诺登记为stable承接或experimental保留，分别执行既有能力回归与新摘要/可信设备转交验证。GT3、Mosaico等历史暂缓/退役保持对应状态，不复活成新必交功能。W00列出每个具名产品并锁定，不用“其他设备”开放式兜底。"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "BACKUP-DIRECTORY",
+      "title": "本地/NAS 目录",
+      "required": true,
+      "os": "all nodes",
+      "cpu": "supported nodes",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W14",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 73,
+          "endLine": 73,
+          "quote": "## H. 一致备份、限制日志与恢复"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "BACKUP-ONEDRIVE",
+      "title": "OneDrive",
+      "required": true,
+      "os": "all nodes",
+      "cpu": "supported nodes",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W14",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 73,
+          "endLine": 73,
+          "quote": "## H. 一致备份、限制日志与恢复"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "profileId": "BACKUP-GDRIVE",
+      "title": "Google Drive",
+      "required": true,
+      "os": "all nodes",
+      "cpu": "supported nodes",
+      "minimumVersion": null,
+      "runtimeVersion": null,
+      "protocolVersion": null,
+      "schemaDigest": null,
+      "state": "not_started",
+      "capabilityState": "unverified",
+      "workPackages": [
+        "W14",
+        "W16"
+      ],
+      "operations": {
+        "native": [
+          "installation",
+          "upgrade",
+          "revoke",
+          "recovery"
+        ]
+      },
+      "source": [
+        {
+          "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+          "line": 73,
+          "endLine": 73,
+          "quote": "## H. 一致备份、限制日志与恢复"
+        }
+      ],
+      "evidenceType": [],
+      "upstreamLimit": [],
+      "code": [],
+      "composition": [],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "platform": [],
+      "evidence": [],
+      "blockers": []
+    }
+  ]
+}

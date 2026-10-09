@@ -1,0 +1,119 @@
+import type { PersonalRecordInput } from "@anyvia/contracts/types";
+import { PersonalImportError, type PersonalImport, type PersonalImportBinding } from "../adapters/sqlite/personal-import.js";
+import type { PersonalVault } from "../adapters/sqlite/personal-vault.js";
+import type { PersonalDispatch, DispatchGrantInput, DispatchInput } from "../adapters/sqlite/personal-dispatch.js";
+import { assertOnlyKeys, HttpError, requireObject, requireText } from "./validation.js";
+
+import { personalHttpRoutes } from "./personal-routes.js";
+
+/** Owner-only entrypoint. Existing device QueryGrants confer no personal-vault access. */
+export async function personalHttp(method: string, url: URL, context: {
+  owner(): void; importer: PersonalImport | null; vault: PersonalVault | null; dispatch: PersonalDispatch | null; readJson(): Promise<unknown>; reply(status: number, body: unknown): void;
+}): Promise<boolean> {
+  if (!personalHttpRoutes.some(route => route.method === method && route.url === url.pathname)) return false;
+  context.owner();
+  const vault = context.vault;
+  if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
+  const path = url.pathname.slice("/v3/owner/personal/".length);
+  if (path === "import") {
+    if (!context.importer) throw new HttpError(503,"导入服务尚未就绪");
+    const body=requireObject(await context.readJson());
+    assertOnlyKeys(body,["action","input","binding"]);
+    if (body.action !== "prepare" && body.action !== "commit") throw new HttpError(400,"未知导入操作");
+    try {
+      context.reply(body.action === "prepare" ? 200 : 201, body.action === "prepare"
+        ? context.importer.prepare(body.input)
+        : context.importer.commit(body.input,requireObject(body.binding) as unknown as PersonalImportBinding));
+    } catch (error) {
+      if (!(error instanceof PersonalImportError)) throw error;
+      context.reply(body.action === "prepare" ? 200 : 409,error.report);
+    }
+    return true;
+  }
+  if (path === "dispatches" || path === "dispatch-grants") {
+    if (!context.dispatch) throw new HttpError(503, "出站账本尚未就绪");
+    if (method === "GET") {
+      const id = url.searchParams.get("id");
+      context.reply(200, id ? context.dispatch.inspect(id) : { dispatches: context.dispatch.pending(100), executionConnected: false });
+      return true;
+    }
+    const body = requireObject(await context.readJson());
+    if (path === "dispatch-grants") {
+      if (body.action === "revoke") {
+        assertOnlyKeys(body, ["action", "id", "revision"]);
+        context.reply(200, context.dispatch.revokeGrant(requireText(body.id,"id",128), body.revision as number));
+      } else if (body.action === "create") {
+        assertOnlyKeys(body, ["action", "grant"]);
+        const grant = requireObject(body.grant);
+        assertOnlyKeys(grant, ["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit"]);
+        context.reply(201, context.dispatch.createGrant(grant as unknown as DispatchGrantInput));
+      } else throw new HttpError(400,"未知授权操作");
+    } else if (body.action === "cancel") {
+      assertOnlyKeys(body,["action","id","revision"]);
+      context.reply(200,context.dispatch.cancel(requireText(body.id,"id",128),body.revision as number));
+    } else if (body.action === "enqueue") {
+      assertOnlyKeys(body,["action","intent"]);
+      const intent=requireObject(body.intent);
+      assertOnlyKeys(intent,["id","grantId","grantRevision","hostId","connectionId","sessionId","nativeRequestId","recordRevisions","expiresAt","maxCostMicros","payload"]);
+      context.reply(202,context.dispatch.enqueue(intent as unknown as DispatchInput));
+    } else throw new HttpError(400,"未知出站操作");
+    return true;
+  }
+  if (method === "GET") {
+    if (path === "vault") context.reply(200, vault.status());
+    else if (path === "spaces") context.reply(200, { spaces: vault.spaces() });
+    else {
+      const spaceId = url.searchParams.get("spaceId");
+      if (!spaceId) throw new HttpError(400, "请选择个人空间");
+      if (path === "records") context.reply(200, { records: vault.records(spaceId, url.searchParams.get("query") ?? "", true) });
+      else if (path === "record-history" || path === "record-version") {
+        const id = requireText(url.searchParams.get("id"), "id", 200);
+        const positiveInteger = (name: string, fallback?: number): number => {
+          const value = url.searchParams.get(name);
+          if (value === null && fallback !== undefined) return fallback;
+          if (!value || !/^[1-9][0-9]{0,15}$/.test(value) || !Number.isSafeInteger(Number(value))) throw new HttpError(400, `${name} 无效`);
+          return Number(value);
+        };
+        context.reply(200, path === "record-history"
+          ? vault.recordHistory(spaceId, id, positiveInteger("limit", 20), url.searchParams.get("cursor") ?? undefined)
+          : vault.recordVersion(spaceId, id, positiveInteger("revision")));
+      }
+      else if (path === "export") context.reply(200, vault.exportSpace(spaceId));
+      else context.reply(200, { records: vault.contextPreview(spaceId, url.searchParams.get("purpose") ?? "", url.searchParams.get("caseId")), disclosure: false });
+    }
+    return true;
+  }
+  const body = requireObject(await context.readJson());
+  if (path === "vault") {
+    assertOnlyKeys(body, ["action", "passphrase"]);
+    if (body.action === "lock") context.reply(200, vault.lock());
+    else if (body.action === "initialize" || body.action === "unlock") {
+      const passphrase = requireText(body.passphrase, "passphrase", 1024);
+      context.reply(200, body.action === "initialize" ? await vault.initialize(passphrase) : await vault.unlock(passphrase));
+    } else throw new HttpError(400, "未知资料库操作");
+  } else if (path === "spaces") {
+    assertOnlyKeys(body, ["name"]);
+    context.reply(201, vault.createSpace(requireText(body.name, "name", 100)));
+  } else if (path === "records") {
+    assertOnlyKeys(body, ["record", "edit"]);
+    const record = requireObject(body.record);
+    assertOnlyKeys(record, ["spaceId", "kind", "semanticKey", "text", "source", "purposes", "validUntil", "caseId"]);
+    const source = requireObject(record.source);
+    assertOnlyKeys(source, ["namespace", "eventId", "revision", "actor", "derivedFrom"]);
+    let edit: { id: string; revision: number } | undefined;
+    if (body.edit !== undefined) {
+      const raw = requireObject(body.edit); assertOnlyKeys(raw, ["id", "revision"]);
+      if (!Number.isSafeInteger(raw.revision) || (raw.revision as number) < 1) throw new HttpError(400, "revision 无效");
+      edit = { id: requireText(raw.id, "id", 200), revision: raw.revision as number };
+    }
+    context.reply(edit ? 200 : 201, vault.saveRecord(record as unknown as PersonalRecordInput, edit));
+  } else {
+    assertOnlyKeys(body, ["action", "spaceId", "id", "revision"]);
+    const spaceId = requireText(body.spaceId, "spaceId", 200), id = requireText(body.id, "id", 200);
+    if (!Number.isSafeInteger(body.revision) || (body.revision as number) < 1) throw new HttpError(400, "revision 无效");
+    if (body.action === "delete") context.reply(200, vault.deleteRecord(spaceId, id, body.revision as number));
+    else if (body.action === "confirm") context.reply(200, vault.confirmRecord(spaceId, id, body.revision as number));
+    else throw new HttpError(400, "未知资料操作");
+  }
+  return true;
+}

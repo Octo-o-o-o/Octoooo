@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-vault:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "initialized": {
+      "type": "boolean"
+    },
+    "state": {
+      "enum": [
+        "locked",
+        "unlocking",
+        "unlocked",
+        "locking"
+      ]
+    },
+    "nodeId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "authorityEpoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "vaultGeneration": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "restrictionSequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "restoreQuarantined": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "initialized",
+    "state",
+    "nodeId",
+    "authorityEpoch",
+    "vaultGeneration",
+    "restrictionSequence",
+    "restoreQuarantined"
+  ]
+}

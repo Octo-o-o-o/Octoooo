@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-514613a8-a050-4698-82a4-8516fd4c7390","conversation_id":"09b67dfd-f051-4e5f-9cd8-c58ffef012fc","turn_id":"f87dd00f-fe29-429d-932c-9ee21f98cf37","intent":"help","status":"completed","intent_source":"rules"}
+ ❯ |webkit| tests/browser-ui.test.ts (39 tests | 1 failed | 38 skipped) 12389ms
+     × queues a live voice reply during baseline and plays it on the real page 12320ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit） > queues a live voice reply during baseline and plays it on the real page
+Error: 等待 fixture speech played 超时
+ ❯ waitFor tests/browser-ui.test.ts:78:9
+     76|     await new Promise((resolve) => setTimeout(resolve, 50));
+     77|   }
+     78|   throw new Error(`等待 ${label} 超时`);
+       |         ^
+     79| }
+     80|
+ ❯ tests/browser-ui.test.ts:644:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 38 skipped (39)
+   Start at  20:01:35
+   Duration  16.42s (transform 1.55s, setup 121ms, import 3.75s, tests 12.39s, environment 0ms)
+

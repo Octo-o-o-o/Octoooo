@@ -1,0 +1,10 @@
+test_ignored_compiled_outputs_have_separate_fingerprint (__main__.UpgradeCheckRunnerTests.test_ignored_compiled_outputs_have_separate_fingerprint) ... ok
+test_missing_executable_still_writes_failure_evidence (__main__.UpgradeCheckRunnerTests.test_missing_executable_still_writes_failure_evidence) ... ok
+test_private_runtime_files_are_not_hashed (__main__.UpgradeCheckRunnerTests.test_private_runtime_files_are_not_hashed) ... ok
+test_production_contract_mirror_changes_source_even_when_ignored (__main__.UpgradeCheckRunnerTests.test_production_contract_mirror_changes_source_even_when_ignored) ... ok
+test_run_reports_artifact_change_and_hashes_output (__main__.UpgradeCheckRunnerTests.test_run_reports_artifact_change_and_hashes_output) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.035s
+
+OK

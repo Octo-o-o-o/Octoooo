@@ -1,0 +1,101 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-clock-review.test.ts (6 tests | 2 failed) 747ms
+   × UPGRADE.T02.454 legacy migration retains a known durable dispatch expiry observation 186ms
+   × UPGRADE.T02.455 a later dispatch sample cannot be forgotten by the vault on rollback 96ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-clock-review.test.ts > UPGRADE.T02.454 legacy migration retains a known durable dispatch expiry observation
+AssertionError: expected [ { spaceId: 'unified', …(12) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "caseId": null,
++     "createdAt": 1900000000000,
++     "id": "915964a5-1484-4fdc-959f-d263409214e9",
++     "kind": "fact",
++     "purposes": [
++       "reply",
++     ],
++     "revision": 1,
++     "semanticKey": "legacy expiry",
++     "source": {
++       "actor": "owner",
++       "derivedFrom": [],
++       "eventId": "legacy expiry",
++       "namespace": "review",
++       "revision": 1,
++     },
++     "spaceId": "unified",
++     "state": "confirmed",
++     "text": "legacy expiry",
++     "updatedAt": 1900000000000,
++     "validUntil": 1900000001000,
++   },
++ ]
+
+ ❯ tests/personal-clock-review.test.ts:79:61
+     77|   live[live.length - 1]!.vault = migrated;
+     78|   await migrated.unlock(password);
+     79|   expect(migrated.contextPreview("unified", "reply", null)).toEqual([]…
+       |                                                             ^
+     80| });
+     81|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| tests/personal-clock-review.test.ts > UPGRADE.T02.455 a later dispatch sample cannot be forgotten by the vault on rollback
+AssertionError: expected [ { spaceId: 'unified', …(12) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "caseId": null,
++     "createdAt": 1900000000000,
++     "id": "c7b736c5-5685-4050-99de-1c06e70942f5",
++     "kind": "fact",
++     "purposes": [
++       "reply",
++     ],
++     "revision": 1,
++     "semanticKey": "two clocks expiry",
++     "source": {
++       "actor": "owner",
++       "derivedFrom": [],
++       "eventId": "two clocks expiry",
++       "namespace": "review",
++       "revision": 1,
++     },
++     "spaceId": "unified",
++     "state": "confirmed",
++     "text": "two clocks expiry",
++     "updatedAt": 1900000000000,
++     "validUntil": 1900000001000,
++   },
++ ]
+
+ ❯ tests/personal-clock-review.test.ts:89:60
+     87|   expect(f.db.prepare("SELECT high_water FROM personal_dispatch_clock"…
+     88|   f.set(baseline + 500);
+     89|   expect(f.vault.contextPreview("unified", "reply", null)).toEqual([]);
+       |                                                            ^
+     90| });
+     91|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  19:41:34
+   Duration  1.21s (transform 142ms, setup 123ms, import 163ms, tests 747ms, environment 0ms)
+

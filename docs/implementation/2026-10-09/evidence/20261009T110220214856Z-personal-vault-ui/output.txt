@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-vault-ui.test.ts (1 test | 1 failed) 32267ms
+   × UPGRADE.T02.104 owner UI uses real encrypted gateway for records, candidates, spaces, export and lock races 32266ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-vault-ui.test.ts > UPGRADE.T02.104 owner UI uses real encrypted gateway for records, candidates, spaces, export and lock races
+TimeoutError: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByText('个人秘密：中文优先', { exact: true }) to be visible[22m
+
+ ❯ tests/personal-vault-ui.test.ts:108:56
+    106|     await page.getByLabel("恢复口令（至少 12 个字符）", { exact: true }).fill("ui…
+    107|     await page.getByRole("button", { name: "解锁资料库", exact: true }).cli…
+    108|     await page.getByText("个人秘密：中文优先", { exact: true }).waitFor();
+       |                                                        ^
+    109|     expect(await page.evaluate(() => document.documentElement.scrollWi…
+    110|     expect(errors).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  19:02:20
+   Duration  35.95s (transform 1.29s, setup 120ms, import 3.37s, tests 32.27s, environment 0ms)
+

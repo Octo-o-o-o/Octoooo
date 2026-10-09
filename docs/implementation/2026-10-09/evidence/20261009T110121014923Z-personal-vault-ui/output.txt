@@ -1,0 +1,47 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-vault-ui.test.ts (1 test | 1 failed) 33182ms
+   × UPGRADE.T02.104 owner UI uses real encrypted gateway for records, candidates, spaces, export and lock races 33181ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-vault-ui.test.ts > UPGRADE.T02.104 owner UI uses real encrypted gateway for records, candidates, spaces, export and lock races
+TimeoutError: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByText('个人秘密：中文优先', { exact: true }) to be visible[22m
+
+ ❯ tests/personal-vault-ui.test.ts:106:56
+    104|     await page.getByLabel("恢复口令（至少 12 个字符）", { exact: true }).fill("ui…
+    105|     await page.getByRole("button", { name: "解锁资料库", exact: true }).cli…
+    106|     await page.getByText("个人秘密：中文优先", { exact: true }).waitFor();
+       |                                                        ^
+    107|     expect(await page.evaluate(() => document.documentElement.scrollWi…
+    108|     expect(errors).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: route.fulfill: Route is already handled!
+ ❯ tests/personal-vault-ui.test.ts:91:84
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { log: [] }
+This error originated in "tests/personal-vault-ui.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UPGRADE.T02.104 owner UI uses real encrypted gateway for records, candidates, spaces, export and lock races". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+     Errors  1 error
+   Start at  19:01:21
+   Duration  36.77s (transform 1.27s, setup 122ms, import 3.28s, tests 33.18s, environment 0ms)
+

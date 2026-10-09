@@ -1,0 +1,42 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-86aaed87-78a8-4843-b105-57b9717fe448","conversation_id":"8463455c-388e-45f9-8bc1-04fea0f74389","turn_id":"ce613668-3eb3-433b-af48-de77bacb597b","intent":"help","status":"completed","intent_source":"rules"}
+ ❯ |webkit| tests/browser-ui.test.ts (39 tests | 2 failed | 37 skipped) 21141ms
+     × queues a live voice reply during baseline and plays it on the real page 12313ms
+     × preview Blob audio reaches the real browser media player under gateway CSP 8750ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit） > queues a live voice reply during baseline and plays it on the real page
+Error: 等待 intercepted speech baseline 超时
+ ❯ waitFor tests/browser-ui.test.ts:78:9
+     76|     await new Promise((resolve) => setTimeout(resolve, 50));
+     77|   }
+     78|   throw new Error(`等待 ${label} 超时`);
+       |         ^
+     79| }
+     80|
+ ❯ tests/browser-ui.test.ts:640:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit） > preview Blob audio reaches the real browser media player under gateway CSP
+Error: Error: 等待 actual media playing event 超时 media=[{"event":"play-rejected","name":"NotSupportedError","message":"The operation is not supported."},{"event":"error","code":4,"error":"","readyState":0,"currentTime":0}] note=The operation is not supported.
+ ❯ tests/browser-ui.test.ts:683:13
+    681|     await page.locator("#tts-preview").click();
+    682|     await waitFor("actual media playing event", () => page.evaluate("w…
+    683|       throw new Error(`${String(error)} media=${await page.evaluate("J…
+       |             ^
+    684|     });
+    685|   });
+ ❯ tests/browser-ui.test.ts:682:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 37 skipped (39)
+   Start at  20:00:05
+   Duration  25.11s (transform 1.51s, setup 109ms, import 3.70s, tests 21.14s, environment 0ms)
+

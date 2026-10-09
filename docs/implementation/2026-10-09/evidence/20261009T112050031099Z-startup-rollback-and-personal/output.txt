@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"info","event":"source.attention_retry","reason":"publication_or_storage_unavailable"}
+
+ Test Files  8 passed (8)
+      Tests  95 passed (95)
+   Start at  19:20:52
+   Duration  14.07s (transform 6.07s, setup 928ms, import 18.45s, tests 24.11s, environment 1ms)
+

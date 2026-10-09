@@ -1,0 +1,17 @@
+export const personalHttpRoutes = [
+  { method: "POST", url: "/v3/owner/personal/import", useCase: "personal.import" },
+  { method: "GET", url: "/v3/owner/personal/dispatches", useCase: "personal.dispatches" },
+  { method: "POST", url: "/v3/owner/personal/dispatches", useCase: "personal.enqueue" },
+  { method: "POST", url: "/v3/owner/personal/dispatch-grants", useCase: "personal.dispatchGrants" },
+  { method: "GET", url: "/v3/owner/personal/vault", useCase: "personal.vaultStatus" },
+  { method: "POST", url: "/v3/owner/personal/vault", useCase: "personal.vaultManage" },
+  { method: "GET", url: "/v3/owner/personal/spaces", useCase: "personal.spaces" },
+  { method: "POST", url: "/v3/owner/personal/spaces", useCase: "personal.createSpace" },
+  { method: "GET", url: "/v3/owner/personal/records", useCase: "personal.records" },
+  { method: "GET", url: "/v3/owner/personal/record-history", useCase: "personal.recordHistory" },
+  { method: "GET", url: "/v3/owner/personal/record-version", useCase: "personal.recordVersion" },
+  { method: "POST", url: "/v3/owner/personal/records", useCase: "personal.saveRecord" },
+  { method: "POST", url: "/v3/owner/personal/record-actions", useCase: "personal.recordAction" },
+  { method: "GET", url: "/v3/owner/personal/export", useCase: "personal.exportSpace" },
+  { method: "GET", url: "/v3/owner/personal/context-preview", useCase: "personal.contextPreview" },
+] as const;

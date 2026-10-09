@@ -552,19 +552,20 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     });
     await new Promise<void>((resolve) => provider.listen(0, "127.0.0.1", () => resolve()));
     const port = (provider.address() as AddressInfo).port;
-    const page = await openPage(browser, baseUrl);
-    let releaseBaseline: ((route: Route) => void) | null = null;
-    const baselineHeld = new Promise<Route>((resolve) => { releaseBaseline = resolve; });
+    // Install interception before navigation: WebKit can request the baseline during initial load.
+    const page = await browser.newPage({ serviceWorkers: "block" });
+    let heldBaseline: Route | null = null;
+    let holdBaseline = true;
     await page.route("**/v2/presentation/speech-jobs", async (route) => {
-      if (route.request().method() === "GET" && releaseBaseline) {
-        const deliver = releaseBaseline;
-        releaseBaseline = null;
-        deliver(route);
+      if (route.request().method() === "GET" && holdBaseline) {
+        holdBaseline = false;
+        heldBaseline = route;
         return;
       }
       await route.continue();
     });
     try {
+      await page.goto(baseUrl, { waitUntil: "load" });
       await pairPage(page, baseUrl);
       const deviceId = await page.evaluate(() => localStorage.getItem("octoooo.deviceId"));
       const token = await page.evaluate(() => localStorage.getItem("octoooo.deviceToken"));
@@ -621,12 +622,17 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       await page.evaluate(() => {
         const Native = window.Audio;
         (window as unknown as { __speechPlayed: number }).__speechPlayed = 0;
+        const diagnostics: Array<{ event: string; code: number | undefined; readyState: number }> = [];
+        (window as unknown as { __speechMediaDiagnostics: unknown }).__speechMediaDiagnostics = diagnostics;
         window.Audio = class extends Native {
           constructor(...args: ConstructorParameters<typeof Audio>) {
             super(...args);
             this.muted = true;
             this.addEventListener("playing", () => {
               (window as unknown as { __speechPlayed: number }).__speechPlayed += 1;
+            });
+            for (const event of ["playing", "error", "loadedmetadata"]) this.addEventListener(event, () => {
+              diagnostics.push({ event, code: this.error?.code, readyState: this.readyState });
             });
           }
         };
@@ -638,9 +644,11 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
       socket.send(JSON.stringify({ type: "auth", device_id: deviceId, token, protocol_version: "1.1.0", capabilities: ["device_profile", "presentation_tiers"] }));
       await waitFor("第二连接", async () => inbox.some((item) => item.type === "auth.ok") || null);
       socket.send(JSON.stringify({ type: "assistant.turn", conversation_id: randomUUID(), turn_id: randomUUID(), text: "帮助" }));
-      const held = await baselineHeld;
+      const held = await waitFor("intercepted speech baseline", async () => heldBaseline);
       await held.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ jobs: [{ id: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", intent: "hitl", playback: "not_started" }] }) });
-      await waitFor("fixture speech played", () => page.evaluate("window.__speechPlayed === 1"));
+      await waitFor("fixture speech played", () => page.evaluate("window.__speechPlayed === 1")).catch(async error => {
+        throw new Error(`${String(error)} media=${await page.evaluate("JSON.stringify(window.__speechMediaDiagnostics)")} note=${await page.locator("#presentation-note").innerText()}`);
+      });
       await waitFor("mouth follows clock", async () => (await page.locator("#avatar-runtime").getAttribute("data-mouth")) === "mouth_open" ? true : null).catch(async (error) => {
         throw new Error(`${String(error)} mouth=${String(await page.locator("#avatar-runtime").getAttribute("data-mouth"))}`);
       });
@@ -656,10 +664,17 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     const { baseUrl } = await startGateway();
     const page = await openPage(browser, baseUrl, { serviceWorkers: "block" });
     await pairPage(page, baseUrl);
-    await page.evaluate(`window.__realSpeechStarted = false;
+    await page.evaluate(`window.__realSpeechStarted = false; window.__mediaDiagnostics = [];
       const NativeAudio = window.Audio;
       window.Audio = class extends NativeAudio {
-        constructor(...args) { super(...args); this.addEventListener('playing', () => { window.__realSpeechStarted = true; }); }
+        constructor(...args) {
+          super(...args);
+          this.addEventListener('playing', () => { window.__realSpeechStarted = true; });
+          for (const event of ['loadedmetadata', 'canplay', 'playing', 'ended', 'error']) {
+            this.addEventListener(event, () => window.__mediaDiagnostics.push({ event, code: this.error?.code, error: this.error?.message, readyState: this.readyState, currentTime: this.currentTime }));
+          }
+        }
+        play() { return super.play().catch(error => { window.__mediaDiagnostics.push({ event: 'play-rejected', name: error.name, message: error.message }); throw error; }); }
       };`);
     await page.route("**/v2/presentation/**", async (route) => {
       const path = new URL(route.request().url()).pathname;
@@ -673,7 +688,9 @@ describe(`Web Surface UI 扩展（${engineLabel}）`, () => {
     });
     await page.locator('[data-nav="settings"]').click();
     await page.locator("#tts-preview").click();
-    await waitFor("actual media playing event", () => page.evaluate("window.__realSpeechStarted === true"));
+    await waitFor("actual media playing event", () => page.evaluate("window.__realSpeechStarted === true")).catch(async error => {
+      throw new Error(`${String(error)} media=${await page.evaluate("JSON.stringify(window.__mediaDiagnostics)")} note=${await page.locator("#presentation-note").innerText()}`);
+    });
   });
 
   it("presentation stops at the local lease deadline without another server response", async () => {

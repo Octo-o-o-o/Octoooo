@@ -1,0 +1,39 @@
+Scope: all 6 workspace projects
+✓ Lockfile passes supply-chain policies (verified 21h ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 818ms using pnpm v11.20.0
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-clock-review.test.ts (4 tests | 1 failed) 469ms
+   × UPGRADE.T05.251 a failed future read still prevents new grants after wall clock rollback 95ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-clock-review.test.ts > UPGRADE.T05.251 a failed future read still prevents new grants after wall clock rollback
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/personal-clock-review.test.ts:52:57
+     50|   expect(() => service.createGrant({ hostId: "host", connectionId: "co…
+     51|     spaceId: "unified", purpose: "reply", recordIds: [], parameterDige…
+     52|     maxCalls: 1, maxCostMicros: 0, costUnit: "unit" })).toThrow("时钟回拨"…
+       |                                                         ^
+     53|   expect(f.db.prepare("SELECT COUNT(*) n FROM personal_objects WHERE k…
+     54| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  19:39:14
+   Duration  932ms (transform 126ms, setup 129ms, import 159ms, tests 469ms, environment 0ms)
+

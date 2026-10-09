@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/owner-response-contracts.test.ts (5 tests | 1 failed) 715ms
+   × owner contracts reject missing, non-object and forged success receipts 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/owner-response-contracts.test.ts > owner contracts reject missing, non-object and forged success receipts
+Error: 未加载契约 urn:octoooo:schema:owner-personal-vault:1
+ ❯ schemaValidatorFor protocol/src/owner-schema-runtime.ts:11:38
+      9| export function schemaValidatorFor(id: string): ValidateFunction {
+     10|   const validator = ajv.getSchema(id);
+     11|   if (validator === undefined) throw new Error(`未加载契约 ${id}`);
+       |                                      ^
+     12|   return validator;
+     13| }
+ ❯ validOwnerHttpContract protocol/src/owner-contracts.ts:4:99
+ ❯ tests/owner-response-contracts.test.ts:11:108
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 14 passed (15)
+   Start at  18:58:42
+   Duration  4.54s (transform 2.81s, setup 357ms, import 7.32s, tests 2.54s, environment 0ms)
+

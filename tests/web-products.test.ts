@@ -237,6 +237,30 @@ it("retires the real legacy root worker, clears only owned caches and keeps the 
   } finally { await browser.close(); await Promise.all([device.close(), ownerWeb.close()]); }
 });
 
+it("UPGRADE.T10.101 opening Owner on the gateway origin preserves the device shell without caching Owner", { timeout: 60_000 }, async () => {
+  const gateway = await r6Gateway();
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    const device = await context.newPage();
+    await device.goto(gateway.url);
+    await device.waitForFunction(() => navigator.serviceWorker.controller?.scriptURL.endsWith("/anyvia-device-sw.js"));
+    const consolePage = await context.newPage();
+    await consolePage.goto(`${gateway.url}/owner`);
+    await consolePage.getByRole("heading", { name: "解锁 Owner Console", exact: true }).waitFor();
+    const before = await consolePage.evaluate(async () => ({
+      registrations: (await navigator.serviceWorker.getRegistrations()).map(r => r.active?.scriptURL),
+      cached: (await Promise.all((await caches.keys()).map(async key => (await (await caches.open(key)).keys()).map(r => new URL(r.url).pathname)))).flat(),
+    }));
+    expect(before.registrations.some(url => url?.endsWith("/anyvia-device-sw.js"))).toBe(true);
+    expect(before.cached.some(path => path.includes("owner") || /^\/v[123]\//.test(path))).toBe(false);
+    await context.setOffline(true); await device.reload();
+    expect(await device.locator("#root").innerText()).not.toBe("");
+    expect(await device.evaluate(() => document.querySelectorAll('script[src*="assets/"]').length)).toBeGreaterThan(0);
+    await context.close();
+  } finally { await browser.close(); await gateway.close(); }
+});
+
 it("Owner can choose pairing target/quota and rotate a device credential without persisting the new token", { timeout: 60_000 }, async () => {
   const deviceWeb = await web("device"), ownerWeb = await web("owner");
   const gateway = await r6Gateway(undefined, { allowedOrigins: [deviceWeb.url, ownerWeb.url] });

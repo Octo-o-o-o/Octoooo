@@ -8,6 +8,14 @@ interface Entry { id: string; transport: string; method?: string; entry: string;
 type Json = Record<string, unknown>;
 const reference = (name: string) => ({ $ref: `../contracts/${name}.schema.json` });
 const responseContracts: Record<string, string> = {
+  "personal.import": "owner/personal-import",
+  "personal.dispatches": "owner/personal-dispatches", "personal.enqueue": "owner/personal-dispatch", "personal.dispatchGrants": "owner/personal-dispatch-grant",
+  "personal.vaultStatus": "owner/personal-vault", "personal.vaultManage": "owner/personal-vault",
+  "personal.spaces": "owner/personal-spaces", "personal.createSpace": "owner/personal-space",
+  "personal.records": "owner/personal-records", "personal.saveRecord": "owner/personal-record",
+  "personal.recordHistory": "owner/personal-record-history", "personal.recordVersion": "owner/personal-record-version",
+  "personal.recordAction": "owner/personal-action", "personal.exportSpace": "owner/personal-export",
+  "personal.contextPreview": "owner/personal-context",
   "sourceDelivery.accept": "source-delivery/receipt", "sourceDelivery.query": "source-delivery/query",
   "routing.context": "owner/context",
   "routing.setContext": "owner/context-update",
@@ -58,6 +66,12 @@ function contractLinks(root: string, path: string): Json {
     consumers = ["apps/gateway/src/gateway/source-delivery-http.ts"];
     tests = ["tests/source-delivery.test.ts"];
     fixtures = ["protocol/docs/contracts/source-delivery/fixtures.json", "protocol/docs/contracts/source-delivery/jcs-vectors.json"];
+  } else if (path.startsWith("owner/personal-")) {
+    consumers = ["apps/gateway/src/gateway/personal-http.ts", "apps/web/src/owner/client.ts", "apps/web/src/owner/responses.ts"];
+    tests = path.includes("record-history") || path.includes("record-version") ? ["tests/personal-history.test.ts", "tests/personal-history-gateway.test.ts", "tests/personal-history-ui.test.ts"]
+      : path.includes("dispatch") ? ["tests/personal-dispatch.test.ts", "tests/personal-dispatch-gateway.test.ts"]
+      : path.includes("import") ? ["tests/personal-import.test.ts", "tests/personal-import-gateway.test.ts", "tests/personal-import-review.test.ts", "tests/personal-import-ui.test.ts"]
+      : ["tests/personal-vault.test.ts", "tests/personal-vault-gateway.test.ts", "tests/personal-vault-ui.test.ts"];
   } else if (path.startsWith("owner/")) {
     consumers = ["apps/web/src/owner/client.ts", "apps/web/src/owner/responses.ts"];
     tests = ["tests/owner-response-contracts.test.ts", "tests/web-products.test.ts"];

@@ -1,0 +1,58 @@
+$ vitest run --config vitest.browser.config.ts
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-3cf88a87-2da6-40ea-99e9-50202dc72449","conversation_id":"23025a71-59fd-498b-b322-bb5a3c4bb13c","turn_id":"3a29d008-41d9-4567-8311-86031bcbdd14","intent":"help","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-e6b3602c-515c-4cc1-89b6-d7f84b6d077b","conversation_id":"0f05d839-b098-4972-812d-49e22e6b0446","turn_id":"e1c8457d-0cf3-4d7b-99e9-c7f4f3f0bbec","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-e6b3602c-515c-4cc1-89b6-d7f84b6d077b","conversation_id":"0f05d839-b098-4972-812d-49e22e6b0446","turn_id":"d9de13eb-04b8-410a-a1a2-e6e1702b4958","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.action","channel":"device","device_id":"web-e6b3602c-515c-4cc1-89b6-d7f84b6d077b","action":"activity.read","changed":true}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"web-e6b3602c-515c-4cc1-89b6-d7f84b6d077b","conversation_id":"0f05d839-b098-4972-812d-49e22e6b0446","turn_id":"d9de13eb-04b8-410a-a1a2-e6e1702b4958","option":"confirm","status":"executed"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"microphone-browser","audio_id":"ce595726-3b78-4cf5-8d99-a6615eb98ae8","mode":"draft","bytes":41642,"duration_ms":1301,"status":"recognized","stt_ms":93,"stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"microphone-browser","conversation_id":"2e1d1c2f-cc15-4c24-b304-3e88947a5dd4","turn_id":"b5ac0e18-aba1-44a3-9a84-0e6ece84f6b8","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-4c5d440d-2ac7-4575-b8b1-dcea80121143","conversation_id":"2a87362f-e60d-45bf-b147-fc84835ac9f6","turn_id":"95dbd8be-62a3-4d45-825e-fb51331a1278","intent":"activities.unread","status":"completed","intent_source":"rules"}
+ ❯ |firefox| tests/browser.test.ts (21 tests | 21 skipped) 26ms
+ ❯ |firefox| tests/browser-ui.test.ts (39 tests | 39 skipped) 24ms
+ ❯ |webkit| tests/browser.test.ts (21 tests | 21 skipped) 26ms
+ ❯ |webkit| tests/browser-ui.test.ts (39 tests | 39 skipped) 24ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |firefox| tests/browser-ui.test.ts > Web Surface UI 扩展（Firefox）
+ FAIL  |firefox| tests/browser.test.ts > 真实 Firefox Web Surface
+Error: 无法启动 Playwright Firefox：browserType.launch: Executable doesn't exist at [path]
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+若尚未安装浏览器，运行 PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-.playwright-browsers}" pnpm exec playwright install firefox
+安装与运行须使用同一 PLAYWRIGHT_BROWSERS_PATH；已显式设置时安装也必须带该变量
+未安装或启动失败必须失败，不可 skip
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit）
+ FAIL  |webkit| tests/browser.test.ts > 真实 WebKit Web Surface
+Error: 无法启动 Playwright WebKit：browserType.launch: Executable doesn't exist at [path]
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+若尚未安装浏览器，运行 PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-.playwright-browsers}" pnpm exec playwright install webkit
+安装与运行须使用同一 PLAYWRIGHT_BROWSERS_PATH；已显式设置时安装也必须带该变量
+未安装或启动失败必须失败，不可 skip
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  4 failed | 5 passed (9)
+      Tests  82 passed | 120 skipped (202)
+   Start at  19:28:13
+   Duration  135.86s (transform 8.17s, setup 730ms, import 25.86s, tests 175.22s, environment 1ms)
+
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,0 +1,461 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-10-09T11:01:24.614Z",
+  "decision": "retain_source_until_target_full_validation_and_consumer_floor_strategy",
+  "productionChanged": false,
+  "source": {
+    "node": "22.23.2",
+    "nodeModuleAbi": 127,
+    "nodeApi": 10,
+    "driver": "better-sqlite3@12.11.1",
+    "sqliteEngine": "3.53.2",
+    "binding": "node_modules/better-sqlite3/build/Release/better_sqlite3.node",
+    "bindingSha256": "c4b95a94a963258a9ef41b12fd3bb86f0b08a2ac5c5b499fe94de57a5443682d",
+    "nodeSha256": "0d0f5e39f9f3d9587bc19f73eab3c2c9c4903fd02d6dbf9c853dd81b3d95fad4",
+    "platform": {
+      "os": "Windows",
+      "nodePlatform": "win32",
+      "cpu": "x64",
+      "libc": null,
+      "minimumOS": "unverified; retain existing platform support without narrowing"
+    },
+    "compiler": {
+      "nativeCli": "typescript@7.0.2",
+      "compilerApiAlias": "@typescript/typescript6@6.0.2",
+      "target": "ES2022",
+      "module": "NodeNext"
+    },
+    "packages": [
+      {
+        "name": "better-sqlite3",
+        "version": "12.11.1",
+        "engines": {
+          "node": "20.x || 22.x || 23.x || 24.x || 25.x || 26.x"
+        },
+        "integrity": "sha512-dq9AtApgg5PGFtBzPFSBl3HZQjHok5gaQCM6zh2Yk0aSmDCs1CbnVI8/HgASQkNKsWFpseIO9beg5xxpYhbIfA==",
+        "tarball": "https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-12.11.1.tgz",
+        "officialSource": "https://registry.npmjs.org/better-sqlite3/12.11.1"
+      },
+      {
+        "name": "pnpm",
+        "version": "11.20.0",
+        "engines": {
+          "node": ">=22.13"
+        },
+        "integrity": "sha512-mm8zCpW2ZEbqCI+vFSFAWooB8H/ecSTMmVjf7VLUu0NnN+ZbCPhfN7Rvy6N1CSVYrFEmK4FoRLIvY0Bu0Wa/7g==",
+        "tarball": "https://registry.npmjs.org/pnpm/-/pnpm-11.20.0.tgz",
+        "officialSource": "https://registry.npmjs.org/pnpm/11.20.0"
+      },
+      {
+        "name": "typescript",
+        "version": "7.0.2",
+        "engines": {
+          "node": ">=16.20.0"
+        },
+        "integrity": "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==",
+        "tarball": "https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz",
+        "officialSource": "https://registry.npmjs.org/typescript/7.0.2"
+      },
+      {
+        "name": "@typescript/typescript6",
+        "version": "6.0.2",
+        "engines": null,
+        "integrity": "sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w==",
+        "tarball": "https://registry.npmjs.org/@typescript/typescript6/-/typescript6-6.0.2.tgz",
+        "officialSource": "https://registry.npmjs.org/%40typescript%2Ftypescript6/6.0.2"
+      },
+      {
+        "name": "react",
+        "version": "19.3.0",
+        "engines": {
+          "node": ">=0.10.0"
+        },
+        "integrity": "sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog==",
+        "tarball": "https://registry.npmjs.org/react/-/react-19.3.0.tgz",
+        "officialSource": "https://registry.npmjs.org/react/19.3.0"
+      },
+      {
+        "name": "react-dom",
+        "version": "19.3.0",
+        "engines": null,
+        "integrity": "sha512-JDk8dgif51OjFoDE70+OT9ICyYr+69HlmihNwp1+Nsfbna3t5sIiCa9ZJktDmQ4/1b/rn26hIAR2uYXDMr5r0Q==",
+        "tarball": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.0.tgz",
+        "officialSource": "https://registry.npmjs.org/react-dom/19.3.0"
+      },
+      {
+        "name": "vite",
+        "version": "8.3.1",
+        "engines": {
+          "node": "^20.19.0 || >=22.12.0"
+        },
+        "integrity": "sha512-/bvH9E9tmCXRGp2uXY3WbOldqpTwFkbha/8ANaEQ6VkxhH60KyqLwgZq6lG2y+4uT55x9+9eUHMpQ7uGnOCKjA==",
+        "tarball": "https://registry.npmjs.org/vite/-/vite-8.3.1.tgz",
+        "officialSource": "https://registry.npmjs.org/vite/8.3.1"
+      },
+      {
+        "name": "fastify",
+        "version": "5.12.5",
+        "engines": null,
+        "integrity": "sha512-OB2k1dlxs5/NAABqeKV2FUHkSD2BbENsCak8yULVcymn3fHIPDVa9TI3SDnJSWYSllZmSYuZXy2gTnsT+Sut1A==",
+        "tarball": "https://registry.npmjs.org/fastify/-/fastify-5.12.5.tgz",
+        "officialSource": "https://registry.npmjs.org/fastify/5.12.5"
+      },
+      {
+        "name": "vitest",
+        "version": "4.1.11",
+        "engines": {
+          "node": "^20.0.0 || ^22.0.0 || >=24.0.0"
+        },
+        "integrity": "sha512-fhACrNXUidIbGSBr5FlbuBkO7VWC1ZyLl0DO4CU2DrQoAPxX84Ysxs+HeGQpii5lZWV1Q4gBZTTu49mF+A6Edw==",
+        "tarball": "https://registry.npmjs.org/vitest/-/vitest-4.1.11.tgz",
+        "officialSource": "https://registry.npmjs.org/vitest/4.1.11"
+      },
+      {
+        "name": "playwright",
+        "version": "1.62.1",
+        "engines": {
+          "node": ">=20"
+        },
+        "integrity": "sha512-0M+L3LAD8/nm554LOla9Ayx0j0tmFZ0FBcoQ7F1VuVHpM/XpiC8RcDzBQB8W5+hA8L22THxELzeF+2WcUzvcLg==",
+        "tarball": "https://registry.npmjs.org/playwright/-/playwright-1.62.1.tgz",
+        "officialSource": "https://registry.npmjs.org/playwright/1.62.1"
+      },
+      {
+        "name": "tsx",
+        "version": "4.23.12",
+        "engines": {
+          "node": ">=18.0.0"
+        },
+        "integrity": "sha512-FDf4L4sYzKtzWYhU/Xm0AQFdTjdIxNo9ElTf2mxXM6k8YMHXzYUe4yODVaXP4V9uMFbVg8c0qyBccK2OOxb45Q==",
+        "tarball": "https://registry.npmjs.org/tsx/-/tsx-4.23.12.tgz",
+        "officialSource": "https://registry.npmjs.org/tsx/4.23.12"
+      }
+    ],
+    "declaredConsumerFloor": "Node >=22.13",
+    "testStatus": "isolated lifecycle probe pass; earlier source Node tests pass with 2 macOS skips"
+  },
+  "target": {
+    "node": "24.21.0",
+    "nodeModuleAbi": 137,
+    "nodeApi": 10,
+    "driver": "better-sqlite3@13.0.3",
+    "sqliteEngine": "3.53.4",
+    "binding": "artifacts/complete-upgrade-toolchain/node_modules/better-sqlite3/prebuilds/win32-x64.node",
+    "bindingSha256": "e21e5efd71fba66578e95b62554d9028064a80dafd7221bf8a8ef155de8d240a",
+    "nodeSha256": "ba4e6d110e8c1592a1ecd390f6b05f3da124b13871a5be62b341a07a853c6c32",
+    "platform": {
+      "os": "Windows",
+      "nodePlatform": "win32",
+      "cpu": "x64",
+      "libc": null,
+      "minimumOS": "unverified; retain existing platform support without narrowing"
+    },
+    "compiler": {
+      "nativeCli": "typescript@7.0.2",
+      "compilerApiAlias": "@typescript/typescript6@6.0.2",
+      "target": "ES2022",
+      "module": "NodeNext"
+    },
+    "packages": [
+      {
+        "name": "better-sqlite3",
+        "version": "13.0.3",
+        "engines": {
+          "node": ">=22"
+        },
+        "integrity": "sha512-RbOBxmLBG8uvFUc15X9+9SFemKcQ0WBuISBVkpuiaUB2qblC8UWlHEjdWVoZ8AdhSwmoEgsiXKfopX0CQxaACQ==",
+        "tarball": "https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-13.0.3.tgz",
+        "officialSource": "https://registry.npmjs.org/better-sqlite3/latest"
+      },
+      {
+        "name": "pnpm",
+        "version": "12.10.1",
+        "engines": {
+          "node": ">=18.*"
+        },
+        "integrity": "sha512-ukCjfrGjcNYP6oxM8dNkwTvMzvUY6YrSvO6VT1OdONo3RY5YJho/pV4GUjRQ6g//+fSXsTW+QfLBXBZCusrObA==",
+        "tarball": "https://registry.npmjs.org/pnpm/-/pnpm-12.10.1.tgz",
+        "officialSource": "https://registry.npmjs.org/pnpm/latest"
+      },
+      {
+        "name": "typescript",
+        "version": "7.0.2",
+        "engines": {
+          "node": ">=16.20.0"
+        },
+        "integrity": "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==",
+        "tarball": "https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz",
+        "officialSource": "https://registry.npmjs.org/typescript/latest"
+      },
+      {
+        "name": "@typescript/typescript6",
+        "version": "6.0.2",
+        "engines": null,
+        "integrity": "sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w==",
+        "tarball": "https://registry.npmjs.org/@typescript/typescript6/-/typescript6-6.0.2.tgz",
+        "officialSource": "https://registry.npmjs.org/%40typescript%2Ftypescript6/latest"
+      },
+      {
+        "name": "react",
+        "version": "19.3.0",
+        "engines": {
+          "node": ">=0.10.0"
+        },
+        "integrity": "sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog==",
+        "tarball": "https://registry.npmjs.org/react/-/react-19.3.0.tgz",
+        "officialSource": "https://registry.npmjs.org/react/latest"
+      },
+      {
+        "name": "react-dom",
+        "version": "19.3.0",
+        "engines": null,
+        "integrity": "sha512-JDk8dgif51OjFoDE70+OT9ICyYr+69HlmihNwp1+Nsfbna3t5sIiCa9ZJktDmQ4/1b/rn26hIAR2uYXDMr5r0Q==",
+        "tarball": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.0.tgz",
+        "officialSource": "https://registry.npmjs.org/react-dom/latest"
+      },
+      {
+        "name": "vite",
+        "version": "8.3.4",
+        "engines": {
+          "node": "^20.19.0 || >=22.12.0"
+        },
+        "integrity": "sha512-IftLE8phJhdNRIGNEV4JCCvfNScoZQVfcXaN8TQropWGJtOHcu+iAB9pHcuGvmEb/kddw0LBe/jS8ztdC6xdiQ==",
+        "tarball": "https://registry.npmjs.org/vite/-/vite-8.3.4.tgz",
+        "officialSource": "https://registry.npmjs.org/vite/latest"
+      },
+      {
+        "name": "fastify",
+        "version": "5.12.5",
+        "engines": null,
+        "integrity": "sha512-OB2k1dlxs5/NAABqeKV2FUHkSD2BbENsCak8yULVcymn3fHIPDVa9TI3SDnJSWYSllZmSYuZXy2gTnsT+Sut1A==",
+        "tarball": "https://registry.npmjs.org/fastify/-/fastify-5.12.5.tgz",
+        "officialSource": "https://registry.npmjs.org/fastify/latest"
+      },
+      {
+        "name": "vitest",
+        "version": "5.0.3",
+        "engines": {
+          "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+        },
+        "integrity": "sha512-xMw97S3rjdtj5dkVat7jCsqWBpvchs3RlpQctUqwJD0KkERk40vz2fJ77lDwW/Vzh/pk18eItYAzkodhSes3jQ==",
+        "tarball": "https://registry.npmjs.org/vitest/-/vitest-5.0.3.tgz",
+        "officialSource": "https://registry.npmjs.org/vitest/latest"
+      },
+      {
+        "name": "playwright",
+        "version": "1.64.0",
+        "engines": {
+          "node": ">=20"
+        },
+        "integrity": "sha512-kVzTnYFYEyQ9RGzBjNCd2+yEqWmVbxl3AHPynv3qQ6JTjv4a+kwRcnqQwIpuP3NnrnIrE/Q6wWAIAvMfIE2/Yg==",
+        "tarball": "https://registry.npmjs.org/playwright/-/playwright-1.64.0.tgz",
+        "officialSource": "https://registry.npmjs.org/playwright/latest"
+      },
+      {
+        "name": "tsx",
+        "version": "4.23.15",
+        "engines": {
+          "node": ">=18.0.0"
+        },
+        "integrity": "sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==",
+        "tarball": "https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz",
+        "officialSource": "https://registry.npmjs.org/tsx/latest"
+      }
+    ],
+    "declaredConsumerFloor": null,
+    "testStatus": "isolated lifecycle probe pass only",
+    "requiredNodeApi": 10,
+    "consumerCompatibility": "Node22.13 cannot satisfy Node-API10; no silent floor increase authorized by this probe",
+    "releaseStatus": "implemented_unverified"
+  },
+  "rollback": {
+    "node": "22.23.2",
+    "nodeModuleAbi": 127,
+    "nodeApi": 10,
+    "driver": "better-sqlite3@12.11.1",
+    "sqliteEngine": "3.53.2",
+    "binding": "node_modules/better-sqlite3/build/Release/better_sqlite3.node",
+    "bindingSha256": "c4b95a94a963258a9ef41b12fd3bb86f0b08a2ac5c5b499fe94de57a5443682d",
+    "nodeSha256": "0d0f5e39f9f3d9587bc19f73eab3c2c9c4903fd02d6dbf9c853dd81b3d95fad4",
+    "platform": {
+      "os": "Windows",
+      "nodePlatform": "win32",
+      "cpu": "x64",
+      "libc": null,
+      "minimumOS": "unverified; retain existing platform support without narrowing"
+    },
+    "compiler": {
+      "nativeCli": "typescript@7.0.2",
+      "compilerApiAlias": "@typescript/typescript6@6.0.2",
+      "target": "ES2022",
+      "module": "NodeNext"
+    },
+    "packages": [
+      {
+        "name": "better-sqlite3",
+        "version": "12.11.1",
+        "engines": {
+          "node": "20.x || 22.x || 23.x || 24.x || 25.x || 26.x"
+        },
+        "integrity": "sha512-dq9AtApgg5PGFtBzPFSBl3HZQjHok5gaQCM6zh2Yk0aSmDCs1CbnVI8/HgASQkNKsWFpseIO9beg5xxpYhbIfA==",
+        "tarball": "https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-12.11.1.tgz",
+        "officialSource": "https://registry.npmjs.org/better-sqlite3/12.11.1"
+      },
+      {
+        "name": "pnpm",
+        "version": "11.20.0",
+        "engines": {
+          "node": ">=22.13"
+        },
+        "integrity": "sha512-mm8zCpW2ZEbqCI+vFSFAWooB8H/ecSTMmVjf7VLUu0NnN+ZbCPhfN7Rvy6N1CSVYrFEmK4FoRLIvY0Bu0Wa/7g==",
+        "tarball": "https://registry.npmjs.org/pnpm/-/pnpm-11.20.0.tgz",
+        "officialSource": "https://registry.npmjs.org/pnpm/11.20.0"
+      },
+      {
+        "name": "typescript",
+        "version": "7.0.2",
+        "engines": {
+          "node": ">=16.20.0"
+        },
+        "integrity": "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==",
+        "tarball": "https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz",
+        "officialSource": "https://registry.npmjs.org/typescript/7.0.2"
+      },
+      {
+        "name": "@typescript/typescript6",
+        "version": "6.0.2",
+        "engines": null,
+        "integrity": "sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w==",
+        "tarball": "https://registry.npmjs.org/@typescript/typescript6/-/typescript6-6.0.2.tgz",
+        "officialSource": "https://registry.npmjs.org/%40typescript%2Ftypescript6/6.0.2"
+      },
+      {
+        "name": "react",
+        "version": "19.3.0",
+        "engines": {
+          "node": ">=0.10.0"
+        },
+        "integrity": "sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog==",
+        "tarball": "https://registry.npmjs.org/react/-/react-19.3.0.tgz",
+        "officialSource": "https://registry.npmjs.org/react/19.3.0"
+      },
+      {
+        "name": "react-dom",
+        "version": "19.3.0",
+        "engines": null,
+        "integrity": "sha512-JDk8dgif51OjFoDE70+OT9ICyYr+69HlmihNwp1+Nsfbna3t5sIiCa9ZJktDmQ4/1b/rn26hIAR2uYXDMr5r0Q==",
+        "tarball": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.0.tgz",
+        "officialSource": "https://registry.npmjs.org/react-dom/19.3.0"
+      },
+      {
+        "name": "vite",
+        "version": "8.3.1",
+        "engines": {
+          "node": "^20.19.0 || >=22.12.0"
+        },
+        "integrity": "sha512-/bvH9E9tmCXRGp2uXY3WbOldqpTwFkbha/8ANaEQ6VkxhH60KyqLwgZq6lG2y+4uT55x9+9eUHMpQ7uGnOCKjA==",
+        "tarball": "https://registry.npmjs.org/vite/-/vite-8.3.1.tgz",
+        "officialSource": "https://registry.npmjs.org/vite/8.3.1"
+      },
+      {
+        "name": "fastify",
+        "version": "5.12.5",
+        "engines": null,
+        "integrity": "sha512-OB2k1dlxs5/NAABqeKV2FUHkSD2BbENsCak8yULVcymn3fHIPDVa9TI3SDnJSWYSllZmSYuZXy2gTnsT+Sut1A==",
+        "tarball": "https://registry.npmjs.org/fastify/-/fastify-5.12.5.tgz",
+        "officialSource": "https://registry.npmjs.org/fastify/5.12.5"
+      },
+      {
+        "name": "vitest",
+        "version": "4.1.11",
+        "engines": {
+          "node": "^20.0.0 || ^22.0.0 || >=24.0.0"
+        },
+        "integrity": "sha512-fhACrNXUidIbGSBr5FlbuBkO7VWC1ZyLl0DO4CU2DrQoAPxX84Ysxs+HeGQpii5lZWV1Q4gBZTTu49mF+A6Edw==",
+        "tarball": "https://registry.npmjs.org/vitest/-/vitest-4.1.11.tgz",
+        "officialSource": "https://registry.npmjs.org/vitest/4.1.11"
+      },
+      {
+        "name": "playwright",
+        "version": "1.62.1",
+        "engines": {
+          "node": ">=20"
+        },
+        "integrity": "sha512-0M+L3LAD8/nm554LOla9Ayx0j0tmFZ0FBcoQ7F1VuVHpM/XpiC8RcDzBQB8W5+hA8L22THxELzeF+2WcUzvcLg==",
+        "tarball": "https://registry.npmjs.org/playwright/-/playwright-1.62.1.tgz",
+        "officialSource": "https://registry.npmjs.org/playwright/1.62.1"
+      },
+      {
+        "name": "tsx",
+        "version": "4.23.12",
+        "engines": {
+          "node": ">=18.0.0"
+        },
+        "integrity": "sha512-FDf4L4sYzKtzWYhU/Xm0AQFdTjdIxNo9ElTf2mxXM6k8YMHXzYUe4yODVaXP4V9uMFbVg8c0qyBccK2OOxb45Q==",
+        "tarball": "https://registry.npmjs.org/tsx/-/tsx-4.23.12.tgz",
+        "officialSource": "https://registry.npmjs.org/tsx/4.23.12"
+      }
+    ],
+    "declaredConsumerFloor": "Node >=22.13",
+    "testStatus": "isolated lifecycle probe pass; earlier source Node tests pass with 2 macOS skips",
+    "rule": "Restore complete Node22.23.2 + ABI127 SQLite12.11.1 pair; never reuse source binding with Node24",
+    "dataRollback": "Only permitted under baseline09 section I four-branch policy; newer writes require verified reverse migration/compatibility or forward repair"
+  },
+  "registryObservedNode22Latest": "v22.23.3",
+  "rootLockSha256": "331990cb55b2c8ce8d4eba76a570580b3ccd4f4a21c32204227cf27fd4b5f01b",
+  "isolatedLockSha256": "496ed2b4979fb3e8186146d73be7996eff806606f35c37849283d151e10c906c",
+  "actualSourceInstalled": {
+    "sqlite": "12.11.1",
+    "typescriptCompilerApi": "6.0.2",
+    "typescriptNativeCli": "7.0.2",
+    "vitest": "4.1.11",
+    "playwright": "1.62.1",
+    "tsx": "4.23.12"
+  },
+  "evidence": [
+    {
+      "path": "artifacts/complete-upgrade-toolchain/node24-sqlite13/result.json",
+      "status": "pass",
+      "caseCount": 58
+    },
+    {
+      "path": "artifacts/complete-upgrade-toolchain/node22-sqlite13/result.json",
+      "status": "pass",
+      "caseCount": 58
+    },
+    {
+      "path": "artifacts/complete-upgrade-toolchain/node22-sqlite12/result.json",
+      "status": "pass",
+      "caseCount": 58
+    },
+    {
+      "path": "artifacts/complete-upgrade-toolchain/node24-source-binding-rejection.log",
+      "status": "pass",
+      "meaning": "Expected ABI mismatch was observed, not cleanup regression reproduction"
+    },
+    {
+      "path": "artifacts/complete-upgrade-toolchain/existing-sqlite-tests-result.json",
+      "status": "pass",
+      "caseCount": 60,
+      "scope": "Four existing source suites; verified isolated driver; not full target gate"
+    },
+    {
+      "path": "artifacts/complete-upgrade-toolchain/node-official-verification.json",
+      "status": "pass",
+      "scope": "Both installed Windows x64 executables match official SHA256"
+    }
+  ],
+  "remaining": [
+    "Exact historical 116-test worker fixture and full gateway regression under target",
+    "Node22.13 source/npm consumer strategy without silently narrowing support",
+    "macOS arm64/x64 and Linux x64/arm64 native modules, glibc floors",
+    "All target tool upgrades installed/built/tested as one combination",
+    "Self-contained installers, shutdown, crash and upgrade/rollback using signed artifacts"
+  ],
+  "sources": [
+    "https://nodejs.org/dist/index.json",
+    "https://nodejs.org/en/about/previous-releases",
+    "https://nodejs.org/api/n-api.html#node-api-version-matrix",
+    "https://registry.npmjs.org/better-sqlite3/13.0.3"
+  ]
+}

@@ -1,0 +1,6 @@
+
+C:\WorkSpace\Octoooo\apps\gateway\src\adapters\sqlite\personal-import.ts
+  3:52  error  'PersonalVaultStatus' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (1 error, 0 warnings)
+

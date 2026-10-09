@@ -1,0 +1,93 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/personal-import-review.test.ts (5 tests | 4 failed) 929ms
+   × UPGRADE.T02.352 preview cannot silently change from candidate to conflict after a concurrent owner fact 191ms
+   × UPGRADE.T02.353 a batch cannot attach derived content to a guessed existing target ID outside its export graph 179ms
+   × UPGRADE.T02.354 an existing root in another space is not deduplicated or disclosed into the target space 179ms
+   × UPGRADE.T02.355 changed export IDs cannot reconnect a deleted root or leave staged preview writes 189ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/personal-import-review.test.ts > UPGRADE.T02.352 preview cannot silently change from candidate to conflict after a concurrent owner fact
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/personal-import-review.test.ts:42:64
+     40|   expect(preview.entries[0]?.outcome).toBe("candidate");
+     41|   target.vault.saveRecord(record("new detailed preference"));
+     42|   expect(() => target.importer.commit(input, preview.binding)).toThrow…
+       |                                                                ^
+     43|   expect(target.vault.records("unified")).toHaveLength(1);
+     44| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |node| tests/personal-import-review.test.ts > UPGRADE.T02.353 a batch cannot attach derived content to a guessed existing target ID outside its export graph
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/personal-import-review.test.ts:53:57
+     51|   exported.records[0]!.source.derivedFrom = [root.id];
+     52|   const before = counts(target.db);
+     53|   expect(() => target.importer.prepare(json(exported))).toThrow("导入未提交…
+       |                                                         ^
+     54|   expect(counts(target.db)).toEqual(before);
+     55|   expect(target.vault.records("unified")).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |node| tests/personal-import-review.test.ts > UPGRADE.T02.354 an existing root in another space is not deduplicated or disclosed into the target space
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/personal-import-review.test.ts:65:74
+     63|   const other = target.vault.createSpace("unrelated");
+     64|   const before = counts(target.db);
+     65|   expect(() => target.importer.prepare({ ...input, spaceId: other.id }…
+       |                                                                          ^
+     66|   expect(target.vault.records(other.id)).toEqual([]);
+     67|   expect(counts(target.db)).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |node| tests/personal-import-review.test.ts > UPGRADE.T02.355 changed export IDs cannot reconnect a deleted root or leave staged preview writes
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/personal-import-review.test.ts:81:57
+     79|   for (const row of exported.records) row.source.derivedFrom = row.sou…
+     80|   const before = counts(target.db);
+     81|   expect(() => target.importer.prepare(json(exported))).toThrow("导入未提交…
+       |                                                         ^
+     82|   expect(target.vault.records("unified")).toEqual([]);
+     83|   expect(counts(target.db)).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+   Start at  19:16:17
+   Duration  1.39s (transform 135ms, setup 124ms, import 163ms, tests 929ms, environment 0ms)
+

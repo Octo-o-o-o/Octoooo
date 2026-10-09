@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"info","event":"voice.turn","channel":"device","device_id":"web-865d6ca3-741a-41cc-800f-b0ddb036f783","conversation_id":"7cfb6425-8985-44d5-8f8e-cee9e7d0a774","turn_id":"5139987d-a1de-4701-a613-eb38eec6040c","intent":"help","status":"completed","intent_source":"rules"}
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 37 skipped (39)
+   Start at  20:03:07
+   Duration  10.67s (transform 1.57s, setup 115ms, import 3.76s, tests 6.64s, environment 0ms)
+

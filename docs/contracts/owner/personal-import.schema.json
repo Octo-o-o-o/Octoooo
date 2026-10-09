@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-import:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "state": {
+      "enum": [
+        "preview",
+        "committed",
+        "rejected"
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "nodeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "vaultGeneration": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authorityEpoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "restrictionSequence": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "digest",
+        "nodeId",
+        "vaultGeneration",
+        "authorityEpoch",
+        "restrictionSequence"
+      ]
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outcome": {
+            "enum": [
+              "candidate",
+              "conflicted",
+              "duplicate",
+              "expired_skipped",
+              "rejected"
+            ]
+          },
+          "recordId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "reason": {
+            "enum": [
+              "requires_confirmation",
+              "conflict",
+              "same_source",
+              "expired",
+              "source_changed",
+              "source_rejected",
+              "dependency_unavailable",
+              "storage_error"
+            ]
+          }
+        },
+        "required": [
+          "index",
+          "outcome",
+          "recordId",
+          "reason"
+        ]
+      }
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "created": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "duplicates": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "conflicts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expiredSkipped": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "authorityRestored": {
+      "const": false
+    }
+  },
+  "required": [
+    "state",
+    "binding",
+    "entries",
+    "total",
+    "created",
+    "duplicates",
+    "conflicts",
+    "expiredSkipped",
+    "authorityRestored"
+  ]
+}

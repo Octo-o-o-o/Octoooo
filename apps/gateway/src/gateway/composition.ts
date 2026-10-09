@@ -1,4 +1,7 @@
 import { createHash } from "node:crypto";
+import { PersonalImport } from "../adapters/sqlite/personal-import.js";
+import { PersonalVault } from "../adapters/sqlite/personal-vault.js";
+import { PersonalDispatch } from "../adapters/sqlite/personal-dispatch.js";
 import { SourceDeliveryService } from "../modules/source-delivery/application/service.js";
 import { sourceDeliveryDeviceCredentialExists, SqliteSourceDeliveryRepository } from "../adapters/sqlite/source-delivery.js";
 import { validateSourceDeliveryConfig } from "../adapters/source-delivery/config.js";
@@ -43,7 +46,10 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const usage = new UsageFacts(new SqliteUsageRepository(store));
   usage.importLegacy(store.listQuotaWindows()); usage.compactToLatestSample(); usage.forgetSubscriptionTokens();
   const sync = new ConsistentSync(new SqliteSyncRepository(store), authorization, observations, usage);
-  return { activities, routing, authorization, observations, agentInput, usage, sync };
+  const personal = new PersonalVault(store.database);
+  const personalDispatch = new PersonalDispatch(store.database, personal);
+  const personalImport = new PersonalImport(store.database, personal);
+  return { activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport };
 }
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {
