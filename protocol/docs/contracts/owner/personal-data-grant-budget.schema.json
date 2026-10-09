@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-data-grant-budget:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "spaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "grantRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "maxUses": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "maxBytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "uses_reserved": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bytes_reserved": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "uses_consumed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bytes_consumed": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "spaceId",
+    "id",
+    "grantRevision",
+    "maxUses",
+    "maxBytes",
+    "uses_reserved",
+    "bytes_reserved",
+    "uses_consumed",
+    "bytes_consumed"
+  ]
+}

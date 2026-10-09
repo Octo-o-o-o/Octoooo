@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-data-grant-history:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "spaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "currentRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "firstAvailableRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "earlierHistoryUnavailable": {
+      "type": "boolean"
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "revision"
+        ]
+      }
+    },
+    "nextCursor": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "maxLength": 4096
+        }
+      ]
+    }
+  },
+  "required": [
+    "spaceId",
+    "id",
+    "currentRevision",
+    "firstAvailableRevision",
+    "earlierHistoryUnavailable",
+    "entries",
+    "nextCursor"
+  ]
+}

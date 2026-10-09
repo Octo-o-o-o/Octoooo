@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-data-owner.test.ts" "tests/personal-data-owner-http.test.ts" "tests/personal-data-owner-erasure.test.ts" "tests/personal-data-access.test.ts" "tests/personal-dispatch.test.ts" "tests/personal-mandate-activation.test.ts" "tests/personal-auth-maintenance.test.ts" "tests/api-entrypoints.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  8 passed (8)
+      Tests  96 passed (96)
+   Start at  03:07:58
+   Duration  16.08s (transform 2.44s, setup 450ms, import 7.83s, tests 20.01s, environment 1ms)
+

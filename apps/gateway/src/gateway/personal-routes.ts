@@ -1,4 +1,13 @@
 export const personalHttpRoutes = [
+{method:"GET",url:"/v3/owner/personal/data-record-options",useCase:"personal.dataRecordOptions"},
+{method:"GET",url:"/v3/owner/personal/data-grant-list",useCase:"personal.dataGrantList"},
+{method:"GET",url:"/v3/owner/personal/data-grant-budget",useCase:"personal.dataGrantBudget"},
+{method:"GET",url:"/v3/owner/personal/data-grant-history",useCase:"personal.dataGrantHistory"},
+{method:"GET",url:"/v3/owner/personal/data-grant-version",useCase:"personal.dataGrantVersion"},
+{method:"GET",url:"/v3/owner/personal/data-context-list",useCase:"personal.dataContextList"},
+{method:"GET",url:"/v3/owner/personal/data-context-receipt",useCase:"personal.dataContextReceipt"},
+{method:"GET",url:"/v3/owner/personal/data-principals",useCase:"personal.dataPrincipals"},
+
  {method:"GET",url:"/v3/owner/personal/mandate-budget",useCase:"personal.mandateBudget"},
  {method:"POST",url:"/v3/owner/personal/mandate-preview",useCase:"personal.mandatePreview"},
  {method:"GET",url:"/v3/owner/personal/human-draft",useCase:"personal.humanDraft"},

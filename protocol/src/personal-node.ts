@@ -297,3 +297,20 @@ export interface PersonalHumanDraftResult {draft:PersonalHumanResponseDraft|null
 export interface PersonalHumanSources {targets:Array<{projectId:string;threadId:string;sessionId:string;projectName:string;title:string}>;targetNextCursor:string|null;bindings:Array<{id:string;projectId:string;threadId:string;active:boolean}>;bindingsNextCursor:string|null}
 export interface PersonalDecisionSessionResult {expiresAt:number;stepUpAvailable:boolean}
 export interface PersonalDecisionProof {proofRef:string}
+
+export type PersonalDataField="text"|"kind"|"semanticKey"|"validUntil";
+export type PersonalDataGrantKind="processor_read"|"recipient_disclosure";
+export interface PersonalDataPrincipal {id:string;revision:number;locality:"local"|"remote";providerId:string;installationId:string;hostKeyId:string;hostId:string;connectionId:string;sessionId:string;audience:string}
+export interface PersonalDataGrantInput {clientId:string;kind:PersonalDataGrantKind;spaceId:string;caseId:string|null;principalId:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:PersonalDataField[];expiresAt:number;maxUses:number;maxBytes:number}
+export interface PersonalDataGrant extends PersonalDataGrantInput {id:string;revision:number;state:"active"|"revoked";ownerId:string;principal:PersonalDataPrincipal;expected:PersonalWriteBoundary;createdAt:number}
+export interface PersonalDataGrantList {spaceId:string;kind:PersonalDataGrantKind;grants:Array<{grant:PersonalDataGrant;availability:"revoked"|"quarantined"|"expired"|"boundary_changed"|"within_saved_boundary"}>;nextCursor:string|null}
+export interface PersonalDataBudget {spaceId:string;id:string;grantRevision:number;maxUses:number;maxBytes:number;uses_reserved:number;bytes_reserved:number;uses_consumed:number;bytes_consumed:number}
+export interface PersonalDataHistory {spaceId:string;id:string;currentRevision:number;firstAvailableRevision:number;earlierHistoryUnavailable:boolean;entries:Array<{revision:number}>;nextCursor:string|null}
+export interface PersonalDataGrantVersion {historical:true;grant:PersonalDataGrant}
+export interface PersonalDataPrincipals {principals:PersonalDataPrincipal[];otherPrincipals:"requires_trusted_registration";externalDelivery:"not_attested"}
+export interface PersonalDataContextReceipt {id:string;digest:string;byteLength:number;recordCount:number;expiresAt:number;disclosure:"not_sent"|"queued"|"unknown"|"handed_to_host"}
+export type PersonalDataContextView={id:string;spaceId:string;state:"erased";disclosure:PersonalDataContextReceipt["disclosure"]}|{id:string;spaceId:string;state:"retained"|"quarantined";receipt:PersonalDataContextReceipt;scope:{caseId:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:PersonalDataField[];processorGrantId:string;disclosureGrantId:string;recipient:PersonalDataPrincipal}};
+export interface PersonalDataContextList {spaceId:string;contexts:PersonalDataContextView[];nextCursor:string|null}
+
+export interface PersonalDataRecordOption {id:string;revision:number;kind:PersonalRecord["kind"];semanticKey:string;purposes:string[];caseId:string|null;validUntil:number|null}
+export type PersonalDataRecordOptions={state:"ready";spaceId:string;records:PersonalDataRecordOption[];nextCursor:string|null}|{state:"not_ready";spaceId:string;reason:"building"|"budget_limited"|"stale"|"failed"};

@@ -65,7 +65,7 @@ it("UPGRADE.T04.605 revocation before final consume prevent plaintext and retain
 it("UPGRADE.T04.606 deletion propagates context erasure and old source cannot restore grant",async()=>{const f=await fixture();try{
   const context=f.data.compile(f.compile(),f.boundary());f.vault.deleteRecord("unified",f.record.id,f.record.revision);
   expect(f.db.prepare("SELECT envelope FROM personal_objects WHERE id=?").get(`data-context:${context.id}`)).toEqual({envelope:""});
-  expect(f.data.grant("unified",f.processor.id).state).toBe("revoked");expect(()=>f.data.enqueue(f.dispatch,"unified",context.id,f.boundary())).toThrow();
+  expect(()=>f.data.grant("unified",f.processor.id)).toThrow("资料授权范围已随原资料删除");expect(f.db.prepare("SELECT state,erased FROM personal_data_grants WHERE id=?").get(f.processor.id)).toEqual({state:"revoked",erased:1});expect(f.vault.readCaseObject<{id:string;revision:number}>("unified",`data-erased:${f.processor.id}`)?.value).toMatchObject({id:f.processor.id,revision:1});expect(()=>f.data.enqueue(f.dispatch,"unified",context.id,f.boundary())).toThrow();
 }finally{f.close();}});
 it("UPGRADE.T04.607 restored grants/contexts stay historical and cannot act after unlock",async()=>{const f=await fixture();try{
   const context=f.data.compile(f.compile(),f.boundary());quarantinePersonalWork(f.db);

@@ -36,7 +36,7 @@ export async function personalHttp(method: string, url: URL, context: {
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
   if(["human-draft","decision-auth","human-requests","human-history","human-version","human-sources","human-actions","decision-session"].includes(path))return personalHumanHttp(method,url,context);
-  if(["data-grants","data-contexts"].includes(path)){if(!context.data||!context.dispatch)throw new HttpError(503,"资料授权服务未就绪");return personalDataHttp(method,url,{...context,data:context.data,dispatch:context.dispatch});}
+  if(["data-grants", "data-contexts", "data-record-options", "data-grant-list", "data-grant-budget", "data-grant-history", "data-grant-version", "data-context-list", "data-context-receipt", "data-principals"].includes(path)){if(!context.data||!context.dispatch)throw new HttpError(503,"资料授权服务未就绪");return personalDataHttp(method,url,{...context,data:context.data,dispatch:context.dispatch});}
   if (["mandates","mandate-actions","mandate-history","mandate-version","mandate-budget","mandate-preview"].includes(path)) return personalMandateHttp(method,url,context);
   if (["cases", "case-actions", "case-history", "case-version", "case-obligations", "case-obligation-actions", "case-obligation-history", "case-obligation-version"].includes(path)) return personalCaseHttp(method,url,context);
   if (["attachments", "attachment-content", "attachment-actions", "attachment-links"].includes(path)) return personalAttachmentHttp(method, url, context);

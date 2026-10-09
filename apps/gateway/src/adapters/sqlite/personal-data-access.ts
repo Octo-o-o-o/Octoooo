@@ -1,3 +1,5 @@
+import {DataOwnerReads} from "./data-owner-reads.js";
+import {appendDataGrantHistory,assertDataGrantTombstone} from "./data-grant-history.js";
 import type {MandateDataPresentation} from "./data-access-types.js";
 import type Database from "better-sqlite3";
 import type { PersonalWriteBoundary, PersonalRecord } from "@anyvia/contracts/types";
@@ -12,7 +14,7 @@ const integer = (x: unknown, min = 0): x is number => Number.isSafeInteger(x) &&
 function fail(message: string): never { throw new ClientError(message, 409); }
 const sorted = (xs: readonly string[]) => [...xs].sort();
 const equal = (a: unknown, b: unknown) => dispatchEffectDigest(a) === dispatchEffectDigest(b);
-type GrantRow = { id: string; kind: string; space_id: string; object_id: string; revision: number; state: string; quarantined: number };
+type GrantRow = { id: string; kind: string; space_id: string; object_id: string; revision: number; state: string; quarantined: number; erased:number };
 type ContextRow = { id: string; space_id: string; case_id: string; object_id: string; processor_grant_id: string; disclosure_grant_id: string; state: string; quarantined: number };
 
 /** Personal data permissions, never action authority. All external effects still use PersonalDispatch. */
@@ -20,6 +22,11 @@ export class PersonalDataAccess {
   constructor(private db: Database.Database, private vault: PersonalVault, private principals: DataPrincipalRegistry) {
     if (!vault.usesDatabase(db)) throw new Error("Data access must share authoritative vault database");
   }
+  ownerRecordOptions(spaceId:string,query:string,limit=20,cursor?:string){const result=this.vault.searchRecords({spaceId,query,limit,...(cursor?{cursor}:{})});if(result.state!=="ready")return {state:result.state,spaceId,reason:result.reason};return {state:"ready" as const,spaceId,records:result.records.filter(r=>r.state==="confirmed").map(r=>({id:r.id,revision:r.revision,kind:r.kind,semanticKey:r.semanticKey,purposes:r.purposes,caseId:r.caseId,validUntil:r.validUntil})),nextCursor:result.nextCursor};}
+  ownerReads(){return new DataOwnerReads(this.db,this.vault,this);}
+  ownerPrincipals(spaceId:string){this.vault.attachmentScope(spaceId);return {principals:[this.principal("anyvia.local.compiler"),this.principal("anyvia.local.owner")],otherPrincipals:"requires_trusted_registration" as const,externalDelivery:"not_attested" as const};}
+  readContextForOwner(spaceId:string,id:string){const context=this.context(spaceId,id,true),row=this.db.prepare("SELECT quarantined FROM personal_data_contexts WHERE id=?").get(id) as {quarantined:number};return {context,quarantined:!!row.quarantined||this.vault.status().restoreQuarantined};}
+  receiptForOwner(context:DataCompiledContext){return this.receipt(context);}
   usesDatabase(db: Database.Database) { return this.db === db; }
   private tx() { if (!this.db.inTransaction) fail("资料授权消费需要已有权威事务"); }
   private active(expected: PersonalWriteBoundary) {
@@ -53,10 +60,13 @@ export class PersonalDataAccess {
   }
   grant(spaceId: string, grantId: string): DataGrant {
     this.vault.attachmentScope(spaceId);
+    const sequence=(this.db.prepare("SELECT sequence FROM personal_data_state WHERE singleton=1").get() as {sequence:number}).sequence;
     const row = this.db.prepare("SELECT * FROM personal_data_grants WHERE id=? AND space_id=?").get(grantId, spaceId) as GrantRow | undefined;
     if (!row) throw new ClientError("资料授权不存在", 404);
+    if(row.erased){assertDataGrantTombstone(this.db,this.vault,row);throw new ClientError("资料授权范围已随原资料删除",404);}
     const item = this.vault.readCaseObject<DataGrant>(spaceId, row.object_id), g = item?.value;
     if (!g || item!.revision !== row.revision || g.id !== grantId || g.spaceId !== spaceId || g.kind !== row.kind || g.revision !== row.revision || g.state !== row.state || g.ownerId !== this.vault.status().ownerId || row.object_id !== `data-grant:${grantId}`) throw new ClientError("资料授权正文身份损坏", 422);
+    if(sequence!==(this.db.prepare("SELECT sequence FROM personal_data_state WHERE singleton=1").get() as {sequence:number}).sequence)fail("资料授权读取期间发生变化");
     return g;
   }
   create(input: DataGrantInput, expected: PersonalWriteBoundary): DataGrant {
@@ -71,6 +81,7 @@ export class PersonalDataAccess {
       if (existing) { const g = this.grant(input.spaceId, input.clientId); const original = { ...g } as Partial<DataGrant>; for (const key of ["id", "revision", "state", "ownerId", "principal", "expected", "createdAt"] as const) delete original[key];
         if (g.state !== "active" || !equal(original, input) || !equal(g.principal, principal) || !equal(g.expected, expected)) fail("授权提交标识已使用或内容变化"); return g; }
       const grant: DataGrant = { ...structuredClone(input), id: input.clientId, revision: 1, state: "active", ownerId: this.vault.status().ownerId!, principal, expected: structuredClone(expected), createdAt: time };
+      appendDataGrantHistory(this.db,this.vault,grant);
       this.vault.writeCaseObject(input.spaceId, `data-grant:${grant.id}`, 1, grant);
       this.db.prepare("INSERT INTO personal_data_grants(id,kind,space_id,object_id,revision,state) VALUES(?,?,?,?,1,'active')").run(grant.id, grant.kind, grant.spaceId, `data-grant:${grant.id}`);
       for (const [key, revision] of Object.entries(grant.recordRevisions)) this.db.prepare("INSERT INTO personal_data_grant_records VALUES(?,?,?)").run(grant.id, key, revision);
@@ -111,14 +122,18 @@ export class PersonalDataAccess {
     }).immediate());
   }
   private receipt(c:DataCompiledContext):DataContextReceipt{
+    const disclosure=this.disclosureForOwner(c.id);
+    return {id:c.id,digest:c.digest,byteLength:c.byteLength,recordCount:Object.keys(c.recordRevisions).length,expiresAt:c.expiresAt,disclosure};
+  }
+  disclosureForOwner(id:string):DataContextReceipt["disclosure"]{
     const facts=this.db.prepare(`SELECT COALESCE(MAX(r.consumed=1),0) AS handed,
       COALESCE(MAX(r.consumed IS NOT NULL OR d.state IS NULL OR d.state NOT IN ('pending','cancelled')),0) AS uncertain,
       COALESCE(MAX(d.state='pending'),0) AS queued FROM personal_data_context_dispatches l
       LEFT JOIN personal_dispatches d ON d.id=l.dispatch_id
-      LEFT JOIN personal_data_reservations r ON r.dispatch_id=l.dispatch_id WHERE l.context_id=?`).get(c.id) as {handed:number;uncertain:number;queued:number};
+      LEFT JOIN personal_data_reservations r ON r.dispatch_id=l.dispatch_id WHERE l.context_id=?`).get(id) as {handed:number;uncertain:number;queued:number};
     // These are local durable facts; even a consumed permit cannot prove remote acceptance.
     const disclosure:DataContextReceipt["disclosure"]=facts.handed?"handed_to_host":facts.uncertain?"unknown":facts.queued?"queued":"not_sent";
-    return {id:c.id,digest:c.digest,byteLength:c.byteLength,recordCount:Object.keys(c.recordRevisions).length,expiresAt:c.expiresAt,disclosure};
+    return disclosure;
   }
   commitEnqueue(contextId:string,grant:DispatchGrantInput,dispatchId:string,time:number):void{
     const c=this.validate(contextId,grant,time);
@@ -148,9 +163,9 @@ export class PersonalDataAccess {
         intent:{id:`data:${contextId}`,...identity,recordRevisions:c.recordRevisions,expiresAt:c.expiresAt,maxCostMicros:0,payload:c.payload}};
     });
   }
-  private context(spaceId:string,id:string):DataCompiledContext{
+  private context(spaceId:string,id:string,allowQuarantined=false):DataCompiledContext{
     const row=this.db.prepare("SELECT * FROM personal_data_contexts WHERE id=? AND space_id=?").get(id,spaceId) as ContextRow|undefined;
-    if(!row||row.state!=="ready"||row.quarantined)fail("资料编译包已删除或隔离");
+    if(!row||row.state!=="ready"||row.quarantined&&!allowQuarantined)fail("资料编译包已删除或隔离");
     const item=this.vault.readCaseObject<DataCompiledContext>(spaceId,row.object_id),c=item?.value;
     if(!c||item!.revision!==1||c.id!==id||c.spaceId!==spaceId||c.caseId!==row.case_id||c.processorGrantId!==row.processor_grant_id||c.disclosureGrantId!==row.disclosure_grant_id||row.object_id!==`data-context:${id}`||c.digest!==dispatchEffectDigest(c.payload)||c.byteLength!==Buffer.byteLength(JSON.stringify(c.payload)))throw new ClientError("资料编译包身份或正文损坏",422);return c;
   }
@@ -181,7 +196,7 @@ export class PersonalDataAccess {
   }
   revoke(spaceId:string,id:string,revision:number,expected:PersonalWriteBoundary){return this.vault.withObservedTime(time=>this.db.transaction(()=>{
     this.active(expected);const g=this.grant(spaceId,id);if(g.revision!==revision)fail("资料授权版本已变化");if(g.state==="revoked")return g;
-    g.state="revoked";g.revision++;this.vault.writeCaseObject(spaceId,`data-grant:${id}`,g.revision,g);this.db.prepare("UPDATE personal_data_grants SET state='revoked',revision=? WHERE id=?").run(g.revision,id);
+    g.state="revoked";g.revision++;appendDataGrantHistory(this.db,this.vault,g);this.vault.writeCaseObject(spaceId,`data-grant:${id}`,g.revision,g);this.db.prepare("UPDATE personal_data_grants SET state='revoked',revision=? WHERE id=?").run(g.revision,id);
     const sequence=this.db.prepare("INSERT INTO personal_restrictions(kind,object_id,authority_epoch,created_at) VALUES('data.grant_revoked',?,?,?)").run(id,this.vault.status().authorityEpoch+1,time);
     this.db.prepare("UPDATE personal_vault SET authority_epoch=authority_epoch+1,restriction_sequence=?").run(Number(sequence.lastInsertRowid));
     this.db.prepare("UPDATE personal_dispatches SET state='cancelled',revision=revision+1,updated_at=? WHERE state='pending'").run(time);

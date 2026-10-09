@@ -1,6 +1,14 @@
 import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contracts/browser/owner";
 
 export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
+  if(method==="GET"&&path==="/v3/owner/personal/data-record-options")return "personal-data-record-options";
+  if(method==="GET"&&path==="/v3/owner/personal/data-grant-list")return "personal-data-grant-list";
+  if(method==="GET"&&path==="/v3/owner/personal/data-grant-budget")return "personal-data-grant-budget";
+  if(method==="GET"&&path==="/v3/owner/personal/data-grant-history")return "personal-data-grant-history";
+  if(method==="GET"&&path==="/v3/owner/personal/data-grant-version")return "personal-data-grant-version";
+  if(method==="GET"&&path==="/v3/owner/personal/data-context-list")return "personal-data-context-list";
+  if(method==="GET"&&path==="/v3/owner/personal/data-context-receipt")return "personal-data-context-receipt";
+  if(method==="GET"&&path==="/v3/owner/personal/data-principals")return "personal-data-principals";
   if(method==="POST"&&path==="/v3/owner/personal/decision-session")return "personal-decision-session";
   if(method==="GET"&&path==="/v3/owner/personal/mandate-budget")return "personal-mandate-budget";
   if(method==="POST"&&path==="/v3/owner/personal/mandate-preview")return "personal-mandate-preview";

@@ -1,0 +1,39 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-identities.test.ts (2 tests | 2 failed) 4369ms
+   × UPGRADE.T02.675 unchanged Case creation ACK retry stays idempotent after actual root replacement 2208ms
+   × UPGRADE.T02.676 erased native request source cannot resurrect under a different current root 2160ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-identities.test.ts > UPGRADE.T02.675 unchanged Case creation ACK retry stays idempotent after actual root replacement
+ClientError: 事项提交标识已使用或内容不同
+ ❯ Function.<anonymous> artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-cases.ts:70:124
+     68|       const existing = this.db.prepare("SELECT * FROM personal_cases W…
+     69|       if (existing) {
+     70|         if (existing.state === "deleted" || existing.space_id !== inpu…
+       |                                                                                                                            ^
+     71|         return this.get(input.spaceId,input.clientId);
+     72|       }
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-cases.ts:78:8
+ ❯ PersonalVault.withObservedTime artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:108:18
+ ❯ PersonalCases.create artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-cases.ts:65:23
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-identities.test.ts:13:454
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-identities.test.ts > UPGRADE.T02.676 erased native request source cannot resurrect under a different current root
+AssertionError: expected [Function] to throw an error
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-identities.test.ts:14:1265
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  03:12:42
+   Duration  5.39s (transform 322ms, setup 123ms, import 689ms, tests 4.37s, environment 0ms)
+

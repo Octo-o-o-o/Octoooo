@@ -5636,6 +5636,134 @@
       "sideEffects": [
         "Bounded authenticated retention graph batches; expired unreferenced ciphertext may be erased after seven-day grace; retained evidence and unknown budgets are never released; no external network effect"
       ]
+    },
+    {
+      "id": "personal.dataGrantList",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/data-grant-list",
+      "actor": "owner",
+      "useCase": "personal.dataGrantList",
+      "authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+      ]
+    },
+    {
+      "id": "personal.dataGrantBudget",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/data-grant-budget",
+      "actor": "owner",
+      "useCase": "personal.dataGrantBudget",
+      "authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+      ]
+    },
+    {
+      "id": "personal.dataGrantHistory",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/data-grant-history",
+      "actor": "owner",
+      "useCase": "personal.dataGrantHistory",
+      "authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+      ]
+    },
+    {
+      "id": "personal.dataGrantVersion",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/data-grant-version",
+      "actor": "owner",
+      "useCase": "personal.dataGrantVersion",
+      "authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+      ]
+    },
+    {
+      "id": "personal.dataContextList",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/data-context-list",
+      "actor": "owner",
+      "useCase": "personal.dataContextList",
+      "authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+      ]
+    },
+    {
+      "id": "personal.dataContextReceipt",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/data-context-receipt",
+      "actor": "owner",
+      "useCase": "personal.dataContextReceipt",
+      "authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+      ]
+    },
+    {
+      "id": "personal.dataPrincipals",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/data-principals",
+      "actor": "owner",
+      "useCase": "personal.dataPrincipals",
+      "authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+      ]
+    },
+    {
+      "id": "personal.dataRecordOptions",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/data-record-options",
+      "actor": "owner",
+      "useCase": "personal.dataRecordOptions",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+      "handler": "apps/gateway/src/gateway/personal-data-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Bounded volatile search; expose confirmed record metadata only, never text or source payload"
+      ]
     }
   ]
 }

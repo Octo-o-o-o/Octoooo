@@ -1,3 +1,4 @@
+import {PersonalDataOwner} from "./personal-data-owner.js";
 import { PersonalRecordDrafts, type PersonalEditorDraft } from "./personal-record-drafts.js";
 import type { DraftTarget } from "../shared/encrypted-drafts.js";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -20,6 +21,7 @@ const emptyDraft = () => ({ kind: "fact" as PersonalRecordKind, semanticKey: "",
 type Draft = ReturnType<typeof emptyDraft>;
 
 export function Personal({ client }: { client: OwnerClient }) {
+  const [dataOwner,setDataOwner]=useState(false);
   const [draftBusy,setDraftBusy]=useState(false);
   const [restoredTarget,setRestoredTarget]=useState<Extract<DraftTarget,{kind:"none"|"record"}>|null>(null);
   const [recoveryReview,setRecoveryReview]=useState<{message:string;current:PersonalRecord|null}|null>(null);
@@ -49,6 +51,7 @@ export function Personal({ client }: { client: OwnerClient }) {
   }
   function clearSearch() { cancelSearch(); setSearchResult(null); searchSnapshot.current = null; appliedQuery.current = ""; searchAttempts.current = 0; setPollPaused(false); setRecords([]); }
   function clearSensitive() {
+    setDataOwner(false);
     setDraftBusy(false);setRestoredTarget(null);setRecoveryReview(null);
     clearSearch();
     setRecords([]); setPreview(null); setSpaces([]); setSpaceId(""); activeSpace.current = "";
@@ -238,11 +241,13 @@ export function Personal({ client }: { client: OwnerClient }) {
     setMessage("已恢复本机草稿到编辑器；没有发送或保存为正式资料。");return true;
   }
   const unlocked = vault?.state === "unlocked";
+  if(dataOwner&&unlocked&&spaceId&&vault)return <PersonalDataOwner key={[vault.nodeId,spaceId].join(":")} client={client} spaceId={spaceId} status={vault} onBack={()=>setDataOwner(false)} invalidate={()=>{setDataOwner(false);if(!document.hidden)void run(async epoch=>{await load(epoch);if(epoch===generation.current)setMessage("权限已变化，旧授权页面已清除；请重新进入核对，不会恢复旧选择。");});}}/>;
   if (unlocked && spaceId && historyRecord) return <PersonalHistory client={client} spaceId={spaceId} recordId={historyRecord} onClose={() => setHistoryRecord(null)} />;
   return <section className="personal-page" aria-labelledby="personal-title">
     <header className="personal-heading"><div><p className="personal-eyebrow">ANYVIA · PERSONAL</p><h1 id="personal-title">{t("owner.personal.title")}</h1></div>
       <div className="personal-actions"><button className="btn" disabled={busy} onClick={() => void run(epoch => load(epoch, spaceId, query))}>{t("owner.personal.refresh")}</button>
         {vault?.initialized ? <button className="btn" onClick={lock}>{t("owner.personal.lock")}</button> : null}</div></header>
+    {unlocked&&spaceId&&<button className="btn" disabled={busy||draftBusy} onClick={()=>setDataOwner(true)}>管理资料读取与披露授权</button>}
     <p className="personal-notice">{t("owner.personal.boundary")}</p>
     <details><summary>当前资料节点</summary><p>连接地址：{client.base}</p><p>节点标识：{vault?.nodeId ?? "尚未创建资料库"}</p><p>资料保存在这个网关节点；此处不代表已启用跨设备同步或异地备份。</p></details>
     <p>默认草稿仅在页面内存。可明确启用本浏览器加密草稿并等待保存完成；后台、锁定或离开页面会清除明文。正式资料保存仍需另行点击。</p>

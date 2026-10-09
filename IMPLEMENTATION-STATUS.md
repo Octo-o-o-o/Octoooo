@@ -22,8 +22,8 @@
 | W01 | in_progress | 领域合同、安全不变量与威胁模型 |
 | W02 | in_progress | legacy 入口依赖解析/参考原型 lint 修复；工具链隔离实测；持久出站底座 |
 | W03 | in_progress | 已接生产 Owner API 的加密资料、来源/候选/删除/空间；TXT/Markdown/JSON 候选导入接线；完整性能、密钥和历史往返仍待完成 |
-| W04 | in_progress | Case 加密聚合、历史/控制、唯一 Grant 关联及 Owner HTTP/全页已接线；Obligation/本人结项已接线且已回归；Mandate完整管理/共享强认证、Human原生请求与维护已接线；真实compiler及完整原生UI故障旅程仍在实现 |
-| W05 | in_progress | 两类资料许可已正式接线；官方SDK双wire隔离兼容实测，真实MCP主体授权/资料消费仍待实现 |
+| W04 | in_progress | Case/Obligation/Mandate/Human正式接线；完整原生本人回应UI三引擎14pass4skip（软件UV仅Chromium）；真实query_status compiler与页面在实现，未真实账号验收 |
+| W05 | in_progress | 双资料授权、历史/预算/删除、正式Owner页面已接线；96项服务与三引擎通过；MCP安装OAuth与消费者正在实现 |
 | W06 | in_progress | 正式 React 个人资料与文件导入页面接真实 API，尚非完整首页/onboarding/成果 |
 | W07—W17 | not_started | 按冻结依赖推进，未以历史证据结项 |
 

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-data-principals:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "principals": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "providerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "installationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "hostKeyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "hostId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "connectionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "sessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "audience": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2251799813685247
+          },
+          "locality": {
+            "enum": [
+              "local",
+              "remote"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "providerId",
+          "installationId",
+          "hostKeyId",
+          "hostId",
+          "connectionId",
+          "sessionId",
+          "audience",
+          "revision",
+          "locality"
+        ]
+      }
+    },
+    "otherPrincipals": {
+      "const": "requires_trusted_registration"
+    },
+    "externalDelivery": {
+      "const": "not_attested"
+    }
+  },
+  "required": [
+    "principals",
+    "otherPrincipals",
+    "externalDelivery"
+  ]
+}

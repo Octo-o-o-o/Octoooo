@@ -1,0 +1,10 @@
+$ vitest run --config vitest.browser.config.ts "tests/personal-human-native-ui.test.ts" "--maxWorkers=1"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  3 passed (3)
+      Tests  14 passed | 4 skipped (18)
+   Start at  03:00:36
+   Duration  102.68s (transform 5.10s, setup 384ms, import 14.93s, tests 86.72s, environment 0ms)
+

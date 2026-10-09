@@ -7221,6 +7221,310 @@
           }
         ]
       }
+    },
+    "/v3/owner/personal/data-grant-list": {
+      "get": {
+        "operationId": "personal.dataGrantList",
+        "summary": "personal.dataGrantList",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.dataGrantList",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-data-grant-list.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/data-grant-budget": {
+      "get": {
+        "operationId": "personal.dataGrantBudget",
+        "summary": "personal.dataGrantBudget",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.dataGrantBudget",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-data-grant-budget.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/data-grant-history": {
+      "get": {
+        "operationId": "personal.dataGrantHistory",
+        "summary": "personal.dataGrantHistory",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.dataGrantHistory",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-data-grant-history.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/data-grant-version": {
+      "get": {
+        "operationId": "personal.dataGrantVersion",
+        "summary": "personal.dataGrantVersion",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.dataGrantVersion",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-data-grant-version.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/data-context-list": {
+      "get": {
+        "operationId": "personal.dataContextList",
+        "summary": "personal.dataContextList",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.dataContextList",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-data-context-list.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/data-context-receipt": {
+      "get": {
+        "operationId": "personal.dataContextReceipt",
+        "summary": "personal.dataContextReceipt",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.dataContextReceipt",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-data-context-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/data-principals": {
+      "get": {
+        "operationId": "personal.dataPrincipals",
+        "summary": "personal.dataPrincipals",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.dataPrincipals",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Observe persistent expiry high-water only; no business mutation, raw payload, new Grant, or network effect"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-data-principals.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/data-record-options": {
+      "get": {
+        "operationId": "personal.dataRecordOptions",
+        "summary": "personal.dataRecordOptions",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.dataRecordOptions",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-data-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Bounded volatile search; expose confirmed record metadata only, never text or source payload"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-data-record-options.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {

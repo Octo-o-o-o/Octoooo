@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-data-context-receipt:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "state": {
+          "const": "erased"
+        },
+        "disclosure": {
+          "enum": [
+            "not_sent",
+            "queued",
+            "unknown",
+            "handed_to_host"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "spaceId",
+        "state",
+        "disclosure"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "state": {
+          "enum": [
+            "retained",
+            "quarantined"
+          ]
+        },
+        "receipt": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "byteLength": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2251799813685247
+                },
+                "recordCount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2251799813685247
+                },
+                "expiresAt": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2251799813685247
+                },
+                "disclosure": {
+                  "enum": [
+                    "not_sent",
+                    "queued",
+                    "unknown",
+                    "handed_to_host"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "digest",
+                "byteLength",
+                "recordCount",
+                "expiresAt",
+                "disclosure"
+              ]
+            },
+            {
+              "$ref": "urn:octoooo:schema:owner-personal-dispatch:1"
+            }
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "caseId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "processingPurpose": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "recordRevisions": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 100,
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2251799813685247
+              }
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "text",
+                  "kind",
+                  "semanticKey",
+                  "validUntil"
+                ]
+              }
+            },
+            "processorGrantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "disclosureGrantId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "recipient": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "providerId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "installationId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "hostKeyId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "hostId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "sessionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "audience": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2251799813685247
+                },
+                "locality": {
+                  "enum": [
+                    "local",
+                    "remote"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "providerId",
+                "installationId",
+                "hostKeyId",
+                "hostId",
+                "connectionId",
+                "sessionId",
+                "audience",
+                "revision",
+                "locality"
+              ]
+            }
+          },
+          "required": [
+            "caseId",
+            "processingPurpose",
+            "recordRevisions",
+            "fields",
+            "processorGrantId",
+            "disclosureGrantId",
+            "recipient"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "spaceId",
+        "state",
+        "receipt",
+        "scope"
+      ]
+    }
+  ]
+}

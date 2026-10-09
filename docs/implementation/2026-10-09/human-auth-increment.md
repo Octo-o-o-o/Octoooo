@@ -21,3 +21,8 @@ Owner新增完整待回应页面、Case来源绑定分页、原始问题/批准�
 原始review快照173成员ZIP已逐成员SHA/CRC核验，evidence/human-auth/review-snapshots.zip，SHA256 e277e4c0c2ee7d7963ffbc07aa7f9f0e21f8e35a9f62e0c45e57d65c4fb117d5。它是应用前快照，后续LF/fixture/port窄修以正式源码和运行记录为准。
 
 182837617675Z全lint稳定通过；182954634231Z十文件74/74稳定通过，182954634962Z类型稳定通过。根新增T03.590畸形credential id真实触发内部TypeError：183112初轮误用statusCode字段，改为实际status后183149305461Z仍真实红；新增输入身份结构400拒绝，保留challenge并允许合法原响应继续，183213278566Z三文件19/19稳定通过。未以这一局部结果宣称整体gate通过。
+
+
+190033084310Z正式完整原生旅程三引擎14pass/4skip，source/artifact均稳定；190124337615Z类型稳定通过。真实Owner登录→登记专属stdio profile→prepare/inspect/adopt→Case来源绑定→原生事件→全页回应→唯一Dispatch worker→实际子进程stdin JSONRPC。覆盖已读/稍后不回应、拒绝、完整问题修改、软件UV确切批准、原生请求修订、两真实浏览器cookie同时抢答仅一出站、解除绑定停止旧epoch；source resolved 不标为执行完成，无ACK保持unknown不重放。671/672仅Chromium CDP可运行，FF/WebKit共4明确skip；合成原生子进程不代表真实Codex账户，软件UV不代表物理设备。
+
+此前184712三引擎12pass4skip2fail（freeze尚未实际完成就修改源）、185129十三pass4skip1fail（等待胜方消费后败方已被正确轮询失效），实际时序修正后185727隔离14pass4skip但根同期更改台账sourceChanged=true；这些失败均保留。根集成原三文件原始hash核对，配置三方合并；只将截图输出改为test-results按Case UUID区分，防止覆盖前例。正式390px截图已目视检查，原始包和14张正式截图归档 evidence/human-native/review-and-formal-browser.zip，逐成员hash/CRC核验。品牌/非开发者体验、真实账户与实体UV仍需后续验收。

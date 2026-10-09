@@ -1,3 +1,4 @@
+import {assertDataGrantTombstone,eraseDataGrantHistory} from "./data-grant-history.js";
 import type Database from "better-sqlite3";
 import type { DataGrant, DataCompiledContext } from "./data-access-types.js";
 import { ClientError } from "../../modules/shared/client-error.js";
@@ -19,11 +20,12 @@ export function erasePersonalDataScope(db:Database.Database,vault:DataCleanupVau
     if(!c||c.id!==row.id||c.spaceId!==row.space_id||c.caseId!==row.case_id||row.object_id!==`data-context:${c.id}`)throw new ClientError("资料包删除归属损坏",422);
     if(c.caseId===scope.caseId||Object.keys(c.recordRevisions).some(id=>ids.has(id))){vault.eraseCaseObject(c.spaceId,row.object_id);db.prepare("UPDATE personal_data_contexts SET state='erased' WHERE id=?").run(c.id);db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('data.context_erased',?,1,?)").run(c.id,time);}
   }
-  for(const row of rows<{id:string;space_id:string;object_id:string;revision:number;state:string}>("personal_data_grants")){
+  for(const row of rows<{id:string;space_id:string;object_id:string;revision:number;state:string;erased:number}>("personal_data_grants")){
 
+    if(row.erased){assertDataGrantTombstone(db,vault,row);continue;}
     const item=vault.readCaseObject<DataGrant>(row.space_id,row.object_id),g=item?.value;
     if(!g||g.id!==row.id||g.spaceId!==row.space_id||g.revision!==row.revision||g.state!==row.state||row.object_id!==`data-grant:${g.id}`)throw new ClientError("资料授权删除归属损坏",422);
-    if(g.state==="active"&&(g.caseId===scope.caseId||Object.keys(g.recordRevisions).some(id=>ids.has(id)))){g.state="revoked";g.revision++;vault.writeCaseObject(g.spaceId,row.object_id,g.revision,g);db.prepare("UPDATE personal_data_grants SET state='revoked',revision=? WHERE id=?").run(g.revision,g.id);db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('data.grant_restricted',?,?,?)").run(g.id,g.revision,time);}
+    if(g.caseId===scope.caseId||Object.keys(g.recordRevisions).some(id=>ids.has(id))){eraseDataGrantHistory(db,vault,g,time);db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('data.grant_scope_erased',?,?,?)").run(g.id,g.revision,time);}
   }
   // Enumerate AEAD namespace independently: a legacy writer may have removed projection and reference rows.
   let after="";for(;;){const batch=db.prepare("SELECT id,space_id FROM personal_objects WHERE kind='case' AND state='active' AND id>? AND substr(id,1,13)='data-context:' ORDER BY id LIMIT 32").all(after) as Array<{id:string;space_id:string}>;if(!batch.length)break;
@@ -32,6 +34,8 @@ export function erasePersonalDataScope(db:Database.Database,vault:DataCleanupVau
       if(c.caseId===scope.caseId||Object.keys(c.recordRevisions).some(id=>ids.has(id))){vault.eraseCaseObject(c.spaceId,row.id);db.prepare("UPDATE personal_data_contexts SET state='erased' WHERE id=?").run(c.id);db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('data.orphan_context_erased',?,1,?)").run(c.id,time);}
     }
   }
+  // Grant/history ownership is authenticated independently of mutable references.
+  for(const prefix of ["data-grant:","case-revision:data-grant:"]){let cursor=prefix;for(;;){const batch=db.prepare("SELECT id,space_id FROM personal_objects WHERE id>? AND id<? AND kind='case' AND state='active' ORDER BY id LIMIT 32").all(cursor,prefix+"\uffff") as Array<{id:string;space_id:string}>;if(!batch.length)break;for(const row of batch){cursor=row.id;const live=db.prepare("SELECT state,envelope FROM personal_objects WHERE id=?").get(row.id) as {state:string;envelope:string}|undefined;if(live?.state==="deleted"&&live.envelope==="")continue;const item=vault.readCaseObject<DataGrant>(row.space_id,row.id),g=item?.value;if(!g||g.spaceId!==row.space_id||row.id!==(prefix==="data-grant:"?`data-grant:${g.id}`:`case-revision:data-grant:${g.id}:${g.revision}`)||!g.recordRevisions||typeof g.recordRevisions!=="object")throw new ClientError("孤立授权历史归属损坏",422);if(g.caseId===scope.caseId||Object.keys(g.recordRevisions).some(id=>ids.has(id)))eraseDataGrantHistory(db,vault,g,time);}}}
   // All pending effects are already cancelled by the surrounding vault/Case restriction transaction.
   // admitted/unknown and data reservations remain charged until truthful reconciliation.
 }

@@ -1,0 +1,10 @@
+$ vitest run --config vitest.browser.config.ts "tests/personal-data-owner-ui.test.ts" "--maxWorkers=1"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  3 passed (3)
+      Tests  3 passed (3)
+   Start at  03:07:58
+   Duration  34.47s (transform 5.89s, setup 320ms, import 18.08s, tests 15.39s, environment 0ms)
+

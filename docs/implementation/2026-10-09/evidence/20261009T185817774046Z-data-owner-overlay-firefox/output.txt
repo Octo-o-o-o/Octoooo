@@ -1,0 +1,22 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/personal-data-owner-development/personal-data-owner-ui.test.ts (1 test | 1 failed) 60022ms
+   × UPGRADE.T04.651 real Owner dual grants use exact selected versions and never auto enqueue 60020ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/personal-data-owner-development/personal-data-owner-ui.test.ts > UPGRADE.T04.651 real Owner dual grants use exact selected versions and never auto enqueue
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ artifacts/personal-data-owner-development/personal-data-owner-ui.test.ts:10:1
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  02:58:20
+   Duration  65.69s (transform 1.89s, setup 228ms, import 5.15s, tests 60.02s, environment 0ms)
+

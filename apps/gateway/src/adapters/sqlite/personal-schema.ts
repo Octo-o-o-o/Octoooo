@@ -1,9 +1,13 @@
+import {migratePersonalDataOwner} from "./personal-data-owner-schema.js";
 import {migratePersonalAuthMaintenance} from "./personal-auth-maintenance-schema.js";
 import { migrateMandateReviewSchema } from "./mandate-review-schema.js";
 import type Database from "better-sqlite3";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+ {table:"personal_data_owner_migrations",content:"metadata_only",restore:"retain"},
+ {table:"personal_data_history_heads",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_data_grant_versions",content:"encrypted_reference",restore:"retain"},
  {table:"personal_mandate_challenges",content:"encrypted_reference",restore:"quarantine"},
 {table:"personal_auth_gc_sequence",content:"metadata_only",restore:"retain"},
 {table:"personal_auth_gc_state",content:"metadata_only",restore:"retain"},
@@ -203,6 +207,7 @@ CREATE TRIGGER IF NOT EXISTS personal_data_context_identity BEFORE UPDATE ON per
   }
   db.prepare("UPDATE personal_vault_clock SET high_water=? WHERE singleton=1 AND high_water<?").run(floor, floor);
   migratePersonalHistory(db);
+  migratePersonalDataOwner(db);
 }
 
 function migratePersonalHistory(db: Database.Database): void {
