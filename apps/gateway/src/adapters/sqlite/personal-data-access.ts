@@ -126,13 +126,13 @@ export class PersonalDataAccess {
     return {id:c.id,digest:c.digest,byteLength:c.byteLength,recordCount:Object.keys(c.recordRevisions).length,expiresAt:c.expiresAt,disclosure};
   }
   disclosureForOwner(id:string):DataContextReceipt["disclosure"]{
-    const facts=this.db.prepare(`SELECT COALESCE(MAX(r.consumed=1),0) AS handed,
-      COALESCE(MAX(r.consumed IS NOT NULL OR d.state IS NULL OR d.state NOT IN ('pending','cancelled')),0) AS uncertain,
+    const facts=this.db.prepare(`SELECT COALESCE(MAX(r.consumed IS NOT NULL OR d.state IS NULL OR d.state NOT IN ('pending','cancelled')),0) AS uncertain,
       COALESCE(MAX(d.state='pending'),0) AS queued FROM personal_data_context_dispatches l
       LEFT JOIN personal_dispatches d ON d.id=l.dispatch_id
-      LEFT JOIN personal_data_reservations r ON r.dispatch_id=l.dispatch_id WHERE l.context_id=?`).get(id) as {handed:number;uncertain:number;queued:number};
-    // These are local durable facts; even a consumed permit cannot prove remote acceptance.
-    const disclosure:DataContextReceipt["disclosure"]=facts.handed?"handed_to_host":facts.uncertain?"unknown":facts.queued?"queued":"not_sent";
+      LEFT JOIN personal_data_reservations r ON r.dispatch_id=l.dispatch_id WHERE l.context_id=?`).get(id) as {uncertain:number;queued:number};
+    // Consuming a permit only releases bytes to an internal adapter. Neither that bit nor legacy
+    // data.disclosure_handed_to_host audit labels prove that the authenticated recipient accepted them.
+    const disclosure:DataContextReceipt["disclosure"]=facts.uncertain?"unknown":facts.queued?"queued":"not_sent";
     return disclosure;
   }
   commitEnqueue(contextId:string,grant:DispatchGrantInput,dispatchId:string,time:number):void{
@@ -215,7 +215,7 @@ export class PersonalDataAccess {
   consume(contextId:string,grant:DispatchGrantInput,dispatchId:string,time:number){
     const c=this.validate(contextId,grant,time),row=this.db.prepare("SELECT context_id,grant_id,byte_length,consumed FROM personal_data_reservations WHERE dispatch_id=?").get(dispatchId) as {context_id:string;grant_id:string;byte_length:number;consumed:number}|undefined;
     if(!row||row.context_id!==c.id||row.grant_id!==c.disclosureGrantId||row.byte_length!==c.byteLength||row.consumed)fail("资料披露预留已消费或不匹配");
-    this.db.prepare("UPDATE personal_data_reservations SET consumed=1 WHERE dispatch_id=? AND consumed=0").run(dispatchId);this.audit("data.disclosure_handed_to_host",dispatchId,1,time);
+    this.db.prepare("UPDATE personal_data_reservations SET consumed=1 WHERE dispatch_id=? AND consumed=0").run(dispatchId);this.audit("data.disclosure_released_to_adapter",dispatchId,1,time);
     // Reservation deliberately remains charged. A host handoff is not proof of remote use or non-execution.
   }
   revoke(spaceId:string,id:string,revision:number,expected:PersonalWriteBoundary){return this.vault.withObservedTime(time=>this.db.transaction(()=>{

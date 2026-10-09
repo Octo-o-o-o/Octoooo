@@ -114,10 +114,10 @@ it("UPGRADE.T04.616 lock between admission and host consume releases no data or 
  expect(()=>f.dispatch.consumePermit(intent.id,host,a.permit!.token)).toThrow();expect(f.db.prepare("SELECT uses_reserved FROM personal_data_budget WHERE grant_id=?").get(f.disclosure.id)).toEqual({uses_reserved:1});
 }finally{f.close();}});
 
-it.each(["queued","unknown","handed_to_host"] as const)("UPGRADE.T04.630 repeated compilation reports actual %s handoff state, never a false not-sent receipt",async phase=>{const f=await fixture();try{
+it.each(["queued","unknown","consumed"] as const)("UPGRADE.T04.630 repeated compilation reports actual %s handoff state, never a false not-sent receipt",async phase=>{const f=await fixture();try{
  const input=f.compile(),context=f.data.compile(input,f.boundary()),intent=f.data.enqueue(f.dispatch,"unified",context.id,f.boundary()),host={hostId:"synthetic-host",connectionId:"synthetic-connection"};
- if(phase!=="queued"){const admitted=f.dispatch.admit(intent.id,host);if(phase==="handed_to_host")f.dispatch.consumePermit(intent.id,host,admitted.permit!.token);else f.dispatch.markUnknown(intent.id,host);}
- expect(f.data.compile(input,f.boundary()).disclosure).toBe(phase);
+ if(phase!=="queued"){const admitted=f.dispatch.admit(intent.id,host);if(phase==="consumed")f.dispatch.consumePermit(intent.id,host,admitted.permit!.token);else f.dispatch.markUnknown(intent.id,host);}
+ expect(f.data.compile(input,f.boundary()).disclosure).toBe(phase==="consumed"?"unknown":phase);
 }finally{f.close();}});
 
 it("UPGRADE.T04.631 failed disclosure audit rolls back queue, grant and receipt relationship together",async()=>{const f=await fixture();try{

@@ -1,0 +1,118 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts (8 tests | 7 failed) 2730ms
+   × UPGRADE.T02.652 rotation prepare persists encrypted journal, disables ordinary use, resumes inventory after real SQLite reopen 408ms
+   × UPGRADE.T02.654 durable shadow batches replace real history DEKs and reject tampered shadow before any activation 304ms
+   × UPGRADE.T02.655 preactivation cancellation erases managed staged keys but keeps original recovery, original records and tightened authority 300ms
+   × UPGRADE.T02.656 source key staging retains legacy suppression capability explicitly and creates independent current MAC key 293ms
+   × UPGRADE.T02.659 activation is atomic and bounded retirement preserves real history invariants across SQLite restart 406ms
+   × UPGRADE.T02.660 complete object retirement unlocks only new recovery and retains real deleted-source suppression 300ms
+   × UPGRADE.T02.662 real asynchronous recovery proof cannot commit a batch after vault generation changes 311ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts > UPGRADE.T02.652 rotation prepare persists encrypted journal, disables ordinary use, resumes inventory after real SQLite reopen
+SqliteError: no such column: id
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ PersonalKeyRotationJournal.restrictionStep artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:45:25
+
+ ❯ Function.<anonymous> artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:82:134
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:96:7
+ ❯ PersonalVault.withObservedTime artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ PersonalKeyRotationJournal.prepare artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:71:15
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts:14:234
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts > UPGRADE.T02.654 durable shadow batches replace real history DEKs and reject tampered shadow before any activation
+SqliteError: no such column: id
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ PersonalKeyRotationJournal.restrictionStep artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:45:25
+
+ ❯ Function.<anonymous> artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:82:134
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:96:7
+ ❯ PersonalVault.withObservedTime artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ PersonalKeyRotationJournal.prepare artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:71:15
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts:25:361
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts > UPGRADE.T02.655 preactivation cancellation erases managed staged keys but keeps original recovery, original records and tightened authority
+SqliteError: no such column: id
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ PersonalKeyRotationJournal.restrictionStep artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:45:25
+
+ ❯ Function.<anonymous> artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:82:134
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:96:7
+ ❯ PersonalVault.withObservedTime artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ PersonalKeyRotationJournal.prepare artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:71:15
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts:33:224
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts > UPGRADE.T02.656 source key staging retains legacy suppression capability explicitly and creates independent current MAC key
+SqliteError: no such column: id
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ PersonalKeyRotationJournal.restrictionStep artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:45:25
+
+ ❯ Function.<anonymous> artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:82:134
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:96:7
+ ❯ PersonalVault.withObservedTime artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ PersonalKeyRotationJournal.prepare artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:71:15
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts:36:194
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts > UPGRADE.T02.659 activation is atomic and bounded retirement preserves real history invariants across SQLite restart
+SqliteError: no such column: id
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ PersonalKeyRotationJournal.restrictionStep artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:45:25
+
+ ❯ Function.<anonymous> artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:82:134
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:96:7
+ ❯ PersonalVault.withObservedTime artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ PersonalKeyRotationJournal.prepare artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:71:15
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts:40:320
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts > UPGRADE.T02.660 complete object retirement unlocks only new recovery and retains real deleted-source suppression
+SqliteError: no such column: id
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ PersonalKeyRotationJournal.restrictionStep artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:45:25
+
+ ❯ Function.<anonymous> artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:82:134
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:96:7
+ ❯ PersonalVault.withObservedTime artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ PersonalKeyRotationJournal.prepare artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:71:15
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts:46:406
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts > UPGRADE.T02.662 real asynchronous recovery proof cannot commit a batch after vault generation changes
+SqliteError: no such column: id
+ ❯ Database.prepare node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ PersonalKeyRotationJournal.restrictionStep artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:45:25
+
+ ❯ Function.<anonymous> artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:82:134
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:96:7
+ ❯ PersonalVault.withObservedTime artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ PersonalKeyRotationJournal.prepare artifacts/personal-key-rotation-development/runtime/src/adapters/sqlite/personal-key-rotation-journal.ts:71:15
+ ❯ artifacts/personal-key-rotation-development/tests/personal-key-rotation-journal.test.ts:50:194
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 1 passed (8)
+   Start at  03:56:43
+   Duration  3.65s (transform 298ms, setup 134ms, import 593ms, tests 2.73s, environment 0ms)
+

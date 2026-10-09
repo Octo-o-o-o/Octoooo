@@ -31,3 +31,9 @@ CLI `octo mcp-stdio` 是同一授权 HTTP 消费者的本地 stdio 桥。凭据�
 保留测试配置缺陷的失败证据：首个修复probe把DataAccess指向旧身份快照，拒绝路径可因缺新方法而误绿；随后成功路径立即揭露错误，未采用该结果作为修复证明。完整复验使用当前正式DataAccess，仅叠加尚未正式合入身份包的窄 audience/principal 规则。原身份快照不可变，整合正式身份后仍需完整 Gateway Node/Fastify 复验。
 
 最终交付修复独立审查快照 final-handoff-review.zip：13成员，SHA256 e696249ed3fca73ee21b920a1276eda699baaf80e61825aea75146adf58645ea；正文源码与修复报告列明hash逐一匹配，已验证成员摘要和ZIP CRC。
+
+## 独立审查 MCP-REV02：交付状态诚实性
+
+200127482005Z 原始 T04.785 红例：HTTP409且正文未释放，Owner仍显示handed_to_host。已统一改为 permit 消费仅证明内部 adapter 获得一次性正文，Owner 显示 unknown；audit 新名为 released_to_adapter，旧 audit 名称不能作为接收证据。没有按 provider 前缀例外，没有新授权、退款或自动重试；HTTP finish 同样不证明远端接收。
+
+200316764128Z-mcp-handoff-owner-semantics-full-regression：资料服务/Owner/HTTP/擦除39项，独立780—786七项及原MCP16项，共62项通过，类型/lint通过，源码与制品稳定。630/645旧测试把消费视为宿主接收的错误oracle已纠正。受认证接收方对精确dispatch/binding/digest的回执工具仍未实现，保留W05未完成；成功HTTP返回后也不会伪造远端已接收状态。

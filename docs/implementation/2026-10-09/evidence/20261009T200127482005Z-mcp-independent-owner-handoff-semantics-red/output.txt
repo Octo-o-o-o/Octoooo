@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+stderr | artifacts/w05-mcp-independent-review/review.test.ts > UPGRADE.T04.785 Owner receipt must not report matched-host handoff when final HTTP expiry prevented every payload byte
+responseMode: 'json' drops mid-call notifications. subscriptions/listen streams are always served over SSE regardless; other notifications emitted before a result are dropped.
+
+stdout | artifacts/w05-mcp-independent-review/review.test.ts > UPGRADE.T04.785 Owner receipt must not report matched-host handoff when final HTTP expiry prevented every payload byte
+{"httpStatus":409,"disclosure":"handed_to_host","budget":{"spaceId":"unified","id":"9e0c4370-eaf5-42e3-ba8e-1b194a894c35","grantRevision":1,"maxUses":1,"maxBytes":65536,"uses_reserved":1,"bytes_reserved":145,"uses_consumed":0,"bytes_consumed":0}}
+
+ ❯ artifacts/w05-mcp-independent-review/review.test.ts (6 tests | 1 failed | 5 skipped) 276ms
+   × UPGRADE.T04.785 Owner receipt must not report matched-host handoff when final HTTP expiry prevented every payload byte 275ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w05-mcp-independent-review/review.test.ts > UPGRADE.T04.785 Owner receipt must not report matched-host handoff when final HTTP expiry prevented every payload byte
+AssertionError: expected 'handed_to_host' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "handed_to_host"
+
+ ❯ artifacts/w05-mcp-independent-review/review.test.ts:44:997
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  04:01:30
+   Duration  1.49s (transform 414ms, setup 131ms, import 848ms, tests 276ms, environment 0ms)
+
