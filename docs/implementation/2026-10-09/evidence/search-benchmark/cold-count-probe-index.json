@@ -1,0 +1,38 @@
+{
+  "archive": "cold-count-probe.zip",
+  "bytes": 337065,
+  "sha256": "8bd019ce0cdfcad6ce75fcf0fb51c324aac2875f677e6392299b7cb2f52660d8",
+  "crcAndEveryMemberShaVerified": true,
+  "members": [
+    {
+      "path": "artifacts/complete-upgrade-search-plan/2026-10-09T14-54-01-138Z/diagnostic.json",
+      "bytes": 7040,
+      "sha256": "19496d75bd8e2436ac839915231b06425af15e7a5fe67b8f9323bbb9f3b4ec00"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-plan/cold-count-probe.ts",
+      "bytes": 6621,
+      "sha256": "5f4adfebba16a75f403c6f5cb539c3882ff5d570f5f71aa36cf524251ecc0107"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-plan/explain.cjs",
+      "bytes": 1738,
+      "sha256": "9619d72d7b7b56aed0aa8f471072126bea75c8db1667228e98d5a95356f107f4"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-plan/query-plan.json",
+      "bytes": 13756,
+      "sha256": "c8034e3e921ca6d1df9cc81ce459362e25946a10c379da8e04ca66d6d2cee6fc"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T145357601834Z-search-cold-count-probe/output.log",
+      "bytes": 592,
+      "sha256": "090fe87fa88be71c7a04fb3dfdf14cbf4982e0f1cdd5cfdc935519c2d940f1c4"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T145357601834Z-search-cold-count-probe/result.json",
+      "bytes": 894623,
+      "sha256": "70f7558d0d4e9a2ca7e4c5d385ff97b25403277a40ff2151ef3925ad02950373"
+    }
+  ]
+}

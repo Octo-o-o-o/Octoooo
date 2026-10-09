@@ -8,6 +8,7 @@ interface Entry { id: string; transport: string; method?: string; entry: string;
 type Json = Record<string, unknown>;
 const reference = (name: string) => ({ $ref: `../contracts/${name}.schema.json` });
 const responseContracts: Record<string, string> = {
+  "personal.localUnlockStatus": "owner/personal-local-unlock", "personal.localUnlockManage": "owner/personal-local-unlock",
   "personal.attachmentLinks": "owner/personal-attachment-links", "personal.changeAttachmentLinks": "owner/personal-attachment-links",
   "personal.attachments": "owner/personal-attachments", "personal.prepareAttachment": "owner/personal-attachment",
   "personal.uploadAttachment": "owner/personal-attachment", "personal.deleteAttachment": "owner/personal-attachment-deletion",
@@ -72,10 +73,12 @@ function contractLinks(root: string, path: string): Json {
     fixtures = ["protocol/docs/contracts/source-delivery/fixtures.json", "protocol/docs/contracts/source-delivery/jcs-vectors.json"];
   } else if (path.startsWith("owner/personal-")) {
     consumers = ["apps/gateway/src/gateway/personal-http.ts", "apps/web/src/owner/client.ts", "apps/web/src/owner/responses.ts"];
-    tests = path.includes("attachment") ? ["tests/personal-attachments.test.ts", "tests/personal-attachments-gateway.test.ts", "tests/personal-attachments-ui.test.ts"]
+    tests = path.includes("local-unlock") ? ["tests/personal-local-unlock.test.ts", "tests/personal-local-unlock-gateway.test.ts", "tests/personal-local-unlock-ui.test.ts"]
+      : path.includes("attachment") ? ["tests/personal-attachments.test.ts", "tests/personal-attachments-gateway.test.ts", "tests/personal-attachments-ui.test.ts"]
       : path.includes("record-search") ? ["tests/personal-search.test.ts", "tests/personal-search-gateway.test.ts", "tests/personal-search-ui.test.ts"]
       : path.includes("record-history") || path.includes("record-version") ? ["tests/personal-history.test.ts", "tests/personal-history-gateway.test.ts", "tests/personal-history-ui.test.ts"]
       : path.includes("dispatch") ? ["tests/personal-dispatch.test.ts", "tests/personal-dispatch-gateway.test.ts"]
+      : path.includes("export") ? ["tests/personal-export.test.ts", "tests/personal-export-gateway.test.ts", "tests/personal-export-ui.test.ts", "tests/personal-vault-ui.test.ts"]
       : path.includes("import") ? ["tests/personal-import.test.ts", "tests/personal-import-gateway.test.ts", "tests/personal-import-review.test.ts", "tests/personal-import-ui.test.ts"]
       : ["tests/personal-vault.test.ts", "tests/personal-vault-gateway.test.ts", "tests/personal-vault-ui.test.ts"];
   } else if (path.startsWith("owner/")) {
@@ -144,6 +147,9 @@ export function apiDocuments(root: string): Record<string, Json> {
       operation.responses = { [entry.method === "PUT" ? "201" : "200"]: { description: "Durably accepted receipt", content: { "application/json": { schema: reference(schema!) } } },
         ...(entry.method === "PUT" ? { "200": { description: "Original accepted receipt", content: { "application/json": { schema: reference(schema!) } } } } : {}),
         default: { description: "Closed stable error, no negative acceptance inference", content: { "application/json": { schema: reference("source-delivery/error") } } } };
+    }
+    if (entry.useCase === "personal.downloadExport") {
+      operation.responses = { "200": { description: "Current readable JSON or Markdown stream; plaintext, no historical restoration or action authority. Incomplete transport is not a completed export.", content: { "application/octet-stream": { schema: { type: "string", format: "binary" } } } }, default: { description: "Owner, vault, scope or snapshot rejected." } };
     }
     if (entry.useCase === "personal.downloadAttachment") {
       operation.responses = { "200": { description: "Authenticated original file stream; truncation or authentication failure is not a completed download.", content: { "application/octet-stream": { schema: { type: "string", format: "binary" } } } }, default: { description: "Owner, vault, scope, revision or storage check rejected." } };

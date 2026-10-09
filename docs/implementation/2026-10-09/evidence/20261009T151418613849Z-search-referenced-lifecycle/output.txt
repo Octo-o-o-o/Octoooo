@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/personal-search-lifecycle.test.ts" "tests/personal-clock-review.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  23:14:21
+   Duration  1.56s (transform 263ms, setup 281ms, import 242ms, tests 2.03s, environment 0ms)
+

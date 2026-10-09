@@ -1,0 +1,10 @@
+{"index":0,"verifiedBytes":1073741824,"elapsedMs":20653.5935,"restored":false}
+{"index":1,"verifiedBytes":1073741824,"elapsedMs":19711.09049999999,"restored":false}
+{"index":2,"verifiedBytes":1073741824,"elapsedMs":20123.40800000001,"restored":false}
+{"index":3,"verifiedBytes":1073741824,"elapsedMs":19085.558300000004,"restored":false}
+{"index":4,"verifiedBytes":1073741824,"elapsedMs":19474.080799999996,"restored":false}
+{"index":5,"verifiedBytes":1073741824,"elapsedMs":26740.733200000002,"restored":false}
+{"index":6,"verifiedBytes":1073741824,"elapsedMs":20544.58190000002,"restored":false}
+{"index":7,"verifiedBytes":1073741824,"elapsedMs":19166.77900000001,"restored":false}
+{"index":8,"verifiedBytes":1073741824,"elapsedMs":20126.6722,"restored":false}
+{"index":9,"verifiedBytes":1073741824,"elapsedMs":19465.89109999998,"restored":false}

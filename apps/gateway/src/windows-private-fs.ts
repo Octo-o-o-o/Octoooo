@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 
 interface NativePrivateFs {
+  protectLocal(input: Buffer, entropy: Buffer): Buffer;
+  unprotectLocal(input: Buffer, entropy: Buffer): Buffer;
   inspect(path: string): boolean;
   remove(path: string, expectedIno: string, directory: boolean, volume: number): void;
   open(path: string, flags: number): number;
@@ -123,4 +125,18 @@ export function removePrivateSync(path: string, expected: { ino: number | bigint
     (typeof expected.ino !== "bigint" && (typeof expected.ino !== "number" || !Number.isSafeInteger(expected.ino))) || expected.ino < 0) throw new Error("Invalid removal identity");
   if (process.platform !== "win32") throw Object.assign(new Error("Handle-bound private removal unavailable on this platform"), { code: "ENOTSUP" });
   binding().remove(resolve(path), String(expected.ino), expected.type === "directory", expected.dev);
+}
+
+export function protectLocal(input: Buffer, entropy: Buffer): Buffer {
+  if (process.platform !== "win32") throw new Error("OS local protection unavailable");
+  return binding().protectLocal(input, entropy);
+}
+export function unprotectLocal(input: Buffer, entropy: Buffer): Buffer {
+  if (process.platform !== "win32") throw new Error("OS local protection unavailable");
+  return binding().unprotectLocal(input, entropy);
+}
+
+export function localProtectionAvailable(): boolean {
+  if (process.platform !== "win32") return false;
+  try { const value = binding(); return typeof value.protectLocal === "function" && typeof value.unprotectLocal === "function"; } catch { return false; }
 }

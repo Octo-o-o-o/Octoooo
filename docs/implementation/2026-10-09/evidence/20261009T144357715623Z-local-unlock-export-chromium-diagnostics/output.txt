@@ -1,0 +1,54 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-export-ui.test.ts (4 tests | 1 failed | 3 skipped) 6193ms
+   × UPGRADE.T02.981 lock cancels an incomplete genuine export without a download or success claim 6191ms
+ ❯ |chromium| tests/personal-local-unlock-ui.test.ts (3 tests | 2 failed | 1 skipped) 32324ms
+   × UPGRADE.T02.960 unavailable local unlock remains honest and recovery phrase stays usable 16282ms
+   × UPGRADE.T02.961 real Windows DPAPI opt-in, explicit use and locked revoke work from Owner UI 16041ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-export-ui.test.ts > UPGRADE.T02.981 lock cancels an incomplete genuine export without a download or success claim
+Error: Export first-byte barrier not reached: ["OPTIONS /v1/devices","OPTIONS /v1/pairings","response OPTIONS /v1/devices 204","GET /v1/devices","response OPTIONS /v1/pairings 204","GET /v1/pairings","response GET /v1/devices 200","response GET /v1/pairings 200","OPTIONS /v3/owner/personal/vault","response OPTIONS /v3/owner/personal/vault 204","GET /v3/owner/personal/vault","response GET /v3/owner/personal/vault 200","OPTIONS /v3/owner/personal/spaces","response OPTIONS /v3/owner/personal/spaces 204","GET /v3/owner/personal/spaces","OPTIONS /v3/owner/personal/local-unlock","response GET /v3/owner/personal/spaces 200","response OPTIONS /v3/owner/personal/local-unlock 204","GET /v3/owner/personal/local-unlock","OPTIONS /v3/owner/personal/record-search?spaceId=unified&query=&limit=20&includeInactive=true","response GET /v3/owner/personal/local-unlock 200","OPTIONS /v3/owner/personal/attachments?spaceId=unified&limit=20","response OPTIONS /v3/owner/personal/record-search?spaceId=unified&query=&limit=20&includeInactive=true 204","response OPTIONS /v3/owner/personal/attachments?spaceId=unified&limit=20 204","GET /v3/owner/personal/record-search?spaceId=unified&query=&limit=20&includeInactive=true","GET /v3/owner/personal/attachments?spaceId=unified&limit=20","response GET /v3/owner/personal/record-search?spaceId=unified&query=&limit=20&includeInactive=true 200","response GET /v3/owner/personal/attachments?spaceId=unified&limit=20 200","OPTIONS /v3/owner/personal/export-content?spaceId=unified&format=json","response OPTIONS /v3/owner/personal/export-content?spaceId=unified&format=json 204","OPTIONS /v3/owner/personal/record-search?spaceId=unified&query=&limit=20&includeInactive=true","response OPTIONS /v3/owner/personal/record-search?spaceId=unified&query=&limit=20&includeInactive=true 204","GET /v3/owner/personal/record-search?spaceId=unified&query=&limit=20&includeInactive=true","response GET /v3/owner/personal/record-search?spaceId=unified&query=&limit=20&includeInactive=true 200"]
+ ❯ Timeout.<anonymous> tests/personal-export-ui.test.ts:122:127
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |chromium| tests/personal-local-unlock-ui.test.ts > UPGRADE.T02.960 unavailable local unlock remains honest and recovery phrase stays usable
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('当前个人空间', { exact: true }) to be visible[22m
+
+ ❯ tests/personal-local-unlock-ui.test.ts:80:52
+     78|   await page.getByLabel("恢复口令（至少 12 个字符）", { exact: true }).fill(phras…
+     79|   await page.getByRole("button", { name: "解锁资料库", exact: true }).click…
+     80|   await page.getByLabel("当前个人空间", { exact: true }).waitFor();
+       |                                                    ^
+     81|   expect((await request<PersonalVaultStatus>("vault")).state).toBe("un…
+     82| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |chromium| tests/personal-local-unlock-ui.test.ts > UPGRADE.T02.961 real Windows DPAPI opt-in, explicit use and locked revoke work from Owner UI
+TimeoutError: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('当前个人空间', { exact: true }) to be visible[22m
+
+ ❯ tests/personal-local-unlock-ui.test.ts:98:52
+     96|   expect((await request<PersonalVaultStatus>("vault")).state).toBe("lo…
+     97|   await panel.getByRole("button", { name: "使用本节点便利解锁", exact: true }).…
+     98|   await page.getByLabel("当前个人空间", { exact: true }).waitFor();
+       |                                                    ^
+     99|   expect((await request<PersonalVaultStatus>("vault")).state).toBe("un…
+    100|   await page.getByRole("button", { name: "锁定资料库", exact: true }).click…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 4 skipped (7)
+   Start at  22:44:00
+   Duration  36.42s (transform 2.65s, setup 275ms, import 7.49s, tests 38.52s, environment 0ms)
+

@@ -5834,6 +5834,120 @@
           }
         ]
       }
+    },
+    "/v3/owner/personal/local-unlock": {
+      "get": {
+        "operationId": "personal.localUnlockStatus",
+        "summary": "personal.localUnlockStatus",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.localUnlockStatus",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-only metadata read; no secret material, paths or credentials returned"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-local-unlock.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.localUnlockManage",
+        "summary": "personal.localUnlockManage",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.localUnlockManage",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-http.ts",
+        "x-write-upper-bound": [
+          "personal_local_unlock",
+          "personal_audit",
+          "personal_vault_clock",
+          "personal_vault",
+          "personal_dispatches"
+        ],
+        "x-side-effects": [
+          "Owner-authenticated node-local OS protection; enable/use require explicit runtime opt-in; startup remains locked; no external dispatch; protected sidecar excluded from backups"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-local-unlock.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/export-content": {
+      "get": {
+        "operationId": "personal.downloadExport",
+        "summary": "personal.downloadExport",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.downloadExport",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-export.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-export-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Explicit readable plaintext export of one current space; no-store attachment response; bounded keyset/record streaming; abort on lock or changed snapshot; no external upload; not a recovery archive"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current readable JSON or Markdown stream; plaintext, no historical restoration or action authority. Incomplete transport is not a completed export.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Owner, vault, scope or snapshot rejected."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
     }
   },
   "components": {

@@ -2,6 +2,9 @@ import type { PersonalRecordInput } from "@anyvia/contracts/types";
 import { PersonalImportError, type PersonalImport, type PersonalImportBinding } from "../adapters/sqlite/personal-import.js";
 import type { PersonalVault } from "../adapters/sqlite/personal-vault.js";
 import type { PersonalDispatch, DispatchGrantInput, DispatchInput } from "../adapters/sqlite/personal-dispatch.js";
+import type { PersonalLocalUnlock } from "../adapters/sqlite/personal-local-unlock.js";
+import { personalExportHttp } from "./personal-export-http.js";
+import type { PersonalExport } from "../adapters/sqlite/personal-export.js";
 import type { PersonalAttachments } from "../adapters/sqlite/personal-attachments.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { personalAttachmentHttp } from "./personal-attachment-http.js";
@@ -12,6 +15,8 @@ import { personalHttpRoutes } from "./personal-routes.js";
 /** Owner-only entrypoint. Existing device QueryGrants confer no personal-vault access. */
 export async function personalHttp(method: string, url: URL, context: {
   owner(): void; importer: PersonalImport | null; vault: PersonalVault | null; dispatch: PersonalDispatch | null; readJson(): Promise<unknown>; reply(status: number, body: unknown): void;
+  exporter: PersonalExport | null;
+  localUnlock: PersonalLocalUnlock | null;
   attachments: PersonalAttachments | null; request: IncomingMessage; response: ServerResponse;
 }): Promise<boolean> {
   if (!personalHttpRoutes.some(route => route.method === method && route.url === url.pathname)) return false;
@@ -20,6 +25,22 @@ export async function personalHttp(method: string, url: URL, context: {
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
   if (["attachments", "attachment-content", "attachment-actions", "attachment-links"].includes(path)) return personalAttachmentHttp(method, url, context);
+  if (path === "export-content") return personalExportHttp(url, context);
+  if (path === "local-unlock") {
+    const service = context.localUnlock;
+    if (!service) throw new HttpError(503, "本机解锁服务尚未就绪");
+    if (method === "POST") {
+      const body = requireObject(await context.readJson());
+      assertOnlyKeys(body, ["action", "expectedRevision", "expectedVaultGeneration"]);
+      if (body.action !== "enable" && body.action !== "use" && body.action !== "revoke") throw new HttpError(400, "未知本机解锁操作");
+      for (const key of ["expectedRevision", "expectedVaultGeneration"] as const) {
+        if (!Number.isSafeInteger(body[key]) || (body[key] as number) < 0) throw new HttpError(400, `${key} 无效`);
+      }
+      service[body.action](body.expectedRevision as number, body.expectedVaultGeneration as number);
+    }
+    context.reply(200, service.status());
+    return true;
+  }
   if (path === "search-index") {
     const body = requireObject(await context.readJson());
     assertOnlyKeys(body, ["action", "spaceId"]);

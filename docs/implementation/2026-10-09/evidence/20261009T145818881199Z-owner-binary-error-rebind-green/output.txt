@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/owner-client-cancellation.test.ts" "tests/owner-response-contracts.test.ts" "tests/personal-export-gateway.test.ts" "tests/personal-local-unlock-gateway.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  4 passed (4)
+      Tests  16 passed (16)
+   Start at  22:58:21
+   Duration  9.07s (transform 3.64s, setup 265ms, import 10.24s, tests 6.61s, environment 0ms)
+

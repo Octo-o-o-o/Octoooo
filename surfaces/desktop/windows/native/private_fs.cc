@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <mutex>
 #include <climits>
+#include <dpapi.h>
 
 // Every path component is opened without following reparse points and without
 // FILE_SHARE_DELETE. Ancestor handles live for the entire Node descriptor life.
@@ -193,11 +194,37 @@ static napi_value run(napi_env env, napi_callback_info cb) {
     } catch (...) { delete held; throw; }
   } catch (const std::exception& e) { napi_throw_error(env, "EACCES", e.what()); return nullptr; }
 }
+static napi_value localProtect(napi_env env, napi_callback_info cb) {
+  DATA_BLOB result{};
+  try {
+    size_t argc = 2; napi_value args[2]; void* operation;
+    check(napi_get_cb_info(env, cb, &argc, args, nullptr, &operation) == napi_ok && argc == 2);
+    void *input = nullptr, *entropy = nullptr; size_t inputSize = 0, entropySize = 0;
+    check(napi_get_buffer_info(env, args[0], &input, &inputSize) == napi_ok);
+    check(napi_get_buffer_info(env, args[1], &entropy, &entropySize) == napi_ok);
+    bool decrypt = operation != nullptr;
+    check(inputSize > 0 && inputSize <= (decrypt ? 16384 : 512) && entropySize > 0 && entropySize <= 512);
+    DATA_BLOB source{static_cast<DWORD>(inputSize), static_cast<BYTE*>(input)};
+    DATA_BLOB binding{static_cast<DWORD>(entropySize), static_cast<BYTE*>(entropy)};
+    check(decrypt ? CryptUnprotectData(&source, nullptr, &binding, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &result) :
+      CryptProtectData(&source, L"Anyvia local unlock v1", &binding, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &result));
+    check(result.cbData > 0 && result.cbData <= (decrypt ? 512 : 16384));
+    napi_value value; check(napi_create_buffer_copy(env, result.cbData, result.pbData, nullptr, &value) == napi_ok);
+    SecureZeroMemory(result.pbData, result.cbData); LocalFree(result.pbData); return value;
+  } catch (...) {
+    if (result.pbData) { SecureZeroMemory(result.pbData, result.cbData); LocalFree(result.pbData); }
+    napi_throw_error(env, "ELOCALPROTECTION", "OS local protection unavailable or invalid"); return nullptr;
+  }
+}
 static napi_value init(napi_env env, napi_value exports) {
   const char* names[] = {"inspect", "open", "isPrivate", "secure", "release", "mkdir", "access", "openSqliteSidecar", "openGeneratedOutput", "remove"};
   for (intptr_t i = 0; i < 10; ++i) {
     napi_value fn; napi_create_function(env, names[i], NAPI_AUTO_LENGTH, run, reinterpret_cast<void*>(i), &fn);
     napi_set_named_property(env, exports, names[i], fn);
+  }
+  for (intptr_t i = 0; i < 2; ++i) {
+    napi_value fn; napi_create_function(env, i ? "unprotectLocal" : "protectLocal", NAPI_AUTO_LENGTH, localProtect, reinterpret_cast<void*>(i), &fn);
+    napi_set_named_property(env, exports, i ? "unprotectLocal" : "protectLocal", fn);
   }
   return exports;
 }

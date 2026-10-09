@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-export-large-ui.test.ts (1 test | 1 failed) 72120ms
+   × UPGRADE.T02.984 genuine JSON export beyond 32 MiB is cancelled without a browser download 72118ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-export-large-ui.test.ts > UPGRADE.T02.984 genuine JSON export beyond 32 MiB is cancelled without a browser download
+TimeoutError: locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for locator('.personal-export').getByRole('alert').getByText(/导出超过普通下载的 32 MiB 上限/) to be visible[22m
+
+ ❯ tests/personal-export-large-ui.test.ts:60:69
+     58|     const panel = page.locator(".personal-export"); await panel.getByR…
+     59|     await panel.getByRole("button", { name: "下载当前空间资料", exact: true })…
+     60|     await panel.getByRole("alert").getByText(/导出超过普通下载的 32 MiB 上限/).wa…
+       |                                                                     ^
+     61|     expect(downloads).toBe(0); expect(await panel.getByRole("checkbox"…
+     62|     expect(await panel.getByText(/完整明文导出已交给浏览器下载/).count()).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  23:02:41
+   Duration  75.98s (transform 1.35s, setup 119ms, import 3.57s, tests 72.12s, environment 0ms)
+

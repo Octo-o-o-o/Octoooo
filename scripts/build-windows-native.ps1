@@ -17,11 +17,11 @@ $batch = Join-Path $out "compile.cmd"
 @"
 @echo off
 call "$vc"
-cl /nologo /LD /MT /EHsc /std:c++17 /I"$headers" "$source" /Fo"$obj" /link "$lib" advapi32.lib /OUT:"$binary"
+cl /nologo /LD /MT /EHsc /std:c++17 /I"$headers" "$source" /Fo"$obj" /link "$lib" advapi32.lib crypt32.lib /OUT:"$binary"
 if errorlevel 1 exit /b 1
 cl /nologo /MT /EHsc /std:c++17 "$root/surfaces/desktop/windows/native/decoder.cc" /Fo"$out/decoder.obj" /link advapi32.lib userenv.lib ole32.lib onecore.lib psapi.lib /OUT:"$out/anyvia-decoder.exe"
 if errorlevel 1 exit /b 1
-cl /nologo /LD /MT /EHsc /std:c++17 /I"$headers" "$root/surfaces/desktop/windows/native/fs_fixture.cc" /Fo"$out/fs_fixture.obj" /link "$lib" advapi32.lib /OUT:"$out/anyvia-fs-fixture.node"
+cl /nologo /LD /MT /EHsc /std:c++17 /I"$headers" "$root/surfaces/desktop/windows/native/fs_fixture.cc" /Fo"$out/fs_fixture.obj" /link "$lib" advapi32.lib crypt32.lib /OUT:"$out/anyvia-fs-fixture.node"
 if errorlevel 1 exit /b 1
 cl /nologo /MT /EHsc /std:c++17 "$root/surfaces/desktop/windows/native/cli_fixture.cc" /Fo"$out/cli_fixture.obj" /link /OUT:"$out/anyvia-cli-fixture.exe"
 "@ | Set-Content -Encoding ascii -LiteralPath $batch

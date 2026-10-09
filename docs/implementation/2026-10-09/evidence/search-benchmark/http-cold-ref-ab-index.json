@@ -1,0 +1,98 @@
+{
+  "archive": "http-cold-ref-ab.zip",
+  "bytes": 1052631,
+  "sha256": "7fba2b997cc3ee0172748a85f29eaf1cd5b768983d523ccbd375a8afcf69880e",
+  "crcAndEveryMemberShaVerified": true,
+  "members": [
+    {
+      "path": "artifacts/complete-upgrade-search-ref-ab/bootstrap.ts",
+      "bytes": 3011,
+      "sha256": "43b9acdaeb231abccf3104a21ccd71b4d6c9651a9a1c85a30fa0234998acccf3"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-ref-ab/prepare.ts",
+      "bytes": 3208,
+      "sha256": "9db2c16577a9b6b2453394468cbcc24bd58e145cd33d15eaa05caf57188d14f7"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-ref-ab/prepared.json",
+      "bytes": 2369,
+      "sha256": "238a614fcf9c0d6c66694da6287de73ad998d4db6342f383ca68e6b3bc10fd12"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-ref-ab/summary.json",
+      "bytes": 9300,
+      "sha256": "bce071033318b463a7e32a7df113e12a50485bd59a9693bcedd767efa8dcefb3"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-benchmark/2026-10-09T15-10-26-794Z-0/cold-2026-10-09T15-10-55-105Z-requests.jsonl",
+      "bytes": 3150,
+      "sha256": "5b2834a6964682ea06a9ed61d2178da0e482b9c67a604087bec9361152a418e6"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-benchmark/2026-10-09T15-10-26-794Z-0/cold-2026-10-09T15-10-55-105Z.json",
+      "bytes": 1327290,
+      "sha256": "a852d0be8c5874a5199f4facc04c6b5183a1df2c34ecacd10bb2415d3aee244b"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-benchmark/2026-10-09T15-10-26-794Z-0/ref-ab-fixture.json",
+      "bytes": 586,
+      "sha256": "fc28541a9ef9cb9bce865020a12ffa3bed69f1ef730d6fa7ca2b5575ab8a439b"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-benchmark/2026-10-09T15-10-26-794Z-0/ref-ab-runtime.json",
+      "bytes": 3734,
+      "sha256": "52a83e6034e577f1cc234eb3670f9902d89465060a9a056e7802e29f09588e7a"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-benchmark/2026-10-09T15-10-26-794Z-1/cold-2026-10-09T15-11-55-066Z-requests.jsonl",
+      "bytes": 3102,
+      "sha256": "94330b1aba131219f0d392ca71b80b3cc1064de6c826b3c088e70fe62f60dfd1"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-benchmark/2026-10-09T15-10-26-794Z-1/cold-2026-10-09T15-11-55-066Z.json",
+      "bytes": 747106,
+      "sha256": "ab51d5eedc93d7748d2af9f1c1bf71787934d6a770f376dd45f0ae80d525057b"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-benchmark/2026-10-09T15-10-26-794Z-1/ref-ab-fixture.json",
+      "bytes": 584,
+      "sha256": "7ba1856fbac894c64eb58d2a7ab27adf41fd98da7a754de879d514758112099a"
+    },
+    {
+      "path": "artifacts/complete-upgrade-search-benchmark/2026-10-09T15-10-26-794Z-1/ref-ab-runtime.json",
+      "bytes": 3725,
+      "sha256": "98ac08cef8f3c5ae63909f8a3d4a1dde80b2b0dbfdb9211d43cb4daa2e32acb2"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T151023834888Z-search-ref-ab-prepare/output.log",
+      "bytes": 1901,
+      "sha256": "a977135399692af601fc562a241f4ac3da4238461c50f33657103a9257c6081a"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T151023834888Z-search-ref-ab-prepare/result.json",
+      "bytes": 894618,
+      "sha256": "e73b48db5c42802af0758aaae09eb3b4c7cdf576b379f27eb65787f42e670187"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T151050078470Z-search-http-cold-unref-ab/output.log",
+      "bytes": 231,
+      "sha256": "ef2cd25458949d1a0c6b373897834f559bdb231b2f7c11324672c80fae07d76f"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T151050078470Z-search-http-cold-unref-ab/result.json",
+      "bytes": 894655,
+      "sha256": "ec5352c37af3b247f3ebcbec8d23e554d5b728882ae587e6e6c2c420e08ff085"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T151152636023Z-search-http-cold-ref-ab/output.log",
+      "bytes": 231,
+      "sha256": "1b91c374310b2db9ea54072a5e116b08150433f07a5776f217b9416e4882b020"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T151152636023Z-search-http-cold-ref-ab/result.json",
+      "bytes": 894651,
+      "sha256": "f4182a5abc7cee6e69b55a6241667eca727c9fd94af73996e3e1dd6454a67458"
+    }
+  ]
+}

@@ -173,6 +173,35 @@ export class PersonalVault {
       throw new ClientError("口令错误或资料库损坏", 422);
     } finally { wrapping?.fill(0); clear?.fill(0); }
   }
+  /** Internal adapter only; never returned by an HTTP DTO. */
+  wrapLocalUnlock(wrapping: Buffer, binding: string): string {
+    const { row, key } = this.requireUnlocked();
+    if (row.restore_quarantined || wrapping.length !== 32) throw new ClientError("恢复隔离或本机材料无效", 409);
+    return JSON.stringify(seal(wrapping, key, binding));
+  }
+  unlockLocal(wrapping: Buffer, envelope: string, binding: string, commitGuard: () => void): PersonalVaultStatus {
+    const row = this.row();
+    if (!row || row.restore_quarantined) throw new ClientError("本机解锁不可用", 409);
+    const attempt = this.beginUnlock(); let clear: Buffer | undefined;
+    try {
+      if (wrapping.length !== 32) throw new Error("Invalid wrapping key");
+      clear = open(wrapping, JSON.parse(envelope) as Sealed, binding);
+      if (clear.length !== 32) throw new Error("Invalid key");
+      const proof = this.db.prepare("SELECT * FROM personal_objects WHERE id='unified' AND kind='space' AND state!='deleted'").get() as ObjectRow | undefined;
+      if (!proof) throw new Error("Missing identity proof");
+      this.readInContext(proof, { nodeId: row.node_id, key: clear });
+      this.withObservedTime(() => this.db.transaction(() => {
+        const current = this.row();
+        if (this.disposed || attempt !== this.attemptGeneration || !current || current.restore_quarantined || current.node_id !== row.node_id || current.vault_generation !== row.vault_generation) throw new ClientError("解锁已取消", 409);
+        commitGuard(); this.audit("vault.local_unlocked", row.node_id, row.vault_generation);
+      }).immediate());
+      this.key = Buffer.from(clear); this.state = "unlocked"; return this.status();
+    } catch (error) {
+      if (attempt === this.attemptGeneration) this.state = "locked";
+      if (error instanceof ClientError) throw error;
+      throw new ClientError("本机解锁材料无效或不可用", 422);
+    } finally { clear?.fill(0); }
+  }
   lock(): PersonalVaultStatus {
     for (const observer of this.lockObservers) observer();
     this.clearSearch();
@@ -460,7 +489,14 @@ export class PersonalVault {
   }
   exportSpace(spaceId: string): { schemaVersion: 1; space: PersonalSpace; records: PersonalRecord[]; recoveryPackage: false } {
     this.requireSpace(spaceId);
-    return this.withObservedTime(() => ({ schemaVersion: 1, space: this.spaces().find(s => s.id === spaceId)!, records: this.records(spaceId, "", true), recoveryPackage: false }));
+    return this.withObservedTime(() => {
+      // Compatibility endpoint stays bounded; large spaces use export-content streaming.
+      const rows = this.db.prepare("SELECT id FROM personal_objects WHERE space_id=? AND kind='record' AND state!='deleted' LIMIT 101").all(spaceId);
+      if (rows.length > 100) throw new ClientError("资料超过单次 JSON 上限，请使用流式导出", 413);
+      const result = { schemaVersion: 1 as const, space: this.spaces().find(s => s.id === spaceId)!, records: this.records(spaceId, "", true), recoveryPackage: false as const };
+      if (Buffer.byteLength(JSON.stringify(result), "utf8") > 1024 * 1024) throw new ClientError("资料超过单次 JSON 上限，请使用流式导出", 413);
+      return result;
+    });
   }
   private clearSearch(): void {
     if (this.searchHandle) clearImmediate(this.searchHandle);
@@ -494,7 +530,9 @@ export class PersonalVault {
     return true;
   }
   private scheduleSearch(): void {
-    if (!this.searchHandle && this.searchQueue.length) this.searchHandle = setImmediate(() => { this.searchHandle = null; this.buildSearchBatch(); }).unref();
+    // Requested rebuilds remain runnable between HTTP polls. Each batch still
+    // yields after 32 records/8 ms; lock/dispose explicitly cancels the handle.
+    if (!this.searchHandle && this.searchQueue.length) this.searchHandle = setImmediate(() => { this.searchHandle = null; this.buildSearchBatch(); });
   }
   private buildSearchBatch(): void {
     const spaceId = this.searchQueue[0], partition = spaceId ? this.searchPartitions.get(spaceId) : undefined;

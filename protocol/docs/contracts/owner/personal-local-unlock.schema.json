@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-local-unlock:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "provider": {
+      "enum": [
+        "windows-dpapi",
+        null
+      ]
+    },
+    "availability": {
+      "enum": [
+        "available",
+        "unavailable"
+      ]
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nodeId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "location": {
+      "const": "gateway-node"
+    },
+    "requiresExplicitAction": {
+      "const": true
+    },
+    "materialRetained": {
+      "type": "boolean"
+    },
+    "retentionState": {
+      "enum": [
+        "none",
+        "retained",
+        "unknown"
+      ]
+    },
+    "retainedMaterialCount": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  },
+  "required": [
+    "provider",
+    "availability",
+    "enabled",
+    "revision",
+    "nodeId",
+    "location",
+    "requiresExplicitAction",
+    "materialRetained",
+    "retentionState",
+    "retainedMaterialCount"
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "retentionState": {
+          "const": "none"
+        },
+        "materialRetained": {
+          "const": false
+        },
+        "retainedMaterialCount": {
+          "const": 0
+        }
+      }
+    },
+    {
+      "properties": {
+        "retentionState": {
+          "const": "retained"
+        },
+        "materialRetained": {
+          "const": true
+        },
+        "retainedMaterialCount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "retentionState": {
+          "const": "unknown"
+        },
+        "materialRetained": {
+          "const": true
+        },
+        "retainedMaterialCount": {
+          "type": "null"
+        }
+      }
+    }
+  ]
+}

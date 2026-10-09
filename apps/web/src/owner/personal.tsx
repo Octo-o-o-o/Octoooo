@@ -5,6 +5,8 @@ import { t } from "../shared/i18n.js";
 import { PersonalImportPanel } from "./personal-import.js";
 import { PersonalHistory } from "./personal-history.js";
 import { PersonalAttachments } from "./personal-attachments.js";
+import { PersonalLocalUnlock } from "./personal-local-unlock.js";
+import { PersonalExportPanel } from "./personal-export.js";
 import "./personal.css";
 
 const api = "/v3/owner/personal/";
@@ -23,18 +25,17 @@ export function Personal({ client }: { client: OwnerClient }) {
   const [spaceName, setSpaceName] = useState(""), [query, setQuery] = useState("");
   const [purpose, setPurpose] = useState(""), [previewCase, setPreviewCase] = useState("");
   const [draft, setDraft] = useState<Draft>(emptyDraft), [editing, setEditing] = useState<PersonalRecord | null>(null);
-  const [deleting, setDeleting] = useState<PersonalRecord | null>(null), [exportConsent, setExportConsent] = useState(false);
+  const [deleting, setDeleting] = useState<PersonalRecord | null>(null);
   const [historyRecord, setHistoryRecord] = useState<string | null>(null);
   const [searchResult, setSearchResult] = useState<PersonalRecordSearchResult | null>(null), [pollPaused, setPollPaused] = useState(false);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState("");
   const draftEvent = useRef(crypto.randomUUID());
   const observedVault = useRef<PersonalVaultStatus | null>(null);
-  const generation = useRef(0), activeSpace = useRef(""), exportUrl = useRef<string | null>(null), operationActive = useRef(false);
+  const generation = useRef(0), activeSpace = useRef(""), operationActive = useRef(false);
   const searchRequest = useRef<AbortController | null>(null), searchTimer = useRef<number | null>(null), searchTimeout = useRef<number | null>(null);
   const searchAttempts = useRef(0), appliedQuery = useRef(""), searchSnapshot = useRef<PersonalRecordSearchSnapshot | null>(null);
   const post = <T,>(path: string, body: unknown) => client.request<T>(api + path, { method: "POST", body: JSON.stringify(body) });
 
-  function revokeExport() { if (exportUrl.current) { URL.revokeObjectURL(exportUrl.current); exportUrl.current = null; } }
   function cancelSearch() {
     searchRequest.current?.abort(); searchRequest.current = null;
     if (searchTimer.current !== null) window.clearTimeout(searchTimer.current);
@@ -47,7 +48,7 @@ export function Personal({ client }: { client: OwnerClient }) {
     setRecords([]); setPreview(null); setSpaces([]); setSpaceId(""); activeSpace.current = "";
     setPassphrase(""); setConfirmation(""); setSpaceName(""); setQuery(""); setPurpose(""); setPreviewCase("");
     draftEvent.current = crypto.randomUUID();
-    setDraft(emptyDraft()); setEditing(null); setDeleting(null); setExportConsent(false); revokeExport();
+    setDraft(emptyDraft()); setEditing(null); setDeleting(null);
     setHistoryRecord(null);
   }
   function receiveStatus(status: PersonalVaultStatus): boolean {
@@ -115,7 +116,7 @@ export function Personal({ client }: { client: OwnerClient }) {
     if (next) await searchPage(epoch, next, search);
   }
   async function run(action: (epoch: number) => Promise<void>) {
-    const epoch = ++generation.current; cancelSearch(); operationActive.current = true; setBusy(true); setMessage(""); setPreview(null); revokeExport();
+    const epoch = ++generation.current; cancelSearch(); operationActive.current = true; setBusy(true); setMessage(""); setPreview(null);
     try { await action(epoch); }
     catch (error) {
       if (epoch !== generation.current) return;
@@ -156,7 +157,7 @@ export function Personal({ client }: { client: OwnerClient }) {
         }
       }).catch(() => { if (epoch === generation.current) { generation.current++; clearSensitive(); setVault(null); setBusy(false); } });
     }, 8000);
-    return () => { generation.current++; cancelSearch(); stop(); window.clearInterval(timer); document.removeEventListener("visibilitychange", visibility); revokeExport(); };
+    return () => { generation.current++; cancelSearch(); stop(); window.clearInterval(timer); document.removeEventListener("visibilitychange", visibility); };
   }, [client]);
 
   function lock() {
@@ -192,14 +193,6 @@ export function Personal({ client }: { client: OwnerClient }) {
     if (epoch !== generation.current) return;
     setDeleting(null); setEditing(null); setDraft(emptyDraft()); await load(epoch, spaceId, query);
     if (epoch === generation.current) setMessage(action === "delete" ? t("owner.personal.deleted") : t("owner.personal.confirmed"));
-  }
-  async function download(epoch: number) {
-    const data = await client.request(api + "export?" + new URLSearchParams({ spaceId }));
-    if (epoch !== generation.current) return;
-    exportUrl.current = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-    const anchor = document.createElement("a"); anchor.href = exportUrl.current; anchor.download = "anyvia-personal-export.json";
-    document.body.append(anchor); anchor.click(); anchor.remove();
-    window.setTimeout(revokeExport, 1000); setExportConsent(false); setMessage(t("owner.personal.exported"));
   }
   const unlocked = vault?.state === "unlocked";
   if (unlocked && spaceId && historyRecord) return <PersonalHistory client={client} spaceId={spaceId} recordId={historyRecord} onClose={() => setHistoryRecord(null)} />;
@@ -248,13 +241,14 @@ export function Personal({ client }: { client: OwnerClient }) {
             {searchResult?.state === "ready" ? <p>当前展示：{appliedQuery.current || "当前空间全部资料"}；已加载 {records.length} 条，每页最多 20 条。候选、冲突与过期资料保留状态标识，不表示可用于上下文。</p> : null}
             {searchResult?.state === "ready" && !records.length ? <p>{t("owner.personal.empty")}</p> : records.length ? <ul className="personal-records">{records.map(record => <li key={`${record.id}:${record.revision}`}><article><h3>{record.semanticKey}</h3><p className="personal-badge">{kindLabels[record.kind]} · {stateLabels[record.state]}{record.validUntil !== null && record.validUntil <= Date.now() ? " · 已过期" : ""}</p><p className="personal-body">{record.text}</p><p>{t("owner.personal.allowedFor")} {record.purposes.join("、")}</p><details><summary>{t("owner.personal.provenance")}</summary><dl><dt>来源</dt><dd>{actorLabels[record.source.actor]} · {record.source.namespace} / {record.source.eventId}</dd><dt>版本</dt><dd>{record.revision}</dd><dt>事项范围</dt><dd>{record.caseId ?? "当前空间"}</dd><dt>有效期</dt><dd>{record.validUntil === null ? "未设置" : new Date(record.validUntil).toLocaleString()}</dd><dt>派生来源</dt><dd>{record.source.derivedFrom.join("、") || "无"}</dd></dl></details>
               {record.state === "conflicted" ? <p>{t("owner.personal.conflict")}</p> : null}
-              <div className="personal-actions"><button className="btn" disabled={busy} onClick={() => edit(record)}>{t("owner.personal.edit")}</button><button className="btn" disabled={busy} onClick={() => { setDraft(emptyDraft()); setEditing(null); setDeleting(null); setPreview(null); setExportConsent(false); revokeExport(); cancelSearch(); setHistoryRecord(record.id); }}>版本历史</button>{record.state !== "confirmed" ? <button className="btn" disabled={busy} onClick={() => void run(epoch => recordAction(epoch, record, "confirm"))}>{t("owner.personal.confirm")}</button> : null}<button className="btn" disabled={busy} onClick={() => setDeleting(record)}>{t("owner.personal.delete")}</button></div>
+              <div className="personal-actions"><button className="btn" disabled={busy} onClick={() => edit(record)}>{t("owner.personal.edit")}</button><button className="btn" disabled={busy} onClick={() => { setDraft(emptyDraft()); setEditing(null); setDeleting(null); setPreview(null); cancelSearch(); setHistoryRecord(record.id); }}>版本历史</button>{record.state !== "confirmed" ? <button className="btn" disabled={busy} onClick={() => void run(epoch => recordAction(epoch, record, "confirm"))}>{t("owner.personal.confirm")}</button> : null}<button className="btn" disabled={busy} onClick={() => setDeleting(record)}>{t("owner.personal.delete")}</button></div>
               {deleting?.id === record.id ? <div role="group" aria-label={t("owner.personal.deleteConfirm")}><p>{t("owner.personal.deleteNotice")}</p><button className="btn" disabled={busy} onClick={() => void run(epoch => recordAction(epoch, record, "delete"))}>{t("owner.personal.deleteConfirm")}</button><button className="btn" disabled={busy} onClick={() => setDeleting(null)}>{t("owner.personal.cancel")}</button></div> : null}
             </article></li>)}</ul> : null}
             {searchResult?.state === "ready" && searchResult.nextCursor ? <button className="btn" disabled={busy} onClick={() => void run(epoch => searchPage(epoch, spaceId, appliedQuery.current, searchResult.nextCursor!))}>加载更多资料</button> : null}</section></div>
         <section className="personal-card"><h2>{t("owner.personal.preview")}</h2><p>{t("owner.personal.previewNotice")}</p><form onSubmit={event => { event.preventDefault(); void run(async epoch => { const data = await client.request<{ records: PersonalRecord[]; disclosure: false }>(api + "context-preview?" + new URLSearchParams({ spaceId, purpose, ...(previewCase ? { caseId: previewCase } : {}) })); if (epoch === generation.current) setPreview(data.records); }); }}><label htmlFor="personal-purpose">{t("owner.personal.previewPurpose")}</label><input id="personal-purpose" required maxLength={100} value={purpose} onChange={event => setPurpose(event.target.value)} /><label htmlFor="personal-preview-case">{t("owner.personal.previewCase")}</label><input id="personal-preview-case" maxLength={200} value={previewCase} onChange={event => setPreviewCase(event.target.value)} /><button className="btn" disabled={busy || !spaceId}>{t("owner.personal.previewButton")}</button></form>
           {preview !== null ? <div data-testid="personal-preview">{preview.length ? preview.map(record => <p key={record.id}>{record.semanticKey}：{record.text}</p>) : <p>{t("owner.personal.noContext")}</p>}</div> : null}</section>
-        <section className="personal-card"><h2>{t("owner.personal.export")}</h2><p>{t("owner.personal.exportNotice")}</p><label><input type="checkbox" checked={exportConsent} onChange={event => setExportConsent(event.target.checked)} />{t("owner.personal.exportConsent")}</label><button className="btn" disabled={busy || !spaceId || !exportConsent} onClick={() => void run(download)}>{t("owner.personal.exportButton")}</button></section>
+        {spaceId ? <PersonalExportPanel key={`export:${vault.nodeId}:${vault.vaultGeneration}:${vault.authorityEpoch}:${vault.restrictionSequence}:${spaceId}`} client={client} spaceId={spaceId} /> : null}
       </>}
+    {vault ? <PersonalLocalUnlock key={`local-unlock:${vault.nodeId}:${vault.vaultGeneration}:${vault.state}:${vault.restoreQuarantined}:${vault.authorityEpoch}:${vault.restrictionSequence}`} client={client} vault={vault} onChanged={() => void run(epoch => load(epoch, spaceId, query))} /> : null}
   </section>;
 }

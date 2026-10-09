@@ -84,11 +84,14 @@ export async function personalAttachmentHttp(method: string, url: URL, context: 
     return true;
   } catch (error) {
     if (response.headersSent || response.destroyed) { response.destroy(); return true; }
-    if (method === "PUT" && !request.complete) {
-      response.setHeader("Connection", "close");
-      // Let HTTP finish its rejection and gracefully close the connection.
-      // Destroying in `finish` can reset the socket before the peer sees the
-      // response on Windows. Discard queued input without buffering it.
+    if (method === "PUT" && !request.readableEnded) {
+      // Connection: close makes Node destroySoon at response finish, racing
+      // a client's next upload chunk and hiding the HTTP rejection on Windows.
+      // Discard without accumulating chunks for a bounded time, allowing the error response to finish;
+      // a peer which never finishes cannot retain a socket indefinitely.
+      const cleanup = () => { clearTimeout(drainDeadline); request.removeListener("end", cleanup); request.removeListener("close", cleanup); };
+      const drainDeadline = setTimeout(() => { cleanup(); request.destroy(); }, 2000).unref();
+      request.once("end", cleanup); request.once("close", cleanup);
       request.resume();
     }
     throw error;

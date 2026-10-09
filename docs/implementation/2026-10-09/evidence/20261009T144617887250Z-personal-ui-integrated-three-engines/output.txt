@@ -1,0 +1,34 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |firefox| tests/personal-local-unlock-ui.test.ts (3 tests | 1 failed) 25783ms
+   × UPGRADE.T02.960 unavailable local unlock remains honest and recovery phrase stays usable 18380ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |firefox| tests/personal-local-unlock-ui.test.ts > UPGRADE.T02.960 unavailable local unlock remains honest and recovery phrase stays usable
+TimeoutError: locator.fill: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('恢复口令（至少 12 个字符）', { exact: true })[22m
+[2m    - locator resolved to <input value="" required="" minlength="12" type="password" maxlength="1024" autocomplete="off" id="personal-passphrase"/>[22m
+[2m    - fill("synthetic-local-unlock-browser-recovery-phrase")[22m
+[2m  - attempting fill action[22m
+[2m    - waiting for element to be visible, enabled and editable[22m
+[2m  - element was detached from the DOM, retrying[22m
+
+ ❯ tests/personal-local-unlock-ui.test.ts:81:61
+     79|   await page.getByRole("button", { name: "锁定资料库", exact: true }).click…
+     80|   await page.getByRole("heading", { name: "解锁资料库", exact: true }).wait…
+     81|   await page.getByLabel("恢复口令（至少 12 个字符）", { exact: true }).fill(phras…
+       |                                                             ^
+     82|   await waitForUnlockWindow();
+     83|   await page.getByRole("button", { name: "解锁资料库", exact: true }).click…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  1 failed | 41 passed (42)
+   Start at  22:46:20
+   Duration  119.15s (transform 8.18s, setup 792ms, import 32.34s, tests 194.85s, environment 2ms)
+

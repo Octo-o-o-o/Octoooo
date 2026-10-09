@@ -77,7 +77,7 @@
 
 2026-10-09T12:50:38Z 对fixture DB/WAL/SHM及生产Activity日志进行完整流式sentinel前缀扫描，均未命中；证据plaintext-sentinel-scan.json。此项只证明列出文件当时不含该前缀，不冒称全OS临时文件/pagefile证明。独立oracle和请求JSONL是明确标记的synthetic压测输出，不混作生产日志。
 
-五次冷进程最终汇总 `cold-summary.json`：53.412/60.417/59.095/55.877/54.182秒，全部超过30秒；100次逻辑请求0错误/0错结果。各次最终15分区驻留，五次whole-process maxRSS最高688865280B。此峰值覆盖实际native+V8进程内存，未包含其他浏览器/操作系统/并行进程，更不能证明8GiB整机容量。3设备WS已真实完成pair/auth/sync后才进入计时查询。
+五次冷进程最终汇总 `cold-summary.json`：53.412/60.417/59.095/55.877/54.182秒，全部超过30秒；100次逻辑请求0错误/0错结果。各次最终15分区驻留，五次whole-process maxRSS最高688865280B。此峰值覆盖实际native+V8进程内存，未包含其他浏览器/操作系统/并行进程，更不能证明8GiB整机容量。三认证设备WS仅在温查询轮完成pair/auth/sync后接入；--cold分支在建立WS前返回，冷轮没有三WS并发背景。
 
 查询oracle目前验证每次首20项顺序、空间和nextCursor存在性；不是逐页遍历性能，也不把substring搜索的否定/同义词命中当作语义推理准确率。
 
@@ -137,7 +137,7 @@ runner exit0，sourceChanged=true/artifactChanged=true。源码前SHA256=`d1af3d
 
 独立诊断`20261009T132012316507Z-search-cold-cpu-profile`使用同fixture/10并发/20ms重试，Node `--cpu-prof --import tsx`，source/artifact均未变。诊断覆盖20空间51.167秒；进程CPU profile总墙钟56.126秒，包含启动和迁移，不作为无探针性能验收。归因：buildSearchBatch inclusive35.686秒；append self19.528秒（包括同步SQLite INSERT及FTS trigger native，不能仅凭JS采样再拆其内部）；SQL prepare self6.663秒；idle5.188秒=9.24%；migration inclusive3.561秒；searchRecords/readiness inclusive1.482秒。
 
-prepare调用栈中，read→requireUnlocked→row占2.004秒、read→aad→row占1.593秒、append重新prepare占1.939秒。100ms分区轨迹显示每空间实际已观察构建约2.237–2.960秒（不含队列和首个采样前片段）。**推翻此前unref/20ms轮询是主要瓶颈的假设**：idle仅9.24%，主要消耗在同步构建。生产使用setImmediate，压测轮询20ms仍计入端到端，不修改以制造通过。
+prepare调用栈中，read→requireUnlocked→row占2.004秒、read→aad→row占1.593秒、append重新prepare占1.939秒。100ms分区轨迹显示每空间实际已观察构建约2.237–2.960秒（不含队列和首个采样前片段）。**该次CPU profile显示idle为9.24%，但没有移除unref/ref()的受控A/B，不能据此证伪调度等待假设。** 此前将这一推断写成“推翻”过强，现撤回。生产使用setImmediate，压测轮询20ms仍计入端到端，不修改以制造通过。
 
 据此实施prepared INSERT/metadata/scan statement复用；每同步batch一次nodeId/key解密context，仍调用原AAD方法、不持有到partition、不复制vault key、不改变DEK清零。32条/~8ms、512MiB、双snapshot与持久clock保护均保留。新增合法异ID密文AAD移植拒绝，以及真实第二SQLite连接在append中commit删除/代次变化后整批cache清除回归。6文件90tests通过，tsc/eslint0；随后第四轮同规格5冷＋6000已完整完成，结果见下，冷预算仍失败。
 
@@ -169,3 +169,53 @@ sourceBefore=`0628ee6ecaa6344df27391c9ab4ef65b02524b091a1dbf99823df65e129ab552`�
 第四轮独立持久归档：[search-benchmark-batch-context.zip](evidence/search-benchmark/search-benchmark-batch-context.zip)，1058748B，SHA256=`cc99de291eb0b57b5e9500e3271c5f2f955185944eb4b063e6825e3477f0e36c`；[逐成员索引](evidence/search-benchmark/batch-context-index.json)。已CRC及所有解压成员SHA256核验，包含完整6000请求、五冷、内存轨迹、测试/runner指纹、代码快照。此前三轮ZIP不覆盖，四轮失败/改善证据均保留。
 
 后续FTS建议只停留在研究：若继续，应在独立fixture实验比较prepared INSERT之后剩余的原生FTS token/merge成本与columnsize/合并策略，并同时测短事件响应和内存，不先混入生产。本次不更改自动合并、durability或调用频率。交回主线继续10GiB附件联合背景和其余W03工作。
+
+## Columnsize 隔离探针：不采纳生产改动
+
+2026-10-09 22:35–22:37，以实际 PersonalSearchIndex 源码快照对照默认 columnsize=1 与仅DDL增加 columnsize=0。采用原公开fixture同一 textFor，5000条/中英各半/每条1024UTF-8字节，32rows约8ms事务并setImmediate，六个独立Node22进程顺序1,0,0,1,1,0；没有访问或改写原DB，没有完整100k负载。SQLite3.53.2。默认与零各三次，1632次独立plaintext oracle校验（短/长中英、否定、更正、无匹配、过期与游标）全部通过。
+
+默认构建694.841/682.683/688.717ms，零为709.973/713.926/710.850ms；中位数688.717→710.850ms（慢3.21%）。索引9408512→9351168B，仅省57344B（约0.61%），query p95中位5.550→5.768ms；whole-process RSS无明确改善。三次不足以断言普遍退化，但没有支持当前冷启动优化的收益，故**不采纳生产columnsize改动**。现有FTS保持不变，不宣称解决100k冷≤30s。
+
+[SQLite官方columnsize说明](https://www.sqlite.org/fts5.html#the_columnsize_option)确认零省略每列token数量表，代价是xColumnSize按需重新分词；当前查询不使用bm25/xColumnSize。这个理论候选已经实测，不能再次当作尚未试验的优先建议。32rows/8ms是批次检查阈值，实际native批最大约24–25ms，不是硬实时上界。
+
+归档包含完整两版源码快照、精确抽取的原generator、探针、6份原始JSON、summary、REPORT及hash索引，排除数据库和env；所有ZIP CRC与逐成员SHA校验通过。
+
+持久归档：[columnsize-probe.zip](evidence/search-benchmark/columnsize-probe.zip)，16721B，SHA256=`015dadc8215b5321a71651c1049cdafbfbd2e9e9f12799057e1016dea011b28c`；[逐成员索引](evidence/search-benchmark/columnsize-probe-index.json)。
+
+## 真实查询计划与单次隔离计数诊断
+
+只读原100k库，20空间×初始/续页40个EXPLAIN QUERY PLAN全部使用personal_objects_record_scan(space_id,id)，无TEMP B-TREE排序，索引列/partial DDL在query-plan.json。随后仅一次生产PersonalVault诊断，先将原库readonly backup到新隔离副本；wrapper 20261009T145357601834Z exit0，source/artifact均稳定。原主DB前后流式SHA一致，readonly可产生WAL/SHM侧车，不声明整个目录不变。诊断包含实际Node executable、probe脚本及已载入SQLite/private-fs native SHA。
+
+实际3144次scan取得100143行，append成功100000行，重复143行=0.143%。这否定“8ms提前break导致大量重读”的猜测。constructor/migration2.939s，unlock93.86ms；buildSearchBatch inclusive20.812s，其中append含FTS10.877s、readInContext含JSON/AAD/crypto3.393s、scanAll1.372s、snapshot0.885s（又包含requireUnlocked0.457s）。这些计时嵌套，不能累加为总CPU。20分区全部ready，index188497920B/reservation376995840B，whole-process maxRSS356618240B。
+
+直接vault+20ms timer宿主search94.769s、total97.819s，与真实HTTP/WS基准环境不同；约74s发生在build回调之外。本次未测此差额的细分，推测纯timer宿主下unref immediate等待更明显，但不能当成已证结论，更不能用它推翻此前HTTP CPU profile idle9.24%或替代真实HTTP冷45–55s。可靠结论是planner正确、重复读取很少，停止这两个优化猜测；本次不是5冷验收，未宣称≤30s。
+
+持久归档：[cold-count-probe.zip](evidence/search-benchmark/cold-count-probe.zip)，337065B，SHA256=`8bd019ce0cdfcad6ce75fcf0fb51c324aac2875f677e6392299b7cb2f52660d8`；[逐成员索引](evidence/search-benchmark/cold-count-probe-index.json)。CRC与每个成员SHA已校验，含源码探针/原始计数/完整runner指纹，不含DB或env。
+
+计数诊断宿主差异复核：旧 scripts/benchmark-personal-search-measure.ts 的 --cold 分支在112–118行返回，冷轮实际有Gateway HTTP、100ms memory interval和10 workers/20ms重试，但**没有三WS**；三认证WS仅温查询轮创建。此前将冷轮笼统写为HTTP/WS不够准确，此处纠正。旧原始ready-clock-cold-profile-summary/attribution总56125.636ms、idle5188.19ms（9.24%）仍保留。本次裸vault没有Gateway/socket和100ms interval，直接同步searchRecords后await20ms timer，事件循环唤醒形态改变；也使用空查询limit1而旧冷为无匹配查询limit20。这些差异使94.769s不能与旧真实HTTP冷直接比较。未测出74s差额的精确idle/JS分类，不能把unref推测写成已验证根因。
+
+## unref 证据强度更正（2026-10-09）
+
+此前没有直接移除unref或调用ref()的受控A/B；只有一次真实HTTP冷CPU profile，对idle9.24%的观察被过度解释为“已排除/推翻unref影响”。这项结论撤回：**调度等待假设尚未证实，也未被证伪**。单次CPU采样比例不能给出改变Immediate引用状态的因果结果；新裸vault总94.769s与build20.812s差额也不能反向证明真实HTTP根因。
+
+精确证据目录为 `test-results/complete-upgrade/20261009T132012316507Z-search-cold-cpu-profile`，命令为Node22 --cpu-prof --import tsx运行原measure --cold，没有ref变体。sourceBefore/sourceAfter均为 `d1569c9ff1136e83ffc7c9a07d829c1b1ae03180b2a51c388890acacbf49535f`。该时vault源码SHA `db1c1c0fed163c178e43623069970ed47a55a861579e19eb26bab0ed5a334731`，index源码SHA `b88750e24e8f93d25244722462e7a769497a43c9c24e543af60d983378a65d36`，measure源码SHA `7a14f4774d245b69a058f093d391f85dff96efb67b905e577c266a2c34e2bd48`；measure原始快照在既有three-rounds归档内，SHA核对相同。原CPU profile/attribution数据保留，不修改成另一结果。
+
+后续如获准，采用同真实Gateway HTTP冷流程、同fixture/查询/并发/轮询/预算的ref Immediate受控对照；先看到收益才考虑生产改动与完整5冷验收。当前仅核对证据和修正文档，没有启动新负载。
+
+## 首次真实HTTP unref/ref受控A/B：有收益信号，尚非最终验收
+
+2026-10-09 23:10–23:12，按主线独占性能窗口执行prepare+两个独立Node进程。prepare `151023834888Z`，unref `151050078470Z`，ref `151152636023Z`，三个wrapper均exit0、sourceChanged=false、artifactChanged=false。原100k源DB/事件前后流式hash一致，两个新private副本初始DB/事件hash相同。副本名2026-10-09T15-10-26-794Z-0/-1，原源不改写。
+
+bootstrap两组都包装原PersonalVault.scheduleSearch，ref组仅在原方法后对searchHandle.ref()；无生产修改。完全导入原measure.ts --cold，保留Gateway HTTP、20空间/100k、10workers、20ms重试、100ms采样、32rows/8ms、512MiB、同无匹配oracle；冷轮没有WS。实际schedule计数unref3182/ref3181；ref组refCalls3179，表明干预确实触发。源码before/after、bootstrap、Node/native SHA随raw归档。
+
+| 指标 | unref | ref |
+|---|---:|---:|
+| allRequiredSpacesMs | 42590.1824 | 23161.9338 |
+| oracle逻辑查询数 / 错误 / 错结果 | 20 / 0 / 0 | 20 / 0 / 0 |
+| 最终ready分区 | 20 | 20 |
+| indexBytes / reservationBytes | 188497920 / 376995840 | 188497920 / 376995840 |
+| whole-process maxRSSBytes | 396070912 | 441253888 |
+
+本次ref减少19428.2486ms（45.62%），得到此前从未执行过的直接干预收益证据。**撤回此前依据idle9.24%排除unref影响的推断**；观察CPU idle不能替代此受控对照。仍是固定顺序各一轮，OS缓存未清、不是重复随机试验；单次23.16s低于30s不等于五冷预算已通过。后续生产窄改必须先安全回归，再同原完整fixture五冷＋6000温查询验收。当前生产仍未修改。
+
+归档：[http-cold-ref-ab.zip](evidence/search-benchmark/http-cold-ref-ab.zip)，1052631B，SHA256=`7fba2b997cc3ee0172748a85f29eaf1cd5b768983d523ccbd375a8afcf69880e`；[逐成员索引](evidence/search-benchmark/http-cold-ref-ab-index.json)，CRC/每成员SHA通过，不含DB/env。

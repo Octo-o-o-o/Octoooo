@@ -36,6 +36,7 @@ export interface GatewayConfig {
   providerInventoryPath: string;
   sourceToken: string;
   ownerToken: string;
+  personalLocalUnlock?: boolean;
   pairingTtlMs: number;
   maxBodyBytes: number;
   callback: CallbackConfig | null;
@@ -289,6 +290,7 @@ export function loadConfig(
   assertPersistentRuntimeEnv(env);
   const callback = optionalCallbackConfig(env);
   const sourceToken = assertStrongSecret("OCTO_SOURCE_TOKEN", env.OCTO_SOURCE_TOKEN);
+  if (env.OCTO_PERSONAL_LOCAL_UNLOCK !== undefined && !["true", "false"].includes(env.OCTO_PERSONAL_LOCAL_UNLOCK)) throw new Error("OCTO_PERSONAL_LOCAL_UNLOCK requires true or false");
   const ownerToken = assertStrongSecret("OCTO_OWNER_TOKEN", env.OCTO_OWNER_TOKEN);
   assertDistinctSecrets(sourceToken, ownerToken, callback?.secret);
   const host = effectiveListenHost(env);
@@ -317,6 +319,7 @@ export function loadConfig(
     providerInventoryPath,
     sourceToken,
     ownerToken,
+    personalLocalUnlock: env.OCTO_PERSONAL_LOCAL_UNLOCK === "true",
     pairingTtlMs: 10 * 60 * 1000,
     maxBodyBytes: 32 * 1024,
     callback,

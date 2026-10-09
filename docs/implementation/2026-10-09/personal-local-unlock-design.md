@@ -21,7 +21,7 @@
 
 保存独立随机 local wrapping key 的 DPAPI blob，不保存恢复口令。用该 wrapping key 按已有 AES-GCM 规范包装 vault key，AAD 固定版本/nodeId/ownerId/localRegistrationId/keyId；AEAD解包验证32字节，再验证已有统一空间的真实AEAD对象，之后才能发布解锁状态。entropy绑定同样非秘密身份，不能当秘密或权限证明。禁止公开导出vault key接口；PersonalVault内部 enable/use 操作持有临时key并调用adapter。
 
-本机材料位于 `${databasePath}.local-unlock` 的私有目录中，名称只用随机 registrationId，存 OS blob + AEAD envelope，不进入备份、导出、同步、support bundle。SQLite 新 personal_local_unlock singleton 表仅保存 registrationId、provider、revision、enabled、nodeId/ownerId/keyId；不含blob/口令。文件创建依赖现有private-fs，删除用已验证handle-bound能力。无需秘密持久到本机目录以外。
+本机材料位于 `${databasePath}.local-unlock` 的私有目录中，名称只用随机 registrationId，存 OS blob + AEAD envelope，不进入备份、导出、同步、support bundle。SQLite 新 personal_local_unlock singleton 表仅保存 registration_id、node_id、owner_id、revision、enabled；provider固定在当前Windows实现中，keyId固定在AEAD binding中，表没有provider/keyId列。不含blob/口令。文件创建依赖现有private-fs，删除用已验证handle-bound能力。无需秘密持久到本机目录以外。
 
 Enable：仅已解锁且非restoreQuarantined的强Owner显式提交，校验预期generation/registration revision；先生成并exclusive写新密文文件，随后在同同步事务激活registration+审计。失败文件属于未激活orphan，绝不可用于unlock；清理失败如实保留。Repeat enable同registration idempotent，rotation必须显式生成新revision。不能在 initialize、unlock、启动时默认启用。
 
@@ -29,14 +29,14 @@ Use：显式Owner动作，启动仍locked；读取active registration及私有�
 
 Revoke：已认证Owner即使vault locked也能撤销（纯收紧）；DB事务先disabled/revision++、audit、推进并发失效水位，再删除受管文件。删除失败返回 disabled + materialRetained=true，不能撤销失败反而继续可用。建议同时lock当前vault以立即释放已在内存的key。GC仅删确认未激活的本模块注册文件，不递归扫任意目录。
 
-本机位置指 Gateway 节点，不是浏览器所在手机/笔记本，也不是远端 connector-host。UI明确节点标识和“Windows运行账户可再次解锁本节点；不是每次Windows Hello确认”。不能只因为IP看似loopback就把弱端当Owner，不能信X-Forwarded-For。当前Owner能力端点可支持设置/撤销；use需强Owner身份并限定直连节点本机入口（本机peer验证+固定Origin/CORS，禁反向代理借loopback升级）。在未来设备主体/强认证落地前，不向弱端/host token开放use；若无法证明本机入口则返回不可用，由本机native IPC触发同应用服务。凭据不进URL/日志。
+本机位置指 Gateway 节点，不是浏览器所在手机/笔记本，也不是远端 connector-host。UI明确节点标识和“Windows运行账户可再次解锁本节点；不是每次Windows Hello确认”。不能因为IP看似loopback就当Owner，不能信X-Forwarded-For。已商定实施取代早期本机peer/native IPC限定建议：节点运行配置显式opt-in，默认off；每次enable/use/revoke仍要求现有强Owner管理凭据，配置本身不是凭据。开启后，持有该Owner凭据者可通过受保护的Owner API请求解锁此Gateway，不额外声称物理在场或本机peer认证。UI在启用前明确说明这一后果并要求本人显式选择；提示材料属于Gateway Windows运行账户，远程Owner也能请求便利解锁，丢失Owner凭据须撤销/轮换。未来弱设备、source或connector-host身份不得继承此能力；保留现有Origin/CORS和凭据校验，不能以loopback豁免。此方案不提供Windows Hello或每次OS生物认证。凭据不进URL/日志。
 
 ## DTO/接线建议
 
-GET local-unlock => {provider:'windows-dpapi'|'macos-keychain'|'linux-secret-service'|null, availability:'available'|'unavailable', enabled:boolean, revision:number, nodeId:string|null, location:'gateway-node', requiresExplicitAction:true, materialRetained:boolean}；不能返回blob、注册文件路径、用户名或错误内存。
+GET local-unlock => {provider:'windows-dpapi'|'macos-keychain'|'linux-secret-service'|null, availability:'available'|'unavailable', enabled:boolean, revision:number, nodeId:string|null, location:'gateway-node', requiresExplicitAction:true, materialRetained:boolean, retentionState:'none'|'retained'|'unknown', retainedMaterialCount:number|null}；不能返回blob、注册文件路径、用户名或错误内存。
 POST动作 enable/revoke/use，携expectedRevision、expectedVaultGeneration；enable不收口令（已解锁权限），use不收口令。OS不可用503、锁态enable423、CAS409、材料身份/AEAD失效422、节流429。audit只operation/objectId/revision/time。
 
-文件分工建议：provider维护 native/private_fs.cc、windows-private-fs.ts、独立 personal-local-unlock.ts、vault最小内部接线、schema/服务tests；root负责 protocol/HTTP/composition/backup过滤+restore清registration/入口身份；traceability负责Owner UI及真实浏览器测试。先定入口权限再声称可用，不能只交未接线class。
+文件分工建议：provider维护 native/private_fs.cc、windows-private-fs.ts、独立 personal-local-unlock.ts、vault最小内部接线、schema/服务tests；root负责 protocol/HTTP/composition/backup过滤+restore清registration/入口身份；traceability负责Owner UI及真实浏览器测试。入口权限采用上述默认off＋强Owner显式便利解锁合同；生产接线与验证完成前不能声称可用，不能只交未接线class。
 
 ## 恢复、丢机与跨平台边界
 
@@ -51,3 +51,18 @@ POST动作 enable/revoke/use，携expectedRevision、expectedVaultGeneration；e
 Windows同账户roundtrip与binary tamper/错entropy；AEAD错node/owner/keyId/registration；锁/撤销/关闭竞争；审计失败不发布解锁；enable文件失败/DB失败可恢复且orphan不可用；启动locked；revoke删除失败仍disabled；备份manifest不含sidecar、同机restore注册被清并隔离。固定路径addon缺失failclosed。
 
 跨账户/机器解密拒绝需要实际另账户/机器，未执行前标未验证；不为测例改变日用账户权限。Mac需要真实签名app/Keychain锁定与prompt取消；Linux需要真实桌面Secret Service与无session负例。日志/DB/WAL/CLI参数/浏览器持久缓存扫描不得有恢复口令或明文key。保留稳定wrapper指纹证据后再验收；当前所有上述实施/测试均未开始。
+
+
+## 草案状态更新（2026-10-09 22:34）
+
+已商定入口如上，取代早期仅本机peer/nativeIPC建议。ignored `artifacts/local-unlock-development` 已有native/service/vault/schema与真实测试草案、原始源SHA256；尚未合入、编译或执行，所有DPAPI验收测试仍 **not_run**。当前短冻结期间只更新本文。
+
+受管材料盘点已进入草案：只检查本模块固定私有目录，Windows native句柄固定目录及祖先，逐项读取最多1024项。除当前启用registration文件外，失败enable产生的orphan和被新注册替代的旧材料均计入retained。目录不安全、未知条目、读取失败或超过上限返回unknown/null且materialRetained=true，不猜测不存在。none仅指本次受管目录可见范围没有未激活材料，不代表其他副本、备份或取证擦除。未来真实测试覆盖写文件成功但审计失败、删除失败后新注册替换、目录异常和实际backup/restore排除sidecar并禁用注册。
+
+## Windows 后端实施实证（2026-10-09 22:37）
+
+前述not_run是草案阶段记录；现Windows native/service/schema/vault已合入，真实生产addon调用CryptProtectData/UnprotectData，非mock。source-hashes核对7文件一致后应用；native固定脚本构建成功，anyvia-private-fs.node SHA256 `D49EC271EC159CDFA31B3951121A3E51AFA187F7B7F13744FCF3EAD635F4D748`。当前service消费protocol唯一PersonalLocalUnlockStatus类型。
+
+稳定证据 `143442696277Z-personal-local-unlock-first` 3文件9pass；`143551253340Z-personal-local-unlock-boundaries` 4文件19pass，均source/artifact未变。真实覆盖DPAPI roundtrip/wrong entropy/损坏blob、重启locked、显式启用/使用/撤销、失败激活审计留下orphan可见、删除失败后替换注册仍计旧材料、无正文错误422、跨DB拒绝、撤销后锁审计失败仍disabled/locked、AEAD损坏、unprotect中lock阻断旧CAS、错node、盘点上限unknown，以及实际createBackup/prepareRestore不复制sidecar并禁用注册且保留隔离。既有CLOCK独立8例仍通过；native删除兼容回归通过。最后将service重复本地type改为protocol type import，不改变运行代码，等待主线统一构建检查。
+
+尚未实证：另一Windows账户/机器、Mac Keychain、Linux Secret Service；完整HTTP/UI由主线继续接线验收。本节仅Windows后端增量通过，不是W03或最终四角度验收完成。DPAPI不承诺Hello、物理在场、同账户恶意代码隔离、全盘回滚防护或外部副本擦除。

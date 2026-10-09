@@ -1,0 +1,2 @@
+{"fault":"two_uploads_third_rejected_then_lock_cancel","outcomes":["transport_aborted","transport_aborted"],"thirdStatus":429,"producerClosed":[true,true],"serverStalledSocketClosure":"covered separately by Node/Fastify regression; client abort is not proof"}
+{"fault":"lock_download","bytesAlreadyDelivered":3145728,"interrupted":true}

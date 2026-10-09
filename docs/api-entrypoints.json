@@ -4957,6 +4957,54 @@
       "sideEffects": [
         "Owner-only current-space attachment associations with record revision CAS; does not confirm records or grant disclosure. Unlink retains the independent file."
       ]
+    },
+    {
+      "id": "personal.localUnlockStatus",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/local-unlock",
+      "actor": "owner",
+      "useCase": "personal.localUnlockStatus",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only metadata read; no secret material, paths or credentials returned"
+      ]
+    },
+    {
+      "id": "personal.localUnlockManage",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/local-unlock",
+      "actor": "owner",
+      "useCase": "personal.localUnlockManage",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+      "handler": "apps/gateway/src/gateway/personal-http.ts",
+      "writes": [
+        "personal_local_unlock",
+        "personal_audit",
+        "personal_vault_clock",
+        "personal_vault",
+        "personal_dispatches"
+      ],
+      "sideEffects": [
+        "Owner-authenticated node-local OS protection; enable/use require explicit runtime opt-in; startup remains locked; no external dispatch; protected sidecar excluded from backups"
+      ]
+    },
+    {
+      "id": "personal.downloadExport",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/export-content",
+      "actor": "owner",
+      "useCase": "personal.downloadExport",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-export.ts",
+      "handler": "apps/gateway/src/gateway/personal-export-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Explicit readable plaintext export of one current space; no-store attachment response; bounded keyset/record streaming; abort on lock or changed snapshot; no external upload; not a recovery archive"
+      ]
     }
   ]
 }

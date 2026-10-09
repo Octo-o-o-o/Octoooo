@@ -1,0 +1,23 @@
+{
+  "archive": "faults-v3-fixed.zip",
+  "bytes": 327057,
+  "sha256": "c2d00f2b8235842542ab3361d079dd428ebff62951ba64619394fb8600c26d49",
+  "crcAndEveryMemberShaVerified": true,
+  "members": [
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/faults-2026-10-09T14-33-40-904Z.json",
+      "bytes": 1439,
+      "sha256": "3f8a9b1865199fc6593c8f771950c345e853bdb1918b9360e1f3c104293389fd"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T143317184073Z-attachments-large-faults-v3/output.log",
+      "bytes": 337,
+      "sha256": "1a2275635da8267bf280239badfe8a2e99b5ced09b03ef39b323d3574e3902df"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T143317184073Z-attachments-large-faults-v3/result.json",
+      "bytes": 886099,
+      "sha256": "fdb36e299e5c25c74fb06aaf57db4a9c8deee85c9fcec621f926f18f8fe0f983"
+    }
+  ]
+}

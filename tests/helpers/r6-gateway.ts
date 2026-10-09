@@ -22,9 +22,10 @@ export class Inbox {
     });
   }
 }
-export async function r6Gateway(stt?: GatewayConfig["stt"], push: { transport?: "node" | "fastify"; feishu?: GatewayConfig["feishu"]; feishuFactory?: NonNullable<ConstructorParameters<typeof Gateway>[1]>["feishuFactory"]; externalSources?: GatewayConfig["externalSources"]; config?: NativePushConfig; sender?: PushSender; ingress?: GatewayConfig["deviceIngress"]; llm?: GatewayConfig["assistantLlm"]; allowedOrigins?: string[] } = {}) {
+export async function r6Gateway(stt?: GatewayConfig["stt"], push: { personalLocalUnlock?: boolean; transport?: "node" | "fastify"; feishu?: GatewayConfig["feishu"]; feishuFactory?: NonNullable<ConstructorParameters<typeof Gateway>[1]>["feishuFactory"]; externalSources?: GatewayConfig["externalSources"]; config?: NativePushConfig; sender?: PushSender; ingress?: GatewayConfig["deviceIngress"]; llm?: GatewayConfig["assistantLlm"]; allowedOrigins?: string[] } = {}) {
   const directory = mkdtempSync(join(tmpdir(), "octoooo-r6-contract-"));
   const gateway = new Gateway({ host: "127.0.0.1", port: 0, databasePath: join(directory, "state.sqlite"), eventLogPath: join(directory, "events.jsonl"),
+    personalLocalUnlock: push.personalLocalUnlock ?? false,
     providerInventoryPath: join(process.cwd(), "devices.yaml"), sourceToken: source, ownerToken: owner,
     ...(push.feishu ? { feishu: push.feishu } : {}), externalSources: push.externalSources, allowedOrigins: push.allowedOrigins ?? [], pairingTtlMs: 60000, maxBodyBytes: 32768, callback: null, ntfy: null, ...(push.ingress ? { deviceIngress: push.ingress } : {}), ...(push.llm ? { assistantLlm: push.llm } : {}), ...(stt === undefined ? {} : { stt }), ...(push.config === undefined ? {} : { nativePush: push.config }) }, { ...(push.feishuFactory ? { feishuFactory: push.feishuFactory } : {}), ...(push.sender === undefined ? {} : { pushSender: push.sender }), ...(push.transport ? { transport: push.transport } : {}) });
   const address = await gateway.start(); const sockets: WebSocket[] = [];

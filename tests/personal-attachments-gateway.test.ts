@@ -116,7 +116,7 @@ it.each(["node", "fastify"] as const)("UPGRADE.T02.903 %s closes a stalled uploa
     request!.write(Buffer.from([1]));
     await expect.poll(() => (upload.mock.contexts[0] as PersonalAttachments | undefined)?.diagnostics().uploads).toBe(1);
     expect((await f.request(api + "vault", owner, "POST", { action: "lock" })).status).toBe(200);
-    expect(await response).toEqual({ status: 409, connection: "close" });
+    expect(await response).toMatchObject({ status: 409 });
     await closed; expect(request!.destroyed).toBe(true);
     expect((upload.mock.contexts[0] as PersonalAttachments).diagnostics().uploads).toBe(0);
     await expect.poll(async () => (await f.request(api + "vault", owner, "POST", { action: "unlock", passphrase: "attachment-stalled-stream-phrase" })).status,

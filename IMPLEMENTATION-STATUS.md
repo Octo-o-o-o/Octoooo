@@ -5,7 +5,7 @@
 
 ## 恢复与基线
 
-- 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。检索检查点：`27dae030706dc9994dd311ab61316a91256c4b94`。附件与搜索性能增量仍在工作区；检查点不是验收候选或 RC。
+- 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。检索检查点：`27dae030706dc9994dd311ab61316a91256c4b94`。附件检查点：`218b56e93d6a3d8b47c4c873b1750ceadedf7642`；后续本机解锁/导出及修复仍在工作区，检查点不是验收候选或 RC。
 - 开始时已有未跟踪目录：`design-demos/`、`docs/plan/2026-10-09-complete-implementation/`，保留原状。
 - 源码恢复包：`artifacts/complete-upgrade-recovery/20261009/source.bundle`，SHA256 `8B0B39A60DB16977627CC83D04A464BD8FB0C5BF0B1545440E138B8C9ED551DB`。
 - 用户输入恢复包：`artifacts/complete-upgrade-recovery/20261009/user-inputs.tar`，SHA256 `D9608F7E835638571DDF471887CD8F7DEEC0634FF1370A935F99C9E8491EACDF`。
@@ -106,3 +106,23 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - 第四轮100k检索6000温查询零错，p95=66.1835ms；5次cold=45.430/47.145/54.595/49.515/44.722秒，仍全部超过30秒。压测档案SHA256=cc99de291eb0b57b5e9500e3271c5f2f955185944eb4b063e6825e3477f0e36c。不降规模/不将28.8GiB主机说成8GiB参考节点。
 - 首次10GiB上传在0B payload时因fixture ACL失败，失败目录/证据保留；脚本修复后全新fixture 2026-10-09T13-49-34-578Z完成prepare/oracle/upload。135019023592Z上传stage稳定exit0，10个1GiB均真实HTTP ready且SHA匹配独立oracle，无复用ready对象。上传283.724秒、进程RSS峰2375462912B、external峰2204004462B；这是生成器/客户端/服务器同进程测量，尚待归因，不能把128MiB逻辑预留说成实测总内存上限。verify/faults/backup/restore尚未执行。
 - 本机OS保护解锁设计已完成官方核查，Windows DPAPI草案仅在忽略artifacts待合入，未编译未验证、没有HTTP/UI接线；Mac/Linux仍未实施。现有恢复仍要求口令。完整历史往返/大库导出/附件隔离解析及其余W03/W04—W17继续保留；完整最终四角度review、签名RC、真实provider/真机/云备份/试用/7天观察与上线均未完成。
+
+## 当前持续推进点（2026-10-09 22:53）
+
+- 原10GiB夹具的上传、完整下载、生产完整备份/再次校验、恢复后10个1GiB SHA均通过；恢复库100000 current/104000 history/20space。备份587秒、恢复641秒，真实原始证据及压缩归档已保留。第三并发上传原faults-v2真实ECONNRESET失败，移除过早Connectionclose并有界排空后9项Node/Fastify通过；同夹具faults-v3 `143317184073Z`稳定通过。上传RSS约2.38GB包含同进程客户端+服务；不代表128MiB硬上限、8GiB参考机、联合搜索或云后端通过。
+- Windows DPAPI已接production config/Owner HTTP/vault/schema/native/页面，默认off，需Owner显式opt-in。真实材料篡改、锁定/CAS、审计失败、遗留盘点、备份排除/恢复隔离通过。新native hash `d49ec271ec159cdfa31b3951121a3e51afa187f7b7f13744fcf3ead635f4d748`。这不是Hello/本人在场证明；UI告知远程Owner持有者可请求已启用节点解锁。Mac/Linux、跨账户/机器仍未验收。
+- JSON/Markdown当前空间明文导出已流式生产接线，50条metadata分页/16KiB块/2并发/锁定及水位变化中止。旧JSON接口限100条/1MiB；普通浏览器下载32MiB，大文件直接保存路径尚未真实OS验收。新版逐版本恢复测试包括两空间3版本已过期正文/来源精确保持、删除水位、旧游标失效、旧派发unknown、无旧行动权，`145137538488Z`通过。
+- 全量Node `143905912793Z`：1513pass/2skip/2fail，2fail均TLS测试缺OpenSSL PATH；补明确PATH后TLS及新安全/导出17项 `144325675190Z`稳定通过。新功能typecheck/build/API-index已通过，lint this-alias已改后稳定通过。尚非最终冻结gate。
+- 六文件三引擎 `144617887250Z`：41pass/1fail。Firefox主动取消JSON读取误清Owner凭据的真实问题已在Node/Fastify双入口确定性重现；窄修后 `145037971695Z`14项稳定通过。下一步重建Web、三引擎复验与真实32MiB超限测试；不以旧浏览器通过替代新版本。
+- 搜索columnsize=0隔离六轮无收益，不合入；实际40个EXPLAIN均正确用record_scan，无多余sort。冷启动44–55秒仍未达≤30秒，准备计数探针找真实成本，不盲调门槛。W03仍in_progress。
+- Mac隔离Node22官方摘要校验并安装到独立Anyvia任务目录；未改系统Node默认、未碰既有OctoDesk或任何Keychain。跨平台秘密服务与签名要求另有设计文档，无虚假平台pass。
+- W04 Case/委托开始独立草案，尚未合入；不得据此称完成。最终四角度交叉review、真实provider/设备/备份后端、至少7天观察、签名RC和统一上线仍未完成。
+
+## 当前持续推进点（2026-10-09 23:16）
+
+- OwnerClient取消JSON读取误清身份、换绑时旧二进制错误正文未取消，两处真实HTTP竞态均已修复并保留红绿证据。新构建六文件三引擎 `150036035133Z` 42/42稳定通过。
+- 实际36,120,645B明文导出测试 `150238727372Z` 发现取消异常覆盖32MiB提示，0下载但提示错误；修两处cancel清理后 `150855104975Z` Chromium984稳定通过，显示准确上限及替代路径、无下载。真实OS直接保存分支仍未验收。
+- 真实HTTP单轮同夹具A/B：unref42.590秒、ref23.162秒，两组20/20正确且20分区ready，索引188497920B/预留376995840B不变；maxRSS分别396070912B/441253888B。已移除生产scheduleSearch的unref，保留32条/8ms批次与lock/dispose取消。现有搜索回归 `151303950792Z` 稳定通过；真实子进程complete/lock/dispose及clock-review `151418613849Z` 11/11稳定通过。下一步完整gate及新副本五冷+6000温查询；单轮结果不关闭30秒合同。
+- W04仍为ignored未运行草案。审查已补未编译硬约束拒绝派发、控制收紧的最大理由预算预留、跨连接读取水位；接线草案待正式合入。离线加密草稿盘点发现Apple UserDefaults与Android SharedPreferences旧pending为明文路径，迁移与新隔离存储待实施，不能称已有加密离线恢复。
+- 原始证据归档192条，包含失败与诊断，不是通过数。W03仍in_progress，后续工作包、真实平台依赖、最终四角度review及统一验收继续保留。
+- 23:20整合gate `151651266051Z`通过：132文件1522pass/2平台skip，build/lint/typecheck/client/boundaries/traceability全部通过；sourceChanged=false，artifactChanged=true为构建。首次 `151542374091Z` lint发现新增JSON catch未保留cause，已补cause后复跑完整gate；失败原证据保留。现归档194条，继续新副本五冷/6000温压测和未完成工作，不是最终验收。

@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-local-unlock-ui.test.ts (3 tests | 2 failed) 33181ms
+   × UPGRADE.T02.960 unavailable local unlock remains honest and recovery phrase stays usable 16128ms
+   × UPGRADE.T02.961 real Windows DPAPI opt-in, explicit use and locked revoke work from Owner UI 15965ms
+ ❯ |chromium| tests/personal-export-ui.test.ts (4 tests | 3 failed) 182139ms
+   × UPGRADE.T02.981 lock cancels an incomplete genuine export without a download or success claim 60068ms
+   × UPGRADE.T02.982 space cancels an incomplete genuine export without a download or success claim 60065ms
+   × UPGRADE.T02.983 cancel cancels an incomplete genuine export without a download or success claim 60069ms

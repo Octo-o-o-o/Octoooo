@@ -2,6 +2,7 @@ import type Database from "better-sqlite3";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+  { table: "personal_local_unlock", content: "metadata_only", restore: "quarantine" },
   { table: "personal_vault", content: "wrapped_key", restore: "quarantine" },
   { table: "personal_objects", content: "encrypted", restore: "retain" },
   { table: "personal_sources", content: "keyed_digest", restore: "retain" },
@@ -22,6 +23,11 @@ export const personalObjects = [
 
 export function migratePersonalSchema(db: Database.Database): void {
   db.exec(`
+    CREATE TABLE IF NOT EXISTS personal_local_unlock (
+      singleton INTEGER PRIMARY KEY CHECK(singleton=1), registration_id TEXT NOT NULL,
+      node_id TEXT NOT NULL, owner_id TEXT NOT NULL, revision INTEGER NOT NULL,
+      enabled INTEGER NOT NULL CHECK(enabled IN (0,1))
+    );
     CREATE TABLE IF NOT EXISTS personal_vault_clock (
       singleton INTEGER PRIMARY KEY CHECK(singleton=1), high_water INTEGER NOT NULL CHECK(high_water>=0)
     );
@@ -193,5 +199,6 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
     authority_epoch=authority_epoch+1, vault_generation=vault_generation+1, restore_quarantined=1`).run().changes;
   if (exists("personal_dispatches")) changes.personal_dispatches = db.prepare(`UPDATE personal_dispatches SET
     state='unknown', revision=revision+1 WHERE state IN ('pending','admitted')`).run().changes;
+  if (exists("personal_local_unlock")) changes.personal_local_unlock = db.prepare("UPDATE personal_local_unlock SET enabled=0,revision=revision+1").run().changes;
   return changes;
 }

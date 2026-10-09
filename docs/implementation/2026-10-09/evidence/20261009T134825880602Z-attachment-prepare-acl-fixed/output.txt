@@ -1,0 +1,23 @@
+C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:240
+    throw new Error(fallback, { cause: error });
+          ^
+
+Error: 持久化文件不安全
+    at wrapFs (C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:240:11)
+    at chmodNewPrivateFile (C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:414:3)
+    ... 3 lines matching cause stack trace ...
+    at async <anonymous> (C:\WorkSpace\Octoooo\scripts\benchmark-personal-attachments.ts:201:1) {
+  [cause]: Error: Windows private filesystem validation failed
+      at openSync (C:\WorkSpace\Octoooo\apps\gateway\src\windows-private-fs.ts:72:51)
+      at <anonymous> (C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:415:16)
+      at wrapFs (C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:235:12)
+      at chmodNewPrivateFile (C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:414:3)
+      at finalizeNewPrivateFile (C:\WorkSpace\Octoooo\apps\gateway\src\private-fs.ts:1130:5)
+      at prepareFiles (C:\WorkSpace\Octoooo\scripts\benchmark-personal-attachments.ts:28:30)
+      at async main (C:\WorkSpace\Octoooo\scripts\benchmark-personal-attachments.ts:100:113)
+      at async <anonymous> (C:\WorkSpace\Octoooo\scripts\benchmark-personal-attachments.ts:201:1) {
+    code: 'EACCES'
+  }
+}
+
+Node.js v22.23.2

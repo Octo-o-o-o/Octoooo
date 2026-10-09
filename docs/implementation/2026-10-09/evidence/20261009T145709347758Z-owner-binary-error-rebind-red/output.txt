@@ -1,0 +1,30 @@
+$ vitest run --project node --maxWorkers=2 "tests/owner-client-cancellation.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/owner-client-cancellation.test.ts (4 tests | 2 failed) 6759ms
+   × UPGRADE.T01.952 node rebinding aborts a real binary-route error body and isolates the old response 3151ms
+   × UPGRADE.T01.952 fastify rebinding aborts a real binary-route error body and isolates the old response 3164ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/owner-client-cancellation.test.ts > UPGRADE.T01.952 node rebinding aborts a real binary-route error body and isolates the old response
+ FAIL  |node| tests/owner-client-cancellation.test.ts > UPGRADE.T01.952 fastify rebinding aborts a real binary-route error body and isolates the old response
+Error: Old error body remained active after rebind
+ ❯ Timeout._onTimeout tests/owner-client-cancellation.test.ts:74:101
+     72|     await Promise.race([parsing, new Promise((_, reject) => { setTimeo…
+     73|     client.bind(owner);
+     74|     const reason = await Promise.race([result, new Promise((_, reject)…
+       |                                                                                                     ^
+     75|     expect(reason).not.toBe("unexpected success"); expect(reason).not.…
+     76|     await expect(client.request("/v3/owner/personal/vault")).resolves.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  22:57:12
+   Duration  11.50s (transform 1.91s, setup 146ms, import 4.41s, tests 6.76s, environment 0ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

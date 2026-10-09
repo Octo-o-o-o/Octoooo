@@ -150,7 +150,7 @@ async function execute(queries: Query[]): Promise<void> {
       memory, peakRss, peakIndex, peakReservation, maxRssKiB: process.resourceUsage().maxRSS, maxRssBytes: process.resourceUsage().maxRSS * 1024,
       eventLoopDelayMs: { p95: delay.percentile(95) / 1e6, max: delay.max / 1e6 }, socketEvents,
       localSearchBudgetPass: complete && result.errors === 0 && result.incorrect === 0 && result.p95 !== null && result.p95 <= 300,
-      fullFrozenContractPass: false, limitations: ["28.8 GiB host, not 8 GiB reference", "3 authenticated device sockets, not provider sessions", "Activity not Case", "10 GiB attachment domain not wired", "W05 compiler and visible-card latency not measured"] });
+      fullFrozenContractPass: false, limitations: ["28.8 GiB host, not 8 GiB reference", "3 authenticated device sockets, not provider sessions", "Activity not Case", "10 GiB attachment payload not included in this search fixture; separate attachment benchmark exists", "W05 compiler and visible-card latency not measured"] });
   } finally {
     if (timer) clearInterval(timer); delay.disable();
     for (const socket of sockets) socket.terminate(); await gateway.stop();

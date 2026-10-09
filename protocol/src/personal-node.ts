@@ -1,4 +1,17 @@
 /** Personal-node v1. Independent of legacy Activity/QueryGrant authority. */
+export interface PersonalLocalUnlockStatus {
+  provider: "windows-dpapi" | null;
+  availability: "available" | "unavailable";
+  enabled: boolean;
+  revision: number;
+  nodeId: string | null;
+  location: "gateway-node";
+  requiresExplicitAction: true;
+  materialRetained: boolean;
+  retentionState: "none" | "retained" | "unknown";
+  retainedMaterialCount: number | null;
+}
+
 export type PersonalRecordKind = "fact" | "preference" | "direction" | "observation" | "context" | "case_requirement";
 export type PersonalRecordState = "confirmed" | "candidate" | "conflicted" | "deleted";
 export interface PersonalSource {

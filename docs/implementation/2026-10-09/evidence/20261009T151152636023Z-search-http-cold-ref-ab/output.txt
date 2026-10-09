@@ -1,0 +1,1 @@
+{"evidence":"C:\\WorkSpace\\Octoooo\\artifacts\\complete-upgrade-search-benchmark\\2026-10-09T15-10-26-794Z-1\\cold-2026-10-09T15-11-55-066Z.json","samples":20,"peakRss":437915648,"peakIndex":188497920,"peakReservation":376995840}

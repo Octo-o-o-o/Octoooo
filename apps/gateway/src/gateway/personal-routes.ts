@@ -1,4 +1,7 @@
 export const personalHttpRoutes = [
+  { method: "GET", url: "/v3/owner/personal/export-content", useCase: "personal.downloadExport" },
+  { method: "GET", url: "/v3/owner/personal/local-unlock", useCase: "personal.localUnlockStatus" },
+  { method: "POST", url: "/v3/owner/personal/local-unlock", useCase: "personal.localUnlockManage" },
   { method: "GET", url: "/v3/owner/personal/attachment-links", useCase: "personal.attachmentLinks" },
   { method: "POST", url: "/v3/owner/personal/attachment-links", useCase: "personal.changeAttachmentLinks" },
   { method: "GET", url: "/v3/owner/personal/attachments", useCase: "personal.attachments" },

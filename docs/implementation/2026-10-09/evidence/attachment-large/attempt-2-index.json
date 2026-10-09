@@ -1,0 +1,173 @@
+{
+  "archive": "attempt-2-full-stages.zip",
+  "bytes": 2304519,
+  "sha256": "b937935748c4781e4458628b893416e6a216ea12964e4b46bda8f9f24a2efd58",
+  "crcAndEveryMemberShaVerified": true,
+  "excludes": [
+    "database",
+    "payload chunks",
+    "env body"
+  ],
+  "members": [
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/attachment-state.json",
+      "bytes": 4900,
+      "sha256": "ca328fe49f159a0ce65b8b7b8f5828b1a4113d30e24aa3f5f243879a88e6854a"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/backup-2026-10-09T14-14-25-459Z.json",
+      "bytes": 1149,
+      "sha256": "ff03db2e261ed08763a22cea9717d8d5929912aee16666796d9cbc0217b1c047"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/backup-external-memory.json",
+      "bytes": 489,
+      "sha256": "836dbe4ef3a3d0dfd65f1fbc1a4886827c42c27ddfa31da49b1eb59827b6acb2"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/benchmark-script.ts.snapshot",
+      "bytes": 21245,
+      "sha256": "e9a855fb28723864c9f94b4fb0dcdacf27f6707dd38c04028540057c16907e88"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/faults-2026-10-09T14-04-04-444Z.json",
+      "bytes": 994,
+      "sha256": "1ace99a04bc9d0e9868a40a13ff0f1deed90b83f5a18b3ec6e323411f59dab93"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/final-process-check.json",
+      "bytes": 97,
+      "sha256": "81017e6b0a96fcddd5b3536d3633f2f0463afc353d069900bd3f18ce56af58e0"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/ntfs-allocation-20261009T135842Z.json",
+      "bytes": 2191,
+      "sha256": "d07bc0d5a08e85a7f40a16c89100bcaddae811287b1bd8fe3d3df577b3d6172e"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/oracle-2026-10-09T13-50-03-661Z.json",
+      "bytes": 3029,
+      "sha256": "5a22651f46315cca6758dcc9cd4829ca4bb22c2a69d46efe4dfd74d3c42722c0"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/prepare-acl-success.json",
+      "bytes": 661,
+      "sha256": "fc0ca7a2c492e14d3ae1ba1c95a508bf00e02d4bf62f2c3624e21f2f29de3279"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/restore-2026-10-09T14-26-03-293Z.json",
+      "bytes": 2262,
+      "sha256": "ce19f74e93cdd34f13e43432a4e8ca169cea1796beb466a7d1838b2fa5823835"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/restore-external-memory.json",
+      "bytes": 467,
+      "sha256": "bb645fa63baea5075dc2f51a2f8fe8746156d09d43d7854b201053680cdc6a7e"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/restored-counts.json",
+      "bytes": 379,
+      "sha256": "656cd907f96fc4becfeb951b925bdbb3de005b3a42566c14148c651bd4a051d8"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/source-core-final.json",
+      "bytes": 462,
+      "sha256": "088aa6dfb0b2d5d83963e993ed7289ee8a1a3414d2741b4d6ab5cfd068dec27a"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/upload-2026-10-09T13-55-05-057Z.json",
+      "bytes": 15408,
+      "sha256": "33e9f5346c41c962525fd5f4c3dd70f336d9aafe724aa3a0ea90c0fa324526be"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/2026-10-09T13-49-34-578Z/verify-2026-10-09T14-02-41-513Z.json",
+      "bytes": 2250,
+      "sha256": "f49fa90f7a60ba87665fd22376b2c969d5302148e77913e9d0a62740f4072e02"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/archive-stage-evidence.py",
+      "bytes": 1966,
+      "sha256": "0545036870b29e21486a927aabc8f350dcc1a3a28a64eaa0072d962f296fa831"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/measure-allocation.ps1",
+      "bytes": 3855,
+      "sha256": "1c4facea92a87372e8a92e11e170cfc0d10335e91d9c246d217c4e6924e3640b"
+    },
+    {
+      "path": "artifacts/complete-upgrade-attachment-benchmark/verify-restored-counts.cjs",
+      "bytes": 1206,
+      "sha256": "69806227c11e84a791887acb245d986f49d53c94a3cbf72b08d71e0e1a1c8fa7"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T134932086108Z-attachments-large-prepare-v2/output.log",
+      "bytes": 137,
+      "sha256": "a6bc51950c0782e73f81adcc875bbcf8558da8bb2a10b6e1ef1b1757bceff4c1"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T134932086108Z-attachments-large-prepare-v2/result.json",
+      "bytes": 885625,
+      "sha256": "b08c20768f83a6cdb720f7c5e0c27761a364f083bca1e64636ef6f03e20863e1"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T134951103892Z-attachments-large-oracle-v2/output.log",
+      "bytes": 1648,
+      "sha256": "c5807a34656300931b835064e60336862a0dc5199e863bbe4e5f6f93f0ab6f9e"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T134951103892Z-attachments-large-oracle-v2/result.json",
+      "bytes": 885623,
+      "sha256": "7f35b90f84ad077436dbd2cbca315c4e51202195252028914bd3123a5a1fe131"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T135019023592Z-attachments-large-upload-v2/output.log",
+      "bytes": 9848,
+      "sha256": "bb2ed3708709365aead54f875fad7c9d5d23b5021af53c0ceaafccb6aa917b56"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T135019023592Z-attachments-large-upload-v2/result.json",
+      "bytes": 885623,
+      "sha256": "ea38401c478b5a23ed05c17ac0d634982f60397a2f93b9ac1fbf7bc9e8545b6e"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T135848388105Z-attachments-large-verify-v2/output.log",
+      "bytes": 849,
+      "sha256": "ddb9f1fd3319cf22c3b4bfa35118d0dc8aade584f43ffdd3806204a440a62ac4"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T135848388105Z-attachments-large-verify-v2/result.json",
+      "bytes": 885623,
+      "sha256": "e5bbe716b4cda4e4c6620acf50dabdd804b0cb7221d6fc22de95fee8754f4484"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T140336232215Z-attachments-large-faults-v2/output.log",
+      "bytes": 753,
+      "sha256": "c8f270869a6f54873fbfd3c37d9343f7d87d24dc79daa02b0ca64251162bab19"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T140336232215Z-attachments-large-faults-v2/result.json",
+      "bytes": 885623,
+      "sha256": "55ac730f370823b5af7ca6dee411a6f3ee4cdeacdc301d83c34e55ce6b533102"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T140435709669Z-attachments-large-backup-v2/output.log",
+      "bytes": 167,
+      "sha256": "21826de55b472fff590f263aa063264347ce0971667686630bbde6a50e6f1763"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T140435709669Z-attachments-large-backup-v2/result.json",
+      "bytes": 885623,
+      "sha256": "5c9646ce32d233c721afb0cd3a6849cba3115d7c79c990e0161a0fe4ef296556"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T141514042805Z-attachments-large-restore-v2/output.log",
+      "bytes": 856,
+      "sha256": "5c89458b1dff851ff9d2537d4fbdd20cbbfa17c2a6ebdbec5ca1b939a989211a"
+    },
+    {
+      "path": "test-results/complete-upgrade/20261009T141514042805Z-attachments-large-restore-v2/result.json",
+      "bytes": 885625,
+      "sha256": "75bcd9971d1f54a9abf8692a61dca41ea95d8681eaff9c20ba60f2dadd84c0ac"
+    }
+  ]
+}

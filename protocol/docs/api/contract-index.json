@@ -1323,8 +1323,9 @@
       ],
       "fixtureSources": [],
       "inlineFixtureTests": [
-        "tests/personal-vault.test.ts",
-        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-export.test.ts",
+        "tests/personal-export-gateway.test.ts",
+        "tests/personal-export-ui.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -1358,6 +1359,31 @@
       "browserEntry": "@anyvia/contracts/browser",
       "httpOperations": [
         "personal.import"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-local-unlock:1",
+      "schema": "../contracts/owner/personal-local-unlock.schema.json",
+      "sha256": "b9db41caac6e04439e46f9ab1235d546edcc95bb3e64b83af517e5cac330626a",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-local-unlock.test.ts",
+        "tests/personal-local-unlock-gateway.test.ts",
+        "tests/personal-local-unlock-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.localUnlockStatus",
+        "personal.localUnlockManage"
       ],
       "websocketMessages": []
     },

@@ -254,7 +254,11 @@
         "apps/web/src/owner/personal-attachments.tsx",
         "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
         "apps/gateway/src/windows-private-fs.ts",
-        "surfaces/desktop/windows/native/private_fs.cc"
+        "surfaces/desktop/windows/native/private_fs.cc",
+        "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+        "apps/gateway/src/adapters/sqlite/personal-export.ts",
+        "apps/web/src/owner/personal-local-unlock.tsx",
+        "apps/web/src/owner/personal-export.tsx"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -265,7 +269,8 @@
         "apps/web/src/owner/personal.tsx",
         "protocol/src/owner-contracts.ts",
         "protocol/src/owner-schema-runtime.ts",
-        "apps/gateway/src/gateway/personal-attachment-http.ts"
+        "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "apps/gateway/src/gateway/personal-export-http.ts"
       ],
       "tests": [
         {
@@ -783,6 +788,456 @@
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
+        },
+        {
+          "id": "UPGRADE.T02.990",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.991",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.992",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.993",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.994",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.995",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.996",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.997",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.970",
+          "path": "tests/personal-export.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "3a52d2027ba59baafd5bd5cba72ba1d2098134c30e10553fbc1c0f6eb3060c5f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.971",
+          "path": "tests/personal-export.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "3a52d2027ba59baafd5bd5cba72ba1d2098134c30e10553fbc1c0f6eb3060c5f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.972",
+          "path": "tests/personal-export.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "3a52d2027ba59baafd5bd5cba72ba1d2098134c30e10553fbc1c0f6eb3060c5f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.973",
+          "path": "tests/personal-export.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "3a52d2027ba59baafd5bd5cba72ba1d2098134c30e10553fbc1c0f6eb3060c5f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.974",
+          "path": "tests/personal-export-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "9da69eb2cbfa7c686ee192e3c17aee3baf645c37d957a5c6d9832df847304947",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T01.950",
+          "path": "tests/personal-local-unlock-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T143552707801Z-local-unlock-export-http"
+          ],
+          "observedTestSourceHash": "8f5cd35692417b5366edb010e8ad6ef557d602042d172513be962ea3d8c1f854",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.950",
+          "path": "tests/personal-local-unlock-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T143552707801Z-local-unlock-export-http"
+          ],
+          "observedTestSourceHash": "8f5cd35692417b5366edb010e8ad6ef557d602042d172513be962ea3d8c1f854",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.302",
+          "path": "tests/personal-history-backup.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T145137538488Z-history-expired-backup-roundtrip-fixed"
+          ],
+          "observedTestSourceHash": "77e26b3def4f8f8e0be82e41380e60d88ea379695f67200dd1e736f582b4a5c6",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.954",
+          "path": "tests/personal-attachment-rejection.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T143011438660Z-attachment-third-stream-bounded-fixed"
+          ],
+          "observedTestSourceHash": "da0e8ba8854c200a2738985608414ed4dbc5c5bf77d4cfee9c85d074f0a72b50",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T01.951",
+          "path": "tests/owner-client-cancellation.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T145818881199Z-owner-binary-error-rebind-green"
+          ],
+          "observedTestSourceHash": "bc7901a84f4d1e2639b949179c6c23656d2bda2f5aca04507f2fe2bab795364f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T01.952",
+          "path": "tests/owner-client-cancellation.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T145818881199Z-owner-binary-error-rebind-green"
+          ],
+          "observedTestSourceHash": "bc7901a84f4d1e2639b949179c6c23656d2bda2f5aca04507f2fe2bab795364f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.960",
+          "path": "tests/personal-local-unlock-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "47f15cd1aad4537b66c15fa4611a648f9198b8fd4f2935deb3ba3ead868ce6d4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.961",
+          "path": "tests/personal-local-unlock-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "47f15cd1aad4537b66c15fa4611a648f9198b8fd4f2935deb3ba3ead868ce6d4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.962",
+          "path": "tests/personal-local-unlock-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "47f15cd1aad4537b66c15fa4611a648f9198b8fd4f2935deb3ba3ead868ce6d4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.980",
+          "path": "tests/personal-export-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "a487a659697e22baeab80502db367234dd17e5cb6ce9b1626c51375017383c95",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.984",
+          "path": "tests/personal-export-large-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150855104975Z-personal-export-large-chromium-limit-fixed"
+          ],
+          "observedTestSourceHash": "27599d1afc99df4bca3ce2c73ef38b051a1a7296cd4cd27328998dd0af3637bc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.717",
+          "path": "tests/personal-search-lifecycle.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T151418613849Z-search-referenced-lifecycle"
+          ],
+          "observedTestSourceHash": "7caa6bc92c335c1e97fbb84cfca7a64eedd384f32b9e85a8f60788acea4f8308",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -820,26 +1275,43 @@
         "20261009T132845715840Z-personal-snapshot-recovery-legacy-three-engines",
         "20261009T134130161569Z-attachment-safe-delete-integration",
         "20261009T134134611600Z-attachment-review-safe-removal",
-        "20261009T134512025021Z-attachment-native-boundary-bound-evidence"
+        "20261009T134512025021Z-attachment-native-boundary-bound-evidence",
+        "20261009T144325675190Z-local-unlock-export-tls-and-safety",
+        "20261009T143552707801Z-local-unlock-export-http",
+        "20261009T143011438660Z-attachment-third-stream-bounded-fixed",
+        "20261009T135019023592Z-attachments-large-upload-v2",
+        "20261009T135848388105Z-attachments-large-verify-v2",
+        "20261009T140336232215Z-attachments-large-faults-v2",
+        "20261009T140435709669Z-attachments-large-backup-v2",
+        "20261009T141514042805Z-attachments-large-restore-v2",
+        "20261009T143317184073Z-attachments-large-faults-v3",
+        "20261009T145037971695Z-owner-client-real-cancel-green",
+        "20261009T145137538488Z-history-expired-backup-roundtrip-fixed",
+        "20261009T145818881199Z-owner-binary-error-rebind-green",
+        "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines",
+        "20261009T150855104975Z-personal-export-large-chromium-limit-fixed",
+        "20261009T151418613849Z-search-referenced-lifecycle"
       ],
       "blockers": [],
       "implementationNote": "已生产装配 Owner 加密资料库、空间/用途、候选确认/冲突、来源版本与派生删除抑制、TXT/Markdown/Anyvia JSON 预览/原子导入和可读导出。最新独立 CLOCK 8项通过：持久时间水位跨失败业务/预览回滚保留，旧 dispatch 时钟迁移、损坏时钟关闭及单次取时已检查。旧导入/API/UI证据仅证明对应历史快照；源码变更后不自动继承通过。候选/制品验收字段仍为空。",
       "remainingWork": [
-        "附件与受控解析隔离、真实第三方对话导出兼容和全部过期历史往返未完成。",
-        "默认严格 vault 的可重建内存索引、10万记录与索引预算、全量中文检索性能尚未验收；可选持久索引必须显式启用且位于加密卷，默认关闭。",
-        "真实 Agent 数据接入、辅助模型维护、memory 更正/否定全生命周期与跨设备删除传播仍需完成。",
-        "真实多设备同步、完整备份恢复/反回滚和安全水位恢复、人类回应与完整 onboarding 尚不能由本增量关闭。",
-        "目前仅 Owner 管理入口；未作真实提供商、真机、后台常在线或签名候选验收；运行中的 full 和新 UI 故障测试等待实际结果。",
-        "历史版本的云备份manifest/pin、key rotation/GC、离线/回收站副本删除和完整恢复新鲜度尚未完成；本节点清历史不能称旧备份已擦除。",
-        "历史导出/重新导入格式及所有版本完整往返未实现；当前Anyvia JSON仅最新记录，不恢复行动权。",
-        "10万记录历史分页预算/响应与内存基准、旧库迁移缺口的专属浏览器路径、真实移动设备与全量历史安全验收仍待验证。",
-        "本次只绑定已结束局部快照；源码变化的HTTP/schema结果不计稳定候选通过，运行中的整合gate不预判。"
+        "附件受控解析隔离、POSIX精确对象GC、真实第三方对话导出兼容及大浏览器直接保存尚待完成。",
+        "默认内存索引已有中文/多语及有界分页，100k温查询通过但冷启动44–55秒未达≤30秒；8GiB参考节点和联合负载未验。可选加密卷持久索引未实现，默认仍关闭。",
+        "真实Agent资料接入、辅助维护、memory更正/否定与跨设备删除传播仍需完成。",
+        "真实多设备同步、云备份与独立限制日志复制/恢复新鲜度、旧实例撤销、人类回应及onboarding未完成。",
+        "Windows显式便利解锁已接生产并实测；Mac/Linux OS保护、受限常在线秘密profile、跨账户/机器拒绝仍未验。",
+        "历史版本本地完整备份逐版及过期正文往返已验证；轮换、所有受控备份删除、离线副本留存及云后端恢复仍未完成，不宣称旧副本擦除。",
+        "当前JSON/Markdown仅最新资料可读出口，完整本地恢复使用独立备份包；真实第三方历史交换格式、所有版本选择性导入尚未实现。",
+        "100k历史分页预算、旧库迁移缺口专属浏览器旅程、真实移动设备和完整历史安全验收仍待验证。",
+        "当前所有证据只绑定已结束源码/制品快照；最终签名RC、四路审查、真实provider/设备、试用和7天观察均未完成。"
       ],
-      "historyImplementationNote": "已装配不可变加密版本、真实当前版迁移快照/缺口标识、派生删除全部历史正文、受限签名分页及Owner单版读取；完整页列表/详情只读，不把历史confirmed当当前授权。已结束历史UI三引擎3项、代次/导入三引擎6项、独立历史review5项通过。HTTP/schema6项运行期间源码变化，仅诊断；当前history-integrated-gate仍未结束且未引用。原有测试观察/hash保留，后续通过追加subsequentObservations，不冒充旧证据的代码版本。",
+      "historyImplementationNote": "已生产装配不可变加密历史、实际旧库当前版迁移/缺口、派生删除全部历史正文、有界签名分页和只读完整页；本地备份两空间各3版本在过期后逐版正文/来源往返通过145137538488Z。未把historical confirmed当当前授权，恢复旧派发unknown及隔离。云后端、完整迁移/新鲜度和真实移动设备尚未验；历史原始证据保持，不混同当前版本。",
       "searchImplementationNote": "严格vault默认纯内存多空间索引、事务元数据变更水位、Owner分页/重建与UI已接线。真实HTTP和新增搜索UI三引擎通过；旧个人旅程8pass/1fail发现锁态poll清空口令，已用真实屏障先红后绿修复，新增3引擎3pass与旧旅程9pass。服务性能安全92pass（指定ID读取、线性分组与删除）。100000条性能、实际总内存和8GiB节点未验收；精确子串检索不能代替同义/否定/更正全合同。",
       "attachmentImplementationNote": "独立分块AEAD原件已生产装配Owner HTTP/UI/私有文件/备份pin与恢复复核；74pass/1平台skip稳定快照。关联管理正在实现，不能继承旧测试。10GiB、1GiB原生保存、解析隔离、硬崩溃pin、真实云端和恢复新鲜度仍未完成。详见personal-attachments.md。 关联12项三引擎与旧资料9项已验证；父页snapshot恢复先红后绿，source漂移仅benchmark脚本。取消真实socket12项及服务17项稳定通过；新增事务内审计仍在实施，后续验证不能继承。",
       "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
-      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。"
+      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。",
+      "localUnlockExportNote": "Windows默认off/强Owner显式本节点便利解锁与有界JSON/Markdown导出已接生产；真实后端/HTTP/逐版备份通过，六文件三引擎42/42通过。真实36,120,645B超限发现cancel异常覆盖提示，修复后Chromium984通过且无下载。两处OwnerClient取消/换绑竞态已有真实HTTP红绿证据。Mac/Linux、跨账户机器、原生大文件直接保存、完整门禁仍待验。见personal-unlock-export-increment.md。",
+      "attachmentLargeRunNote": "10×1GiB真实HTTP上传/下载、完整备份与恢复原件SHA已通过；同100k副本核对100000 current/104000 history/20space。faults-v2连接重置真实fail保留，修复后v3稳定pass。上传RSS约2.38GB是同进程客户端+服务，非128MiB硬限制；不代表8GiB参考机、联合负载、POSIX物理GC或云后端验收。"
     },
     {
       "id": "R04",
@@ -1348,12 +1820,18 @@
         "apps/web/src/owner/personal-attachments.tsx",
         "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
         "apps/gateway/src/windows-private-fs.ts",
-        "surfaces/desktop/windows/native/private_fs.cc"
+        "surfaces/desktop/windows/native/private_fs.cc",
+        "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+        "apps/gateway/src/adapters/sqlite/personal-export.ts",
+        "apps/web/src/owner/personal-local-unlock.tsx",
+        "apps/web/src/owner/personal-export.tsx"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
         "apps/gateway/src/gateway/personal-attachment-http.ts",
-        "apps/web/src/owner/personal.tsx"
+        "apps/web/src/owner/personal.tsx",
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/gateway/src/gateway/personal-export-http.ts"
       ],
       "tests": [
         {
@@ -1397,6 +1875,168 @@
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
+        },
+        {
+          "id": "UPGRADE.T02.990",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.991",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.992",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.993",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.994",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.995",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.996",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.997",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.302",
+          "path": "tests/personal-history-backup.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T145137538488Z-history-expired-backup-roundtrip-fixed"
+          ],
+          "observedTestSourceHash": "77e26b3def4f8f8e0be82e41380e60d88ea379695f67200dd1e736f582b4a5c6",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -1412,12 +2052,23 @@
         "20261009T132845715840Z-personal-snapshot-recovery-legacy-three-engines",
         "20261009T134130161569Z-attachment-safe-delete-integration",
         "20261009T134134611600Z-attachment-review-safe-removal",
-        "20261009T134512025021Z-attachment-native-boundary-bound-evidence"
+        "20261009T134512025021Z-attachment-native-boundary-bound-evidence",
+        "20261009T144325675190Z-local-unlock-export-tls-and-safety",
+        "20261009T143552707801Z-local-unlock-export-http",
+        "20261009T135019023592Z-attachments-large-upload-v2",
+        "20261009T135848388105Z-attachments-large-verify-v2",
+        "20261009T140336232215Z-attachments-large-faults-v2",
+        "20261009T140435709669Z-attachments-large-backup-v2",
+        "20261009T141514042805Z-attachments-large-restore-v2",
+        "20261009T143317184073Z-attachments-large-faults-v3",
+        "20261009T145137538488Z-history-expired-backup-roundtrip-fixed"
       ],
       "blockers": [],
       "attachmentImplementationNote": "独立分块AEAD原件已生产装配Owner HTTP/UI/私有文件/备份pin与恢复复核；74pass/1平台skip稳定快照。关联管理正在实现，不能继承旧测试。10GiB、1GiB原生保存、解析隔离、硬崩溃pin、真实云端和恢复新鲜度仍未完成。详见personal-attachments.md。 关联12项三引擎与旧资料9项已验证；父页snapshot恢复先红后绿，source漂移仅benchmark脚本。取消真实socket12项及服务17项稳定通过；新增事务内审计仍在实施，后续验证不能继承。",
       "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
-      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。"
+      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。",
+      "localUnlockExportNote": "Windows默认off/强Owner显式本节点便利解锁与有界JSON/Markdown导出已接生产；真实后端/HTTP/逐版备份通过，六文件三引擎42/42通过。真实36,120,645B超限发现cancel异常覆盖提示，修复后Chromium984通过且无下载。两处OwnerClient取消/换绑竞态已有真实HTTP红绿证据。Mac/Linux、跨账户机器、原生大文件直接保存、完整门禁仍待验。见personal-unlock-export-increment.md。",
+      "attachmentLargeRunNote": "10×1GiB真实HTTP上传/下载、完整备份与恢复原件SHA已通过；同100k副本核对100000 current/104000 history/20space。faults-v2连接重置真实fail保留，修复后v3稳定pass。上传RSS约2.38GB是同进程客户端+服务，非128MiB硬限制；不代表8GiB参考机、联合负载、POSIX物理GC或云后端验收。"
     },
     {
       "id": "R18",
@@ -1791,7 +2442,11 @@
         "apps/web/src/owner/personal-attachments.tsx",
         "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
         "apps/gateway/src/windows-private-fs.ts",
-        "surfaces/desktop/windows/native/private_fs.cc"
+        "surfaces/desktop/windows/native/private_fs.cc",
+        "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+        "apps/gateway/src/adapters/sqlite/personal-export.ts",
+        "apps/web/src/owner/personal-local-unlock.tsx",
+        "apps/web/src/owner/personal-export.tsx"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -1802,7 +2457,8 @@
         "apps/web/src/owner/personal.tsx",
         "protocol/src/owner-contracts.ts",
         "protocol/src/owner-schema-runtime.ts",
-        "apps/gateway/src/gateway/personal-attachment-http.ts"
+        "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "apps/gateway/src/gateway/personal-export-http.ts"
       ],
       "tests": [
         {
@@ -2342,6 +2998,456 @@
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
+        },
+        {
+          "id": "UPGRADE.T02.990",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.991",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.992",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.993",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.994",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.995",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.996",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.997",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.970",
+          "path": "tests/personal-export.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "3a52d2027ba59baafd5bd5cba72ba1d2098134c30e10553fbc1c0f6eb3060c5f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.971",
+          "path": "tests/personal-export.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "3a52d2027ba59baafd5bd5cba72ba1d2098134c30e10553fbc1c0f6eb3060c5f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.972",
+          "path": "tests/personal-export.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "3a52d2027ba59baafd5bd5cba72ba1d2098134c30e10553fbc1c0f6eb3060c5f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.973",
+          "path": "tests/personal-export.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "3a52d2027ba59baafd5bd5cba72ba1d2098134c30e10553fbc1c0f6eb3060c5f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.974",
+          "path": "tests/personal-export-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "9da69eb2cbfa7c686ee192e3c17aee3baf645c37d957a5c6d9832df847304947",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T01.950",
+          "path": "tests/personal-local-unlock-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T143552707801Z-local-unlock-export-http"
+          ],
+          "observedTestSourceHash": "8f5cd35692417b5366edb010e8ad6ef557d602042d172513be962ea3d8c1f854",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.950",
+          "path": "tests/personal-local-unlock-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T143552707801Z-local-unlock-export-http"
+          ],
+          "observedTestSourceHash": "8f5cd35692417b5366edb010e8ad6ef557d602042d172513be962ea3d8c1f854",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.302",
+          "path": "tests/personal-history-backup.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T145137538488Z-history-expired-backup-roundtrip-fixed"
+          ],
+          "observedTestSourceHash": "77e26b3def4f8f8e0be82e41380e60d88ea379695f67200dd1e736f582b4a5c6",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.954",
+          "path": "tests/personal-attachment-rejection.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T143011438660Z-attachment-third-stream-bounded-fixed"
+          ],
+          "observedTestSourceHash": "da0e8ba8854c200a2738985608414ed4dbc5c5bf77d4cfee9c85d074f0a72b50",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T01.951",
+          "path": "tests/owner-client-cancellation.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T145818881199Z-owner-binary-error-rebind-green"
+          ],
+          "observedTestSourceHash": "bc7901a84f4d1e2639b949179c6c23656d2bda2f5aca04507f2fe2bab795364f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T01.952",
+          "path": "tests/owner-client-cancellation.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T145818881199Z-owner-binary-error-rebind-green"
+          ],
+          "observedTestSourceHash": "bc7901a84f4d1e2639b949179c6c23656d2bda2f5aca04507f2fe2bab795364f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.960",
+          "path": "tests/personal-local-unlock-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "47f15cd1aad4537b66c15fa4611a648f9198b8fd4f2935deb3ba3ead868ce6d4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.961",
+          "path": "tests/personal-local-unlock-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "47f15cd1aad4537b66c15fa4611a648f9198b8fd4f2935deb3ba3ead868ce6d4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.962",
+          "path": "tests/personal-local-unlock-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "47f15cd1aad4537b66c15fa4611a648f9198b8fd4f2935deb3ba3ead868ce6d4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.980",
+          "path": "tests/personal-export-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "a487a659697e22baeab80502db367234dd17e5cb6ce9b1626c51375017383c95",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.984",
+          "path": "tests/personal-export-large-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150855104975Z-personal-export-large-chromium-limit-fixed"
+          ],
+          "observedTestSourceHash": "27599d1afc99df4bca3ce2c73ef38b051a1a7296cd4cd27328998dd0af3637bc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.717",
+          "path": "tests/personal-search-lifecycle.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T151418613849Z-search-referenced-lifecycle"
+          ],
+          "observedTestSourceHash": "7caa6bc92c335c1e97fbb84cfca7a64eedd384f32b9e85a8f60788acea4f8308",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -2379,26 +3485,43 @@
         "20261009T132845715840Z-personal-snapshot-recovery-legacy-three-engines",
         "20261009T134130161569Z-attachment-safe-delete-integration",
         "20261009T134134611600Z-attachment-review-safe-removal",
-        "20261009T134512025021Z-attachment-native-boundary-bound-evidence"
+        "20261009T134512025021Z-attachment-native-boundary-bound-evidence",
+        "20261009T144325675190Z-local-unlock-export-tls-and-safety",
+        "20261009T143552707801Z-local-unlock-export-http",
+        "20261009T143011438660Z-attachment-third-stream-bounded-fixed",
+        "20261009T135019023592Z-attachments-large-upload-v2",
+        "20261009T135848388105Z-attachments-large-verify-v2",
+        "20261009T140336232215Z-attachments-large-faults-v2",
+        "20261009T140435709669Z-attachments-large-backup-v2",
+        "20261009T141514042805Z-attachments-large-restore-v2",
+        "20261009T143317184073Z-attachments-large-faults-v3",
+        "20261009T145037971695Z-owner-client-real-cancel-green",
+        "20261009T145137538488Z-history-expired-backup-roundtrip-fixed",
+        "20261009T145818881199Z-owner-binary-error-rebind-green",
+        "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines",
+        "20261009T150855104975Z-personal-export-large-chromium-limit-fixed",
+        "20261009T151418613849Z-search-referenced-lifecycle"
       ],
       "blockers": [],
       "implementationNote": "已生产装配 Owner 加密资料库、空间/用途、候选确认/冲突、来源版本与派生删除抑制、TXT/Markdown/Anyvia JSON 预览/原子导入和可读导出。最新独立 CLOCK 8项通过：持久时间水位跨失败业务/预览回滚保留，旧 dispatch 时钟迁移、损坏时钟关闭及单次取时已检查。旧导入/API/UI证据仅证明对应历史快照；源码变更后不自动继承通过。候选/制品验收字段仍为空。",
       "remainingWork": [
-        "附件与受控解析隔离、真实第三方对话导出兼容和全部过期历史往返未完成。",
-        "默认严格 vault 的可重建内存索引、10万记录与索引预算、全量中文检索性能尚未验收；可选持久索引必须显式启用且位于加密卷，默认关闭。",
-        "真实 Agent 数据接入、辅助模型维护、memory 更正/否定全生命周期与跨设备删除传播仍需完成。",
-        "真实多设备同步、完整备份恢复/反回滚和安全水位恢复、人类回应与完整 onboarding 尚不能由本增量关闭。",
-        "目前仅 Owner 管理入口；未作真实提供商、真机、后台常在线或签名候选验收；运行中的 full 和新 UI 故障测试等待实际结果。",
-        "历史版本的云备份manifest/pin、key rotation/GC、离线/回收站副本删除和完整恢复新鲜度尚未完成；本节点清历史不能称旧备份已擦除。",
-        "历史导出/重新导入格式及所有版本完整往返未实现；当前Anyvia JSON仅最新记录，不恢复行动权。",
-        "10万记录历史分页预算/响应与内存基准、旧库迁移缺口的专属浏览器路径、真实移动设备与全量历史安全验收仍待验证。",
-        "本次只绑定已结束局部快照；源码变化的HTTP/schema结果不计稳定候选通过，运行中的整合gate不预判。"
+        "附件受控解析隔离、POSIX精确对象GC、真实第三方对话导出兼容及大浏览器直接保存尚待完成。",
+        "默认内存索引已有中文/多语及有界分页，100k温查询通过但冷启动44–55秒未达≤30秒；8GiB参考节点和联合负载未验。可选加密卷持久索引未实现，默认仍关闭。",
+        "真实Agent资料接入、辅助维护、memory更正/否定与跨设备删除传播仍需完成。",
+        "真实多设备同步、云备份与独立限制日志复制/恢复新鲜度、旧实例撤销、人类回应及onboarding未完成。",
+        "Windows显式便利解锁已接生产并实测；Mac/Linux OS保护、受限常在线秘密profile、跨账户/机器拒绝仍未验。",
+        "历史版本本地完整备份逐版及过期正文往返已验证；轮换、所有受控备份删除、离线副本留存及云后端恢复仍未完成，不宣称旧副本擦除。",
+        "当前JSON/Markdown仅最新资料可读出口，完整本地恢复使用独立备份包；真实第三方历史交换格式、所有版本选择性导入尚未实现。",
+        "100k历史分页预算、旧库迁移缺口专属浏览器旅程、真实移动设备和完整历史安全验收仍待验证。",
+        "当前所有证据只绑定已结束源码/制品快照；最终签名RC、四路审查、真实provider/设备、试用和7天观察均未完成。"
       ],
-      "historyImplementationNote": "已装配不可变加密版本、真实当前版迁移快照/缺口标识、派生删除全部历史正文、受限签名分页及Owner单版读取；完整页列表/详情只读，不把历史confirmed当当前授权。已结束历史UI三引擎3项、代次/导入三引擎6项、独立历史review5项通过。HTTP/schema6项运行期间源码变化，仅诊断；当前history-integrated-gate仍未结束且未引用。原有测试观察/hash保留，后续通过追加subsequentObservations，不冒充旧证据的代码版本。",
+      "historyImplementationNote": "已生产装配不可变加密历史、实际旧库当前版迁移/缺口、派生删除全部历史正文、有界签名分页和只读完整页；本地备份两空间各3版本在过期后逐版正文/来源往返通过145137538488Z。未把historical confirmed当当前授权，恢复旧派发unknown及隔离。云后端、完整迁移/新鲜度和真实移动设备尚未验；历史原始证据保持，不混同当前版本。",
       "searchImplementationNote": "严格vault默认纯内存多空间索引、事务元数据变更水位、Owner分页/重建与UI已接线。真实HTTP和新增搜索UI三引擎通过；旧个人旅程8pass/1fail发现锁态poll清空口令，已用真实屏障先红后绿修复，新增3引擎3pass与旧旅程9pass。服务性能安全92pass（指定ID读取、线性分组与删除）。100000条性能、实际总内存和8GiB节点未验收；精确子串检索不能代替同义/否定/更正全合同。",
       "attachmentImplementationNote": "独立分块AEAD原件已生产装配Owner HTTP/UI/私有文件/备份pin与恢复复核；74pass/1平台skip稳定快照。关联管理正在实现，不能继承旧测试。10GiB、1GiB原生保存、解析隔离、硬崩溃pin、真实云端和恢复新鲜度仍未完成。详见personal-attachments.md。 关联12项三引擎与旧资料9项已验证；父页snapshot恢复先红后绿，source漂移仅benchmark脚本。取消真实socket12项及服务17项稳定通过；新增事务内审计仍在实施，后续验证不能继承。",
       "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
-      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。"
+      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。",
+      "localUnlockExportNote": "Windows默认off/强Owner显式本节点便利解锁与有界JSON/Markdown导出已接生产；真实后端/HTTP/逐版备份通过，六文件三引擎42/42通过。真实36,120,645B超限发现cancel异常覆盖提示，修复后Chromium984通过且无下载。两处OwnerClient取消/换绑竞态已有真实HTTP红绿证据。Mac/Linux、跨账户机器、原生大文件直接保存、完整门禁仍待验。见personal-unlock-export-increment.md。",
+      "attachmentLargeRunNote": "10×1GiB真实HTTP上传/下载、完整备份与恢复原件SHA已通过；同100k副本核对100000 current/104000 history/20space。faults-v2连接重置真实fail保留，修复后v3稳定pass。上传RSS约2.38GB是同进程客户端+服务，非128MiB硬限制；不代表8GiB参考机、联合负载、POSIX物理GC或云后端验收。"
     },
     {
       "id": "W04",
@@ -3074,7 +4197,11 @@
         "apps/web/src/owner/personal-attachments.tsx",
         "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
         "apps/gateway/src/windows-private-fs.ts",
-        "surfaces/desktop/windows/native/private_fs.cc"
+        "surfaces/desktop/windows/native/private_fs.cc",
+        "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+        "apps/gateway/src/adapters/sqlite/personal-export.ts",
+        "apps/web/src/owner/personal-local-unlock.tsx",
+        "apps/web/src/owner/personal-export.tsx"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
@@ -3085,7 +4212,8 @@
         "apps/web/src/owner/personal.tsx",
         "protocol/src/owner-contracts.ts",
         "protocol/src/owner-schema-runtime.ts",
-        "apps/gateway/src/gateway/personal-attachment-http.ts"
+        "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "apps/gateway/src/gateway/personal-export-http.ts"
       ],
       "tests": [
         {
@@ -3680,6 +4808,456 @@
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
+        },
+        {
+          "id": "UPGRADE.T02.990",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.991",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.992",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.993",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.994",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.995",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.996",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.997",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.970",
+          "path": "tests/personal-export.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "3a52d2027ba59baafd5bd5cba72ba1d2098134c30e10553fbc1c0f6eb3060c5f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.971",
+          "path": "tests/personal-export.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "3a52d2027ba59baafd5bd5cba72ba1d2098134c30e10553fbc1c0f6eb3060c5f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.972",
+          "path": "tests/personal-export.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "3a52d2027ba59baafd5bd5cba72ba1d2098134c30e10553fbc1c0f6eb3060c5f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.973",
+          "path": "tests/personal-export.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "3a52d2027ba59baafd5bd5cba72ba1d2098134c30e10553fbc1c0f6eb3060c5f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.974",
+          "path": "tests/personal-export-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "9da69eb2cbfa7c686ee192e3c17aee3baf645c37d957a5c6d9832df847304947",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T01.950",
+          "path": "tests/personal-local-unlock-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T143552707801Z-local-unlock-export-http"
+          ],
+          "observedTestSourceHash": "8f5cd35692417b5366edb010e8ad6ef557d602042d172513be962ea3d8c1f854",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.950",
+          "path": "tests/personal-local-unlock-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T143552707801Z-local-unlock-export-http"
+          ],
+          "observedTestSourceHash": "8f5cd35692417b5366edb010e8ad6ef557d602042d172513be962ea3d8c1f854",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.302",
+          "path": "tests/personal-history-backup.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T145137538488Z-history-expired-backup-roundtrip-fixed"
+          ],
+          "observedTestSourceHash": "77e26b3def4f8f8e0be82e41380e60d88ea379695f67200dd1e736f582b4a5c6",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.954",
+          "path": "tests/personal-attachment-rejection.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T143011438660Z-attachment-third-stream-bounded-fixed"
+          ],
+          "observedTestSourceHash": "da0e8ba8854c200a2738985608414ed4dbc5c5bf77d4cfee9c85d074f0a72b50",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T01.951",
+          "path": "tests/owner-client-cancellation.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T145818881199Z-owner-binary-error-rebind-green"
+          ],
+          "observedTestSourceHash": "bc7901a84f4d1e2639b949179c6c23656d2bda2f5aca04507f2fe2bab795364f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T01.952",
+          "path": "tests/owner-client-cancellation.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T145818881199Z-owner-binary-error-rebind-green"
+          ],
+          "observedTestSourceHash": "bc7901a84f4d1e2639b949179c6c23656d2bda2f5aca04507f2fe2bab795364f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.960",
+          "path": "tests/personal-local-unlock-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "47f15cd1aad4537b66c15fa4611a648f9198b8fd4f2935deb3ba3ead868ce6d4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.961",
+          "path": "tests/personal-local-unlock-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "47f15cd1aad4537b66c15fa4611a648f9198b8fd4f2935deb3ba3ead868ce6d4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.962",
+          "path": "tests/personal-local-unlock-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "47f15cd1aad4537b66c15fa4611a648f9198b8fd4f2935deb3ba3ead868ce6d4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.980",
+          "path": "tests/personal-export-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines"
+          ],
+          "observedTestSourceHash": "a487a659697e22baeab80502db367234dd17e5cb6ce9b1626c51375017383c95",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.984",
+          "path": "tests/personal-export-large-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T150855104975Z-personal-export-large-chromium-limit-fixed"
+          ],
+          "observedTestSourceHash": "27599d1afc99df4bca3ce2c73ef38b051a1a7296cd4cd27328998dd0af3637bc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.717",
+          "path": "tests/personal-search-lifecycle.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T151418613849Z-search-referenced-lifecycle"
+          ],
+          "observedTestSourceHash": "7caa6bc92c335c1e97fbb84cfca7a64eedd384f32b9e85a8f60788acea4f8308",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -3714,26 +5292,43 @@
         "20261009T132845715840Z-personal-snapshot-recovery-legacy-three-engines",
         "20261009T134130161569Z-attachment-safe-delete-integration",
         "20261009T134134611600Z-attachment-review-safe-removal",
-        "20261009T134512025021Z-attachment-native-boundary-bound-evidence"
+        "20261009T134512025021Z-attachment-native-boundary-bound-evidence",
+        "20261009T144325675190Z-local-unlock-export-tls-and-safety",
+        "20261009T143552707801Z-local-unlock-export-http",
+        "20261009T143011438660Z-attachment-third-stream-bounded-fixed",
+        "20261009T135019023592Z-attachments-large-upload-v2",
+        "20261009T135848388105Z-attachments-large-verify-v2",
+        "20261009T140336232215Z-attachments-large-faults-v2",
+        "20261009T140435709669Z-attachments-large-backup-v2",
+        "20261009T141514042805Z-attachments-large-restore-v2",
+        "20261009T143317184073Z-attachments-large-faults-v3",
+        "20261009T145037971695Z-owner-client-real-cancel-green",
+        "20261009T145137538488Z-history-expired-backup-roundtrip-fixed",
+        "20261009T145818881199Z-owner-binary-error-rebind-green",
+        "20261009T150036035133Z-personal-ui-cancellation-fixed-three-engines",
+        "20261009T150855104975Z-personal-export-large-chromium-limit-fixed",
+        "20261009T151418613849Z-search-referenced-lifecycle"
       ],
       "blockers": [],
       "implementationNote": "已生产装配 Owner 加密资料库、空间/用途、候选确认/冲突、来源版本与派生删除抑制、TXT/Markdown/Anyvia JSON 预览/原子导入和可读导出。最新独立 CLOCK 8项通过：持久时间水位跨失败业务/预览回滚保留，旧 dispatch 时钟迁移、损坏时钟关闭及单次取时已检查。旧导入/API/UI证据仅证明对应历史快照；源码变更后不自动继承通过。候选/制品验收字段仍为空。",
       "remainingWork": [
-        "附件与受控解析隔离、真实第三方对话导出兼容和全部过期历史往返未完成。",
-        "默认严格 vault 的可重建内存索引、10万记录与索引预算、全量中文检索性能尚未验收；可选持久索引必须显式启用且位于加密卷，默认关闭。",
-        "真实 Agent 数据接入、辅助模型维护、memory 更正/否定全生命周期与跨设备删除传播仍需完成。",
-        "真实多设备同步、完整备份恢复/反回滚和安全水位恢复、人类回应与完整 onboarding 尚不能由本增量关闭。",
-        "目前仅 Owner 管理入口；未作真实提供商、真机、后台常在线或签名候选验收；运行中的 full 和新 UI 故障测试等待实际结果。",
-        "历史版本的云备份manifest/pin、key rotation/GC、离线/回收站副本删除和完整恢复新鲜度尚未完成；本节点清历史不能称旧备份已擦除。",
-        "历史导出/重新导入格式及所有版本完整往返未实现；当前Anyvia JSON仅最新记录，不恢复行动权。",
-        "10万记录历史分页预算/响应与内存基准、旧库迁移缺口的专属浏览器路径、真实移动设备与全量历史安全验收仍待验证。",
-        "本次只绑定已结束局部快照；源码变化的HTTP/schema结果不计稳定候选通过，运行中的整合gate不预判。"
+        "附件受控解析隔离、POSIX精确对象GC、真实第三方对话导出兼容及大浏览器直接保存尚待完成。",
+        "默认内存索引已有中文/多语及有界分页，100k温查询通过但冷启动44–55秒未达≤30秒；8GiB参考节点和联合负载未验。可选加密卷持久索引未实现，默认仍关闭。",
+        "真实Agent资料接入、辅助维护、memory更正/否定与跨设备删除传播仍需完成。",
+        "真实多设备同步、云备份与独立限制日志复制/恢复新鲜度、旧实例撤销、人类回应及onboarding未完成。",
+        "Windows显式便利解锁已接生产并实测；Mac/Linux OS保护、受限常在线秘密profile、跨账户/机器拒绝仍未验。",
+        "历史版本本地完整备份逐版及过期正文往返已验证；轮换、所有受控备份删除、离线副本留存及云后端恢复仍未完成，不宣称旧副本擦除。",
+        "当前JSON/Markdown仅最新资料可读出口，完整本地恢复使用独立备份包；真实第三方历史交换格式、所有版本选择性导入尚未实现。",
+        "100k历史分页预算、旧库迁移缺口专属浏览器旅程、真实移动设备和完整历史安全验收仍待验证。",
+        "当前所有证据只绑定已结束源码/制品快照；最终签名RC、四路审查、真实provider/设备、试用和7天观察均未完成。"
       ],
-      "historyImplementationNote": "已装配不可变加密版本、真实当前版迁移快照/缺口标识、派生删除全部历史正文、受限签名分页及Owner单版读取；完整页列表/详情只读，不把历史confirmed当当前授权。已结束历史UI三引擎3项、代次/导入三引擎6项、独立历史review5项通过。HTTP/schema6项运行期间源码变化，仅诊断；当前history-integrated-gate仍未结束且未引用。原有测试观察/hash保留，后续通过追加subsequentObservations，不冒充旧证据的代码版本。",
+      "historyImplementationNote": "已生产装配不可变加密历史、实际旧库当前版迁移/缺口、派生删除全部历史正文、有界签名分页和只读完整页；本地备份两空间各3版本在过期后逐版正文/来源往返通过145137538488Z。未把historical confirmed当当前授权，恢复旧派发unknown及隔离。云后端、完整迁移/新鲜度和真实移动设备尚未验；历史原始证据保持，不混同当前版本。",
       "searchImplementationNote": "严格vault默认纯内存多空间索引、事务元数据变更水位、Owner分页/重建与UI已接线。真实HTTP和新增搜索UI三引擎通过；旧个人旅程8pass/1fail发现锁态poll清空口令，已用真实屏障先红后绿修复，新增3引擎3pass与旧旅程9pass。服务性能安全92pass（指定ID读取、线性分组与删除）。100000条性能、实际总内存和8GiB节点未验收；精确子串检索不能代替同义/否定/更正全合同。",
       "attachmentImplementationNote": "独立分块AEAD原件已生产装配Owner HTTP/UI/私有文件/备份pin与恢复复核；74pass/1平台skip稳定快照。关联管理正在实现，不能继承旧测试。10GiB、1GiB原生保存、解析隔离、硬崩溃pin、真实云端和恢复新鲜度仍未完成。详见personal-attachments.md。 关联12项三引擎与旧资料9项已验证；父页snapshot恢复先红后绿，source漂移仅benchmark脚本。取消真实socket12项及服务17项稳定通过；新增事务内审计仍在实施，后续验证不能继承。",
       "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
-      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。"
+      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。",
+      "localUnlockExportNote": "Windows默认off/强Owner显式本节点便利解锁与有界JSON/Markdown导出已接生产；真实后端/HTTP/逐版备份通过，六文件三引擎42/42通过。真实36,120,645B超限发现cancel异常覆盖提示，修复后Chromium984通过且无下载。两处OwnerClient取消/换绑竞态已有真实HTTP红绿证据。Mac/Linux、跨账户机器、原生大文件直接保存、完整门禁仍待验。见personal-unlock-export-increment.md。",
+      "attachmentLargeRunNote": "10×1GiB真实HTTP上传/下载、完整备份与恢复原件SHA已通过；同100k副本核对100000 current/104000 history/20space。faults-v2连接重置真实fail保留，修复后v3稳定pass。上传RSS约2.38GB是同进程客户端+服务，非128MiB硬限制；不代表8GiB参考机、联合负载、POSIX物理GC或云后端验收。"
     },
     {
       "id": "T03",
@@ -4062,12 +5657,18 @@
         "apps/web/src/owner/personal-attachments.tsx",
         "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
         "apps/gateway/src/windows-private-fs.ts",
-        "surfaces/desktop/windows/native/private_fs.cc"
+        "surfaces/desktop/windows/native/private_fs.cc",
+        "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+        "apps/gateway/src/adapters/sqlite/personal-export.ts",
+        "apps/web/src/owner/personal-local-unlock.tsx",
+        "apps/web/src/owner/personal-export.tsx"
       ],
       "composition": [
         "apps/gateway/src/gateway/composition.ts",
         "apps/gateway/src/gateway/personal-attachment-http.ts",
-        "apps/web/src/owner/personal.tsx"
+        "apps/web/src/owner/personal.tsx",
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/gateway/src/gateway/personal-export-http.ts"
       ],
       "tests": [
         {
@@ -4090,6 +5691,168 @@
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only",
           "executionNote": "仅本次稳定快照；真实provider/其他平台/完整大库验收仍独立。"
+        },
+        {
+          "id": "UPGRADE.T02.990",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.991",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.992",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.993",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.994",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.995",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.996",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.997",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.302",
+          "path": "tests/personal-history-backup.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T145137538488Z-history-expired-backup-roundtrip-fixed"
+          ],
+          "observedTestSourceHash": "77e26b3def4f8f8e0be82e41380e60d88ea379695f67200dd1e736f582b4a5c6",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -4105,12 +5868,23 @@
         "20261009T132845715840Z-personal-snapshot-recovery-legacy-three-engines",
         "20261009T134130161569Z-attachment-safe-delete-integration",
         "20261009T134134611600Z-attachment-review-safe-removal",
-        "20261009T134512025021Z-attachment-native-boundary-bound-evidence"
+        "20261009T134512025021Z-attachment-native-boundary-bound-evidence",
+        "20261009T144325675190Z-local-unlock-export-tls-and-safety",
+        "20261009T143552707801Z-local-unlock-export-http",
+        "20261009T135019023592Z-attachments-large-upload-v2",
+        "20261009T135848388105Z-attachments-large-verify-v2",
+        "20261009T140336232215Z-attachments-large-faults-v2",
+        "20261009T140435709669Z-attachments-large-backup-v2",
+        "20261009T141514042805Z-attachments-large-restore-v2",
+        "20261009T143317184073Z-attachments-large-faults-v3",
+        "20261009T145137538488Z-history-expired-backup-roundtrip-fixed"
       ],
       "blockers": [],
       "attachmentImplementationNote": "独立分块AEAD原件已生产装配Owner HTTP/UI/私有文件/备份pin与恢复复核；74pass/1平台skip稳定快照。关联管理正在实现，不能继承旧测试。10GiB、1GiB原生保存、解析隔离、硬崩溃pin、真实云端和恢复新鲜度仍未完成。详见personal-attachments.md。 关联12项三引擎与旧资料9项已验证；父页snapshot恢复先红后绿，source漂移仅benchmark脚本。取消真实socket12项及服务17项稳定通过；新增事务内审计仍在实施，后续验证不能继承。",
       "searchBenchmarkNote": "第四轮原固定100k/20scope/6000温查询0错，p95 66.1835ms，5冷44.722–54.595s仍未达标，maxRSS651243520B。4轮原始数据与指纹已完整归档；8GiB参考节点、Case/provider连接及联合负载仍未验收。",
-      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。"
+      "attachmentSafetyReviewNote": "独立3流+2真实junction竞态已红转绿，Windows精确句柄删除绑定ino/dev/type，无pathname删除回退；备份pin释放接真实GC。准备/保存/关联审计已同事务。20文件210pass/1平台skip稳定；native真实binary scope补入后7项重跑稳定通过。Linux/macOS明确retained_for_safety并保留cipher/账本，跨平台GC及待回收管理视图仍未完成。10GiB阶段正在执行不能预判。",
+      "localUnlockExportNote": "Windows默认off/强Owner显式本节点便利解锁与有界JSON/Markdown导出已接生产；真实后端/HTTP/逐版备份通过，六文件三引擎42/42通过。真实36,120,645B超限发现cancel异常覆盖提示，修复后Chromium984通过且无下载。两处OwnerClient取消/换绑竞态已有真实HTTP红绿证据。Mac/Linux、跨账户机器、原生大文件直接保存、完整门禁仍待验。见personal-unlock-export-increment.md。",
+      "attachmentLargeRunNote": "10×1GiB真实HTTP上传/下载、完整备份与恢复原件SHA已通过；同100k副本核对100000 current/104000 history/20space。faults-v2连接重置真实fail保留，修复后v3稳定pass。上传RSS约2.38GB是同进程客户端+服务，非128MiB硬限制；不代表8GiB参考机、联合负载、POSIX物理GC或云后端验收。"
     },
     {
       "id": "T12",
@@ -6014,7 +7788,7 @@
       "id": "SEC-03",
       "title": "无 ACK 不重放",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
@@ -6039,15 +7813,200 @@
         "T11"
       ],
       "dependsOn": [],
-      "code": [],
-      "composition": [],
-      "tests": [],
+      "code": [
+        "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+        "apps/gateway/src/adapters/sqlite/personal-export.ts",
+        "apps/web/src/owner/personal-local-unlock.tsx",
+        "apps/web/src/owner/personal-export.tsx"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/gateway/src/gateway/personal-export-http.ts",
+        "apps/web/src/owner/personal.tsx"
+      ],
+      "tests": [
+        {
+          "id": "UPGRADE.T02.990",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.991",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.992",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.993",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.994",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.995",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.996",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T02.997",
+          "path": "tests/personal-local-unlock.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T144325675190Z-local-unlock-export-tls-and-safety"
+          ],
+          "observedTestSourceHash": "047ff01b7412cd9d8ee6dab7c9deb97c89aafe20cb3532f4e0077367ff303a10",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.302",
+          "path": "tests/personal-history-backup.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/vault/Gateway；Windows DPAPI或真实本地备份，独立公开测试数据",
+          "precondition": "Node22锁定运行组合、强Owner、明确本机开关；无外部账号或provider调用",
+          "action": "执行该测试源中的真实服务、HTTP或备份往返断言",
+          "faultPoint": "错误身份、篡改、锁定/CAS、审计失败、取消、变更水位或旧恢复权力",
+          "expectedLocalState": "资料完整且范围隔离；失败不释放未授权正文或恢复旧行动权；明文导出有界并显式同意",
+          "expectedRemoteEffect": "none；不能作为真实外部provider、跨账户/机器或云后端验收",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T145137538488Z-history-expired-backup-roundtrip-fixed"
+          ],
+          "observedTestSourceHash": "77e26b3def4f8f8e0be82e41380e60d88ea379695f67200dd1e736f582b4a5c6",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261009T144325675190Z-local-unlock-export-tls-and-safety",
+        "20261009T143552707801Z-local-unlock-export-http",
+        "20261009T135019023592Z-attachments-large-upload-v2",
+        "20261009T135848388105Z-attachments-large-verify-v2",
+        "20261009T140336232215Z-attachments-large-faults-v2",
+        "20261009T140435709669Z-attachments-large-backup-v2",
+        "20261009T141514042805Z-attachments-large-restore-v2",
+        "20261009T143317184073Z-attachments-large-faults-v3",
+        "20261009T145137538488Z-history-expired-backup-roundtrip-fixed"
+      ],
+      "blockers": [],
+      "localUnlockExportNote": "Windows默认off/强Owner显式本节点便利解锁与有界JSON/Markdown导出已接生产；真实后端/HTTP/逐版备份通过，六文件三引擎42/42通过。真实36,120,645B超限发现cancel异常覆盖提示，修复后Chromium984通过且无下载。两处OwnerClient取消/换绑竞态已有真实HTTP红绿证据。Mac/Linux、跨账户机器、原生大文件直接保存、完整门禁仍待验。见personal-unlock-export-increment.md。",
+      "attachmentLargeRunNote": "10×1GiB真实HTTP上传/下载、完整备份与恢复原件SHA已通过；同100k副本核对100000 current/104000 history/20space。faults-v2连接重置真实fail保留，修复后v3稳定pass。上传RSS约2.38GB是同进程客户端+服务，非128MiB硬限制；不代表8GiB参考机、联合负载、POSIX物理GC或云后端验收。"
     },
     {
       "id": "SEC-04",

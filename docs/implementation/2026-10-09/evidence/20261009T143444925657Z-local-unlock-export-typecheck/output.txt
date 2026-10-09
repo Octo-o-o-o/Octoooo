@@ -1,0 +1,13 @@
+Scope: all 6 workspace projects
+✓ Lockfile passes supply-chain policies (verified 1d ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 817ms using pnpm v11.20.0
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+apps/web/src/owner/responses.ts(4,94): error TS2322: Type '"personal-local-unlock"' is not assignable to type '"activity-detail" | "activity-page" | "approval" | "authorization" | "avatar-granted" | "avatar-published" | "avatar-staged" | "consumption" | "context" | "context-update" | ... 35 more ... | null'.
+tests/personal-local-unlock-gateway.test.ts(3,15): error TS2724: '"@anyvia/contracts/types"' has no exported member named 'PersonalLocalUnlockStatus'. Did you mean 'PersonalVaultStatus'?
+tests/personal-local-unlock-gateway.test.ts(14,35): error TS2345: Argument of type '"personal-local-unlock"' is not assignable to parameter of type '"activity-detail" | "activity-page" | "approval" | "authorization" | "avatar-granted" | "avatar-published" | "avatar-staged" | "context" | "context-update" | "devices" | "feishu" | ... 32 more ... | "updated"'.
+tests/personal-local-unlock-gateway.test.ts(43,35): error TS2345: Argument of type '"personal-local-unlock"' is not assignable to parameter of type '"activity-detail" | "activity-page" | "approval" | "authorization" | "avatar-granted" | "avatar-published" | "avatar-staged" | "context" | "context-update" | "devices" | "feishu" | ... 32 more ... | "updated"'.
+tests/personal-local-unlock-ui.test.ts(10,15): error TS2724: '"@anyvia/contracts/types"' has no exported member named 'PersonalLocalUnlockStatus'. Did you mean 'PersonalVaultStatus'?
+[ELIFECYCLE] Command failed with exit code 1.
