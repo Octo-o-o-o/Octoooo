@@ -1,0 +1,11 @@
+{
+  "upstreamCommit": "c1064f4b8d958a70239075ea23ce5df14cc934c1",
+  "subset": "surfaces/mobile/android/",
+  "notFullProductCommit": true,
+  "overlay": {
+    "core/src/main/java/org/octoooo/r6/EncryptedInputDraftStore.kt": "ea3645a1e4da0bc5d21268025bc8e37f6b60bdb6a7a5915dcef56458ec418f60",
+    "core/src/main/java/org/octoooo/r6/PersonalSummaryClient.kt": "7bf9489e3d4c17187413102ab7ba46990413d6bd710e96ff6db3592aca85be95",
+    "core/src/main/java/org/octoooo/r6/SurfaceClient.kt": "3f88fb40d74a8310b8938bc08eb1776f4e1189ceaa8881170b93410d56cd467e",
+    "app/src/main/java/org/octoooo/r6/MainActivity.kt": "dbb121fc12700d8b71be215518e5ded47334d4b15809436c26aed38f4604c6a9"
+  }
+}
