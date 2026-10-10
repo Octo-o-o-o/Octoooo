@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-onboarding:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "progress",
+    "evidence",
+    "expected",
+    "locked",
+    "restoreQuarantined"
+  ],
+  "properties": {
+    "progress": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schemaVersion",
+            "nodeId",
+            "ownerId",
+            "revision",
+            "step",
+            "dataLocationAcknowledged",
+            "recoveryPhraseAcknowledged",
+            "target",
+            "trialId",
+            "paused",
+            "deferred",
+            "finishedAt",
+            "updatedAt"
+          ],
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "nodeId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "ownerId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "step": {
+              "enum": [
+                "data",
+                "agent",
+                "trial",
+                "preferences"
+              ]
+            },
+            "dataLocationAcknowledged": {
+              "type": "boolean"
+            },
+            "recoveryPhraseAcknowledged": {
+              "type": "boolean"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "provider",
+                    "connectionId",
+                    "instanceId",
+                    "accountBindingId",
+                    "connectionEpoch"
+                  ],
+                  "properties": {
+                    "provider": {
+                      "enum": [
+                        "codex",
+                        "generic-acp",
+                        "gemini-cli-acp",
+                        "cursor-cli-acp",
+                        "hermes-acp",
+                        "chatgpt-dot-plugin",
+                        "grok-team-bot-mcp",
+                        "meta-muse-connector"
+                      ]
+                    },
+                    "connectionId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "instanceId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "accountBindingId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "connectionEpoch": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "trialId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "paused": {
+              "type": "boolean"
+            },
+            "deferred": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "import",
+                  "memory",
+                  "notifications",
+                  "backup",
+                  "default_agent"
+                ]
+              },
+              "maxItems": 5,
+              "uniqueItems": true
+            },
+            "finishedAt": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "updatedAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "historicRoundtrip",
+        "currentRoundtrip",
+        "detail"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "not_selected",
+            "not_connected",
+            "authentication_required",
+            "tool_isolation_unverified",
+            "trial_required",
+            "available",
+            "unavailable",
+            "blocked_external",
+            "quarantined"
+          ]
+        },
+        "historicRoundtrip": {
+          "type": "boolean"
+        },
+        "currentRoundtrip": {
+          "type": "boolean"
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    },
+    "expected": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nodeId",
+            "authorityEpoch",
+            "vaultGeneration",
+            "restrictionSequence"
+          ],
+          "properties": {
+            "nodeId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "authorityEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "vaultGeneration": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "restrictionSequence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "locked": {
+      "type": "boolean"
+    },
+    "restoreQuarantined": {
+      "type": "boolean"
+    }
+  }
+}

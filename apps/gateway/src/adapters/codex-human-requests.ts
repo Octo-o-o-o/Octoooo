@@ -4,6 +4,7 @@ import { ClientError } from "../client-error.js";
 import type { NativeHumanChannel,CodexNativeHumanMethod,CodexNativeHumanRef,NativeHumanRef,NativeHumanRequest,NativeHumanSnapshot } from "@anyvia/connector-api";
 import {codexHumanSchemas} from "./codex-human-schemas.js";
 type CodexRequest = Omit<NativeHumanRequest,"ref"|"method"> & {ref:CodexNativeHumanRef;method:CodexNativeHumanMethod};
+import {codexStableHumanIdentity,validateCodexStableHumanFrame,validateCodexStableSchema} from './codex-human-stable-validation.js';
 const names={"item/commandExecution/requestApproval":"CommandExecutionRequestApproval","item/fileChange/requestApproval":"FileChangeRequestApproval","item/tool/requestUserInput":"ToolRequestUserInput"} as const;
 const ajv=new Ajv({strict:false,allErrors:false,validateFormats:false});
 const validators=Object.fromEntries(Object.entries(codexHumanSchemas).map(([name,schema])=>[name,ajv.compile(schema)]));
@@ -16,16 +17,18 @@ export class CodexHumanRequests implements NativeHumanChannel {
  readonly instanceEpoch=randomUUID();private sequence=0;private closed=false;
  private pendingWrites=new Set<(error:Error)=>void>();
  private requests=new Map<string,CodexRequest>();private items=new Map<string,Record<string,unknown>>();private listeners=new Set<(request:NativeHumanRequest)=>void>();
- constructor(private write:(wire:string,callback:(error?:Error|null)=>void)=>void,private now:()=>number=Date.now){}
+ constructor(private write:(wire:string,callback:(error?:Error|null)=>void)=>void,private now:()=>number=Date.now,private stableUserInput=false){}
+ get sourceIdentity(){return this.stableUserInput?codexStableHumanIdentity:null;}
  private emit(r:NativeHumanRequest){r.sequence=++this.sequence;let failure:unknown;for(const listener of this.listeners){try{listener(structuredClone(r));}catch(error){failure??=error;}}if(failure)throw failure;}
  snapshot():NativeHumanSnapshot{return {instanceEpoch:this.instanceEpoch,sequence:this.sequence,coverage:"connection_only",requests:[...this.requests.values()].map(r=>structuredClone(r))};}
  subscribe(listener:(r:NativeHumanRequest)=>void){if(this.closed)throw new ClientError("原生请求连接已失效",409);this.listeners.add(listener);return()=>this.listeners.delete(listener);}
  receive(frame:{id?:unknown;method?:string;params?:unknown}):boolean{
   if(this.closed)return false;
+  if(this.stableUserInput){validateCodexStableHumanFrame(frame);if(frame.id!==undefined&&frame.method!=="item/tool/requestUserInput")return false;}
   if(frame.id!==undefined&&frame.method&&Object.hasOwn(names,frame.method)){
    if(!validId(frame.id)||!object(frame.params)||Buffer.byteLength(JSON.stringify(frame.params))>64*1024)throw new ClientError("原生请求身份或容量无效",422);
    const method=frame.method as CodexNativeHumanMethod,params=frame.params,validator=validators[names[method]+"Params"]!;
-   if(!validator(params))throw new ClientError("原生请求不匹配锁定schema",422);
+   if(this.stableUserInput)validateCodexStableSchema(names[method]+"Params",params);else if(!validator(params))throw new ClientError("原生请求不匹配锁定schema",422);
    const nativeKey=key(frame.id),prior=this.requests.get(nativeKey);
    if(prior){if(prior.state!=="pending")throw new ClientError("已终止原生请求ID被重放",409);if(prior.method===method&&digest(prior.params)===digest(params))return true;}
    if(!prior&&this.requests.size>=128)throw new ClientError("原生请求容量已满，需核对并重新连接",429);
@@ -50,7 +53,8 @@ export class CodexHumanRequests implements NativeHumanChannel {
  }
  validateResponse(ref:NativeHumanRef,result:unknown):unknown {
   const r=this.requests.get(key(ref.requestId));if(this.closed||!r||r.state!=="pending"||JSON.stringify(r.ref)!==JSON.stringify(ref))throw new ClientError("原生请求版本或连接已变化",409);
-  if(!object(result)||Buffer.byteLength(JSON.stringify(result))>32*1024||!validators[names[r.method]+"Response"]!(result))throw new ClientError("原生回应结构无效",422);
+  if(!object(result)||Buffer.byteLength(JSON.stringify(result))>32*1024)throw new ClientError("原生回应结构无效",422);
+  if(this.stableUserInput)validateCodexStableSchema(names[r.method]+"Response",result);else if(!validators[names[r.method]+"Response"]!(result))throw new ClientError("原生回应结构无效",422);
   if(r.method!=="item/tool/requestUserInput"){
    if(Object.keys(result).join(",")!=="decision"||!["accept","decline","cancel"].includes(String(result.decision)))throw new ClientError("只允许本次批准、拒绝或取消；不授予会话级权限",422);
    if(result.decision==="accept"&&!r.contextComplete)throw new ClientError("关键原始上下文缺失，不能批准",409);

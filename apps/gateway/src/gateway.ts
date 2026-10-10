@@ -1,3 +1,4 @@
+import type {PersonalOnboarding} from "./adapters/sqlite/personal-onboarding.js";
 import type {PersonalWorkspace} from "./adapters/sqlite/personal-workspace.js";
 import type {PersonalProductConnections} from "./adapters/sqlite/personal-product-connections.js";
 import type {OwnedAcpConnections} from "./gateway/personal-acp-runtime.js";
@@ -136,6 +137,7 @@ export class Gateway {
   private personalHuman:PersonalHumanRuntime|null=null;
   private personalCases: PersonalCases | null = null;
   private personalWorkspace: PersonalWorkspace | null = null;
+  private personalOnboarding: PersonalOnboarding | null = null;
   private readonly protocol: GatewayProtocolAdapter;
   private syncInternal: ConsistentSync | null = null;
   private usageInternal: UsageFacts | null = null;
@@ -285,6 +287,7 @@ export class Gateway {
       get personalHuman() {return runtime().personalHuman;},
       get personalCases() { return runtime().personalCases; },
       get personalWorkspace() { return runtime().personalWorkspace; },
+      get personalOnboarding() { return runtime().personalOnboarding; },
       get activities() { return runtime().activities; },
       get agentInputInternal() { return runtime().agentInputInternal; },
       get assistantInternal() { return runtime().assistantInternal; },
@@ -426,6 +429,7 @@ export class Gateway {
     this.personalMandates = services.personalMandates;
       this.personalCases = services.personalCases;
       this.personalWorkspace = services.personalWorkspace;
+      this.personalOnboarding = services.personalOnboarding;
       this.personalHuman=services.personalHuman;this.personalHuman.start(services.personalDispatch);
       this.sourceDeliveries = composeSourceDeliveries(this.config, store, this.activities, this.authorization, this.providers, async (activity, event) => {
         await this.activityDelivery().deliver({ changed: true, activity, event });
@@ -706,7 +710,7 @@ export class Gateway {
     await this.cleanupStep(errors, async () => { const attachments = this.personalAttachments; this.personalAttachments = null; await attachments?.dispose(); });
     await this.cleanupStep(errors, () => {
       const personal = this.personal;
-      this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalWorkspace = null; this.personalData = null;this.personalMandates = null; this.personalImport = null; this.personalRotation = null; this.personalLocalUnlock = null;
+      this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalWorkspace = null; this.personalOnboarding = null; this.personalData = null;this.personalMandates = null; this.personalImport = null; this.personalRotation = null; this.personalLocalUnlock = null;
       personal?.dispose();
     });
     errors.push(...await this.workers.stop());

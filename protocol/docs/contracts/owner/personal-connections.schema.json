@@ -1240,45 +1240,149 @@
           "minimum": 0
         },
         "payload": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "operation": {
-              "const": "codex_isolated_trial_v1"
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "operation": {
+                  "const": "codex_isolated_trial_v1"
+                },
+                "modelId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "prompt": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "maxRequests": {
+                  "const": 1
+                },
+                "outputLimit": {
+                  "type": "null"
+                },
+                "currencyAmount": {
+                  "type": "null"
+                },
+                "costUnit": {
+                  "const": "subscription-request"
+                },
+                "costMicrounits": {
+                  "const": 1000000
+                }
+              },
+              "required": [
+                "operation",
+                "modelId",
+                "prompt",
+                "maxRequests",
+                "outputLimit",
+                "currencyAmount",
+                "costUnit",
+                "costMicrounits"
+              ]
             },
-            "modelId": {
-              "type": "string",
-              "maxLength": 200
-            },
-            "prompt": {
-              "type": "string",
-              "maxLength": 1000
-            },
-            "maxRequests": {
-              "const": 1
-            },
-            "outputLimit": {
-              "type": "null"
-            },
-            "currencyAmount": {
-              "type": "null"
-            },
-            "costUnit": {
-              "const": "subscription-request"
-            },
-            "costMicrounits": {
-              "const": 1000000
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "operation": {
+                  "const": "codex_user_input_start_v1"
+                },
+                "modelId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "prompt": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "maxRequests": {
+                  "const": 1
+                },
+                "outputLimit": {
+                  "type": "null"
+                },
+                "currencyAmount": {
+                  "type": "null"
+                },
+                "costUnit": {
+                  "const": "subscription-request"
+                },
+                "costMicrounits": {
+                  "const": 1000000
+                },
+                "source": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "caseId": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "caseRevision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "controlGeneration": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "hardConstraintsRevision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "expected": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "nodeId": {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "authorityEpoch": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "vaultGeneration": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "restrictionSequence": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "nodeId",
+                        "authorityEpoch",
+                        "vaultGeneration",
+                        "restrictionSequence"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "caseId",
+                    "caseRevision",
+                    "controlGeneration",
+                    "hardConstraintsRevision",
+                    "expected"
+                  ]
+                }
+              },
+              "required": [
+                "operation",
+                "modelId",
+                "prompt",
+                "maxRequests",
+                "outputLimit",
+                "currencyAmount",
+                "costUnit",
+                "costMicrounits",
+                "source"
+              ]
             }
-          },
-          "required": [
-            "operation",
-            "modelId",
-            "prompt",
-            "maxRequests",
-            "outputLimit",
-            "currencyAmount",
-            "costUnit",
-            "costMicrounits"
           ]
         },
         "pricing": {
@@ -1413,45 +1517,149 @@
           "minimum": 0
         },
         "payload": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "operation": {
-              "const": "codex_isolated_trial_v1"
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "operation": {
+                  "const": "codex_isolated_trial_v1"
+                },
+                "modelId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "prompt": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "maxRequests": {
+                  "const": 1
+                },
+                "outputLimit": {
+                  "type": "null"
+                },
+                "currencyAmount": {
+                  "type": "null"
+                },
+                "costUnit": {
+                  "const": "subscription-request"
+                },
+                "costMicrounits": {
+                  "const": 1000000
+                }
+              },
+              "required": [
+                "operation",
+                "modelId",
+                "prompt",
+                "maxRequests",
+                "outputLimit",
+                "currencyAmount",
+                "costUnit",
+                "costMicrounits"
+              ]
             },
-            "modelId": {
-              "type": "string",
-              "maxLength": 200
-            },
-            "prompt": {
-              "type": "string",
-              "maxLength": 1000
-            },
-            "maxRequests": {
-              "const": 1
-            },
-            "outputLimit": {
-              "type": "null"
-            },
-            "currencyAmount": {
-              "type": "null"
-            },
-            "costUnit": {
-              "const": "subscription-request"
-            },
-            "costMicrounits": {
-              "const": 1000000
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "operation": {
+                  "const": "codex_user_input_start_v1"
+                },
+                "modelId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "prompt": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "maxRequests": {
+                  "const": 1
+                },
+                "outputLimit": {
+                  "type": "null"
+                },
+                "currencyAmount": {
+                  "type": "null"
+                },
+                "costUnit": {
+                  "const": "subscription-request"
+                },
+                "costMicrounits": {
+                  "const": 1000000
+                },
+                "source": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "caseId": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "caseRevision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "controlGeneration": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "hardConstraintsRevision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "expected": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "nodeId": {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "authorityEpoch": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "vaultGeneration": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "restrictionSequence": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "nodeId",
+                        "authorityEpoch",
+                        "vaultGeneration",
+                        "restrictionSequence"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "caseId",
+                    "caseRevision",
+                    "controlGeneration",
+                    "hardConstraintsRevision",
+                    "expected"
+                  ]
+                }
+              },
+              "required": [
+                "operation",
+                "modelId",
+                "prompt",
+                "maxRequests",
+                "outputLimit",
+                "currencyAmount",
+                "costUnit",
+                "costMicrounits",
+                "source"
+              ]
             }
-          },
-          "required": [
-            "operation",
-            "modelId",
-            "prompt",
-            "maxRequests",
-            "outputLimit",
-            "currencyAmount",
-            "costUnit",
-            "costMicrounits"
           ]
         },
         "pricing": {
@@ -1541,6 +1749,10 @@
                     "profileDigest",
                     "processGeneration"
                   ]
+                },
+                "humanSourceRegistrationId": {
+                  "type": "string",
+                  "maxLength": 200
                 }
               },
               "required": [

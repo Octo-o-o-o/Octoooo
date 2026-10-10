@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-gateway.test.ts (2 tests | 1 failed) 606ms
+   × UPGRADE.T11.353 actual afterStore startup failure closes business writer before releasing lease 113ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/runtime-writer-gateway.test.ts > UPGRADE.T11.353 actual afterStore startup failure closes business writer before releasing lease
+AssertionError: expected [Function] to throw error matching /PUBLIC injected startup failure/ but got '网关启动回滚失败'
+
+- Expected:
+/PUBLIC injected startup failure/
+
++ Received:
+"网关启动回滚失败"
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-gateway.test.ts:16:35
+     14| it("UPGRADE.T11.353 actual afterStore startup failure closes business …
+     15|  const {directory,config}=fixture();const gateway=new Gateway(config,{…
+     16|  try{await expect(gateway.start()).rejects.toThrow(/PUBLIC injected st…
+       |                                   ^
+     17|  finally{lease?.close();await gateway.stop();rmSync(directory,{recursi…
+     18| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  08:00:09
+   Duration  9.46s (transform 2.60s, setup 0ms, import 8.62s, tests 606ms, environment 0ms)
+

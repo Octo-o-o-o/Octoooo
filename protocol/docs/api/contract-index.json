@@ -1417,7 +1417,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-connections:1",
       "schema": "../contracts/owner/personal-connections.schema.json",
-      "sha256": "7c45e884c646a29a37d69ac484d0501b6853c20c7884076b0c8c06cbf9de25b9",
+      "sha256": "67c8c40ed7b6a211ab3c54045b40e31c344dfb3fa1021b8e99e7e4902d3370f1",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2567,6 +2567,59 @@
       "browserEntry": "@anyvia/contracts/browser",
       "httpOperations": [
         "personal.obligations"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-onboarding-trials:1",
+      "schema": "../contracts/owner/personal-onboarding-trials.schema.json",
+      "sha256": "7445b7019735c31da61bd26f5b49eb19b1563a94f5b4d4464610c2176bceb95a",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-onboarding.test.ts",
+        "tests/personal-onboarding-source.test.ts",
+        "tests/personal-onboarding-backup.test.ts",
+        "tests/personal-onboarding-http.test.ts",
+        "tests/personal-onboarding-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.onboardingTrials"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-onboarding:1",
+      "schema": "../contracts/owner/personal-onboarding.schema.json",
+      "sha256": "b7874047f8a11ef81d0fda4dd33e1c074be61016f7af220f1f20a11f11012b40",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-onboarding.test.ts",
+        "tests/personal-onboarding-source.test.ts",
+        "tests/personal-onboarding-backup.test.ts",
+        "tests/personal-onboarding-http.test.ts",
+        "tests/personal-onboarding-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.onboardingRead",
+        "personal.onboardingWrite"
       ],
       "websocketMessages": []
     },

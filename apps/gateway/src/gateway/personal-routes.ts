@@ -1,4 +1,7 @@
 export const personalHttpRoutes = [
+ {method:"GET",url:"/v3/owner/personal/onboarding-trials",useCase:"personal.onboardingTrials"},
+ {method:"GET",url:"/v3/owner/personal/onboarding",useCase:"personal.onboardingRead"},
+ {method:"POST",url:"/v3/owner/personal/onboarding",useCase:"personal.onboardingWrite"},
  {method:"GET",url:"/v3/owner/personal/workspace-history",useCase:"personal.workspaceHistory"},
  {method:"GET",url:"/v3/owner/personal/workspace-pending",useCase:"personal.workspacePending"},
  {method:"GET",url:"/v3/owner/personal/product-connections",useCase:"personal.productConnectionsRead"},

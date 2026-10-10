@@ -1,3 +1,5 @@
+import {personalOnboardingHttp} from "./personal-onboarding-http.js";
+import type {PersonalOnboarding} from "../adapters/sqlite/personal-onboarding.js";
 import {personalWorkspaceHttp} from "./personal-workspace-http.js";
 import type {PersonalWorkspace} from "../adapters/sqlite/personal-workspace.js";
 import {personalProductConnectionsHttp} from "./personal-product-connections-http.js";
@@ -39,6 +41,7 @@ export async function personalHttp(method: string, url: URL, context: {
   connectionTrials?:PersonalConnectionTrials|null;
   connections?:PersonalConnections|null;
   workspace?:PersonalWorkspace|null;
+  onboarding?:PersonalOnboarding|null;
   rotation?:PersonalKeyRotationJournal|null;
   mcpIdentity:PersonalMcpIdentity|null;
   human:PersonalHumanRuntime|null;
@@ -56,6 +59,7 @@ export async function personalHttp(method: string, url: URL, context: {
   const path = url.pathname.slice("/v3/owner/personal/".length);
   if(path==="product-connections")return personalProductConnectionsHttp(method,url,{...context,products:context.productConnections??null});
   if(path==="connections"){if(!context.connections)throw new HttpError(503,"本节点未配置受管连接 profile");return personalConnectionsHttp(method,url,{...context,connections:context.connections});}
+  if(path==="onboarding"||path==="onboarding-trials")return personalOnboardingHttp(method,url,{...context,onboarding:context.onboarding??null});
   if(path==="workspace-history"||path==="workspace-pending")return personalWorkspaceHttp(method,url,{...context,workspace:context.workspace??null});
   if(path==="key-rotation"){if(!context.rotation||!context.attachments)throw new HttpError(503,"密钥轮换服务尚未就绪");return personalKeyRotationHttp(method,url,{...context,rotation:context.rotation,attachmentRoot:context.attachments.rootDirectory});}
   if(["mcp-installations","mcp-families","mcp-authorization-requests","mcp-authorization-actions"].includes(path)){if(!context.mcpIdentity)throw new HttpError(503,"本节点未配置MCP安装授权");return personalMcpOwnerHttp(method,url,{...context,identity:context.mcpIdentity});}

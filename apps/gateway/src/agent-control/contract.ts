@@ -7,7 +7,7 @@ export interface ControlPolicy {
   externalTools: "unverified";
   source: "create-receipt" | "resume-receipt";
 }
-export interface NativeTurn { id: string; status: string; items: Array<{ type: string; text?: string }>; itemsView?: string }
+export interface NativeTurn { id: string; status: string; rootTurnId?:string|null; items: Array<{ type: string; id?:string; text?: string; phase?:"commentary"|"partial_answer"|"final_answer"|null }>; itemsView?: string }
 export interface NativeThread { id: string; cwd: string; status: { type: string; activeFlags?: string[] }; turns: NativeTurn[]; policy?: ControlPolicy }
 export interface AgentControl {
   readonly humanRequests?: NativeHumanChannel | undefined;

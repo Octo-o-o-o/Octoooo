@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w08-claude-development/tests/owner-human-http.test.ts (2 tests | 1 failed) 2566ms
+   × UPGRADE.T06.984 node real Owner HTTP persists Claude intent then actual native question and one denial 1777ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-claude-development/tests/owner-human-http.test.ts > UPGRADE.T06.984 node real Owner HTTP persists Claude intent then actual native question and one denial
+AssertionError: expected 'unknown' to be 'sent' // Object.is equality
+
+Expected: "sent"
+Received: "unknown"
+
+ ❯ artifacts/w08-claude-development/tests/owner-human-http.test.ts:3:2638
+
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w08-claude-development/tests/owner-human-http.test.ts:3:2582
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  07:51:24
+   Duration  10.97s (transform 3.01s, setup 0ms, import 8.17s, tests 2.57s, environment 0ms)
+

@@ -1,0 +1,1 @@
+{"passed": false, "processExitCode": 4, "receivedIds": [], "evidence": "C:\\WorkSpace\\Octoooo\\artifacts\\w13-controlled-host-development\\evidence\\20261010T000026816714Z", "stderr": "stage=protocol error=109 result=4 deleteProfile=0\n"}

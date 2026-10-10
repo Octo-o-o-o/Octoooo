@@ -1,0 +1,11 @@
+resume=1 pid=20816
+CHILD_ENTERED
+TOKEN_DONE
+READ_DONE
+OUTSIDE_DONE
+WRITE_DONE
+HANDLE_PARSED
+{"fixtureExit":4,"lastWin32Error":0,"deleteProfileHRESULT":0}
+stage=wait error=0
+
+C:\WorkSpace\Octoooo\artifacts\w13-controlled-host-development\evidence\20261009T235509927928Z

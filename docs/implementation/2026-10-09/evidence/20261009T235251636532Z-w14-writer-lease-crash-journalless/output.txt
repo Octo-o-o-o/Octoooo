@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-lease.test.ts (2 tests | 1 failed) 395ms
+   × UPGRADE.T11.351 actual child crash releases the separate process lock without touching the original business database 240ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/runtime-writer-lease.test.ts > UPGRADE.T11.351 actual child crash releases the separate process lock without touching the original business database
+Error: 此资料库已有写者或维护锁不可验证；请明确停止原写者后重试
+ ❯ Function.acquire artifacts/w14-restore-supervisor-development/runtime/src/runtime-writer-lease.ts:16:35
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-lease.test.ts:21:167
+
+Caused by: Error: 持久化文件权限过宽
+ ❯ assertSafeWritableFile artifacts/w14-restore-supervisor-development/runtime/src/private-fs.ts:570:11
+ ❯ finalizePrivateSqlite artifacts/w14-restore-supervisor-development/runtime/src/private-fs.ts:669:23
+ ❯ Function.acquire artifacts/w14-restore-supervisor-development/runtime/src/runtime-writer-lease.ts:15:98
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-lease.test.ts:21:167
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  07:52:55
+   Duration  825ms (transform 89ms, setup 0ms, import 186ms, tests 395ms, environment 0ms)
+

@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w08-claude-development/tests/owner-human-http.test.ts (2 tests | 2 failed) 3342ms
+   × UPGRADE.T06.984 node real Owner HTTP persists Claude intent then actual native question and one denial 1647ms
+   × UPGRADE.T06.984 fastify real Owner HTTP persists Claude intent then actual native question and one denial 1694ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-claude-development/tests/owner-human-http.test.ts > UPGRADE.T06.984 node real Owner HTTP persists Claude intent then actual native question and one denial
+ FAIL  artifacts/w08-claude-development/tests/owner-human-http.test.ts > UPGRADE.T06.984 fastify real Owner HTTP persists Claude intent then actual native question and one denial
+TypeError: Cannot read properties of undefined (reading 'length')
+ ❯ artifacts/w08-claude-development/tests/owner-human-http.test.ts:3:1163
+
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ artifacts/w08-claude-development/tests/owner-human-http.test.ts:3:1032
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  07:50:23
+   Duration  11.52s (transform 2.99s, setup 0ms, import 7.95s, tests 3.34s, environment 0ms)
+

@@ -1,0 +1,30 @@
+CLAUDE_BROWSER=chromium
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  07:57:53
+   Duration  22.15s (transform 3.20s, setup 0ms, import 13.02s, tests 8.63s, environment 0ms)
+
+CLAUDE_BROWSER=firefox
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  1 passed | 1 skipped (2)
+   Start at  07:58:16
+   Duration  24.70s (transform 4.05s, setup 0ms, import 16.17s, tests 8.00s, environment 0ms)
+
+CLAUDE_BROWSER=webkit
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  1 passed | 1 skipped (2)
+   Start at  07:58:41
+   Duration  21.63s (transform 3.95s, setup 0ms, import 15.47s, tests 5.55s, environment 0ms)
+

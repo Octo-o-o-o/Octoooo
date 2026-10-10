@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-lease.test.ts (2 tests | 1 failed) 289ms
+   × UPGRADE.T11.351 actual child crash releases the separate process lock without touching the original business database 161ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/runtime-writer-lease.test.ts > UPGRADE.T11.351 actual child crash releases the separate process lock without touching the original business database
+AssertionError: expected [Function] to throw error matching /已有写者/ but got '持久化文件权限过宽'
+
+- Expected:
+/已有写者/
+
++ Received:
+"持久化文件权限过宽"
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-lease.test.ts:21:47
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  07:51:29
+   Duration  678ms (transform 83ms, setup 0ms, import 169ms, tests 289ms, environment 0ms)
+

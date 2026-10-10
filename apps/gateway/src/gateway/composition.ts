@@ -1,3 +1,5 @@
+import {PersonalOnboarding} from "../adapters/sqlite/personal-onboarding.js";
+import {PersonalOnboardingSource} from "../adapters/sqlite/personal-onboarding-source.js";
 import {PersonalWorkspace} from "../adapters/sqlite/personal-workspace.js";
 import {PersonalProductConnections} from "../adapters/sqlite/personal-product-connections.js";
 import {OwnedAcpConnections} from "./personal-acp-runtime.js";
@@ -87,9 +89,11 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalMandates = new PersonalMandates(store.database, personal,nativeStatusCompiler);
   const personalHuman:PersonalHumanRuntime=new PersonalHumanRuntime(store.database,personal,personalCases,agentInput,()=>createHash("sha256").update(config.ownerToken).digest("hex"),config.personalWebAuthn,mandateOperationTargets(store.database,personalMandates));
   attachMandateOperationAuthentication(personalMandates,personalHuman);
+  personalConnectionsRuntime?.attachHumanSources(personalHuman.broker);
   const personalDispatch = new PersonalDispatch(store.database, personal, undefined, personalMandates,personalHuman.decisions);
   const personalConnectionTrials=personalConnections&&personalConnectionsRuntime?new PersonalConnectionTrials(store.database,personal,personalConnections,personalDispatch,personalConnectionsRuntime):null;
   if(personalConnectionTrials)personalDispatch.attachConnectionTrials(personalConnectionTrials);
+  const personalOnboarding=new PersonalOnboarding(store.database,personal,new PersonalOnboardingSource(store.database,personalConnections,personalConnectionTrials,personalConnectionsRuntime));
   const personalMcpConsumer=personalMcpIdentity?new PersonalMcpConsumer(store.database,personalMcpIdentity,personalData,personalDispatch):null;
   const personalMcpHttp=personalMcpIdentity&&personalMcpConsumer&&config.personalMcp?new PersonalMcpHttpRuntime(personalMcpIdentity,personalMcpConsumer,config.personalMcp):null;
   const personalMcpOAuthHttp=personalMcpIdentity?new PersonalMcpOAuthHttp(personalMcpIdentity):null;
@@ -100,7 +104,7 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalLocalUnlock = process.platform === "darwin" ? new OSLocalUnlockService(store.database, personal, new MacDataProtectionProvider(desktopHost, config.personalLocalUnlock === true), config.personalLocalUnlock === true) : new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
   const personalExport = new PersonalExport(store.database, personal);
   const personalProductConnections=personalMcpIdentity?new PersonalProductConnections(store.database,personal,personalMcpIdentity,personalData):null;
-  return { personalAcpRuntime,personalWorkspace, personalProductConnections,personalConnectionTrials,personalConnections,personalConnectionsRuntime,personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
+  return { personalOnboarding, personalAcpRuntime,personalWorkspace, personalProductConnections,personalConnectionTrials,personalConnections,personalConnectionsRuntime,personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
 }
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {

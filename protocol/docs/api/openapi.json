@@ -8792,6 +8792,115 @@
           }
         ]
       }
+    },
+    "/v3/owner/personal/onboarding": {
+      "get": {
+        "operationId": "personal.onboardingRead",
+        "summary": "personal.onboardingRead",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.onboardingRead",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-onboarding.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-onboarding-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Encrypted Owner checkpoint only; exact original authority boundary and revision CAS. Reads actual persisted trial identity without sending, default-agent selection, memory grants, backup claims or fabricated readiness."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-onboarding.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.onboardingWrite",
+        "summary": "personal.onboardingWrite",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.onboardingWrite",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-onboarding.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-onboarding-http.ts",
+        "x-write-upper-bound": [
+          "personal_objects",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Encrypted Owner checkpoint only; exact original authority boundary and revision CAS. Reads actual persisted trial identity without sending, default-agent selection, memory grants, backup claims or fabricated readiness."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-onboarding.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/onboarding-trials": {
+      "get": {
+        "operationId": "personal.onboardingTrials",
+        "summary": "personal.onboardingTrials",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.onboardingTrials",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-onboarding.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-onboarding-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Encrypted Owner checkpoint only; exact original authority boundary and revision CAS. Reads actual persisted trial identity without sending, default-agent selection, memory grants, backup claims or fabricated readiness."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-onboarding-trials.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {

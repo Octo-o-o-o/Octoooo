@@ -1,6 +1,8 @@
 export type { CodexNativeHumanMethod,CodexNativeHumanRef,AcpNativeHumanRef,NativeHumanMethod,NativeHumanRef,NativeHumanRequest,NativeHumanSnapshot } from "@anyvia/contracts/types";
 import type { NativeHumanRef,NativeHumanRequest,NativeHumanSnapshot } from "@anyvia/contracts/types";
+export interface NativeHumanSourceIdentity {readonly version:string;readonly schemaDigest:string;readonly binarySHA256:string;readonly capability:"user_input_only";readonly experimentalApi:true}
 export interface NativeHumanChannel {
+ readonly sourceIdentity?:NativeHumanSourceIdentity|null;
  readonly protocol?: "codex-app-server" | "acp-v1" | undefined;
  snapshot():NativeHumanSnapshot;
  subscribe(listener:(request:NativeHumanRequest)=>void):()=>void;

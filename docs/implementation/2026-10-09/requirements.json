@@ -15253,6 +15253,456 @@
           "observedTestSourceHash": "4d9b51045bbbd814f29b70e83a7704262e0189bbc9eee1dac57c4dcb7f0062c3",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.171",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.172",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.173",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.174",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.176",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.177",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.178",
+          "path": "tests/connection-observation-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "5843464747abe596b8fa60b49363ac30d4a182291caba0471f92fd09a306bf7b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.179",
+          "path": "tests/connection-observation-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "5843464747abe596b8fa60b49363ac30d4a182291caba0471f92fd09a306bf7b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.184",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.185",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.186",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.187",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.188",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.850",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.851",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.852",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.853",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.859",
+          "path": "tests/personal-onboarding-source.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "418c7263f1bef2cf33cf9f6301c8d5af815a64b598be780c4448d9b12f33a7ee",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.861",
+          "path": "tests/personal-onboarding-source.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "418c7263f1bef2cf33cf9f6301c8d5af815a64b598be780c4448d9b12f33a7ee",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.854",
+          "path": "tests/personal-onboarding-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "f942171a3aa4eede3010aea7733bc0679cf58e463968325c68d6f39f4e7f843b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.855",
+          "path": "tests/personal-onboarding-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "f942171a3aa4eede3010aea7733bc0679cf58e463968325c68d6f39f4e7f843b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.860",
+          "path": "tests/personal-onboarding-backup.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "475c7014a4c8fd3dbd4af7859876b79f0987df54f813c396a4e35e940ae10496",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.856",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.857",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.858",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -15289,7 +15739,9 @@
         "20261009T224531491004Z-w07-products-formal-services",
         "20261009T231051849576Z-w06-w07-formal-services",
         "20261009T231051888574Z-w06-w07-formal-browser",
-        "20261009T232537655396Z-w08-acp-stable-services"
+        "20261009T232537655396Z-w08-acp-stable-services",
+        "20261009T235707033533Z-w06-w07-integrated-services",
+        "20261009T235727481835Z-w06-w07-integrated-browser"
       ],
       "blockers": [],
       "caseIncrementNote": "本地Case已生产接线、服务及双HTTP16项通过；UI复验中；Obligation/Mandate/native refs/完整W04未完成。HTTP所有mutation强制捕获expected权限边界并事务内校验；未编译硬规则不得派发。",
@@ -15304,7 +15756,8 @@
       "codexLifecycleIncrementNote": "33路径正式接线，24服务测试及types/lint/boundaries通过；真实账户、主入口、Human stable、onboarding和全部W07未完成。见w07-w09-integration.md。",
       "productConnectionIncrementNote": "三产品独立本地OAuth登记与精确family撤销已正式接线；39正式服务及types/lint/boundaries通过。真实dot/Bot/Muse账号/安装/审核/调用仍未验证，不能由SDKfixture替代；W14仅前置恢复增量，不是整个备份工作包完成。",
       "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。",
-      "acpIntegrationNote": "49 production paths integrated; official SDK + synthetic peer tests do not verify vendor accounts or task isolation. Production prompt remains fail-closed pending W13. Full merged gate pending."
+      "acpIntegrationNote": "49 production paths integrated; official SDK + synthetic peer tests do not verify vendor accounts or task isolation. Production prompt remains fail-closed pending W13. Full merged gate pending.",
+      "onboardingHumanIncrementNote": "正式49路径已合并；89服务与48三浏览器通过、6既有平台跳过；types/lint/边界/追踪通过。已认证onboarding不等于完整首次启动/恢复监督器；稳定Codex仍拒绝未验证工具执行。产品真实接入、W13/W14及W00—W17统一验收继续实施。"
     },
     {
       "id": "R07",
@@ -37300,6 +37753,456 @@
           "observedTestSourceHash": "f1a7c62e7a3434ebe386790445c6d50ab47104c43e1bd774c45b437d23f37bb2",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.171",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.172",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.173",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.174",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.176",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.177",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.178",
+          "path": "tests/connection-observation-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "5843464747abe596b8fa60b49363ac30d4a182291caba0471f92fd09a306bf7b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.179",
+          "path": "tests/connection-observation-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "5843464747abe596b8fa60b49363ac30d4a182291caba0471f92fd09a306bf7b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.184",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.185",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.186",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.187",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.188",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.850",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.851",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.852",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.853",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.859",
+          "path": "tests/personal-onboarding-source.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "418c7263f1bef2cf33cf9f6301c8d5af815a64b598be780c4448d9b12f33a7ee",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.861",
+          "path": "tests/personal-onboarding-source.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "418c7263f1bef2cf33cf9f6301c8d5af815a64b598be780c4448d9b12f33a7ee",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.854",
+          "path": "tests/personal-onboarding-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "f942171a3aa4eede3010aea7733bc0679cf58e463968325c68d6f39f4e7f843b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.855",
+          "path": "tests/personal-onboarding-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "f942171a3aa4eede3010aea7733bc0679cf58e463968325c68d6f39f4e7f843b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.860",
+          "path": "tests/personal-onboarding-backup.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "475c7014a4c8fd3dbd4af7859876b79f0987df54f813c396a4e35e940ae10496",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.856",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.857",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.858",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -37315,11 +38218,14 @@
         "20261009T163713969444Z-cases-after-obligations-three-engines",
         "20261009T214737217042Z-platform-navigation-formal-three-projects",
         "20261009T231051849576Z-w06-w07-formal-services",
-        "20261009T231051888574Z-w06-w07-formal-browser"
+        "20261009T231051888574Z-w06-w07-formal-browser",
+        "20261009T235707033533Z-w06-w07-integrated-services",
+        "20261009T235727481835Z-w06-w07-integrated-browser"
       ],
       "blockers": [],
       "navigationIncrementNote": "正式三project63/63中导航15项通过；仅导航基建，完整新主页/跨Case待回应/品牌等继续。旧WebKit Case422此次通过但未查清此前失败原因。",
-      "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。"
+      "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。",
+      "onboardingHumanIncrementNote": "正式49路径已合并；89服务与48三浏览器通过、6既有平台跳过；types/lint/边界/追踪通过。已认证onboarding不等于完整首次启动/恢复监督器；稳定Codex仍拒绝未验证工具执行。产品真实接入、W13/W14及W00—W17统一验收继续实施。"
     },
     {
       "id": "W07",
@@ -38054,6 +38960,456 @@
           "observedTestSourceHash": "f1a7c62e7a3434ebe386790445c6d50ab47104c43e1bd774c45b437d23f37bb2",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.171",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.172",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.173",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.174",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.176",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.177",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.178",
+          "path": "tests/connection-observation-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "5843464747abe596b8fa60b49363ac30d4a182291caba0471f92fd09a306bf7b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.179",
+          "path": "tests/connection-observation-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "5843464747abe596b8fa60b49363ac30d4a182291caba0471f92fd09a306bf7b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.184",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.185",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.186",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.187",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.188",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.850",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.851",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.852",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.853",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.859",
+          "path": "tests/personal-onboarding-source.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "418c7263f1bef2cf33cf9f6301c8d5af815a64b598be780c4448d9b12f33a7ee",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.861",
+          "path": "tests/personal-onboarding-source.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "418c7263f1bef2cf33cf9f6301c8d5af815a64b598be780c4448d9b12f33a7ee",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.854",
+          "path": "tests/personal-onboarding-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "f942171a3aa4eede3010aea7733bc0679cf58e463968325c68d6f39f4e7f843b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.855",
+          "path": "tests/personal-onboarding-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "f942171a3aa4eede3010aea7733bc0679cf58e463968325c68d6f39f4e7f843b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.860",
+          "path": "tests/personal-onboarding-backup.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "475c7014a4c8fd3dbd4af7859876b79f0987df54f813c396a4e35e940ae10496",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.856",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.857",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.858",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -38063,12 +39419,15 @@
       "evidence": [
         "20261009T221636985897Z-w07-formal-services",
         "20261009T224531491004Z-w07-products-formal-services",
-        "20261009T231051849576Z-w06-w07-formal-services"
+        "20261009T231051849576Z-w06-w07-formal-services",
+        "20261009T235707033533Z-w06-w07-integrated-services",
+        "20261009T235727481835Z-w06-w07-integrated-browser"
       ],
       "blockers": [],
       "codexLifecycleIncrementNote": "33路径正式接线，24服务测试及types/lint/boundaries通过；真实账户、主入口、Human stable、onboarding和全部W07未完成。见w07-w09-integration.md。",
       "productConnectionIncrementNote": "三产品独立本地OAuth登记与精确family撤销已正式接线；39正式服务及types/lint/boundaries通过。真实dot/Bot/Muse账号/安装/审核/调用仍未验证，不能由SDKfixture替代；W14仅前置恢复增量，不是整个备份工作包完成。",
-      "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。"
+      "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。",
+      "onboardingHumanIncrementNote": "正式49路径已合并；89服务与48三浏览器通过、6既有平台跳过；types/lint/边界/追踪通过。已认证onboarding不等于完整首次启动/恢复监督器；稳定Codex仍拒绝未验证工具执行。产品真实接入、W13/W14及W00—W17统一验收继续实施。"
     },
     {
       "id": "W08",
@@ -50509,6 +51868,240 @@
           "observedTestSourceHash": "4d9b51045bbbd814f29b70e83a7704262e0189bbc9eee1dac57c4dcb7f0062c3",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.171",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.172",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.173",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.174",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.176",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.177",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.178",
+          "path": "tests/connection-observation-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "5843464747abe596b8fa60b49363ac30d4a182291caba0471f92fd09a306bf7b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.179",
+          "path": "tests/connection-observation-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "5843464747abe596b8fa60b49363ac30d4a182291caba0471f92fd09a306bf7b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.184",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.185",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.186",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.187",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.188",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -50525,7 +52118,8 @@
         "20261009T221636985897Z-w07-formal-services",
         "20261009T224531491004Z-w07-products-formal-services",
         "20261009T231051849576Z-w06-w07-formal-services",
-        "20261009T232537655396Z-w08-acp-stable-services"
+        "20261009T232537655396Z-w08-acp-stable-services",
+        "20261009T235707033533Z-w06-w07-integrated-services"
       ],
       "blockers": [],
       "mcpTestGroupNote": "测试编号沿用已归档UPGRADE.T04.7xx命名，不代表HumanRequest验收；本行按真实身份/Outbox/连接器断言归组。",
@@ -50535,7 +52129,8 @@
       "codexLifecycleIncrementNote": "33路径正式接线，24服务测试及types/lint/boundaries通过；真实账户、主入口、Human stable、onboarding和全部W07未完成。见w07-w09-integration.md。",
       "productConnectionIncrementNote": "三产品独立本地OAuth登记与精确family撤销已正式接线；39正式服务及types/lint/boundaries通过。真实dot/Bot/Muse账号/安装/审核/调用仍未验证，不能由SDKfixture替代；W14仅前置恢复增量，不是整个备份工作包完成。",
       "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。",
-      "acpIntegrationNote": "49 production paths integrated; official SDK + synthetic peer tests do not verify vendor accounts or task isolation. Production prompt remains fail-closed pending W13. Full merged gate pending."
+      "acpIntegrationNote": "49 production paths integrated; official SDK + synthetic peer tests do not verify vendor accounts or task isolation. Production prompt remains fail-closed pending W13. Full merged gate pending.",
+      "onboardingHumanIncrementNote": "正式49路径已合并；89服务与48三浏览器通过、6既有平台跳过；types/lint/边界/追踪通过。已认证onboarding不等于完整首次启动/恢复监督器；稳定Codex仍拒绝未验证工具执行。产品真实接入、W13/W14及W00—W17统一验收继续实施。"
     },
     {
       "id": "T07",
@@ -51037,6 +52632,222 @@
           "observedTestSourceHash": "f1a7c62e7a3434ebe386790445c6d50ab47104c43e1bd774c45b437d23f37bb2",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.850",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.851",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.852",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.853",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.859",
+          "path": "tests/personal-onboarding-source.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "418c7263f1bef2cf33cf9f6301c8d5af815a64b598be780c4448d9b12f33a7ee",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.861",
+          "path": "tests/personal-onboarding-source.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "418c7263f1bef2cf33cf9f6301c8d5af815a64b598be780c4448d9b12f33a7ee",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.854",
+          "path": "tests/personal-onboarding-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "f942171a3aa4eede3010aea7733bc0679cf58e463968325c68d6f39f4e7f843b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.855",
+          "path": "tests/personal-onboarding-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "f942171a3aa4eede3010aea7733bc0679cf58e463968325c68d6f39f4e7f843b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.860",
+          "path": "tests/personal-onboarding-backup.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "475c7014a4c8fd3dbd4af7859876b79f0987df54f813c396a4e35e940ae10496",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.856",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.857",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.858",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -51046,11 +52857,14 @@
       "evidence": [
         "20261009T214737217042Z-platform-navigation-formal-three-projects",
         "20261009T231051849576Z-w06-w07-formal-services",
-        "20261009T231051888574Z-w06-w07-formal-browser"
+        "20261009T231051888574Z-w06-w07-formal-browser",
+        "20261009T235707033533Z-w06-w07-integrated-services",
+        "20261009T235727481835Z-w06-w07-integrated-browser"
       ],
       "blockers": [],
       "navigationIncrementNote": "正式三project63/63中导航15项通过；仅导航基建，完整新主页/跨Case待回应/品牌等继续。旧WebKit Case422此次通过但未查清此前失败原因。",
-      "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。"
+      "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。",
+      "onboardingHumanIncrementNote": "正式49路径已合并；89服务与48三浏览器通过、6既有平台跳过；types/lint/边界/追踪通过。已认证onboarding不等于完整首次启动/恢复监督器；稳定Codex仍拒绝未验证工具执行。产品真实接入、W13/W14及W00—W17统一验收继续实施。"
     },
     {
       "id": "T08",
@@ -56666,13 +58480,234 @@
       "dependsOn": [],
       "code": [],
       "composition": [],
-      "tests": [],
+      "tests": [
+        {
+          "id": "UPGRADE.T07.850",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.851",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.852",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.853",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.859",
+          "path": "tests/personal-onboarding-source.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "418c7263f1bef2cf33cf9f6301c8d5af815a64b598be780c4448d9b12f33a7ee",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.861",
+          "path": "tests/personal-onboarding-source.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "418c7263f1bef2cf33cf9f6301c8d5af815a64b598be780c4448d9b12f33a7ee",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.854",
+          "path": "tests/personal-onboarding-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "f942171a3aa4eede3010aea7733bc0679cf58e463968325c68d6f39f4e7f843b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.855",
+          "path": "tests/personal-onboarding-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "f942171a3aa4eede3010aea7733bc0679cf58e463968325c68d6f39f4e7f843b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.860",
+          "path": "tests/personal-onboarding-backup.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "475c7014a4c8fd3dbd4af7859876b79f0987df54f813c396a4e35e940ae10496",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.856",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.857",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.858",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261009T235707033533Z-w06-w07-integrated-services",
+        "20261009T235727481835Z-w06-w07-integrated-browser"
+      ],
+      "blockers": [],
+      "onboardingHumanIncrementNote": "正式49路径已合并；89服务与48三浏览器通过、6既有平台跳过；types/lint/边界/追踪通过。已认证onboarding不等于完整首次启动/恢复监督器；稳定Codex仍拒绝未验证工具执行。产品真实接入、W13/W14及W00—W17统一验收继续实施。"
     },
     {
       "id": "ADD-LIFECYCLE",
@@ -56703,13 +58738,468 @@
       "dependsOn": [],
       "code": [],
       "composition": [],
-      "tests": [],
+      "tests": [
+        {
+          "id": "UPGRADE.T06.171",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.172",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.173",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.174",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.176",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.177",
+          "path": "tests/codex-human-stable.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "d46eacf66694c34d6005d7884a92ae7eb2eca99fc057a18b1463eb45fb41bea9",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.178",
+          "path": "tests/connection-observation-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "5843464747abe596b8fa60b49363ac30d4a182291caba0471f92fd09a306bf7b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.179",
+          "path": "tests/connection-observation-boundary.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "5843464747abe596b8fa60b49363ac30d4a182291caba0471f92fd09a306bf7b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.184",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.185",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.186",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.187",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.188",
+          "path": "tests/connection-human-start.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "a4d3c38eb6dffaea187ae75c15969987015fb67193e864490c421a67db0593b3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.850",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.851",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.852",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.853",
+          "path": "tests/personal-onboarding.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "dd3d9b9e828861bd3f21aabc71bfc95a3d6be3ab33b92b75efe21cc979ab91a2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.859",
+          "path": "tests/personal-onboarding-source.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "418c7263f1bef2cf33cf9f6301c8d5af815a64b598be780c4448d9b12f33a7ee",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.861",
+          "path": "tests/personal-onboarding-source.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "418c7263f1bef2cf33cf9f6301c8d5af815a64b598be780c4448d9b12f33a7ee",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.854",
+          "path": "tests/personal-onboarding-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "f942171a3aa4eede3010aea7733bc0679cf58e463968325c68d6f39f4e7f843b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.855",
+          "path": "tests/personal-onboarding-http.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "f942171a3aa4eede3010aea7733bc0679cf58e463968325c68d6f39f4e7f843b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.860",
+          "path": "tests/personal-onboarding-backup.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261009T235707033533Z-w06-w07-integrated-services"
+          ],
+          "observedTestSourceHash": "475c7014a4c8fd3dbd4af7859876b79f0987df54f813c396a4e35e940ae10496",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.856",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.857",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T07.858",
+          "path": "tests/personal-onboarding-ui.test.ts",
+          "result": "pass",
+          "fixture": "真实SQLite/AEAD、Node/Fastify、实际加密备份恢复或Chromium/Firefox/WebKit；公开合成原生消息不替代厂商账户",
+          "precondition": "正式合并源码与产物稳定，固定Node22；无真实账户或模型任务",
+          "action": "核对首次设置CAS/重启/来源证据与恢复隔离；稳定Human精确原生ID、Case绑定和唯一Dispatch",
+          "faultPoint": "旧范围、审计回滚、并发保存、孤儿元数据、已删除Case、未验证内置工具",
+          "expectedLocalState": "进度加密可恢复；无虚构ready；旧权限不复活，未知发送保留预算",
+          "expectedRemoteEffect": "无账号登录、真实模型执行或外部消息发送",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261009T235727481835Z-w06-w07-integrated-browser"
+          ],
+          "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261009T235707033533Z-w06-w07-integrated-services",
+        "20261009T235727481835Z-w06-w07-integrated-browser"
+      ],
+      "blockers": [],
+      "onboardingHumanIncrementNote": "正式49路径已合并；89服务与48三浏览器通过、6既有平台跳过；types/lint/边界/追踪通过。已认证onboarding不等于完整首次启动/恢复监督器；稳定Codex仍拒绝未验证工具执行。产品真实接入、W13/W14及W00—W17统一验收继续实施。"
     },
     {
       "id": "ADD-CONNECTOR-SDK",

@@ -6429,6 +6429,51 @@
       "sideEffects": [
         "Bounded synchronous read of authenticated persisted original revisions in current Owner/node/space scope; signed cursor invalidated by relevant state changes; no new action, grant, external send or completion assertion"
       ]
+    },
+    {
+      "id": "personal.onboardingRead",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/onboarding",
+      "actor": "owner",
+      "useCase": "personal.onboardingRead",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-onboarding.ts",
+      "handler": "apps/gateway/src/gateway/personal-onboarding-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Encrypted Owner checkpoint only; exact original authority boundary and revision CAS. Reads actual persisted trial identity without sending, default-agent selection, memory grants, backup claims or fabricated readiness."
+      ]
+    },
+    {
+      "id": "personal.onboardingWrite",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/onboarding",
+      "actor": "owner",
+      "useCase": "personal.onboardingWrite",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-onboarding.ts",
+      "handler": "apps/gateway/src/gateway/personal-onboarding-http.ts",
+      "writes": [
+        "personal_objects",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Encrypted Owner checkpoint only; exact original authority boundary and revision CAS. Reads actual persisted trial identity without sending, default-agent selection, memory grants, backup claims or fabricated readiness."
+      ]
+    },
+    {
+      "id": "personal.onboardingTrials",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/onboarding-trials",
+      "actor": "owner",
+      "useCase": "personal.onboardingTrials",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-onboarding.ts",
+      "handler": "apps/gateway/src/gateway/personal-onboarding-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Encrypted Owner checkpoint only; exact original authority boundary and revision CAS. Reads actual persisted trial identity without sending, default-agent selection, memory grants, backup claims or fabricated readiness."
+      ]
     }
   ]
 }
