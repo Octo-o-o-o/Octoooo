@@ -32,6 +32,14 @@ export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ["tests/w13-software-native-trial-child.cjs"],
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: { Buffer: "readonly", process: "readonly" },
+    },
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
+  {
     files: ["src/avatars/**/*.mjs", "apps/gateway/src/avatars/**/*.mjs"],
     languageOptions: {
       globals: {

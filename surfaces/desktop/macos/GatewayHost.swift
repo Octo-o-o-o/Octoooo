@@ -12,6 +12,8 @@ struct GatewayDescription: Codable {
     let instance: String
     let sessionScan: Bool
 }
+struct RestoreJob: Codable { let id: String; let revision: Int; let phase: String }
+struct RestoreStatus: Decodable { let pending: RestoreJob? }
 struct DesktopFailure: LocalizedError {
     let message: String
     var errorDescription: String? { message }
@@ -61,6 +63,10 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
     let resources: URL
     private(set) var ownerToken = ""
     private(set) var process: Process?
+    @Published var recovery: RestoreJob?
+    private var maintenance: Process?
+    private var restoreCancelled = false
+    var hasMaintenance: Bool { maintenance?.isRunning == true || recovery != nil }
     private var localUnlockBroker: DesktopLocalUnlockBroker?
     private var lockFD: Int32 = -1
     private var monitor: Task<Void, Never>?
@@ -118,14 +124,15 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
             }
         }
     }
-    func readDescription() async throws {
-        let data = try await tool("describe")
+    func readDescription(operation: String? = nil) async throws {
+        let extra = operation.map { ["--restore-operation", $0] } ?? []
+        let data = try await tool("describe", extra)
         let value = try JSONDecoder().decode(GatewayDescription.self, from: data)
         guard value.host == "127.0.0.1", URL(string: value.url)?.host == "127.0.0.1" else {
             throw DesktopFailure(message: "桌面宿主只管理 127.0.0.1 本机实例。现有 LAN 配置保留，请使用 CLI 管理或选择独立数据目录。")
         }
         description = value; port = String(value.port); scan = value.sessionScan
-        ownerToken = String(data: try await tool("owner-token"), encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        ownerToken = String(data: try await tool("owner-token", extra), encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard ownerToken.count >= 32 else { throw DesktopFailure(message: "本机凭据读取失败。") }
     }
     func probe() async -> Bool {
@@ -161,6 +168,8 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
     }
     func prepare() async {
         do {
+            try await readRecovery()
+            if recovery != nil { ownerToken = ""; phase = .failed; message = "恢复尚未完成，请核对后继续或安全回退。"; return }
             guard FileManager.default.fileExists(atPath: home.appendingPathComponent("gateway.env").path) else { return }
             try await readDescription()
             try acquireLock()
@@ -173,7 +182,7 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
         } catch { fail(error) }
     }
     func start() async {
-        guard !busy && !ownsProcess else { return }
+        guard !busy && !ownsProcess && recovery == nil else { return }
         busy = true; phase = .starting; message = "正在初始化并核验本机网关…"
         defer { busy = false }
         do {
@@ -191,29 +200,7 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
             }
             try await readDescription(); try acquireLock()
             if await probe() { phase = .external; message = "已连接匹配的外部网关；停止操作由其原启动方式管理。"; beginMonitoring(); return }
-            let child = Process()
-            child.executableURL = node
-            let localBroker = packagedLocalUnlockBroker()
-            let entry = localBroker == nil ? launcher : resources.appendingPathComponent("gateway/runtime/desktop-bootstrap.mjs")
-            child.arguments = [entry.path, "start", "--home", home.path]
-            var env = environment(); env["ANYVIA_DESKTOP_PARENT_PID"] = String(getpid()); child.environment = env
-            child.currentDirectoryURL = home; child.standardInput = FileHandle.nullDevice
-            let log = home.appendingPathComponent("desktop.log")
-            _ = try privateData(log)
-            let fd = open(log.path, O_CREAT | O_WRONLY | O_APPEND | O_NOFOLLOW, 0o600)
-            guard fd >= 0 else { throw DesktopFailure(message: "无法打开私有运行日志。") }
-            let output = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
-            child.standardOutput = output; child.standardError = output
-            if let localBroker { localBroker.configure(child); localUnlockBroker = localBroker }
-            child.terminationHandler = { [weak self] ended in
-                Task { @MainActor in
-                    guard let self, self.process === ended else { return }
-                    self.localUnlockBroker?.close(); self.localUnlockBroker = nil
-                    self.process = nil; self.onUnavailable?()
-                    if self.phase != .stopping { self.phase = .failed; self.message = "网关已退出（\(ended.terminationStatus)）。请检查端口及运行日志后重试。" }
-                }
-            }
-            process = child; try child.run(); localBroker?.started()
+            let child = try launchOwned([])
             for _ in 0..<40 {
                 guard child.isRunning else { throw DesktopFailure(message: "网关启动失败。端口可能已被占用；可在停止状态修改端口。详见运行日志。") }
                 if await probe() {
@@ -228,21 +215,41 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
             fail(error)
         }
     }
+    private func launchOwned(_ extra: [String]) throws -> Process {
+        let child = Process()
+        child.executableURL = node
+        let localBroker = packagedLocalUnlockBroker()
+        let entry = localBroker == nil ? launcher : resources.appendingPathComponent("gateway/runtime/desktop-bootstrap.mjs")
+        child.arguments = [entry.path, "start", "--home", home.path] + extra
+        var env = environment(); env["ANYVIA_DESKTOP_PARENT_PID"] = String(getpid()); child.environment = env
+        child.currentDirectoryURL = home; child.standardInput = FileHandle.nullDevice
+        let log = home.appendingPathComponent("desktop.log")
+        _ = try privateData(log)
+        let fd = open(log.path, O_CREAT | O_WRONLY | O_APPEND | O_NOFOLLOW, 0o600)
+        guard fd >= 0 else { throw DesktopFailure(message: "无法打开私有运行日志。") }
+        let output = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        child.standardOutput = output; child.standardError = output
+        if let localBroker { localBroker.configure(child); localUnlockBroker = localBroker }
+        child.terminationHandler = { [weak self] ended in
+            Task { @MainActor in
+                guard let self, self.process === ended else { return }
+                self.localUnlockBroker?.close(); self.localUnlockBroker = nil
+                self.process = nil; self.onUnavailable?()
+                if self.phase != .stopping { self.phase = .failed; self.message = "网关已退出（\(ended.terminationStatus)）。请检查端口及运行日志后重试。" }
+            }
+        }
+        process = child; try child.run(); localBroker?.started()
+        return child
+    }
     func stop(persist: Bool = true) async {
         guard let child = process else { return }
         phase = .stopping; localUnlockBroker?.close(); localUnlockBroker = nil; onUnavailable?()
-        if child.isRunning { child.terminate() }
-        for _ in 0..<100 {
-            if !child.isRunning { break }
-            try? await Task.sleep(nanoseconds: 100_000_000)
-        }
-        if child.isRunning { kill(child.processIdentifier, SIGKILL) }
-        while child.isRunning { try? await Task.sleep(nanoseconds: 50_000_000) }
+        do { try await stopOwned(child) } catch { fail(error); return }
         process = nil; phase = .stopped; message = "此 App 启动的网关已停止，数据和连接信息已保留。"
         if persist { do { try rememberStart(false) } catch { fail(error) } }
     }
     func saveSettings() async {
-        guard !busy && !available && !ownsProcess else { return }
+        guard !busy && !available && !ownsProcess && recovery == nil else { return }
         busy = true; defer { busy = false }
         do {
             _ = try await tool("init"); try acquireLock()
@@ -275,8 +282,93 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
         }
     }
     func shutdown() async {
+        cancelRecovery()
+        if let child = maintenance { do { try await stopOwned(child) } catch { fail(error) } }
         monitor?.cancel(); monitor = nil
         await stop(persist: false)
         if lockFD >= 0 { close(lockFD); lockFD = -1 }
     }
+    private func stopOwned(_ child: Process) async throws {
+        if child.isRunning { child.terminate() }
+        for _ in 0..<100 { if !child.isRunning { break }; try await Task.sleep(nanoseconds: 100_000_000) }
+        if child.isRunning { kill(child.processIdentifier, SIGKILL) }
+        for _ in 0..<100 { if !child.isRunning { break }; try await Task.sleep(nanoseconds: 50_000_000) }
+        guard !child.isRunning else { throw DesktopFailure(message: "原子进程尚未确认退出；不会切换恢复目录。") }
+        child.waitUntilExit()
+    }
+    private func readRecovery(_ id: String? = nil) async throws {
+        recovery = try JSONDecoder().decode(RestoreStatus.self, from: await tool("restore-status", id.map { ["--restore-operation", $0] } ?? [])).pending
+    }
+    private func maintenanceTool(_ command: String, _ body: [String: Any]? = nil, _ extra: [String] = []) async throws -> Data {
+        let child = Process(), output = Pipe(), errors = Pipe(), input = Pipe()
+        child.executableURL = node; child.arguments = [launcher.path, command, "--home", home.path] + extra
+        child.environment = environment(); child.currentDirectoryURL = FileManager.default.temporaryDirectory
+        child.standardInput = input; child.standardOutput = output; child.standardError = errors
+        maintenance = child
+        defer { if maintenance === child { maintenance = nil } }
+        try child.run()
+        // Both pipes drain concurrently; neither stderr volume nor a full pipe can deadlock the owned child.
+        async let stdout: Data = Task.detached { output.fileHandleForReading.readDataToEndOfFile() }.value
+        async let stderr: Data = Task.detached { errors.fileHandleForReading.readDataToEndOfFile() }.value
+        do {
+            if let body { let bytes = try JSONSerialization.data(withJSONObject: body); guard bytes.count <= 8192 else { throw DesktopFailure(message: "本机恢复请求过大。") }; try input.fileHandleForWriting.write(contentsOf: bytes) }
+            try input.fileHandleForWriting.close()
+            let deadline = Date().addingTimeInterval(1800)
+            while child.isRunning {
+                guard !restoreCancelled, Date() < deadline else { throw DesktopFailure(message: "恢复已暂停，已提交阶段保留；请核对后继续。") }
+                try await Task.sleep(nanoseconds: 100_000_000)
+            }
+            child.waitUntilExit()
+            let data = await stdout, errorData = await stderr
+            guard data.count <= 8192, errorData.count <= 8192 else { throw DesktopFailure(message: "本机恢复结果超出允许大小。") }
+            guard child.terminationStatus == 0 else { throw DesktopFailure(message: String((String(data: errorData, encoding: .utf8) ?? "恢复操作失败").prefix(400))) }
+            return data
+        } catch { try? input.fileHandleForWriting.close(); try await stopOwned(child); throw error }
+    }
+    func cancelRecovery() { restoreCancelled = true }
+    func restore(_ backup: URL) async {
+        if !FileManager.default.fileExists(atPath: home.appendingPathComponent("gateway.env").path) { await start() }
+        guard !busy else { return }; busy = true; restoreCancelled = false
+        defer { busy = false }
+        do {
+            guard let original = process, original.isRunning, await probe(), let originalDescription = description else { throw DesktopFailure(message: "恢复需要此 App 启动且已核对的原实例；外部实例请由原启动方式停止，再在此启动。") }
+            try acquireLock(); let pid = original.processIdentifier
+            ownerToken = ""; onUnavailable?(); localUnlockBroker?.close(); localUnlockBroker = nil
+            try await stopOwned(original); if process === original { process = nil }
+            let result = try await maintenanceTool("restore-begin", ["backupDirectory": backup.standardizedFileURL.path, "expectedInstance": originalDescription.instance, "originalProcessId": pid, "originalExitObserved": true])
+            recovery = try JSONDecoder().decode(RestoreJob.self, from: result)
+            try await continueRecovery()
+        } catch { ownerToken = ""; if let child = process { do { try await stopOwned(child); if process === child { process = nil } } catch { fail(error) } }; try? await readRecovery(); fail(error) }
+    }
+    func resumeRecovery() async {
+        guard !busy else { return }; busy = true; restoreCancelled = false; defer { busy = false }
+        do { try acquireLock(); try await readRecovery(); try await continueRecovery() }
+        catch { ownerToken = ""; if let child = process { do { try await stopOwned(child); if process === child { process = nil } } catch { fail(error) } }; try? await readRecovery(); fail(error) }
+    }
+    private func continueRecovery() async throws {
+        guard var operation = recovery else { throw DesktopFailure(message: "没有待处理的恢复任务。") }
+        onUnavailable?(); ownerToken = ""; phase = .starting
+        if ["preparing", "prepared", "selected"].contains(operation.phase) {
+            message = "正在核验并准备独立恢复副本；原目录保留。"
+            let data = try await maintenanceTool("restore-prepare", nil, ["--operation", operation.id, "--revision", String(operation.revision)])
+            operation = try JSONDecoder().decode(RestoreJob.self, from: data); recovery = operation
+        }
+        guard operation.phase == "started", !restoreCancelled else { throw DesktopFailure(message: "恢复任务尚不能进入受监督启动阶段。") }
+        try await readDescription(operation: operation.id)
+        guard !(await probe()), !ownsProcess else { throw DesktopFailure(message: "恢复实例已由外部进程运行，不会接管或宣布恢复成功。") }
+        let child = try launchOwned(["--restore-operation", operation.id])
+        var ready = false
+        for _ in 0..<80 { guard child.isRunning, !restoreCancelled else { throw DesktopFailure(message: "恢复子进程未能就绪。") }; if await probe() { ready = true; break }; try await Task.sleep(nanoseconds: 250_000_000) }
+        guard ready else { throw DesktopFailure(message: "恢复实例启动超时，现场已保留。") }
+        let data = try await maintenanceTool("restore-verify", ["id": operation.id, "revision": operation.revision])
+        guard try JSONDecoder().decode(RestoreJob.self, from: data).phase == "verified" else { throw DesktopFailure(message: "恢复身份与锁定隔离状态尚未核实。") }
+        recovery = nil; try await readDescription(); phase = .ready; try rememberStart(true); beginMonitoring()
+        message = "恢复副本已核验并启动；仍需独立恢复口令，旧授权与作业保持隔离。"
+    }
+    func rollbackRecovery() async {
+        guard !busy && !ownsProcess else { return }; busy = true; restoreCancelled = false; defer { busy = false }
+        do { try acquireLock(); try await readRecovery(); guard let operation = recovery else { throw DesktopFailure(message: "没有恢复任务。") }; _ = try await maintenanceTool("restore-rollback", ["id": operation.id, "revision": operation.revision]); recovery = nil; try await readDescription(); phase = .stopped; message = "已选回原配置，恢复副本仍保留；请明确启动原实例。" }
+        catch { fail(error) }
+    }
+
 }

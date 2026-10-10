@@ -15,3 +15,5 @@ export function operationRequest(name:Operation,parameters:Record<string,string|
 }
 export function operationResponse(name:Operation,status:number,value:unknown){const responses=(contract.operations[name] as Descriptor).responses;if(!Object.hasOwn(responses,String(status)))throw Error('Unexpected OpenCode HTTP status');const schema=responses[String(status)];if(schema===null){if(value!==null)throw Error('Unexpected body for empty OpenCode response');}else validate(name+':'+status,schema,value);return {ok:status>=200&&status<300,value};}
 export const opencodeContractIdentity=Object.freeze({version:contract.version,schemaSHA256:contract.sourceSchemaSHA256});
+
+export function validateOpenCodeNative(name:keyof typeof contract.streams,value:unknown):void {if(Buffer.byteLength(JSON.stringify(value))>262144)throw Error("Native OpenCode context exceeds bound");validate("native:"+name,contract.streams[name],value);}

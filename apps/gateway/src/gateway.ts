@@ -1,3 +1,6 @@
+import { RuntimeWriterLease } from "./runtime-writer-lease.js";
+import type {ControlledLinuxConnections} from "./gateway/controlled-host/controlled-linux-connections.js";
+import type {ManagedOpenCodeInvocations,OpenCodeHostScopePort} from "./gateway/personal-opencode-managed.js";
 import type {ManagedClaudeInvocations,ClaudeExecutionScopePort} from "./gateway/personal-claude-managed.js";
 import type {OwnedClaudeConnections} from "./gateway/personal-claude-runtime.js";
 import type {PersonalOnboarding} from "./adapters/sqlite/personal-onboarding.js";
@@ -132,9 +135,11 @@ export class Gateway {
   private personalConnectionTrials:PersonalConnectionTrials|null=null;
   private personalConnections:PersonalConnections|null=null;
   private personalConnectionsRuntime:OwnedCodexConnections|null=null;
+  private personalControlledCodex:ControlledLinuxConnections|null=null;
   private personalAcpRuntime:OwnedAcpConnections|null=null;
   private personalOpenCodeRuntime:OwnedOpenCodeConnections|null=null;
   private personalOpenClawRuntime:OpenClawConnections|null=null;
+  private personalOpenCodeManaged:ManagedOpenCodeInvocations|null=null;
   private personalClaudeManaged:ManagedClaudeInvocations|null=null;
   private personalClaudeRuntime:OwnedClaudeConnections|null=null;
   private personalMcpIdentity:PersonalMcpIdentity|null=null;
@@ -153,6 +158,8 @@ export class Gateway {
   private readonly consumptionReader: ConsumptionReader | undefined;
   private observationsInternal: SourceObservations | null = null;
   private authorizationInternal: QueryAuthorization | null = null;
+  private writerLease: RuntimeWriterLease | null = null;
+  private writerStoreClosed = false;
   private storeInternal: Store | null = null;
   private activitiesInternal: ActivityService | null = null;
   private routingInternal: RoutingService | null = null;
@@ -238,12 +245,14 @@ export class Gateway {
     { name: "native-push", stopOrder: 9, stop: async () => { try { await this.nativePush?.stop(); } finally { this.nativePush = null; } } },
   ]);
 
+  private readonly opencodeScopes:OpenCodeHostScopePort|undefined;
   private readonly claudeScopes:ClaudeExecutionScopePort|undefined;
   private readonly localProtectionHost: AuthenticatedDesktopHost | null;
   constructor(
     private readonly config: GatewayConfig,
     dependencies: {
       claudeScopes?:ClaudeExecutionScopePort;
+      opencodeScopes?:OpenCodeHostScopePort;
       localProtectionHost?: AuthenticatedDesktopHost | null;
       transport?: "node" | "fastify";
       consumptionReader?: ConsumptionReader;
@@ -255,7 +264,7 @@ export class Gateway {
       journalHooks?: EventJournalHooks;
     } = {},
   ) {
-    this.claudeScopes=dependencies.claudeScopes;
+    this.claudeScopes=dependencies.claudeScopes;this.opencodeScopes=dependencies.opencodeScopes;
     this.localProtectionHost = dependencies.localProtectionHost ?? null;
     this.feishuFactory = dependencies.feishuFactory;
     this.consumptionReader = dependencies.consumptionReader;
@@ -402,10 +411,22 @@ export class Gateway {
       eventLogPath: this.config.eventLogPath,
       providerInventoryPath: this.config.providerInventoryPath,
     });
-    const store = new Store(this.config.databasePath, tracker, {
-      deferInitializationCommit: true,
-      providerInventoryPath: this.config.providerInventoryPath,
-    });
+    this.writerLease = RuntimeWriterLease.acquire(this.config.databasePath, tracker);
+    this.writerStoreClosed = false;
+    let openedDatabase: { readonly open: boolean } | undefined;
+    let store: Store;
+    try {
+      store = new Store(this.config.databasePath, tracker, {
+        deferInitializationCommit: true,
+        providerInventoryPath: this.config.providerInventoryPath,
+        onDatabaseOpened: (database) => { openedDatabase = database; },
+      });
+    } catch (error) {
+      // Constructor rollback can itself fail. Release the independent writer
+      // lease only with actual evidence that no business handle remains open.
+      this.writerStoreClosed = openedDatabase === undefined || !openedDatabase.open;
+      throw error;
+    }
     this.storeInternal = store;
     try {
       if (this.afterStore !== undefined) {
@@ -419,7 +440,7 @@ export class Gateway {
       );
       this.journal = journal;
       journal.reconcileJsonl();
-      const services = composeServices(this.config, store, journal, this.providers, (device, project, request) => this.feishu?.canDispatch(device, project.id, request) ?? false, this.localProtectionHost,this.claudeScopes);
+      const services = composeServices(this.config, store, journal, this.providers, (device, project, request) => this.feishu?.canDispatch(device, project.id, request) ?? false, this.localProtectionHost,this.claudeScopes,this.opencodeScopes);
       this.activitiesInternal = services.activities;
       this.routingInternal = services.routing;
       this.authorizationInternal = services.authorization;
@@ -434,8 +455,8 @@ export class Gateway {
       this.personalLocalUnlock = services.personalLocalUnlock;
       this.personalAttachments = services.personalAttachments;
       this.personalDispatch = services.personalDispatch;
-      this.personalClaudeRuntime=services.personalClaudeRuntime;this.personalClaudeManaged=services.personalClaudeManaged;
-      this.personalProductConnections=services.personalProductConnections;this.personalOpenClawRuntime=services.personalOpenClawRuntime;this.personalOpenCodeRuntime=services.personalOpenCodeRuntime;this.personalAcpRuntime=services.personalAcpRuntime;this.personalConnectionTrials=services.personalConnectionTrials;this.personalConnections=services.personalConnections;this.personalConnectionsRuntime=services.personalConnectionsRuntime;
+      this.personalClaudeRuntime=services.personalClaudeRuntime;this.personalClaudeManaged=services.personalClaudeManaged;this.personalOpenCodeManaged=services.personalOpenCodeManaged;
+      this.personalProductConnections=services.personalProductConnections;this.personalOpenClawRuntime=services.personalOpenClawRuntime;this.personalOpenCodeRuntime=services.personalOpenCodeRuntime;this.personalAcpRuntime=services.personalAcpRuntime;this.personalConnectionTrials=services.personalConnectionTrials;this.personalConnections=services.personalConnections;this.personalConnectionsRuntime=services.personalConnectionsRuntime;this.personalControlledCodex=services.personalControlledCodex;
       this.personalMcpHttp=services.personalMcpHttp;this.personalMcpIdentity=services.personalMcpIdentity;this.personalMcpConsumer=services.personalMcpConsumer;this.personalMcpOAuthHttp=services.personalMcpOAuthHttp;
       this.personalData = services.personalData;
     this.personalMandates = services.personalMandates;
@@ -551,13 +572,15 @@ export class Gateway {
         },
       }, this.feishuFactory);
       this.presentation.recover();
+      this.writerLease?.assertCurrent();
       store.commitInitialization();
     } catch (error) {
       this.storeInternal = null;
       this.activitiesInternal = null;
       this.routingInternal = null;
       this.journal = null;
-      store.rollbackInitialization(error);
+      try { store.rollbackInitialization(error); }
+      finally { this.writerStoreClosed = !store.database.open; }
     }
   }
 
@@ -646,6 +669,8 @@ export class Gateway {
       await this.stopServices(cleanupErrors);
       try {
         this.storeInternal?.close();
+        if (this.storeInternal !== null) this.writerStoreClosed = !this.storeInternal.database.open;
+        this.releaseWriterLease();
       } catch {
         cleanupErrors.push(new Error("持久化关闭失败"));
       }
@@ -658,7 +683,10 @@ export class Gateway {
       } catch {
         cleanupErrors.push(new Error("监听器回滚失败"));
       }
-      if (tracker !== null) {
+      if (tracker !== null && this.writerLease !== null) {
+        cleanupErrors.push(new Error("未能证明业务写者已关闭；保留写者租约及创建对象，需停止本进程后恢复"));
+      }
+      if (tracker !== null && this.writerLease === null) {
         try {
           tracker.rollback();
         } catch (rollbackError) {
@@ -697,7 +725,11 @@ export class Gateway {
     await this.cleanupStep(errors, () => this.unbindListener());
     await this.cleanupStep(errors, () => this.transportClose());
     this.started = false;
-    await this.cleanupStep(errors, () => this.storeInternal?.close());
+    await this.cleanupStep(errors, () => {
+      this.storeInternal?.close();
+      if (this.storeInternal !== null) this.writerStoreClosed = !this.storeInternal.database.open;
+      this.releaseWriterLease();
+    });
     this.storeInternal = null;
     this.activitiesInternal = null;
     this.routingInternal = null;
@@ -705,20 +737,31 @@ export class Gateway {
     if (errors.length) throw new AggregateError(errors, "网关停止期间清理失败");
   }
 
+  private releaseWriterLease(): void {
+    // A failed Store constructor/close is not proof that its writer has stopped.
+    // Keep the lease until process termination when no positive close proof exists.
+    if (this.writerLease !== null && this.writerStoreClosed) {
+      this.writerLease.close();
+      this.writerLease = null;
+    }
+  }
+
   private async cleanupStep(errors: unknown[], stop: () => void | Promise<void>): Promise<void> {
     try { await stop(); } catch (error) { errors.push(error); }
   }
 
   private async stopServices(errors: unknown[]): Promise<void> {
-    const connections=this.personalConnections,codex=this.personalConnectionsRuntime,acp=this.personalAcpRuntime,opencode=this.personalOpenCodeRuntime,openclaw=this.personalOpenClawRuntime,claude=this.personalClaudeRuntime,claudeManaged=this.personalClaudeManaged;
-    this.personalClaudeRuntime=null;this.personalClaudeManaged=null;this.personalConnections=null;this.personalConnectionsRuntime=null;this.personalAcpRuntime=null;this.personalOpenCodeRuntime=null;this.personalOpenClawRuntime=null;this.personalConnectionTrials=null;this.personalProductConnections=null;
+    const connections=this.personalConnections,controlledCodex=this.personalControlledCodex,codex=this.personalConnectionsRuntime,acp=this.personalAcpRuntime,opencode=this.personalOpenCodeRuntime,openclaw=this.personalOpenClawRuntime,claude=this.personalClaudeRuntime,claudeManaged=this.personalClaudeManaged,opencodeManaged=this.personalOpenCodeManaged;
+    this.personalControlledCodex=null;this.personalClaudeRuntime=null;this.personalClaudeManaged=null;this.personalOpenCodeManaged=null;this.personalConnections=null;this.personalConnectionsRuntime=null;this.personalAcpRuntime=null;this.personalOpenCodeRuntime=null;this.personalOpenClawRuntime=null;this.personalConnectionTrials=null;this.personalProductConnections=null;
     await this.cleanupStep(errors,()=>connections?.dispose());
     await this.cleanupStep(errors,async()=>{await codex?.dispose();});
+    await this.cleanupStep(errors,async()=>{await controlledCodex?.dispose();});
     await this.cleanupStep(errors,async()=>{await acp?.dispose();});
     await this.cleanupStep(errors,async()=>{await opencode?.dispose();});
     await this.cleanupStep(errors,async()=>{await openclaw?.dispose();});
     await this.cleanupStep(errors,async()=>{await claude?.dispose();});
     await this.cleanupStep(errors,async()=>{await claudeManaged?.dispose();});
+    await this.cleanupStep(errors,async()=>{await opencodeManaged?.dispose();});
     await this.cleanupStep(errors,()=>{const http=this.personalMcpHttp;this.personalMcpHttp=null;http?.dispose();const identity=this.personalMcpIdentity;this.personalMcpIdentity=null;this.personalMcpOAuthHttp=null;this.personalMcpConsumer=null;identity?.dispose();});
     await this.cleanupStep(errors, () => { this.personalLocalUnlock?.dispose?.(); });
     await this.cleanupStep(errors,async()=>{const human=this.personalHuman;this.personalHuman=null;await human?.dispose();});

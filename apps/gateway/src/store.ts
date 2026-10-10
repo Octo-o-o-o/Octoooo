@@ -89,6 +89,7 @@ export type StorePersistence =
   | { readonly kind: "sqlite"; readonly databasePath: string };
 
 export type StoreHooks = {
+  onDatabaseOpened?: (database: Database.Database) => void;
   afterMigrate?: () => void;
   deferInitializationCommit?: boolean;
   providerInventoryPath?: string;
@@ -232,6 +233,7 @@ export class Store {
       const openedDatabase = new Database(databasePath);
       database = openedDatabase;
       this.database = openedDatabase;
+      hooks.onDatabaseOpened?.(openedDatabase);
       openedDatabase.pragma("foreign_keys = ON");
       previousJournalMode = readSqliteJournalMode(openedDatabase);
       if (openedDatabase.pragma("journal_mode = WAL", { simple: true }) !== "wal") {

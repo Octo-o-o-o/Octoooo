@@ -1,4 +1,6 @@
 export const personalHttpRoutes = [
+ {method:"GET",url:"/v3/owner/personal/opencode-invocations",useCase:"personal.opencodeInvocationsRead"},
+ {method:"POST",url:"/v3/owner/personal/opencode-invocations",useCase:"personal.opencodeInvocations"},
  {method:"POST",url:"/v3/owner/personal/claude-invocations",useCase:"personal.claudeInvocations"},
  {method:"GET",url:"/v3/owner/personal/onboarding-trials",useCase:"personal.onboardingTrials"},
  {method:"GET",url:"/v3/owner/personal/onboarding",useCase:"personal.onboardingRead"},

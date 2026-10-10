@@ -13,7 +13,7 @@ import {
 import { createServer } from "node:http";
 import { createConnection, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import Database from "better-sqlite3";
 import { WebSocket } from "ws";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -26,6 +26,8 @@ import { ExternalSources } from "../apps/gateway/src/adapters/external-sources.j
 import { SQLITE_SIDECAR_SUFFIXES, lstatOptional } from "../src/private-fs.js";
 import { hashToken } from "../src/security.js";
 import { Store } from "../src/store.js";
+import { RuntimeWriterLease } from "../apps/gateway/src/runtime-writer-lease.js";
+import { assertSafeWritableFile } from "../apps/gateway/src/private-fs.js";
 
 interface Message {
   type: string;
@@ -1201,10 +1203,41 @@ describe("HTTP + WebSocket 网关", () => {
     };
   }
 
+  function expectReleasedPersistentWriterLease(databasePath: string, beforeListing: string[]): void {
+    const lockPath = `${databasePath}.writer-lease.sqlite`;
+    expect(readdirSync(dirname(databasePath)).sort()).toEqual(
+      [...new Set([...beforeListing, basename(lockPath)])].sort(),
+    );
+    const identity = assertSafeWritableFile(lockPath);
+    expect(identity.isFile()).toBe(true);
+    expect(identity.nlink).toBe(1);
+    const lock = new Database(lockPath, { readonly: true, fileMustExist: true });
+    try {
+      expect(lock.prepare("SELECT name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'").all()).toEqual([]);
+    } finally {
+      lock.close();
+    }
+    // 失败后释放写锁，但保留同一私有 inode，避免不同写者锁住不同文件。
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const lease = RuntimeWriterLease.acquire(databasePath);
+      expect(lease).not.toBeNull();
+      try {
+        lease!.assertCurrent();
+        const current = assertSafeWritableFile(lockPath);
+        expect(current.dev).toBe(identity.dev);
+        expect(current.ino).toBe(identity.ino);
+        expect(() => RuntimeWriterLease.acquire(databasePath)).toThrow("已有写者");
+      } finally {
+        lease!.close();
+      }
+    }
+  }
+
   function expectUnchangedExistingSqlite(
     databasePath: string,
     before: ReturnType<typeof captureExistingSqlite>,
     inspect?: (database: Database.Database) => void,
+    persistentWriterLease = false,
   ): void {
     const afterLstat = lstatOptional(databasePath);
     expect(afterLstat).not.toBeNull();
@@ -1213,7 +1246,8 @@ describe("HTTP + WebSocket 网关", () => {
     expect(afterLstat!.isFile()).toBe(true);
     expect(afterLstat!.nlink).toBe(1);
     expect(afterLstat!.mode & 0o777).toBe(0o600);
-    expect(readdirSync(dirname(databasePath)).sort()).toEqual(before.listing);
+    if (persistentWriterLease) expectReleasedPersistentWriterLease(databasePath, before.listing);
+    else expect(readdirSync(dirname(databasePath)).sort()).toEqual(before.listing);
     expect(sidecarExistence(databasePath)).toEqual(before.sidecars);
     const reopened = new Database(databasePath, {
       readonly: true,
@@ -1997,7 +2031,7 @@ describe("HTTP + WebSocket 网关", () => {
     for (const path of watched) {
       expect(after.files[path], path).toEqual(beforeFiles.get(path));
     }
-    expect(readdirSync(dataDir).sort()).toEqual(beforeDataListing);
+    expectReleasedPersistentWriterLease(databasePath, beforeDataListing);
     expect(readdirSync(logsDir).sort()).toEqual(beforeLogsListing);
     expect(() => gateway.address()).toThrow("尚未监听");
   });
@@ -2067,7 +2101,7 @@ describe("HTTP + WebSocket 网关", () => {
           )
           .get(),
       ).toBeUndefined();
-    });
+    }, true);
     expect(readFileSync(eventLogPath, "utf8")).toBe("existing-log");
     expect(recoveryFiles(dataDir)).toEqual([]);
     expect(recoveryFiles(logsDir)).toEqual([]);

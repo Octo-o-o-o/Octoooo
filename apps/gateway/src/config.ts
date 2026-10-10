@@ -1,3 +1,4 @@
+import {parseControlledLinuxConfiguration,type ControlledLinuxConfiguration} from "./gateway/controlled-host/controlled-linux-config.js";
 import {parseOpenClawConnectionProfile,type OpenClawConnectionProfile} from "./gateway/personal-openclaw-config.js";
 import {parseOwnedOpenCodeProfile,type OwnedOpenCodeProfile} from "./gateway/personal-opencode-config.js";
 import {parseOwnedClaudeProfiles,type OwnedClaudeProfile} from "./gateway/personal-claude-config.js";
@@ -34,6 +35,7 @@ export interface GatewayConfig {
   personalOpenClaw?:OpenClawConnectionProfile|undefined;
   personalClaudeProfiles?:OwnedClaudeProfile[];
   personalConnections?:OwnedCodexConnectionConfiguration|undefined;
+  personalControlledCodex?:ControlledLinuxConfiguration|undefined;
   personalMcp?:McpIdentityConfiguration|undefined;
   sourceDeliveries?: SourceDeliveryConfig | undefined;
   externalConnectors?: ExternalConnectors | undefined;
@@ -337,6 +339,7 @@ export function loadConfig(
     personalLocalUnlock: env.OCTO_PERSONAL_LOCAL_UNLOCK === "true",
     personalWebAuthn: parsePersonalWebAuthn(env),
     personalConnections:parseOwnedCodexConnections(env.ANYVIA_CODEX_CONNECTIONS_FILE),
+    personalControlledCodex:parseControlledLinuxConfiguration(env.ANYVIA_CONTROLLED_CODEX_FILE),
     personalAcpProfiles:parseOwnedAcpProfiles(env.ANYVIA_ACP_CONNECTIONS_FILE),
     personalOpenCode:parseOwnedOpenCodeProfile(env.ANYVIA_OPENCODE_CONNECTION_FILE),
     personalOpenClaw:parseOpenClawConnectionProfile(env.ANYVIA_OPENCLAW_CONNECTION_FILE),

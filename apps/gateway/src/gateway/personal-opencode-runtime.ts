@@ -4,6 +4,8 @@ import type {ConnectionRuntimePort,ConnectionDiagnostic,PersonalConnection,Trust
 import type {OwnedOpenCodeProfile} from "./personal-opencode-config.js";
 /** Real owned Server lifecycle. Diagnosis never claims task or account acceptance. */
 export class OwnedOpenCodeConnections implements ConnectionRuntimePort {
+ private managedStop:((id:string)=>Promise<void>)|undefined;
+ attachManagedLifecycle(stop:(id:string)=>Promise<void>){if(this.managedStop)throw Error("OpenCode managed lifecycle already attached");this.managedStop=stop;}
  private readonly processes:OwnedOpenCodeProcesses;
  private readonly trusted:Readonly<TrustedConnectionProfile>;
  constructor(options:OwnedOpenCodeProfile){
@@ -29,6 +31,6 @@ export class OwnedOpenCodeConnections implements ConnectionRuntimePort {
    ]};
  }
  observe(c:Readonly<PersonalConnection>){this.assertConnection(c);return {state:this.processes.observe(c.id,c.instanceId),credentials:"ephemeral" as const};}
- stop(id:string,instanceId?:string){return this.processes.stop(id,instanceId);}
+ async stop(id:string,instanceId?:string){await this.managedStop?.(id);await this.processes.stop(id,instanceId);}
  dispose(){return this.processes.dispose();}
 }

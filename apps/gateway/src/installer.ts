@@ -8,6 +8,10 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig } from "./config.js";
 import { Gateway } from "./gateway.js";
+import { resolveManagedRuntimeEnv, pendingManagedRestore } from "./restore-runtime-selection.js";
+import { RuntimeWriterLease } from "./runtime-writer-lease.js";
+import { RestoreMaintenanceJournal } from "./restore-maintenance-journal.js";
+import { restoreMaintenanceCommand } from "./restore-maintenance-cli.js";
 import { ensurePrivateDirectory, readPrivateFileSync, writePrivateFileExclusive } from "./private-fs.js";
 import { loadRuntimeEnvFile } from "./runtime-env.js";
 import { redactErrorMessage } from "./redact.js";
@@ -19,11 +23,21 @@ async function main(): Promise<void> {
     console.log("Anyvia Gateway: anyvia [start|init|status|probe|describe|configure|owner-token|cli] [--home <directory>] [arguments]\nconfigure --port <1-65535> --session-scan <true|false>（停止后设置）\nstart 自动初始化并以前台方式运行；Ctrl+C 停止。默认数据目录 ~/.anyvia。\nowner-token 显式显示管理密钥；请仅在自己的终端运行。\nanyvia cli send hello：向本机网关发送一条消息。");
     return;
   }
-  if (!["start", "init", "status", "probe", "describe", "configure", "owner-token", "cli", "desktop-state"].includes(command)) throw new Error("未知命令；运行 anyvia --help");
+  if (!["start", "init", "status", "probe", "describe", "configure", "owner-token", "cli", "desktop-state", "restore-status", "restore-begin", "restore-prepare", "restore-verify", "restore-rollback"].includes(command)) throw new Error("未知命令；运行 anyvia --help");
   let requestedHome: string | undefined;
   if (args[0] === "--home") {
     args.shift(); requestedHome = args.shift();
     if (!requestedHome || requestedHome.startsWith("--")) throw new Error("--home 缺少目录");
+  }
+  let restoreOperation: string | undefined;
+  if (["start", "describe", "owner-token", "restore-status"].includes(command) && args[0] === "--restore-operation") {
+    args.shift(); restoreOperation = args.shift();
+    if (!restoreOperation || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/u.test(restoreOperation)) throw new Error("恢复任务标识无效");
+  }
+  let maintenanceInput: unknown;
+  if (command === "restore-prepare") {
+    if (args.length !== 4 || args[0] !== "--operation" || args[2] !== "--revision" || !/^[0-9]+$/u.test(args[3]!)) throw new Error("恢复准备参数无效");
+    maintenanceInput = { id: args[1], revision: Number(args[3]) }; args.length = 0;
   }
   if (!["cli", "configure"].includes(command) && args.length !== 0) throw new Error("参数格式：--home <directory>");
   const home = resolve(requestedHome ?? process.env.ANYVIA_HOME ?? (process.platform === "win32" ? join(process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local"), "Anyvia") : join(homedir(), ".anyvia")));
@@ -33,7 +47,25 @@ async function main(): Promise<void> {
   if (!runtime || runtime.platform !== process.platform || runtime.arch !== process.arch || runtime.abi !== process.versions.modules) {
     throw new Error("安装包与当前 OS/CPU/Node ABI 不匹配；请使用匹配的安装包及 Node 22。");
   }
-  const envFile = join(home, "gateway.env");
+  if (command === "restore-status") {
+    let pending = pendingManagedRestore(home);
+    if (restoreOperation !== undefined) { const journal = new RestoreMaintenanceJournal(home); try { pending = journal.get(restoreOperation); } finally { journal.close(); } }
+    console.log(JSON.stringify({ pending: pending === null ? null : { id: pending.id, revision: pending.revision, phase: pending.phase } }));
+    return;
+  }
+  if (["restore-begin", "restore-prepare", "restore-verify", "restore-rollback"].includes(command)) {
+    if (maintenanceInput === undefined) {
+      const chunks: Buffer[] = []; let bytes = 0;
+      for await (const chunk of process.stdin) { const value = Buffer.from(chunk as Uint8Array); bytes += value.length; if (bytes > 8192) throw new Error("本机恢复请求过大"); chunks.push(value); }
+      maintenanceInput = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    }
+    console.log(JSON.stringify(await restoreMaintenanceCommand(command, home, root, maintenanceInput))); return;
+  }
+  if (restoreOperation !== undefined) {
+    const pending = pendingManagedRestore(home);
+    if (!pending || pending.id !== restoreOperation || pending.phase !== "started") throw new Error("恢复尚未进入受监督启动阶段");
+  }
+  const envFile = resolveManagedRuntimeEnv(home, restoreOperation);
   let saved = loadRuntimeEnvFile(envFile);
   if (!saved) {
     if (!["init", "start"].includes(command)) throw new Error("尚未初始化；先运行 anyvia init");
@@ -102,7 +134,9 @@ async function main(): Promise<void> {
     const lock = join(home, ".gateway-config.lock");
     mkdirSync(lock, { mode: 0o700 });
     const temporary = join(lock, "gateway.env");
+    let writerLease: RuntimeWriterLease | null = null;
     try {
+      writerLease = RuntimeWriterLease.acquire(config.databasePath);
       const original = readPrivateFileSync(envFile);
       const current = loadRuntimeEnvFile(envFile)!;
       const next = { ...current, ...updates };
@@ -117,8 +151,11 @@ async function main(): Promise<void> {
       const content = `${retained}\n${Object.entries(updates).map(([key, value]) => `${key}=${value}`).join("\n")}\n`;
       writePrivateFileExclusive(temporary, content);
       if (readPrivateFileSync(envFile) !== original) throw new Error("配置已变更，请重新读取后再保存");
-      renameSync(temporary, envFile);
-    } finally { rmSync(lock, { recursive: true }); }
+      writerLease?.assertCurrent();
+      if (resolveManagedRuntimeEnv(home) !== envFile) throw new Error("当前配置已变化，请重新读取后核对");
+      if (envFile === join(home, "gateway.env")) renameSync(temporary, envFile);
+      else { const journal = new RestoreMaintenanceJournal(home); try { journal.saveConfiguration(envFile, createHash("sha256").update(original).digest("hex"), content); } finally { journal.close(); } }
+    } finally { try { writerLease?.close(); } finally { rmSync(lock, { recursive: true }); } }
     console.log(JSON.stringify({ saved: true })); return;
   }
   if (command === "cli") {

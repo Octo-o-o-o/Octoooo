@@ -293,6 +293,10 @@
                       "const": "provider_private_profile"
                     }
                   }
+                },
+                "executionScope": {
+                  "type": "string",
+                  "const": "linux_public_empty_v1"
                 }
               },
               "required": [
@@ -644,6 +648,10 @@
                                 "const": "provider_private_profile"
                               }
                             }
+                          },
+                          "executionScope": {
+                            "type": "string",
+                            "const": "linux_public_empty_v1"
                           }
                         },
                         "required": [
@@ -1096,6 +1104,10 @@
                           "const": "provider_private_profile"
                         }
                       }
+                    },
+                    "executionScope": {
+                      "type": "string",
+                      "const": "linux_public_empty_v1"
                     }
                   },
                   "required": [
@@ -2246,6 +2258,10 @@
                                 "const": "provider_private_profile"
                               }
                             }
+                          },
+                          "executionScope": {
+                            "type": "string",
+                            "const": "linux_public_empty_v1"
                           }
                         },
                         "required": [
@@ -2381,6 +2397,10 @@
               "schemaDigest": {
                 "type": "string",
                 "pattern": "^[a-f0-9]{64}$"
+              },
+              "executionScope": {
+                "type": "string",
+                "const": "linux_public_empty_v1"
               }
             }
           }

@@ -1,3 +1,7 @@
+import {ControlledLinuxConnections} from "./controlled-host/controlled-linux-connections.js";
+import {composeControlledTrials} from "./controlled-host/controlled-trial-runtime.js";
+import {ManagedOpenCodeInvocations,type OpenCodeHostScopePort} from "./personal-opencode-managed.js";
+import {PersonalOpenCodeInvocations} from "../adapters/sqlite/personal-opencode-invocations.js";
 import {ManagedClaudeInvocations,type ClaudeExecutionScopePort} from "./personal-claude-managed.js";
 import {composeManagedHumanRuntimes} from "./personal-human-runtime-composite.js";
 import {PersonalClaudeInvocations} from "../adapters/sqlite/personal-claude-invocations.js";
@@ -64,7 +68,7 @@ import type { EventJournal } from "../events.js";
 import type { ProviderRegistry } from "../providers.js";
 
 /** One process-local authority; HTTP/WS adapters share these exact services. */
-export function composeServices(config: GatewayConfig, store: Store, journal: EventJournal, providers: ProviderRegistry, restrictedDispatch?: ConstructorParameters<typeof AgentInput>[3], desktopHost: AuthenticatedDesktopHost | null = null,claudeScopes?:ClaudeExecutionScopePort) {
+export function composeServices(config: GatewayConfig, store: Store, journal: EventJournal, providers: ProviderRegistry, restrictedDispatch?: ConstructorParameters<typeof AgentInput>[3], desktopHost: AuthenticatedDesktopHost | null = null,claudeScopes?:ClaudeExecutionScopePort,opencodeScopes?:OpenCodeHostScopePort) {
   const activities = new ActivityService(store, journal, providers);
   const routing = new RoutingService(new SqliteRoutingRepository(store), journal, providers);
   const authorization = new QueryAuthorization(new SqliteAuthorizationRepository(store), routing);
@@ -73,22 +77,24 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
     scan ? (pending) => resolveSessionTitles(pending, defaultSessionRoots(scan.home)) : undefined,
     scan?.enabled ? () => knownClaudeLikeKeys(defaultSessionRoots(scan.home)) : undefined);
   let personalConnectionsRuntime:OwnedCodexConnections|null=null;
+  let personalControlledCodex:ControlledLinuxConnections|null=null;
   const agentInput = new AgentInput(store.database, (id) => {
     const device = store.getDevice(id);
     return device && device.revoked_at === null && authorization.active(id)
       ? `${device.token_hash}:${authorization.fingerprint(id)}` : null;
-  }, endpoint=>personalConnectionsRuntime?.controlFor(endpoint)??new CodexControl(endpoint), restrictedDispatch, config.externalConnectors);
+  }, endpoint=>personalConnectionsRuntime?.controlFor(endpoint)??personalControlledCodex?.controlFor(endpoint)??new CodexControl(endpoint), restrictedDispatch, config.externalConnectors);
   const usage = new UsageFacts(new SqliteUsageRepository(store));
   usage.importLegacy(store.listQuotaWindows()); usage.compactToLatestSample(); usage.forgetSubscriptionTokens();
   const sync = new ConsistentSync(new SqliteSyncRepository(store), authorization, observations, usage);
   const personal = new PersonalVault(store.database);
   const personalWorkspace = new PersonalWorkspace(store.database,personal);
   personalConnectionsRuntime=config.personalConnections?new OwnedCodexConnections(config.personalConnections,agentInput):null;
+  personalControlledCodex=config.personalControlledCodex?new ControlledLinuxConnections(config.personalControlledCodex,undefined,agentInput):null;
   const personalAcpRuntime=config.personalAcpProfiles?.length?new OwnedAcpConnections(config.personalAcpProfiles):null;
   const personalClaudeRuntime=config.personalClaudeProfiles?.length?new OwnedClaudeConnections(config.personalClaudeProfiles):null;
   const personalOpenClawRuntime=config.personalOpenClaw?new OpenClawConnections(config.personalOpenClaw):null;
   const personalOpenCodeRuntime=config.personalOpenCode?new OwnedOpenCodeConnections(config.personalOpenCode):null;
-  const connectionRuntime=personalConnectionsRuntime||personalAcpRuntime||personalOpenCodeRuntime||personalOpenClawRuntime||personalClaudeRuntime?composeConnectionRuntimes(personalConnectionsRuntime??undefined,personalAcpRuntime??undefined,...(personalOpenCodeRuntime?[personalOpenCodeRuntime]:[]),...(personalOpenClawRuntime?[personalOpenClawRuntime]:[]),...(personalClaudeRuntime?[personalClaudeRuntime]:[])):null;
+  const connectionRuntime=personalControlledCodex||personalConnectionsRuntime||personalAcpRuntime||personalOpenCodeRuntime||personalOpenClawRuntime||personalClaudeRuntime?composeConnectionRuntimes(personalConnectionsRuntime??undefined,personalAcpRuntime??undefined,...(personalOpenCodeRuntime?[personalOpenCodeRuntime]:[]),...(personalOpenClawRuntime?[personalOpenClawRuntime]:[]),...(personalClaudeRuntime?[personalClaudeRuntime]:[]),...(personalControlledCodex?[personalControlledCodex]:[])):null;
   const personalConnections=connectionRuntime?new PersonalConnections(store.database,personal,connectionRuntime):null;
   const personalRotation = new PersonalKeyRotationJournal(store.database,personal);
   const personalMcpIdentity=config.personalMcp?new PersonalMcpIdentity(store.database,personal,config.personalMcp,()=>createHash("sha256").update(config.ownerToken).digest("hex")):null;
@@ -98,16 +104,24 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalMandates = new PersonalMandates(store.database, personal,nativeStatusCompiler);
   const personalClaudeManaged=personalConnections?new ManagedClaudeInvocations(store.database,personal,personalConnections,claudeScopes):null;
   if(personalClaudeManaged)personalClaudeRuntime?.attachManagedLifecycle(id=>personalClaudeManaged.stopOwnedConnection(id));
-  const managedHuman=personalClaudeManaged?composeManagedHumanRuntimes(agentInput,personalClaudeManaged):agentInput;
+  let personalOpenCodeInvocations:PersonalOpenCodeInvocations|null=null;
+  const personalOpenCodeManaged=personalConnections?new ManagedOpenCodeInvocations(store.database,personal,personalConnections,(space,id,observation)=>{if(!personalOpenCodeInvocations)throw Error("OpenCode observation service not attached");personalOpenCodeInvocations.recordObservation(space,id,observation);},opencodeScopes):null;
+  if(personalOpenCodeManaged)personalOpenCodeRuntime?.attachManagedLifecycle(id=>personalOpenCodeManaged.stopOwnedConnection(id));
+  const claudeHuman=personalClaudeManaged?composeManagedHumanRuntimes(agentInput,personalClaudeManaged):agentInput;
+  const managedHuman=personalOpenCodeManaged?composeManagedHumanRuntimes(claudeHuman,personalOpenCodeManaged,"opencode-server:"):claudeHuman;
   const personalHuman:PersonalHumanRuntime=new PersonalHumanRuntime(store.database,personal,personalCases,managedHuman,()=>createHash("sha256").update(config.ownerToken).digest("hex"),config.personalWebAuthn,mandateOperationTargets(store.database,personalMandates));
   attachMandateOperationAuthentication(personalMandates,personalHuman);
   personalConnectionsRuntime?.attachHumanSources(personalHuman.broker);
   const personalDispatch = new PersonalDispatch(store.database, personal, undefined, personalMandates,personalHuman.decisions);
+  personalControlledCodex?.attachDispatch(personalDispatch);
   const personalClaudeInvocations=personalClaudeManaged?new PersonalClaudeInvocations(store.database,personal,personalDispatch,personalClaudeManaged,personalCases):null;
   if(personalClaudeInvocations&&personalClaudeManaged)personalHuman.claude={managed:personalClaudeManaged,invocations:personalClaudeInvocations};
-  const personalConnectionTrials=personalConnections&&personalConnectionsRuntime?new PersonalConnectionTrials(store.database,personal,personalConnections,personalDispatch,personalConnectionsRuntime):null;
+  personalOpenCodeInvocations=personalOpenCodeManaged?new PersonalOpenCodeInvocations(store.database,personal,personalDispatch,personalOpenCodeManaged,personalCases):null;
+  if(personalOpenCodeInvocations&&personalOpenCodeManaged)personalHuman.opencode={managed:personalOpenCodeManaged,invocations:personalOpenCodeInvocations};
+  const trialRuntime=personalConnectionsRuntime||personalControlledCodex?composeControlledTrials([...(personalConnectionsRuntime?[personalConnectionsRuntime]:[]),...(personalControlledCodex?[personalControlledCodex]:[])]):null;
+  const personalConnectionTrials=personalConnections&&trialRuntime?new PersonalConnectionTrials(store.database,personal,personalConnections,personalDispatch,trialRuntime):null;
   if(personalConnectionTrials)personalDispatch.attachConnectionTrials(personalConnectionTrials);
-  const personalOnboarding=new PersonalOnboarding(store.database,personal,new PersonalOnboardingSource(store.database,personalConnections,personalConnectionTrials,personalConnectionsRuntime));
+  const personalOnboarding=new PersonalOnboarding(store.database,personal,new PersonalOnboardingSource(store.database,personalConnections,personalConnectionTrials,trialRuntime));
   const personalMcpConsumer=personalMcpIdentity?new PersonalMcpConsumer(store.database,personalMcpIdentity,personalData,personalDispatch):null;
   const personalMcpHttp=personalMcpIdentity&&personalMcpConsumer&&config.personalMcp?new PersonalMcpHttpRuntime(personalMcpIdentity,personalMcpConsumer,config.personalMcp):null;
   const personalMcpOAuthHttp=personalMcpIdentity?new PersonalMcpOAuthHttp(personalMcpIdentity):null;
@@ -118,7 +132,7 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalLocalUnlock = process.platform === "darwin" ? new OSLocalUnlockService(store.database, personal, new MacDataProtectionProvider(desktopHost, config.personalLocalUnlock === true), config.personalLocalUnlock === true) : new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
   const personalExport = new PersonalExport(store.database, personal);
   const personalProductConnections=personalMcpIdentity?new PersonalProductConnections(store.database,personal,personalMcpIdentity,personalData):null;
-  return { personalClaudeRuntime,personalClaudeManaged,personalClaudeInvocations,personalOpenClawRuntime,personalOpenCodeRuntime,personalOnboarding, personalAcpRuntime,personalWorkspace, personalProductConnections,personalConnectionTrials,personalConnections,personalConnectionsRuntime,personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
+  return { personalControlledCodex,personalOpenCodeManaged,personalOpenCodeInvocations,personalClaudeRuntime,personalClaudeManaged,personalClaudeInvocations,personalOpenClawRuntime,personalOpenCodeRuntime,personalOnboarding, personalAcpRuntime,personalWorkspace, personalProductConnections,personalConnectionTrials,personalConnections,personalConnectionsRuntime,personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
 }
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {

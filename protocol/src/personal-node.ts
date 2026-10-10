@@ -262,11 +262,12 @@ export interface PersonalMandateVersion {historical:true;mandate:PersonalMandate
 
 // Native HumanRequest wire identity and Owner decision snapshots.
 export type CodexNativeHumanMethod = "item/commandExecution/requestApproval"|"item/fileChange/requestApproval"|"item/tool/requestUserInput";
-export type NativeHumanMethod = CodexNativeHumanMethod|"session/request_permission"|"can_use_tool";
+export type NativeHumanMethod = CodexNativeHumanMethod|"session/request_permission"|"can_use_tool"|"permission.v2.asked"|"question.v2.asked";
 export interface CodexNativeHumanRef {protocol?:"codex-app-server";instanceEpoch:string;requestId:string|number;threadId:string;turnId:string;itemId:string;revision:number}
 export interface AcpNativeHumanRef {protocol:"acp-v1";instanceEpoch:string;requestId:string|number;sessionId:string;toolCallId:string;revision:number;local:{invocationId:string;requestOrdinal:number}}
 export interface ClaudeNativeHumanRef {protocol:"claude-agent-sdk";instanceEpoch:string;requestId:string;sessionId:string;toolUseId:string;revision:number;local:{invocationId:string}}
-export type NativeHumanRef = CodexNativeHumanRef|AcpNativeHumanRef|ClaudeNativeHumanRef;
+export interface OpenCodeNativeHumanRef {protocol:"opencode-server";instanceEpoch:string;sessionId:string;requestId:string;kind:"permission"|"question";revision:number}
+export type NativeHumanRef = CodexNativeHumanRef|AcpNativeHumanRef|ClaudeNativeHumanRef|OpenCodeNativeHumanRef;
 export interface NativeHumanRequest {ref:NativeHumanRef;method:NativeHumanMethod;params:Record<string,unknown>;item:Record<string,unknown>|null;contextComplete:boolean;state:"pending"|"sent"|"cleared"|"unknown";outcome:"unknown"|"completed"|"failed"|"declined";sequence:number;observedAt:number}
 export interface NativeHumanSnapshot {instanceEpoch:string;sequence:number;coverage:"connection_only";requests:NativeHumanRequest[]}
 
@@ -298,7 +299,7 @@ export interface PersonalDecisionAuthenticator {id:string;label:string;deviceTyp
 export type PersonalDecisionAuthStatus={available:false;reason:"node_not_configured"}|{available:true;origin:string;rpId:string;verification:"webauthn_uv";hardwareAttestation:false;credentials:PersonalDecisionAuthenticator[]};
 export interface PersonalHumanResponseDraft {caseId:string;requestId:string;spaceId:string;revision:number;requestRevision:number;nativeRef:PersonalHumanRequest["native"]["ref"];answers:Record<string,string[]>;updatedAt:number}
 export interface PersonalHumanDraftResult {draft:PersonalHumanResponseDraft|null}
-export type PersonalHumanSourceSession = {protocol?:"codex-app-server";threadId:string}|{protocol:"acp-v1";nativeSessionId:string}|{protocol:"claude-agent-sdk";nativeSessionId:string};
+export type PersonalHumanSourceSession = {protocol?:"codex-app-server";threadId:string}|{protocol:"acp-v1";nativeSessionId:string}|{protocol:"claude-agent-sdk";nativeSessionId:string}|{protocol:"opencode-server";nativeSessionId:string};
 export interface PersonalHumanSources {targets:Array<{projectId:string;sessionId:string;projectName:string;title:string}&PersonalHumanSourceSession>;targetNextCursor:string|null;bindings:Array<{id:string;projectId:string;active:boolean}&PersonalHumanSourceSession>;bindingsNextCursor:string|null}
 export interface PersonalDecisionSessionResult {expiresAt:number;stepUpAvailable:boolean}
 export interface PersonalDecisionProof {proofRef:string}
@@ -345,3 +346,5 @@ export interface PersonalCandidatePermissionList {spaceId:string;grants:Array<{g
 export interface PersonalDataCaseSubject {revision:number;fields:Array<"expectations"|"hardConstraints"|"currentStatement">}
 
 export type PersonalClaudeInvocationResult={kind:"prepared";connectionId:string;instanceEpoch:string;nativeSessionId:null;execution:"not_performed"}|{kind:"preview";id:string;caseId:string;connectionId:string;prompt:string;previewDigest:string;expiresAt:number}|{kind:"delivery";id:string;state:"pending"|"admitted"|"unknown"|"cancelled"|"reconciled";execution:"unknown"};
+
+export type PersonalOpenCodeInvocationResult={kind:"prepared";connectionId:string;instanceEpoch:string;nativeSessionId:null;execution:"not_performed"}|{kind:"preview";id:string;caseId:string;connectionId:string;prompt:string;previewDigest:string;expiresAt:number}|{kind:"delivery";id:string;state:"pending"|"admitted"|"unknown"|"cancelled"|"reconciled";execution:"unknown"}|{kind:"detail";id:string;caseId:string;prompt:string;state:"preview"|"queued";quarantined:boolean;observation:{state:"native_admitted"|"unknown";sessionId:string|null;messageId:string|null;admittedSeq:number|null;execution:"unknown"}|null;cancellation:{state:"requested"|"source_accepted"|"unknown";requestedAt:number}|null}|{kind:"history";invocationId:string;highestCursor:number;entries:Array<Record<string,unknown>>;nextCursor:string|null;coverage:"durable_session_only";humanCoverage:"connection_only"}|{kind:"history_refreshed";cursor:number;hasMore:boolean;received:number}|{kind:"cancellation";id:string;state:"requested"|"source_accepted"|"unknown";requestedAt:number;execution:"unknown"};

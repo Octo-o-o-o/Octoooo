@@ -7,7 +7,7 @@ import type {PersonalVault} from "./personal-vault.js";
 import type {HumanRequest} from "./human-request-types.js";
 import {ClientError} from "../../modules/shared/client-error.js";
 /** Only an authenticated managed connector broker can create these bindings; HTTP never accepts them. */
-export type HumanSourceBinding = {registrationId:string;spaceId:string;caseId:string;ownerId:string;instanceEpoch:string}&({protocol?:"codex-app-server";threadId:string}|{protocol:"acp-v1";nativeSessionId:string}|{protocol:"claude-agent-sdk";nativeSessionId:string});
+export type HumanSourceBinding = {registrationId:string;spaceId:string;caseId:string;ownerId:string;instanceEpoch:string}&({protocol?:"codex-app-server";threadId:string}|{protocol:"acp-v1";nativeSessionId:string}|{protocol:"claude-agent-sdk";nativeSessionId:string}|{protocol:"opencode-server";nativeSessionId:string});
 export class PersonalHumanRequests {
  constructor(private db:Database.Database,private vault:PersonalVault){if(!vault.usesDatabase(db))throw new Error("HumanRequest and vault must share database");}
  usesDatabase(db:Database.Database){return this.db===db;}
@@ -42,7 +42,7 @@ export class PersonalHumanRequests {
  observe(binding:HumanSourceBinding,native:NativeHumanRequest):HumanRequest{
   return this.vault.withObservedTime(time=>this.db.transaction(()=>{
    const status=this.vault.status();this.vault.attachmentScope(binding.spaceId);const c=this.vault.caseDispatchState(binding.spaceId,binding.caseId);
-   if(!c||binding.ownerId!==status.ownerId||binding.instanceEpoch!==native.ref.instanceEpoch||humanBindingSession(binding)!==nativeHumanSession(native.ref)||(binding.protocol??"codex-app-server")!==(native.ref.protocol??"codex-app-server")||(native.method==="session/request_permission")!==(native.ref.protocol==="acp-v1")||(native.method==="can_use_tool")!==(native.ref.protocol==="claude-agent-sdk")||!binding.registrationId||binding.registrationId.length>128)throw new ClientError("原生请求登记与事项不一致",409);
+   if(!c||binding.ownerId!==status.ownerId||binding.instanceEpoch!==native.ref.instanceEpoch||humanBindingSession(binding)!==nativeHumanSession(native.ref)||(binding.protocol??"codex-app-server")!==(native.ref.protocol??"codex-app-server")||(native.method==="session/request_permission")!==(native.ref.protocol==="acp-v1")||(native.method==="can_use_tool")!==(native.ref.protocol==="claude-agent-sdk")||(["permission.v2.asked","question.v2.asked"].includes(native.method))!==(native.ref.protocol==="opencode-server")||!binding.registrationId||binding.registrationId.length>128)throw new ClientError("原生请求登记与事项不一致",409);
    const sourceIdentity=JSON.stringify(nativeHumanSourceIdentity(binding.registrationId,native.ref));this.vault.assertHumanSourceNotErased(binding.registrationId,sourceIdentity);
    const sourceKey=this.vault.attachmentCursor(sourceIdentity);
    const row=this.db.prepare("SELECT id,erased FROM personal_human_requests WHERE source_key=?").get(sourceKey) as {id:string;erased:number}|undefined;

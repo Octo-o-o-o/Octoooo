@@ -39,7 +39,7 @@ import ServiceManagement
         if terminating { return .terminateNow }
         terminating = true
         timer?.invalidate(); panel?.close(); panel = nil
-        if !host.ownsProcess { return .terminateNow }
+        if !host.ownsProcess && !host.hasMaintenance { return .terminateNow }
         DispatchQueue.main.async {
             Task { await self.host.shutdown(); NSApp.reply(toApplicationShouldTerminate: true) }
         }
@@ -54,7 +54,7 @@ import ServiceManagement
         let setup = NSMenuItem(title: "网关设置与连接引导…", action: #selector(showSetup), keyEquivalent: ","); setup.target = self; menu.addItem(setup)
         menu.addItem(.separator())
         let toggle = NSMenuItem(title: host.ownsProcess ? "停止网关" : "启动 / 重新连接", action: #selector(toggleGateway), keyEquivalent: ""); toggle.target = self
-        toggle.isEnabled = !host.busy && host.phase != .external && host.phase != .stopping; menu.addItem(toggle)
+        toggle.isEnabled = !host.busy && host.recovery == nil && host.phase != .external && host.phase != .stopping; menu.addItem(toggle)
         let folder = NSMenuItem(title: "打开数据与日志目录", action: #selector(showData), keyEquivalent: ""); folder.target = self; menu.addItem(folder)
         menu.addItem(.separator())
         let quit = NSMenuItem(title: host.ownsProcess ? "退出并停止本机网关" : "退出 Anyvia", action: #selector(quitApp), keyEquivalent: "q"); quit.target = self; menu.addItem(quit)
@@ -90,8 +90,26 @@ struct SetupView: View {
     @ObservedObject var host: GatewayHost
     var openPanel: () -> Void
     let blue = Color(red: 0.24, green: 0.49, blue: 0.82)
+    private func restorePhase(_ phase: String) -> String {
+        switch phase { case "preparing": return "准备副本"; case "prepared": return "副本已核验"; case "selected": return "已选择副本"; case "started": return "等待新实例核验"; case "blocked": return "需要处理"; default: return "尚未确认" }
+    }
+    @MainActor private func chooseRestore() {
+        let picker = NSOpenPanel(); picker.canChooseDirectories = true; picker.canChooseFiles = false; picker.allowsMultipleSelection = false
+        picker.title = "选择 Anyvia 备份目录"; picker.prompt = "选择备份"
+        guard picker.runModal() == .OK, let directory = picker.url else { return }
+        let alert = NSAlert(); alert.messageText = "用所选备份准备独立恢复副本？"
+        alert.informativeText = "此 App 会停止自己启动的网关并关闭本人面板。原目录保留；恢复后仍须独立恢复口令，旧授权、设备和外部作业不会自动恢复。"
+        alert.addButton(withTitle: "确认恢复"); alert.addButton(withTitle: "取消")
+        if alert.runModal() == .alertFirstButtonReturn { Task { await host.restore(directory) } }
+    }
+    @MainActor private func confirmRollback() {
+        let alert = NSAlert(); alert.messageText = "回到原配置？"; alert.informativeText = "只允许新实例尚未启动的恢复任务回退。恢复副本保留，不自动启动原实例。"
+        alert.addButton(withTitle: "确认回到原配置"); alert.addButton(withTitle: "取消")
+        if alert.runModal() == .alertFirstButtonReturn { Task { await host.rollbackRecovery() } }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        ScrollView { VStack(alignment: .leading, spacing: 22) {
             HStack(alignment: .top, spacing: 16) {
                 Image(systemName: "circle.hexagongrid.fill").font(.system(size: 42)).foregroundStyle(blue).padding(.top, 4)
                 VStack(alignment: .leading, spacing: 7) {
@@ -128,7 +146,20 @@ struct SetupView: View {
                     Button(host.description == nil ? "初始化并启动" : "保存并启动 / 重试") { Task { await host.start() } }.buttonStyle(.borderedProminent).tint(blue).keyboardShortcut(.defaultAction).accessibilityIdentifier("start-gateway")
                     Button("保存设置") { Task { await host.saveSettings() } }.accessibilityIdentifier("save-settings")
                 }
-            }.disabled(host.busy || host.phase == .stopping)
+            }.disabled(host.busy || host.phase == .stopping || host.recovery != nil)
+            Divider()
+            VStack(alignment: .leading, spacing: 9) {
+                Text("从备份恢复").font(.headline)
+                Text("选择本机可访问的备份目录。原资料保留，新实例须独立恢复口令；旧授权与作业保持隔离，不会自动重发。").font(.system(size: 12)).foregroundStyle(.secondary)
+                if let recovery = host.recovery {
+                    Text("有未完成的恢复任务，请核对后继续。当前阶段：" + restorePhase(recovery.phase)).font(.caption)
+                    HStack {
+                        Button("核对并继续恢复") { Task { await host.resumeRecovery() } }.disabled(host.busy)
+                        Button("回到启动前的原配置") { confirmRollback() }.disabled(host.busy || !["preparing", "prepared", "selected"].contains(recovery.phase))
+                    }
+                } else { Button("选择备份并恢复…") { chooseRestore() }.disabled(host.busy || host.phase == .external) }
+                if host.busy { Button("暂停恢复并保留现场") { host.cancelRecovery() } }
+            }
             Divider()
             VStack(alignment: .leading, spacing: 9) {
                 Text("接下来怎么用").font(.headline)
@@ -141,6 +172,7 @@ struct SetupView: View {
         }
         .padding(32).frame(width: 680, alignment: .leading)
         .background(Color(nsColor: .windowBackgroundColor))
+        }
     }
 }
 

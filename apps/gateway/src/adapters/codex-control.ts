@@ -1,3 +1,4 @@
+import {controlledSessionProfile,controlledHostCwd} from "./controlled-session-registry.js";
 import {CodexLogin} from "./codex-login.js";
 import { validateCodexLifecycleResponse } from "./codex-lifecycle-validation.js";
 import { CodexHumanRequests } from "./codex-human-requests.js";
@@ -135,7 +136,7 @@ export class CodexControl implements AgentControl {
     if (!thread || typeof thread.id !== "string" || typeof thread.cwd !== "string" || typeof thread.status?.type !== "string" || (thread.turns !== undefined && !Array.isArray(thread.turns))) {
       throw new ClientError("原生会话响应无效，需要核对", 503);
     }
-    return { id: thread.id, cwd: thread.cwd, status: thread.status, ...(method === "thread/start" || method === "thread/resume" ? { policy: codexPolicy(result, method === "thread/start" ? "create-receipt" : "resume-receipt") } : {}), turns: (thread.turns ?? []).map((turn) => this.parseTurn(turn)).filter((turn): turn is NativeTurn => turn !== null) };
+    return { id: thread.id, cwd: controlledSessionProfile(this.endpoint)?controlledHostCwd(this.endpoint,thread.cwd):thread.cwd, status: thread.status, ...(method === "thread/start" || method === "thread/resume" ? { policy: codexPolicy(result, method === "thread/start" ? "create-receipt" : "resume-receipt") } : {}), turns: (thread.turns ?? []).map((turn) => this.parseTurn(turn)).filter((turn): turn is NativeTurn => turn !== null) };
   }
   async prepare(): Promise<unknown> {
     await this.ready;
@@ -145,7 +146,9 @@ export class CodexControl implements AgentControl {
     const c=response.config ?? {};
     const config=Object.fromEntries(["model","model_reasoning_effort","sandbox_mode","approval_policy","web_search","features"].map(key=>[key,c[key]]));
     const responseMcp = await this.rpc("mcpServerStatus/list", {}) as {data?: unknown[];nextCursor?:unknown};
-    return {runtime,config,mcp:{count:Array.isArray(responseMcp.data)?responseMcp.data.length:null,complete:responseMcp.nextCursor===null}};
+    const scoped=controlledSessionProfile(this.endpoint),providers=c.model_providers as Record<string,Record<string,unknown>>|undefined,provider=providers?.anyvia_scoped_codex;
+    const transport=scoped?{modelProvider:c.model_provider,baseUrl:provider?.base_url,wireApi:provider?.wire_api,requiresOpenaiAuth:provider?.requires_openai_auth,supportsWebsockets:provider?.supports_websockets,requestMaxRetries:provider?.request_max_retries,streamMaxRetries:provider?.stream_max_retries}:undefined;
+    return {runtime,config,...(transport?{transport}:{}),mcp:{count:Array.isArray(responseMcp.data)?responseMcp.data.length:null,complete:responseMcp.nextCursor===null}};
   }
   /** Read-only probe of this exclusively owned child, not a model-access or task-success assertion. */
   /** Call only after the Owner lifecycle ticket has been persisted. Never called by diagnostics. */

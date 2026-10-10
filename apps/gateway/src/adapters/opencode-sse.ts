@@ -1,0 +1,8 @@
+export interface OpenCodeSseFrame {id:string|null;event:string;data:string}
+/** Bounded standard SSE framing; payload decoding/locked schema belongs to the caller. */
+export async function* parseOpenCodeSse(source:AsyncIterable<Uint8Array>,signal:AbortSignal):AsyncGenerator<OpenCodeSseFrame>{
+ const decoder=new TextDecoder("utf-8",{fatal:true});let buffer="",bytes=0,id:string|null=null,event="message",data:string[]=[];
+ const line=(raw:string):OpenCodeSseFrame|null=>{const text=raw.endsWith("\r")?raw.slice(0,-1):raw;if(text===""){const value=data.length?{id,event,data:data.join("\n")}:null;bytes=0;id=null;event="message";data=[];return value;}bytes+=Buffer.byteLength(text);if(bytes>1048576)throw Error("OpenCode SSE frame exceeds bound");if(text.startsWith(":"))return null;const at=text.indexOf(":"),field=at<0?text:text.slice(0,at);let value=at<0?"":text.slice(at+1);if(value.startsWith(" "))value=value.slice(1);if(field==="data")data.push(value);else if(field==="event")event=value;else if(field==="id"){if(value.includes("\0")||value.length>256)throw Error("Native SSE event identity invalid");id=value;}return null;};
+ for await(const chunk of source){if(signal.aborted)throw Error("OpenCode stream aborted");buffer+=decoder.decode(chunk,{stream:true});if(Buffer.byteLength(buffer)+bytes>1048576)throw Error("OpenCode SSE buffer exceeds bound");let end:number;while((end=buffer.indexOf("\n"))>=0){const value=line(buffer.slice(0,end));buffer=buffer.slice(end+1);if(value){if(signal.aborted)throw Error("OpenCode stream aborted");yield value;}}}
+ buffer+=decoder.decode();if(signal.aborted)throw Error("OpenCode stream aborted");if(buffer||data.length)throw Error("OpenCode stream ended with an incomplete frame");
+}

@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-opencode-invocations:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "connectionId",
+        "instanceEpoch",
+        "nativeSessionId",
+        "execution"
+      ],
+      "properties": {
+        "kind": {
+          "const": "prepared"
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "instanceEpoch": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "nativeSessionId": {
+          "type": "null"
+        },
+        "execution": {
+          "const": "not_performed"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "caseId",
+        "connectionId",
+        "prompt",
+        "previewDigest",
+        "expiresAt"
+      ],
+      "properties": {
+        "kind": {
+          "const": "preview"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "previewDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "state",
+        "execution"
+      ],
+      "properties": {
+        "kind": {
+          "const": "delivery"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "admitted",
+            "unknown",
+            "cancelled",
+            "reconciled"
+          ]
+        },
+        "execution": {
+          "const": "unknown"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "detail"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "prompt": {
+          "type": "string",
+          "maxLength": 16384
+        },
+        "state": {
+          "enum": [
+            "preview",
+            "queued"
+          ]
+        },
+        "quarantined": {
+          "type": "boolean"
+        },
+        "observation": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "state": {
+                  "enum": [
+                    "native_admitted",
+                    "unknown"
+                  ]
+                },
+                "sessionId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "messageId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "admittedSeq": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "execution": {
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "state",
+                "sessionId",
+                "messageId",
+                "admittedSeq",
+                "execution"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cancellation": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "state": {
+                  "enum": [
+                    "requested",
+                    "source_accepted",
+                    "unknown"
+                  ]
+                },
+                "requestedAt": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "state",
+                "requestedAt"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "caseId",
+        "prompt",
+        "state",
+        "quarantined",
+        "observation",
+        "cancellation"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "history"
+        },
+        "invocationId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "highestCursor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "entries": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object"
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        },
+        "coverage": {
+          "const": "durable_session_only"
+        },
+        "humanCoverage": {
+          "const": "connection_only"
+        }
+      },
+      "required": [
+        "kind",
+        "invocationId",
+        "highestCursor",
+        "entries",
+        "nextCursor",
+        "coverage",
+        "humanCoverage"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "history_refreshed"
+        },
+        "cursor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "hasMore": {
+          "type": "boolean"
+        },
+        "received": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "kind",
+        "cursor",
+        "hasMore",
+        "received"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "cancellation"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "state": {
+          "enum": [
+            "requested",
+            "source_accepted",
+            "unknown"
+          ]
+        },
+        "requestedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "execution": {
+          "const": "unknown"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "state",
+        "requestedAt",
+        "execution"
+      ]
+    }
+  ]
+}

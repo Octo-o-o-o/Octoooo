@@ -8,6 +8,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { readPrivateFileSync } from "../private-fs.js";
 import { ClientError } from "../client-error.js";
 
+import {controlledSessionProfile,claimControlledSession} from "./controlled-session-registry.js";
+
 interface Profile { executable: string; home: string; cwd: string; nativeHumanRequests?: boolean; nativeLocalTools?:boolean; nativeHumanSchemaProfile?:"codex-0.162.1-user-input" }
 export interface OwnedRuntime { pid: number; generation: string; profile_digest: string; cwd: string }
 const live = new Map<string, CodexStdio>();
@@ -17,6 +19,8 @@ function privatePath(path: string, directory: boolean): void {
       (directory ? !st.isDirectory() : !st.isFile() || st.nlink !== 1)) throw new ClientError("控制配置必须为当前用户的私有路径");
 }
 export function stdioProfile(endpoint: string): { profile: Profile; digest: string; path: string } {
+  const managed=controlledSessionProfile(endpoint);if(managed)return managed;
+  if(endpoint.startsWith("stdio:/__anyvia_owned_session__/"))throw new ClientError("受管实例已失效",409);
   const url = new URL(endpoint);
   if (url.protocol !== "stdio:" || url.host || url.search || url.hash || !url.pathname.startsWith("/")) throw new ClientError("无效的私有控制配置地址");
   const path = fileURLToPath(new URL("file:" + url.pathname));
@@ -44,8 +48,9 @@ export function ownedRuntime(endpoint: string): OwnedRuntime | null {
 export class CodexStdio extends EventEmitter {
   private readonly child: ChildProcessWithoutNullStreams;
   private readonly descriptor: OwnedRuntime;
-  private readonly lock: string;
-  private readonly lockIdentity: { dev: number; ino: number | bigint };
+  private readonly lock: string | undefined;
+  private readonly managed: ReturnType<typeof claimControlledSession>;
+  private readonly lockIdentity: { dev: number; ino: number | bigint } | undefined;
   private readonly digest: string;
   private closing = false;
   private exited = false;
@@ -56,6 +61,11 @@ export class CodexStdio extends EventEmitter {
     super();
     const { profile, digest } = stdioProfile(endpoint); this.digest = digest;
     if (live.has(endpoint)) throw new ClientError("私有控制实例已被占用",409);
+    this.managed=claimControlledSession(endpoint);
+    if(this.managed){
+      this.child=this.managed.child;
+      this.descriptor={pid:this.child.pid??0,generation:this.managed.generation,profile_digest:digest,cwd:profile.cwd};
+    }else{
     this.lock = join(profile.home, "anyvia-writer.lock");
     let fd: number;
     try { fd = openSync(this.lock, constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL, 0o600); } catch { throw new ClientError("控制实例锁已存在；须核对旧进程后人工恢复",409); }
@@ -67,13 +77,14 @@ export class CodexStdio extends EventEmitter {
       cwd: profile.cwd, env: { PATH: process.env.PATH, HOME: profile.home, CODEX_HOME: profile.home, LANG:"en_US.UTF-8" }, stdio:["pipe","pipe","pipe"],
     });
     this.descriptor = {pid:this.child.pid ?? 0,generation:randomUUID(),profile_digest:digest,cwd:profile.cwd};
+    }
     live.set(endpoint,this);
     this.stopped = new Promise(resolve => {
       const finish = () => {
         if (this.exited) return; this.exited = true; this.closing = true;
         clearTimeout(this.killTimer); if (live.get(endpoint) === this) live.delete(endpoint);
-        try { const st=lstatSync(this.lock); if (st.dev===this.lockIdentity.dev && st.ino===this.lockIdentity.ino) unlinkSync(this.lock); } catch { /* Retain changed or unavailable locks. */ }
-        this.emit("close"); resolve();
+        try { if(this.lock&&this.lockIdentity){const st=lstatSync(this.lock); if (st.dev===this.lockIdentity.dev && st.ino===this.lockIdentity.ino) unlinkSync(this.lock);} } catch { /* Retain changed or unavailable locks. */ }
+        this.managed?.close();this.emit("close"); resolve();
       };
       this.child.once("close",finish); this.child.once("error",() => { this.emit("error",new Error("控制子进程启动失败")); finish(); });
     });
@@ -92,7 +103,8 @@ export class CodexStdio extends EventEmitter {
       }
       if(this.buffer.length>4*1024*1024)this.terminate();
     });
-    this.child.once("spawn",()=>this.emit("open"));
+    if(this.managed)queueMicrotask(()=>{if(this.identity())this.emit("open");else this.terminate();});
+    else this.child.once("spawn",()=>this.emit("open"));
   }
   identity(): OwnedRuntime | null {
     if (this.closing || this.exited || !this.descriptor.pid) return null;
@@ -101,10 +113,12 @@ export class CodexStdio extends EventEmitter {
   }
   send(data: string, callback?: (error?: Error | null) => void): void {
     if (!this.identity()) { callback?.(new Error("私有控制实例已失效")); this.terminate(); return; }
-    this.child.stdin.write(data+"\n",callback);
+    try {const encoded=this.managed?this.managed.encode(data):data;this.child.stdin.write(encoded+"\n",callback);}
+    catch(error){callback?.(error instanceof Error?error:new Error("无效的受管请求"));this.terminate();}
   }
   terminate(): void {
     if (this.closing) return; this.closing=true;
+    if(this.managed){this.managed.close();this.emit("close");return;}
     this.child.stdin.end(); this.child.kill("SIGTERM");
     this.killTimer=setTimeout(()=>{if(!this.exited)this.child.kill("SIGKILL");},3000); this.killTimer.unref();
     this.emit("close");

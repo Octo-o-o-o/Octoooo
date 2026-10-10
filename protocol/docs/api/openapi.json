@@ -6079,7 +6079,9 @@
           "personal_auth_gc_sequence",
           "personal_native_status_compilers",
           "personal_native_status_attempts",
-          "personal_claude_invocations"
+          "personal_claude_invocations",
+          "personal_opencode_invocations",
+          "personal_opencode_history"
         ],
         "x-side-effects": [
           "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
@@ -8936,6 +8938,90 @@
               "application/json": {
                 "schema": {
                   "$ref": "../contracts/owner/personal-claude-invocations.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/opencode-invocations": {
+      "post": {
+        "operationId": "personal.opencodeInvocations",
+        "summary": "personal.opencodeInvocations",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.opencodeInvocations",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-opencode-invocations.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-opencode-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_dispatch_clock",
+          "personal_objects",
+          "personal_opencode_invocations",
+          "personal_dispatches",
+          "personal_case_grants",
+          "personal_case_dispatches",
+          "personal_audit",
+          "personal_auth_gc_sequence",
+          "personal_opencode_history",
+          "personal_opencode_history_cursors"
+        ],
+        "x-side-effects": [
+          "Explicit Owner preparation, durable single invocation and exact frozen consent use sole Dispatch. Trusted host enforcing scope required; absent scope fails closed. Session and prompt final socket writes revalidate consumed permit. Native input admission and interrupt ACK never prove execution completion. Unknown budgets remain reserved without replay. History is bounded owned-session-only; live Human coverage is separately incomplete."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-opencode-invocations.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "personal.opencodeInvocationsRead",
+        "summary": "personal.opencodeInvocationsRead",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.opencodeInvocationsRead",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-opencode-invocations.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-opencode-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Owner reads authenticated encrypted local invocation or signed-keyset history; no source write or task execution."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-opencode-invocations.schema.json"
                 }
               }
             }

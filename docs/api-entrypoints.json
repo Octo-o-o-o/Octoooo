@@ -5094,7 +5094,9 @@
         "personal_auth_gc_sequence",
         "personal_native_status_compilers",
         "personal_native_status_attempts",
-        "personal_claude_invocations"
+        "personal_claude_invocations",
+        "personal_opencode_invocations",
+        "personal_opencode_history"
       ],
       "sideEffects": [
         "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
@@ -6500,6 +6502,48 @@
       ],
       "sideEffects": [
         "Explicit node/generation-bound Owner preparation and single-prompt preview/usage consent through the existing sole Dispatch. No configured HTTP or profile value certifies execution isolation: absent trusted host scope rejects before query. Actual SDK stdin writes synchronously revalidate consumed permit and current Case/connection authority. Native session identity is observed from SDK, never synthesized before prompt. Unknown retains budget and never replays. No claim of remote acceptance or completed business effect."
+      ]
+    },
+    {
+      "id": "personal.opencodeInvocations",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/opencode-invocations",
+      "actor": "owner",
+      "useCase": "personal.opencodeInvocations",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-opencode-invocations.ts",
+      "handler": "apps/gateway/src/gateway/personal-opencode-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_dispatch_clock",
+        "personal_objects",
+        "personal_opencode_invocations",
+        "personal_dispatches",
+        "personal_case_grants",
+        "personal_case_dispatches",
+        "personal_audit",
+        "personal_auth_gc_sequence",
+        "personal_opencode_history",
+        "personal_opencode_history_cursors"
+      ],
+      "sideEffects": [
+        "Explicit Owner preparation, durable single invocation and exact frozen consent use sole Dispatch. Trusted host enforcing scope required; absent scope fails closed. Session and prompt final socket writes revalidate consumed permit. Native input admission and interrupt ACK never prove execution completion. Unknown budgets remain reserved without replay. History is bounded owned-session-only; live Human coverage is separately incomplete."
+      ]
+    },
+    {
+      "id": "personal.opencodeInvocationsRead",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/opencode-invocations",
+      "actor": "owner",
+      "useCase": "personal.opencodeInvocationsRead",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-opencode-invocations.ts",
+      "handler": "apps/gateway/src/gateway/personal-opencode-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner reads authenticated encrypted local invocation or signed-keyset history; no source write or task execution."
       ]
     }
   ]

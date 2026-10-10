@@ -386,6 +386,20 @@ export class PersonalVault {
     const result=this.db.prepare("UPDATE personal_objects SET envelope='',state='deleted',revision=revision+1,updated_at=? WHERE id=? AND space_id=? AND kind='case' AND state='active'").run(this.timestamp(),id,spaceId);
     if(result.changes!==1)throw new ClientError("事项擦除对象缺失",409);
   }
+  /** Erasure-only authenticated residual read. Never used for authority or ordinary visibility. */
+  readCaseObjectForErasure<T>(spaceId: string, id: string): {revision:number;value:T}|null {
+    this.attachmentScope(spaceId);
+    if (!this.db.inTransaction) throw new ClientError("事项残留读取需要已有事务",409);
+    const row=this.db.prepare("SELECT * FROM personal_objects WHERE id=? AND space_id=? AND kind='case' AND envelope<>''").get(id,spaceId) as ObjectRow|undefined;
+    return row ? {revision:row.revision,value:this.read<T>(row)} : null;
+  }
+  /** Caller must first authenticate the residual namespace and aggregate identity in this transaction. */
+  eraseCaseObjectResidual(spaceId: string, id: string): void {
+    this.attachmentScope(spaceId);
+    if (!this.db.inTransaction) throw new ClientError("事项残留擦除需要已有事务",409);
+    const result=this.db.prepare("UPDATE personal_objects SET envelope='',state='deleted',revision=revision+1,updated_at=? WHERE id=? AND space_id=? AND kind='case' AND envelope<>''").run(this.timestamp(),id,spaceId);
+    if(result.changes!==1)throw new ClientError("事项残留擦除对象缺失",409);
+  }
   /** Narrow authenticated Case snapshot for final dispatch checks; never authorizes from metadata alone. */
   caseDispatchState(spaceId: string, id: string): { id:string;spaceId:string;revision:number;state:string;controlGeneration:number;hardConstraintsRevision:number;hardConstraintsCount:number } | null {
     const item = this.readCaseObject<{id:string;spaceId:string;revision:number;state:string;controlGeneration:number;hardConstraintsRevision:number;hardConstraints:unknown}>(spaceId,id);

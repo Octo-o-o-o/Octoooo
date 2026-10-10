@@ -14,6 +14,12 @@ public sealed class PanelState
     public Dictionary<string, string> preferences { get; set; } = [];
     public bool run { get; set; }
 }
+public sealed class RestoreJob
+{
+    public string id { get; set; } = "";
+    public int revision { get; set; }
+    public string phase { get; set; } = "";
+}
 public sealed class GatewayHost : IDisposable
 {
     public string Home { get; }
@@ -27,8 +33,13 @@ public sealed class GatewayHost : IDisposable
     public int? OwnedPid => owned?.Pid;
     public bool Ready { get; private set; }
     private JobProcess? owned;
+    private JobProcess? maintenance;
+    private CancellationTokenSource? restoreCancellation;
+    public RestoreJob? Recovery { get; private set; }
+    public event Action? Unavailable;
     private readonly SemaphoreSlim operations = new(1);
     public event Action? Changed;
+    public event Action<string, string, long, int?>? ToolDiagnostic;
     public GatewayHost(string home) { Home = Path.GetFullPath(home); }
     public static Dictionary<string, string> CleanEnvironment() => Environment.GetEnvironmentVariables()
         .Cast<System.Collections.DictionaryEntry>().Where(x =>
@@ -39,18 +50,24 @@ public sealed class GatewayHost : IDisposable
         var start = new ProcessStartInfo(Node) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, WorkingDirectory = Root };
         start.Environment.Clear(); foreach (var pair in CleanEnvironment()) start.Environment[pair.Key] = pair.Value;
         foreach (var arg in new[] { Installer, command, "--home", Home }.Concat(arguments)) start.ArgumentList.Add(arg);
+        var timing = Stopwatch.StartNew();
         using var process = Process.Start(start) ?? throw new InvalidOperationException("无法启动内置网关工具");
+        ToolDiagnostic?.Invoke(command, "started", timing.ElapsedMilliseconds, null);
         var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
         if (input is not null) await process.StandardInput.WriteAsync(input);
         process.StandardInput.Close();
         try { await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(20)); }
-        catch { if (!process.HasExited) process.Kill(true); throw; }
+        catch { ToolDiagnostic?.Invoke(command, process.HasExited ? "wait-failed-exited" : "wait-failed-running", timing.ElapsedMilliseconds, process.HasExited ? process.ExitCode : null); if (!process.HasExited) process.Kill(true); throw; }
+        ToolDiagnostic?.Invoke(command, "exited", timing.ElapsedMilliseconds, process.ExitCode);
         var result = await stdout; var error = await stderr;
+        ToolDiagnostic?.Invoke(command, "pipes-drained", timing.ElapsedMilliseconds, process.ExitCode);
         if (process.ExitCode != 0) throw new InvalidOperationException(error.Trim().Length > 0 ? error.Trim() : "网关工具失败");
         return result.Trim();
     }
     public async Task Initialize()
     {
+        await ReadRecovery();
+        if (Recovery is not null) { Ready = false; OwnerToken = ""; Status = "恢复尚未完成，请核对并继续或安全回退"; Changed?.Invoke(); return; }
         await Tool("init");
         using var description = JsonDocument.Parse(await Tool("describe"));
         Origin = description.RootElement.GetProperty("url").GetString()!;
@@ -85,6 +102,7 @@ public sealed class GatewayHost : IDisposable
         try {
             Status = "正在启动"; Changed?.Invoke();
             if (OwnerToken.Length == 0) await Initialize();
+            if (Recovery is not null) throw new InvalidOperationException("请先处理未完成的恢复任务");
             if (await Probe()) { Ready = true; Status = owned is null ? "已连接外部实例（只连接）" : "运行中"; State.run = true; await SaveState(); return; }
             if (owned is not null) { owned.Dispose(); owned = null; }
             owned = new JobProcess(Node, [Installer, "start", "--home", Home], Root, CleanEnvironment());
@@ -97,14 +115,89 @@ public sealed class GatewayHost : IDisposable
         } catch (Exception e) { owned?.Dispose(); owned = null; Ready = false; Status = "故障：" + e.Message; throw; }
         finally { operations.Release(); Changed?.Invoke(); }
     }
+    private async Task ReadRecovery(string? id = null)
+    {
+        using var json = JsonDocument.Parse(id is null ? await Tool("restore-status") : await Tool("restore-status", null, "--restore-operation", id));
+        var value = json.RootElement.GetProperty("pending");
+        Recovery = value.ValueKind == JsonValueKind.Null ? null : value.Deserialize<RestoreJob>();
+    }
+    public void CancelRecovery() => restoreCancellation?.Cancel();
+    public async Task Restore(string backupDirectory)
+    {
+        // A first-use restore still starts an app-owned empty instance, giving
+        // us a real original process handle; an external instance is never stopped.
+        if (!File.Exists(Path.Combine(Home, "gateway.env"))) { await Initialize(); await Start(); }
+        await operations.WaitAsync();
+        try {
+            if (Recovery is not null) throw new InvalidOperationException("已有未完成恢复，请先核对该任务");
+            if (owned is null || owned.Exited || !await Probe()) throw new InvalidOperationException("恢复需要此 App 当前拥有并核对的网关；外部实例请先通过原启动方式停止，再明确由此 App 启动");
+            var pid = owned.Pid; var instance = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(OwnerToken)));
+            Ready = false; Unavailable?.Invoke(); OwnerToken = ""; State.token = null;
+            Status = "正在确认原网关退出；原资料保留"; Changed?.Invoke();
+            owned.StopAndVerify(); owned.Dispose(); owned = null;
+            var result = await Tool("restore-begin", JsonSerializer.Serialize(new {backupDirectory = Path.GetFullPath(backupDirectory), expectedInstance = instance, originalProcessId = pid, originalExitObserved = true}));
+            Recovery = JsonSerializer.Deserialize<RestoreJob>(result) ?? throw new InvalidOperationException("缺少恢复任务");
+            Status = "已记录恢复任务；即将准备独立副本"; Changed?.Invoke();
+            await ContinueRecovery();
+        } catch { Ready = false; OwnerToken = ""; await ReadRecovery(); Status = "恢复未完成，原资料和恢复副本已保留；请核对任务后继续"; throw; }
+        finally { operations.Release(); Changed?.Invoke(); }
+    }
+    public async Task ResumeRecovery()
+    {
+        await operations.WaitAsync();
+        try { await ReadRecovery(); if (Recovery is null) throw new InvalidOperationException("没有待处理恢复任务"); Ready = false; Unavailable?.Invoke(); OwnerToken = ""; await ContinueRecovery(); }
+        catch { Ready = false; OwnerToken = ""; Status = "恢复未完成；请保留原资料与副本，核对后继续"; throw; }
+        finally { operations.Release(); Changed?.Invoke(); }
+    }
+    private async Task ContinueRecovery()
+    {
+        var current = Recovery ?? throw new InvalidOperationException("恢复任务不存在");
+        using var cancellation = new CancellationTokenSource(); restoreCancellation = cancellation;
+        try {
+            if (current.phase is "preparing" or "prepared" or "selected") {
+                Status = "正在认证备份并准备独立恢复副本；可以取消，原资料不会覆盖"; Changed?.Invoke();
+                maintenance = new JobProcess(Node, [Installer, "restore-prepare", "--home", Home, "--operation", current.id, "--revision", current.revision.ToString()], Root, CleanEnvironment());
+                var deadline = DateTime.UtcNow.AddMinutes(30);
+                while (!maintenance.Exited) { cancellation.Token.ThrowIfCancellationRequested(); if (DateTime.UtcNow > deadline) throw new TimeoutException("恢复准备仍未完成，任务状态已保留"); await Task.Delay(200, cancellation.Token); }
+                var code = maintenance.ExitCode; maintenance.Dispose(); maintenance = null;
+                await ReadRecovery(current.id); current = Recovery!;
+                if (code != 0) throw new InvalidOperationException("恢复准备失败；部分副本保留，不能自动重用或覆盖");
+            }
+            if (current.phase != "started") throw new InvalidOperationException("此恢复阶段需保留资料并人工核对，不能直接启动");
+            Status = "独立恢复副本已选中；正在核对新实例，尚未完成恢复"; Changed?.Invoke();
+            using (var description = JsonDocument.Parse(await Tool("describe", null, "--restore-operation", current.id))) {
+                Origin = description.RootElement.GetProperty("url").GetString()!;
+                if (!Uri.TryCreate(Origin, UriKind.Absolute, out var uri) || uri.Scheme != "http" || uri.Host != "127.0.0.1" || uri.AbsolutePath != "/" || uri.UserInfo.Length != 0) throw new InvalidOperationException("恢复实例地址不安全");
+            }
+            OwnerToken = await Tool("owner-token", null, "--restore-operation", current.id);
+            if (owned is not null) { owned.StopAndVerify(); owned.Dispose(); owned = null; }
+            if (await Probe()) throw new InvalidOperationException("恢复实例已由外部进程运行；不会接管或宣布恢复完成");
+            owned = new JobProcess(Node, [Installer, "start", "--home", Home, "--restore-operation", current.id], Root, CleanEnvironment());
+            for (var attempt = 0; attempt < 100; attempt++) { cancellation.Token.ThrowIfCancellationRequested(); if (owned.Exited) throw new InvalidOperationException("恢复后的网关启动失败；请保留资料并继续修复"); if (await Probe()) break; await Task.Delay(200, cancellation.Token); }
+            var result = await Tool("restore-verify", JsonSerializer.Serialize(new {id = current.id, revision = current.revision}));
+            if (JsonSerializer.Deserialize<RestoreJob>(result)?.phase != "verified") throw new InvalidOperationException("恢复状态尚未核对完成");
+            Recovery = null; await Initialize(); Ready = true; State.run = true; await SaveState();
+            Status = "已恢复并隔离旧授权；资料仍锁定，请用独立恢复口令解锁";
+        } catch {
+            if (maintenance is not null) { maintenance.StopAndVerify(); maintenance.Dispose(); maintenance = null; }
+            if (owned is not null) { owned.StopAndVerify(); owned.Dispose(); owned = null; }
+            Ready = false; OwnerToken = ""; throw;
+        } finally { restoreCancellation = null; Changed?.Invoke(); }
+    }
+    public async Task RollbackRecoveryBeforeStart()
+    {
+        await operations.WaitAsync();
+        try { await ReadRecovery(); var current = Recovery ?? throw new InvalidOperationException("恢复任务不存在"); if (owned is not null || maintenance is not null) throw new InvalidOperationException("仍有当前 App 子进程，不能回退"); await Tool("restore-rollback", JsonSerializer.Serialize(new {id = current.id, revision = current.revision})); Recovery = null; await Initialize(); Status = "已选择原配置，保留恢复副本；请明确启动原实例"; }
+        finally { operations.Release(); Changed?.Invoke(); }
+    }
     public async Task Stop(bool remember = true)
     {
         await operations.WaitAsync();
-        try { Status = "正在停止"; Changed?.Invoke(); owned?.Dispose(); owned = null; Ready = false; Status = "已停止"; if (remember && State.instance.Length > 0) { State.run = false; await SaveState(); } }
+        try { Status = "正在停止"; Changed?.Invoke(); owned?.StopAndVerify(); owned?.Dispose(); owned = null; Ready = false; Status = Recovery is null ? "已停止" : "恢复尚未完成，原资料与副本保留"; if (remember && Recovery is null && State.instance.Length > 0) { State.run = false; await SaveState(); } }
         finally { operations.Release(); Changed?.Invoke(); }
     }
-    public void CheckChild() { if (owned?.Exited == true) { owned.Dispose(); owned = null; Ready = false; Status = "故障：网关意外退出，可以停止或重试"; Changed?.Invoke(); } }
-    public void Dispose() { owned?.Dispose(); owned = null; }
+    public void CheckChild() { if (restoreCancellation is not null) return; if (owned?.Exited == true) { owned.Dispose(); owned = null; Ready = false; Status = "故障：网关意外退出，可以停止或重试"; Changed?.Invoke(); } }
+    public void Dispose() { CancelRecovery(); maintenance?.Dispose(); maintenance = null; owned?.Dispose(); owned = null; }
 }
 
 // Create suspended, assign to kill-on-close job, then resume: there is no
@@ -112,9 +205,14 @@ public sealed class GatewayHost : IDisposable
 public sealed class JobProcess : IDisposable
 {
     private IntPtr job;
-    private Process? process;
+    private IntPtr processHandle;
     public int Pid { get; private set; }
-    public bool Exited => process?.HasExited ?? true;
+    public bool Exited {
+        get { if (processHandle == IntPtr.Zero) return true; var wait = WaitForSingleObject(processHandle, 0); if (wait == uint.MaxValue) throw new System.ComponentModel.Win32Exception(); return wait == 0; }
+    }
+    public int ExitCode {
+        get { if (processHandle == IntPtr.Zero || !Exited) throw new InvalidOperationException("缺少已退出子进程的原始句柄"); if (!GetExitCodeProcess(processHandle, out var code)) throw new System.ComponentModel.Win32Exception(); return unchecked((int)code); }
+    }
     public JobProcess(string executable, string[] args, string cwd, Dictionary<string, string> environment)
     {
         job = CreateJobObject(IntPtr.Zero, null);
@@ -130,13 +228,26 @@ public sealed class JobProcess : IDisposable
             var command = new StringBuilder(string.Join(" ", new[] { executable }.Concat(args).Select(Quote)));
             if (!CreateProcess(executable, command, IntPtr.Zero, IntPtr.Zero, false, 0x08000404, env, cwd, ref startup, out info)) throw new System.ComponentModel.Win32Exception();
             if (!AssignProcessToJobObject(job, info.process)) { TerminateProcess(info.process, 1); throw new System.ComponentModel.Win32Exception(); }
-            Pid = (int)info.pid; process = Process.GetProcessById(Pid);
+            Pid = (int)info.pid; processHandle = info.process; info.process = IntPtr.Zero;
             if (ResumeThread(info.thread) == uint.MaxValue) throw new System.ComponentModel.Win32Exception();
         } catch { Dispose(); throw; }
         finally { Marshal.FreeHGlobal(env); if (info.thread != IntPtr.Zero) CloseHandle(info.thread); if (info.process != IntPtr.Zero) CloseHandle(info.process); }
     }
     private static string Quote(string value) => "\"" + System.Text.RegularExpressions.Regex.Replace(value, "(\\\\*)\"", "$1$1\\\"").TrimEnd('\\') + new string('\\', value.Length - value.TrimEnd('\\').Length) + new string('\\', value.Length - value.TrimEnd('\\').Length) + "\"";
-    public void Dispose() { if (job != IntPtr.Zero) { CloseHandle(job); job = IntPtr.Zero; } if(process is not null){try{process.WaitForExit(5000);}catch(InvalidOperationException){}process.Dispose();process=null;} }
+    // A closed job handle alone is not an observed exit. Restoration may proceed
+    // only after the exact child handle confirms termination; PID lookup is not proof.
+    public void StopAndVerify()
+    {
+        if (processHandle == IntPtr.Zero) throw new InvalidOperationException("没有可核对的原网关进程句柄");
+        if (job != IntPtr.Zero) {
+            if (!CloseHandle(job)) throw new System.ComponentModel.Win32Exception();
+            job = IntPtr.Zero;
+        }
+        var wait = WaitForSingleObject(processHandle, 15000);
+        if (wait == uint.MaxValue) throw new System.ComponentModel.Win32Exception();
+        if (wait != 0) throw new InvalidOperationException("原网关尚未确认退出；恢复未提交，请保留当前资料目录");
+    }
+    public void Dispose() { if (job != IntPtr.Zero) { CloseHandle(job); job = IntPtr.Zero; } if(processHandle != IntPtr.Zero){WaitForSingleObject(processHandle,5000);CloseHandle(processHandle);processHandle=IntPtr.Zero;} }
     [StructLayout(LayoutKind.Sequential)] private struct BasicLimit { public long ProcessUserTime, JobUserTime; public uint LimitFlags; public UIntPtr MinWorking, MaxWorking; public uint ActiveProcessLimit; public UIntPtr Affinity; public uint Priority, Scheduling; }
     [StructLayout(LayoutKind.Sequential)] private struct IoCounters { public ulong ReadOps, WriteOps, OtherOps, ReadBytes, WriteBytes, OtherBytes; }
     [StructLayout(LayoutKind.Sequential)] private struct ExtendedLimit { public BasicLimit Basic; public IoCounters Io; public UIntPtr ProcessMemory, JobMemory, PeakProcess, PeakJob; }
@@ -148,5 +259,7 @@ public sealed class JobProcess : IDisposable
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true, EntryPoint="CreateProcessW")] private static extern bool CreateProcess(string application, StringBuilder command, IntPtr processAttrs, IntPtr threadAttrs, bool inherit, uint flags, IntPtr environment, string cwd, ref Startup startup, out ProcessInfo info);
     [DllImport("kernel32.dll")] private static extern uint ResumeThread(IntPtr thread);
     [DllImport("kernel32.dll")] private static extern bool TerminateProcess(IntPtr process,uint code);
-    [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll", SetLastError=true)] private static extern uint WaitForSingleObject(IntPtr handle,uint milliseconds);
+    [DllImport("kernel32.dll", SetLastError=true)] private static extern bool GetExitCodeProcess(IntPtr handle,out uint exitCode);
+    [DllImport("kernel32.dll", SetLastError=true)] private static extern bool CloseHandle(IntPtr handle);
 }

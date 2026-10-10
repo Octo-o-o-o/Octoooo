@@ -204,6 +204,46 @@
                 "revision",
                 "local"
               ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "instanceEpoch": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                },
+                "requestId": {
+                  "type": "string",
+                  "pattern": "^(per|que)[a-zA-Z0-9_-]{1,196}$"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "protocol": {
+                  "const": "opencode-server"
+                },
+                "sessionId": {
+                  "type": "string",
+                  "pattern": "^ses[a-zA-Z0-9_-]{1,196}$"
+                },
+                "kind": {
+                  "enum": [
+                    "permission",
+                    "question"
+                  ]
+                }
+              },
+              "required": [
+                "protocol",
+                "instanceEpoch",
+                "requestId",
+                "sessionId",
+                "revision",
+                "kind"
+              ]
             }
           ]
         },
@@ -423,6 +463,46 @@
                     "revision",
                     "local"
                   ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "instanceEpoch": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "pattern": "^(per|que)[a-zA-Z0-9_-]{1,196}$"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "protocol": {
+                      "const": "opencode-server"
+                    },
+                    "sessionId": {
+                      "type": "string",
+                      "pattern": "^ses[a-zA-Z0-9_-]{1,196}$"
+                    },
+                    "kind": {
+                      "enum": [
+                        "permission",
+                        "question"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "protocol",
+                    "instanceEpoch",
+                    "requestId",
+                    "sessionId",
+                    "revision",
+                    "kind"
+                  ]
                 }
               ]
             },
@@ -432,7 +512,9 @@
                 "item/fileChange/requestApproval",
                 "item/tool/requestUserInput",
                 "session/request_permission",
-                "can_use_tool"
+                "can_use_tool",
+                "permission.v2.asked",
+                "question.v2.asked"
               ]
             },
             "params": {

@@ -595,6 +595,9 @@ async function main(): Promise<void> {
 
 if (
   process.argv[1] !== undefined &&
+  // A consumer bundle changes import.meta.url to its own entry URL.
+  // Only the named backup CLI may run this command dispatcher.
+  /^backup\.(?:ts|js|mjs)$/u.test(basename(process.argv[1])) &&
   isEntrypoint(import.meta.url)
 ) {
   try {

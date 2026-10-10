@@ -136,6 +136,47 @@
                 "maxLength": 256
               }
             }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "projectId",
+              "sessionId",
+              "projectName",
+              "title",
+              "protocol",
+              "nativeSessionId"
+            ],
+            "properties": {
+              "projectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "projectName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "protocol": {
+                "const": "opencode-server"
+              },
+              "nativeSessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
           }
         ]
       }
@@ -242,6 +283,39 @@
               },
               "protocol": {
                 "const": "claude-agent-sdk"
+              },
+              "nativeSessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "projectId",
+              "active",
+              "protocol",
+              "nativeSessionId"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+              },
+              "projectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "protocol": {
+                "const": "opencode-server"
               },
               "nativeSessionId": {
                 "type": "string",
