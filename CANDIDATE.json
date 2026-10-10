@@ -1,0 +1,11 @@
+{
+  "upstreamCommit": "4da517834f5edcc5da69f031566acd5913edc1ea",
+  "subset": "surfaces/mobile/android/",
+  "notFullProductCommit": true,
+  "overlay": [
+    {
+      "path": "core\\src\\main\\java\\org\\octoooo\\r6\\PersonalSummaryClient.kt",
+      "sha256": "60c3c0be0f9777b954b98bb2d3c5005495afeeb4135322f23af39c6e18e44ff4"
+    }
+  ]
+}
