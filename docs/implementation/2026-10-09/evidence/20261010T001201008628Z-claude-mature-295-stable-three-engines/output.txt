@@ -1,0 +1,31 @@
+CLAUDE_BROWSER=chromium
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  08:12:06
+   Duration  34.81s (transform 6.24s, setup 0ms, import 23.52s, tests 10.71s, environment 0ms)
+
+CLAUDE_BROWSER=firefox
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  1 passed | 1 skipped (2)
+   Start at  08:12:41
+   Duration  27.78s (transform 4.17s, setup 0ms, import 17.00s, tests 10.13s, environment 0ms)
+
+CLAUDE_BROWSER=webkit
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  1 passed | 1 skipped (2)
+   Start at  08:13:10
+   Duration  26.37s (transform 4.57s, setup 0ms, import 17.37s, tests 8.28s, environment 0ms)
+
+{"evidence": "C:\\WorkSpace\\Octoooo\\artifacts\\w08-claude-development\\checks\\20261010T001205378454Z", "phase": "browsers", "exitCode": 0, "candidateInputsChanged": false, "count": 116}

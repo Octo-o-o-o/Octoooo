@@ -1,0 +1,39 @@
+CLAUDE_BROWSER=chromium
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  08:10:37
+   Duration  21.63s (transform 3.02s, setup 0ms, import 12.63s, tests 8.56s, environment 0ms)
+
+CLAUDE_BROWSER=firefox
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w08-claude-development/tests/owner-answer.browser.ts (0 test)
+ ❯ artifacts/w08-claude-development/tests/owner-human.browser.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w08-claude-development/tests/owner-answer.browser.ts [ artifacts/w08-claude-development/tests/owner-answer.browser.ts ]
+ FAIL  artifacts/w08-claude-development/tests/owner-human.browser.ts [ artifacts/w08-claude-development/tests/owner-human.browser.ts ]
+Error: Cannot find package '@anyvia/contracts/source-delivery' imported from C:/WorkSpace/Octoooo/apps/gateway/src/gateway/source-delivery-http.ts
+ ❯ apps/gateway/src/gateway/source-delivery-http.ts:2:1
+      1| import type { IncomingMessage, ServerResponse } from "node:http";
+      2| import { DELIVERY_UUID, SourceDeliveryError, SOURCE_DELIVERY_PROTOCOL,…
+       | ^
+      3| import { sourceDeliveryIdentity, type SourceDeliveryConfig } from "../…
+      4| import type { SourceDeliveryService } from "../modules/source-delivery…
+ ❯ apps/gateway/src/gateway.ts:20:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  no tests
+   Start at  08:11:00
+   Duration  1.78s (transform 140ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
+{"evidence": "C:\\WorkSpace\\Octoooo\\artifacts\\w08-claude-development\\checks\\20261010T001037273091Z", "phase": "browsers", "exitCode": 1, "candidateInputsChanged": false, "count": 116}

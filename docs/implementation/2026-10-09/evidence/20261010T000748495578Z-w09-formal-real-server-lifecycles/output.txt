@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  3 passed (3)
+      Tests  6 passed (6)
+   Start at  08:07:54
+   Duration  144.77s (transform 4.77s, setup 0ms, import 21.02s, tests 122.93s, environment 0ms)
+
+{"report": "artifacts\\w07-root-integration\\server21\\bound-20261010T001019257426Z.json", "files": 9, "stable": true}

@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  11 passed (11)
+      Tests  24 passed (24)
+   Start at  08:11:11
+   Duration  32.07s (transform 4.28s, setup 0ms, import 16.48s, tests 13.27s, environment 1ms)
+
+{"evidence": "C:\\WorkSpace\\Octoooo\\artifacts\\w08-claude-development\\checks\\20261010T001110279035Z", "phase": "services", "exitCode": 0, "candidateInputsChanged": false, "count": 116}

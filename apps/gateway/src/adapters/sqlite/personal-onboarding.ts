@@ -12,7 +12,7 @@ export interface OnboardingSource {
  inspect(target:OnboardingTarget|null,trialId:string|null,expected:PersonalWriteBoundary):PersonalOnboardingEvidence;
 }
 interface Stored {progress:PersonalOnboardingProgress;lastMutation:{id:string;digest:string}|null}
-const providers=new Set(["codex","generic-acp","gemini-cli-acp","cursor-cli-acp","hermes-acp","chatgpt-dot-plugin","grok-team-bot-mcp","meta-muse-connector"]);
+const providers=new Set(["codex","generic-acp","gemini-cli-acp","cursor-cli-acp","hermes-acp","opencode-server","openclaw-gateway","chatgpt-dot-plugin","grok-team-bot-mcp","meta-muse-connector"]);
 const steps=new Set(["data","agent","trial","preferences"]),optional=new Set(["import","memory","notifications","backup","default_agent"]);
 const uuid=(value:unknown):value is string=>typeof value==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value);
 const keys=(v:object,want:string[])=>Object.keys(v).sort().join(",")===want.sort().join(",");

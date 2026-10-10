@@ -86,7 +86,9 @@
                         "hermes-acp",
                         "chatgpt-dot-plugin",
                         "grok-team-bot-mcp",
-                        "meta-muse-connector"
+                        "meta-muse-connector",
+                        "opencode-server",
+                        "openclaw-gateway"
                       ]
                     },
                     "connectionId": {

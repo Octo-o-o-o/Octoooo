@@ -1,6 +1,8 @@
 import type {PersonalOnboarding} from "./adapters/sqlite/personal-onboarding.js";
 import type {PersonalWorkspace} from "./adapters/sqlite/personal-workspace.js";
 import type {PersonalProductConnections} from "./adapters/sqlite/personal-product-connections.js";
+import type {OpenClawConnections} from "./gateway/personal-openclaw-runtime.js";
+import type {OwnedOpenCodeConnections} from "./gateway/personal-opencode-runtime.js";
 import type {OwnedAcpConnections} from "./gateway/personal-acp-runtime.js";
 import type {PersonalConnectionTrials} from "./adapters/sqlite/personal-connection-trials.js";
 import type {PersonalConnections} from "./adapters/sqlite/personal-connections.js";
@@ -129,6 +131,8 @@ export class Gateway {
   private personalConnections:PersonalConnections|null=null;
   private personalConnectionsRuntime:OwnedCodexConnections|null=null;
   private personalAcpRuntime:OwnedAcpConnections|null=null;
+  private personalOpenCodeRuntime:OwnedOpenCodeConnections|null=null;
+  private personalOpenClawRuntime:OpenClawConnections|null=null;
   private personalMcpIdentity:PersonalMcpIdentity|null=null;
   private personalMcpConsumer:PersonalMcpConsumer|null=null;
   private personalMcpOAuthHttp:PersonalMcpOAuthHttp|null=null;
@@ -423,7 +427,7 @@ export class Gateway {
       this.personalLocalUnlock = services.personalLocalUnlock;
       this.personalAttachments = services.personalAttachments;
       this.personalDispatch = services.personalDispatch;
-      this.personalAcpRuntime=services.personalAcpRuntime;this.personalProductConnections=services.personalProductConnections;this.personalConnectionTrials=services.personalConnectionTrials;this.personalConnections=services.personalConnections;this.personalConnectionsRuntime=services.personalConnectionsRuntime;
+      this.personalProductConnections=services.personalProductConnections;this.personalOpenClawRuntime=services.personalOpenClawRuntime;this.personalOpenCodeRuntime=services.personalOpenCodeRuntime;this.personalAcpRuntime=services.personalAcpRuntime;this.personalConnectionTrials=services.personalConnectionTrials;this.personalConnections=services.personalConnections;this.personalConnectionsRuntime=services.personalConnectionsRuntime;
       this.personalMcpHttp=services.personalMcpHttp;this.personalMcpIdentity=services.personalMcpIdentity;this.personalMcpConsumer=services.personalMcpConsumer;this.personalMcpOAuthHttp=services.personalMcpOAuthHttp;
       this.personalData = services.personalData;
     this.personalMandates = services.personalMandates;
@@ -698,11 +702,13 @@ export class Gateway {
   }
 
   private async stopServices(errors: unknown[]): Promise<void> {
-    const connections=this.personalConnections,codex=this.personalConnectionsRuntime,acp=this.personalAcpRuntime;
-    this.personalConnections=null;this.personalConnectionsRuntime=null;this.personalAcpRuntime=null;this.personalConnectionTrials=null;this.personalProductConnections=null;
+    const connections=this.personalConnections,codex=this.personalConnectionsRuntime,acp=this.personalAcpRuntime,opencode=this.personalOpenCodeRuntime,openclaw=this.personalOpenClawRuntime;
+    this.personalConnections=null;this.personalConnectionsRuntime=null;this.personalAcpRuntime=null;this.personalOpenCodeRuntime=null;this.personalOpenClawRuntime=null;this.personalConnectionTrials=null;this.personalProductConnections=null;
     await this.cleanupStep(errors,()=>connections?.dispose());
     await this.cleanupStep(errors,async()=>{await codex?.dispose();});
     await this.cleanupStep(errors,async()=>{await acp?.dispose();});
+    await this.cleanupStep(errors,async()=>{await opencode?.dispose();});
+    await this.cleanupStep(errors,async()=>{await openclaw?.dispose();});
     await this.cleanupStep(errors,()=>{const http=this.personalMcpHttp;this.personalMcpHttp=null;http?.dispose();const identity=this.personalMcpIdentity;this.personalMcpIdentity=null;this.personalMcpOAuthHttp=null;this.personalMcpConsumer=null;identity?.dispose();});
     await this.cleanupStep(errors, () => { this.personalLocalUnlock?.dispose?.(); });
     await this.cleanupStep(errors,async()=>{const human=this.personalHuman;this.personalHuman=null;await human?.dispose();});

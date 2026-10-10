@@ -1,0 +1,3 @@
+This comparison appears to be unintentional because the types '"generic-acp" | "gemini-cli-acp" | "cursor-cli-acp" | "hermes-acp"' and '"opencode-server"' have no overlap. C:/WorkSpace/Octoooo/apps/gateway/src/adapters/sqlite/personal-onboarding-source.ts:33
+This comparison appears to be unintentional because the types '"generic-acp" | "gemini-cli-acp" | "cursor-cli-acp" | "hermes-acp"' and '"openclaw-gateway"' have no overlap. C:/WorkSpace/Octoooo/apps/gateway/src/adapters/sqlite/personal-onboarding-source.ts:33
+{"evidence": "C:\\WorkSpace\\Octoooo\\artifacts\\w08-claude-development\\checks\\20261010T001218540209Z", "phase": "types", "exitCode": 1, "candidateInputsChanged": false, "count": 116}

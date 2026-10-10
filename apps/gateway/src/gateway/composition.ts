@@ -2,6 +2,8 @@ import {PersonalOnboarding} from "../adapters/sqlite/personal-onboarding.js";
 import {PersonalOnboardingSource} from "../adapters/sqlite/personal-onboarding-source.js";
 import {PersonalWorkspace} from "../adapters/sqlite/personal-workspace.js";
 import {PersonalProductConnections} from "../adapters/sqlite/personal-product-connections.js";
+import {OpenClawConnections} from "./personal-openclaw-runtime.js";
+import {OwnedOpenCodeConnections} from "./personal-opencode-runtime.js";
 import {OwnedAcpConnections} from "./personal-acp-runtime.js";
 import {composeConnectionRuntimes} from "./personal-connections-composite.js";
 import {CodexControl} from "../adapters/codex-control.js";
@@ -79,7 +81,9 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalWorkspace = new PersonalWorkspace(store.database,personal);
   personalConnectionsRuntime=config.personalConnections?new OwnedCodexConnections(config.personalConnections,agentInput):null;
   const personalAcpRuntime=config.personalAcpProfiles?.length?new OwnedAcpConnections(config.personalAcpProfiles):null;
-  const connectionRuntime=personalConnectionsRuntime||personalAcpRuntime?composeConnectionRuntimes(personalConnectionsRuntime??undefined,personalAcpRuntime??undefined):null;
+  const personalOpenClawRuntime=config.personalOpenClaw?new OpenClawConnections(config.personalOpenClaw):null;
+  const personalOpenCodeRuntime=config.personalOpenCode?new OwnedOpenCodeConnections(config.personalOpenCode):null;
+  const connectionRuntime=personalConnectionsRuntime||personalAcpRuntime||personalOpenCodeRuntime||personalOpenClawRuntime?composeConnectionRuntimes(personalConnectionsRuntime??undefined,personalAcpRuntime??undefined,...(personalOpenCodeRuntime?[personalOpenCodeRuntime]:[]),...(personalOpenClawRuntime?[personalOpenClawRuntime]:[])):null;
   const personalConnections=connectionRuntime?new PersonalConnections(store.database,personal,connectionRuntime):null;
   const personalRotation = new PersonalKeyRotationJournal(store.database,personal);
   const personalMcpIdentity=config.personalMcp?new PersonalMcpIdentity(store.database,personal,config.personalMcp,()=>createHash("sha256").update(config.ownerToken).digest("hex")):null;
@@ -104,7 +108,7 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalLocalUnlock = process.platform === "darwin" ? new OSLocalUnlockService(store.database, personal, new MacDataProtectionProvider(desktopHost, config.personalLocalUnlock === true), config.personalLocalUnlock === true) : new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
   const personalExport = new PersonalExport(store.database, personal);
   const personalProductConnections=personalMcpIdentity?new PersonalProductConnections(store.database,personal,personalMcpIdentity,personalData):null;
-  return { personalOnboarding, personalAcpRuntime,personalWorkspace, personalProductConnections,personalConnectionTrials,personalConnections,personalConnectionsRuntime,personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
+  return { personalOpenClawRuntime,personalOpenCodeRuntime,personalOnboarding, personalAcpRuntime,personalWorkspace, personalProductConnections,personalConnectionTrials,personalConnections,personalConnectionsRuntime,personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
 }
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {

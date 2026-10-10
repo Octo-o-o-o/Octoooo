@@ -1,0 +1,20 @@
+resume=1 pid=33340
+CHILD_ENTERED
+TOKEN_DONE
+READ_DONE
+OUTSIDE_DONE
+WRITE_DONE
+HANDLE_PARSED
+HANDLE_DONE
+ENV_DONE
+finalPathFlags=8 length=0 error=5
+finalPathFlags=1 length=0 error=5
+finalPathFlags=2 length=136 error=5
+finalPathFlags=4 length=113 error=5
+directoryOpenError=0 directoryOpened=1 canonicalLength=0 canonicalError=5
+{"appContainer":true,"allowedRead":true,"outsideDenied":true,"workspaceReadonly":true,"inheritedHandleDenied":false,"parentEnvironmentExcluded":true}
+{"fixtureExit":1,"lastWin32Error":0,"deleteProfileHRESULT":0}
+stage=wait error=0
+
+C:\WorkSpace\Octoooo\artifacts\w13-controlled-host-development\evidence\20261010T000410939023Z
+Intentional inherited public canary correctly failed; raw exit1 preserved.

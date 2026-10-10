@@ -1,3 +1,5 @@
+import {parseOpenClawConnectionProfile,type OpenClawConnectionProfile} from "./gateway/personal-openclaw-config.js";
+import {parseOwnedOpenCodeProfile,type OwnedOpenCodeProfile} from "./gateway/personal-opencode-config.js";
 import {parseOwnedAcpProfiles,type OwnedAcpProfile} from "./gateway/personal-acp-config.js";
 import {parseOwnedCodexConnections} from "./gateway/personal-connections-config.js";
 import type {OwnedCodexConnectionConfiguration} from "./modules/shared/connection-runtime-config.js";
@@ -27,6 +29,8 @@ import type { AssistantLlmConfig } from "./assistant-llm.js";
 
 export interface GatewayConfig {
   personalAcpProfiles?:OwnedAcpProfile[];
+  personalOpenCode?:OwnedOpenCodeProfile|undefined;
+  personalOpenClaw?:OpenClawConnectionProfile|undefined;
   personalConnections?:OwnedCodexConnectionConfiguration|undefined;
   personalMcp?:McpIdentityConfiguration|undefined;
   sourceDeliveries?: SourceDeliveryConfig | undefined;
@@ -332,6 +336,8 @@ export function loadConfig(
     personalWebAuthn: parsePersonalWebAuthn(env),
     personalConnections:parseOwnedCodexConnections(env.ANYVIA_CODEX_CONNECTIONS_FILE),
     personalAcpProfiles:parseOwnedAcpProfiles(env.ANYVIA_ACP_CONNECTIONS_FILE),
+    personalOpenCode:parseOwnedOpenCodeProfile(env.ANYVIA_OPENCODE_CONNECTION_FILE),
+    personalOpenClaw:parseOpenClawConnectionProfile(env.ANYVIA_OPENCLAW_CONNECTION_FILE),
     personalMcp: parsePersonalMcp(env),
     pairingTtlMs: 10 * 60 * 1000,
     maxBodyBytes: 32 * 1024,

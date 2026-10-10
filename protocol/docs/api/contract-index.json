@@ -1417,7 +1417,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-connections:1",
       "schema": "../contracts/owner/personal-connections.schema.json",
-      "sha256": "67c8c40ed7b6a211ab3c54045b40e31c344dfb3fa1021b8e99e7e4902d3370f1",
+      "sha256": "6f5bf929d3784d462b1cc824139e95627b19462cb542f283eb4b4398e7588c41",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2599,7 +2599,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-onboarding:1",
       "schema": "../contracts/owner/personal-onboarding.schema.json",
-      "sha256": "b7874047f8a11ef81d0fda4dd33e1c074be61016f7af220f1f20a11f11012b40",
+      "sha256": "65a7444d4d74ee631fbe9bff851688bd332095d943b5a7d07cf27911759e36f4",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",

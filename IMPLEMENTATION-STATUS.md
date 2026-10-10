@@ -3,7 +3,7 @@
 本次唯一实施入口：`docs/plan/2026-10-09-complete-implementation/START-HERE.md`。
 开始日期：2026-10-09。状态：in_progress。尚未形成 RC、未整体验收、未上线。
 
-最新增量（2026-10-10 08:03）：`1ce2242` 后稳定 Codex Human22 与已认证 onboarding30 合并为49路径；89服务、48三浏览器通过（6既有跳过），types/lint/边界/追踪通过且源码产物稳定。W09 server21三方候选类型通过待正式接线；W13真实OS隔离、W14恢复监督器、Claude继续实施。全部W00—W17尚未完成，无RC/统一验收/上线；dot/Grok Bot/Meta Muse仍分别缺真实产品接入验收。
+最新增量（2026-10-10 08:16）：`2786e79` 后正式合入 OpenCode/OpenClaw 诊断生命周期21；真实官方Server6测试、66服务、修复后onboarding17服务与9三浏览器通过。为遵守依赖年龄策略，ACP改成熟1.7.0并核对实际schema；现有ACP回归通过。W09任务/历史/Human、Claude成熟295集成、W13隔离与W14恢复监督器继续实施。完整W00—W17未完成，未形成RC/统一验收/上线；dot/Grok Bot/Meta Muse仍分别缺真实接入验收。
 
 ## 恢复与基线
 

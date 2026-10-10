@@ -48,7 +48,9 @@
             "generic-acp",
             "gemini-cli-acp",
             "cursor-cli-acp",
-            "hermes-acp"
+            "hermes-acp",
+            "opencode-server",
+            "openclaw-gateway"
           ]
         },
         "label": {
@@ -114,8 +116,15 @@
                   "maxLength": 200
                 },
                 "binarySHA256": {
-                  "type": "string",
-                  "pattern": "^[a-f0-9]{64}$"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "schemaDigest": {
                   "type": "string",
@@ -389,7 +398,9 @@
                       "generic-acp",
                       "gemini-cli-acp",
                       "cursor-cli-acp",
-                      "hermes-acp"
+                      "hermes-acp",
+                      "opencode-server",
+                      "openclaw-gateway"
                     ]
                   },
                   "label": {
@@ -455,8 +466,15 @@
                             "maxLength": 200
                           },
                           "binarySHA256": {
-                            "type": "string",
-                            "pattern": "^[a-f0-9]{64}$"
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{64}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "schemaDigest": {
                             "type": "string",
@@ -831,7 +849,9 @@
                 "generic-acp",
                 "gemini-cli-acp",
                 "cursor-cli-acp",
-                "hermes-acp"
+                "hermes-acp",
+                "opencode-server",
+                "openclaw-gateway"
               ]
             },
             "label": {
@@ -897,8 +917,15 @@
                       "maxLength": 200
                     },
                     "binarySHA256": {
-                      "type": "string",
-                      "pattern": "^[a-f0-9]{64}$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "schemaDigest": {
                       "type": "string",
@@ -1971,7 +1998,9 @@
                       "generic-acp",
                       "gemini-cli-acp",
                       "cursor-cli-acp",
-                      "hermes-acp"
+                      "hermes-acp",
+                      "opencode-server",
+                      "openclaw-gateway"
                     ]
                   },
                   "label": {
@@ -2037,8 +2066,15 @@
                             "maxLength": 200
                           },
                           "binarySHA256": {
-                            "type": "string",
-                            "pattern": "^[a-f0-9]{64}$"
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{64}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "schemaDigest": {
                             "type": "string",
@@ -2312,18 +2348,30 @@
                   "generic-acp",
                   "gemini-cli-acp",
                   "cursor-cli-acp",
-                  "hermes-acp"
+                  "hermes-acp",
+                  "opencode-server",
+                  "openclaw-gateway"
                 ]
               },
               "mode": {
-                "const": "local_personal"
+                "enum": [
+                  "local_personal",
+                  "external_gateway"
+                ]
               },
               "experimental": {
                 "const": true
               },
               "binarySHA256": {
-                "type": "string",
-                "pattern": "^[a-f0-9]{64}$"
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "schemaDigest": {
                 "type": "string",

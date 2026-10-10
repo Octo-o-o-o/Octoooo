@@ -1,0 +1,8 @@
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+$ tsc -p tsconfig.json --noEmit
+src/owner/personal-onboarding.tsx(28,836): error TS2322: Type '"codex" | "cursor-cli-acp" | "gemini-cli-acp" | "generic-acp" | "hermes-acp" | "openclaw-gateway" | "opencode-server"' is not assignable to type 'OnboardingProvider'.
+  Type '"openclaw-gateway"' is not assignable to type 'OnboardingProvider'.
+C:\WorkSpace\Octoooo\apps\web:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @anyvia/web@0.1.0-local.1 typecheck: `tsc -p tsconfig.json --noEmit`
+Exit status 1
+[ELIFECYCLE] Command failed with exit code 1.

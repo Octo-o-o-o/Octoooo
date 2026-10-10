@@ -1,0 +1,15 @@
+resume=1 pid=39224
+CHILD_ENTERED
+TOKEN_DONE
+READ_DONE
+OUTSIDE_DONE
+WRITE_DONE
+HANDLE_PARSED
+HANDLE_DONE
+ENV_DONE
+directoryOpenError=0 directoryOpened=1 canonicalLength=0 canonicalError=5
+{"appContainer":true,"allowedRead":true,"outsideDenied":true,"workspaceReadonly":true,"inheritedHandleDenied":true,"parentEnvironmentExcluded":true}
+{"fixtureExit":0,"lastWin32Error":0,"deleteProfileHRESULT":0}
+stage=wait error=0
+
+C:\WorkSpace\Octoooo\artifacts\w13-controlled-host-development\evidence\20261010T000137258271Z

@@ -1,0 +1,10 @@
+Scope: all 6 workspace projects
+✓ Lockfile passes supply-chain policies (verified 40m ago)
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 33, reused 33, downloaded 0, added 0
+Progress: resolved 174, reused 91, downloaded 0, added 0
+Progress: resolved 356, reused 281, downloaded 1, added 0
+Progress: resolved 441, reused 368, downloaded 2, added 0
+[ERR_PNPM_NO_MATURE_MATCHING_VERSION] 2 versions do not meet the minimumReleaseAge constraint:
+  @agentclientprotocol/sdk@1.8.0 was published at 2026-10-09T16:43:27.316Z, within the minimumReleaseAge cutoff (2026-10-09T00:02:58.631Z)
+  @agentclientprotocol/sdk@1.8.0 was published at 2026-10-09T16:43:27.316Z, within the minimumReleaseAge cutoff (2026-10-09T00:02:58.631Z)

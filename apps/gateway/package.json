@@ -37,6 +37,7 @@
     "ws": "^8.21.3",
     "yaml": "^2.9.0",
     "zod": "4.6.5",
-    "@agentclientprotocol/sdk": "1.8.0"
+    "@agentclientprotocol/sdk": "1.7.0",
+    "@openclaw/gateway-client": "2026.9.9"
   }
 }

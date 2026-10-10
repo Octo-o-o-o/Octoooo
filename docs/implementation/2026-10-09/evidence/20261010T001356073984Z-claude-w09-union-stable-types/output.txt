@@ -1,0 +1,1 @@
+{"evidence": "C:\\WorkSpace\\Octoooo\\artifacts\\w08-claude-development\\checks\\20261010T001359660644Z", "phase": "types", "exitCode": 0, "candidateInputsChanged": false, "count": 116}
