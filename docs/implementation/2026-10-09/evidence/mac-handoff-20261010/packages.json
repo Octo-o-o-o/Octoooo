@@ -1,0 +1,36 @@
+[
+  {
+    "source": "artifacts/w09-openclaw-complete-candidate-20261010T060103Z.zip",
+    "file": "openclaw-complete-frozen.zip",
+    "sha256": "24265b74b1dd91dc2ece85eda70e8027cf74a39cc508730716740072b23e58f9"
+  },
+  {
+    "source": "artifacts/w09-openclaw-review-fixes-20261010T063151Z.zip",
+    "file": "openclaw-review-fixes-frozen.zip",
+    "sha256": "206857792be841a1256aa4b4a2a9b155617dcbae6d5aecd69a3e746b4b155fe8"
+  },
+  {
+    "source": "artifacts/w13-media-handoff-20261010T070313Z.zip",
+    "file": "media-native-handoff.zip",
+    "sha256": "1c5a0e43857d66706669c5339304a956872e2dc1cf6999c90d77ad3fef37e580"
+  },
+  {
+    "file": "openclaw-root-merge-candidate.zip",
+    "sha256": "ec114bb9038e83d8e907e9b11c4465c9321e134e37a604fc783a164a0484d687",
+    "members": 135
+  },
+  {
+    "file": "saydo-formal-native-probe.zip",
+    "sha256": "9ab9b61c73d9ed83f6417cd755777a14632a5b024f1ca0d6bbec31a4ffe1877e"
+  },
+  {
+    "source": "artifacts/w11-w12-continuation-20261010T070435Z.zip",
+    "file": "attention-w11-w12-handoff.zip",
+    "sha256": "da8790a39019e522d103ddcc796e350fc8ee2577a2537b86bbc9f7803557a869"
+  },
+  {
+    "source": "artifacts/w13-media-handoff-supplement-20261010T0704.zip",
+    "file": "media-native-supplement.zip",
+    "sha256": "ffad6177707fc9f21819d5a239265fca1ef755bd2c887e86735056dfbcfb2ca7"
+  }
+]

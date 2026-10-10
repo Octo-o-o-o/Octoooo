@@ -1,0 +1,3 @@
+synchronously rejected Error: openclaw_async_authority_forbidden
+UPGRADE.T08.729 rejected asynchronous authority and late writes without unhandled rejection
+writes 0

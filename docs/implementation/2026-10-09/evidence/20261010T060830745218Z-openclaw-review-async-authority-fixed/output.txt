@@ -1,0 +1,2 @@
+synchronously rejected Error: openclaw_async_authority_forbidden
+writes 0

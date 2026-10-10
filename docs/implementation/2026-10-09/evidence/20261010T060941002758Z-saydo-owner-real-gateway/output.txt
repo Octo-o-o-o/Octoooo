@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"error","event":"gateway.internal","message":"saydo_peer_connection_changed"}
+{"level":"error","event":"gateway.internal","message":"saydo_peer_connection_changed"}
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  14:09:44
+   Duration  72.84s (transform 24.29s, setup 156ms, import 62.42s, tests 9.89s, environment 0ms)
+

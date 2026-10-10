@@ -1,0 +1,11 @@
+{
+  "zip": "docs/implementation/2026-10-09/evidence/saydo-event-receiver/receiver-checkpoint-20261010T0710.zip",
+  "zipSHA256": "d3c9bae1c51122200922f38f93857df9a33aa3cade5d06083e2ad9e1d942263f",
+  "manifest": "docs/implementation/2026-10-09/evidence/saydo-event-receiver/receiver-checkpoint-manifest.json",
+  "manifestSHA256": "156dc8a34279005dcc4c711959dfb80a83360d76d1b20f52c82edcec3a604808",
+  "productionPaths": 33,
+  "safeMembers": 98,
+  "crc": "passed",
+  "memberSHA": "all matched",
+  "baseMismatches": []
+}

@@ -1,0 +1,11 @@
+Scope: all 6 workspace projects
+✓ Lockfile passes supply-chain policies (verified 20m ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 927ms using pnpm v11.20.0
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+tests/saydo-key-custody.test.ts(60,86): error TS2532: Object is possibly 'undefined'.
+tests/saydo-owner-gateway.test.ts(13,38): error TS2349: This expression is not callable.
+  Type 'typeof import("C:/WorkSpace/Octoooo/node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/index")' has no call signatures.
+[ELIFECYCLE] Command failed with exit code 1.

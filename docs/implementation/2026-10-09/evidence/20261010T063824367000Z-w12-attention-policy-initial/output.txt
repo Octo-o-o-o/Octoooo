@@ -1,0 +1,25 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w11-w12-development/tests/attention-policy.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w11-w12-development/tests/attention-policy.test.ts [ artifacts/w11-w12-development/tests/attention-policy.test.ts ]
+Error: Cannot find module '../../shared/client-error.js' imported from C:/WorkSpace/Octoooo/artifacts/w11-w12-development/candidate/apps/gateway/src/modules/personal/domain/attention-policy.ts
+ ❯ artifacts/w11-w12-development/candidate/apps/gateway/src/modules/personal/domain/attention-policy.ts:2:1
+      1| import type {PersonalAttentionRule,PersonalAttentionReason} from "@any…
+      2| import {ClientError} from "../../shared/client-error.js";
+       | ^
+      3|
+      4| const integer=(v:unknown,min:number,max:number):v is number=>Number.is…
+ ❯ artifacts/w11-w12-development/tests/attention-policy.test.ts:2:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  14:38:27
+   Duration  283ms (transform 35ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+

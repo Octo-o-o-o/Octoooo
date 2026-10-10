@@ -1,0 +1,25 @@
+
+file:///var/tmp/anyvia-openclaw-ledger-ipjc91v3/probe.mjs:41007
+    if (!this.db.inTransaction) throw new ClientError("\u8D44\u6599\u5199\u5165\u8FB9\u754C\u987B\u5728\u4E8B\u52A1\u5185\u6838\u9A8C", 409);
+                                      ^
+
+ClientError: 资料写入边界须在事务内核验
+    at PersonalVault.assertOwnerWriteBoundary (file:///var/tmp/anyvia-openclaw-ledger-ipjc91v3/probe.mjs:41007:39)
+    at file:///var/tmp/anyvia-openclaw-ledger-ipjc91v3/probe.mjs:43624:11
+    at file:///var/tmp/anyvia-openclaw-ledger-ipjc91v3/probe.mjs:38261:7
+    at file:///var/tmp/anyvia-openclaw-ledger-ipjc91v3/probe.mjs:37675:7
+    at OpenClawGuardedSocket.write (file:///var/tmp/anyvia-openclaw-ledger-ipjc91v3/probe.mjs:37483:22)
+    at file:///var/tmp/anyvia-openclaw-ledger-ipjc91v3/probe.mjs:37691:19
+    at new Promise (<anonymous>)
+    at OpenClawTaskTransport.send (file:///var/tmp/anyvia-openclaw-ledger-ipjc91v3/probe.mjs:37684:12)
+    at OpenClawTaskTransport.request (file:///var/tmp/anyvia-openclaw-ledger-ipjc91v3/probe.mjs:37673:17)
+    at OpenClawInvocationRuntimeAdapter.history (file:///var/tmp/anyvia-openclaw-ledger-ipjc91v3/probe.mjs:38258:40) {
+  code: 'rejected',
+  status: 409
+}
+
+Node.js v22.23.2
+
+{"evidence": "/var/tmp/anyvia-openclaw-ledger-ipjc91v3", "exitCode": 1, "nodeVersion": "v22.23.2"}
+
+

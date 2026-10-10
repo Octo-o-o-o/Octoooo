@@ -1,0 +1,3 @@
+{"testId":"UPGRADE.T08.728","actualNative":"2026.9.9","entries":44257,"sourceChangedAfterSnapshot":true,"independentInode":true,"originalVerifiedEntryExecuted":true,"cleanup":"confirmed","account":"not_run"}
+
+

@@ -1,0 +1,72 @@
+Scope: all 6 workspace projects
+✓ Lockfile passes supply-chain policies (verified 29m ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 839ms using pnpm v11.20.0
+$ vitest run --config vitest.browser.config.ts "tests/saydo-owner-ui.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/saydo-owner-ui.test.ts (1 test | 1 failed) 13094ms
+   × UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys 13093ms
+ ❯ |firefox| tests/saydo-owner-ui.test.ts (1 test | 1 failed) 15413ms
+   × UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys 15412ms
+ ❯ |webkit| tests/saydo-owner-ui.test.ts (1 test | 1 failed) 13536ms
+   × UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys 13535ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/saydo-owner-ui.test.ts > UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys
+TimeoutError: locator.selectOption: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('节点已安装的工作方')[22m
+
+ ❯ tests/saydo-owner-ui.test.ts:25:250
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |firefox| tests/saydo-owner-ui.test.ts > UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys
+TimeoutError: locator.selectOption: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('节点已安装的工作方')[22m
+[2m    - locator resolved to <select></select>[22m
+[2m  - attempting select option action[22m
+[2m    - waiting for element to be visible and enabled[22m
+[2m  - element was detached from the DOM, retrying[22m
+
+ ❯ tests/saydo-owner-ui.test.ts:25:250
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |webkit| tests/saydo-owner-ui.test.ts > UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys
+TimeoutError: locator.selectOption: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('节点已安装的工作方')[22m
+[2m    - locator resolved to <select></select>[22m
+[2m  - attempting select option action[22m
+[2m    2 × waiting for element to be visible and enabled[22m
+[2m      - did not find some options[22m
+[2m    - retrying select option action[22m
+[2m    - waiting 20ms[22m
+[2m    - waiting for element to be visible and enabled[22m
+[2m    - did not find some options[22m
+[2m  - retrying select option action[22m
+[2m    - waiting 100ms[22m
+[2m    - waiting for element to be visible and enabled[22m
+[2m  - element was detached from the DOM, retrying[22m
+
+ ❯ tests/saydo-owner-ui.test.ts:25:250
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed (3)
+   Start at  14:38:37
+   Duration  63.80s (transform 7.31s, setup 331ms, import 20.86s, tests 42.04s, environment 0ms)
+
+[ELIFECYCLE] Command failed with exit code 1.

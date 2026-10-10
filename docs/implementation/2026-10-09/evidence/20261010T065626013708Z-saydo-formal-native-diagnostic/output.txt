@@ -1,0 +1,3 @@
+{"id":"UPGRADE.T08.826","passed":true,"actualIndependentWindowsProcess":true,"actualConnectionLifecycle":true,"actualDPAPIVault":true,"scope":"Transport diagnostic only; ephemeral isolated SayDo-side fixture key, no product account or business acceptance"}
+{"id":"UPGRADE.T08.827","passed":true,"actualIndependentWindowsProcess":true,"actualConnectionLifecycle":true,"actualDPAPIVault":true,"scope":"Transport diagnostic only; ephemeral isolated SayDo-side fixture key, no product account or business acceptance"}
+{"exitCode": 0, "inputsStable": true, "inputs": 862}

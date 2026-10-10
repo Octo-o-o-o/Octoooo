@@ -1,0 +1,740 @@
+{
+  "frozenAt": "2026-10-10T07:03:29.185700+00:00",
+  "status": "work_in_progress_not_merge_approved",
+  "formalApplied": false,
+  "saydoHEAD": "8c0e067b3458369ce33a234c3879e309e5fee1fa",
+  "productionFiles": [
+    {
+      "path": "apps/gateway/src/adapters/saydo/connection-runtime.ts",
+      "rawBaseSHA256": "811797a9707198bfae690d0515edb7424fec74cad978b97e4bb83ca4ac3b5f77",
+      "overlaySHA256": "c143e9060d727e403fb9cf1f246dd7dbfb2180250e865b38b0908e7e440b70dc",
+      "currentFormalSHA256": "811797a9707198bfae690d0515edb7424fec74cad978b97e4bb83ca4ac3b5f77",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/saydo/event-client.ts",
+      "rawBaseSHA256": null,
+      "overlaySHA256": "1fa2ad112f9c461f31f9af13fadaa19927cd4c9760d0fcad49f741a18253403b",
+      "currentFormalSHA256": null,
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/saydo/event-contracts.ts",
+      "rawBaseSHA256": null,
+      "overlaySHA256": "52a173cf1b09ffd65bc769a4df6cb6641bc4b64a65fc964976a4fec03bdb80df",
+      "currentFormalSHA256": null,
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/saydo/event-types.ts",
+      "rawBaseSHA256": null,
+      "overlaySHA256": "fd24af66bd303748df85f089f25b96e4946df2bc2ea2ab4fd48cda86051b5890",
+      "currentFormalSHA256": null,
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/saydo/peer-registry.ts",
+      "rawBaseSHA256": "e31a093dd3e542a2db0341a9f9371b25c6c099a081aa7b8636d2192539423d3d",
+      "overlaySHA256": "e38fd7e71b319fa10cd3015bab3200b4893a1dcb28189e380d455c05e5831966",
+      "currentFormalSHA256": "e31a093dd3e542a2db0341a9f9371b25c6c099a081aa7b8636d2192539423d3d",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+      "rawBaseSHA256": "7dc9391576b54a19512a3343a1a56f25d6e481d67efdbf182de9cac8d5e1f8a4",
+      "overlaySHA256": "b5b5ff062fbaf9d257de79488858ccce7c46b4bea1ea65a872660763308319b7",
+      "currentFormalSHA256": "7dc9391576b54a19512a3343a1a56f25d6e481d67efdbf182de9cac8d5e1f8a4",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-connections.ts",
+      "rawBaseSHA256": "8c5cb935ca7ae465bbf0f7b1331d97c7aedb64de85ba7b07e48844e7e3b67494",
+      "overlaySHA256": "d15eac856fafcfd6bab75027717504543598a2d45f496abcdf3344ee4e22cf3b",
+      "currentFormalSHA256": "8c5cb935ca7ae465bbf0f7b1331d97c7aedb64de85ba7b07e48844e7e3b67494",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-saydo-event-erasure.ts",
+      "rawBaseSHA256": null,
+      "overlaySHA256": "1b9791334f4fead8977986f6746c642da55f4353ea1b4b2a993b8c1964f4c8e2",
+      "currentFormalSHA256": null,
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-saydo-event-read.ts",
+      "rawBaseSHA256": null,
+      "overlaySHA256": "0948c86e70bebfc765fd99aeb2835874d8f9af3f671f88dada1737cc11f77d66",
+      "currentFormalSHA256": null,
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-saydo-event-schema.ts",
+      "rawBaseSHA256": null,
+      "overlaySHA256": "7cbb60d00ecfffc2b1197d6e83cb9dcfa699f63b4535f7c1fa085109f4aee7ff",
+      "currentFormalSHA256": null,
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-saydo-events.ts",
+      "rawBaseSHA256": null,
+      "overlaySHA256": "a0e1dc8bfc273cae6ad5e1f0d8edf590d013cc83df484ed842ba6b67a3ae13d4",
+      "currentFormalSHA256": null,
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+      "rawBaseSHA256": "f718d4b53f85763a8bf41079bb2e276d490091005a02d7aefde8e246d195cc05",
+      "overlaySHA256": "f78c88aabdb9108eba9e9890acf43bafdf347939767af0a5e633ea9718738e59",
+      "currentFormalSHA256": "f718d4b53f85763a8bf41079bb2e276d490091005a02d7aefde8e246d195cc05",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-workspace-history.ts",
+      "rawBaseSHA256": "f921e77675753305bab2d4a8241215e1e64bf219db4101d708c304ffe7425cd8",
+      "overlaySHA256": "e3f0a5833cb78c7e6bcd55e892149e572221835e94e0fba4a87dbf3fc6284f34",
+      "currentFormalSHA256": "f921e77675753305bab2d4a8241215e1e64bf219db4101d708c304ffe7425cd8",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-workspace-schema.ts",
+      "rawBaseSHA256": "f4fc53477f451c5ecd7aa93997b6f462bc68cdf9e690caee4f9e76ba82b99597",
+      "overlaySHA256": "12c5b7aa0a9d5be3c5660e414dd1e214eb6c01d8512276a217d5ff750d05c4a3",
+      "currentFormalSHA256": "f4fc53477f451c5ecd7aa93997b6f462bc68cdf9e690caee4f9e76ba82b99597",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/gateway/composition.ts",
+      "rawBaseSHA256": "4af80c2c00765939a6fa5b1a1021ccd44d9c1bda8c4dda331a565a9bd4ff4c96",
+      "overlaySHA256": "d7632ffa2420d0e7bf6b8e8c5016fcd50efad3aad243c1be04eee10529797782",
+      "currentFormalSHA256": "4af80c2c00765939a6fa5b1a1021ccd44d9c1bda8c4dda331a565a9bd4ff4c96",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/gateway/personal-http.ts",
+      "rawBaseSHA256": "97e6d9e07591069671d2492cfd7bbe2d1512702479d624ca4d12725976e9453d",
+      "overlaySHA256": "1df53a6c85e4e9de07c069581919984e966f8f925b08ff6534e724b522863aa4",
+      "currentFormalSHA256": "97e6d9e07591069671d2492cfd7bbe2d1512702479d624ca4d12725976e9453d",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/gateway/personal-routes.ts",
+      "rawBaseSHA256": "de3611918481ff9b73b7b20f9fd4291ce507a4ce127cdaf56820b4a65f966694",
+      "overlaySHA256": "08adb52e2e2bd6a942d5df2882430210517e6439bd6f6af8c93b3b4fbf85049f",
+      "currentFormalSHA256": "de3611918481ff9b73b7b20f9fd4291ce507a4ce127cdaf56820b4a65f966694",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/gateway/personal-saydo-event-http.ts",
+      "rawBaseSHA256": null,
+      "overlaySHA256": "afcf503eaa7fac272f17fa2aaeb2908e441c49bbf65d701996dea498b09b8b8d",
+      "currentFormalSHA256": null,
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/gateway/src/gateway.ts",
+      "rawBaseSHA256": "d042386685c3e22e472f1c5b6e6da2e5c4b84d65a4ac4757a7c7595fbd193135",
+      "overlaySHA256": "7b6dcc0b9284d02214eb815994c4671e8bce2d5ffd3a22284abe51f1928ea3d8",
+      "currentFormalSHA256": "d042386685c3e22e472f1c5b6e6da2e5c4b84d65a4ac4757a7c7595fbd193135",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/web/src/owner/main.tsx",
+      "rawBaseSHA256": "e0895593e50e37954ca94fd243db04eef14455894401cb6024da3139c697e0d0",
+      "overlaySHA256": "b50b728a0e18e8dbf4f0219a447ff1d1c2b4c8bf4a8139f4ed5d792587d0d1f7",
+      "currentFormalSHA256": "e0895593e50e37954ca94fd243db04eef14455894401cb6024da3139c697e0d0",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/web/src/owner/personal-cases.tsx",
+      "rawBaseSHA256": "7c4c6af9acf3a1f6e499e21a909f4735b81f89f609f59fda137ce5abb7e8cef4",
+      "overlaySHA256": "d43c9dd9146113d22a0a94f6b1468358dd0d14f2ddce2cdf96a3c5000caae5e1",
+      "currentFormalSHA256": "7c4c6af9acf3a1f6e499e21a909f4735b81f89f609f59fda137ce5abb7e8cef4",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/web/src/owner/personal-saydo-events.tsx",
+      "rawBaseSHA256": null,
+      "overlaySHA256": "4080e6f37d6f81b78719b067549185336db2b906639a965cdb76dbe4ff419276",
+      "currentFormalSHA256": null,
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/web/src/owner/responses.ts",
+      "rawBaseSHA256": "295167d598bcd296b5b7fa5d0ee3e4ecdc19858d8f4d2a82adc0e2649f33dae7",
+      "overlaySHA256": "e736f0f9167e0198edc7ca19b2de0e9f98de0e9b1d7bad0694e5ed6cbad84b4f",
+      "currentFormalSHA256": "295167d598bcd296b5b7fa5d0ee3e4ecdc19858d8f4d2a82adc0e2649f33dae7",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "apps/web/src/owner/workspace-records.tsx",
+      "rawBaseSHA256": "b93acf81bce475124c7e81dfcacd38315031fc29788eff73487d3e49a2d0ca86",
+      "overlaySHA256": "7691ab7cb21143abaf80ed16cb77638139e0eb732c644172b498914f465c49c7",
+      "currentFormalSHA256": "b93acf81bce475124c7e81dfcacd38315031fc29788eff73487d3e49a2d0ca86",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "docs/contracts/owner/personal-saydo-events.schema.json",
+      "rawBaseSHA256": null,
+      "overlaySHA256": "427acb9df37be80eb300e83d28443c9b5515a2b282b2c22e2ad2b0900cb17a04",
+      "currentFormalSHA256": null,
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "docs/contracts/owner/personal-workspace-history.schema.json",
+      "rawBaseSHA256": "efd347c237876b60ab2f1633a411ce9012f9352652d9b59a115f2c962979c92b",
+      "overlaySHA256": "6dbd46bba0fc2845dccb8a7379e36f3ac2e95d96acab74bf397a82e38a32d921",
+      "currentFormalSHA256": "efd347c237876b60ab2f1633a411ce9012f9352652d9b59a115f2c962979c92b",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-saydo-events.schema.json",
+      "rawBaseSHA256": null,
+      "overlaySHA256": "427acb9df37be80eb300e83d28443c9b5515a2b282b2c22e2ad2b0900cb17a04",
+      "currentFormalSHA256": null,
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/personal-workspace-history.schema.json",
+      "rawBaseSHA256": "efd347c237876b60ab2f1633a411ce9012f9352652d9b59a115f2c962979c92b",
+      "overlaySHA256": "6dbd46bba0fc2845dccb8a7379e36f3ac2e95d96acab74bf397a82e38a32d921",
+      "currentFormalSHA256": "efd347c237876b60ab2f1633a411ce9012f9352652d9b59a115f2c962979c92b",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "protocol/src/owner-contracts.ts",
+      "rawBaseSHA256": "d766f178b997f4a555bbd74d6c9abfec8dcd67ac14f77a3baf89ee2cef448b33",
+      "overlaySHA256": "a554d3a28903fb15821b17d22c7c603aceefd7b50c99e2bfe4acd15ea4f97497",
+      "currentFormalSHA256": "d766f178b997f4a555bbd74d6c9abfec8dcd67ac14f77a3baf89ee2cef448b33",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "protocol/src/owner-schema-runtime.ts",
+      "rawBaseSHA256": "026226788b801e41d46c0a4ceb9275b4dcf24df3e17783dd4455a9c841debcf5",
+      "overlaySHA256": "e6fbc792538ed154942a284e1567634b9331257ead1aebd6964e6bf9ca11d3b6",
+      "currentFormalSHA256": "026226788b801e41d46c0a4ceb9275b4dcf24df3e17783dd4455a9c841debcf5",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "protocol/src/personal-workspace.ts",
+      "rawBaseSHA256": "75cfb7fa9f1d3dfe8a464d1059bc8993e647f0955d48125305ec96ed7675c588",
+      "overlaySHA256": "1c83c473df8c123d8a15868b66dabfabf483a7b586ed052d48f46bd9ad78d1e3",
+      "currentFormalSHA256": "75cfb7fa9f1d3dfe8a464d1059bc8993e647f0955d48125305ec96ed7675c588",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "protocol/src/types.ts",
+      "rawBaseSHA256": "5d796d32a0922b9a8db0e0266414d98b96b29af12c4095fbca16d48b2bcb9249",
+      "overlaySHA256": "dd21c3cee0448491676c70e71eb2f3b51b9bbca63a60741ee916f6f2456247ab",
+      "currentFormalSHA256": "5d796d32a0922b9a8db0e0266414d98b96b29af12c4095fbca16d48b2bcb9249",
+      "state": "implemented_unverified_latest_candidate"
+    },
+    {
+      "path": "scripts/api-index.ts",
+      "rawBaseSHA256": "664d43e8e08593c528b5ec104ceca309a7a9e2622a6ae99c1ea16e393e3d7d6b",
+      "overlaySHA256": "ba875ad046c8f3a3f9bf10d31f446db7741491f249dc99d3999c3897504d1be4",
+      "currentFormalSHA256": "664d43e8e08593c528b5ec104ceca309a7a9e2622a6ae99c1ea16e393e3d7d6b",
+      "state": "implemented_unverified_latest_candidate"
+    }
+  ],
+  "safeAllowlist": [
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/BASE.json",
+      "bytes": 3764,
+      "sha256": "73386fe293eae3a80e7d88cdb71d473e5d1093fdc4f1d24173f4b98a695495c2"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/README.md",
+      "bytes": 5261,
+      "sha256": "c74e9f48118b640b6321c49c664a6abb00349e3952dbcdbbefc893eddc6c4663"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/receiver.test.ts",
+      "bytes": 12720,
+      "sha256": "1d27598fd7b875afd746ee5d23a9c7b92c411821d44d41d8750d3b7cf4955343"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/owner-http.test.ts",
+      "bytes": 5262,
+      "sha256": "ec4e8b773c88d62a4a3b40ef472387d74792cba0f73cc244c868e49254a47d63"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/source-peer.mts",
+      "bytes": 6448,
+      "sha256": "96cdae25c751bab1c4d01569b150657efc68c2bd2fb052912334d02ede891fca"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/source-fixture.ts",
+      "bytes": 1493,
+      "sha256": "5a220238ebb3148b58c817d9a690ff3493943616f22399f22763f81ef1f6c0da"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/vitest.config.mts",
+      "bytes": 1247,
+      "sha256": "4e7905ab5c586d1ed59092952a3089a8bde6365b056bb3e54541edabfaee4391"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/typecheck.mjs",
+      "bytes": 2835,
+      "sha256": "2a8785f2fc023d98109e77b6b080ecfb2378222a615e03941b7dc5d0d4284ac8"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/run-check.py",
+      "bytes": 1432,
+      "sha256": "ffb4ab48bce21d529ac06c13656b8fda9954dbe736e4b55a1b78fa6defe40cf6"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/saydo/connection-runtime.ts",
+      "bytes": 6514,
+      "sha256": "c143e9060d727e403fb9cf1f246dd7dbfb2180250e865b38b0908e7e440b70dc"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/saydo/event-client.ts",
+      "bytes": 3603,
+      "sha256": "1fa2ad112f9c461f31f9af13fadaa19927cd4c9760d0fcad49f741a18253403b"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/saydo/event-contracts.ts",
+      "bytes": 61111,
+      "sha256": "52a173cf1b09ffd65bc769a4df6cb6641bc4b64a65fc964976a4fec03bdb80df"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/saydo/event-types.ts",
+      "bytes": 5773,
+      "sha256": "fd24af66bd303748df85f089f25b96e4946df2bc2ea2ab4fd48cda86051b5890"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/saydo/peer-registry.ts",
+      "bytes": 6812,
+      "sha256": "e38fd7e71b319fa10cd3015bab3200b4893a1dcb28189e380d455c05e5831966"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/sqlite/personal-cases.ts",
+      "bytes": 25325,
+      "sha256": "b5b5ff062fbaf9d257de79488858ccce7c46b4bea1ea65a872660763308319b7"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/sqlite/personal-connections.ts",
+      "bytes": 27498,
+      "sha256": "d15eac856fafcfd6bab75027717504543598a2d45f496abcdf3344ee4e22cf3b"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/sqlite/personal-saydo-event-erasure.ts",
+      "bytes": 2072,
+      "sha256": "1b9791334f4fead8977986f6746c642da55f4353ea1b4b2a993b8c1964f4c8e2"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/sqlite/personal-saydo-event-read.ts",
+      "bytes": 3221,
+      "sha256": "0948c86e70bebfc765fd99aeb2835874d8f9af3f671f88dada1737cc11f77d66"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/sqlite/personal-saydo-event-schema.ts",
+      "bytes": 3065,
+      "sha256": "7cbb60d00ecfffc2b1197d6e83cb9dcfa699f63b4535f7c1fa085109f4aee7ff"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/sqlite/personal-saydo-events.ts",
+      "bytes": 20723,
+      "sha256": "a0e1dc8bfc273cae6ad5e1f0d8edf590d013cc83df484ed842ba6b67a3ae13d4"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/sqlite/personal-schema.ts",
+      "bytes": 60067,
+      "sha256": "f78c88aabdb9108eba9e9890acf43bafdf347939767af0a5e633ea9718738e59"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/sqlite/personal-workspace-history.ts",
+      "bytes": 10693,
+      "sha256": "e3f0a5833cb78c7e6bcd55e892149e572221835e94e0fba4a87dbf3fc6284f34"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/adapters/sqlite/personal-workspace-schema.ts",
+      "bytes": 2049,
+      "sha256": "12c5b7aa0a9d5be3c5660e414dd1e214eb6c01d8512276a217d5ff750d05c4a3"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/gateway/composition.ts",
+      "bytes": 19543,
+      "sha256": "d7632ffa2420d0e7bf6b8e8c5016fcd50efad3aad243c1be04eee10529797782"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/gateway/personal-http.ts",
+      "bytes": 17523,
+      "sha256": "1df53a6c85e4e9de07c069581919984e966f8f925b08ff6534e724b522863aa4"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/gateway/personal-routes.ts",
+      "bytes": 10272,
+      "sha256": "08adb52e2e2bd6a942d5df2882430210517e6439bd6f6af8c93b3b4fbf85049f"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/gateway/personal-saydo-event-http.ts",
+      "bytes": 3457,
+      "sha256": "afcf503eaa7fac272f17fa2aaeb2908e441c49bbf65d701996dea498b09b8b8d"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/gateway/src/gateway.ts",
+      "bytes": 51628,
+      "sha256": "7b6dcc0b9284d02214eb815994c4671e8bce2d5ffd3a22284abe51f1928ea3d8"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/web/src/owner/main.tsx",
+      "bytes": 11978,
+      "sha256": "b50b728a0e18e8dbf4f0219a447ff1d1c2b4c8bf4a8139f4ed5d792587d0d1f7"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/web/src/owner/personal-cases.tsx",
+      "bytes": 16311,
+      "sha256": "d43c9dd9146113d22a0a94f6b1468358dd0d14f2ddce2cdf96a3c5000caae5e1"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/web/src/owner/personal-saydo-events.tsx",
+      "bytes": 11434,
+      "sha256": "4080e6f37d6f81b78719b067549185336db2b906639a965cdb76dbe4ff419276"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/web/src/owner/responses.ts",
+      "bytes": 12735,
+      "sha256": "e736f0f9167e0198edc7ca19b2de0e9f98de0e9b1d7bad0694e5ed6cbad84b4f"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/apps/web/src/owner/workspace-records.tsx",
+      "bytes": 9638,
+      "sha256": "7691ab7cb21143abaf80ed16cb77638139e0eb732c644172b498914f465c49c7"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/docs/contracts/owner/personal-saydo-events.schema.json",
+      "bytes": 42976,
+      "sha256": "427acb9df37be80eb300e83d28443c9b5515a2b282b2c22e2ad2b0900cb17a04"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/docs/contracts/owner/personal-workspace-history.schema.json",
+      "bytes": 28559,
+      "sha256": "6dbd46bba0fc2845dccb8a7379e36f3ac2e95d96acab74bf397a82e38a32d921"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/protocol/docs/contracts/owner/personal-saydo-events.schema.json",
+      "bytes": 42976,
+      "sha256": "427acb9df37be80eb300e83d28443c9b5515a2b282b2c22e2ad2b0900cb17a04"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/protocol/docs/contracts/owner/personal-workspace-history.schema.json",
+      "bytes": 28559,
+      "sha256": "6dbd46bba0fc2845dccb8a7379e36f3ac2e95d96acab74bf397a82e38a32d921"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/protocol/src/owner-contracts.ts",
+      "bytes": 2730,
+      "sha256": "a554d3a28903fb15821b17d22c7c603aceefd7b50c99e2bfe4acd15ea4f97497"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/protocol/src/owner-schema-runtime.ts",
+      "bytes": 2760,
+      "sha256": "e6fbc792538ed154942a284e1567634b9331257ead1aebd6964e6bf9ca11d3b6"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/protocol/src/personal-workspace.ts",
+      "bytes": 1283,
+      "sha256": "1c83c473df8c123d8a15868b66dabfabf483a7b586ed052d48f46bd9ad78d1e3"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/protocol/src/types.ts",
+      "bytes": 17801,
+      "sha256": "dd21c3cee0448491676c70e71eb2f3b51b9bbca63a60741ee916f6f2456247ab"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/candidate/scripts/api-index.ts",
+      "bytes": 27379,
+      "sha256": "ba875ad046c8f3a3f9bf10d31f446db7741491f249dc99d3999c3897504d1be4"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/gateway/src/adapters/saydo/connection-runtime.ts",
+      "bytes": 6347,
+      "sha256": "811797a9707198bfae690d0515edb7424fec74cad978b97e4bb83ca4ac3b5f77"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/gateway/src/adapters/saydo/peer-registry.ts",
+      "bytes": 6590,
+      "sha256": "e31a093dd3e542a2db0341a9f9371b25c6c099a081aa7b8636d2192539423d3d"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/gateway/src/adapters/sqlite/personal-cases.ts",
+      "bytes": 24937,
+      "sha256": "7dc9391576b54a19512a3343a1a56f25d6e481d67efdbf182de9cac8d5e1f8a4"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/gateway/src/adapters/sqlite/personal-connections.ts",
+      "bytes": 26482,
+      "sha256": "8c5cb935ca7ae465bbf0f7b1331d97c7aedb64de85ba7b07e48844e7e3b67494"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/gateway/src/adapters/sqlite/personal-schema.ts",
+      "bytes": 58986,
+      "sha256": "f718d4b53f85763a8bf41079bb2e276d490091005a02d7aefde8e246d195cc05"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/gateway/src/adapters/sqlite/personal-workspace-history.ts",
+      "bytes": 9057,
+      "sha256": "f921e77675753305bab2d4a8241215e1e64bf219db4101d708c304ffe7425cd8"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/gateway/src/adapters/sqlite/personal-workspace-schema.ts",
+      "bytes": 1944,
+      "sha256": "f4fc53477f451c5ecd7aa93997b6f462bc68cdf9e690caee4f9e76ba82b99597"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/gateway/src/gateway/composition.ts",
+      "bytes": 19105,
+      "sha256": "4af80c2c00765939a6fa5b1a1021ccd44d9c1bda8c4dda331a565a9bd4ff4c96"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/gateway/src/gateway/personal-http.ts",
+      "bytes": 16967,
+      "sha256": "97e6d9e07591069671d2492cfd7bbe2d1512702479d624ca4d12725976e9453d"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/gateway/src/gateway/personal-routes.ts",
+      "bytes": 9985,
+      "sha256": "de3611918481ff9b73b7b20f9fd4291ce507a4ce127cdaf56820b4a65f966694"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/gateway/src/gateway.ts",
+      "bytes": 50606,
+      "sha256": "d042386685c3e22e472f1c5b6e6da2e5c4b84d65a4ac4757a7c7595fbd193135"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/web/src/owner/main.tsx",
+      "bytes": 11886,
+      "sha256": "e0895593e50e37954ca94fd243db04eef14455894401cb6024da3139c697e0d0"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/web/src/owner/personal-cases.tsx",
+      "bytes": 16002,
+      "sha256": "7c4c6af9acf3a1f6e499e21a909f4735b81f89f609f59fda137ce5abb7e8cef4"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/web/src/owner/responses.ts",
+      "bytes": 11930,
+      "sha256": "295167d598bcd296b5b7fa5d0ee3e4ecdc19858d8f4d2a82adc0e2649f33dae7"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/apps/web/src/owner/workspace-records.tsx",
+      "bytes": 9075,
+      "sha256": "b93acf81bce475124c7e81dfcacd38315031fc29788eff73487d3e49a2d0ca86"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/docs/contracts/owner/personal-workspace-history.schema.json",
+      "bytes": 9395,
+      "sha256": "efd347c237876b60ab2f1633a411ce9012f9352652d9b59a115f2c962979c92b"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/protocol/docs/contracts/owner/personal-workspace-history.schema.json",
+      "bytes": 9395,
+      "sha256": "efd347c237876b60ab2f1633a411ce9012f9352652d9b59a115f2c962979c92b"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/protocol/src/owner-contracts.ts",
+      "bytes": 2702,
+      "sha256": "d766f178b997f4a555bbd74d6c9abfec8dcd67ac14f77a3baf89ee2cef448b33"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/protocol/src/owner-schema-runtime.ts",
+      "bytes": 2714,
+      "sha256": "026226788b801e41d46c0a4ceb9275b4dcf24df3e17783dd4455a9c841debcf5"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/protocol/src/personal-workspace.ts",
+      "bytes": 1111,
+      "sha256": "75cfb7fa9f1d3dfe8a464d1059bc8993e647f0955d48125305ec96ed7675c588"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/protocol/src/types.ts",
+      "bytes": 11900,
+      "sha256": "5d796d32a0922b9a8db0e0266414d98b96b29af12c4095fbca16d48b2bcb9249"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/original/scripts/api-index.ts",
+      "bytes": 27079,
+      "sha256": "664d43e8e08593c528b5ec104ceca309a7a9e2622a6ae99c1ea16e393e3d7d6b"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064221849904Z-first-real-event.json",
+      "bytes": 149637,
+      "sha256": "6c093d08a020d56f5b76e9912af2adcad9be471dd3a0973ed35d7099fe9b9e74"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064221849904Z-first-real-event.log",
+      "bytes": 207,
+      "sha256": "4f36cc6121c7caa5a85ee8b8c536345c98dd3459d670b25171ab5c5ce01f2c9c"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064348816940Z-wired-types.json",
+      "bytes": 152063,
+      "sha256": "2a08336cf28b825437d2e67735c775a076fa7fc15999a24024a8d92b22821c22"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064348816940Z-wired-types.log",
+      "bytes": 55,
+      "sha256": "a7233bde6d7f62f07497c4c80bd7460964cd0b9e2f95a0edf161e6c0a9f2fe3d"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064619905721Z-actual-event-contracts.json",
+      "bytes": 154963,
+      "sha256": "45969598c568e8ac269b0acd349a50a3e9972869321fa4c3c00fbabf2d42befc"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064619905721Z-actual-event-contracts.log",
+      "bytes": 207,
+      "sha256": "a76cb94009d672eef605b036211c23f74604f9f0574069b2638fac63faf768a5"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064705336908Z-original-receipt-reconcile.json",
+      "bytes": 154994,
+      "sha256": "f57a067c4a991ec73c252c98a590bdff1eef028b92d40b8b0b857dd413c79132"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064705336908Z-original-receipt-reconcile.log",
+      "bytes": 219,
+      "sha256": "d51729207a1b8ed659fa8962cc108cba6576803bf048a1c24c5970435d845e32"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064835817939Z-event-failure-boundaries.json",
+      "bytes": 154996,
+      "sha256": "c97af5221877fcbd397059efb8a6820a4091c09d2c11cfc75c52d8eff71788b8"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064835817939Z-event-failure-boundaries.log",
+      "bytes": 943,
+      "sha256": "7aa654e81b42150e3190917d4590ebad3d73c08490abd51a9d57dbd90e494d6e"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064855636905Z-pause-diagnostic.json",
+      "bytes": 154985,
+      "sha256": "1c7399fa8a04dcd0c9e7a1c075b9d249556bc74f81bac41cd13e82be917254fa"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064855636905Z-pause-diagnostic.log",
+      "bytes": 1016,
+      "sha256": "13283e63ac8d81eeaee8d159e1edad9460c5e8ce7519b83f63ea537ce216d4a3"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064926867613Z-pause-real-ack-barrier.json",
+      "bytes": 154990,
+      "sha256": "8a125fd509a32b5269f3d04cc9d1186a97252be1c017552c06844162d9219bb9"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064926867613Z-pause-real-ack-barrier.log",
+      "bytes": 219,
+      "sha256": "bf57651fd8c09fa78a11f575e0c53ccc475ee77525c80a815f18e366347ee7b0"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064948606824Z-owner-contract-types.json",
+      "bytes": 154891,
+      "sha256": "338051b6628290ed5f5251a53d9c4f28afd57cc9400b8110be626b4d24fb1a64"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T064948606824Z-owner-contract-types.log",
+      "bytes": 38462,
+      "sha256": "34bc26400ab954490f6f84fb063c80d9e84007c2097906539911ef06ea3d89f2"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T065056287920Z-real-owner-http.json",
+      "bytes": 155657,
+      "sha256": "6217e261c2708c9e61f35b57e55b64d97b71c68e6a2702b1c71278ad037f4ccf"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T065056287920Z-real-owner-http.log",
+      "bytes": 232,
+      "sha256": "13179527ed8660dd7031cb044c7576924d510eef76185a4d645f5f3bd8427667"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T065135290683Z-type-overlay-resolution.json",
+      "bytes": 155567,
+      "sha256": "20e72ac9de5c0a588e5645e02c429a4770986be810ae52e1cd335c8ec13bc3fb"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T065135290683Z-type-overlay-resolution.log",
+      "bytes": 2725,
+      "sha256": "24b7637dc57b13c1e6065c754ea7473bcb7c0902e5878f369d5f998531e3bd51"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T065548384266Z-type-current.json",
+      "bytes": 155554,
+      "sha256": "d4b17ea7f7ed4bbde2069f9d79926bb95ed560a99ea4395b1d2537eba3168817"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T065548384266Z-type-current.log",
+      "bytes": 55,
+      "sha256": "c6f56b255739028ce627a56e70e4afc2a265fa62c0ed997ecd4731b49b154b2f"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T070054431615Z-projection-types.json",
+      "bytes": 159864,
+      "sha256": "9ec43eb195a15f0c60b1fd7283284640f89c1ad47ae5f05da5745aa686bafd43"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T070054431615Z-projection-types.log",
+      "bytes": 55,
+      "sha256": "f36cdfa8e0aa012666edfbaa40cf141635443ce46a86ce045531d8364ac2c44b"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T070118596380Z-event-web-types.json",
+      "bytes": 159879,
+      "sha256": "251679832f04b30eb1cf9d5befec54d9ae768c2bacb717134496e7a9b791f979"
+    },
+    {
+      "path": "artifacts/w10-anyvia-event-receiver-development/20261010T070118596380Z-event-web-types.log",
+      "bytes": 1199,
+      "sha256": "a4f1141002d4fe7ad0e08622b1b09b0866f9a12349d9555e559d8d8ac37c24de"
+    },
+    {
+      "path": "artifacts/w10-saydo-event-contract-export/event-types.ts",
+      "bytes": 5773,
+      "sha256": "fd24af66bd303748df85f089f25b96e4946df2bc2ea2ab4fd48cda86051b5890"
+    },
+    {
+      "path": "artifacts/w10-saydo-event-contract-export/export-event-contract.mts",
+      "bytes": 1638,
+      "sha256": "ef8c2e33a88a2e1180b5b36359f64d71243ea447cc5e67d2856d2c954e84405f"
+    },
+    {
+      "path": "artifacts/w10-saydo-event-contract-export/frozen-event-contract.json",
+      "bytes": 57359,
+      "sha256": "71658d5287774287d3f4b7944244aae9fd6ddeb48faf8a9ada7e8f5a4510df4f"
+    },
+    {
+      "path": "artifacts/w10-saydo-event-contract-export/manifest.json",
+      "bytes": 552,
+      "sha256": "27856d194eab0773470e36a21dc62b8a61685aa3bbc37eda030098ac384ce524"
+    },
+    {
+      "path": "artifacts/w10-saydo-event-contract-export/README.md",
+      "bytes": 1383,
+      "sha256": "9de954d5dd407533f9f0dd64af8d23c55111171accbcd21ea4d10b1e49d95533"
+    },
+    {
+      "path": "artifacts/w10-saydo-custody-frozen/custody-reviewed-20261010.bundle",
+      "bytes": 26733,
+      "sha256": "06abf8d158e2f046ba1fd869d0e5adb5965b22ab02db37ca3dafa1adb2ec2dea"
+    },
+    {
+      "path": "artifacts/w10-saydo-business-transport-frozen/sessions-reviewed-20261010.bundle",
+      "bytes": 32829,
+      "sha256": "92b4fe396f422e0ed11dbb7a160d87505df16e1e850da4df3c1240c5155815d9"
+    },
+    {
+      "path": "artifacts/w10-saydo-event-delivery-frozen/events-reviewed-20261010.bundle",
+      "bytes": 25925,
+      "sha256": "c176c145e1f8aa1803d4f0f0a27a71261d977239a0c97f2aa324502864e64547"
+    }
+  ],
+  "excluded": [
+    "temporary DB/SQLite sidecars",
+    "OS credentials/DPAPI materials/private keys",
+    "node_modules",
+    "native output",
+    "web runtime",
+    "schema-shape-debug.json"
+  ],
+  "reviewNeeded": true
+}

@@ -1,0 +1,6 @@
+{"historyPersisted":true,"testId":"UPGRADE.T08.731","officialOpenClaw":"2026.9.9","realSQLite":true,"realPersonalConnections":true,"productionPrivateConfiguration":true,"soleDispatchState":"unknown","callsReserved":1,"costReservedMicros":400640,"providerRequests":1,"model":"claude-haiku-4-5-20251001","maxTokens":128,"tools":[],"peer":"synthetic_local_tls_503","account":"not_run"}
+
+
+{"evidence": "/var/tmp/anyvia-openclaw-ledger-pceo7yll", "exitCode": 0, "nodeVersion": "v22.23.2"}
+
+

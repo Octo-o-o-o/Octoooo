@@ -13,6 +13,8 @@
 
 接入增量（2026-10-10 13:55）：SayDo受管状态会话代码406754b/证据c1cb44d已提交；真实Anyvia DPAPI/Vault与SayDo新建专用测试凭据分别保管密钥，两独立Windows进程完成严格状态往返及撤销拒绝，测试凭据已精确清理。Anyvia桥接仍为候选，Owner完整连接流程、原Case授权、四效果与B1未完成。ACK丢响应后的幂等顺序已由两路审查修订，事件接收继续实施。全量gate最新仍为2227通过/3跳过，不将后续候选当正式已验收。
 
+Mac交接（2026-10-10，用户要求先推送再换机继续）：正式SayDo Owner配对/DPAPI/严格合同/诊断/UI已提交；构建、lint、types、三浏览器3/3及实际独立Windows进程2/2通过。WebAuthn改为实际认证时加载，相关180通过/1跳过；不宣称关闭启动偶发根因。最近完整gate2240通过/9失败/3跳过，其中8项是遗漏固定运行入口的OpenSSL PATH；补正确环境定向177通过/1跳过，原红不删除。OpenClaw61路径、SayDo接收33路径、原生媒体与W12规则24路径最新候选已安全冻结但未正式合入；W11仅完成需求分解，未新增完整实现。完整接续入口：[MAC-CONTINUE.md](docs/implementation/2026-10-09/MAC-CONTINUE.md)。无RC/统一验收/上线，后续先按交接逐批集成而非重启W00。
+
 ## 恢复与基线
 
 - 初始源码 HEAD：`706e01b3c61cfb5fc6c380b6ff7c6ce88b9e7827`；基础实现检查点：`f6765851c569dda7601317b002c93df6f51f4397`。检索检查点：`27dae030706dc9994dd311ab61316a91256c4b94`。附件检查点：`218b56e93d6a3d8b47c4c873b1750ceadedf7642`；本机解锁/导出检查点 `070de009a99a602ec1414a177544ce14a3ea4a80`；Case 基础检查点 `c175d72d0a428c2016dfbcfb96e268fb309e013a`；责任项/本人结项/身份检查点 `0c414047c56df6585260114398c4243943c3965b`；后续Mandate仍在工作区，检查点不是验收候选或 RC。
@@ -39,7 +41,8 @@
 | W08 | in_progress | 实际Gemini/Cursor/Hermes ACP初始化；候选SDK/本人请求/sole Dispatch/Node与Fastify接线通过部分验证，工具隔离与完整执行未闭环 |
 | W09 | in_progress | 官方OpenCode真实schema/权限/历史游标、OpenClaw v4设备认证/只读health已验证；生产Server连接器、执行/恢复继续实施 |
 | W10 | in_progress | 独立Saydo基础ffd9137/df0a512已提交；后续Owner登记API/v38和签名身份新增8项，最新37联合测试通过；认证双采样修复独立复验1+1通过，受保护传输/当前Anyvia权威/留存与双产品装配未完成 |
-| W11—W12 | not_started | 按依赖推进；不得据底座或旧原型结项 |
+| W11 | not_started | 新需求已拆分，有限代表与维护AI尚未实施 |
+| W12 | in_progress | 24路径注意力候选已冻结，14服务/HTTP/轮换及types通过；UI未通过、未正式合入 |
 | W13 | in_progress | 受控执行宿主隔离、实际Codex/授权relay增量；正式任务闸门尚未解除 |
 | W14 | in_progress | Windows/Mac owned进程加密恢复候选实测已过；Windows GUI激活/黑屏阻塞；冷中断重跑已绿但原20s超时未定位；正式delivery依赖闭包T365已过，npm离线安装尚未验证 |
 | W15—W17 | not_started | 统一候选、完整回归与最终四角度审查/签名/日用观察/上线均未完成 |

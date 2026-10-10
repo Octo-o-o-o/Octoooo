@@ -1,0 +1,7 @@
+{
+  "scope": "New implementation handoff files and nested ZIP members <=25MB, depth<=3; bounded secret-pattern and sensitive-path check, not proof of no possible secret",
+  "files": 150,
+  "scannedMembers": 930,
+  "secretPatternPaths": [],
+  "sensitivePaths": []
+}

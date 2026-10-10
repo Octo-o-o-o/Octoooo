@@ -1,0 +1,61 @@
+Scope: all 6 workspace projects
+✓ Lockfile passes supply-chain policies (verified 20m ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+[WARN] Failed to create bin at C:\WorkSpace\Octoooo\node_modules\.bin\vitest. ENOENT: no such file or directory, chmod 'C:\WorkSpace\Octoooo\node_modules\.bin\vitest'
+Done in 924ms using pnpm v11.20.0
+$ vitest run --project node --maxWorkers=2 "tests/saydo-key-custody.test.ts" "tests/saydo-owner-gateway.test.ts" "tests/saydo-runtime-lifecycle.test.ts" "tests/acp-connections-http.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/acp-connections-http.test.ts (2 tests | 2 failed) 1732ms
+   × UPGRADE.T06.916 node Owner lifecycle diagnoses actual ACP child, keeps account/isolation unknown 921ms
+   × UPGRADE.T06.916 fastify Owner lifecycle diagnoses actual ACP child, keeps account/isolation unknown 809ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/acp-connections-http.test.ts > UPGRADE.T06.916 node Owner lifecycle diagnoses actual ACP child, keeps account/isolation unknown
+ FAIL  |node| tests/acp-connections-http.test.ts > UPGRADE.T06.916 fastify Owner lifecycle diagnoses actual ACP child, keeps account/isolation unknown
+AssertionError: expected { profiles: [ { …(8) }, { …(8) } ] } to match object { profiles: [ { …(2) } ] }
+
+- Expected
++ Received
+
+  {
+    "profiles": [
+      {
++       "binarySHA256": "0d0f5e39f9f3d9587bc19f73eab3c2c9c4903fd02d6dbf9c853dd81b3d95fad4",
++       "binaryVersion": "software-conformance-only",
++       "experimental": true,
++       "hostId": "synthetic-host",
+        "id": "synthetic-acp",
++       "mode": "local_personal",
+        "provider": "generic-acp",
++       "schemaDigest": "6449a87a3b3c42aa0abd30033fc9bd3236cd785078ad084ce3675766be09109e",
++     },
++     {
++       "binarySHA256": null,
++       "binaryVersion": "anyvia-saydo-personal-context/1",
++       "experimental": true,
++       "hostId": "local-windows",
++       "id": "saydo-local-pipe",
++       "mode": "local_personal",
++       "provider": "saydo-local-pipe",
++       "schemaDigest": "sha256:bb3a98e4051698353e5edbf923549a31f99ceefce74e8d2f952f7651a7f02e89",
+      },
+    ],
+  }
+
+ ❯ tests/acp-connections-http.test.ts:12:795
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  2 failed | 22 passed (24)
+   Start at  14:29:37
+   Duration  16.44s (transform 5.98s, setup 3.08s, import 14.78s, tests 11.39s, environment 1ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

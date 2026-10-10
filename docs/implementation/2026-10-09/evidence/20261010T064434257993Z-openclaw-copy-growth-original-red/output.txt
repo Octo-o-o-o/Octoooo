@@ -1,0 +1,24 @@
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /exceeded registered bytes/. Input:
+
+'Error: OpenClaw closure contents changed'
+
+    at async file:///var/tmp/anyvia-growing-run-y72ijkk8/growing-source.mjs:21:2 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: Error: OpenClaw closure contents changed
+      at verifyOpenClawClosure (file:///var/tmp/anyvia-growing-run-y72ijkk8/closure.mjs:95:148)
+      at async waitForActual (node:assert:646:5)
+      at async strict.rejects (node:assert:769:25)
+      at async file:///var/tmp/anyvia-growing-run-y72ijkk8/growing-source.mjs:21:2,
+  expected: /exceeded registered bytes/,
+  operator: 'rejects',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
+

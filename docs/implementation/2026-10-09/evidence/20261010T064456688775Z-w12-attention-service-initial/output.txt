@@ -1,0 +1,82 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w11-w12-development/tests/personal-attention.test.ts (4 tests | 4 failed) 628ms
+   × UPGRADE.T09.106 actual migration defaults disabled and source read/later preserves obligation 209ms
+   × UPGRADE.T09.107 notification admission budget is atomic durable and not refunded by source deletion 143ms
+   × UPGRADE.T09.108 audit failures rollback permission and admission without touching original pending 137ms
+   × UPGRADE.T09.109 clock rollback blocks expansion but permits disabling; lock and stale boundary refuse 138ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w11-w12-development/tests/personal-attention.test.ts > UPGRADE.T09.106 actual migration defaults disabled and source read/later preserves obligation
+ClientError: 缺少或无效的原始资料写入边界
+ ❯ PersonalVault.assertOwnerWriteBoundary apps/gateway/src/adapters/sqlite/personal-vault.ts:514:13
+    512|       typeof expected.nodeId !== "string" || !expected.nodeId || expec…
+    513|       ![expected.authorityEpoch, expected.vaultGeneration, expected.re…
+    514|       throw new ClientError("缺少或无效的原始资料写入边界", 400);
+       |             ^
+    515|     const current = this.status();
+    516|     if (current.state !== "unlocked") throw new ClientError("请先解锁个人资料库…
+ ❯ Function.<anonymous> artifacts/w11-w12-development/candidate/apps/gateway/src/adapters/sqlite/personal-attention.ts:34:15
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w11-w12-development/candidate/apps/gateway/src/adapters/sqlite/personal-attention.ts:43:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ PersonalAttention.savePolicy artifacts/w11-w12-development/candidate/apps/gateway/src/adapters/sqlite/personal-attention.ts:33:21
+ ❯ artifacts/w11-w12-development/tests/personal-attention.test.ts:10:297
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  artifacts/w11-w12-development/tests/personal-attention.test.ts > UPGRADE.T09.107 notification admission budget is atomic durable and not refunded by source deletion
+ClientError: 缺少或无效的原始资料写入边界
+ ❯ PersonalVault.assertOwnerWriteBoundary apps/gateway/src/adapters/sqlite/personal-vault.ts:514:13
+    512|       typeof expected.nodeId !== "string" || !expected.nodeId || expec…
+    513|       ![expected.authorityEpoch, expected.vaultGeneration, expected.re…
+    514|       throw new ClientError("缺少或无效的原始资料写入边界", 400);
+       |             ^
+    515|     const current = this.status();
+    516|     if (current.state !== "unlocked") throw new ClientError("请先解锁个人资料库…
+ ❯ Function.<anonymous> artifacts/w11-w12-development/candidate/apps/gateway/src/adapters/sqlite/personal-attention.ts:34:15
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w11-w12-development/candidate/apps/gateway/src/adapters/sqlite/personal-attention.ts:43:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ PersonalAttention.savePolicy artifacts/w11-w12-development/candidate/apps/gateway/src/adapters/sqlite/personal-attention.ts:33:21
+ ❯ artifacts/w11-w12-development/tests/personal-attention.test.ts:11:172
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  artifacts/w11-w12-development/tests/personal-attention.test.ts > UPGRADE.T09.108 audit failures rollback permission and admission without touching original pending
+AssertionError: expected [Function] to throw error including 'audit fault' but got '缺少或无效的原始资料写入边界'
+
+Expected: "audit fault"
+Received: "缺少或无效的原始资料写入边界"
+
+ ❯ artifacts/w11-w12-development/tests/personal-attention.test.ts:12:415
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  artifacts/w11-w12-development/tests/personal-attention.test.ts > UPGRADE.T09.109 clock rollback blocks expansion but permits disabling; lock and stale boundary refuse
+ClientError: 缺少或无效的原始资料写入边界
+ ❯ PersonalVault.assertOwnerWriteBoundary apps/gateway/src/adapters/sqlite/personal-vault.ts:514:13
+    512|       typeof expected.nodeId !== "string" || !expected.nodeId || expec…
+    513|       ![expected.authorityEpoch, expected.vaultGeneration, expected.re…
+    514|       throw new ClientError("缺少或无效的原始资料写入边界", 400);
+       |             ^
+    515|     const current = this.status();
+    516|     if (current.state !== "unlocked") throw new ClientError("请先解锁个人资料库…
+ ❯ Function.<anonymous> artifacts/w11-w12-development/candidate/apps/gateway/src/adapters/sqlite/personal-attention.ts:34:15
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w11-w12-development/candidate/apps/gateway/src/adapters/sqlite/personal-attention.ts:43:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ PersonalAttention.savePolicy artifacts/w11-w12-development/candidate/apps/gateway/src/adapters/sqlite/personal-attention.ts:33:21
+ ❯ artifacts/w11-w12-development/tests/personal-attention.test.ts:13:166
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 6 passed (10)
+   Start at  14:45:09
+   Duration  1.84s (transform 369ms, setup 0ms, import 813ms, tests 651ms, environment 0ms)
+

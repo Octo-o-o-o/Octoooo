@@ -1,0 +1,16 @@
+Scope: all 6 workspace projects
+✓ Lockfile passes supply-chain policies (verified 35m ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 983ms using pnpm v11.20.0
+$ vitest run --config vitest.browser.config.ts "tests/saydo-owner-ui.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  3 passed (3)
+      Tests  3 passed (3)
+   Start at  14:43:59
+   Duration  33.65s (transform 7.56s, setup 421ms, import 22.22s, tests 10.19s, environment 0ms)
+

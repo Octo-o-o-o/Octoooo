@@ -1,0 +1,6 @@
+{"testId":"UPGRADE.T08.725","officialOpenClaw":"2026.9.9","realSQLite":true,"realPersonalConnections":true,"productionPrivateConfiguration":true,"soleDispatchState":"unknown","callsReserved":1,"costReservedMicros":400640,"providerRequests":0,"tools":[],"peer":"synthetic_local_tls_503","account":"not_run"}
+
+
+{"evidence": "/var/tmp/anyvia-openclaw-ledger-_6qjplj2", "exitCode": 0, "nodeVersion": "v22.23.2"}
+
+

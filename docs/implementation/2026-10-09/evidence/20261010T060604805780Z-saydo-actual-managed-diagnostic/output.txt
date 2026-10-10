@@ -1,0 +1,21 @@
+C:\WorkSpace\Octoooo\artifacts\w10-anyvia-bridge-development\diagnostic-native.mts:23
+ async function wait(kind:string){for(;;){const index=queue.findIndex(m=>m.kind===kind);if(index>=0)return queue.splice(index,1)[0];if(exited)throw Error('peer exited '+stderr);await new Promise<void>(resolve=>{wake=resolve;});}}
+                                                                                                                                                    ^
+
+Error: peer exited C:\WorkSpace\Octoooo\artifacts\w10-anyvia-bridge-development\diagnostic-peer.mts:2
+import {createWin32PersonalPipe,processBirth} from 'file:///C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/platform/src/win32.ts';
+                                ^
+SyntaxError: The requested module 'file:///C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/platform/src/win32.ts' does not provide an export named 'processBirth'
+    at ModuleJob._instantiate (node:internal/modules/esm/module_job:226:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:335:5)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.23.2
+
+    at wait (C:\WorkSpace\Octoooo\artifacts\w10-anyvia-bridge-development\diagnostic-native.mts:23:149)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async <anonymous> (C:\WorkSpace\Octoooo\artifacts\w10-anyvia-bridge-development\diagnostic-native.mts:26:85)
+
+Node.js v22.23.2

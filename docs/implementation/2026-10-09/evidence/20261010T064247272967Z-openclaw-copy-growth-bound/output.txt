@@ -1,0 +1,17 @@
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missing expected rejection.
+    at async file:///var/tmp/anyvia-growing-run-l1gbac35/growing-source.mjs:19:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: /exceeded registered bytes/,
+  operator: 'rejects',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
+

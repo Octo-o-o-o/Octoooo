@@ -43031,9 +43031,70 @@
         "W05",
         "W06"
       ],
-      "code": [],
-      "composition": [],
-      "tests": [],
+      "code": [
+        "apps/gateway/src/adapters/saydo/connection-runtime.ts",
+        "apps/web/src/owner/personal-saydo-connection.tsx"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-saydo-http.ts"
+      ],
+      "tests": [
+        {
+          "id": "UPGRADE.T08.806",
+          "path": "tests/saydo-key-custody.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/Vault/Windows DPAPI；Owner HTTP或浏览器",
+          "precondition": "Node22 Windows；临时数据，无日用账号",
+          "action": "Owner配对及原权限版本失效，详见原断言",
+          "faultPoint": "暂停、锁定或错误协议形状",
+          "expectedLocalState": "拒绝旧授权；不泄露私钥；本地记录可撤销",
+          "expectedRemoteEffect": "无任务授权；源端撤销可未知",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T064747164883Z-saydo-owner-production-fixed-gate"
+          ],
+          "observedTestSourceHash": "56b6d0a8ab7b4e043d4404b9728a52ad835128f0c105232aa0621f052d2f79bd",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.828",
+          "path": "tests/saydo-owner-gateway.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/Vault/Windows DPAPI；Owner HTTP或浏览器",
+          "precondition": "Node22 Windows；临时数据，无日用账号",
+          "action": "Owner配对及原权限版本失效，详见原断言",
+          "faultPoint": "暂停、锁定或错误协议形状",
+          "expectedLocalState": "拒绝旧授权；不泄露私钥；本地记录可撤销",
+          "expectedRemoteEffect": "无任务授权；源端撤销可未知",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T064747164883Z-saydo-owner-production-fixed-gate"
+          ],
+          "observedTestSourceHash": "46aa3a46cf0f2c3864cd2079126533e8b32de778aeea229464b44c1474cd3f44",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.829",
+          "path": "tests/saydo-owner-ui.test.ts",
+          "result": "pass",
+          "fixture": "隔离真实SQLite/Vault/Windows DPAPI；Owner HTTP或浏览器",
+          "precondition": "Node22 Windows；临时数据，无日用账号",
+          "action": "Owner配对及原权限版本失效，详见原断言",
+          "faultPoint": "暂停、锁定或错误协议形状",
+          "expectedLocalState": "拒绝旧授权；不泄露私钥；本地记录可撤销",
+          "expectedRemoteEffect": "无任务授权；源端撤销可未知",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T070207190259Z-mac-handoff-saydo-browser"
+          ],
+          "observedTestSourceHash": "348c07d7f2b17f9972b479e70a0f7b7f37423623bb393ab4a8d3c606cd28ecdf",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
@@ -43094,7 +43155,9 @@
         "20261010T050438600054Z-saydo-custody-complete-types",
         "20261010T053156455200Z-saydo-anyvia-custody-frozen-ten",
         "20261010T053952126233Z-saydo-anyvia-business-schema-differential",
-        "20261010T054516930281Z-saydo-anyvia-committed-components-status"
+        "20261010T054516930281Z-saydo-anyvia-committed-components-status",
+        "20261010T065626013708Z-saydo-formal-native-diagnostic",
+        "20261010T070207190259Z-mac-handoff-saydo-browser"
       ],
       "blockers": [],
       "externalImplementationCheckpoint": {
@@ -43118,7 +43181,7 @@
         "custodyCheckpoint": "docs/implementation/2026-10-09/evidence/w10-saydo/committed-custody.json",
         "sessionsCheckpoint": "docs/implementation/2026-10-09/evidence/w10-saydo/committed-sessions.json"
       },
-      "implementationNote": "SayDo supervised Windows status sessions committed and actual independent Anyvia DPAPI/Vault client interoperability verified with isolated public unknown-operation fixture. Full Owner connection journey, current Anyvia Case authority, four effects and B1 remain unfinished.",
+      "implementationNote": "Mac接续范围、候选与限制见 docs/implementation/2026-10-09/MAC-CONTINUE.md；未结项。",
       "anyviaBridgeCandidateCheckpoint": "docs/implementation/2026-10-09/evidence/w10-anyvia-bridge/business-checkpoint.json"
     },
     {
@@ -43169,7 +43232,7 @@
       "id": "W12",
       "title": "注意力与跨时间",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/05-完整实施步骤与测试验收.md",
@@ -43202,8 +43265,12 @@
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261010T070102492861Z-w12-attention-services-rotation",
+        "20261010T070215361329Z-w12-attention-final-types"
+      ],
+      "blockers": [],
+      "implementationNote": "Mac接续范围、候选与限制见 docs/implementation/2026-10-09/MAC-CONTINUE.md；未结项。"
     },
     {
       "id": "W13",

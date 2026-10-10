@@ -1,0 +1,59 @@
+$ vitest run --config vitest.browser.config.ts "tests/saydo-owner-ui.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/saydo-owner-ui.test.ts (1 test | 1 failed) 1570ms
+   × UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys 1569ms
+ ❯ |firefox| tests/saydo-owner-ui.test.ts (1 test | 1 failed) 4351ms
+   × UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys 4350ms
+ ❯ |webkit| tests/saydo-owner-ui.test.ts (1 test | 1 failed) 2407ms
+   × UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys 2406ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/saydo-owner-ui.test.ts > UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys
+Error: locator.fill: Error: strict mode violation: getByLabel('连接名称', { exact: true }) resolved to 2 elements:
+    1) <input value="" maxlength="100"/> aka getByRole('region', { name: '独立消费产品连接' }).getByLabel('连接名称')
+    2) <input value="" maxlength="100"/> aka getByRole('group', { name: '添加受管实例' }).getByLabel('连接名称')
+
+Call log:
+[2m  - waiting for getByLabel('连接名称', { exact: true })[22m
+
+ ❯ tests/saydo-owner-ui.test.ts:25:326
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |firefox| tests/saydo-owner-ui.test.ts > UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys
+Error: locator.fill: Error: strict mode violation: getByLabel('连接名称', { exact: true }) resolved to 2 elements:
+    1) <input value="" maxlength="100"/> aka getByRole('region', { name: '独立消费产品连接' }).getByLabel('连接名称')
+    2) <input value="" maxlength="100"/> aka getByRole('group', { name: '添加受管实例' }).getByLabel('连接名称')
+
+Call log:
+[2m  - waiting for getByLabel('连接名称', { exact: true })[22m
+
+ ❯ tests/saydo-owner-ui.test.ts:25:326
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |webkit| tests/saydo-owner-ui.test.ts > UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys
+Error: locator.fill: Error: strict mode violation: getByLabel('连接名称', { exact: true }) resolved to 2 elements:
+    1) <input value="" maxlength="100"/> aka getByRole('region', { name: '独立消费产品连接' }).getByLabel('连接名称')
+    2) <input value="" maxlength="100"/> aka getByRole('group', { name: '添加受管实例' }).getByLabel('连接名称')
+
+Call log:
+[2m  - waiting for getByLabel('连接名称', { exact: true })[22m
+
+ ❯ tests/saydo-owner-ui.test.ts:25:326
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed (3)
+   Start at  14:40:35
+   Duration  32.70s (transform 8.37s, setup 316ms, import 23.46s, tests 8.33s, environment 0ms)
+
+[ELIFECYCLE] Command failed with exit code 1.
