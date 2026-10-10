@@ -5,6 +5,12 @@ struct AnyviaShortcuts: AppShortcutsProvider {
     #if os(iOS)
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
+            intent: OpenPersonalDraftIntent(),
+            phrases: ["用 \(.applicationName) 打开本机草稿"],
+            shortTitle: "本机草稿",
+            systemImageName: "square.and.pencil"
+        )
+        AppShortcut(
             intent: AskAnyviaIntent(),
             phrases: ["问 \(.applicationName)", "Ask \(.applicationName)"],
             shortTitle: "问 Anyvia",

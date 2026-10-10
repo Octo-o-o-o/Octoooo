@@ -950,9 +950,12 @@ private final class SpeechAudioInput: @unchecked Sendable {
 
 @MainActor
 final class SpeechCapture: ObservableObject {
+    private static var activeCapture: UUID?
+    private var captureToken: UUID?
     @Published private(set) var liveTranscript = ""
     /// 识别以错误收尾（非取消）时置位；自动提交路径据此丢弃结果。
     @Published private(set) var recognitionFailed = false
+    @Published private(set) var recognitionFinal = false
     private var recognizer = SFSpeechRecognizer(locale: Locale(identifier: "zh-CN"))
     private var request: SpeechAudioInput?
     private var task: SFSpeechRecognitionTask?
@@ -964,7 +967,12 @@ final class SpeechCapture: ObservableObject {
     private var ownsAudioSession = false
     private var tapInstalled = false
 
-    func start() async throws {
+    func start(onDeviceOnly: Bool = false) async throws {
+        if onDeviceOnly && recognizer?.supportsOnDeviceRecognition != true { throw URLError(.unsupportedURL) }
+        guard Self.activeCapture == nil else { throw URLError(.resourceUnavailable) }
+        let token=UUID();Self.activeCapture=token;captureToken=token
+        var completedStart=false
+        defer { if !completedStart && captureToken == token { _ = stop() } }
         captureGeneration += 1
         let generation = captureGeneration
         let granted = await withCheckedContinuation { continuation in
@@ -984,11 +992,14 @@ final class SpeechCapture: ObservableObject {
         transcript = ""
         liveTranscript = ""
         recognitionFailed = false
+        recognitionFinal = false
         let request = SpeechAudioInput()
+        request.request.requiresOnDeviceRecognition = onDeviceOnly
         request.request.shouldReportPartialResults = true
         self.request = request
         let session = AVAudioSession.sharedInstance()
         ownsAudioSession = AudioCoordinator.shared.claim(.recording)
+        if onDeviceOnly && !ownsAudioSession { throw URLError(.cannotConnectToHost) }
         try session.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .allowBluetooth])
         try session.setActive(true, options: .notifyOthersOnDeactivation)
         let input = engine.inputNode
@@ -1001,15 +1012,19 @@ final class SpeechCapture: ObservableObject {
         try engine.start()
         task = recognizer?.recognitionTask(with: request.request) { @Sendable [weak self] result, error in
             let text = result?.bestTranscription.formattedString
-            let finished = result?.isFinal == true || error != nil
+            let isFinal = result?.isFinal == true
+            let finished = isFinal || error != nil
             Task { @MainActor [weak self] in
                 guard let self, self.captureGeneration == generation else { return }
+                if onDeviceOnly, let text, text.utf8.count > 16384 { self.recognitionFailed=true; _ = self.stop(); return }
                 if let text { self.transcript = text; self.liveTranscript = text }
+                if isFinal { self.recognitionFinal = true }
                 if error != nil { self.recognitionFailed = true }
-                if finished, self.finalText != nil { _ = self.stop() }
+                if finished && (self.finalText != nil || onDeviceOnly) { _ = self.stop() }
             }
         }
         started = true
+        completedStart = true
     }
 
     func finish() async -> String {
@@ -1024,6 +1039,7 @@ final class SpeechCapture: ObservableObject {
         }
     }
     func stop() -> String {
+        if let token=captureToken,Self.activeCapture==token{Self.activeCapture=nil};captureToken=nil
         captureGeneration += 1
         finishTimeout?.cancel(); finishTimeout = nil
         let waiter = finalText; finalText = nil

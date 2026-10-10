@@ -20,6 +20,8 @@ struct SurfaceView: View {
     @State private var inputExpanded = false
     @State private var inputPermission = ""
     @State private var inputConsent = false
+    @ObservedObject private var personalEntry=PersonalDraftEntry.shared
+    @State private var entryInboxVisible=false
     @State private var idleTick = 0
     #else
     @State private var settings = false
@@ -91,6 +93,9 @@ struct SurfaceView: View {
             }
             if store.connected { stage.armHitl(store); Task { await stage.reloadAvatar() } }
         }
+        .onChange(of:personalEntry.pending,initial:true){_,_ in openPersonalEntry()}
+        .onChange(of:scenePhase){_,phase in if phase == .active{openPersonalEntry()}}
+        .onChange(of:tab){_,value in if value != .inbox{entryInboxVisible=false}}
         .onChange(of: store.connected) { _, connected in
             if connected { stage.armHitl(store); Task { await stage.reloadAvatar() } }
             else { stage.resetLink() }
@@ -158,7 +163,7 @@ struct SurfaceView: View {
         }
     }
 
-    private var visibleTabs: [SurfaceTab] { pages.visible }
+    private var visibleTabs: [SurfaceTab] { entryInboxVisible && !pages.visible.contains(.inbox) ? pages.visible+[.inbox] : pages.visible }
 
     // 目标页被反选时回落到第一个可见页；设置页恒可见兜底。
     private func coerceTab(_ wanted: SurfaceTab) -> SurfaceTab {
@@ -275,10 +280,18 @@ struct SurfaceView: View {
         }
     }
 
+    private func openPersonalEntry(){
+        guard scenePhase == .active,let request=personalEntry.pending else{return}
+        voice=false;store.agentConversationID=nil;entryInboxVisible=true;tab = .inbox
+        inputExpanded=true;inputConsent=false;inputPermission="";idleTick=0
+        personalEntry.consume(request)
+    }
+
     private var personalInputPane: some View {
         DisclosureGroup("本机草稿与明确授权的任务输入",isExpanded:$inputExpanded) {
             VStack(alignment:.leading,spacing:8) {
                 Text(store.personalInputStatus).font(.caption)
+                PersonalVoiceDraftPane(store:store,onEdit:{inputConsent=false})
                 TextEditor(text:Binding(get:{store.personalInputText},set:{store.editPersonalInput($0);inputConsent=false}))
                     .frame(minHeight:90,maxHeight:140).accessibilityLabel("本机加密文字草稿")
                     .disabled(store.personalInputBusy || store.personalInputHasRequest)
@@ -302,7 +315,7 @@ struct SurfaceView: View {
                 Button("保存并发送一次原请求") {store.submitPersonalInput(permissionID:inputPermission);inputConsent=false}
                     .disabled(!store.connected || !inputConsent || inputPermission.isEmpty || store.personalInputText.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || store.personalInputBusy || store.personalInputHasRequest)
                 if store.personalInputHasRequest {Button("只读核对原请求") {store.reconcilePersonalInput()}.disabled(!store.connected || store.personalInputBusy)}
-                Text("离线可保留草稿；不会自动发送。图片、语音识别和新建事项尚未在此入口接通。手表不提供任务派发。").font(.caption2).foregroundStyle(.secondary)
+                Text("离线可保留草稿；不会自动发送。图片/音频附件、远端转写和新建事项尚未在此入口接通。手表不提供任务派发。").font(.caption2).foregroundStyle(.secondary)
             }.task {store.openPersonalInput()}
         }.padding(12).accessibilityIdentifier("personal-device-input")
         .onChange(of:scenePhase) {_,phase in
