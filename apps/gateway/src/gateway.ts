@@ -2,6 +2,7 @@ import {PersonalDevicePush} from "./gateway/personal-device-push.js";
 import type {PersonalDeviceInput} from "./gateway/personal-device-input.js";
 import type {PersonalDeviceAccess} from "./adapters/sqlite/personal-device-access.js";
 import { RuntimeWriterLease } from "./runtime-writer-lease.js";
+import { assertUpgradeGatewayStart } from "./upgrade-start-guard.js";
 import type {ControlledLinuxConnections} from "./gateway/controlled-host/controlled-linux-connections.js";
 import type {LinuxOpenCodeConnections} from './gateway/personal-opencode-linux.js';
 import type {ManagedOpenCodeInvocations,OpenCodeHostScopePort} from "./gateway/personal-opencode-managed.js";
@@ -426,6 +427,7 @@ export class Gateway {
     let openedDatabase: { readonly open: boolean } | undefined;
     let store: Store;
     try {
+      assertUpgradeGatewayStart(this.config.databasePath, this.config.upgradeMaintenance);
       store = new Store(this.config.databasePath, tracker, {
         deferInitializationCommit: true,
         providerInventoryPath: this.config.providerInventoryPath,

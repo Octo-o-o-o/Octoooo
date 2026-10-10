@@ -12,6 +12,12 @@ import { resolveManagedRuntimeEnv, pendingManagedRestore } from "./restore-runti
 import { RuntimeWriterLease } from "./runtime-writer-lease.js";
 import { RestoreMaintenanceJournal } from "./restore-maintenance-journal.js";
 import { restoreMaintenanceCommand } from "./restore-maintenance-cli.js";
+import { importLegacyRuntimeCombination } from "./runtime-combination-legacy.js";
+import { captureCurrentNativeBootstrap } from "./native-bootstrap-observation.js";
+import { resolveCurrentNativeCombination, currentNativeCombinationSource } from "./native-runtime-combination.js";
+import { stageConfigurationRuntimeCombination, commitConfigurationRuntimeCombination } from "./runtime-combination-configuration.js";
+import { pendingRestoreCombinationPublication } from "./runtime-combination-restore.js";
+import { pendingManagedUpgrade } from "./upgrade-maintenance-status.js";
 import { ensurePrivateDirectory, readPrivateFileSync, writePrivateFileExclusive } from "./private-fs.js";
 import { loadRuntimeEnvFile } from "./runtime-env.js";
 import { redactErrorMessage } from "./redact.js";
@@ -23,7 +29,7 @@ async function main(): Promise<void> {
     console.log("Anyvia Gateway: anyvia [start|init|status|probe|describe|configure|owner-token|cli] [--home <directory>] [arguments]\nconfigure --port <1-65535> --session-scan <true|false>（停止后设置）\nstart 自动初始化并以前台方式运行；Ctrl+C 停止。默认数据目录 ~/.anyvia。\nowner-token 显式显示管理密钥；请仅在自己的终端运行。\nanyvia cli send hello：向本机网关发送一条消息。");
     return;
   }
-  if (!["start", "init", "status", "probe", "describe", "configure", "owner-token", "cli", "desktop-state", "restore-status", "restore-begin", "restore-prepare", "restore-verify", "restore-rollback"].includes(command)) throw new Error("未知命令；运行 anyvia --help");
+  if (!["start", "init", "status", "probe", "describe", "configure", "owner-token", "cli", "desktop-state", "upgrade-status", "upgrade-observe", "upgrade-adopt-current", "restore-status", "restore-begin", "restore-prepare", "restore-verify", "restore-rollback"].includes(command)) throw new Error("未知命令；运行 anyvia --help");
   let requestedHome: string | undefined;
   if (args[0] === "--home") {
     args.shift(); requestedHome = args.shift();
@@ -47,8 +53,28 @@ async function main(): Promise<void> {
   if (!runtime || runtime.platform !== process.platform || runtime.arch !== process.arch || runtime.abi !== process.versions.modules) {
     throw new Error("安装包与当前 OS/CPU/Node ABI 不匹配；请使用匹配的安装包及 Node 22。");
   }
+  if (command === "upgrade-status") {
+    console.log(JSON.stringify({pending:pendingManagedUpgrade(home)})); return;
+  }
+  // This guard prevents ordinary installer commands from selecting the old
+  // database during an unfinished upgrade. Narrow maintenance commands have
+  // their own journal CAS and shared home lease; no target execution exists yet.
+  if (command !== "restore-status" && pendingManagedUpgrade(home) !== null) {
+    throw new Error("升级维护尚未完成；资料已保留，请通过本机监督器核对后继续");
+  }
+  if (command === "upgrade-observe") {
+    if (pendingManagedRestore(home)) throw new Error("恢复维护尚未完成；不能重新捕获原运行组合");
+    console.log(JSON.stringify(captureCurrentNativeBootstrap(home,resolve(root),import.meta.url))); return;
+  }
+  if (command === "upgrade-adopt-current") {
+    if (existsSync(join(home,"runtime-selection.sqlite"))) throw new Error("运行组合已存在；请核对原任务，不重新捕获");
+    const receipt=captureCurrentNativeBootstrap(home,resolve(root),import.meta.url);
+    const selected=importLegacyRuntimeCombination(home,receipt.root,receipt.manifestSha256,receipt.manifestPath);
+    console.log(JSON.stringify({selectionId:selected.id,targetExecutionAuthorized:false,publisherVerified:false})); return;
+  }
   if (command === "restore-status") {
     let pending = pendingManagedRestore(home);
+    if (!pending && existsSync(join(home,"runtime-selection.sqlite"))) pending = pendingRestoreCombinationPublication(home);
     if (restoreOperation !== undefined) { const journal = new RestoreMaintenanceJournal(home); try { pending = journal.get(restoreOperation); } finally { journal.close(); } }
     console.log(JSON.stringify({ pending: pending === null ? null : { id: pending.id, revision: pending.revision, phase: pending.phase } }));
     return;
@@ -59,13 +85,15 @@ async function main(): Promise<void> {
       for await (const chunk of process.stdin) { const value = Buffer.from(chunk as Uint8Array); bytes += value.length; if (bytes > 8192) throw new Error("本机恢复请求过大"); chunks.push(value); }
       maintenanceInput = JSON.parse(Buffer.concat(chunks).toString("utf8"));
     }
-    console.log(JSON.stringify(await restoreMaintenanceCommand(command, home, root, maintenanceInput))); return;
+    const source=currentNativeCombinationSource(home,resolve(root),import.meta.url);
+    console.log(JSON.stringify(await restoreMaintenanceCommand(command, home, root, maintenanceInput,source?.source))); return;
   }
   if (restoreOperation !== undefined) {
     const pending = pendingManagedRestore(home);
     if (!pending || pending.id !== restoreOperation || pending.phase !== "started") throw new Error("恢复尚未进入受监督启动阶段");
   }
-  const envFile = resolveManagedRuntimeEnv(home, restoreOperation);
+  const combination = resolveCurrentNativeCombination(home,resolve(root),import.meta.url,restoreOperation);
+  const envFile = combination?.envFile ?? resolveManagedRuntimeEnv(home, restoreOperation);
   let saved = loadRuntimeEnvFile(envFile);
   if (!saved) {
     if (!["init", "start"].includes(command)) throw new Error("尚未初始化；先运行 anyvia init");
@@ -136,7 +164,7 @@ async function main(): Promise<void> {
     const temporary = join(lock, "gateway.env");
     let writerLease: RuntimeWriterLease | null = null;
     try {
-      writerLease = RuntimeWriterLease.acquire(config.databasePath);
+      if (!combination) writerLease = RuntimeWriterLease.acquire(config.databasePath);
       const original = readPrivateFileSync(envFile);
       const current = loadRuntimeEnvFile(envFile)!;
       const next = { ...current, ...updates };
@@ -153,7 +181,11 @@ async function main(): Promise<void> {
       if (readPrivateFileSync(envFile) !== original) throw new Error("配置已变更，请重新读取后再保存");
       writerLease?.assertCurrent();
       if (resolveManagedRuntimeEnv(home) !== envFile) throw new Error("当前配置已变化，请重新读取后核对");
-      if (envFile === join(home, "gateway.env")) renameSync(temporary, envFile);
+      if (combination) {
+        const intent=stageConfigurationRuntimeCombination(home,combination.selectionId,content,combination.source);
+        commitConfigurationRuntimeCombination(home,intent.id,intent.revision,combination.source);
+      }
+      else if (envFile === join(home, "gateway.env")) renameSync(temporary, envFile);
       else { const journal = new RestoreMaintenanceJournal(home); try { journal.saveConfiguration(envFile, createHash("sha256").update(original).digest("hex"), content); } finally { journal.close(); } }
     } finally { try { writerLease?.close(); } finally { rmSync(lock, { recursive: true }); } }
     console.log(JSON.stringify({ saved: true })); return;

@@ -13,6 +13,7 @@ import {migratePersonalDataOwner} from "./personal-data-owner-schema.js";
 import {migratePersonalAuthMaintenance} from "./personal-auth-maintenance-schema.js";
 import { migrateMandateReviewSchema } from "./mandate-review-schema.js";
 import type Database from "better-sqlite3";
+import {detachRestoredUpgradeWatermark} from "../../upgrade-write-watermark.js";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
@@ -21,6 +22,7 @@ export const personalObjects = [
  {table:"personal_device_input_submissions",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_device_grants",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_device_grant_versions",content:"encrypted_reference",restore:"retain"},
+  {table:"anyvia_upgrade_write_watermark",content:"metadata_only",restore:"quarantine"},
  ...personalWorkspaceObjects,
  {table:"personal_opencode_history",content:"encrypted_reference",restore:"retain"},
  {table:"personal_opencode_history_cursors",content:"metadata",restore:"retain"},
@@ -495,6 +497,7 @@ export function personalClockFloor(db: Database.Database): number {
 /** Restore never grants old action authority; unknown is not retryable. Called by the existing restore path. */
 export function quarantinePersonalWork(db: Database.Database): Record<string, number> {
   const changes: Record<string, number> = {};
+  changes.anyvia_upgrade_write_watermark=detachRestoredUpgradeWatermark(db);
   const exists = (table: string) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table);
   if(exists("personal_opencode_invocations"))changes.personal_opencode_invocations=db.prepare("UPDATE personal_opencode_invocations SET quarantined=1").run().changes;
   if(exists("personal_claude_invocations"))changes.personal_claude_invocations=db.prepare("UPDATE personal_claude_invocations SET quarantined=1").run().changes;

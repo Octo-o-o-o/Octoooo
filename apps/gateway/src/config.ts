@@ -51,6 +51,7 @@ export interface GatewayConfig {
   host: string;
   port: number;
   databasePath: string;
+  upgradeMaintenance?: { home: string; operationId: string };
   eventLogPath: string;
   providerInventoryPath: string;
   sourceToken: string;
@@ -316,6 +317,11 @@ export function loadConfig(
   const host = effectiveListenHost(env);
   const port = effectiveListenPort(env);
   const databasePath = resolve(cwd, env.OCTO_DB_PATH ?? "data/octoooo.sqlite");
+  let upgradeMaintenance: GatewayConfig["upgradeMaintenance"];
+  if (env.ANYVIA_UPGRADE_HOME !== undefined || env.ANYVIA_UPGRADE_OPERATION !== undefined) {
+    if (!env.ANYVIA_UPGRADE_HOME || !env.ANYVIA_UPGRADE_OPERATION || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/u.test(env.ANYVIA_UPGRADE_OPERATION)) throw new Error("Invalid captured upgrade runtime binding");
+    upgradeMaintenance = { home: resolve(cwd, env.ANYVIA_UPGRADE_HOME), operationId: env.ANYVIA_UPGRADE_OPERATION };
+  }
   const eventLogPath = resolve(cwd, env.OCTO_EVENT_LOG ?? "logs/events.jsonl");
   const providerInventoryPath = resolve(cwd, env.OCTO_DEVICES_PATH ?? "devices.yaml");
   const envFile = resolve(cwd, options.envFile ?? env.DOTENV_CONFIG_PATH ?? ".env");
@@ -331,6 +337,7 @@ export function loadConfig(
     externalConnectors: ExternalConnectors.fromFile(env.OCTO_CONNECTORS_FILE, env),
     externalSources: ExternalSources.fromFile(env.OCTO_SOURCE_CONNECTORS_FILE, env),
     serveWeb: env.OCTO_SERVE_WEB !== "false",
+    ...(upgradeMaintenance ? { upgradeMaintenance } : {}),
     allowedOrigins: parseAllowedOrigins(env.OCTO_WEB_ORIGINS),
     host,
     port,

@@ -577,6 +577,40 @@ export function prepareRestore(directory: string, destination: string): {
   }
 }
 
+/** Upgrade staging only; caller must first persist the destination reservation
+ * and prove the original writer stopped. Unlike backup recovery this preserves
+ * domain rows for target-runtime migration; it never starts a Gateway. */
+export function prepareUpgradeCopy(directory: string, destination: string): {
+  directory: string; databaseSha256: string; eventLogSha256: string;
+} {
+  const input = resolve(directory), output = resolve(destination);
+  const manifestEvidence = fileEvidence(join(input, "manifest.json"));
+  verifyBackup(directory);
+  const withinBackup = relative(input, output);
+  if (!withinBackup || (!isAbsolute(withinBackup) && withinBackup !== ".." && !withinBackup.startsWith(".." + sep))) throw new Error("升级副本不能位于原快照内");
+  if (inspectPersistentPath(output).exists) throw new Error("升级副本必须使用尚不存在的新目录");
+  const tracker = new PrivateCreationTracker();
+  try {
+    ensurePrivateDirectory(output, tracker);
+    const manifest = JSON.parse(readRegularFileSync(join(input, "manifest.json"))) as { attachments?: AttachmentBackupPin; files: Record<string, { bytes: number; sha256: string }> };
+    for (const name of ["octoooo.sqlite", "events.jsonl"] as const) {
+      const target = join(output, name);
+      copyRegularFileNoFollow(join(input, name), target, { tracker });
+      finalizeNewPrivateFile(target);
+      const actual = fileEvidence(target), expected = manifest.files[name];
+      if (!expected || actual.bytes !== expected.bytes || actual.sha256 !== expected.sha256) throw new Error("升级实际副本与原快照不一致");
+    }
+    const databasePath = join(output, "octoooo.sqlite");
+    // verifyBackup authenticated the copied SQLite inventory; exact database
+    // and manifest hashes bind the bytes without opening a new WAL reader.
+    if (manifest.attachments) copyAttachmentFiles(manifest.attachments, join(input, "attachments"), `${databasePath}.attachments`, tracker);
+    if (fileEvidence(join(input, "manifest.json")).sha256 !== manifestEvidence.sha256) throw new Error("升级复制期间快照清单变化");
+    return { directory: output, databaseSha256: fileEvidence(databasePath).sha256, eventLogSha256: fileEvidence(join(output, "events.jsonl")).sha256 };
+  } catch (error) {
+    rethrowAfterOwnedCleanup(tracker, error, "升级副本准备失败");
+  }
+}
+
 async function main(): Promise<void> {
   applyRuntimeEnv();
   const [command = "create", path, destination] = process.argv.slice(2);

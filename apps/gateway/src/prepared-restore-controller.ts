@@ -5,7 +5,7 @@ import {parse as parseEnv} from "dotenv";
 import type {GatewayConfig} from "./config.js";
 import {prepareRestore,verifyBackup} from "./backup.js";
 import {RuntimeWriterLease} from "./runtime-writer-lease.js";
-import {RestoreMaintenanceJournal,type RestoreOperation,type RestoredIdentity} from "./restore-maintenance-journal.js";
+import {RestoreMaintenanceJournal,type RestoreOperation,type RestoredIdentity,type RestoreSelectionLink} from "./restore-maintenance-journal.js";
 import {ensurePrivateDirectory,writePrivateFileExclusive,readPrivateFileSync,hashRegularFileNoFollow,assertSafeWritableFile} from "./private-fs.js";
 const digest=(text:string)=>createHash("sha256").update(text).digest("hex");
 function entry(key:string,value:string):string{
@@ -42,10 +42,10 @@ export class PreparedRestoreController {
   try{const row=copied.prepare("SELECT node_id AS nodeId,owner_id AS ownerId,authority_epoch AS authorityEpoch,vault_generation AS vaultGeneration,restriction_sequence AS restrictionSequence FROM personal_vault WHERE singleton=1").get() as RestoredIdentity|undefined;identity=row??{nodeId:null,ownerId:null,authorityEpoch:0,vaultGeneration:0,restrictionSequence:0};}finally{copied.close();}
   operation=this.journal.prepared(operation.id,operation.revision,actual.sha256,identity);return operation;
  }
- select(id:string,revision:number):RestoreOperation{
+ select(id:string,revision:number,link?:RestoreSelectionLink):RestoreOperation{
   this.lease.assertCurrent();const operation=this.journal.get(id);if(operation.phase!=="prepared"||operation.revision!==revision)throw Error("恢复副本状态已变化");
   const env=parseEnv(readPrivateFileSync(operation.candidateEnv)),expectedDatabase=join(dirname(operation.candidateEnv),"data","octoooo.sqlite");if(env.OCTO_DB_PATH!==expectedDatabase)throw Error("恢复数据库路径已变化");
   const staged=RuntimeWriterLease.acquire(expectedDatabase);if(!staged)throw Error("恢复数据库无持久身份");
-  try{staged.assertCurrent();assertSafeWritableFile(expectedDatabase);if(hashRegularFileNoFollow(expectedDatabase).sha256!==operation.preparedDatabaseHash)throw Error("准备后恢复数据库已变化；保留原资料，不切换");this.lease.assertCurrent();staged.assertCurrent();return this.journal.select(id,revision);}finally{staged.close();}
+  try{staged.assertCurrent();assertSafeWritableFile(expectedDatabase);if(hashRegularFileNoFollow(expectedDatabase).sha256!==operation.preparedDatabaseHash)throw Error("准备后恢复数据库已变化；保留原资料，不切换");this.lease.assertCurrent();staged.assertCurrent();return this.journal.select(id,revision,link);}finally{staged.close();}
  }
 }
