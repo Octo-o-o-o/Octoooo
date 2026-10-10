@@ -66,7 +66,9 @@ enum class SurfacePage(val id:String,val title:String,val glyph:String,val tabIn
 class MainActivity:ComponentActivity(){
     private lateinit var client:SurfaceClient
     private var sharedInput by mutableStateOf<String?>(null)
+    private var personalEntry by mutableStateOf<String?>(null)
     private fun captureSharedText(source:Intent?){
+        if(!BuildConfig.SMART_DISPLAY&&source?.action=="org.octoooo.r6.OPEN_PERSONAL_DRAFT"){personalEntry=java.util.UUID.randomUUID().toString();source.action=null;return}
         if(BuildConfig.SMART_DISPLAY||source?.action!=Intent.ACTION_SEND||source.type!="text/plain")return
         val text=PersonalSharedText.parse(source.action,source.type,runCatching{source.getCharSequenceExtra(Intent.EXTRA_TEXT)}.getOrNull(),BuildConfig.SMART_DISPLAY)
         // Never dereference EXTRA_STREAM, ClipData, URI grants or endpoint/token extras.
@@ -132,7 +134,7 @@ class MainActivity:ComponentActivity(){
                 if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)callback(true)
                 else{micCallback=callback;micPermission.launch(Manifest.permission.RECORD_AUDIO)}
             })
-            else SurfaceApp(model.client,onEnablePush={enablePush()},onDisablePush={disablePush()},onClearPairing={disablePush(true)},onRequestMic={callback->
+            else SurfaceApp(model.client,draftEntry=personalEntry,onEnablePush={enablePush()},onDisablePush={disablePush()},onClearPairing={disablePush(true)},onRequestMic={callback->
                 if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)callback(true)
                 else{micCallback=callback;micPermission.launch(Manifest.permission.RECORD_AUDIO)}
             })
@@ -144,7 +146,7 @@ class MainActivity:ComponentActivity(){
     }
 }
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun SurfaceApp(client:SurfaceClient,onEnablePush:()->Unit={},onDisablePush:()->Unit={},onClearPairing:()->Unit={},onRequestMic:(((Boolean)->Unit)->Unit)={}){
+@Composable fun SurfaceApp(client:SurfaceClient,draftEntry:String?=null,onEnablePush:()->Unit={},onDisablePush:()->Unit={},onClearPairing:()->Unit={},onRequestMic:(((Boolean)->Unit)->Unit)={}){
     val state by client.state.collectAsStateWithLifecycle()
     val speaker = remember { PresentationSpeaker() }
     var avatar by remember { mutableStateOf<Bitmap?>(null) }
@@ -177,6 +179,7 @@ class MainActivity:ComponentActivity(){
     var tab by rememberSaveable{mutableIntStateOf(0)}
     var selected by rememberSaveable{mutableStateOf<String?>(null)}
     var settings by rememberSaveable{mutableStateOf(false)}
+    LaunchedEffect(draftEntry){if(draftEntry!=null){tab=6;settings=false;selected=null}}
     var endpoint by rememberSaveable{mutableStateOf("")}
     var eink by rememberSaveable{mutableStateOf(false)}
     val ink=Color(0xFF0C111C);val blue=Color(0xFF779FFF)
@@ -198,7 +201,7 @@ class MainActivity:ComponentActivity(){
                 Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text("OCTOOOO",color=colors.primary,letterSpacing=3.sp);TextButton(onClick={settings=true},modifier=Modifier.testTag("settings")){Text("连接设置")}}
                 avatar?.let { Image(it.asImageBitmap(), "当前形象", Modifier.padding(start=20.dp).size(64.dp)) }
                 when(tab){
-                    6->PersonalSummaryScreen(client,state)
+                    6->PersonalSummaryScreen(client,state,draftEntry)
                     3->ConsumptionPane(client,state,!settings,display=false)
                     5->CompanionVoicePane(client,onRequestMic)
                     0->UsageScreen(state,eink){tab=if(!pages.isHidden(SurfacePage.Inbox))SurfacePage.Inbox.tabIndex else (pages.visible().firstOrNull{it!=SurfacePage.Settings}?:SurfacePage.Usage).tabIndex}
@@ -307,7 +310,7 @@ class MainActivity:ComponentActivity(){
 }
 internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attention" to "需要查看","idle" to "空闲","completed" to "已完成","failed" to "来源任务失败")[s]?:"未知"
 
-@Composable private fun PersonalSummaryScreen(client:SurfaceClient,state:SurfaceState){
+@Composable private fun PersonalSummaryScreen(client:SurfaceClient,state:SurfaceState,draftEntry:String?=null){
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(client,state.connected,state.mock){
         if(state.connected&&!state.mock)while(true){client.refreshPersonalSummaries();delay(8000)}
@@ -315,7 +318,7 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
     LaunchedEffect(Unit){while(true){now=System.currentTimeMillis();delay(500)}}
     DisposableEffect(client){onDispose{client.clearPersonalSummaries()}}
     LazyColumn(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-        if(!client.readonly&&!state.mock)item{PersonalInputPane(client)}
+        if(!client.readonly&&!state.mock)item{PersonalInputPane(client,draftEntry)}
         item{Text("本人共享给此设备的摘要",style=MaterialTheme.typography.titleLarge);Text(state.personalSummaryStatus)}
         state.personalSummaries.filter{it.expiresAt>now}.forEach{summary->
             items(summary.cases,key={summary.grantId+it.caseId}){entry->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){Text(entry.label,style=MaterialTheme.typography.titleMedium);Text("${entry.state} · 版本 ${entry.revision}");Text("只读；请在可信手机或电脑中打开 Anyvia 处理")}}}
@@ -324,7 +327,7 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
     }
 }
 
-@Composable private fun PersonalInputPane(client:SurfaceClient){
+@Composable private fun PersonalInputPane(client:SurfaceClient,draftEntry:String?=null){
     val controller=client.personalInput
     val input by controller.state.collectAsStateWithLifecycle()
     val context=LocalContext.current
@@ -332,6 +335,7 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
     var selected by remember {mutableStateOf("")}
     var consent by remember {mutableStateOf(false)}
     var expanded by remember {mutableStateOf(false)}
+    LaunchedEffect(draftEntry){if(draftEntry!=null){expanded=true;controller.open();consent=false;selected=""}}
     val unlock=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){controller.open();consent=false;selected=""}
     var speechText by remember{mutableStateOf("")}
     var speechStatus by remember{mutableStateOf("")}
