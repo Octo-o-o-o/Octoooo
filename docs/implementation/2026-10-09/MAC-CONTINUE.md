@@ -15,6 +15,15 @@ git lfs pull
 git switch -c work/anyvia-mac-continuation
 ```
 
+2026-10-10 再次核查 Windows 本地分支、worktree 和独立 clone，发现配套 SayDo W10 的 16 个提交此前只通过本仓 bundle 交接，尚未直接推到 SayDo 远端。本次已补推 `codex/anyvia-w10-20261010`，远端精确提交为 `8c0e067b3458369ce33a234c3879e309e5fee1fa`；没有合入 SayDo main。需要源端时，在新的独立目录取得：
+
+```sh
+git clone --branch codex/anyvia-w10-20261010 git@github.com:Octo-o-o-o/SayDo.git SayDo-anyvia-mac
+git -C SayDo-anyvia-mac rev-parse HEAD
+```
+
+原 bundle 仍保留。核查详情见同目录 [REMOTE-COMPLETENESS-AUDIT.md](REMOTE-COMPLETENESS-AUDIT.md)，媒体 clone 的未提交源码已逐字节确认包含在候选包中。源码保存完整不等于候选已集成或跨平台验收通过。
+
 使用 Node 22.23.2、pnpm 11.20.0 与现有 lockfile 在 Mac 本机安装依赖。不得复制 Windows/其他 Mac 的 node_modules、原生输出、虚拟环境、数据库或秘密。`scripts/run-upgrade-source-check.py` 是 Windows 专用，Mac 不运行它也不照抄 Windows DLL/hash。在本机安装好 OpenSSL 后先做 `pnpm install --frozen-lockfile`、`pnpm build`、`pnpm typecheck`，再按平台检查测试；不要把 Windows 已通过算作 Mac 通过。首次运行必须使用独立临时数据路径、显式测试凭据和空配置，不读日用 `.env`。
 
 ## 正式树与候选边界
