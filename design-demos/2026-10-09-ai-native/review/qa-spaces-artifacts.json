@@ -1,0 +1,82 @@
+{
+  "date": "2026-10-09",
+  "scope": "UI fixtures only",
+  "checks": [
+    {
+      "test": "选设备自动进入Agent",
+      "pass": true
+    },
+    {
+      "test": "连续三级选择应用",
+      "pass": true
+    },
+    {
+      "test": "关闭取消临时目标变更",
+      "pass": true
+    },
+    {
+      "test": "未接通dot不回退内置模型",
+      "pass": true
+    },
+    {
+      "test": "主动创建空间默认为空",
+      "pass": true
+    },
+    {
+      "test": "新空间不混入统一空间成果",
+      "pass": true
+    },
+    {
+      "test": "切回空间恢复输入草稿",
+      "pass": true
+    },
+    {
+      "test": "成果文档只读预览",
+      "pass": true
+    },
+    {
+      "test": "成果文件实际触发下载",
+      "pass": true
+    },
+    {
+      "test": "修改要求绑定原Agent与成果版本",
+      "pass": true
+    },
+    {
+      "test": "视频缺文件不假装下载可用",
+      "pass": true
+    },
+    {
+      "test": "图片实际加载预览",
+      "pass": true
+    },
+    {
+      "test": "成果窄屏无横向溢出",
+      "pass": true
+    },
+    {
+      "test": "只指定设备可直接完成",
+      "pass": true
+    },
+    {
+      "test": "指定设备和Agent可直接完成",
+      "pass": true
+    },
+    {
+      "test": "手机连续选择无横向溢出",
+      "pass": true
+    },
+    {
+      "test": "默认与明确指定冲突不覆盖",
+      "pass": true
+    },
+    {
+      "test": "普通问答使用用户配置外部Agent",
+      "pass": true
+    },
+    {
+      "test": "新版无浏览器错误",
+      "pass": true
+    }
+  ]
+}

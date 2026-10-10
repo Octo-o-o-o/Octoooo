@@ -1,0 +1,118 @@
+{
+  "date": "2026-10-09",
+  "scope": "Fictional frontend interaction only, not production verification",
+  "checks": [
+    {
+      "test": "A/B共享草稿",
+      "pass": true
+    },
+    {
+      "test": "已读不消除待决",
+      "pass": true
+    },
+    {
+      "test": "不指定按语义路由",
+      "pass": true
+    },
+    {
+      "test": "提交受理答复分离",
+      "pass": true
+    },
+    {
+      "test": "续问固定原会话",
+      "pass": true
+    },
+    {
+      "test": "只指定设备，其余语义补齐",
+      "pass": true
+    },
+    {
+      "test": "指定设备和Agent不被语义覆盖",
+      "pass": true
+    },
+    {
+      "test": "三级指定保持精确目标",
+      "pass": true
+    },
+    {
+      "test": "指定离线设备不静默换目标",
+      "pass": true
+    },
+    {
+      "test": "选择后目标标签即时更新",
+      "pass": true
+    },
+    {
+      "test": "语义歧义需要澄清",
+      "pass": true
+    },
+    {
+      "test": "默认不覆盖显式指定",
+      "pass": true
+    },
+    {
+      "test": "默认模式补齐未指定目标",
+      "pass": true
+    },
+    {
+      "test": "语音转写可编辑且不自动发送",
+      "pass": true
+    },
+    {
+      "test": "对话保存资料且未披露",
+      "pass": true
+    },
+    {
+      "test": "保留手动添加资料",
+      "pass": true
+    },
+    {
+      "test": "对话创建事项草稿",
+      "pass": true
+    },
+    {
+      "test": "跨设备同账户计一次且未知不填零",
+      "pass": true
+    },
+    {
+      "test": "额度过期明确标示",
+      "pass": true
+    },
+    {
+      "test": "390px记录版无横向溢出",
+      "pass": true
+    },
+    {
+      "test": "390px总览版无横向溢出",
+      "pass": true
+    },
+    {
+      "test": "资料范围默认本次可明确改长期",
+      "pass": true
+    },
+    {
+      "test": "显式长期范围写入资料",
+      "pass": true
+    },
+    {
+      "test": "旧版原生请求仍拒绝批准",
+      "pass": true
+    },
+    {
+      "test": "768px总览无横向溢出",
+      "pass": true
+    },
+    {
+      "test": "768px记录无横向溢出",
+      "pass": true
+    },
+    {
+      "test": "1440px记录版无横向溢出",
+      "pass": true
+    },
+    {
+      "test": "浏览器无错误日志",
+      "pass": true
+    }
+  ]
+}

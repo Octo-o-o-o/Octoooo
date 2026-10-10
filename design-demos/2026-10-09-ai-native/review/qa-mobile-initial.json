@@ -1,0 +1,57 @@
+{
+  "scope": "首版手机/平板/手表实现的阶段验证；手机首页随后由 phone-first 替代",
+  "tests": [
+    {
+      "test": "语音终止进入可编辑草稿而非发送",
+      "pass": true
+    },
+    {
+      "test": "照片与文字保留同一草稿",
+      "pass": true
+    },
+    {
+      "test": "附图未确认不会发送",
+      "pass": true
+    },
+    {
+      "test": "图文请求记录但不冒称完成",
+      "pass": false
+    },
+    {
+      "test": "原生受理与完成分离",
+      "pass": false
+    },
+    {
+      "test": "平板直接输入后有发送入口",
+      "pass": true
+    },
+    {
+      "test": "相机拒绝有文字与相册退路",
+      "pass": true
+    },
+    {
+      "test": "本地PNG实际选择并预览",
+      "pass": true
+    },
+    {
+      "test": "图片能力不足不静默换Agent",
+      "pass": true
+    },
+    {
+      "test": "移除照片保留文字",
+      "pass": true
+    },
+    {
+      "test": "离线保留草稿不提交",
+      "pass": true
+    },
+    {
+      "test": "Siri模拟进入语音而非直接发送",
+      "pass": true
+    },
+    {
+      "test": "Android快捷设置进入具体输入动作",
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "checked_at_utc": "2026-10-09T06:21:18.646848+00:00",
+  "scope": "Documentation encoding, relative links, identifiers, source copies, JSON, archive integrity only; not product test results or semantic proof.",
+  "root_markdown_files": 11,
+  "review_files": 8,
+  "historical_archive_files": 517,
+  "source_copies_identical": true,
+  "identifiers_present": "R01-R22 W00-W17 T01-T16 SEC-01-10",
+  "result": "pass"
+}

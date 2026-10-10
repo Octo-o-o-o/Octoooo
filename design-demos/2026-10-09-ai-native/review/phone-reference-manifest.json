@@ -1,0 +1,38 @@
+[
+  {
+    "path": "docs/plan/2026-09-24-voice-ui-surface-alignment.md",
+    "sha256": "4182c52644cc13c5155d44d0197eb7ecf257d198423c922887ea624ccb30b566"
+  },
+  {
+    "path": "web/design-demos/anyvia-voice-pad/index.html",
+    "sha256": "5e42f5a1cd3a570c65dd0c03f99603c87432d45dac260324bd38e32eb2360ef4"
+  },
+  {
+    "path": "web/design-demos/passport/passport-unified.html",
+    "sha256": "e3631329cb40aabdddd052883e7619097714a04da7c84044b8aa70fa784a8930"
+  },
+  {
+    "path": "surfaces/linux/display/README.md",
+    "sha256": "6d7f1a2ec8ef42948284881e6c96e5d307963de98e0d9186836d6b90b197a1bb"
+  },
+  {
+    "path": "firmware/ai-passport/main/octo_ui.c",
+    "sha256": "4b53be10432bca96764e78d2589765f9c17382e3cb1c837bea2d3d62d157b605"
+  },
+  {
+    "path": "firmware/tab5/main/octo_theme.h",
+    "sha256": "2d91dd5c779f7a4857dfc0d112eee7b6844dae8abd0e68e3c60f92cd04d561ab"
+  },
+  {
+    "path": "docs/device-surface-kit/octoooo.fit-priority.md",
+    "sha256": "e1ea108b0b99128cde7fb988300e13da5bb17f2c11a421ba82c72b46764a96f8"
+  },
+  {
+    "path": "surfaces/mobile/apple/Intents/AnyviaShortcuts.swift",
+    "sha256": "2dc4091f09b5b577502b7b7b623abeaf0e4442d88f3bb879d759b6d56c783d22"
+  },
+  {
+    "path": "surfaces/mobile/apple/App/VoiceSheet.swift",
+    "sha256": "310b11ab2c23d68c07ac6f813998dde76c9fa6fd866cbf668df84c42962a6d90"
+  }
+]

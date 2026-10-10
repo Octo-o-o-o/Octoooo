@@ -1,0 +1,135 @@
+{
+  "scope": "Local UI demo, not backend/security/provider acceptance",
+  "browser": "Codex in-app browser",
+  "checkedAt": "2026-10-09T06:49:41.507Z",
+  "checks": [
+    {
+      "case": "WebMCP拒绝无效导航",
+      "pass": true
+    },
+    {
+      "case": "推断明确标记为待确认",
+      "pass": true
+    },
+    {
+      "case": "明确填写成为本人记录",
+      "pass": true
+    },
+    {
+      "case": "仅供本人不被描述为向Agent披露",
+      "pass": true
+    },
+    {
+      "case": "编辑保留原资料范围",
+      "pass": true
+    },
+    {
+      "case": "候选数量随确认更新",
+      "pass": true,
+      "note": "首次检查早于hash导航渲染；等待可见状态后复核通过"
+    },
+    {
+      "case": "暂停不冒充外部停止",
+      "pass": true
+    },
+    {
+      "case": "离线不能提交批准",
+      "pass": true
+    },
+    {
+      "case": "旧卡片不能批准变更收件人",
+      "pass": true
+    },
+    {
+      "case": "不核对关键事实不能提交",
+      "pass": true
+    },
+    {
+      "case": "决定记录与执行分离且摘要同步",
+      "pass": true
+    },
+    {
+      "case": "回执未知保持核对，不自动重发",
+      "pass": true
+    },
+    {
+      "case": "保存当时收件人与限制",
+      "pass": true
+    },
+    {
+      "case": "无辅助AI仍保留手动路径",
+      "pass": true
+    },
+    {
+      "case": "设备撤销有明确结果",
+      "pass": true
+    },
+    {
+      "case": "锁库不继续展示正文",
+      "pass": true
+    },
+    {
+      "case": "过期请求无批准入口",
+      "pass": true
+    },
+    {
+      "case": "390px手机无横向溢出",
+      "pass": true,
+      "dimensions": {
+        "client": 375,
+        "scroll": 375,
+        "viewport": 390
+      },
+      "note": "按可用布局宽度核对，排除垂直滚动条占位"
+    },
+    {
+      "case": "手机保留收件人文件及未核实限制",
+      "pass": true
+    },
+    {
+      "case": "键盘Escape可关闭弹窗",
+      "pass": true
+    },
+    {
+      "case": "代表依据区分读取与披露",
+      "pass": true
+    },
+    {
+      "case": "768px平板无横向溢出",
+      "pass": true,
+      "dimensions": {
+        "client": 753,
+        "scroll": 753,
+        "viewport": 768
+      },
+      "note": "按可用布局宽度核对，排除垂直滚动条占位"
+    },
+    {
+      "case": "新建事项保存草稿而不启动Agent",
+      "pass": true
+    },
+    {
+      "case": "1440px桌面无横向溢出",
+      "pass": true,
+      "dimensions": {
+        "client": 1425,
+        "scroll": 1425,
+        "viewport": 1440
+      },
+      "note": "按可用布局宽度核对，排除垂直滚动条占位"
+    },
+    {
+      "case": "回归视图保留未答责任",
+      "pass": true
+    },
+    {
+      "case": "最终WebMCP导航与可见页面一致",
+      "pass": true
+    },
+    {
+      "case": "只读工具拒绝额外参数",
+      "pass": true
+    }
+  ],
+  "consoleErrors": []
+}

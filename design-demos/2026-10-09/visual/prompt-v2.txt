@@ -1,0 +1,6 @@
+Edit the supplied Anyvia UI concept board. Preserve visual palette, overall desktop and mobile composition, and high fidelity. Correct ONLY the following content semantics and retain legible Chinese typography:
+1. In desktop "资料由你掌握", replace the absolute privacy claim paragraph with EXACT "存储位置和披露记录可查看，资料只在授权范围内使用。" Keep "本机保存 · 可导出".
+2. Lower-left floating memory card must be a direct stated preference, not an inferred personality label. Replace title with EXACT "先给结论，再展开依据". Replace quote with EXACT "先说结论，再给依据和不确定性。". Replace date/source line with EXACT "2026年10月8日 · 本人明确填写". Keep card eyebrow "记忆片段".
+3. Desktop main amber warning: EXACT "包含未公开报价，代表不能自行发送。" This is a representative limit, not absolute prohibition on owner's decision.
+4. Mobile primary button label "核对并批准本次" (indicates confirmation follows), keep reject and takeover and important unverified warning.
+5. Replace the tiny optional slogan low on left sidebar with "可暂停 · 可接管 · 可追溯". Do not add any new promises, automation, 100% security or guarantees. No UI arrows on action buttons. All other areas remain as close as possible to original. This is still a fictional visual concept, not actual product output.

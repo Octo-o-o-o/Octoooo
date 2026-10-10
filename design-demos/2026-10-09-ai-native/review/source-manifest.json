@@ -1,0 +1,74 @@
+[
+  {
+    "path": "C:\\WorkSpace\\Octoooo\\docs\\brand\\README.md",
+    "sha256": "65692b9b34df3f35995bdbc8f27403c3644624e2fdb45519b356b9151a5fc225"
+  },
+  {
+    "path": "C:\\WorkSpace\\Octoooo\\docs\\brand\\design-translation.md",
+    "sha256": "3e90349cdb243d37ff4b47c6f405f00e590e1a86644c75e3f6465dc8d89168a4"
+  },
+  {
+    "path": "C:\\WorkSpace\\Octoooo\\docs\\brand\\chart-style.md",
+    "sha256": "5b5e8e61c147f202401be02c774b883711b9cf08b8beda80985e3cb06b81a4cc"
+  },
+  {
+    "path": "C:\\WorkSpace\\Octoooo\\anyvia-site\\index.html",
+    "sha256": "7b39fce2ed16e9b86d8d3076bf6cae841b3b0362f20c7edeac6da8107556ed8c"
+  },
+  {
+    "path": "C:\\WorkSpace\\Octoooo\\docs\\plan\\2026-09-21-voice-project-conversations.md",
+    "sha256": "c9ed2e1c25c2a9cf485b1a5e7f4c47241a8ed579833db660864889849c4b709f"
+  },
+  {
+    "path": "C:\\WorkSpace\\Octoooo\\apps\\gateway\\src\\modules\\usage\\domain\\quota.ts",
+    "sha256": "51c6fe48c3b74eafce36338a23b4434bc101150ea800546fd12da1ab94f9691d"
+  },
+  {
+    "path": "C:\\WorkSpace\\Octoooo\\apps\\gateway\\src\\modules\\usage\\application\\quota-projection.ts",
+    "sha256": "50e57d8a7c03702522729f9a19a7fa37065594a1f8f10e2fc3db1e375270f54a"
+  },
+  {
+    "path": "C:\\Users\\satan\\Downloads\\Anyvia_Complete_Upgrade_2026-10-09\\00-总方案与完成定义.md",
+    "sha256": "2201992e701965234e4f63bdee0925f0e4b881c7d8245a2b8026939f15cabd01"
+  },
+  {
+    "path": "C:\\Users\\satan\\Downloads\\Anyvia_Complete_Upgrade_2026-10-09\\01-架构数据安全与技术栈.md",
+    "sha256": "fff8a5952e0ea509968007c88080912adce5f42b771b27b10cfc121efeb52222"
+  },
+  {
+    "path": "C:\\Users\\satan\\Downloads\\Anyvia_Complete_Upgrade_2026-10-09\\02-外部Agent连接与协议研究.md",
+    "sha256": "ff10e364cba338b13c05fc21b680f2374b2a798e5e315b099a434243f9f1352f"
+  },
+  {
+    "path": "C:\\Users\\satan\\Downloads\\Anyvia_Complete_Upgrade_2026-10-09\\03-产品交互记忆代表与注意力.md",
+    "sha256": "a53de791558d724bc128ad06d81742d293bb1daacb8391b4afcdd2c97cb7b0ae"
+  },
+  {
+    "path": "C:\\Users\\satan\\Downloads\\Anyvia_Complete_Upgrade_2026-10-09\\04-迁移设备备份运维与上线.md",
+    "sha256": "5dc518ea4291a054a8a38e5524b43790d36c149619df700a92fe88a83605d902"
+  },
+  {
+    "path": "C:\\Users\\satan\\Downloads\\Anyvia_Complete_Upgrade_2026-10-09\\05-完整实施步骤与测试验收.md",
+    "sha256": "78e54a50cd9c011b8d331909f5c2c775db134d6a3ae4a3c3a44575c4f41e541b"
+  },
+  {
+    "path": "C:\\Users\\satan\\Downloads\\Anyvia_Complete_Upgrade_2026-10-09\\06-新会话完整实施PROMPT.md",
+    "sha256": "c3e09ec78fc1c855b6972d51e10f090aff007e02b616e7d0a534c2a0cf450825"
+  },
+  {
+    "path": "C:\\Users\\satan\\Downloads\\Anyvia_Complete_Upgrade_2026-10-09\\07-研究依据与过时方案裁决.md",
+    "sha256": "2e6799289cf60c78b01a69c88d5e5d6bee8a66fd631cf377380eaa18c68d5d72"
+  },
+  {
+    "path": "C:\\Users\\satan\\Downloads\\Anyvia_Complete_Upgrade_2026-10-09\\08-交叉审议与最终收口.md",
+    "sha256": "c7c6714a5ef4aaa61700a131eb7b1ae4bc16873da505754cdcfe380947e677da"
+  },
+  {
+    "path": "C:\\Users\\satan\\Downloads\\Anyvia_Complete_Upgrade_2026-10-09\\09-冻结合同与验收样例.md",
+    "sha256": "cca9c8412dd3cee9234dd258796f5ef9b74307dbedb9f2c67580ef470b6d19de"
+  },
+  {
+    "path": "C:\\Users\\satan\\Downloads\\Anyvia_Complete_Upgrade_2026-10-09\\README.md",
+    "sha256": "e6f339397b7713f663d4e1d40154d102791fd1bf1ffab082e6dee7e4f0ed9dfb"
+  }
+]

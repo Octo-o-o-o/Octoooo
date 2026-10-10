@@ -1,0 +1,300 @@
+{
+  "checked_at": "2026-10-09T05:50:24.666736+00:00",
+  "purpose": "registry observation, not compatibility certification",
+  "packages": [
+    {
+      "package": "pnpm",
+      "url": "https://registry.npmjs.org/pnpm/latest",
+      "initial_error": "<urlopen error _ssl.c:1064: The handshake operation timed out>",
+      "tags": {
+        "latest": "12.10.1"
+      },
+      "latest_engines": {
+        "node": ">=18.*"
+      },
+      "note": "retry /latest; other tags not fetched"
+    },
+    {
+      "package": "typescript",
+      "url": "https://registry.npmjs.org/typescript",
+      "tags": {
+        "dev": "3.9.4",
+        "tag-for-publishing-older-releases": "4.1.6",
+        "insiders": "4.6.2-insiders.20220225",
+        "beta": "6.0.0-beta",
+        "rc": "7.0.1-rc",
+        "latest": "7.0.2",
+        "next": "7.1.0-dev.20261008.1"
+      },
+      "latest_engines": {
+        "node": ">=16.20.0"
+      },
+      "latest_time": "2026-07-08T15:55:18.431Z"
+    },
+    {
+      "package": "@typescript/typescript6",
+      "url": "https://registry.npmjs.org/@typescript%2ftypescript6",
+      "tags": {
+        "latest": "6.0.2"
+      },
+      "latest_engines": null,
+      "latest_time": "2026-07-06T18:06:47.459Z"
+    },
+    {
+      "package": "react",
+      "url": "https://registry.npmjs.org/react",
+      "tags": {
+        "beta": "19.0.0-beta-26f2496093-20240514",
+        "rc": "19.0.0-rc.1",
+        "next": "19.3.0-canary-d5736f09-20260507",
+        "backport": "19.0.8",
+        "latest": "19.3.0",
+        "experimental": "0.0.0-experimental-b618bbb4-20261007",
+        "canary": "19.3.0-canary-b618bbb4-20261007"
+      },
+      "latest_engines": {
+        "node": ">=0.10.0"
+      },
+      "latest_time": "2026-09-09T17:21:30.071Z"
+    },
+    {
+      "package": "vite",
+      "url": "https://registry.npmjs.org/vite",
+      "tags": {
+        "alpha": "6.0.0-alpha.24",
+        "beta": "8.3.0-beta.1",
+        "latest": "8.3.4",
+        "previous": "6.4.4"
+      },
+      "latest_engines": {
+        "node": "^20.19.0 || >=22.12.0"
+      },
+      "latest_time": "2026-10-08T12:07:04.441Z"
+    },
+    {
+      "package": "fastify",
+      "url": "https://registry.npmjs.org/fastify/latest",
+      "initial_error": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>",
+      "tags": {
+        "latest": "5.12.5"
+      },
+      "latest_engines": null,
+      "note": "retry /latest; other tags not fetched"
+    },
+    {
+      "package": "better-sqlite3",
+      "url": "https://registry.npmjs.org/better-sqlite3",
+      "tags": {
+        "latest": "13.0.3"
+      },
+      "latest_engines": {
+        "node": ">=22"
+      },
+      "latest_time": "2026-08-05T03:47:44.751Z"
+    },
+    {
+      "package": "vitest",
+      "url": "https://registry.npmjs.org/vitest",
+      "tags": {
+        "V3": "3.2.7",
+        "beta": "5.0.0-beta.7",
+        "V4": "4.1.11",
+        "rc": "5.0.0-rc.4",
+        "latest": "5.0.3"
+      },
+      "latest_engines": {
+        "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+      },
+      "latest_time": "2026-09-30T11:30:42.429Z"
+    },
+    {
+      "package": "playwright",
+      "url": "https://registry.npmjs.org/playwright",
+      "tags": {
+        "rc": "1.18.0-rc1",
+        "beta": "1.64.0-beta-1791396253000",
+        "latest": "1.64.0",
+        "next": "1.65.0-alpha-2026-10-09"
+      },
+      "latest_engines": {
+        "node": ">=20"
+      },
+      "latest_time": "2026-10-07T20:42:55.791Z"
+    },
+    {
+      "package": "@openai/codex",
+      "url": "https://registry.npmjs.org/@openai%2fcodex",
+      "tags": {
+        "beta": "0.1.2505172116",
+        "native": "0.1.2505291658",
+        "release-0.159.0-alpha.12.1-alpha-linux-x64": "0.159.0-alpha.12.1-linux-x64",
+        "release-0.159.0-alpha.12.1-alpha-darwin-x64": "0.159.0-alpha.12.1-darwin-x64",
+        "release-0.159.0-alpha.12.1-alpha-darwin-arm64": "0.159.0-alpha.12.1-darwin-arm64",
+        "release-0.159.0-alpha.12.1-alpha-win32-arm64": "0.159.0-alpha.12.1-win32-arm64",
+        "release-0.159.0-alpha.12.1-alpha": "0.159.0-alpha.12.1",
+        "release-0.159.0-alpha.12.1-alpha-linux-arm64": "0.159.0-alpha.12.1-linux-arm64",
+        "release-0.159.0-alpha.12.1-alpha-win32-x64": "0.159.0-alpha.12.1-win32-x64",
+        "release-0.161.0-alpha.13.1-alpha": "0.161.0-alpha.13.1",
+        "release-0.161.0-alpha.13.1-alpha-linux-x64": "0.161.0-alpha.13.1-linux-x64",
+        "release-0.161.0-alpha.13.1-alpha-linux-arm64": "0.161.0-alpha.13.1-linux-arm64",
+        "release-0.161.0-alpha.13.1-alpha-win32-x64": "0.161.0-alpha.13.1-win32-x64",
+        "release-0.161.0-alpha.13.1-alpha-darwin-x64": "0.161.0-alpha.13.1-darwin-x64",
+        "release-0.161.0-alpha.13.1-alpha-darwin-arm64": "0.161.0-alpha.13.1-darwin-arm64",
+        "release-0.161.0-alpha.13.1-alpha-win32-arm64": "0.161.0-alpha.13.1-win32-arm64",
+        "release-0.162.0-alpha.17.1-alpha": "0.162.0-alpha.17.1",
+        "release-0.162.0-alpha.17.1-alpha-linux-arm64": "0.162.0-alpha.17.1-linux-arm64",
+        "release-0.162.0-alpha.17.1-alpha-darwin-x64": "0.162.0-alpha.17.1-darwin-x64",
+        "release-0.162.0-alpha.17.1-alpha-win32-x64": "0.162.0-alpha.17.1-win32-x64",
+        "release-0.162.0-alpha.17.1-alpha-win32-arm64": "0.162.0-alpha.17.1-win32-arm64",
+        "release-0.162.0-alpha.17.1-alpha-darwin-arm64": "0.162.0-alpha.17.1-darwin-arm64",
+        "release-0.162.0-alpha.17.1-alpha-linux-x64": "0.162.0-alpha.17.1-linux-x64",
+        "release-0.162.0-alpha.18.1-alpha": "0.162.0-alpha.18.1",
+        "release-0.162.0-alpha.18.1-alpha-linux-arm64": "0.162.0-alpha.18.1-linux-arm64",
+        "release-0.162.0-alpha.18.1-alpha-win32-x64": "0.162.0-alpha.18.1-win32-x64",
+        "release-0.162.0-alpha.18.1-alpha-darwin-x64": "0.162.0-alpha.18.1-darwin-x64",
+        "release-0.162.0-alpha.18.1-alpha-win32-arm64": "0.162.0-alpha.18.1-win32-arm64",
+        "release-0.162.0-alpha.18.1-alpha-linux-x64": "0.162.0-alpha.18.1-linux-x64",
+        "release-0.162.0-alpha.18.1-alpha-darwin-arm64": "0.162.0-alpha.18.1-darwin-arm64",
+        "release-0.162.0-alpha.17.2-alpha-darwin-x64": "0.162.0-alpha.17.2-darwin-x64",
+        "release-0.162.0-alpha.17.2-alpha-linux-x64": "0.162.0-alpha.17.2-linux-x64",
+        "release-0.162.0-alpha.17.2-alpha": "0.162.0-alpha.17.2",
+        "release-0.162.0-alpha.17.2-alpha-linux-arm64": "0.162.0-alpha.17.2-linux-arm64",
+        "release-0.162.0-alpha.17.2-alpha-darwin-arm64": "0.162.0-alpha.17.2-darwin-arm64",
+        "release-0.162.0-alpha.17.2-alpha-win32-x64": "0.162.0-alpha.17.2-win32-x64",
+        "release-0.162.0-alpha.17.2-alpha-win32-arm64": "0.162.0-alpha.17.2-win32-arm64",
+        "latest": "0.162.0",
+        "linux-x64": "0.162.0-linux-x64",
+        "darwin-x64": "0.162.0-darwin-x64",
+        "linux-arm64": "0.162.0-linux-arm64",
+        "darwin-arm64": "0.162.0-darwin-arm64",
+        "win32-arm64": "0.162.0-win32-arm64",
+        "win32-x64": "0.162.0-win32-x64",
+        "alpha-linux-arm64": "0.163.0-alpha.2-linux-arm64",
+        "alpha": "0.163.0-alpha.2",
+        "alpha-linux-x64": "0.163.0-alpha.2-linux-x64",
+        "alpha-darwin-arm64": "0.163.0-alpha.2-darwin-arm64",
+        "alpha-win32-arm64": "0.163.0-alpha.2-win32-arm64",
+        "alpha-darwin-x64": "0.163.0-alpha.2-darwin-x64",
+        "alpha-win32-x64": "0.163.0-alpha.2-win32-x64"
+      },
+      "latest_engines": {
+        "node": ">=16"
+      },
+      "latest_time": "2026-10-08T19:01:18.070Z"
+    },
+    {
+      "package": "@anthropic-ai/claude-agent-sdk",
+      "url": "https://registry.npmjs.org/@anthropic-ai%2fclaude-agent-sdk",
+      "tags": {
+        "latest": "0.3.295",
+        "next": "0.3.295"
+      },
+      "latest_engines": {
+        "node": ">=18.0.0"
+      },
+      "latest_time": "2026-10-08T18:22:56.422Z"
+    },
+    {
+      "package": "@agentclientprotocol/sdk",
+      "url": "https://registry.npmjs.org/@agentclientprotocol%2fsdk",
+      "tags": {
+        "latest": "1.7.0"
+      },
+      "latest_engines": null,
+      "latest_time": "2026-10-02T11:22:21.748Z"
+    },
+    {
+      "package": "@modelcontextprotocol/sdk",
+      "url": "https://registry.npmjs.org/@modelcontextprotocol%2fsdk/latest",
+      "initial_error": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>",
+      "tags": {
+        "latest": "1.32.1"
+      },
+      "latest_engines": {
+        "node": ">=18"
+      },
+      "note": "retry /latest; other tags not fetched"
+    },
+    {
+      "package": "@opencode-ai/sdk",
+      "url": "https://registry.npmjs.org/@opencode-ai%2fsdk",
+      "tags": {
+        "snapshot": "0.0.0-202509210803",
+        "v1": "0.0.0-v1-202510310553",
+        "v0": "0.0.0-v0-202510310554",
+        "opentui": "0.0.0-opentui-202510312235",
+        "windows": "0.0.0-windows-202511131818",
+        "windows-fix": "0.0.0-windows-fix-202511131842",
+        "fix-build": "0.0.0-fix-build-202511160139",
+        "fix-snapshot-2": "0.0.0-fix-snapshot-2-202511180710",
+        "test-bedrock": "0.0.0-test-bedrock-202511260007",
+        "otui-diffs": "0.0.0-otui-diffs-202511290132",
+        "snapshot-pnpm": "0.0.0-snapshot-pnpm-202511302105",
+        "snapshot-proxy": "0.0.0-snapshot-proxy-202512080622",
+        "snapshot-plz-help": "0.0.0-snapshot-plz-help-202512122319",
+        "snapshot-terminal-title-animation": "0.0.0-snapshot-terminal-title-animation-202512231827",
+        "snapshot-start-screen-tips": "0.0.0-snapshot-start-screen-tips-202512231927",
+        "snapshot-thinking-toggle-animated": "0.0.0-snapshot-thinking-toggle-animated-202512291322",
+        "snapshot-thinking-toggle": "0.0.0-snapshot-thinking-toggle-202512300328",
+        "snapshot-cleaner-view-subagents": "0.0.0-snapshot-cleaner-view-subagents-202512310424",
+        "snapshot-learn-agent": "0.0.0-snapshot-learn-agent-202601011707",
+        "snapshot-minimal-interrupt": "0.0.0-snapshot-minimal-interrupt-202601051453",
+        "snapshot-sort-diffs": "0.0.0-snapshot-sort-diffs-202601052145",
+        "snapshot-lander-tui": "0.0.0-snapshot-lander-tui-202601070150",
+        "snapshot-settings": "0.0.0-snapshot-settings-202601070200",
+        "snapshot-session-perf": "0.0.0-snapshot-session-perf-202601082348",
+        "snapshot-kmdr-debug": "0.0.0-snapshot-kmdr-debug-202601122237",
+        "snapshot-symlink-fix": "0.0.0-snapshot-symlink-fix-202601130539",
+        "snapshot-current-agent-animation-color": "0.0.0-snapshot-current-agent-animation-color-202601160010",
+        "snapshot-e2e-tests": "0.0.0-snapshot-e2e-tests-202601191506",
+        "snapshot-layout": "0.0.0-snapshot-layout-202601191714",
+        "snapshot-file-tree": "0.0.0-snapshot-file-tree-202601251233",
+        "snapshot-opentui-upgrade": "0.0.0-snapshot-opentui-upgrade-202601260132",
+        "ci": "0.0.0-ci-202601291809",
+        "snapshot-selection": "0.0.0-snapshot-selection-202602061133",
+        "snapshot-virtualized-diffs": "0.0.0-snapshot-virtualized-diffs-202602121142",
+        "snapshot-windows-desktop": "0.0.0-snapshot-windows-desktop-202602121945",
+        "snapshot-timeline": "0.0.0-snapshot-timeline-202602192036",
+        "snapshot-node-logic": "0.0.0-snapshot-node-logic-202602200818",
+        "snapshot-node-pty": "0.0.0-snapshot-node-pty-202602201113",
+        "snapshot-spawn-server-logs": "0.0.0-snapshot-spawn-server-logs-202603052132",
+        "brendan-cli-codesign": "0.0.0-brendan-cli-codesign-202603250532",
+        "snapshot-memory": "0.0.0-snapshot-memory-202603261432",
+        "snapshot-tui-plugins": "0.0.0-snapshot-tui-plugins-202603271347",
+        "tui-v2": "0.0.0-tui-v2-202606261840",
+        "next": "0.0.0-next-16233",
+        "beta": "0.0.0-beta-19271",
+        "latest": "1.18.35",
+        "dev": "0.0.0-dev-202610081429"
+      },
+      "latest_engines": null,
+      "latest_time": "2026-10-06T20:19:56.973Z"
+    },
+    {
+      "package": "@openclaw/gateway-client",
+      "url": "https://registry.npmjs.org/@openclaw%2fgateway-client",
+      "tags": {
+        "reserved": "0.0.0",
+        "extended-stable": "2026.8.35",
+        "latest": "2026.9.9",
+        "beta": "2026.10.1-beta.2"
+      },
+      "latest_engines": {
+        "node": ">=22.19.0"
+      },
+      "latest_time": "2026-10-08T09:28:13.241Z"
+    },
+    {
+      "package": "@openclaw/gateway-protocol",
+      "url": "https://registry.npmjs.org/@openclaw%2fgateway-protocol/latest",
+      "initial_error": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>",
+      "tags": {
+        "latest": "2026.9.9"
+      },
+      "latest_engines": {
+        "node": ">=22.19.0"
+      },
+      "note": "retry /latest; other tags not fetched"
+    }
+  ]
+}

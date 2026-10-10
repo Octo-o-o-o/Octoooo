@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Anyvia 个人代表节点交互演示。全部为虚构数据，无外部连接。">
+<title>Anyvia · 你的个人节点</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230c7569'/%3E%3Cpath d='M8 24L16 8l8 16M11 19h10' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<aside class="sidebar">
+ <a class="brand" href="#today"><span class="mark">A</span> Anyvia</a><p class="brand-caption">我的个人节点</p>
+ <nav id="nav" aria-label="主要导航"></nav>
+ <div class="side-bottom"><div class="node-label"><span class="status-dot"></span><span>我的私人空间</span></div><small>资料、委托与决定，由你掌握</small><button class="side-button" data-action="lock">锁定资料库</button></div>
+</aside>
+<div class="workspace">
+ <div class="demo-strip"><span>交互演示 · 虚构数据 · 未连接外部 Agent</span><button data-action="scenarios">演练场景</button></div>
+ <header class="topbar"><span id="breadcrumb">我的空间 / 今天</span><div class="top-actions"><span class="date">10 月 9 日 · 周五</span><button class="avatar" data-action="onboarding" aria-label="查看首次使用引导">林</button></div></header>
+ <main id="main" tabindex="-1"><div class="page-heading"><div><p class="eyebrow">你的时间，留给重要的事</p><h1>你离开的这段时间</h1><p>2 次代表回应，1 件事需要你。未完成的事情，都还在这里。</p></div></div><section class="card decision-card"><span class="badge amber">需要本人决定</span><h2>研究报告的分享范围</h2><p>Codex 请求将研究报告发送给项目组。</p><div class="notice">包含未公开报价，当前委托不允许代表自行发送。</div><button class="primary" data-action="decision">查看并决定</button></section></main>
+ <footer>Anyvia 设计演示 <span>所有决定仅保存在当前页面，刷新即可重置。</span></footer>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>

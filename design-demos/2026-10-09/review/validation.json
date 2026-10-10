@@ -1,0 +1,14 @@
+{
+  "documentLinks": "pass",
+  "singleFileMatchesSource": "pass",
+  "uiChecks": 27,
+  "uiPassed": 27,
+  "consoleErrors": 0,
+  "imageFinal": "visual/concept-final.png",
+  "reviewScope": "Demo visual/UI only; no production/backend/provider acceptance",
+  "files": {
+    "frontend\\dist\\app.js": "1942cd7b0b8cedb5b5a024cbd06d598c58e08c518b54a2d40ce538cc1459ba39",
+    "frontend\\dist\\index.html": "eb1c724862da68b3e661a70efee5f0ef4f78f6d2351e47db310fc4bf1ba748dd",
+    "frontend\\dist\\style.css": "7bf81df11b2a92f142e0685d5e1bc5d1ad6661bce3feef0d8a61b625a49bd50d"
+  }
+}
