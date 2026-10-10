@@ -1,0 +1,15 @@
+{
+  "preMigrationHead": "c527924ae5bb346731e1538e9b020d6cac320906",
+  "postMigrationHead": "889016394e3c50e9a6d499643d71b65e832381e0",
+  "remoteHistoryPreserved": true,
+  "changedTreePaths": [
+    ".gitattributes",
+    "docs/implementation/2026-10-09/evidence/w08-acp/w08-acp-production48-review.zip"
+  ],
+  "lfsFileSHA256": "36ad45a305c55be22635e2775484f91bf05d214e4133b0e2f1d246358b163855",
+  "lfsFileSize": 178204122,
+  "localRecoveryBundle": "artifacts/mac-handoff-before-lfs.bundle",
+  "recoveryBundleVerified": true,
+  "commitMap": "lfs-commit-map.csv",
+  "scope": "Only unpublished main commits; source and all other tree bytes unchanged. Explicit local LFS checkout restored package bytes before verification."
+}
