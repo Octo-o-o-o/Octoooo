@@ -11,7 +11,7 @@ import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
-data class SurfaceState(val attentionNotice: Boolean = false, val consumption: List<JSONObject> = emptyList(), val consumptionStatus: String = "连接后可查看 AI 消耗", val items: List<SyncItem> = emptyList(), val status: String = "尚未配对", val pairingCode: String? = null, val scopes: Set<String> = emptySet(), val connected: Boolean = false, val mock: Boolean = true, val lastSync: Instant? = null, val error: String? = null, val pushStatus: String = "后台提醒尚未启用")
+data class SurfaceState(val personalSummaries:List<PersonalDeviceSummary> = emptyList(), val personalSummaryStatus:String = "仅显示本人明确共享的摘要",val attentionNotice: Boolean = false, val consumption: List<JSONObject> = emptyList(), val consumptionStatus: String = "连接后可查看 AI 消耗", val items: List<SyncItem> = emptyList(), val status: String = "尚未配对", val pairingCode: String? = null, val scopes: Set<String> = emptySet(), val connected: Boolean = false, val mock: Boolean = true, val lastSync: Instant? = null, val error: String? = null, val pushStatus: String = "后台提醒尚未启用")
 class SurfaceClient(context: Context, val readonly: Boolean = false, private val formFactor: String = "mobile", private val allowEmulator: Boolean = false, identity: SurfaceIdentity? = null) {
     private val identity = identity ?: if (readonly) SurfaceIdentity.wear() else SurfaceIdentity.companion(formFactor)
     private val appContext = context.applicationContext
@@ -51,6 +51,25 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { if(g==generation && serial==consumptionSerial && mutable.value.connected)mutable.value=mutable.value.copy(consumption=emptyList(),consumptionStatus="消耗暂不可用，请检查连接与来源授权") }
     }
+    private var personalSerial=0
+    private var personalRequest:Job?=null
+    fun clearPersonalSummaries(){personalSerial++;personalRequest?.cancel();personalRequest=null;mutable.value=mutable.value.copy(personalSummaries=emptyList(),personalSummaryStatus="仅显示本人明确共享的摘要")}
+    suspend fun refreshPersonalSummaries(){
+        clearPersonalSummaries()
+        val binding=credentials
+        if(binding==null||mutable.value.mock||!mutable.value.connected)return
+        val serial=personalSerial;val g=generation
+        val task=currentCoroutineContext()[Job];personalRequest=task
+        val reader=PersonalSummaryClient()
+        try {
+            val grants=reader.catalog(binding);val summaries=grants.map{reader.fetch(binding,it.grantId)}
+            currentCoroutineContext().ensureActive()
+            if(serial==personalSerial&&g==generation&&credentials==binding&&mutable.value.connected){
+                mutable.value=mutable.value.copy(personalSummaries=summaries.filter{it.expiresAt>System.currentTimeMillis()},personalSummaryStatus=if(summaries.isEmpty())"尚未授予本设备资料摘要权限" else "只读共享摘要；请在可信设备处理")
+            }
+        }catch(e:CancellationException){throw e}catch(_:Exception){if(serial==personalSerial&&g==generation)mutable.value=mutable.value.copy(personalSummaries=emptyList(),personalSummaryStatus="摘要不可用：请检查解锁、期限及本设备授权")}
+        finally{reader.close();if(personalRequest===task)personalRequest=null}
+    }
     private var generation = 0
     private var websocket: WebSocket? = null
     private var poller: Job? = null
@@ -59,6 +78,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     fun setManualRefresh(value: Boolean) { manualRefresh = value }
     private var endpoint: DeviceEndpoint? = null
     private var credentials: DeviceCredentials? = null
+    val personalInput=PersonalNativeInputController(appContext,readonly,{credentials.takeUnless{mutable.value.mock}},{generation},{mutable.value.connected&&!mutable.value.mock})
     private var pendingId = ""
     private var pushToken: String? = null
     private var reconnectJob: Job? = null
@@ -68,10 +88,11 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         if (this.identity.demoOnStart) mock()
         else mutable.value = SurfaceState(status="尚未配对", mock=false)
     }
-    fun close() { stop(); scope.cancel(); http.dispatcher.executorService.shutdown(); http.connectionPool.evictAll() }
+    fun close() { stop(); personalInput.close(); scope.cancel(); http.dispatcher.executorService.shutdown(); http.connectionPool.evictAll() }
     fun stop() {
+        personalInput.clear()
         attentionSeen.clear()
-        clearConsumption(); consumptionSupported=false
+        clearPersonalSummaries();clearConsumption(); consumptionSupported=false
         assistant.reset()
         generation++; poller?.cancel(); poller=null; websocket?.cancel(); websocket=null
         http.dispatcher.cancelAll(); cache.invalidate(); refreshing=false
@@ -116,6 +137,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     }
     private fun lost(g:Int){
         if(g!=generation)return
+        personalInput.clear()
         clearConsumption()
         assistant.reset()
         cache.invalidate();poller?.cancel()

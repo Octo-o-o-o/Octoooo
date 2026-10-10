@@ -6545,6 +6545,105 @@
       "sideEffects": [
         "Owner reads authenticated encrypted local invocation or signed-keyset history; no source write or task execution."
       ]
+    },
+    {
+      "id": "NATIVE-DEVICE-manage",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/device-access",
+      "actor": "owner bearer + mandatory captured personal boundary",
+      "useCase": "personal.deviceAccess.manage",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-device-access.ts",
+      "handler": "apps/gateway/src/gateway/personal-device-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_device_grants",
+        "personal_device_grant_versions",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Bounded explicit summary authorization; no Owner token or raw Case text sent to device"
+      ]
+    },
+    {
+      "id": "NATIVE-DEVICE-catalog",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/device/personal/catalog",
+      "actor": "current device bearer + binding fingerprint + explicit personal summary grant",
+      "useCase": "personal.deviceAccess.catalog",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-device-access.ts",
+      "handler": "apps/gateway/src/gateway/personal-device-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "No-store bounded summary/catalog; repeat current lifetime, device and content verification immediately before response write"
+      ]
+    },
+    {
+      "id": "NATIVE-DEVICE-summary",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/device/personal/summary",
+      "actor": "current device bearer + exact grant + final one-use delivery ticket",
+      "useCase": "personal.deviceAccess.summary",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-device-access.ts",
+      "handler": "apps/gateway/src/gateway/personal-device-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "No-store bounded summary/catalog; repeat current lifetime, device and content verification immediately before response write"
+      ]
+    },
+    {
+      "id": "NATIVE-INPUT-manage",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/device-input",
+      "actor": "Owner bearer + original captured personal boundary",
+      "useCase": "personal.deviceInput.manage",
+      "authority": "apps/gateway/src/gateway/personal-device-input.ts",
+      "handler": "apps/gateway/src/gateway/personal-device-input-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_device_input_permissions",
+        "personal_device_input_permission_versions",
+        "personal_objects",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Explicit device/Case/connection input allowance; permission does not grant approvals or arbitrary context"
+      ]
+    },
+    {
+      "id": "NATIVE-INPUT-submit-observe",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/device/personal/input",
+      "actor": "Current device bearer + exact original DeviceInput allowance, task compiler and sole Dispatch",
+      "useCase": "personal.deviceInput.submitOrObserve",
+      "authority": "apps/gateway/src/gateway/personal-device-input.ts",
+      "handler": "apps/gateway/src/gateway/personal-device-input-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_device_input_submissions",
+        "personal_dispatches",
+        "personal_claude_invocations",
+        "personal_opencode_invocations",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Explicit text request may dispatch exactly one bounded provider task through existing owned runtime; catalog/status do not execute; retry of queued original request never replays; high-impact approvals require trusted Owner"
+      ]
     }
   ]
 }

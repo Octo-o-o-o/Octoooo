@@ -5,6 +5,7 @@
  <uses-feature android:name="android.hardware.microphone" android:required="false" />
  <application android:theme="@android:style/Theme.Material.NoActionBar" android:label="Anyvia" android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:usesCleartextTraffic="false" android:supportsRtl="true">
   <activity android:name="org.octoooo.r6.MainActivity" android:exported="true" android:resizeableActivity="true">
+   <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
  </application>

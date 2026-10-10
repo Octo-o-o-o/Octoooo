@@ -3,6 +3,11 @@ import { personalHttpRoutes } from "./personal-routes.js";
 /** Route ownership for both listeners. Raw handlers retain protocol and body validation. */
 export const httpRoutes = [
   ...personalHttpRoutes,
+  {method:"POST",url:"/v3/owner/personal/device-input",useCase:"personal.deviceInput.manage"},
+  {method:"POST",url:"/v3/device/personal/input",useCase:"personal.deviceInput.submitOrObserve"},
+  {method:"POST",url:"/v3/owner/personal/device-access",useCase:"personal.deviceAccess.manage"},
+  {method:"GET",url:"/v3/device/personal/catalog",useCase:"personal.deviceAccess.catalog"},
+  {method:"GET",url:"/v3/device/personal/summary",useCase:"personal.deviceAccess.summary"},
   ...sourceDeliveryHttpEntries.map(entry => ({ method: entry.method, url: entry.path, useCase: entry.useCase })),
   {"method": "GET", "url": "/health", "useCase": "health.readiness"},
   {"method": "GET", "url": "/v1/local/identity", "useCase": "health.desktopInstanceProof"},

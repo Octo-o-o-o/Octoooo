@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:http-personal-device-input:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "permissions"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "permissions": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "revision",
+              "label",
+              "spaceId",
+              "expected",
+              "target",
+              "caseScope",
+              "expiresAt",
+              "maxSubmissions",
+              "perSubmission"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9-]{36}$"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "spaceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "nodeId",
+                  "authorityEpoch",
+                  "vaultGeneration",
+                  "restrictionSequence"
+                ],
+                "properties": {
+                  "nodeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "authorityEpoch": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "vaultGeneration": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "restrictionSequence": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              },
+              "target": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "hostId",
+                  "connectionId",
+                  "connectionRevision",
+                  "connectionEpoch",
+                  "provider"
+                ],
+                "properties": {
+                  "hostId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "connectionId": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]{36}$"
+                  },
+                  "connectionRevision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "connectionEpoch": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "provider": {
+                    "enum": [
+                      "codex",
+                      "claude",
+                      "opencode"
+                    ]
+                  },
+                  "modelTarget": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "providerId",
+                          "modelId",
+                          "origin",
+                          "path",
+                          "recipientId",
+                          "credentialReferenceDigest",
+                          "accountEvidence",
+                          "billing",
+                          "variant"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "anthropic_messages_v1"
+                          },
+                          "providerId": {
+                            "const": "anthropic"
+                          },
+                          "modelId": {
+                            "const": "claude-haiku-4-5-20251001"
+                          },
+                          "origin": {
+                            "const": "https://api.anthropic.com"
+                          },
+                          "path": {
+                            "const": "/v1/messages"
+                          },
+                          "recipientId": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+                          },
+                          "credentialReferenceDigest": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          },
+                          "accountEvidence": {
+                            "const": "not_verified"
+                          },
+                          "billing": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "kind",
+                              "priceVersion",
+                              "expiresAt",
+                              "maxRequests",
+                              "maxInputTokens",
+                              "maxOutputTokens",
+                              "maxCostMicros"
+                            ],
+                            "properties": {
+                              "kind": {
+                                "const": "api_usd"
+                              },
+                              "priceVersion": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "expiresAt": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "maxRequests": {
+                                "const": 1
+                              },
+                              "maxInputTokens": {
+                                "const": 200000
+                              },
+                              "maxOutputTokens": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 64000
+                              },
+                              "maxCostMicros": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1000000
+                              }
+                            }
+                          },
+                          "variant": {
+                            "const": "default"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "caseScope": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "caseId",
+                  "caseRevision",
+                  "controlGeneration",
+                  "hardConstraintsRevision"
+                ],
+                "properties": {
+                  "caseId": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]{36}$"
+                  },
+                  "caseRevision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "controlGeneration": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "hardConstraintsRevision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                }
+              },
+              "expiresAt": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "maxSubmissions": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 32
+              },
+              "perSubmission": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "maxRequests",
+                  "maxCostMicros",
+                  "costUnit"
+                ],
+                "properties": {
+                  "maxRequests": {
+                    "const": 1
+                  },
+                  "maxCostMicros": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "costUnit": {
+                    "enum": [
+                      "prompt-request",
+                      "subscription-request",
+                      "USD-micro"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "requestId",
+        "submissionId",
+        "permissionId",
+        "state",
+        "dispatchId",
+        "execution"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9-]{36}$"
+        },
+        "submissionId": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9-]{36}$"
+        },
+        "permissionId": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9-]{36}$"
+        },
+        "state": {
+          "enum": [
+            "prepared",
+            "pending",
+            "admitted",
+            "acknowledged",
+            "unknown",
+            "cancelled",
+            "failed"
+          ]
+        },
+        "dispatchId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9-]{36}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "execution": {
+          "const": "not_attested"
+        }
+      }
+    }
+  ]
+}

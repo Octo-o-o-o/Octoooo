@@ -1,3 +1,6 @@
+import {PersonalDevicePush} from "./gateway/personal-device-push.js";
+import type {PersonalDeviceInput} from "./gateway/personal-device-input.js";
+import type {PersonalDeviceAccess} from "./adapters/sqlite/personal-device-access.js";
 import { RuntimeWriterLease } from "./runtime-writer-lease.js";
 import type {ControlledLinuxConnections} from "./gateway/controlled-host/controlled-linux-connections.js";
 import type {LinuxOpenCodeConnections} from './gateway/personal-opencode-linux.js';
@@ -150,6 +153,8 @@ export class Gateway {
   private personalMandates: PersonalMandates | null = null;
   private personalHuman:PersonalHumanRuntime|null=null;
   private personalCases: PersonalCases | null = null;
+  private personalDeviceInput: PersonalDeviceInput | null = null;
+  private personalDeviceAccess: PersonalDeviceAccess | null = null;
   private personalWorkspace: PersonalWorkspace | null = null;
   private personalOnboarding: PersonalOnboarding | null = null;
   private readonly protocol: GatewayProtocolAdapter;
@@ -181,6 +186,7 @@ export class Gateway {
   private quotaSampler: QuotaSampler | null = null;
   private sessionScanner: SessionScanner | null = null;
   private nativePush: NativePush | null = null;
+  private personalDevicePush:PersonalDevicePush|null=null;
   private readonly pushSender: PushSender;
   private externalSources: { stop(): Promise<void> } | null = null;
   private feishu: FeishuChannel | null = null;
@@ -243,6 +249,7 @@ export class Gateway {
       try { await this.attention?.pump(); } finally { this.attention = null; }
     } },
     { name: "agent-input", phase: "before-ready", start: () => this.agentInputInternal?.start(), stopOrder: 5, stop: async () => { try { await this.agentInputInternal?.stop(); } finally { this.agentInputInternal = null; } } },
+    { name: "personal-device-push", stopOrder: 8, stop: async()=>{try{await this.personalDevicePush?.stop();}finally{this.personalDevicePush=null;}} },
     { name: "native-push", stopOrder: 9, stop: async () => { try { await this.nativePush?.stop(); } finally { this.nativePush = null; } } },
   ]);
 
@@ -307,6 +314,8 @@ export class Gateway {
       get personalMandates() { return runtime().personalMandates; },
       get personalHuman() {return runtime().personalHuman;},
       get personalCases() { return runtime().personalCases; },
+      get personalDeviceInput() { return runtime().personalDeviceInput; },
+      get personalDeviceAccess() { return runtime().personalDeviceAccess; },
       get personalWorkspace() { return runtime().personalWorkspace; },
       get personalOnboarding() { return runtime().personalOnboarding; },
       get activities() { return runtime().activities; },
@@ -463,6 +472,8 @@ export class Gateway {
     this.personalMandates = services.personalMandates;
       this.personalCases = services.personalCases;
       this.personalWorkspace = services.personalWorkspace;
+      this.personalDeviceAccess = services.personalDeviceAccess;
+      this.personalDeviceInput = services.personalDeviceInput;
       this.personalOnboarding = services.personalOnboarding;
       this.personalHuman=services.personalHuman;this.personalHuman.start(services.personalDispatch);
       this.sourceDeliveries = composeSourceDeliveries(this.config, store, this.activities, this.authorization, this.providers, async (activity, event) => {
@@ -557,6 +568,7 @@ export class Gateway {
         (deviceId, activity) => this.ready && this.protocol.isDeviceEligible(this.store.getDevice(deviceId)!, activity) &&
           presentationAllowsPublish(this.protocol.presentationForDevice(activity, deviceId)) &&
           this.routing.nativePushAllowed(activity, this.store.getDevice(deviceId)!));
+      if(this.personalDeviceAccess&&this.personal){this.personalDevicePush=new PersonalDevicePush(this.personalDeviceAccess,this.personal,this.nativePush,()=>this.ready,(deviceId)=>{const device=this.store.getDevice(deviceId);return this.routing.getContext().context==='away'&&device!==null&&device!==undefined&&device.revoked_at===null&&device.scopes.includes('activity:view')&&['mobile','tablet'].includes(device.form_factor)&&device.presentation_cap!=='silent';});this.personalDevicePush.start();}
       if (!this.config.feishu) ChannelStore.disablePersisted(store.database);
       if (this.config.feishu) this.feishu = new FeishuChannel(this.config.feishu, {
         store, authorization: this.authorizationInternal, input: this.agentInputInternal,
@@ -770,7 +782,7 @@ export class Gateway {
     await this.cleanupStep(errors, async () => { const attachments = this.personalAttachments; this.personalAttachments = null; await attachments?.dispose(); });
     await this.cleanupStep(errors, () => {
       const personal = this.personal;
-      this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalWorkspace = null; this.personalOnboarding = null; this.personalData = null;this.personalMandates = null; this.personalImport = null; this.personalRotation = null; this.personalLocalUnlock = null;
+      this.personalDeviceInput = null; this.personalDeviceAccess = null; this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalWorkspace = null; this.personalOnboarding = null; this.personalData = null;this.personalMandates = null; this.personalImport = null; this.personalRotation = null; this.personalLocalUnlock = null;
       personal?.dispose();
     });
     errors.push(...await this.workers.stop());

@@ -1,3 +1,4 @@
+import type {PersonalDeviceInputBinding} from "./personal-device-input-types.js";
 import type {OpenCodeModelTarget} from './opencode-model-target.js';
 import type {PersonalWriteBoundary} from "@anyvia/contracts/types";
 /** Only a host-enforced port can issue this binding. Owner JSON is not attestation. */
@@ -9,6 +10,7 @@ export interface OpenCodeExecutionBinding {
 }
 export interface OpenCodeInvocationPayload {operation:"opencode_prompt_v1";prompt:string;maxRequests:1;requestedSessionId:string;requestedMessageId:string}
 export interface OpenCodeInvocationRecord {
+ deviceInputBinding?:PersonalDeviceInputBinding;
  id:string;spaceId:string;caseId:string;caseRevision:number;controlGeneration:number;hardConstraintsRevision:number;
  expected:PersonalWriteBoundary;binding:OpenCodeExecutionBinding;payload:OpenCodeInvocationPayload;previewDigest:string;
  expiresAt:number;state:"preview"|"queued";consentDigest:string|null;

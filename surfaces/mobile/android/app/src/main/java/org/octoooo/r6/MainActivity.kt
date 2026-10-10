@@ -1,5 +1,12 @@
 package org.octoooo.r6
+import android.content.Intent
 import android.graphics.Bitmap
+import android.app.KeyguardManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +56,7 @@ class SurfaceModel(val client:SurfaceClient):ViewModel(){override fun onCleared(
 enum class SurfacePage(val id:String,val title:String,val glyph:String,val tabIndex:Int,val canHide:Boolean){
     Usage("usage","用量","◴",0,true),
     Inbox("inbox","事项","≡",1,true),
+    Personal("personal","共享摘要","▤",6,true),
     Sources("sources","来源","◉",2,true),
     Consumption("consumption","消耗","▥",3,true),
     Voice("voice","语音","◍",5,true),
@@ -57,6 +65,15 @@ enum class SurfacePage(val id:String,val title:String,val glyph:String,val tabIn
 }
 class MainActivity:ComponentActivity(){
     private lateinit var client:SurfaceClient
+    private var sharedInput by mutableStateOf<String?>(null)
+    private fun captureSharedText(source:Intent?){
+        if(BuildConfig.SMART_DISPLAY||source?.action!=Intent.ACTION_SEND||source.type!="text/plain")return
+        val text=PersonalSharedText.parse(source.action,source.type,runCatching{source.getCharSequenceExtra(Intent.EXTRA_TEXT)}.getOrNull(),BuildConfig.SMART_DISPLAY)
+        // Never dereference EXTRA_STREAM, ClipData, URI grants or endpoint/token extras.
+        sharedInput=text
+        source.removeExtra(Intent.EXTRA_TEXT);source.action=null
+    }
+    override fun onNewIntent(intent:Intent){super.onNewIntent(intent);captureSharedText(intent)}
     private var pushIntent=0
     private var permissionIntent=-1
     private var micCallback:((Boolean)->Unit)?=null
@@ -93,7 +110,7 @@ class MainActivity:ComponentActivity(){
         return super.onKeyDown(keyCode,event)
     }
     override fun onStart(){super.onStart();if(::client.isInitialized && !client.state.value.mock && !client.state.value.connected)client.restoreIfPaired()}
-    override fun onStop(){if(::client.isInitialized && !isChangingConfigurations && !BuildConfig.SMART_DISPLAY)client.stop();super.onStop()}
+    override fun onStop(){sharedInput=null;if(::client.isInitialized && !isChangingConfigurations && !BuildConfig.SMART_DISPLAY)client.stop();super.onStop()}
 
     override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);enableEdgeToEdge()
         val display=BuildConfig.SMART_DISPLAY
@@ -105,10 +122,12 @@ class MainActivity:ComponentActivity(){
             ) as T
         })[SurfaceModel::class.java]
         client=model.client
+        captureSharedText(intent)
         if(savedInstanceState==null)client.restoreIfPaired()
         if(!display && getSharedPreferences("octoooo-push",MODE_PRIVATE).getBoolean("enabled",false) && PushPlatform.configured)enableFirebase()
         if(display)requestDisplayStorage()
         setContent{
+            sharedInput?.let{text->AlertDialog(onDismissRequest={sharedInput=null},title={Text("保存外部共享文字为本机草稿")},text={Text("仅保存到本机加密草稿，不会发送、创建事项或授予资料权限。解锁本机后可在共享摘要页核对。\n"+text.take(500))},confirmButton={TextButton(onClick={client.personalInput.importSharedText(text);sharedInput=null}){Text("仅保存草稿")}},dismissButton={TextButton(onClick={sharedInput=null}){Text("取消")}})}
             if(display) DisplayApp(model.client,onClearPairing={disablePush(true)},onRequestMic={callback->
                 if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)callback(true)
                 else{micCallback=callback;micPermission.launch(Manifest.permission.RECORD_AUDIO)}
@@ -179,6 +198,7 @@ class MainActivity:ComponentActivity(){
                 Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text("OCTOOOO",color=colors.primary,letterSpacing=3.sp);TextButton(onClick={settings=true},modifier=Modifier.testTag("settings")){Text("连接设置")}}
                 avatar?.let { Image(it.asImageBitmap(), "当前形象", Modifier.padding(start=20.dp).size(64.dp)) }
                 when(tab){
+                    6->PersonalSummaryScreen(client,state)
                     3->ConsumptionPane(client,state,!settings,display=false)
                     5->CompanionVoicePane(client,onRequestMic)
                     0->UsageScreen(state,eink){tab=if(!pages.isHidden(SurfacePage.Inbox))SurfacePage.Inbox.tabIndex else (pages.visible().firstOrNull{it!=SurfacePage.Settings}?:SurfacePage.Usage).tabIndex}
@@ -286,3 +306,66 @@ class MainActivity:ComponentActivity(){
     }
 }
 internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attention" to "需要查看","idle" to "空闲","completed" to "已完成","failed" to "来源任务失败")[s]?:"未知"
+
+@Composable private fun PersonalSummaryScreen(client:SurfaceClient,state:SurfaceState){
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(client,state.connected,state.mock){
+        if(state.connected&&!state.mock)while(true){client.refreshPersonalSummaries();delay(8000)}
+    }
+    LaunchedEffect(Unit){while(true){now=System.currentTimeMillis();delay(500)}}
+    DisposableEffect(client){onDispose{client.clearPersonalSummaries()}}
+    LazyColumn(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+        if(!client.readonly&&!state.mock)item{PersonalInputPane(client)}
+        item{Text("本人共享给此设备的摘要",style=MaterialTheme.typography.titleLarge);Text(state.personalSummaryStatus)}
+        state.personalSummaries.filter{it.expiresAt>now}.forEach{summary->
+            items(summary.cases,key={summary.grantId+it.caseId}){entry->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){Text(entry.label,style=MaterialTheme.typography.titleMedium);Text("${entry.state} · 版本 ${entry.revision}");Text("只读；请在可信手机或电脑中打开 Anyvia 处理")}}}
+        }
+        item{Text("配对不代表资料授权。此页面不包含原始正文、规则或批准按钮。")}
+    }
+}
+
+@Composable private fun PersonalInputPane(client:SurfaceClient){
+    val controller=client.personalInput
+    val input by controller.state.collectAsStateWithLifecycle()
+    val context=LocalContext.current
+    val lifecycle=LocalLifecycleOwner.current.lifecycle
+    var selected by remember {mutableStateOf("")}
+    var consent by remember {mutableStateOf(false)}
+    var expanded by remember {mutableStateOf(false)}
+    val unlock=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){controller.open();consent=false;selected=""}
+    DisposableEffect(controller,lifecycle){
+        val observer=LifecycleEventObserver{_,event->
+            if(event==Lifecycle.Event.ON_STOP){controller.clear();consent=false;selected=""}
+            if(event==Lifecycle.Event.ON_RESUME&&expanded)controller.open()
+        }
+        lifecycle.addObserver(observer)
+        onDispose{lifecycle.removeObserver(observer);controller.clear()}
+    }
+    Card(Modifier.fillMaxWidth().testTag("personal-device-input")){
+        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            TextButton(onClick={expanded=!expanded;if(expanded)controller.open() else controller.clear();consent=false;selected=""}){Text("本机草稿与明确授权的任务输入")}
+            if(expanded){
+                Text(input.status,style=MaterialTheme.typography.bodySmall)
+                Button(onClick={val guard=context.getSystemService(KeyguardManager::class.java);guard.createConfirmDeviceCredentialIntent("解锁本机草稿","只解锁本机加密材料，不授权发送任务")?.let{unlock.launch(it)}}){Text("验证本机解锁以访问草稿")}
+                OutlinedTextField(value=input.text,onValueChange={controller.edit(it);consent=false},label={Text("本机加密文字草稿")},enabled=!input.busy&&!input.hasRequest,modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=6)
+                TextButton(onClick={controller.newDraft();consent=false;selected=""},enabled=!input.busy){Text("新建本机草稿")}
+                var historyOpen by remember{mutableStateOf(false)}
+                Box{TextButton(onClick={historyOpen=true},enabled=!input.busy){Text("恢复旧稿")};DropdownMenu(expanded=historyOpen,onDismissRequest={historyOpen=false}){input.history.forEach{id->DropdownMenuItem(text={Text(id.toString().take(8))},onClick={controller.select(id);historyOpen=false;consent=false;selected=""})}}}
+                TextButton(onClick={controller.refreshPermissions();consent=false;selected=""},enabled=!input.busy){Text("读取本人授予此设备的输入范围")}
+                input.permissions.forEach{permission->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=selected==permission.id,onClick={selected=permission.id;consent=false});Text(permission.label)}}
+                input.permissions.firstOrNull{it.id==selected}?.let{permission->
+                    val body=permission.fields();val target=body.getJSONObject("target")
+                    Text("${target.getString("provider")} · 事项 ${body.getJSONObject("caseScope").getString("caseId")} · 连接 ${target.getString("connectionId")}",style=MaterialTheme.typography.bodySmall)
+                    val model=body.getJSONObject("target").optJSONObject("modelTarget")
+                    if(model!=null)Text("模型${model.getString("modelId")}；接收方${model.getString("recipientId")}；每次税前USD ${body.getJSONObject("perSubmission").getLong("maxCostMicros")/1000000.0}上限，最多${body.getInt("maxSubmissions")}次；不保证整个账户账单。",style=MaterialTheme.typography.bodySmall)
+                    else
+                    Text("每次1个请求，最多${body.getInt("maxSubmissions")}次。金额未知；次数不是货币上限。仅文字，不含资料读取、批准或媒体权限。",style=MaterialTheme.typography.bodySmall)
+                    Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=consent,onCheckedChange={consent=it});Text("已核对本次原目标与费用范围")}
+                }
+                Button(onClick={controller.send(selected);consent=false},enabled=consent&&selected.isNotEmpty()&&input.text.isNotBlank()&&!input.busy&&!input.hasRequest){Text("保存并发送一次原请求")}
+                if(input.hasRequest)TextButton(onClick={controller.reconcile()},enabled=!input.busy){Text("只读核对原请求")}
+                Text("离线只保留草稿，不会自动发送。媒体、语音识别与新建事项尚未在此入口接通；手表不提供任务派发。",style=MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}

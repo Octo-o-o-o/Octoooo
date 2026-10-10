@@ -9036,6 +9036,194 @@
           }
         ]
       }
+    },
+    "/v3/owner/personal/device-access": {
+      "post": {
+        "operationId": "NATIVE-DEVICE-manage",
+        "summary": "personal.deviceAccess.manage",
+        "description": "Actor: owner bearer + mandatory captured personal boundary. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.deviceAccess.manage",
+        "x-actor": "owner bearer + mandatory captured personal boundary",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-device-access.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-device-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_device_grants",
+          "personal_device_grant_versions",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Bounded explicit summary authorization; no Owner token or raw Case text sent to device"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-device-access.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/device/personal/catalog": {
+      "get": {
+        "operationId": "NATIVE-DEVICE-catalog",
+        "summary": "personal.deviceAccess.catalog",
+        "description": "Actor: current device bearer + binding fingerprint + explicit personal summary grant. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.deviceAccess.catalog",
+        "x-actor": "current device bearer + binding fingerprint + explicit personal summary grant",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-device-access.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-device-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "No-store bounded summary/catalog; repeat current lifetime, device and content verification immediately before response write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/personal-device-catalog.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v3/device/personal/summary": {
+      "get": {
+        "operationId": "NATIVE-DEVICE-summary",
+        "summary": "personal.deviceAccess.summary",
+        "description": "Actor: current device bearer + exact grant + final one-use delivery ticket. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.deviceAccess.summary",
+        "x-actor": "current device bearer + exact grant + final one-use delivery ticket",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-device-access.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-device-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "No-store bounded summary/catalog; repeat current lifetime, device and content verification immediately before response write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/personal-device-summary.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v3/owner/personal/device-input": {
+      "post": {
+        "operationId": "NATIVE-INPUT-manage",
+        "summary": "personal.deviceInput.manage",
+        "description": "Actor: Owner bearer + original captured personal boundary. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.deviceInput.manage",
+        "x-actor": "Owner bearer + original captured personal boundary",
+        "x-authority": "apps/gateway/src/gateway/personal-device-input.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-device-input-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_device_input_permissions",
+          "personal_device_input_permission_versions",
+          "personal_objects",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Explicit device/Case/connection input allowance; permission does not grant approvals or arbitrary context"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-device-input.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v3/device/personal/input": {
+      "post": {
+        "operationId": "NATIVE-INPUT-submit-observe",
+        "summary": "personal.deviceInput.submitOrObserve",
+        "description": "Actor: Current device bearer + exact original DeviceInput allowance, task compiler and sole Dispatch. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.deviceInput.submitOrObserve",
+        "x-actor": "Current device bearer + exact original DeviceInput allowance, task compiler and sole Dispatch",
+        "x-authority": "apps/gateway/src/gateway/personal-device-input.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-device-input-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_device_input_submissions",
+          "personal_dispatches",
+          "personal_claude_invocations",
+          "personal_opencode_invocations",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Explicit text request may dispatch exactly one bounded provider task through existing owned runtime; catalog/status do not execute; retry of queued original request never replays; high-impact approvals require trusted Owner"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/personal-device-input.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
     }
   },
   "components": {

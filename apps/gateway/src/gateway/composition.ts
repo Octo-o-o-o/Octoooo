@@ -1,3 +1,9 @@
+import {ClientError} from "../modules/shared/client-error.js";
+import {PersonalDeviceInputPermissions} from "../adapters/sqlite/personal-device-input-permissions.js";
+import {PersonalDeviceInputSubmissions} from "../adapters/sqlite/personal-device-input-submissions.js";
+import {PersonalDeviceInput} from "./personal-device-input.js";
+import {PersonalDeviceAccess} from "../adapters/sqlite/personal-device-access.js";
+import {PersonalDeviceIdentity} from "./personal-device-identity.js";
 import {ControlledLinuxConnections} from "./controlled-host/controlled-linux-connections.js";
 import {composeControlledTrials} from "./controlled-host/controlled-trial-runtime.js";
 import {LinuxOpenCodeConnections} from './personal-opencode-linux.js';
@@ -102,6 +108,7 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalMcpIdentity=config.personalMcp?new PersonalMcpIdentity(store.database,personal,config.personalMcp,()=>createHash("sha256").update(config.ownerToken).digest("hex")):null;
   const personalData = new PersonalDataAccess(store.database,personal,new LocalDataPrincipals(personal,personalMcpIdentity??undefined));
   const personalCases = new PersonalCases(store.database, personal);
+  const personalDeviceAccess = new PersonalDeviceAccess(store.database,personal,new PersonalDeviceIdentity(store,authorization),personalCases);
   const nativeStatusCompiler:PersonalNativeStatusCompiler=new PersonalNativeStatusCompiler(store.database,personal,{statusBinding:(id)=>personalHuman.broker.statusBinding(id)});
   const personalMandates = new PersonalMandates(store.database, personal,nativeStatusCompiler);
   const personalClaudeManaged=personalConnections?new ManagedClaudeInvocations(store.database,personal,personalConnections,claudeScopes):null;
@@ -116,10 +123,15 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   personalConnectionsRuntime?.attachHumanSources(personalHuman.broker);
   const personalDispatch = new PersonalDispatch(store.database, personal, undefined, personalMandates,personalHuman.decisions);
   personalControlledCodex?.attachDispatch(personalDispatch);
+  const personalDeviceInputPermissions=new PersonalDeviceInputPermissions(store.database,personal,new PersonalDeviceIdentity(store,authorization),{usesDatabase:db=>db===store.database,current:(spaceId,id)=>{if(!personalConnections)throw new ClientError("连接服务未配置",422);const c=personalConnections.get(spaceId,id);if(!["verified_transport","available"].includes(c.state)||!["claude-agent-sdk","opencode-server"].includes(c.provider))throw new ClientError("此连接尚无可用设备任务编译",422);return{hostId:c.hostId,connectionId:c.id,connectionRevision:c.revision,connectionEpoch:c.connectionEpoch,provider:c.provider==="claude-agent-sdk"?"claude":"opencode",...(c.provider==="opencode-server"&&personalOpenCodeManaged?.binding(spaceId,id).modelTarget?{modelTarget:personalOpenCodeManaged.binding(spaceId,id).modelTarget!}:{})};}});
+  const personalDeviceInputSubmissions=new PersonalDeviceInputSubmissions(store.database,personal,personalDeviceInputPermissions);
+  personalDispatch.attachDeviceInputs(personalDeviceInputSubmissions);
+
   const personalClaudeInvocations=personalClaudeManaged?new PersonalClaudeInvocations(store.database,personal,personalDispatch,personalClaudeManaged,personalCases):null;
   if(personalClaudeInvocations&&personalClaudeManaged)personalHuman.claude={managed:personalClaudeManaged,invocations:personalClaudeInvocations};
   personalOpenCodeInvocations=personalOpenCodeManaged?new PersonalOpenCodeInvocations(store.database,personal,personalDispatch,personalOpenCodeManaged,personalCases):null;
   if(personalOpenCodeInvocations&&personalOpenCodeManaged)personalHuman.opencode={managed:personalOpenCodeManaged,invocations:personalOpenCodeInvocations};
+  const personalDeviceInput=new PersonalDeviceInput(store.database,personal,personalDeviceInputPermissions,personalDeviceInputSubmissions,personalDispatch,personalClaudeInvocations,personalOpenCodeInvocations);
   const trialRuntime=personalConnectionsRuntime||personalControlledCodex?composeControlledTrials([...(personalConnectionsRuntime?[personalConnectionsRuntime]:[]),...(personalControlledCodex?[personalControlledCodex]:[])]):null;
   const personalConnectionTrials=personalConnections&&trialRuntime?new PersonalConnectionTrials(store.database,personal,personalConnections,personalDispatch,trialRuntime):null;
   if(personalConnectionTrials)personalDispatch.attachConnectionTrials(personalConnectionTrials);
@@ -134,7 +146,7 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalLocalUnlock = process.platform === "darwin" ? new OSLocalUnlockService(store.database, personal, new MacDataProtectionProvider(desktopHost, config.personalLocalUnlock === true), config.personalLocalUnlock === true) : new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
   const personalExport = new PersonalExport(store.database, personal);
   const personalProductConnections=personalMcpIdentity?new PersonalProductConnections(store.database,personal,personalMcpIdentity,personalData):null;
-  return { personalControlledCodex,personalOpenCodeManaged,personalOpenCodeInvocations,personalClaudeRuntime,personalClaudeManaged,personalClaudeInvocations,personalOpenClawRuntime,personalOpenCodeRuntime,personalOnboarding, personalAcpRuntime,personalWorkspace, personalProductConnections,personalConnectionTrials,personalConnections,personalConnectionsRuntime,personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
+  return { personalDeviceInput, personalDeviceAccess, personalControlledCodex,personalOpenCodeManaged,personalOpenCodeInvocations,personalClaudeRuntime,personalClaudeManaged,personalClaudeInvocations,personalOpenClawRuntime,personalOpenCodeRuntime,personalOnboarding, personalAcpRuntime,personalWorkspace, personalProductConnections,personalConnectionTrials,personalConnections,personalConnectionsRuntime,personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
 }
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {

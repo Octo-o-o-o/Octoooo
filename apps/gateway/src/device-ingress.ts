@@ -18,10 +18,12 @@ export function deviceTlsOptions(config: DeviceIngressConfig, ownerHost: string)
 }
 export function deviceHttpAllowed(method: string, target: string): boolean {
   const path = target.split('?')[0];
+  if(method==='POST'&&path==='/v3/device/personal/input')return true;
   if (method === 'GET' && ['/v2/consumption', '/v2/consumption/glance'].includes(path ?? '')) return true;
   if (method === 'GET' && ['/v2/agent-input/catalog', '/v2/agent-input/queue', '/v2/agent-input/request'].includes(path ?? '')) return true;
   if (method === 'POST' && ['/v2/agent-input/requests', '/v2/agent-input/actions'].includes(path ?? '')) return true;
   if (method === 'GET' && ['/v2/sync/snapshot', '/v2/sync/delta', '/v2/usage', '/v2/source-observations', '/v1/activities', '/v1/quota', '/v1/assistant/status'].includes(path ?? '')) return true;
+  if (method === 'GET' && ['/v3/device/personal/catalog','/v3/device/personal/summary'].includes(path ?? '')) return true;
   if (['GET', 'POST', 'DELETE'].includes(method) && path === '/v2/device/push') return true;
   if (method === 'POST' && (path === '/v1/assistant/turns' || path === '/v1/assistant/confirmations')) return true;
   if (presentationDeviceAllowed(method, path ?? '')) return true;

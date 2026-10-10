@@ -1,3 +1,4 @@
+import type {PersonalDeviceInputBinding} from "../../modules/shared/personal-device-input-types.js";
 import type { MandateBinding } from "./mandate-types.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import type Database from "better-sqlite3";
@@ -18,6 +19,7 @@ export interface AcpInvocationParticipant {
  commitEnqueue(grant:DispatchGrant,input:DispatchInput,time:number):void;
 }
 export interface DispatchGrantInput {
+  deviceInputBinding?:PersonalDeviceInputBinding;
   acpInvocationBinding?:{invocationId:string};
   claudeInvocationBinding?:{invocationId:string};
   opencodeInvocationBinding?:{invocationId:string};
@@ -129,6 +131,9 @@ interface DataAccessParticipant {
 export interface ConnectionTrialParticipant {usesDatabase(db:unknown):boolean;validate(grant:DispatchGrantInput,time:number):void;commitEnqueue(grant:DispatchGrantInput,dispatchId:string,time:number):void}
 export class PersonalDispatch {
   private acpInvocations:AcpInvocationParticipant|undefined;
+  private deviceInputs:AcpInvocationParticipant|null=null;
+  attachDeviceInputs(value:AcpInvocationParticipant){if(this.deviceInputs||!value.usesDatabase(this.db))throw new Error("Device input participant database mismatch or already attached");this.deviceInputs=value;}
+  private validateDeviceInput(grant:DispatchGrantInput,time:number,dispatchId?:string){if(grant.deviceInputBinding){if(!this.deviceInputs||!grant.caseBinding||!(grant.claudeInvocationBinding||grant.opencodeInvocationBinding)||grant.humanBinding||grant.mandateBinding||grant.dataBinding||grant.acpInvocationBinding||grant.connectionTrialBinding)throw new ClientError("设备输入原生编译未接通",422);this.deviceInputs.validate(grant,time,dispatchId);}}
   attachAcpInvocations(value:AcpInvocationParticipant){if(this.acpInvocations||!value.usesDatabase(this.db))throw new Error("ACP participant database mismatch or already attached");this.acpInvocations=value;}
   private validateAcp(grant:DispatchGrantInput,time:number,dispatchId?:string){if(grant.acpInvocationBinding){if(!keysOnly(grant.acpInvocationBinding,["invocationId"])||!identifier(grant.acpInvocationBinding.invocationId)||!this.acpInvocations)throw new ClientError("ACP invocation authority is not connected",422);this.acpInvocations.validate(grant,time,dispatchId);}}
   private claudeInvocations:AcpInvocationParticipant|undefined;
@@ -238,7 +243,7 @@ export class PersonalDispatch {
     return this.vault.withObservedTime(() => this.createGrantAt(input), this.now);
   }
   private createGrantAt(input: DispatchGrantInput, expected?: PersonalWriteBoundary, now = this.time()): DispatchGrant {
-    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding","humanBinding","dataBinding","connectionTrialBinding","acpInvocationBinding","claudeInvocationBinding","opencodeInvocationBinding"]) ||
+    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding","humanBinding","dataBinding","connectionTrialBinding","deviceInputBinding","acpInvocationBinding","claudeInvocationBinding","opencodeInvocationBinding"]) ||
       ![input.hostId,input.connectionId,input.sessionId,input.spaceId].every(identifier) ||
       (input.nativeRequestId !== null && !identifier(input.nativeRequestId)) ||
       typeof input.purpose !== "string" || !input.purpose || input.purpose.length > 100 ||
@@ -251,7 +256,7 @@ export class PersonalDispatch {
       if(expected!==undefined)this.vault.assertOwnerWriteBoundary(expected);
       this.authority();
       this.validateData(input,now);
-      this.validateAcp(input,now);this.validateClaude(input,now);this.validateOpenCode(input,now);this.validateConnectionTrial(input,now);
+      this.validateDeviceInput(input,now);this.validateAcp(input,now);this.validateClaude(input,now);this.validateOpenCode(input,now);this.validateConnectionTrial(input,now);
       if (input.caseBinding !== undefined) {
         const b = input.caseBinding;
         if (!b || typeof b !== "object" || !keysOnly(b, ["caseId", "spaceId", "controlGeneration", "hardConstraintsRevision"]) || !identifier(b.caseId) || b.spaceId !== input.spaceId || !integer(b.controlGeneration,1) || !integer(b.hardConstraintsRevision,1)) throw new ClientError("事项授权绑定无效");
@@ -325,6 +330,7 @@ export class PersonalDispatch {
       if(grant.acpInvocationBinding)this.acpInvocations!.commitEnqueue(grant,input,now);
       if(grant.claudeInvocationBinding)this.claudeInvocations!.commitEnqueue(grant,input,now);
       if(grant.opencodeInvocationBinding)this.opencodeInvocations!.commitEnqueue(grant,input,now);
+      if(grant.deviceInputBinding)this.deviceInputs!.commitEnqueue(grant,input,now);
       if (grant.caseBinding) this.db.prepare("INSERT INTO personal_case_dispatches VALUES(?,?)").run(input.id,grant.caseBinding.caseId);
       this.audit("dispatch.pending", input.id, 1, now);
       return { id: input.id, state: "pending" as const, revision: 1 };
@@ -342,6 +348,7 @@ export class PersonalDispatch {
       const link = this.db.prepare("SELECT * FROM personal_case_grants WHERE grant_id=?").get(grant.id) as {case_id:string;space_id:string;control_generation:number;hard_constraints_revision:number}|undefined;
       if (!link || link.case_id !== grant.caseBinding.caseId || link.space_id !== grant.spaceId || link.control_generation !== grant.caseBinding.controlGeneration || link.hard_constraints_revision !== grant.caseBinding.hardConstraintsRevision) return fail("事项授权关联缺失或变化");
     }
+    this.validateDeviceInput(grant,now,intent.input.id);
     if(grant.mandateBinding){if(!this.mandates)throw new ClientError("有界代表未接通",422);this.mandates.validate(grant.mandateBinding,grant,now);}
     if(grant.humanBinding){if(!this.human)throw new ClientError("本人回应授权服务未接通",422);this.human.validate(grant,now,intent.input.id);}
     this.validateData(grant,now);

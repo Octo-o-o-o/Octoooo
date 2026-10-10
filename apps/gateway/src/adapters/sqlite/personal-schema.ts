@@ -1,3 +1,4 @@
+import {migratePersonalDevices} from "./personal-device-schema.js";
 import {migrateOpenCodeInvocations} from "./personal-opencode-invocations-schema.js";
 import {migrateClaudeInvocations} from "./personal-claude-invocations-schema.js";
 import {migratePersonalWorkspace,personalWorkspaceObjects} from "./personal-workspace-schema.js";
@@ -15,6 +16,11 @@ import type Database from "better-sqlite3";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+ {table:"personal_device_input_permissions",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_device_input_permission_versions",content:"encrypted_reference",restore:"retain"},
+ {table:"personal_device_input_submissions",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_device_grants",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_device_grant_versions",content:"encrypted_reference",restore:"retain"},
  ...personalWorkspaceObjects,
  {table:"personal_opencode_history",content:"encrypted_reference",restore:"retain"},
  {table:"personal_opencode_history_cursors",content:"metadata",restore:"retain"},
@@ -247,7 +253,7 @@ CREATE TRIGGER IF NOT EXISTS personal_data_context_identity BEFORE UPDATE ON per
   migratePersonalMcpIdentity(db);
   migratePersonalToolSchema(db);
   migratePersonalWorkspace(db);
-  db.transaction(()=>{migratePersonalConnections(db);migrateProductConnections(db);}).immediate();
+  db.transaction(()=>{migratePersonalConnections(db);migrateProductConnections(db);migratePersonalDevices(db);}).immediate();
   db.transaction(()=>migrateAcpInvocations(db)).immediate();
   db.transaction(()=>migrateClaudeInvocations(db)).immediate();
   db.transaction(()=>migrateOpenCodeInvocations(db)).immediate();
@@ -511,6 +517,8 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
   if(exists("personal_auth_gc_state"))changes.personal_auth_gc_state=db.prepare("UPDATE personal_auth_gc_state SET phase='reset',boundary='',error=NULL WHERE singleton=1").run().changes;
   for(const table of ["personal_native_status_compilers","personal_native_status_attempts"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
   if(exists("personal_connection_trials"))changes.personal_connection_trials=db.prepare("UPDATE personal_connection_trials SET quarantined=1 WHERE quarantined=0").run().changes;
+  for(const table of ["personal_device_input_permissions","personal_device_input_submissions"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1 WHERE quarantined=0`).run().changes;
+  if(exists("personal_device_grants"))changes.personal_device_grants=db.prepare("UPDATE personal_device_grants SET quarantined=1 WHERE quarantined=0").run().changes;
   if(exists("personal_product_connections"))changes.personal_product_connections=db.prepare("UPDATE personal_product_connections SET quarantined=1 WHERE quarantined=0").run().changes;
   if(exists("personal_connections"))changes.personal_connections=db.prepare("UPDATE personal_connections SET quarantined=1 WHERE quarantined=0").run().changes;
   if(exists("personal_connection_attempts"))changes.personal_connection_attempts=db.prepare("UPDATE personal_connection_attempts SET quarantined=1,state=CASE WHEN state='pending' THEN 'cancelled' ELSE state END WHERE quarantined=0").run().changes;

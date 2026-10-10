@@ -1,3 +1,4 @@
+import {eraseCaseDeviceGrants} from "./personal-device-erasure.js";
 import {eraseCaseOpenCodeInvocations} from "./personal-opencode-invocations-erasure.js";
 import {eraseCaseConnectionHumanStarts} from "./personal-connection-human-erasure.js";
 import {eraseCaseClaudeInvocations} from "./personal-claude-invocations-erasure.js";
@@ -171,6 +172,7 @@ export class PersonalCases {
       eraseCaseAcpInvocations(this.db,this.vault,spaceId,id);
       eraseCaseClaudeInvocations(this.db,this.vault,spaceId,id);
       eraseCaseOpenCodeInvocations(this.db,this.vault,spaceId,id);
+      eraseCaseDeviceGrants(this.db,this.vault,spaceId,id,time);
       const refs=this.db.prepare("SELECT object_id FROM personal_case_revisions WHERE case_id=?").all(id) as Array<{object_id:string}>;
       for(const ref of refs)this.vault.eraseCaseObject(spaceId,ref.object_id);
       this.vault.eraseCaseObject(spaceId,id);

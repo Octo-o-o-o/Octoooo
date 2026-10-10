@@ -51,5 +51,18 @@ export class NativePush {
     })).then(() => {});
     this.jobs.add(job); void job.finally(() => this.jobs.delete(job)).catch(() => {}); return job;
   }
+  /** Internal personal permission adapter only; generic notice carries no source identity or business body. */
+  publishPersonal(deviceId:string,eventKey:string,assertCurrent:()=>void,outerSignal:AbortSignal):Promise<void>{
+    if(this.stopped||outerSignal.aborted)return Promise.resolve();
+    const row=this.registration(deviceId);if(!row)return Promise.resolve();
+    const allowed=()=>{try{if(this.stopped||outerSignal.aborted||this.registration(deviceId)?.revision!==row.revision)return false;assertCurrent();return true;}catch{return false;}};
+    if(!allowed())return Promise.resolve();
+    const id=createHash("sha256").update(JSON.stringify(['personal-update/1',eventKey,deviceId,row.fingerprint,row.revision])).digest('hex');
+    if(!this.store.beginAttempt(id,deviceId,row.provider,new Date().toISOString()))return Promise.resolve();
+    const controller=new AbortController(),abort=()=>controller.abort();this.controllers.add(controller);outerSignal.addEventListener('abort',abort,{once:true});
+    const timer=setTimeout(abort,15000);
+    const job=(async()=>{let state:string;try{state=await this.sender(row,{notification_id:id,type:'octoooo.refresh',title:'Anyvia',body:'有更新，打开应用查看'},allowed,controller.signal);}catch{state=controller.signal.aborted?'unknown':'failed';}finally{clearTimeout(timer);outerSignal.removeEventListener('abort',abort);this.controllers.delete(controller);}this.store.finishAttempt(id,state,new Date().toISOString());})();
+    this.jobs.add(job);void job.finally(()=>this.jobs.delete(job)).catch(()=>{});return job;
+  }
   async stop(): Promise<void> { this.stopped = true; for (const controller of this.controllers) controller.abort(); await Promise.allSettled([...this.jobs]); }
 }

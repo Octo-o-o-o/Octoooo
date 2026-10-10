@@ -1,3 +1,4 @@
+import type {PersonalDeviceInputBinding} from "./personal-device-input-types.js";
 import type {PersonalWriteBoundary} from "@anyvia/contracts/types";
 /** Internal attestations are produced by a controlled runtime, never accepted from Owner JSON. */
 export interface ClaudeExecutionBinding {
@@ -7,6 +8,7 @@ export interface ClaudeExecutionBinding {
 }
 export interface ClaudeInvocationPayload {operation:"claude_prompt_v1";prompt:string;maxRequests:1}
 export interface ClaudeInvocationRecord {
+ deviceInputBinding?:PersonalDeviceInputBinding;
  id:string;spaceId:string;caseId:string;caseRevision:number;controlGeneration:number;hardConstraintsRevision:number;
  expected:PersonalWriteBoundary;binding:ClaudeExecutionBinding;payload:ClaudeInvocationPayload;previewDigest:string;
  expiresAt:number;state:"preview"|"queued";consentDigest:string|null;

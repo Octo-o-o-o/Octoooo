@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:personal-device-summary:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "nodeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "grantId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+    },
+    "grantRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "expiresAt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "cases": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "state": {
+            "enum": [
+              "open",
+              "active",
+              "waiting",
+              "paused",
+              "closed",
+              "abandoned"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "caseId",
+          "label",
+          "state",
+          "revision"
+        ]
+      }
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "disclosure": {
+      "const": "owner_shared_summary"
+    },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "trusted_device_required"
+        },
+        "credentialsIncluded": {
+          "const": false
+        }
+      },
+      "required": [
+        "kind",
+        "credentialsIncluded"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "nodeId",
+    "grantId",
+    "grantRevision",
+    "expiresAt",
+    "cases",
+    "actions",
+    "disclosure",
+    "handoff"
+  ]
+}

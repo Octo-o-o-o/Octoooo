@@ -1,3 +1,7 @@
+import {personalDeviceInputHttp} from "./personal-device-input-http.js";
+import type {PersonalDeviceInput} from "./personal-device-input.js";
+import {personalDeviceHttp} from "./personal-device-http.js";
+import type {PersonalDeviceAccess} from "../adapters/sqlite/personal-device-access.js";
 import type {PersonalOnboarding} from "../adapters/sqlite/personal-onboarding.js";
 import type {PersonalWorkspace} from "../adapters/sqlite/personal-workspace.js";
 import type {PersonalProductConnections} from "../adapters/sqlite/personal-product-connections.js";
@@ -174,6 +178,8 @@ export interface GatewayProtocolContext {
   readonly personalData: PersonalDataAccess | null;
   readonly personalMandates: PersonalMandates | null;
   readonly personalCases: PersonalCases | null;
+  readonly personalDeviceInput: PersonalDeviceInput | null;
+  readonly personalDeviceAccess: PersonalDeviceAccess | null;
   readonly personalWorkspace: PersonalWorkspace | null;
   readonly personalOnboarding: PersonalOnboarding | null;
   readonly activities: ActivityService;
@@ -357,6 +363,9 @@ export class GatewayProtocolAdapter {
         empty: status => { response.statusCode = status; response.end(); }, reply: (status, body) => this.sendJson(response, status, body),
         publish: result => this.broadcastForActivity(result.activity, { type: "activity.delivery.updated", activity: result.activity, event: result.event }),
       })) return;
+
+      if (this.context.personalDeviceInput && await personalDeviceInputHttp(method,url,{service:this.context.personalDeviceInput,request,response,owner:()=>this.requireStaticToken(request,this.context.config.ownerToken),device:()=>this.requireDevice(request,"activity:view").id,readJson:()=>this.readJson(request,32*1024),reply:(status,body)=>this.sendJson(response,status,body)})) return;
+      if (this.context.personalDeviceAccess && await personalDeviceHttp(method,url,{service:this.context.personalDeviceAccess,request,response,owner:()=>this.requireStaticToken(request,this.context.config.ownerToken),device:()=>this.requireDevice(request,"activity:view").id,readJson:()=>this.readJson(request,16*1024),reply:(status,body)=>this.sendJson(response,status,body)})) return;
 
       if (await personalHttp(method, url, {
         productConnections:this.context.personalProductConnections??null,connectionTrials:this.context.personalConnectionTrials??null,connections:this.context.personalConnections??null,onboarding:this.context.personalOnboarding,workspace:this.context.personalWorkspace, rotation:this.context.personalRotation, mcpIdentity:this.context.personalMcpIdentity, data: this.context.personalData, human:this.context.personalHuman, mandates: this.context.personalMandates, cases: this.context.personalCases, exporter: this.context.personalExport, localUnlock: this.context.personalLocalUnlock, attachments: this.context.personalAttachments, request, response,
