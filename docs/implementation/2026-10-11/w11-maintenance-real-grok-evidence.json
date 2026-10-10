@@ -1,0 +1,70 @@
+{
+  "run": "maintenance-roundtrip2",
+  "source": "public synthetic records only",
+  "usage": {
+    "maxRequests": 1,
+    "amountUnknown": true
+  },
+  "status": "passed",
+  "job": {
+    "id": "cccaa328-96bd-41d6-89d6-e1e5bbe84f96",
+    "state": "completed",
+    "cost": {
+      "kind": "subscription_request",
+      "requests": 1,
+      "amountUnknown": true
+    },
+    "providerReceiptId": null,
+    "failure": "none",
+    "budget": "reserved_not_refunded",
+    "candidateIds": [
+      "e286277e-24ad-4740-a99a-16a8cfbf0718"
+    ]
+  },
+  "dispatch": {
+    "id": "data:7d8037d6-f05f-4dd2-8edb-084987cca0fb",
+    "state": "acknowledged",
+    "revision": 4
+  },
+  "dispatchBudget": {
+    "callsReserved": 0,
+    "callsSettled": 1,
+    "costReservedMicros": 0,
+    "costSettledMicros": 1000000
+  },
+  "dataReservation": {
+    "consumed": 1,
+    "byte_length": 540
+  },
+  "candidates": [
+    {
+      "id": "e286277e-24ad-4740-a99a-16a8cfbf0718",
+      "state": "candidate",
+      "kind": "observation",
+      "text": "Two records describe the same fictional Project Aurora launch meeting but give inconsistent dates (Tue 2026-11-10 vs Wed 2026-11-11, both 09:00 UTC). Uncertain which (if either) is current; possible transcription or scheduling error. No expiry indicated as dates are future.",
+      "actor": "model",
+      "sourceIds": [
+        "bcba5887-23cb-4636-b9b3-2a9a8da597b0",
+        "cd6f225f-54cf-4e35-9767-04c6165e06fb"
+      ]
+    }
+  ],
+  "sourcesUnchanged": true,
+  "native": {
+    "state": "terminal",
+    "stopReason": "end_turn",
+    "remoteAcceptance": "unknown"
+  },
+  "runtime": {
+    "provider": "grok-build-acp",
+    "model": "grok-4.6",
+    "builtInToolsDisabled": true
+  },
+  "earlierAttempt": {
+    "run": "maintenance-roundtrip1",
+    "stage": "prepare-controlled-session",
+    "status": "failed",
+    "modelCalls": 0,
+    "cause": "Owner write boundary checked outside transaction; fixed before fresh roundtrip2"
+  }
+}

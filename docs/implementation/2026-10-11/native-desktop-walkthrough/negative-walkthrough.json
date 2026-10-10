@@ -1,0 +1,8 @@
+{
+  "checks" : [
+
+  ],
+  "failure" : "Walkthrough failed: bundled runtime starts without user Node or checkout",
+  "passed" : false,
+  "scope" : "native macOS app with real bundled gateway; synthetic local data"
+}

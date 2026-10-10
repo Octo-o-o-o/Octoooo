@@ -1,0 +1,12 @@
+{
+  "checks" : [
+    "bundled runtime starts without user Node or checkout",
+    "cryptographic instance identity verified",
+    "second App controller cannot acquire instance ownership lock",
+    "configuration rejected while live",
+    "closing setup window keeps gateway running"
+  ],
+  "failure" : "Timed out: native onboarding",
+  "passed" : false,
+  "scope" : "native macOS app with real bundled gateway; synthetic local data"
+}

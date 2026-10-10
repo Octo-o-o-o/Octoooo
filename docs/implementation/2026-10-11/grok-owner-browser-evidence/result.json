@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "scope": "actual Chromium + real Gateway composition + actual Grok Build ACP",
+  "result": {
+    "run": "owner-browser2",
+    "status": "passed",
+    "stage": "completed",
+    "actualAccount": true,
+    "networkInterception": false,
+    "source": "public fixture request only",
+    "usage": {
+      "maxRequests": 1,
+      "amountUnknown": true
+    },
+    "requests": [
+      {
+        "action": "prepare",
+        "status": 200
+      },
+      {
+        "action": "preview",
+        "status": 200
+      },
+      {
+        "action": "submit",
+        "status": 200
+      },
+      {
+        "action": "observe",
+        "status": 200
+      }
+    ],
+    "bundleSha256": "7c78a157c1b91ef024dbfab7d3767d3cfc9049cbcda093613fe9511b5156d5dd",
+    "connectionId": "95a16d44-0e52-41e9-a429-997f6fc82802",
+    "browser": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "detail": {
+      "kind": "detail",
+      "id": "34146af7-d293-49ae-85fb-e8b5a08bdf94",
+      "caseId": "7f47aa68-5779-4ac1-a0e5-09fddc4eab16",
+      "nativeSessionId": "01a12712-941e-70a1-86f1-ccd5fbf04b95",
+      "state": "queued",
+      "observation": {
+        "state": "terminal",
+        "stopReason": "end_turn",
+        "remoteAcceptance": "unknown"
+      },
+      "output": {
+        "text": "PUBLIC_OWNER_NATIVE_OK_73",
+        "truncated": false,
+        "sha256": "41b9085a2af17f9b26bc68b68ce715e250e13d0420da56077bf8b3d4a753a5ee"
+      },
+      "dispatch": {
+        "id": "34146af7-d293-49ae-85fb-e8b5a08bdf94",
+        "state": "acknowledged",
+        "revision": 4
+      }
+    },
+    "onboardingEvidence": {
+      "state": "available",
+      "detail": "已核实此产品的原生终态与完整回复，且仍是原连接、账户绑定、受控实例和个人空间；没有扩大资料权限。",
+      "historicRoundtrip": true,
+      "currentRoundtrip": true
+    }
+  },
+  "runner": {
+    "status": "completed",
+    "exit_code": 0,
+    "duration_seconds": 8.062,
+    "started_at": "2026-10-10T18:28:08.416708+00:00",
+    "finished_at": "2026-10-10T18:28:16.479370+00:00",
+    "log_sha256": "f28629790bdab51dc5663a16e9dad41b461094091fe49659de7cb72d769854cb"
+  },
+  "priorRun": {
+    "run": "owner-browser1",
+    "stage": "browser-read-source",
+    "status": "source_completed_ui_contract_failed",
+    "requests": [
+      {
+        "action": "prepare",
+        "status": 200
+      },
+      {
+        "action": "preview",
+        "status": 200
+      },
+      {
+        "action": "submit",
+        "status": 200
+      },
+      {
+        "action": "observe",
+        "status": 200
+      }
+    ],
+    "cause": "ACP detail schema omitted actual acknowledged dispatch state; browser correctly invalidated malformed response",
+    "retryPolicy": "original invocation not replayed; a separate fixture and request were used after schema repair"
+  },
+  "billing": {
+    "runs": 2,
+    "maxRequestsPerRun": 1,
+    "sourceCallsCompleted": 2,
+    "amount": "unknown"
+  },
+  "limitations": [
+    "Only Chromium used a real upstream account in this evidence; other engines use separately identified software fixtures.",
+    "Owner bundle checksum is this evidence build; later final build/gates must be identified separately.",
+    "No cloud-drive account or native-device acceptance is implied."
+  ]
+}

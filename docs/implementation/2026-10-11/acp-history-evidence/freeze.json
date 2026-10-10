@@ -1,0 +1,15 @@
+{
+  "apps/gateway/src/adapters/sqlite/personal-acp-invocations.ts": "91c9a9210f268c94fdce5ef814208f670bd71512b87e4f9d5145582cffc1d5e2",
+  "apps/gateway/src/adapters/sqlite/personal-invocation-list.ts": "64eb75e096863bced799db63868b19aa61e1154ab9bfd2d085ef355b566a75a8",
+  "apps/gateway/src/gateway/personal-acp-http.ts": "a0a0707b703c654c42390f2d5a7f9a5dd45eeb72b8a1b0bb4228124bec3623bf",
+  "apps/web/src/owner/personal-acp-invocation.tsx": "17eb9e95ea788555d363d3903a9dc60e641d1a8659d14bf8498ce112d1ffcc8c",
+  "apps/web/src/owner/personal-connections.tsx": "ab9201e74c834e849e63cc902fbe2bf0bb29d20901cb725c2c487bba0c5dda64",
+  "docs/contracts/owner/personal-acp-invocations.schema.json": "48b3ddf7e688059fc0a603bd8239675b47807ed8c27c5ce60bbbdcedd8044e08",
+  "protocol/docs/contracts/owner/personal-acp-invocations.schema.json": "48b3ddf7e688059fc0a603bd8239675b47807ed8c27c5ce60bbbdcedd8044e08",
+  "protocol/docs/api/contract-index.json": "0cdc4a7de232fed9bc957061a7526bf4cfd86bdf38ea9537a7ab0ac9050567e2",
+  "protocol/docs/api/openapi.json": "b5298cb14e6ac2e95643e86999263ffebb8d336db2495041ecc6f5d363993482",
+  "tests/acp-history.test.ts": "db0de180c9c08ab627a7f8ea88959f868e3e5b488387a06c8ad4dea3fba6c623",
+  "tests/acp-history-ui.test.ts": "0518b5c1881f525e9e50acbea9255b223a4bd75ea821cbe156dc835078631b15",
+  "vitest.config.ts": "4088adbece0be1717a5654d5e6699322bd97eef8391716d04e7b6a7c6aa03d05",
+  "vitest.browser.config.ts": "5210c89eea1f52c776274774b7b757e431c7321d930081ef3bc8254ce5f830f2"
+}

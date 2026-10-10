@@ -1,0 +1,1 @@
+d20f350fca95cf26b3a1838ae8a74cd6b653542926552cf887c471fff7499028  Anyvia-0.1.0-notarized-arm64.dmg

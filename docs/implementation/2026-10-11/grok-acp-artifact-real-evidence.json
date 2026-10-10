@@ -1,0 +1,151 @@
+{
+  "date": "2026-10-11",
+  "provider": "grok-build-acp",
+  "officialBinaryVersion": "1.0.50",
+  "binarySHA256": "af41b1d65d4116ff649a689ad9d070d4c2abe255737d46ba0b3e8161345696e6",
+  "model": "grok-4.6",
+  "actualAccount": true,
+  "secretCopiedToChild": false,
+  "costUnit": "subscription-request",
+  "monetaryAmount": "unknown",
+  "nativeFileAttachment": false,
+  "browserEndToEnd": false,
+  "runs": [
+    {
+      "run": "artifact-roundtrip1",
+      "status": "failed",
+      "stage": "revision-explicit-consent",
+      "first": {
+        "id": "52803d61-82ba-486f-b637-f3eca7c53572",
+        "observation": {
+          "state": "terminal",
+          "stopReason": "end_turn",
+          "remoteAcceptance": "unknown"
+        },
+        "output": {
+          "text": "PUBLIC_ARTIFACT_ALPHA_42",
+          "truncated": false,
+          "sha256": "9af38247bcfbd4420352bd88b2042c1ba2f5d3c9bc860cd92f8400f99d4a9be3"
+        }
+      },
+      "second": null,
+      "versions": null,
+      "relay": null,
+      "error": {
+        "name": "Error",
+        "message": "Unknown source outcome",
+        "status": null
+      },
+      "runner": {
+        "exit_code": 1,
+        "duration_seconds": 8.061,
+        "status": "failed",
+        "reason": "exit",
+        "log_sha256": "bb8471592e1e4a8873f9ce79ef3022a0dcfa140710eb5c4f82a290ab14bf1dca"
+      },
+      "rawResultSha256": "206f192df11fbe4af3aacf6f2f6be57a436b66cfa096c29b2e9a83ab2918be95"
+    },
+    {
+      "run": "artifact-roundtrip2",
+      "status": "failed",
+      "stage": "revision-explicit-consent",
+      "first": {
+        "id": "cf6afdef-acdb-4803-8772-677547c39856",
+        "observation": {
+          "state": "terminal",
+          "stopReason": "end_turn",
+          "remoteAcceptance": "unknown"
+        },
+        "output": {
+          "text": "PUBLIC_ARTIFACT_ALPHA_42",
+          "truncated": false,
+          "sha256": "9af38247bcfbd4420352bd88b2042c1ba2f5d3c9bc860cd92f8400f99d4a9be3"
+        }
+      },
+      "second": null,
+      "versions": null,
+      "relay": [
+        {
+          "requests": 10,
+          "modelRequests": 4,
+          "stage": "response",
+          "status": 403,
+          "proxyStatus": 200,
+          "errorCode": "CONTROLLED_REFUSAL",
+          "consumed": true
+        }
+      ],
+      "error": {
+        "name": "Error",
+        "message": "Unknown source outcome",
+        "status": null
+      },
+      "runner": {
+        "exit_code": 1,
+        "duration_seconds": 8.021,
+        "status": "failed",
+        "reason": "exit",
+        "log_sha256": "5f774c17c097196a0efcf7d45e1bd906c45ee069145e0a04218d74e21dd2e18b"
+      },
+      "rawResultSha256": "5261478f8deb3f27d7446e0fddb7c9f6ce6ff1efdce4f503ae4db910f61b9a3e"
+    },
+    {
+      "run": "artifact-roundtrip3",
+      "status": "passed",
+      "stage": "completed",
+      "first": {
+        "id": "675d999a-a612-45a4-a0b2-672efa125d34",
+        "observation": {
+          "state": "terminal",
+          "stopReason": "end_turn",
+          "remoteAcceptance": "unknown"
+        },
+        "output": {
+          "text": "PUBLIC_ARTIFACT_ALPHA_42",
+          "truncated": false,
+          "sha256": "9af38247bcfbd4420352bd88b2042c1ba2f5d3c9bc860cd92f8400f99d4a9be3"
+        }
+      },
+      "second": {
+        "id": "1c47373b-fdc5-4219-98cd-2a95c12650bf",
+        "observation": {
+          "state": "terminal",
+          "stopReason": "end_turn",
+          "remoteAcceptance": "unknown"
+        },
+        "output": {
+          "text": "PUBLIC_ARTIFACT_BETA_42",
+          "truncated": false,
+          "sha256": "28a5c451fe22e81751046a433d23406a632d589de3f97e26880662ab7688786a"
+        },
+        "continuation": {
+          "priorInvocationId": "675d999a-a612-45a4-a0b2-672efa125d34",
+          "outputDigest": "9af38247bcfbd4420352bd88b2042c1ba2f5d3c9bc860cd92f8400f99d4a9be3"
+        }
+      },
+      "versions": {
+        "first": {
+          "id": "a4a98458-8ca7-4e0e-9ae2-03235033cf2f",
+          "sha256": "9af38247bcfbd4420352bd88b2042c1ba2f5d3c9bc860cd92f8400f99d4a9be3"
+        },
+        "second": {
+          "id": "b63c5b6a-9b80-4a67-9db0-7e25f84346ae",
+          "sha256": "28a5c451fe22e81751046a433d23406a632d589de3f97e26880662ab7688786a",
+          "parentVersionId": "a4a98458-8ca7-4e0e-9ae2-03235033cf2f",
+          "number": 2
+        },
+        "sameNativeSession": true
+      },
+      "relay": null,
+      "error": null,
+      "runner": {
+        "exit_code": 0,
+        "duration_seconds": 9.065,
+        "status": "completed",
+        "reason": "exit",
+        "log_sha256": "d531535adc89c3e85f2cac96e32c0b5151f6f59121ca4a561d909e64f770dbec"
+      },
+      "rawResultSha256": "79a0bbcce5f62142f3afd5553e2f017402345372f7f81c42cc1d0d9bc87b3b54"
+    }
+  ]
+}

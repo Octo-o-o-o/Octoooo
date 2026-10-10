@@ -1,0 +1,14 @@
+{
+  "digest": "57064e619677921595573febf13c43710c478f8e778681d11d8765b00d89e85e",
+  "files": 44231,
+  "bytes": 651265592,
+  "openclawVersion": "2026.9.9",
+  "nodeVersion": "26.8.2",
+  "nodePlatform": "darwin-arm64",
+  "nodeExecutableSHA256": "3fbe98203f8f4a86ce5b0b573a1a30aa4253064c4c2a0299c436d259b68e54b0",
+  "nodeArchiveSHA256": "974b6d5fb2fc7c33ff2354db0902b4e91c2de01ec8acc6de48e543c97e18c9e1",
+  "nodeChecksumsSource": "https://nodejs.org/dist/v26.8.2/SHASUMS256.txt",
+  "packageLockSHA256": "753d321294b9553c7505c5fff1d9581658c04fddd4201db75aa80aed1f76d288",
+  "accountEvidence": "not_run; only synthetic local TLS credential/response",
+  "scripts": "npm install --ignore-scripts --no-audit --no-fund --omit=dev in candidate runtime directory"
+}

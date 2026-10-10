@@ -1,0 +1,52 @@
+[
+  {
+    "path": "apps/gateway/src/adapters/saydo/business-v2-contracts.ts",
+    "bytes": 103188,
+    "sha256": "f7146f1284a304b1ae8d132347237c5b24de7851e52c7461bd018021aaa2ec21"
+  },
+  {
+    "path": "apps/gateway/src/adapters/saydo/business-v2-types.ts",
+    "bytes": 20403,
+    "sha256": "3ff34c40219a4f3955039baf7ca2f2c6415e5b4c004f0e5cb2459831bae41c81"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-saydo-business.ts",
+    "bytes": 30782,
+    "sha256": "02e40dbaf37ff54afe0cc1ceda91f97b7c5308732126059571ea52d181eb739c"
+  },
+  {
+    "path": "apps/web/src/owner/personal-saydo-business.tsx",
+    "bytes": 26704,
+    "sha256": "005aa105f85685bc985eba7a1ffc8767fc2fdb48267b60dd23b6313db64a8c67"
+  },
+  {
+    "path": "docs/contracts/owner/personal-saydo-business.schema.json",
+    "bytes": 34371,
+    "sha256": "3a945a72071df85c99bfd107e3ef76ba35bf4454dff7e933474dd92d821a2fac"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-saydo-business.schema.json",
+    "bytes": 34371,
+    "sha256": "3a945a72071df85c99bfd107e3ef76ba35bf4454dff7e933474dd92d821a2fac"
+  },
+  {
+    "path": "protocol/src/personal-saydo-business.ts",
+    "bytes": 5302,
+    "sha256": "ac078a0a79019abb6e83e12e0745361e13023969d4258377ec08b32a78e4ef34"
+  },
+  {
+    "path": "tests/saydo-business-cross.test.ts",
+    "bytes": 14749,
+    "sha256": "92fc8127ff4d793b612ebbcac9233b08f03ab7cb4395708ab88a0039baaa0403"
+  },
+  {
+    "path": "tests/saydo-business-v2-suggestion.test.ts",
+    "bytes": 2054,
+    "sha256": "1a7b921fb41bbe0d7bf9a68196a2eb5feb08cbffc277afcb3ff4809d516b9695"
+  },
+  {
+    "path": "tests/saydo-business-owner-ui.test.ts",
+    "bytes": 18750,
+    "sha256": "62449635dab634c1512c1b2278e9a5c75437bfe49c65ddcdb0677d8dd77e9946"
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "sourceFile": "surfaces/desktop/macos/DesktopWalkthrough.swift",
+  "sourceSHA256": "d1837024aab7097dec6e26e3df20f9448891bff2e24bca5b88d09e116dd984d9",
+  "baseline": "source6 notarized App, original failure retained separately",
+  "candidate": "external copy with only native executable rebuilt and ad-hoc signed; bundled gateway and Owner web assets unchanged",
+  "nativeJourney": {
+    "checks": 31,
+    "passed": true,
+    "processExitCode": 0
+  },
+  "negativeJourney": {
+    "fixture": "invalid port in isolated temporary home",
+    "passed": false,
+    "processExitCode": 1,
+    "expectedNegativeObserved": true
+  },
+  "timing": {
+    "positiveRunnerSeconds": 33.227,
+    "negativeRunnerSeconds": 2.019
+  },
+  "isolation": {
+    "temporaryHome": true,
+    "dailyHomeTouched": false,
+    "keychainTestsRun": false,
+    "swiftSuiteRun": false,
+    "iPhoneTouched": false
+  },
+  "pending": [
+    "Rebuild, sign and notarize final source7 artifact",
+    "Run full native walkthrough on exactly that final signed artifact and inspect both JSON and process exit"
+  ]
+}

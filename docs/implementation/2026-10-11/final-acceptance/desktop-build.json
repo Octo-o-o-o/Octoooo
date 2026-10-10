@@ -1,0 +1,20 @@
+{
+  "app": "desktop/Anyvia.app",
+  "dmg": "Anyvia-0.1.0-notarized-arm64.dmg",
+  "privateDescriptorsSHA256": null,
+  "nodeVersion": "22.23.2",
+  "nodeArchiveSha256": "61130f394c1630d211dd50aecc4353d379480f36d3ac913cd85dbba1aed585c6",
+  "dmgSha256": "d20f350fca95cf26b3a1838ae8a74cd6b653542926552cf887c471fff7499028",
+  "platform": "darwin",
+  "architecture": "arm64",
+  "adHocSigned": false,
+  "developerIDSigned": true,
+  "signingIdentity": "Developer ID Application: Yixiao Wang (5CS6HUB4P2)",
+  "notarized": true,
+  "published": false,
+  "notarization": {
+    "app": "3e474a2c-b6eb-4774-8767-bf1c5e2a14ce",
+    "dmg": "bb2b2e15-8ce4-4729-b294-6a5a4693df4d"
+  },
+  "sourceManifestOriginalSha256": "66cc8d6e9ef779f631bb15a2b0df6b2897b77c4df733b0a2f0c776165727e84a"
+}

@@ -1,0 +1,13 @@
+{
+  "enforcementEnabled": false,
+  "policyStatus": "assessments disabled",
+  "app": {
+    "exitCode": 0,
+    "output": ""
+  },
+  "dmg": {
+    "exitCode": 0,
+    "output": ""
+  },
+  "scope": "Local assessment only; disabled enforcement cannot establish default-policy clean-machine acceptance"
+}

@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "health": 200,
+  "unauthOwner": 401,
+  "ownerHmac": true,
+  "packagedOwnerPage": true,
+  "existingTableCountsChecked": 54,
+  "explainedStartupDifferences": {
+    "usage_observations": -2,
+    "sync_changes": 6
+  },
+  "integrity": "ok",
+  "sigtermExit": 0,
+  "packagedNodeSha256": "008170e640426891136f22ac5c83d9a1a127b8d65b6c909e79a76405b8e50c30",
+  "packagedServiceSha256": "fdde3f937238e88d1f76d5c4f94d6f04836fbb379bbd1d3cfe825b4bafa8994d",
+  "liveServiceTouched": false,
+  "externalConnectorsConfigured": false
+}

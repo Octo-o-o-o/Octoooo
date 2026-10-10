@@ -1,0 +1,62 @@
+[
+  {
+    "name": "combined-full-gate-19.log",
+    "bytes": 47371,
+    "sha256": "7932eafc96d695861293f0c435a18b809997d522c6d28abfaa805e738c338726"
+  },
+  {
+    "name": "combined-full-gate-19.json",
+    "bytes": 640,
+    "sha256": "48e05a862619a05138f3c04e4830879bf9e9d1e2985d092bed01bb6e2ceac81b"
+  },
+  {
+    "name": "signed-source7-build.log",
+    "bytes": 3815,
+    "sha256": "d02598122313b62db235c5a0bd7b350eb37a746b5a30a6c11ae046e2a9dfbce4"
+  },
+  {
+    "name": "signed-source7-build.json",
+    "bytes": 634,
+    "sha256": "8e1bd621e179385903a904399de20a90e7aa01435514f47a419075450f8fa259"
+  },
+  {
+    "name": "notary-source7.log",
+    "bytes": 330,
+    "sha256": "526a9556668b5e464405a0abcc2dfc9918e6a2caba069565bee1d959ba28fce3"
+  },
+  {
+    "name": "notary-source7.json",
+    "bytes": 623,
+    "sha256": "20a8b463aa53eb3879dc5327b897402f2687e22aba6dff78dcb98a929e1e431a"
+  },
+  {
+    "name": "desktop-source7.log",
+    "bytes": 100,
+    "sha256": "7aa8924856d69c02c86859f1fedde57d64d7c5414598ec6c5482d877902bd99e"
+  },
+  {
+    "name": "desktop-source7.json",
+    "bytes": 619,
+    "sha256": "5adf3505d904bb3c9b8dba53b9b340f768aa196d0d4684a23dac0b34bc5a75e4"
+  },
+  {
+    "name": "desktop-source7-walkthrough.json",
+    "bytes": 1938,
+    "sha256": "221a855c1d6b5970ddef4940ccaa04f3c952ca6bccee0cc4e38039ad6f1aeab9"
+  },
+  {
+    "name": "rehearse-source7.log",
+    "bytes": 500,
+    "sha256": "09d8aa75710b1dbe61cb549968587a4a9a3bcdff40ccc065366cf7fd7a6baf41"
+  },
+  {
+    "name": "rehearse-source7.json",
+    "bytes": 623,
+    "sha256": "52722eef96abf13eeb329d2842d11891a3eba5d637fb6f1b0885ffcf20ef3fee"
+  },
+  {
+    "name": "source-final-push.json",
+    "bytes": 623,
+    "sha256": "aab1142738229bfa949f09f846120d58368c282cf6d08d66be5410173ec9dca8"
+  }
+]
