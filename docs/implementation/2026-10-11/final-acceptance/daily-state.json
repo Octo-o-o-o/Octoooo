@@ -1,0 +1,46 @@
+{
+  "status": "running_verified",
+  "root": "<HOME>/WorkSpace/Anyvia-mac-continuation-tools-20261010/daily-cutover-20261011-042743",
+  "sourceCommit": "9285a35",
+  "package": "<HOME>/WorkSpace/Anyvia-mac-continuation-20261010/artifacts/architecture-delivery-01pHYi",
+  "phases": [
+    "staged exact signed app; original service still running",
+    "old LaunchAgent stopped; old PID gone; database has no open holders",
+    "stopped-writer SQLite/events/contracts/attachments backup verified; no retention deletion",
+    "installed exact accepted app; prior app retained",
+    "LaunchAgent points to accepted bundled runtime; original env and working directory unchanged",
+    "new LaunchAgent bootstrapped",
+    "recovered postchecks: live health, original Owner HMAC, exact installed static assets, one writer, unchanged signed App tree"
+  ],
+  "sourceAppTreeSha256": "f36bdf8293ad241d345ee57f080159743b950795718ac04fd054466155ca28cf",
+  "originalPlistSha256": "fb707e0ab4c5db2f080282c907fc843ccebe00373c77c0c6dd25151c3b228503",
+  "oldPid": 1371,
+  "backup": {
+    "status": "verified",
+    "backup": "<HOME>/WorkSpace/Anyvia-mac-continuation-tools-20261010/daily-cutover-20261011-042743/backups/20261010T202745064Z-cf497c91",
+    "event_records": 1832,
+    "dataSnapshotAt": 1791664065071,
+    "retention": 365,
+    "removed": [],
+    "retention_warnings": []
+  },
+  "newPid": 51196,
+  "databaseHolderPids": [
+    "51196"
+  ],
+  "installedAppExact": true,
+  "originalEnvironmentEntriesPreserved": true,
+  "existingPrivateEnvPathPreserved": true,
+  "verificationRecoveredWithoutServiceRestart": true,
+  "verificationNotes": [
+    "Initial preflight expected .env but actual LaunchAgent uses .env.ai-passport; rejected before staging or stopping.",
+    "Cutover runner reached healthy new service; initial postcheck fetch timed out.",
+    "Local identity proof intentionally requires loopback source; verified using localAddress 127.0.0.1 to existing LAN listener.",
+    "Installed HTML is verified after exact known static.ts asset-prefix/meta transform; JS response byte-equal to installed asset."
+  ],
+  "providerProfiles": {
+    "grok": "pinned controlled runtime; existing parent credential reference; no new model call",
+    "claude": "pinned offline diagnosis; no model credentials",
+    "opencode": "pinned offline diagnosis; no model credentials"
+  }
+}

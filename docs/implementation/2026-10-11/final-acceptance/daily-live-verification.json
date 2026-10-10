@@ -1,0 +1,10 @@
+{
+  "health": 200,
+  "unauthOwner": 401,
+  "originalOwnerIdentityVerified": true,
+  "ownerHtmlMatchesInstalled": true,
+  "ownerJavaScriptMatchesInstalled": true,
+  "ownerJavaScriptSha256": "6ea3ada9d49c22dc4faf609e33f508a02eef5940d7da344fdfd2eded39593579",
+  "url": "http://192.168.31.132:8788",
+  "credentialsOutput": false
+}

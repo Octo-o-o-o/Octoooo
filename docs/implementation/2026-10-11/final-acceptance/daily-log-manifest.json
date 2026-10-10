@@ -1,0 +1,32 @@
+[
+  {
+    "name": "daily-cutover-source7.log",
+    "bytes": 748,
+    "sha256": "56442b3f26717b06ad1983ebd242badd9665b9a6558be6fb104d7d1acd2b82f4"
+  },
+  {
+    "name": "daily-cutover-source7.json",
+    "bytes": 630,
+    "sha256": "a8e25db14fe15590ff150b46f2c80c5ae0fb93f8f80df203754b71f7f8a3da09"
+  },
+  {
+    "name": "daily-cutover-source7-v2.log",
+    "bytes": 1204,
+    "sha256": "5a95fc505818f6bb5a0eed636c7765d7754c21695dc969239a1805e44e7e97e5"
+  },
+  {
+    "name": "daily-cutover-source7-v2.json",
+    "bytes": 639,
+    "sha256": "0ec8b831d93f9a31f3905b4ffab4b7763af400332689a1570f404f46f4fb94e6"
+  },
+  {
+    "name": "anyvia-final-push.log",
+    "bytes": 133,
+    "sha256": "6e0123df68341291b762904bb31fb71a4b5ad08c692bcbdba7fcb13ea83c10ae"
+  },
+  {
+    "name": "source-final-push.log",
+    "bytes": 505,
+    "sha256": "cf4f7cd709d0e52dff3460a97341ca01af5d2ac041a8b692138f33ddea6e55ec"
+  }
+]

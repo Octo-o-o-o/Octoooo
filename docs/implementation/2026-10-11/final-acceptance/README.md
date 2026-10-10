@@ -48,3 +48,5 @@ Source 代码提交 `132ca132`，证据提交 `fd16ca8d`，已推送 `codex/anyv
 最终原生制品 fresh reviewer 独立复跑：31 项通过、exit 0；错误端口负例 false/exit 1。运行前后二进制 SHA 不变，codesign deep/strict 与 App/DMG stapler 再验通过，source-7 全部 2909 文件仍匹配。完整原稿见 native-release-review.md。
 
 本轮代码提交：`9285a35adcabff320234ff3f5dbeee3fd8d9da29`。此提交与 source-7 文件内容一致；本目录随后以独立证据提交绑定该 SHA。尚未执行 GitHub 托管 CI 或合并 main。
+
+日用切换现已实际执行，原监听节点继续运行、身份及安装资源核验通过、单 writer。过程中的预检/校验失败与恢复通过分开记录，详见 [日用节点切换](daily-cutover.md)。

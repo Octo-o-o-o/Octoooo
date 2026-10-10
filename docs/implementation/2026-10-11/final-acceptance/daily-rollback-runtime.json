@@ -1,0 +1,10 @@
+{
+  "originalNodePath": "/opt/homebrew/Cellar/node@22/22.23.2_1/bin/node",
+  "nodeSha256": "fd54a31ecde6bd2f3da179e26d6fdbc4bb077cd0a3a8037e236eee569d21c4d3",
+  "originalGatewayEntrySha256": "650ec62321e542992f120e6af0db27c65b6a961175e9edefd8f9af52dc7dc810",
+  "originalRepoHead": "bf9b721ffd51846c2ee8efc02ed27f7d172610e1",
+  "gatewayDistSnapshot": "previous/gateway-dist",
+  "credentialsCopied": false,
+  "oldApp": "previous/Anyvia.app",
+  "oldPlist": "previous/com.octoooo.gateway.plist"
+}
