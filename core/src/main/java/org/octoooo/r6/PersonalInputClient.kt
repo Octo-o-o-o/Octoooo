@@ -1,6 +1,8 @@
 package org.octoooo.r6
 
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -54,6 +56,7 @@ class PersonalInputClient:AutoCloseable {
  }
  suspend fun status(credentials:DeviceCredentials,original:PersonalInputOriginal,originalPermission:PersonalInputPermission):PersonalInputReceipt=decode(request(credentials,JSONObject().put("action","status").put("requestId",original.requestId).put("expected",originalPermission.fields().getJSONObject("expected"))),original)
  private suspend fun request(credentials:DeviceCredentials,body:JSONObject):JSONObject{
+  currentCoroutineContext().ensureActive()
   val bytes=body.toString().toByteArray(Charsets.UTF_8);require(bytes.size<=32768)
   val request=Request.Builder().url(DeviceEndpoint(credentials.endpoint).url("/v3/device/personal/input")).header("Authorization","Bearer ${credentials.token}").header("x-octo-device-id",credentials.deviceId).header("Cache-Control","no-store").post(bytes.toRequestBody("application/json".toMediaType())).build()
   return suspendCancellableCoroutine{continuation->val call=http.newCall(request);continuation.invokeOnCancellation{call.cancel()};call.enqueue(object:Callback{

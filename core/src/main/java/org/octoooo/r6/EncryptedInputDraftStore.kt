@@ -23,12 +23,12 @@ import javax.crypto.spec.GCMParameterSpec
 class InputDraftStorageFailure(message:String):Exception(message)
 data class LocalInputDraftSnapshot(val revision:Int,val payload:ByteArray)
 /** Separate authenticated OS key. No token-derived key and no plaintext fallback. */
-class EncryptedInputDraftStore(context:Context,private val installationId:UUID){
+class EncryptedInputDraftStore(context:Context,private val installationId:UUID,subdirectory:String="anyvia-input-drafts-v1"){
  private val app=context.applicationContext
- private val directory=File(app.noBackupFilesDir,"anyvia-input-drafts-v1")
+ private val directory=File(app.noBackupFilesDir,subdirectory)
  private val maximum=2*1024*1024
  private val alias="anyvia-input-draft-v1-$installationId"
- init{check(directory.mkdirs()||directory.isDirectory);check(!Files.isSymbolicLink(directory.toPath()))}
+ init{require(subdirectory in setOf("anyvia-input-drafts-v1","anyvia-input-outbox-v1"));check(directory.mkdirs()||directory.isDirectory);check(!Files.isSymbolicLink(directory.toPath()))}
  private fun key():SecretKey{
   val guard=app.getSystemService(KeyguardManager::class.java)
   if(!guard.isDeviceSecure||guard.isDeviceLocked)throw InputDraftStorageFailure("Unlock the device before accessing a draft")

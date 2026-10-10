@@ -3,11 +3,12 @@
   "subset": "surfaces/mobile/android/",
   "notFullProductCommit": true,
   "overlay": {
-    "core/src/main/java/org/octoooo/r6/EncryptedInputDraftStore.kt": "ea3645a1e4da0bc5d21268025bc8e37f6b60bdb6a7a5915dcef56458ec418f60",
-    "core/src/main/java/org/octoooo/r6/PersonalInputClient.kt": "3c69b5332f604afb85a77ca3c1ad313378f8b7aa87d6012ef428f1009789c150",
-    "core/src/main/java/org/octoooo/r6/PersonalInputOutbox.kt": "1ba95deba9b0d08cfe3c93bd36380521d776307c6036c079a700faed5a7f095b",
+    "core/src/main/java/org/octoooo/r6/EncryptedInputDraftStore.kt": "e73e3dfd22006841a3b5947de84c435e608a628589cd32c793a290173ee53cae",
+    "core/src/main/java/org/octoooo/r6/PersonalInputClient.kt": "59672a30bcb0157a8a4643fc0765740ca24b228798b52dffde3140833caea0dd",
+    "core/src/main/java/org/octoooo/r6/PersonalInputOutbox.kt": "165f2b536596848a2941a1fc28488ea56e3b282dce9fbf3c713bcb9c2dedf2b4",
+    "core/src/main/java/org/octoooo/r6/PersonalNativeInputController.kt": "0ca6f0e158633b985f1f66569fed9b11da2f048a381cd89a954a77f8a89c38e9",
     "core/src/main/java/org/octoooo/r6/PersonalSummaryClient.kt": "7bf9489e3d4c17187413102ab7ba46990413d6bd710e96ff6db3592aca85be95",
-    "core/src/main/java/org/octoooo/r6/SurfaceClient.kt": "3f88fb40d74a8310b8938bc08eb1776f4e1189ceaa8881170b93410d56cd467e",
-    "app/src/main/java/org/octoooo/r6/MainActivity.kt": "dbb121fc12700d8b71be215518e5ded47334d4b15809436c26aed38f4604c6a9"
+    "core/src/main/java/org/octoooo/r6/SurfaceClient.kt": "c397a5ef7cc6958a0893970a7164bad85348c9f593d5e14d937ffce9f507c143",
+    "app/src/main/java/org/octoooo/r6/MainActivity.kt": "0f61c289e8912d6a4d2819da28832c3920462dd66db05e9de50cfbe33d12d4c5"
   }
 }

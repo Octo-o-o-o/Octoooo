@@ -1,5 +1,7 @@
 package org.octoooo.r6
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -23,11 +25,13 @@ class PersonalInputOutbox(private val storage:EncryptedInputDraftStore){
   val stored=storage.load(id,scope(credentials))?:return null;val item=decode(stored.payload,id,credentials);return if(item.state=="submitting")item.copy(state="unknown") else item
  }
  suspend fun sendOnce(id:UUID,credentials:DeviceCredentials):PersonalInputReceipt{
+  currentCoroutineContext().ensureActive()
   val originalScope=scope(credentials);val stored=storage.load(id,originalScope)?:throw InputDraftStorageFailure("Original draft is absent")
   val item=decode(stored.payload,id,credentials);if(item.state!="ready")throw InputDraftStorageFailure("Original request can only be reconciled")
   item.permission.validate()
   val revision=storage.save(id,originalScope,item.copy(state="submitting").encode(),stored.revision)
   try{
+   currentCoroutineContext().ensureActive()
    val receipt=PersonalInputClient().use{it.submit(credentials,item.original,item.permission)}
    storage.save(id,originalScope,item.copy(state="observed").encode(),revision);return receipt
   }catch(error:Throwable){

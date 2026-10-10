@@ -78,6 +78,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     fun setManualRefresh(value: Boolean) { manualRefresh = value }
     private var endpoint: DeviceEndpoint? = null
     private var credentials: DeviceCredentials? = null
+    val personalInput=PersonalNativeInputController(appContext,readonly,{credentials.takeUnless{mutable.value.mock}},{generation},{mutable.value.connected&&!mutable.value.mock})
     private var pendingId = ""
     private var pushToken: String? = null
     private var reconnectJob: Job? = null
@@ -87,8 +88,9 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         if (this.identity.demoOnStart) mock()
         else mutable.value = SurfaceState(status="尚未配对", mock=false)
     }
-    fun close() { stop(); scope.cancel(); http.dispatcher.executorService.shutdown(); http.connectionPool.evictAll() }
+    fun close() { stop(); personalInput.close(); scope.cancel(); http.dispatcher.executorService.shutdown(); http.connectionPool.evictAll() }
     fun stop() {
+        personalInput.clear()
         attentionSeen.clear()
         clearPersonalSummaries();clearConsumption(); consumptionSupported=false
         assistant.reset()
@@ -135,6 +137,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     }
     private fun lost(g:Int){
         if(g!=generation)return
+        personalInput.clear()
         clearConsumption()
         assistant.reset()
         cache.invalidate();poller?.cancel()

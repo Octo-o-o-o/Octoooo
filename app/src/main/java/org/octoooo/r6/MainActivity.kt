@@ -1,5 +1,11 @@
 package org.octoooo.r6
 import android.graphics.Bitmap
+import android.app.KeyguardManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.Dispatchers
@@ -297,10 +303,54 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
     LaunchedEffect(Unit){while(true){now=System.currentTimeMillis();delay(500)}}
     DisposableEffect(client){onDispose{client.clearPersonalSummaries()}}
     LazyColumn(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+        if(!client.readonly&&!state.mock)item{PersonalInputPane(client)}
         item{Text("本人共享给此设备的摘要",style=MaterialTheme.typography.titleLarge);Text(state.personalSummaryStatus)}
         state.personalSummaries.filter{it.expiresAt>now}.forEach{summary->
             items(summary.cases,key={summary.grantId+it.caseId}){entry->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){Text(entry.label,style=MaterialTheme.typography.titleMedium);Text("${entry.state} · 版本 ${entry.revision}");Text("只读；请在可信手机或电脑中打开 Anyvia 处理")}}}
         }
         item{Text("配对不代表资料授权。此页面不包含原始正文、规则或批准按钮。")}
+    }
+}
+
+@Composable private fun PersonalInputPane(client:SurfaceClient){
+    val controller=client.personalInput
+    val input by controller.state.collectAsStateWithLifecycle()
+    val context=LocalContext.current
+    val lifecycle=LocalLifecycleOwner.current.lifecycle
+    var selected by remember {mutableStateOf("")}
+    var consent by remember {mutableStateOf(false)}
+    var expanded by remember {mutableStateOf(false)}
+    val unlock=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){controller.open();consent=false;selected=""}
+    DisposableEffect(controller,lifecycle){
+        val observer=LifecycleEventObserver{_,event->
+            if(event==Lifecycle.Event.ON_STOP){controller.clear();consent=false;selected=""}
+            if(event==Lifecycle.Event.ON_RESUME&&expanded)controller.open()
+        }
+        lifecycle.addObserver(observer)
+        onDispose{lifecycle.removeObserver(observer);controller.clear()}
+    }
+    Card(Modifier.fillMaxWidth().testTag("personal-device-input")){
+        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            TextButton(onClick={expanded=!expanded;if(expanded)controller.open() else controller.clear();consent=false;selected=""}){Text("本机草稿与明确授权的任务输入")}
+            if(expanded){
+                Text(input.status,style=MaterialTheme.typography.bodySmall)
+                Button(onClick={val guard=context.getSystemService(KeyguardManager::class.java);guard.createConfirmDeviceCredentialIntent("解锁本机草稿","只解锁本机加密材料，不授权发送任务")?.let{unlock.launch(it)}}){Text("验证本机解锁以访问草稿")}
+                OutlinedTextField(value=input.text,onValueChange={controller.edit(it);consent=false},label={Text("本机加密文字草稿")},enabled=!input.busy&&!input.hasRequest,modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=6)
+                TextButton(onClick={controller.newDraft();consent=false;selected=""},enabled=!input.busy){Text("新建本机草稿")}
+                var historyOpen by remember{mutableStateOf(false)}
+                Box{TextButton(onClick={historyOpen=true},enabled=!input.busy){Text("恢复旧稿")};DropdownMenu(expanded=historyOpen,onDismissRequest={historyOpen=false}){input.history.forEach{id->DropdownMenuItem(text={Text(id.toString().take(8))},onClick={controller.select(id);historyOpen=false;consent=false;selected=""})}}}
+                TextButton(onClick={controller.refreshPermissions();consent=false;selected=""},enabled=!input.busy){Text("读取本人授予此设备的输入范围")}
+                input.permissions.forEach{permission->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=selected==permission.id,onClick={selected=permission.id;consent=false});Text(permission.label)}}
+                input.permissions.firstOrNull{it.id==selected}?.let{permission->
+                    val body=permission.fields();val target=body.getJSONObject("target")
+                    Text("${target.getString("provider")} · 事项 ${body.getJSONObject("caseScope").getString("caseId")} · 连接 ${target.getString("connectionId")}",style=MaterialTheme.typography.bodySmall)
+                    Text("每次1个请求，最多${body.getInt("maxSubmissions")}次。金额未知；次数不是货币上限。仅文字，不含资料读取、批准或媒体权限。",style=MaterialTheme.typography.bodySmall)
+                    Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=consent,onCheckedChange={consent=it});Text("已核对本次原目标与费用范围")}
+                }
+                Button(onClick={controller.send(selected);consent=false},enabled=consent&&selected.isNotEmpty()&&input.text.isNotBlank()&&!input.busy&&!input.hasRequest){Text("保存并发送一次原请求")}
+                if(input.hasRequest)TextButton(onClick={controller.reconcile()},enabled=!input.busy){Text("只读核对原请求")}
+                Text("离线只保留草稿，不会自动发送。媒体、语音识别与新建事项尚未在此入口接通；手表不提供任务派发。",style=MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }
