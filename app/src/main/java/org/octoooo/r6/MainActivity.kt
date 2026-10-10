@@ -333,9 +333,22 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
     var consent by remember {mutableStateOf(false)}
     var expanded by remember {mutableStateOf(false)}
     val unlock=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){controller.open();consent=false;selected=""}
+    var speechText by remember{mutableStateOf("")}
+    var speechStatus by remember{mutableStateOf("")}
+    var speechRunning by remember{mutableStateOf(false)}
+    var speechDraft by remember{mutableStateOf(input.id)}
+    var speechOriginal by remember{mutableStateOf("")}
+    val speech=remember(context){PersonalOnDeviceSpeech(context){text,status,running->speechText=text;speechStatus=status;speechRunning=running}}
+    val microphone=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->
+        if(granted&&expanded&&lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)&&input.id==speechDraft&&input.text==speechOriginal&&!input.busy&&!input.hasRequest)speech.start()
+        else {speech.cancel();speechStatus=if(granted)"原草稿或前台状态已变化，请重新点击" else "麦克风权限被拒绝；可以继续打字，未上传语音"}
+    }
+    DisposableEffect(speech){onDispose{speech.cancel()}}
+    LaunchedEffect(input.id){speech.cancel();speechText=""}
+
     DisposableEffect(controller,lifecycle){
         val observer=LifecycleEventObserver{_,event->
-            if(event==Lifecycle.Event.ON_STOP){controller.clear();consent=false;selected=""}
+            if(event==Lifecycle.Event.ON_STOP){speech.cancel();controller.clear();consent=false;selected=""}
             if(event==Lifecycle.Event.ON_RESUME&&expanded)controller.open()
         }
         lifecycle.addObserver(observer)
@@ -343,11 +356,30 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
     }
     Card(Modifier.fillMaxWidth().testTag("personal-device-input")){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            TextButton(onClick={expanded=!expanded;if(expanded)controller.open() else controller.clear();consent=false;selected=""}){Text("本机草稿与明确授权的任务输入")}
+            TextButton(onClick={expanded=!expanded;if(expanded)controller.open() else {speech.cancel();controller.clear()};consent=false;selected=""}){Text("本机草稿与明确授权的任务输入")}
             if(expanded){
                 Text(input.status,style=MaterialTheme.typography.bodySmall)
                 Button(onClick={val guard=context.getSystemService(KeyguardManager::class.java);guard.createConfirmDeviceCredentialIntent("解锁本机草稿","只解锁本机加密材料，不授权发送任务")?.let{unlock.launch(it)}}){Text("验证本机解锁以访问草稿")}
-                OutlinedTextField(value=input.text,onValueChange={controller.edit(it);consent=false},label={Text("本机加密文字草稿")},enabled=!input.busy&&!input.hasRequest,modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=6)
+                OutlinedTextField(value=input.text,onValueChange={controller.edit(it);consent=false},label={Text("本机加密文字草稿")},enabled=!input.busy&&!input.hasRequest&&!speechRunning,modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=6)
+                Text("语音只用系统本机识别，最终文字先留在这里核对；不上传录音、不自动发送。",style=MaterialTheme.typography.bodySmall)
+                TextButton(enabled=!input.busy&&!input.hasRequest&&!speechRunning,onClick={
+                    speechDraft=input.id;speechOriginal=input.text;consent=false;speechText=""
+                    if(!speech.available())speechStatus="此系统没有本机识别能力，未切换到远端"
+                    else if(context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED)speech.start()
+                    else microphone.launch(android.Manifest.permission.RECORD_AUDIO)
+                }){Text("开始本机语音草稿")}
+                if(speechRunning)Row{TextButton(onClick={speech.finish()}){Text("结束并等待最终转写")};TextButton(onClick={speech.cancel()}){Text("取消本次语音")}}
+                if(speechStatus.isNotEmpty())Text(speechStatus,style=MaterialTheme.typography.bodySmall)
+                if(speechText.isNotEmpty()){
+                    Text(speechText)
+                    TextButton(enabled=!speechRunning&&!input.busy&&!input.hasRequest,onClick={
+                        val merged=if(speechOriginal.isBlank())speechText else speechOriginal+"\n"+speechText
+                        if(input.id!=speechDraft||input.text!=speechOriginal)speechStatus="原草稿已变化；保留转写供核对，不覆盖"
+                        else if(merged.toByteArray(Charsets.UTF_8).size>16384)speechStatus="合并文字超过16KiB；未覆盖草稿"
+                        else {controller.edit(merged);consent=false;speechText="";speechStatus="已交给本机加密保存；请检查保存状态，再另行选择目标发送"}
+                    }){Text("将最终转写插入原草稿")}
+                    TextButton(onClick={speech.cancel()}){Text("丢弃本次转写")}
+                }
                 TextButton(onClick={controller.newDraft();consent=false;selected=""},enabled=!input.busy){Text("新建本机草稿")}
                 var historyOpen by remember{mutableStateOf(false)}
                 Box{TextButton(onClick={historyOpen=true},enabled=!input.busy){Text("恢复旧稿")};DropdownMenu(expanded=historyOpen,onDismissRequest={historyOpen=false}){input.history.forEach{id->DropdownMenuItem(text={Text(id.toString().take(8))},onClick={controller.select(id);historyOpen=false;consent=false;selected=""})}}}
@@ -364,7 +396,7 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
                 }
                 Button(onClick={controller.send(selected);consent=false},enabled=consent&&selected.isNotEmpty()&&input.text.isNotBlank()&&!input.busy&&!input.hasRequest){Text("保存并发送一次原请求")}
                 if(input.hasRequest)TextButton(onClick={controller.reconcile()},enabled=!input.busy){Text("只读核对原请求")}
-                Text("离线只保留草稿，不会自动发送。媒体、语音识别与新建事项尚未在此入口接通；手表不提供任务派发。",style=MaterialTheme.typography.bodySmall)
+                Text("离线只保留草稿，不会自动发送。图片/音频附件、远端转写与新建事项尚未在此入口接通；手表不提供任务派发。",style=MaterialTheme.typography.bodySmall)
             }
         }
     }
