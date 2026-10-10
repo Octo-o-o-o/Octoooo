@@ -1,0 +1,34 @@
+synthetic-runtime-failure Error: OpenClaw scope clock regressed
+    at OpenClawScopeClock.observe (file:///var/tmp/anyvia-openclaw-ledger-7wsah2o6/probe.mjs:11494:13)
+    at assertCurrent (file:///var/tmp/anyvia-openclaw-ledger-7wsah2o6/probe.mjs:38035:13)
+    at Object.assertProfileCurrent (file:///var/tmp/anyvia-openclaw-ledger-7wsah2o6/probe.mjs:38068:420)
+    at OpenClawTaskTransport.metadata (file:///var/tmp/anyvia-openclaw-ledger-7wsah2o6/probe.mjs:37662:18)
+    at OpenClawTaskTransport.request (file:///var/tmp/anyvia-openclaw-ledger-7wsah2o6/probe.mjs:37667:10)
+    at OpenClawInvocationRuntimeAdapter.execute (file:///var/tmp/anyvia-openclaw-ledger-7wsah2o6/probe.mjs:38245:36)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async prototype.execute (file:///var/tmp/anyvia-openclaw-ledger-7wsah2o6/probe.mjs:43604:12) {}
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'unknown'
+- 'native_started'
+
+    at file:///var/tmp/anyvia-openclaw-ledger-7wsah2o6/probe.mjs:43620:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'unknown',
+  expected: 'native_started',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.2
+
+{"evidence": "/var/tmp/anyvia-openclaw-ledger-7wsah2o6", "exitCode": 1, "nodeVersion": "v22.23.2"}
+
+

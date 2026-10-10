@@ -1,0 +1,13 @@
+
+> @saydo/daemon@0.0.1 typecheck C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon
+> tsc --noEmit
+
+test/personal-context-sessions.test.ts(130,17): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(modulePath: string | URL, options?: ForkOptions | undefined): ChildProcess', gave the following error.
+    Object literal may only specify known properties, and 'windowsHide' does not exist in type 'ForkOptions'.
+  Overload 2 of 2, '(modulePath: string | URL, args?: readonly string[] | undefined, options?: ForkOptions | undefined): ChildProcess', gave the following error.
+    Object literal may only specify known properties, and 'execPath' does not exist in type 'readonly string[]'.
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @saydo/daemon@0.0.1 typecheck: `tsc --noEmit`
+Exit status 2
+{"report": "20261010T052457647092Z-session-status-types-v2.json", "exitCode": 2, "sourceChanged": false}

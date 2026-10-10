@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w10-anyvia-bridge-development/custody.test.ts (6 tests | 1 failed) 931ms
+   × UPGRADE.T08.808 active signing guard rejects lock and cannot rebound to fresh unlock watermarks 156ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w10-anyvia-bridge-development/custody.test.ts > UPGRADE.T08.808 active signing guard rejects lock and cannot rebound to fresh unlock watermarks
+ClientError: 请稍后重试解锁
+ ❯ PersonalVault.beginUnlock apps/gateway/src/adapters/sqlite/personal-vault.ts:154:41
+    152|     const time = this.now();
+    153|     if (!Number.isSafeInteger(time) || time < 0) throw new ClientError…
+    154|     if (time < this.nextUnlockAt) throw new ClientError("请稍后重试解锁", 429…
+       |                                         ^
+    155|     this.nextUnlockAt = time + 1000;
+    156|     this.state = "unlocking";
+ ❯ PersonalVault.unlock apps/gateway/src/adapters/sqlite/personal-vault.ts:186:29
+ ❯ artifacts/w10-anyvia-bridge-development/custody.test.ts:32:189
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  13:25:14
+   Duration  2.20s (transform 361ms, setup 147ms, import 904ms, tests 931ms, environment 0ms)
+

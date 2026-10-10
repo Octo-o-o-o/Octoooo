@@ -1,0 +1,1 @@
+{"report": "20261010T053012786285Z-session-lint.json", "exitCode": 0, "sourceChanged": false}

@@ -1,0 +1,14 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-sessions.test.ts (7 tests) 1476ms
+   ✓ UPGRADE.T10.146 两个真实Node进程经Windows管道对账原unknown，撤销许可后零receipt披露  1051ms
+ ✓ test/personal-context-registry.test.ts (8 tests) 643ms
+ ✓ test/personal-context-journal.test.ts (4 tests) 351ms
+
+ Test Files  3 passed (3)
+      Tests  19 passed (19)
+   Start at  13:24:59
+   Duration  6.95s (transform 823ms, setup 2.79s, collect 631ms, tests 2.47s, environment 1ms, prepare 397ms)
+
+{"report": "20261010T052457646610Z-session-status-native-v2.json", "exitCode": 0, "sourceChanged": false}

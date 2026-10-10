@@ -1,0 +1,24 @@
+synthetic-invocation-observation {"id":"dbaf934a-27ed-4064-a99a-3278d94ada33","spaceId":"unified","caseId":"462ac054-e880-4b32-801f-e712af49577a","caseRevision":1,"controlGeneration":1,"hardConstraintsRevision":1,"expected":{"nodeId":"b996f102-e374-4a7c-b3cb-d241c716c2a9","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"binding":{"protocol":"openclaw-gateway","spaceId":"unified","connectionId":"3849a45c-8ac0-41f5-a6f2-43838b79ed1f","connectionRevision":1,"connectionEpoch":1,"hostId":"native-local-tls","instanceEpoch":"2cea9a18-7630-4a0d-8932-c4e494a980fd","profileDigest":"7cb7bec341e1352998f9832be7d0a9605c08a7c41eb43d3ed26452223f8d2232","bootId":"c1a0215a-3862-465a-bc48-d7c5cf2fd268","socketConnectionId":"d1f020aa-68bd-457e-b826-f7caf5864a77","deviceId":"f9579955a79cdfdfadf62b2f805024c47f3a12bfb11f3302b592dc4d29477d4f","agentId":"main","target":{"provider":"anyviarelay","model":"claude-haiku-4-5-20251001","runtimeId":"openclaw","recipientOrigin":"https://api.anthropic.com","requestPath":"/v1/messages","recipientDigest":"640b69e1f0e63f95eb4d1109efd21435ef96ef07068f2715e1769943642595ec","maxCostMicros":400640,"costUnit":"USD_MICRO","expiresAt":1791676800000},"policy":{"evidenceId":"1a0c49eb-fba6-4b3b-a8df-6c2deb8f7887","expiresAt":1791610688888}},"payload":{"operation":"openclaw_prompt_v1","prompt":"Synthetic local TLS only; no real model","maxRequests":1,"requestedSessionKey":"agent:main:anyvia-dbaf934a-27ed-4064-a99a-3278d94ada33","idempotencyKey":"dbaf934a-27ed-4064-a99a-3278d94ada33"},"previewDigest":"9b31d2f94cfd7aebb8071e8196e4bcdeeca32a216705ba831e59adb5a99a7557","expiresAt":1791610688888,"state":"queued","consentDigest":"9b31d2f94cfd7aebb8071e8196e4bcdeeca32a216705ba831e59adb5a99a7557","observation":{"sessionId":"3b40bb6d-fcc0-4307-a1b5-156f8541363c","runId":null,"admission":"unknown","execution":"unknown"},"quarantined":false,"dispatch":{"id":"dbaf934a-27ed-4064-a99a-3278d94ada33","state":"unknown","revision":3}}
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 1
+
+    at file:///var/tmp/anyvia-openclaw-ledger-3pxxlp8k/probe.mjs:43770:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.2
+
+{"evidence": "/var/tmp/anyvia-openclaw-ledger-3pxxlp8k", "exitCode": 1, "nodeVersion": "v22.23.2"}
+
+

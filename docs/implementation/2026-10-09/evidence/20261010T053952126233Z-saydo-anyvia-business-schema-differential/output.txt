@@ -1,0 +1,1 @@
+{"id":"UPGRADE.T08.816","pass":true,"independentImplementations":"Anyvia Ajv fixed JSON plus explicit refinement versus actual SayDo Zod","negativeCases":6,"scope":"Contract conformance only; no transport/business acceptance"}

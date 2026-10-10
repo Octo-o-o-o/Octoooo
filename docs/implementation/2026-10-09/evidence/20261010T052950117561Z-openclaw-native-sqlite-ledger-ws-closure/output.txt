@@ -1,0 +1,22 @@
+
+file:///var/tmp/anyvia-openclaw-ledger-t13ookwe/probe.mjs:37985
+      if (!Number.isSafeInteger(at) || at < observed || at >= expiresAt || at >= target2.expiresAt || stopped || signal.aborted) throw Error("OpenClaw scope expired or revoked");
+                                                                                                                                       ^
+
+Error: OpenClaw scope expired or revoked
+    at Object.assertCurrent (file:///var/tmp/anyvia-openclaw-ledger-t13ookwe/probe.mjs:37985:136)
+    at OpenClawInvocationRuntimeAdapter.assertBinding (file:///var/tmp/anyvia-openclaw-ledger-t13ookwe/probe.mjs:43019:41)
+    at file:///var/tmp/anyvia-openclaw-ledger-t13ookwe/probe.mjs:43402:20
+    at Function.<anonymous> (file:///var/tmp/anyvia-openclaw-ledger-t13ookwe/probe.mjs:43322:110)
+    at Function.sqliteTransaction (/var/tmp/anyvia-openclaw-ledger-t13ookwe/node_modules/better-sqlite3/lib/methods/transaction.js:65:24)
+    at file:///var/tmp/anyvia-openclaw-ledger-t13ookwe/probe.mjs:43322:119
+    at PersonalVault.withObservedTime (file:///var/tmp/anyvia-openclaw-ledger-t13ookwe/probe.mjs:40291:14)
+    at ManagedOpenClawInvocations.read (file:///var/tmp/anyvia-openclaw-ledger-t13ookwe/probe.mjs:43322:23)
+    at ManagedOpenClawInvocations.binding (file:///var/tmp/anyvia-openclaw-ledger-t13ookwe/probe.mjs:43397:17)
+    at ManagedOpenClawInvocations.prepare (file:///var/tmp/anyvia-openclaw-ledger-t13ookwe/probe.mjs:43366:12)
+
+Node.js v22.23.2
+
+{"evidence": "/var/tmp/anyvia-openclaw-ledger-t13ookwe", "exitCode": 1, "nodeVersion": "v22.23.2"}
+
+

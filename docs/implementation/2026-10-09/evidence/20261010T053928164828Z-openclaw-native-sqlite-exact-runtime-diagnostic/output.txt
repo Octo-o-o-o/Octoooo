@@ -1,0 +1,35 @@
+synthetic-runtime-failure Error: openclaw_source_rejected
+    at OpenClawTaskTransport.receive (file:///var/tmp/anyvia-openclaw-ledger-_yp15nj3/probe.mjs:37631:22)
+    at OpenClawGuardedSocket.receive (file:///var/tmp/anyvia-openclaw-ledger-_yp15nj3/probe.mjs:37550:72)
+    at _WebSocket.<anonymous> (file:///var/tmp/anyvia-openclaw-ledger-_yp15nj3/probe.mjs:37433:14)
+    at _WebSocket.emit (node:events:519:28)
+    at Receiver2.receiverOnMessage (file:///var/tmp/anyvia-openclaw-ledger-_yp15nj3/probe.mjs:10741:24)
+    at Receiver2.emit (node:events:519:28)
+    at Receiver2.dataMessage (file:///var/tmp/anyvia-openclaw-ledger-_yp15nj3/probe.mjs:8944:18)
+    at Receiver2.getData (file:///var/tmp/anyvia-openclaw-ledger-_yp15nj3/probe.mjs:8858:14)
+    at Receiver2.startLoop (file:///var/tmp/anyvia-openclaw-ledger-_yp15nj3/probe.mjs:8579:20)
+    at Receiver2._write (file:///var/tmp/anyvia-openclaw-ledger-_yp15nj3/probe.mjs:8517:14) {"sourceCode":"INVALID_REQUEST","sourceMessage":"system provenance fields require admin scope"}
+synthetic-invocation-observation {"id":"79fae7e3-bd5c-42b3-9c8d-8d763502faa2","spaceId":"unified","caseId":"991b8975-cdd1-4cb7-b413-29f6b0821154","caseRevision":1,"controlGeneration":1,"hardConstraintsRevision":1,"expected":{"nodeId":"c83a722e-56d5-400d-ab73-600b200e0052","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"binding":{"protocol":"openclaw-gateway","spaceId":"unified","connectionId":"639fedc6-98a2-4880-a9d6-1617f5b1a500","connectionRevision":1,"connectionEpoch":1,"hostId":"native-local-tls","instanceEpoch":"727cd1f8-c535-4781-bd3c-e482940fa87b","profileDigest":"7cb7bec341e1352998f9832be7d0a9605c08a7c41eb43d3ed26452223f8d2232","bootId":"bd0fe5e4-9a59-446c-83ee-51c502f27f4e","socketConnectionId":"1632be1d-b7db-4fc8-b670-4e9b1e36fc28","deviceId":"9daadfcd66673a92e2887071a3dfc8f1ba3037cb67d596f4d0297162b660b077","agentId":"main","target":{"provider":"anyviarelay","model":"claude-haiku-4-5-20251001","runtimeId":"openclaw","recipientOrigin":"https://api.anthropic.com","requestPath":"/v1/messages","recipientDigest":"640b69e1f0e63f95eb4d1109efd21435ef96ef07068f2715e1769943642595ec","maxCostMicros":400640,"costUnit":"USD_MICRO","expiresAt":1791676800000},"policy":{"evidenceId":"23d93ed8-fd78-4b31-b5f0-a0b36b7b0174","expiresAt":1791610909886}},"payload":{"operation":"openclaw_prompt_v1","prompt":"Synthetic local TLS only; no real model","maxRequests":1,"requestedSessionKey":"agent:main:anyvia-79fae7e3-bd5c-42b3-9c8d-8d763502faa2","idempotencyKey":"79fae7e3-bd5c-42b3-9c8d-8d763502faa2"},"previewDigest":"fb9d234d193cedaa0b1ec567f3e82512894253aeee86a0a102e44a26f4788e59","expiresAt":1791610909886,"state":"queued","consentDigest":"fb9d234d193cedaa0b1ec567f3e82512894253aeee86a0a102e44a26f4788e59","observation":{"sessionId":"ad71a77b-aba0-4598-9668-5f9fa7a9b589","runId":null,"admission":"unknown","execution":"unknown"},"quarantined":false,"dispatch":{"id":"79fae7e3-bd5c-42b3-9c8d-8d763502faa2","state":"unknown","revision":3}}
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 1
+
+    at file:///var/tmp/anyvia-openclaw-ledger-_yp15nj3/probe.mjs:43620:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.2
+
+{"evidence": "/var/tmp/anyvia-openclaw-ledger-_yp15nj3", "exitCode": 1, "nodeVersion": "v22.23.2"}
+
+

@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  13:32:01
+   Duration  8.77s (transform 898ms, setup 142ms, import 2.01s, tests 6.38s, environment 0ms)
+
+{"candidateInputsStable": true, "inputFiles": 32, "manifestSHA256": "650b1f18eb827e3d707696c2e86bf03403ce0b2ba0456431d4f2c6b5de0f7ead", "exitCode": 0}

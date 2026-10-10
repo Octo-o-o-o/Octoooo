@@ -88039,6 +88039,1972 @@
         }
       ],
       "localRawEvidence": "test-results/complete-upgrade/20261010T051901453227Z-openclaw-linux-production-host-fixed"
+    },
+    {
+      "id": "20261010T052122935315Z-saydo-session-status-types",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "artifacts/w10-saydo-development/run-saydo-check.py",
+        "session-status-types",
+        "--filter",
+        "@saydo/daemon",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:21:22.935315+00:00",
+      "endedAt": "2026-10-10T05:22:04.125197+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052122935315Z-saydo-session-status-types/result.json.gz",
+          "sha256": "1642ea46481067c30ed1001b930c387ca4a73740a6f2c81e9b91b423ab84c179",
+          "uncompressedSha256": "45467c535ea6a962e69488814f57db3119abe6e42dfa8c71095f13914ea4c28b",
+          "uncompressedBytes": 1394219,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052122935315Z-saydo-session-status-types/output.txt",
+          "sha256": "5cf13adeb90684ee640551eabe9329e904548367760f9ed3929be18f5a010689",
+          "uncompressedSha256": "5cf13adeb90684ee640551eabe9329e904548367760f9ed3929be18f5a010689",
+          "uncompressedBytes": 207,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052122935315Z-saydo-session-status-types"
+    },
+    {
+      "id": "20261010T052233963343Z-openclaw-native-local-tls",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "python",
+        "artifacts/w09-openclaw-linux-development/validate-native-model.py"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:22:33.963343+00:00",
+      "endedAt": "2026-10-10T05:23:51.154986+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052233963343Z-openclaw-native-local-tls/result.json.gz",
+          "sha256": "abe0aeb0ab92471344b96551101028238a26df4e1b11daf136807363b3cb61ef",
+          "uncompressedSha256": "96ae586832d4e05c8b5a5d74bc1cf815bd97ba0b9f3d40bfeff3d7bab1d9d225",
+          "uncompressedBytes": 1394147,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052233963343Z-openclaw-native-local-tls/output.txt",
+          "sha256": "925d3c56aff5a8406705cf4eec1c5176f8e01eeec08fd0c1564fc5fed8bb01f7",
+          "uncompressedSha256": "925d3c56aff5a8406705cf4eec1c5176f8e01eeec08fd0c1564fc5fed8bb01f7",
+          "uncompressedBytes": 6907,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052233963343Z-openclaw-native-local-tls"
+    },
+    {
+      "id": "20261010T052317747194Z-saydo-anyvia-custody-types",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "artifacts/w10-anyvia-bridge-development/typecheck.mjs"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:23:17.747194+00:00",
+      "endedAt": "2026-10-10T05:23:47.391348+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052317747194Z-saydo-anyvia-custody-types/result.json.gz",
+          "sha256": "1ad17ab0d5e13368b1cacf887fb75300ef46b0d75cf60767a4eb73d984453a62",
+          "uncompressedSha256": "cc45c879846bea0a0bfb81ca9d2e6d0a8043291d438fe6a8d69f94ec1c550a37",
+          "uncompressedBytes": 1394134,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052317747194Z-saydo-anyvia-custody-types/output.txt",
+          "sha256": "081ee4729ffd7ef182ec50f470c35aec3726a0ba867213fecf0e0a0b65d56449",
+          "uncompressedSha256": "081ee4729ffd7ef182ec50f470c35aec3726a0ba867213fecf0e0a0b65d56449",
+          "uncompressedBytes": 54,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052317747194Z-saydo-anyvia-custody-types"
+    },
+    {
+      "id": "20261010T052322848331Z-saydo-session-status-native",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "python",
+        "artifacts/w10-saydo-development/run-saydo-check.py",
+        "session-status-native",
+        "--filter",
+        "@saydo/daemon",
+        "exec",
+        "vitest",
+        "run",
+        "test/personal-context-sessions.test.ts",
+        "test/personal-context-journal.test.ts",
+        "test/personal-context-registry.test.ts",
+        "--maxWorkers=1"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:23:22.848331+00:00",
+      "endedAt": "2026-10-10T05:23:43.864836+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052322848331Z-saydo-session-status-native/result.json.gz",
+          "sha256": "45d977b851bba58a00ac49c872461360e0b1b401036f01a9b540710a3d2fb1ae",
+          "uncompressedSha256": "776e705b964b9d39e309104795c378d9272b71a4606e8f7bdcd464ceff791856",
+          "uncompressedBytes": 1394406,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052322848331Z-saydo-session-status-native/output.txt",
+          "sha256": "9d5eb3acd7cef1fd07454f67ee249f633a6baf5fe895da1381ba69f04380d4a6",
+          "uncompressedSha256": "9d5eb3acd7cef1fd07454f67ee249f633a6baf5fe895da1381ba69f04380d4a6",
+          "uncompressedBytes": 3342,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052322848331Z-saydo-session-status-native"
+    },
+    {
+      "id": "20261010T052412998935Z-saydo-anyvia-actual-custody",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "node",
+        "C:/Users/satan/AppData/Roaming/fnm/node-versions/v24.21.0/installation/node_modules/corepack/dist/pnpm.js",
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "artifacts/w10-anyvia-bridge-development/vitest.config.mts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:24:12.998935+00:00",
+      "endedAt": "2026-10-10T05:24:25.292245+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052412998935Z-saydo-anyvia-actual-custody/result.json.gz",
+          "sha256": "19f5743785e967e6df9441193a983ac06fc608700ed6082aaa6e59ec689fbb2f",
+          "uncompressedSha256": "f3139691c3275e05639b401b03590250df2eb9c8f6c8fb72f4c506db4bb5a217",
+          "uncompressedBytes": 1394310,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052412998935Z-saydo-anyvia-actual-custody/output.txt",
+          "sha256": "f68f695690a3fcf4975e9dfc2f659ed4016753df543b93491db146f2bf6299c8",
+          "uncompressedSha256": "f68f695690a3fcf4975e9dfc2f659ed4016753df543b93491db146f2bf6299c8",
+          "uncompressedBytes": 7837,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052412998935Z-saydo-anyvia-actual-custody"
+    },
+    {
+      "id": "20261010T052423163980Z-openclaw-native-local-tls-no-bootstrap",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "artifacts/w09-openclaw-linux-development/validate-native-model.py"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:24:23.163980+00:00",
+      "endedAt": "2026-10-10T05:25:16.147812+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052423163980Z-openclaw-native-local-tls-no-bootstrap/result.json.gz",
+          "sha256": "3c59bc285eb9e26441231e0354e54f6196564f6df1b16b526133550262ad7ca8",
+          "uncompressedSha256": "5974b112cd9d01c8bf577cc2e70417d9d04d294f719792726989ca628bfb5ba6",
+          "uncompressedBytes": 1394160,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052423163980Z-openclaw-native-local-tls-no-bootstrap/output.txt",
+          "sha256": "32ba55dd439bf8ff35f732c50594d907226641f8fad02ba7f5b9668362ef4978",
+          "uncompressedSha256": "32ba55dd439bf8ff35f732c50594d907226641f8fad02ba7f5b9668362ef4978",
+          "uncompressedBytes": 480,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052423163980Z-openclaw-native-local-tls-no-bootstrap"
+    },
+    {
+      "id": "20261010T052454437786Z-saydo-session-status-native-v2",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "artifacts/w10-saydo-development/run-saydo-check.py",
+        "session-status-native-v2",
+        "--filter",
+        "@saydo/daemon",
+        "exec",
+        "vitest",
+        "run",
+        "test/personal-context-sessions.test.ts",
+        "test/personal-context-journal.test.ts",
+        "test/personal-context-registry.test.ts",
+        "--maxWorkers=1"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:24:54.437786+00:00",
+      "endedAt": "2026-10-10T05:25:10.369577+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052454437786Z-saydo-session-status-native-v2/result.json.gz",
+          "sha256": "45e32fd3cbe8065efe01ec95917bc88ceeeaa9f1613d966e119305cbb6c2fb0d",
+          "uncompressedSha256": "601728fc20c39dfc7f8ecaf1d969932e471b0ad0a9d978c2294dccecdf0d15fe",
+          "uncompressedBytes": 1394412,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052454437786Z-saydo-session-status-native-v2/output.txt",
+          "sha256": "6a57851e41017e426fc08032ce7c1cfd4f5ac49a86b0855b028623e97ac65393",
+          "uncompressedSha256": "6a57851e41017e426fc08032ce7c1cfd4f5ac49a86b0855b028623e97ac65393",
+          "uncompressedBytes": 665,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052454437786Z-saydo-session-status-native-v2"
+    },
+    {
+      "id": "20261010T052454455682Z-saydo-session-status-types-v2",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "python",
+        "artifacts/w10-saydo-development/run-saydo-check.py",
+        "session-status-types-v2",
+        "--filter",
+        "@saydo/daemon",
+        "typecheck"
+      ],
+      "exitCode": 2,
+      "startedAt": "2026-10-10T05:24:54.455682+00:00",
+      "endedAt": "2026-10-10T05:25:14.309143+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052454455682Z-saydo-session-status-types-v2/result.json.gz",
+          "sha256": "ce3f8c3cd483777281058059e48bfdee5ea5ba026f1cddabacb60ce5a9c1b691",
+          "uncompressedSha256": "1d456a0003afb786787426dac64bbca3efd85ac42251f3e79d3ed064239f0771",
+          "uncompressedBytes": 1394225,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052454455682Z-saydo-session-status-types-v2/output.txt",
+          "sha256": "bdc026bc4056d4d967ad4407ecd544825cc7be090924ee7edeb5635a11b92da1",
+          "uncompressedSha256": "bdc026bc4056d4d967ad4407ecd544825cc7be090924ee7edeb5635a11b92da1",
+          "uncompressedBytes": 974,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052454455682Z-saydo-session-status-types-v2"
+    },
+    {
+      "id": "20261010T052510070577Z-saydo-anyvia-custody-bounded-entropy",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "node",
+        "C:/Users/satan/AppData/Roaming/fnm/node-versions/v24.21.0/installation/node_modules/corepack/dist/pnpm.js",
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "artifacts/w10-anyvia-bridge-development/vitest.config.mts"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:25:10.070577+00:00",
+      "endedAt": "2026-10-10T05:25:19.144839+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052510070577Z-saydo-anyvia-custody-bounded-entropy/result.json.gz",
+          "sha256": "6bb0de054697cc64cc6b8e60eaadb148cf39a21f642ffad1dc0c299ddea1c312",
+          "uncompressedSha256": "23a7f66fed66d55811446044a7bdb658ef260c919f5dbc611f424feffec89f45",
+          "uncompressedBytes": 1394319,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052510070577Z-saydo-anyvia-custody-bounded-entropy/output.txt",
+          "sha256": "2254b4ce5952b7595405b2de383887c2aca871ffc4a4bb52efd9b2ff11e32841",
+          "uncompressedSha256": "2254b4ce5952b7595405b2de383887c2aca871ffc4a4bb52efd9b2ff11e32841",
+          "uncompressedBytes": 1349,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052510070577Z-saydo-anyvia-custody-bounded-entropy"
+    },
+    {
+      "id": "20261010T052547783409Z-saydo-anyvia-custody-lock-cooldown",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "C:/Users/satan/AppData/Roaming/fnm/node-versions/v24.21.0/installation/node_modules/corepack/dist/pnpm.js",
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "artifacts/w10-anyvia-bridge-development/vitest.config.mts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:25:47.783409+00:00",
+      "endedAt": "2026-10-10T05:25:57.364325+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052547783409Z-saydo-anyvia-custody-lock-cooldown/result.json.gz",
+          "sha256": "c04cd81eec1bf498383fe98952117afea594cc3ef811f2a584f89c84589555ef",
+          "uncompressedSha256": "b3c6d704f897de1d13939726160d9a454c63fc88fa2dea48b4c672b2f167ee14",
+          "uncompressedBytes": 1394317,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052547783409Z-saydo-anyvia-custody-lock-cooldown/output.txt",
+          "sha256": "0cde54e972236ee9c3d9f8e9740b37ecb51dd034090c4e4574d7d313c372d1aa",
+          "uncompressedSha256": "0cde54e972236ee9c3d9f8e9740b37ecb51dd034090c4e4574d7d313c372d1aa",
+          "uncompressedBytes": 207,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052547783409Z-saydo-anyvia-custody-lock-cooldown"
+    },
+    {
+      "id": "20261010T052609437015Z-saydo-anyvia-custody-six-source-types",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "node",
+        "artifacts/w10-anyvia-bridge-development/typecheck.mjs"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:26:09.437015+00:00",
+      "endedAt": "2026-10-10T05:26:31.429467+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052609437015Z-saydo-anyvia-custody-six-source-types/result.json.gz",
+          "sha256": "0c73bb04ccea4b9c60473adbf72e086db458033700fe46d0c4ca3137e05058f3",
+          "uncompressedSha256": "3c4c17f455f987d80971a5529864c0c273ee407bfdb4a6bbe66e880eafaf0137",
+          "uncompressedBytes": 1394145,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052609437015Z-saydo-anyvia-custody-six-source-types/output.txt",
+          "sha256": "eb7c2b2ef10361f2ecc2e9559dbd50f9e4575b21b4b0fa1bb26faf242d3f7957",
+          "uncompressedSha256": "eb7c2b2ef10361f2ecc2e9559dbd50f9e4575b21b4b0fa1bb26faf242d3f7957",
+          "uncompressedBytes": 6325,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052609437015Z-saydo-anyvia-custody-six-source-types"
+    },
+    {
+      "id": "20261010T052801661235Z-saydo-session-types-v3",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "artifacts/w10-saydo-development/run-saydo-check.py",
+        "session-types-v3",
+        "--filter",
+        "@saydo/daemon",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:28:01.661235+00:00",
+      "endedAt": "2026-10-10T05:28:18.181631+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052801661235Z-saydo-session-types-v3/result.json.gz",
+          "sha256": "8596acfd16c35936883d90c89e836d7b5ac86a1d793f599a4aef002b0c0310aa",
+          "uncompressedSha256": "3b8989f5324b915e328a190c1ba4dccaa3ab5336e5628c517afef9bb136f756f",
+          "uncompressedBytes": 1394211,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052801661235Z-saydo-session-types-v3/output.txt",
+          "sha256": "d938d14d4067f1fed203831b9cb4fc67727f620fd293d23830e372b50cebe466",
+          "uncompressedSha256": "d938d14d4067f1fed203831b9cb4fc67727f620fd293d23830e372b50cebe466",
+          "uncompressedBytes": 203,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052801661235Z-saydo-session-types-v3"
+    },
+    {
+      "id": "20261010T052801662969Z-saydo-session-complete-first",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "artifacts/w10-saydo-development/run-saydo-check.py",
+        "session-complete-first",
+        "--filter",
+        "@saydo/daemon",
+        "exec",
+        "vitest",
+        "run",
+        "test/personal-context-sessions.test.ts",
+        "test/personal-context-journal.test.ts",
+        "test/personal-context-registry.test.ts",
+        "test/personal-context-key-custody.test.ts",
+        "test/personal-context-windows-transport.test.ts",
+        "--maxWorkers=1"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:28:01.662969+00:00",
+      "endedAt": "2026-10-10T05:28:34.016575+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052801662969Z-saydo-session-complete-first/result.json.gz",
+          "sha256": "81eb21e877fbcfb59be26160d09994780f0a53fa237ab367b88814c0dedca472",
+          "uncompressedSha256": "791ce4214d5038d4a142fda6c12eaebfb107e934a0ae8a2571f52c8bffaaec1f",
+          "uncompressedBytes": 1394514,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052801662969Z-saydo-session-complete-first/output.txt",
+          "sha256": "fdeda6a7aeaa8267cc4e41b8fff9f50096308d4589f03811e6766194c47c45f0",
+          "uncompressedSha256": "fdeda6a7aeaa8267cc4e41b8fff9f50096308d4589f03811e6766194c47c45f0",
+          "uncompressedBytes": 1662,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052801662969Z-saydo-session-complete-first"
+    },
+    {
+      "id": "20261010T052842162617Z-saydo-anyvia-installation-marker-red",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "node",
+        "C:/Users/satan/AppData/Roaming/fnm/node-versions/v24.21.0/installation/node_modules/corepack/dist/pnpm.js",
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "artifacts/w10-anyvia-bridge-development/vitest.config.mts",
+        "-t",
+        "UPGRADE.T08.813"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:28:42.162617+00:00",
+      "endedAt": "2026-10-10T05:28:50.788362+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052842162617Z-saydo-anyvia-installation-marker-red/result.json.gz",
+          "sha256": "f33354a41195f3d82f070c5bbedd57968b89ae3e25cac31ed7b301bbff6a295c",
+          "uncompressedSha256": "c07076885487fd3adc5e2b3a63505d635aa9c3ca56bab05bc7022f513a959a6d",
+          "uncompressedBytes": 1394354,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052842162617Z-saydo-anyvia-installation-marker-red/output.txt",
+          "sha256": "eb942a70a8e062470e9bb47880a43cad95c8772026d218996a78b031def5c466",
+          "uncompressedSha256": "eb942a70a8e062470e9bb47880a43cad95c8772026d218996a78b031def5c466",
+          "uncompressedBytes": 905,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052842162617Z-saydo-anyvia-installation-marker-red"
+    },
+    {
+      "id": "20261010T052859839404Z-saydo-anyvia-installation-marker-fixed",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "C:/Users/satan/AppData/Roaming/fnm/node-versions/v24.21.0/installation/node_modules/corepack/dist/pnpm.js",
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "artifacts/w10-anyvia-bridge-development/vitest.config.mts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:28:59.839404+00:00",
+      "endedAt": "2026-10-10T05:29:09.768866+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052859839404Z-saydo-anyvia-installation-marker-fixed/result.json.gz",
+          "sha256": "85df54a317bc9d699086146193e007ae740e7c3d068de412178a0500f161d3fc",
+          "uncompressedSha256": "2095f865c80f9c711923fb70e3b29dacf26203a6dee753a853d697c1f6b5fec7",
+          "uncompressedBytes": 1394321,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052859839404Z-saydo-anyvia-installation-marker-fixed/output.txt",
+          "sha256": "a5b36111de4591dff69070417efcbce5c609aa7727650a9e8f361974ec37f123",
+          "uncompressedSha256": "a5b36111de4591dff69070417efcbce5c609aa7727650a9e8f361974ec37f123",
+          "uncompressedBytes": 207,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052859839404Z-saydo-anyvia-installation-marker-fixed"
+    },
+    {
+      "id": "20261010T052915875314Z-openclaw-native-sqlite-ledger",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "python",
+        "artifacts/w09-openclaw-linux-development/validate-native-ledger.py"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:29:15.875314+00:00",
+      "endedAt": "2026-10-10T05:29:22.911044+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052915875314Z-openclaw-native-sqlite-ledger/result.json.gz",
+          "sha256": "76b542a7856f5e591cf5c9d1f702fa2a775388ccb253d8f0ab7999acb91b8688",
+          "uncompressedSha256": "426a7ed48965784eac1afbf04df70b72b601887230ac02dabb7d7a3117ea40d7",
+          "uncompressedBytes": 1394152,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052915875314Z-openclaw-native-sqlite-ledger/output.txt",
+          "sha256": "6e8b9afbf9d5d6b8f46bb34ba357072fd2bdac0008a1edc24566f8ce50311ca5",
+          "uncompressedSha256": "6e8b9afbf9d5d6b8f46bb34ba357072fd2bdac0008a1edc24566f8ce50311ca5",
+          "uncompressedBytes": 901,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052915875314Z-openclaw-native-sqlite-ledger"
+    },
+    {
+      "id": "20261010T052920010279Z-saydo-anyvia-custody-protocol-types",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "artifacts/w10-anyvia-bridge-development/typecheck.mjs"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:29:20.010279+00:00",
+      "endedAt": "2026-10-10T05:29:41.914836+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052920010279Z-saydo-anyvia-custody-protocol-types/result.json.gz",
+          "sha256": "60ac0183ec0f6d546306ad8823c978b5a54e9d4d8b5d326f62cbb00d98d1f26f",
+          "uncompressedSha256": "71fdd65b3c5ce5bf755884f6a4dbb84bf45f4c2156c4c6d4c7053d9621a30580",
+          "uncompressedBytes": 1394143,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052920010279Z-saydo-anyvia-custody-protocol-types/output.txt",
+          "sha256": "a8f280f729c39eeff88b5e0007ace18e6b5dccb7eebf6dc966de0f4a21f95ab5",
+          "uncompressedSha256": "a8f280f729c39eeff88b5e0007ace18e6b5dccb7eebf6dc966de0f4a21f95ab5",
+          "uncompressedBytes": 54,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052920010279Z-saydo-anyvia-custody-protocol-types"
+    },
+    {
+      "id": "20261010T052950117561Z-openclaw-native-sqlite-ledger-ws-closure",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "python",
+        "artifacts/w09-openclaw-linux-development/validate-native-ledger.py"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:29:50.117561+00:00",
+      "endedAt": "2026-10-10T05:30:52.230254+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052950117561Z-openclaw-native-sqlite-ledger-ws-closure/result.json.gz",
+          "sha256": "816d8417292eb6f4118faea6900858804c9b3cd04fdb7cd2db875d35e3d686db",
+          "uncompressedSha256": "9459b26133e765a65838be089b5f38268e79cbb3f839009103f8e6d032938f0b",
+          "uncompressedBytes": 1394163,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T052950117561Z-openclaw-native-sqlite-ledger-ws-closure/output.txt",
+          "sha256": "8523dd0e30c4f51d19d997bb3e9400080789f02ea6ddec10fe0e5bafe63101ac",
+          "uncompressedSha256": "8523dd0e30c4f51d19d997bb3e9400080789f02ea6ddec10fe0e5bafe63101ac",
+          "uncompressedBytes": 1608,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T052950117561Z-openclaw-native-sqlite-ledger-ws-closure"
+    },
+    {
+      "id": "20261010T053003403086Z-saydo-anyvia-custody-real-restore",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "C:/Users/satan/AppData/Roaming/fnm/node-versions/v24.21.0/installation/node_modules/corepack/dist/pnpm.js",
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "artifacts/w10-anyvia-bridge-development/vitest.config.mts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:30:03.403086+00:00",
+      "endedAt": "2026-10-10T05:30:21.957839+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053003403086Z-saydo-anyvia-custody-real-restore/result.json.gz",
+          "sha256": "454115acf9cd7f8c597e0daf1f97d3ffb5b04dfd088c2325a0e6ecd9e8a7848d",
+          "uncompressedSha256": "0465d054bfd20dcc29785fbd20f0a1a35d5922dfd5773058f99d032ce2affcaf",
+          "uncompressedBytes": 1394316,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053003403086Z-saydo-anyvia-custody-real-restore/output.txt",
+          "sha256": "50291f9f73d2a37a41fc4e9a8ed8dd9f7b3c56c5d481c14dcb54810ce46a6f4a",
+          "uncompressedSha256": "50291f9f73d2a37a41fc4e9a8ed8dd9f7b3c56c5d481c14dcb54810ce46a6f4a",
+          "uncompressedBytes": 207,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053003403086Z-saydo-anyvia-custody-real-restore"
+    },
+    {
+      "id": "20261010T053006860878Z-saydo-session-systemkey",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "artifacts/w10-saydo-development/run-saydo-check.py",
+        "session-systemkey",
+        "--filter",
+        "@saydo/daemon",
+        "exec",
+        "vitest",
+        "run",
+        "test/personal-context-sessions.test.ts",
+        "--maxWorkers=1"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:30:06.860878+00:00",
+      "endedAt": "2026-10-10T05:30:25.460446+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053006860878Z-saydo-session-systemkey/result.json.gz",
+          "sha256": "4a894ef37156476a7aeba666d4920f10e3b70a216b20c5d8ac9a8c37ba0cdae4",
+          "uncompressedSha256": "e08675fd9a00530c321149cbd8c67b5950deb295b0b0682a9c3ffd772fed4ac6",
+          "uncompressedBytes": 1394305,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053006860878Z-saydo-session-systemkey/output.txt",
+          "sha256": "9fb6b8aaf65657d7f28bd1b836eda068c8eee0cef8b5a4be33504035e183dc7b",
+          "uncompressedSha256": "9fb6b8aaf65657d7f28bd1b836eda068c8eee0cef8b5a4be33504035e183dc7b",
+          "uncompressedBytes": 759,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053006860878Z-saydo-session-systemkey"
+    },
+    {
+      "id": "20261010T053006929550Z-saydo-session-lint",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "artifacts/w10-saydo-development/run-saydo-check.py",
+        "session-lint",
+        "exec",
+        "eslint",
+        "packages/contracts/src/types/personalContext.ts",
+        "packages/daemon/src/api/personalContextOwner.ts",
+        "packages/daemon/src/index.ts",
+        "packages/daemon/src/personalContext/journal.ts",
+        "packages/daemon/src/personalContext/keyBackupIsolation.ts",
+        "packages/daemon/src/personalContext/keyCustody.ts",
+        "packages/daemon/src/personalContext/registry.ts",
+        "packages/daemon/src/personalContext/windowsTransport.ts",
+        "packages/daemon/src/personalContext/sessionSchema.ts",
+        "packages/daemon/src/personalContext/sessionJournal.ts",
+        "packages/daemon/src/personalContext/sessionSupervisor.ts",
+        "packages/daemon/src/storage/ddl.ts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:30:06.929550+00:00",
+      "endedAt": "2026-10-10T05:30:40.234110+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053006929550Z-saydo-session-lint/result.json.gz",
+          "sha256": "74f0baffd4d27b56adad3a626c88da0ddb7aa91e746deb87ab7bf374e221344f",
+          "uncompressedSha256": "959f4cb83e052db8b62299a9728ee11f82d1ff6b39b894ba6afa331f0e1b4dc7",
+          "uncompressedBytes": 1394853,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053006929550Z-saydo-session-lint/output.txt",
+          "sha256": "7f31f2dcb3e47bd5e6bde7d84ccb6ba2b26f4bf3d3559b46ab2d0f15c4630b0b",
+          "uncompressedSha256": "7f31f2dcb3e47bd5e6bde7d84ccb6ba2b26f4bf3d3559b46ab2d0f15c4630b0b",
+          "uncompressedBytes": 95,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053006929550Z-saydo-session-lint"
+    },
+    {
+      "id": "20261010T053101700812Z-saydo-anyvia-custody-rotation",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "C:/Users/satan/AppData/Roaming/fnm/node-versions/v24.21.0/installation/node_modules/corepack/dist/pnpm.js",
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "artifacts/w10-anyvia-bridge-development/vitest.config.mts",
+        "-t",
+        "UPGRADE.T08.815"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:31:01.700812+00:00",
+      "endedAt": "2026-10-10T05:31:13.033974+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053101700812Z-saydo-anyvia-custody-rotation/result.json.gz",
+          "sha256": "72da242dccbf5feaacde0a5b61d22f0f06facb4d9a6392234fbb16492203bb03",
+          "uncompressedSha256": "72548940fd8350c6a58d0ed20389bac6bbda8662682c054a81061cc7a79db2e8",
+          "uncompressedBytes": 1394347,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053101700812Z-saydo-anyvia-custody-rotation/output.txt",
+          "sha256": "5d2365ff213c164a07e636e46fca86e5584635052046b1f0aed3009346ffa75a",
+          "uncompressedSha256": "5d2365ff213c164a07e636e46fca86e5584635052046b1f0aed3009346ffa75a",
+          "uncompressedBytes": 220,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053101700812Z-saydo-anyvia-custody-rotation"
+    },
+    {
+      "id": "20261010T053119806331Z-saydo-session-types-final",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "artifacts/w10-saydo-development/run-saydo-check.py",
+        "session-types-final",
+        "--filter",
+        "@saydo/daemon",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:31:19.806331+00:00",
+      "endedAt": "2026-10-10T05:31:42.622735+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053119806331Z-saydo-session-types-final/result.json.gz",
+          "sha256": "e6a01059787f6c4fb3909f4fd99887f7759de14907a74feb9a84cf1b3b9b71fb",
+          "uncompressedSha256": "d7898a984e65ff52cc6668257d0444857b60114072c442642f2bb4c9ccf6f919",
+          "uncompressedBytes": 1394217,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053119806331Z-saydo-session-types-final/output.txt",
+          "sha256": "b307c39fd34d178843b36fab72ea51db517af8bcf986834322d1e2b021573636",
+          "uncompressedSha256": "b307c39fd34d178843b36fab72ea51db517af8bcf986834322d1e2b021573636",
+          "uncompressedBytes": 206,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053119806331Z-saydo-session-types-final"
+    },
+    {
+      "id": "20261010T053133725196Z-openclaw-native-sqlite-ledger-fixed-clock",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "python",
+        "artifacts/w09-openclaw-linux-development/validate-native-ledger.py"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:31:33.725196+00:00",
+      "endedAt": "2026-10-10T05:32:43.490294+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053133725196Z-openclaw-native-sqlite-ledger-fixed-clock/result.json.gz",
+          "sha256": "dc6c6d41289fc0e817fb49e28377ee36709d9b7177d63d606d93e86d7ef26a45",
+          "uncompressedSha256": "e4f9caab4a61c3178ff3ba695c83d4e88f772797a1d467fd4e1828e3f8a3382e",
+          "uncompressedBytes": 1394164,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053133725196Z-openclaw-native-sqlite-ledger-fixed-clock/output.txt",
+          "sha256": "cab67f0c4055ea0af7bee46cff4b890088d43cc10ae7133159a567c7b8e1a24b",
+          "uncompressedSha256": "cab67f0c4055ea0af7bee46cff4b890088d43cc10ae7133159a567c7b8e1a24b",
+          "uncompressedBytes": 497,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053133725196Z-openclaw-native-sqlite-ledger-fixed-clock"
+    },
+    {
+      "id": "20261010T053156455200Z-saydo-anyvia-custody-frozen-ten",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "artifacts/w10-anyvia-bridge-development/run-frozen.py"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:31:56.455200+00:00",
+      "endedAt": "2026-10-10T05:32:13.733915+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053156455200Z-saydo-anyvia-custody-frozen-ten/result.json.gz",
+          "sha256": "5836f2a500cee8dbc60aa24f654f192871025d2d25a238b599dba34dfd41e74e",
+          "uncompressedSha256": "c1a4261ec0c8521cd0aa169a6413c25bbd368119e14d85d784a20a1c432e8c19",
+          "uncompressedBytes": 1394141,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053156455200Z-saydo-anyvia-custody-frozen-ten/output.txt",
+          "sha256": "d3142997ef9ad4d92e2e1556c373b7653d82da23228ec1073fe8190a8c578213",
+          "uncompressedSha256": "d3142997ef9ad4d92e2e1556c373b7653d82da23228ec1073fe8190a8c578213",
+          "uncompressedBytes": 361,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053156455200Z-saydo-anyvia-custody-frozen-ten"
+    },
+    {
+      "id": "20261010T053335388518Z-openclaw-scope-monotonic-clock",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:\\Users\\satan\\AppData\\Roaming\\fnm\\node-versions\\v22.23.2\\installation\\node.exe",
+        "artifacts/w09-openclaw-linux-development/actualinputs/scope-clock.test.mjs"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:33:35.388518+00:00",
+      "endedAt": "2026-10-10T05:33:41.153858+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053335388518Z-openclaw-scope-monotonic-clock/result.json.gz",
+          "sha256": "0607f4cad57f57a9e359a1d628cff79bd2a4f33bb2d80c38c47f167d7a196ea1",
+          "uncompressedSha256": "1ec522882b640d4abcb51364fddfdf349890fa2cef89885fd7f8683dd994efc4",
+          "uncompressedBytes": 1394243,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053335388518Z-openclaw-scope-monotonic-clock/output.txt",
+          "sha256": "59bd9b6a306bda2bb641d24698a089e16f4a6bae5b7fc3c066650df908056319",
+          "uncompressedSha256": "59bd9b6a306bda2bb641d24698a089e16f4a6bae5b7fc3c066650df908056319",
+          "uncompressedBytes": 468,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053335388518Z-openclaw-scope-monotonic-clock"
+    },
+    {
+      "id": "20261010T053359001936Z-openclaw-native-sqlite-ledger-diagnostic",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "python",
+        "artifacts/w09-openclaw-linux-development/validate-native-ledger.py"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:33:59.001936+00:00",
+      "endedAt": "2026-10-10T05:35:01.477110+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053359001936Z-openclaw-native-sqlite-ledger-diagnostic/result.json.gz",
+          "sha256": "ac0c607f5de804adc26035a3106fd04ce38bdab4de963ea8168b64f95dc57d30",
+          "uncompressedSha256": "c403f40c0befbe3fb08f3e4aa7be103f41c92f6f0aed03f57b28c1f94e480a77",
+          "uncompressedBytes": 1394163,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053359001936Z-openclaw-native-sqlite-ledger-diagnostic/output.txt",
+          "sha256": "8379bf2ce1e88686a225b76579e6e5066622d739b1abed442bc4f9e62b2808cb",
+          "uncompressedSha256": "8379bf2ce1e88686a225b76579e6e5066622d739b1abed442bc4f9e62b2808cb",
+          "uncompressedBytes": 3416,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053359001936Z-openclaw-native-sqlite-ledger-diagnostic"
+    },
+    {
+      "id": "20261010T053555529741Z-openclaw-native-sqlite-native-history-selector",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "python",
+        "artifacts/w09-openclaw-linux-development/validate-native-ledger.py"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:35:55.529741+00:00",
+      "endedAt": "2026-10-10T05:37:51.254486+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053555529741Z-openclaw-native-sqlite-native-history-selector/result.json.gz",
+          "sha256": "47ae1457cb77b489417c75b9291f6cc3a0b7e10230353164500efcf9f1a659ce",
+          "uncompressedSha256": "7668bb7d2a0b2542617c12f9b2aa701906bd07b23d212d240e92e83596d2c76a",
+          "uncompressedBytes": 1394169,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053555529741Z-openclaw-native-sqlite-native-history-selector/output.txt",
+          "sha256": "debbae8ecb152efd0a1480f19f5f47d322d96f755df39629a5450fb4ea7a0e7e",
+          "uncompressedSha256": "debbae8ecb152efd0a1480f19f5f47d322d96f755df39629a5450fb4ea7a0e7e",
+          "uncompressedBytes": 2468,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053555529741Z-openclaw-native-sqlite-native-history-selector"
+    },
+    {
+      "id": "20261010T053759892447Z-saydo-anyvia-business-schema-export",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "artifacts/w10-anyvia-bridge-development/export-business-contract.mts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:37:59.892447+00:00",
+      "endedAt": "2026-10-10T05:38:07.760929+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053759892447Z-saydo-anyvia-business-schema-export/result.json.gz",
+          "sha256": "48dd66bd3b842af6a0c451ca7ac17769494b85107d8c2c6a7b8f8b9aca8121dd",
+          "uncompressedSha256": "fc65ddab80836eddef7eb375d488d261e267245f45417fdb5f9bfab794441b58",
+          "uncompressedBytes": 1394187,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053759892447Z-saydo-anyvia-business-schema-export/output.txt",
+          "sha256": "740bafe753f567280a4130b4e1b473d9081bd59867da3b06bdb317f9ff5d8ffb",
+          "uncompressedSha256": "740bafe753f567280a4130b4e1b473d9081bd59867da3b06bdb317f9ff5d8ffb",
+          "uncompressedBytes": 213,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053759892447Z-saydo-anyvia-business-schema-export"
+    },
+    {
+      "id": "20261010T053928164828Z-openclaw-native-sqlite-exact-runtime-diagnostic",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "python",
+        "artifacts/w09-openclaw-linux-development/validate-native-ledger.py"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:39:28.164828+00:00",
+      "endedAt": "2026-10-10T05:40:43.180635+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053928164828Z-openclaw-native-sqlite-exact-runtime-diagnostic/result.json.gz",
+          "sha256": "adceebcfee5c42e058e38223b3142357dd644a0fe00fe108edc5486fb523c135",
+          "uncompressedSha256": "705e8d1e6216cffc345b00fb53e0d77d532430ae9afc7bdd87ec67e35b8e528b",
+          "uncompressedBytes": 1394170,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053928164828Z-openclaw-native-sqlite-exact-runtime-diagnostic/output.txt",
+          "sha256": "31f0e2ad13afacf6ae6e28bf7b0e618935591b89a5f28f41815ceb5a50950e5f",
+          "uncompressedSha256": "31f0e2ad13afacf6ae6e28bf7b0e618935591b89a5f28f41815ceb5a50950e5f",
+          "uncompressedBytes": 3512,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053928164828Z-openclaw-native-sqlite-exact-runtime-diagnostic"
+    },
+    {
+      "id": "20261010T053952126233Z-saydo-anyvia-business-schema-differential",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "artifacts/w10-anyvia-bridge-development/business-interop.mts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:39:52.126233+00:00",
+      "endedAt": "2026-10-10T05:39:58.608987+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053952126233Z-saydo-anyvia-business-schema-differential/result.json.gz",
+          "sha256": "54181e2b89338ee2dc2b95d81f8cb2f89c159c7837af80ab7bbcb8144dede98c",
+          "uncompressedSha256": "9b7efcceb888379e8bc2a94c36a61a72d4089a277af414f1e5e1129f8f6efa70",
+          "uncompressedBytes": 1394185,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T053952126233Z-saydo-anyvia-business-schema-differential/output.txt",
+          "sha256": "c8c8371fcee3e438d43edca9b4fa2708b618cb16f70f56fd8c0a4196f5186347",
+          "uncompressedSha256": "c8c8371fcee3e438d43edca9b4fa2708b618cb16f70f56fd8c0a4196f5186347",
+          "uncompressedBytes": 227,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T053952126233Z-saydo-anyvia-business-schema-differential"
+    },
+    {
+      "id": "20261010T054219462466Z-openclaw-native-sqlite-command-denial",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "artifacts/w09-openclaw-linux-development/validate-native-ledger.py"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:42:19.462466+00:00",
+      "endedAt": "2026-10-10T05:43:15.432214+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T054219462466Z-openclaw-native-sqlite-command-denial/result.json.gz",
+          "sha256": "402df062606b84331db981e16e2d77d0c0cdf0d98413dbd8b5f30063cd5fa708",
+          "uncompressedSha256": "b6c2706e91c0e31e28e97a08741cf99cfdc1ccc9eb143cef7c1ec9b2f7faa410",
+          "uncompressedBytes": 1394160,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T054219462466Z-openclaw-native-sqlite-command-denial/output.txt",
+          "sha256": "bfe43a2728b174c0aeee99f6dc465c332818f90c77c58c8b5fda9378dabe8de2",
+          "uncompressedSha256": "bfe43a2728b174c0aeee99f6dc465c332818f90c77c58c8b5fda9378dabe8de2",
+          "uncompressedBytes": 468,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T054219462466Z-openclaw-native-sqlite-command-denial"
+    },
+    {
+      "id": "20261010T054240640937Z-saydo-anyvia-real-components-status",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "artifacts/w10-anyvia-bridge-development/business-pair.mts"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:42:40.640937+00:00",
+      "endedAt": "2026-10-10T05:42:51.569330+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T054240640937Z-saydo-anyvia-real-components-status/result.json.gz",
+          "sha256": "234e75dff4798620903f344e38944b6d7aa19e1b1d9e0accb44f79d52028742f",
+          "uncompressedSha256": "eb217ba867877f57765cfffed9a7d3941a76a5e1b075ca6ee206aa0e1772f9d2",
+          "uncompressedBytes": 1394176,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T054240640937Z-saydo-anyvia-real-components-status/output.txt",
+          "sha256": "5294f6892fb06c72e94da2778ea34a3267efc1c3518e24b80afe9f32e0457010",
+          "uncompressedSha256": "5294f6892fb06c72e94da2778ea34a3267efc1c3518e24b80afe9f32e0457010",
+          "uncompressedBytes": 403,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T054240640937Z-saydo-anyvia-real-components-status"
+    },
+    {
+      "id": "20261010T054340257436Z-openclaw-native-sqlite-final-revoke",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "artifacts/w09-openclaw-linux-development/validate-native-ledger-revoke.py"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:43:40.257436+00:00",
+      "endedAt": "2026-10-10T05:44:43.899509+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T054340257436Z-openclaw-native-sqlite-final-revoke/result.json.gz",
+          "sha256": "0ac57d6e14b4b8b05b22c9620a5fae9d21f5df264ac6e21fc1feecea61b0a518",
+          "uncompressedSha256": "d73a6403d04bbd659a5f8113d1860adb03cbec74f6b4eb7d27dce5b1e4573d85",
+          "uncompressedBytes": 1394165,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T054340257436Z-openclaw-native-sqlite-final-revoke/output.txt",
+          "sha256": "882101f91d166ce4593cea8e212f91b73fa0dde66152e183a3422bc916174a59",
+          "uncompressedSha256": "882101f91d166ce4593cea8e212f91b73fa0dde66152e183a3422bc916174a59",
+          "uncompressedBytes": 408,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T054340257436Z-openclaw-native-sqlite-final-revoke"
+    },
+    {
+      "id": "20261010T054457362847Z-openclaw-native-command-denied",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "fail",
+      "command": [
+        "python",
+        "artifacts/w09-openclaw-linux-development/validate-native-command-denial.py"
+      ],
+      "exitCode": 1,
+      "startedAt": "2026-10-10T05:44:57.362847+00:00",
+      "endedAt": "2026-10-10T05:46:43.380015+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T054457362847Z-openclaw-native-command-denied/result.json.gz",
+          "sha256": "4f5d996051c4aade01f632ded3cfa35e88b46f6cb8f8eae980ffc1531748ba4d",
+          "uncompressedSha256": "cac8d81a91ce3e2e083fbba1b8a201df60069883788a3912189d1d2b8aa3e217",
+          "uncompressedBytes": 1394161,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T054457362847Z-openclaw-native-command-denied/output.txt",
+          "sha256": "bf59b5416f66a7d01e6b277875fdaebcd7d7c46c48bfc445b66bc85e70febf9b",
+          "uncompressedSha256": "bf59b5416f66a7d01e6b277875fdaebcd7d7c46c48bfc445b66bc85e70febf9b",
+          "uncompressedBytes": 1452,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T054457362847Z-openclaw-native-command-denied"
+    },
+    {
+      "id": "20261010T054516930281Z-saydo-anyvia-committed-components-status",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "python",
+        "artifacts/w10-anyvia-bridge-development/run-business-frozen.py"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:45:16.930281+00:00",
+      "endedAt": "2026-10-10T05:45:25.314142+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T054516930281Z-saydo-anyvia-committed-components-status/result.json.gz",
+          "sha256": "962219777571c067e52472c70e9e4792321d21b63554142b7867a498de7e7697",
+          "uncompressedSha256": "ec6e2a5f388d41125aa8de9b8672c19093c10515ce5a70ece31d5867f5dfe576",
+          "uncompressedBytes": 1394159,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T054516930281Z-saydo-anyvia-committed-components-status/output.txt",
+          "sha256": "597215b30ef632f69a9154f769a2227e39c27bdf55cfadc7533ad413906d9e10",
+          "uncompressedSha256": "597215b30ef632f69a9154f769a2227e39c27bdf55cfadc7533ad413906d9e10",
+          "uncompressedBytes": 513,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T054516930281Z-saydo-anyvia-committed-components-status"
+    },
+    {
+      "id": "20261010T054559480215Z-openclaw-linux-production-layer-types",
+      "kind": "tooling",
+      "requirements": [
+        "W00"
+      ],
+      "tests": [],
+      "candidate": null,
+      "configVersion": null,
+      "artifactHash": null,
+      "runtime": "Not independently recorded; consult command and raw log",
+      "historical": true,
+      "invalidated": false,
+      "realEnvironment": false,
+      "result": "pass",
+      "command": [
+        "C:/Users/satan/AppData/Roaming/fnm/node-versions/v22.23.2/installation/node.exe",
+        "artifacts/w09-openclaw-linux-development/check-layer.cjs"
+      ],
+      "exitCode": 0,
+      "startedAt": "2026-10-10T05:45:59.480215+00:00",
+      "endedAt": "2026-10-10T05:46:58.891189+00:00",
+      "platform": "win32",
+      "sourceFingerprint": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "sourceFingerprintAfter": "d742d12345370cce2fd7834dba62f4c1a90c3745eb3539205f3a1dc7a5d12049",
+      "artifactFingerprint": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "artifactFingerprintAfter": "caeffa0d4ec928ee17c223dd93325bdcd9c86831f00a0539c1b5f47e7202d5f6",
+      "sourceChangedDuringCheck": false,
+      "artifactChangedDuringCheck": false,
+      "runnerErrors": [],
+      "acceptanceEligible": false,
+      "meaning": "Archived local check only; not signed candidate, real-provider/device validation, or requirement acceptance.",
+      "files": [
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T054559480215Z-openclaw-linux-production-layer-types/result.json.gz",
+          "sha256": "5ac1bf80a503aaed333a221ea7639fa8c3ca7ef61db8cb66e5cce46159043082",
+          "uncompressedSha256": "b7c153db04b01e1533e61cda095d4ee6a39274e5f284bff2ddea08c224b47538",
+          "uncompressedBytes": 1394223,
+          "encoding": "gzip"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/evidence/20261010T054559480215Z-openclaw-linux-production-layer-types/output.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "uncompressedBytes": 0,
+          "encoding": "identity"
+        }
+      ],
+      "localRawEvidence": "test-results/complete-upgrade/20261010T054559480215Z-openclaw-linux-production-layer-types"
     }
   ]
 }

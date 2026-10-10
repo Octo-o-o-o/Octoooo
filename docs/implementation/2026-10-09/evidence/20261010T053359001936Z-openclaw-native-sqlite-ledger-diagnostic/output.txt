@@ -1,0 +1,35 @@
+synthetic-runtime-failure Error: openclaw_source_rejected
+    at OpenClawTaskTransport.receive (file:///var/tmp/anyvia-openclaw-ledger-giyc_nhz/probe.mjs:37631:22)
+    at OpenClawGuardedSocket.receive (file:///var/tmp/anyvia-openclaw-ledger-giyc_nhz/probe.mjs:37550:72)
+    at _WebSocket.<anonymous> (file:///var/tmp/anyvia-openclaw-ledger-giyc_nhz/probe.mjs:37433:14)
+    at _WebSocket.emit (node:events:519:28)
+    at Receiver2.receiverOnMessage (file:///var/tmp/anyvia-openclaw-ledger-giyc_nhz/probe.mjs:10741:24)
+    at Receiver2.emit (node:events:519:28)
+    at Receiver2.dataMessage (file:///var/tmp/anyvia-openclaw-ledger-giyc_nhz/probe.mjs:8944:18)
+    at Receiver2.getData (file:///var/tmp/anyvia-openclaw-ledger-giyc_nhz/probe.mjs:8858:14)
+    at Receiver2.startLoop (file:///var/tmp/anyvia-openclaw-ledger-giyc_nhz/probe.mjs:8579:20)
+    at Receiver2._write (file:///var/tmp/anyvia-openclaw-ledger-giyc_nhz/probe.mjs:8517:14)
+synthetic-invocation-observation {"id":"998a29b3-ddc5-4e78-8e95-eb4e8b239ff9","spaceId":"unified","caseId":"e969613f-2d8b-46ec-904e-8a5dfbb6ca82","caseRevision":1,"controlGeneration":1,"hardConstraintsRevision":1,"expected":{"nodeId":"b115a5f2-8646-427c-898a-ca6389aceb1f","authorityEpoch":1,"vaultGeneration":1,"restrictionSequence":0},"binding":{"protocol":"openclaw-gateway","spaceId":"unified","connectionId":"e7d67720-1a8e-4aaf-bdcb-38e3020694d0","connectionRevision":1,"connectionEpoch":1,"hostId":"native-local-tls","instanceEpoch":"1a23c333-ec75-46cc-ace7-2df7fe9b8068","profileDigest":"7cb7bec341e1352998f9832be7d0a9605c08a7c41eb43d3ed26452223f8d2232","bootId":"8cc05b96-377f-4eae-91ac-fa4526f92c33","socketConnectionId":"bff4a4d7-11bf-4b22-8c5b-73097e2f80b9","deviceId":"b4428c1f95488f00d7d1ccb2c9532935e8b43cbcf1743b94360fac75c5f91f89","agentId":"main","target":{"provider":"anyviarelay","model":"claude-haiku-4-5-20251001","runtimeId":"openclaw","recipientOrigin":"https://api.anthropic.com","requestPath":"/v1/messages","recipientDigest":"640b69e1f0e63f95eb4d1109efd21435ef96ef07068f2715e1769943642595ec","maxCostMicros":400640,"costUnit":"USD_MICRO","expiresAt":1791676800000},"policy":{"evidenceId":"c402da29-46ed-4705-8ea1-011a036a3083","expiresAt":1791610568132}},"payload":{"operation":"openclaw_prompt_v1","prompt":"Synthetic local TLS only; no real model","maxRequests":1,"requestedSessionKey":"agent:main:anyvia-998a29b3-ddc5-4e78-8e95-eb4e8b239ff9","idempotencyKey":"998a29b3-ddc5-4e78-8e95-eb4e8b239ff9"},"previewDigest":"da5857a0f7e43d372497edf9d06f248b5d1b46c692aaa96a53c21abfc675ff6a","expiresAt":1791610568132,"state":"queued","consentDigest":"da5857a0f7e43d372497edf9d06f248b5d1b46c692aaa96a53c21abfc675ff6a","observation":{"sessionId":"316a84ba-4b29-4faa-a7ca-cabf76d2806d","runId":null,"admission":"unknown","execution":"unknown"},"quarantined":false,"dispatch":{"id":"998a29b3-ddc5-4e78-8e95-eb4e8b239ff9","state":"unknown","revision":3}}
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 1
+
+    at file:///var/tmp/anyvia-openclaw-ledger-giyc_nhz/probe.mjs:43620:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.2
+
+{"evidence": "/var/tmp/anyvia-openclaw-ledger-giyc_nhz", "exitCode": 1, "nodeVersion": "v22.23.2"}
+
+

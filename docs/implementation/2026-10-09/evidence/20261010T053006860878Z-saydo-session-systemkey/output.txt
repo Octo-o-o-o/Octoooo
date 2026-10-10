@@ -1,0 +1,14 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-sessions.test.ts (13 tests) 3185ms
+   ✓ UPGRADE.T10.146 两个真实Node进程经Windows管道对账原unknown，撤销许可后零receipt披露  1085ms
+   ✓ UPGRADE.T10.152 真实新随机test系统密钥接线独立进程会话，结束仅精确删除本次凭据  751ms
+   ✓ UPGRADE.T10.151 实际v39旧库迁移保留NULL原scope，不补造且不可回填  384ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  13:30:14
+   Duration  5.98s (transform 776ms, setup 1.81s, collect 566ms, tests 3.18s, environment 0ms, prepare 106ms)
+
+{"report": "20261010T053012576115Z-session-systemkey.json", "exitCode": 0, "sourceChanged": false}

@@ -43091,7 +43091,10 @@
         "20261010T030139998119Z-w10-saydo-registry-evidence-privacy",
         "20261010T050416254323Z-saydo-custody-complete-fixed",
         "20261010T050438599522Z-saydo-custody-complete-lint",
-        "20261010T050438600054Z-saydo-custody-complete-types"
+        "20261010T050438600054Z-saydo-custody-complete-types",
+        "20261010T053156455200Z-saydo-anyvia-custody-frozen-ten",
+        "20261010T053952126233Z-saydo-anyvia-business-schema-differential",
+        "20261010T054516930281Z-saydo-anyvia-committed-components-status"
       ],
       "blockers": [],
       "externalImplementationCheckpoint": {
@@ -43112,9 +43115,11 @@
         "evidenceCommit": "90b8a95075015080d036bd927d9e70762899d3e7",
         "bundle": "docs/implementation/2026-10-09/evidence/w10-saydo/custody-reviewed-20261010.bundle",
         "bundleSHA256": "06abf8d158e2f046ba1fd869d0e5adb5965b22ab02db37ca3dafa1adb2ec2dea",
-        "custodyCheckpoint": "docs/implementation/2026-10-09/evidence/w10-saydo/committed-custody.json"
+        "custodyCheckpoint": "docs/implementation/2026-10-09/evidence/w10-saydo/committed-custody.json",
+        "sessionsCheckpoint": "docs/implementation/2026-10-09/evidence/w10-saydo/committed-sessions.json"
       },
-      "implementationNote": "Owner registry, protected-key provisioning and backup-copy quarantine are composed in SayDo. Supervised business sessions, current Anyvia authority/restore watermarks, original-request proof, retention and two-product effects remain unfinished."
+      "implementationNote": "SayDo supervised Windows status sessions committed and actual independent Anyvia DPAPI/Vault client interoperability verified with isolated public unknown-operation fixture. Full Owner connection journey, current Anyvia Case authority, four effects and B1 remain unfinished.",
+      "anyviaBridgeCandidateCheckpoint": "docs/implementation/2026-10-09/evidence/w10-anyvia-bridge/business-checkpoint.json"
     },
     {
       "id": "W11",

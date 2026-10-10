@@ -1,0 +1,50 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-registry.test.ts (8 tests) 586ms
+ ✓ test/personal-context-journal.test.ts (4 tests) 361ms
+ ❯ test/personal-context-sessions.test.ts (7 tests | 2 failed) 1399ms
+   ✓ UPGRADE.T10.140 会话 opening 与审计同TX，拒绝失败后的假端点事实 57ms
+   ✓ UPGRADE.T10.141 固定原版本及最终复核拒绝旧监听提交，unknown保留占位 42ms
+   ✓ UPGRADE.T10.142 旧boot仅隔离不重开，关闭必须经stopping且不伪造当前revision 42ms
+   ✓ UPGRADE.T10.143 本人显式open实际Windows监听，待accept关闭返回后无owned I/O，旧op不重开 66ms
+   × UPGRADE.T10.145 原journal精确保存scope，旧op改边界及缺证明历史拒绝且不可回填 47ms
+     → personal_context_permission_expired
+   × UPGRADE.T10.146 两个真实Node进程经Windows管道对账原unknown，撤销许可后零receipt披露 1037ms
+     → personal_context_permission_expired
+   ✓ UPGRADE.T10.144 实际Windows握手后撤销立即封闭监督writer且Owner等待真实关闭 91ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/personal-context-sessions.test.ts > UPGRADE.T10.145 原journal精确保存scope，旧op改边界及缺证明历史拒绝且不可回填
+ FAIL  test/personal-context-sessions.test.ts > UPGRADE.T10.146 两个真实Node进程经Windows管道对账原unknown，撤销许可后零receipt披露
+Error: personal_context_permission_expired
+ ❯ src/personalContext/registry.ts:162:76
+    160|       if (row.revision !== value.expectedRegistrationRevision) throw E…
+    161|       this.currentPeer(identity(row));
+    162|       if (value.expiresAt <= at || value.expiresAt > row.expires_at) t…
+       |                                                                            ^
+    163|       assertPersonalContextSourceCurrent(this.db, value.link);
+    164|       const count = this.db.prepare("SELECT COUNT(*) n FROM personal_c…
+ ❯ Function.<anonymous> src/api/sqliteAuditTransaction.ts:12:104
+ ❯ Function.sqliteTransaction ../../node_modules/.pnpm/better-sqlite3@13.0.3/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ src/api/sqliteAuditTransaction.ts:12:114
+ ❯ withPersonalContextClock src/personalContext/clock.ts:25:87
+ ❯ withPersonalContextCaptureClock src/personalContext/clock.ts:57:10
+ ❯ withSqliteAuditTransaction src/api/sqliteAuditTransaction.ts:12:10
+ ❯ src/personalContext/registry.ts:60:52
+ ❯ withPersonalContextClock src/personalContext/clock.ts:31:49
+ ❯ PersonalContextRegistry.transaction src/personalContext/registry.ts:60:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 17 passed (19)
+   Start at  13:23:31
+   Duration  9.06s (transform 866ms, setup 4.45s, collect 612ms, tests 2.35s, environment 1ms, prepare 796ms)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/personal-context-sessions.test.ts test/personal-context-journal.test.ts test/personal-context-registry.test.ts --maxWorkers=1
+{"report": "20261010T052327321296Z-session-status-native.json", "exitCode": 1, "sourceChanged": false}

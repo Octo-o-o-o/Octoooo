@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w10-anyvia-bridge-development/custody.test.ts (8 tests | 1 failed | 7 skipped) 170ms
+   × UPGRADE.T08.813 missing installation marker cannot issue a second installation beside retained keys 169ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w10-anyvia-bridge-development/custody.test.ts > UPGRADE.T08.813 missing installation marker cannot issue a second installation beside retained keys
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ artifacts/w10-anyvia-bridge-development/custody.test.ts:56:205
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  13:28:45
+   Duration  1.34s (transform 330ms, setup 146ms, import 822ms, tests 170ms, environment 0ms)
+

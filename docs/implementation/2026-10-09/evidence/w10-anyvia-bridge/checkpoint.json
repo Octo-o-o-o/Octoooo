@@ -1,0 +1,24 @@
+{
+  "state": "in_progress",
+  "formalApplied": false,
+  "archiveSHA256": "eae2dfe4671d7b7f33f1521425187172947699f8603bda0be79961322505ca4f",
+  "candidateFiles": 7,
+  "frozenInputFiles": 32,
+  "checks": {
+    "tenCustodyTests": "20261010T053156455200Z-saydo-anyvia-custody-frozen-ten",
+    "restore": "20261010T053003403086Z-saydo-anyvia-custody-real-restore",
+    "rotation": "20261010T053101700812Z-saydo-anyvia-custody-rotation",
+    "actualTwoProcessPipe": "20261010T051855764154Z-saydo-anyvia-pipe-key-lifetime",
+    "types": "20261010T052920010279Z-saydo-anyvia-custody-protocol-types",
+    "independentMarkerRed": "20261010T052842162617Z-saydo-anyvia-installation-marker-red",
+    "markerFixed": "20261010T052859839404Z-saydo-anyvia-installation-marker-fixed"
+  },
+  "provenance": "All seven captured source files independently rehashed. Current SayDo personalContext.ts and windowsTransport.ts later changed; captured source is authoritative for this candidate. Anyvia transport intentionally retains only assertCurrent, not options/privateKey. Reduced FFI removes unused process APIs and uses ANYVIA_PC type names. Fixed JSON schema/digest checked against original SayDo Zod.",
+  "limits": [
+    "No production composition/Owner wizard/status client or four business effects yet",
+    "Transport test uses public ephemeral keys; custody tests use isolated actual DPAPI/Vault",
+    "Protocol types were virtually emitted for candidate typecheck, formal package not rebuilt",
+    "Independent custody review predates canonical-marker read/erase/quota fixes; re-review pending",
+    "Dependency packaging and complete release provenance remain unfinished"
+  ]
+}

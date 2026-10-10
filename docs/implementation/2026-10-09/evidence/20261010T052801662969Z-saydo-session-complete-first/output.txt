@@ -1,0 +1,24 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-windows-transport.test.ts (6 tests) 10751ms
+   ✓ UPGRADE.T08.106 无后续调用时闲置截止仍关闭实际管道  5264ms
+   ✓ UPGRADE.T08.108 同步最终写者阻塞不能越过五秒期限进入内核  5259ms
+ ✓ test/personal-context-key-custody.test.ts (21 tests) 5467ms
+   ✓ UPGRADE.T10.124 实际v38库迁移v39保留登记，旧登记无私钥不能启用  354ms
+   ✓ UPGRADE.T10.127 实际备份再运行恢复演练，旧私钥仍在但新目录无旧启用权，原库和快照不变  2171ms
+   ✓ UPGRADE.T10.128 阻塞系统读取期间第二SQLite连接撤销登记或密钥意图，旧currentPeer都拒绝  421ms
+   ✓ UPGRADE.T10.132 失败的阻塞OS读取仍保留到期水位，水位提交失败不覆盖原OS错误  337ms
+   ✓ UPGRADE.T10.134 准备前过期零写入，创建或回读失败跨期保unknown与独立水位  514ms
+ ✓ test/personal-context-sessions.test.ts (12 tests) 1996ms
+   ✓ UPGRADE.T10.146 两个真实Node进程经Windows管道对账原unknown，撤销许可后零receipt披露  840ms
+   ✓ UPGRADE.T10.151 实际v39旧库迁移保留NULL原scope，不补造或允许重复执行  358ms
+ ✓ test/personal-context-registry.test.ts (8 tests) 512ms
+ ✓ test/personal-context-journal.test.ts (4 tests) 438ms
+
+ Test Files  5 passed (5)
+      Tests  51 passed (51)
+   Start at  13:28:06
+   Duration  24.27s (transform 803ms, setup 2.99s, collect 774ms, tests 19.16s, environment 1ms, prepare 461ms)
+
+{"report": "20261010T052804929672Z-session-complete-first.json", "exitCode": 0, "sourceChanged": false}

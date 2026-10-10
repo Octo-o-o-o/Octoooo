@@ -1,0 +1,109 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w10-anyvia-bridge-development/custody.test.ts (6 tests | 5 failed) 868ms
+   × UPGRADE.T08.806 actual DPAPI and Vault key signing never exposes private material in public identity 206ms
+   × UPGRADE.T08.807 pause during protected load rejects before handing a key to handshake 141ms
+   × UPGRADE.T08.808 active signing guard rejects lock and cannot rebound to fresh unlock watermarks 132ms
+   × UPGRADE.T08.810 readd uses new instance and key while preserving old encrypted history 130ms
+   × UPGRADE.T08.811 altered DPAPI ciphertext cannot yield a valid handshake key 128ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w10-anyvia-bridge-development/custody.test.ts > UPGRADE.T08.806 actual DPAPI and Vault key signing never exposes private material in public identity
+Error: OS local protection unavailable or invalid
+ ❯ Object.protectLocal [as protect] apps/gateway/src/windows-private-fs.ts:132:20
+    130| export function protectLocal(input: Buffer, entropy: Buffer): Buffer {
+    131|   if (process.platform !== "win32") throw new Error("OS local protecti…
+    132|   return binding().protectLocal(input, entropy);
+       |                    ^
+    133| }
+    134| export function unprotectLocal(input: Buffer, entropy: Buffer): Buffer…
+ ❯ Function.<anonymous> artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:56:36
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:63:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ SaydoKeyCustody.prepare artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:49:21
+ ❯ artifacts/w10-anyvia-bridge-development/custody.test.ts:18:63
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  artifacts/w10-anyvia-bridge-development/custody.test.ts > UPGRADE.T08.807 pause during protected load rejects before handing a key to handshake
+Error: OS local protection unavailable or invalid
+ ❯ Object.protectLocal [as protect] apps/gateway/src/windows-private-fs.ts:132:20
+    130| export function protectLocal(input: Buffer, entropy: Buffer): Buffer {
+    131|   if (process.platform !== "win32") throw new Error("OS local protecti…
+    132|   return binding().protectLocal(input, entropy);
+       |                    ^
+    133| }
+    134| export function unprotectLocal(input: Buffer, entropy: Buffer): Buffer…
+ ❯ Function.<anonymous> artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:56:36
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:63:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ SaydoKeyCustody.prepare artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:49:21
+ ❯ artifacts/w10-anyvia-bridge-development/custody.test.ts:26:37
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  artifacts/w10-anyvia-bridge-development/custody.test.ts > UPGRADE.T08.808 active signing guard rejects lock and cannot rebound to fresh unlock watermarks
+Error: OS local protection unavailable or invalid
+ ❯ Object.protectLocal [as protect] apps/gateway/src/windows-private-fs.ts:132:20
+    130| export function protectLocal(input: Buffer, entropy: Buffer): Buffer {
+    131|   if (process.platform !== "win32") throw new Error("OS local protecti…
+    132|   return binding().protectLocal(input, entropy);
+       |                    ^
+    133| }
+    134| export function unprotectLocal(input: Buffer, entropy: Buffer): Buffer…
+ ❯ Function.<anonymous> artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:56:36
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:63:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ SaydoKeyCustody.prepare artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:49:21
+ ❯ artifacts/w10-anyvia-bridge-development/custody.test.ts:31:61
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  artifacts/w10-anyvia-bridge-development/custody.test.ts > UPGRADE.T08.810 readd uses new instance and key while preserving old encrypted history
+Error: OS local protection unavailable or invalid
+ ❯ Object.protectLocal [as protect] apps/gateway/src/windows-private-fs.ts:132:20
+    130| export function protectLocal(input: Buffer, entropy: Buffer): Buffer {
+    131|   if (process.platform !== "win32") throw new Error("OS local protecti…
+    132|   return binding().protectLocal(input, entropy);
+       |                    ^
+    133| }
+    134| export function unprotectLocal(input: Buffer, entropy: Buffer): Buffer…
+ ❯ Function.<anonymous> artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:56:36
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:63:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ SaydoKeyCustody.prepare artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:49:21
+ ❯ artifacts/w10-anyvia-bridge-development/custody.test.ts:42:63
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  artifacts/w10-anyvia-bridge-development/custody.test.ts > UPGRADE.T08.811 altered DPAPI ciphertext cannot yield a valid handshake key
+Error: OS local protection unavailable or invalid
+ ❯ protectLocal apps/gateway/src/windows-private-fs.ts:132:20
+    130| export function protectLocal(input: Buffer, entropy: Buffer): Buffer {
+    131|   if (process.platform !== "win32") throw new Error("OS local protecti…
+    132|   return binding().protectLocal(input, entropy);
+       |                    ^
+    133| }
+    134| export function unprotectLocal(input: Buffer, entropy: Buffer): Buffer…
+ ❯ Object.protect artifacts/w10-anyvia-bridge-development/custody.test.ts:47:68
+ ❯ Function.<anonymous> artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:56:36
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:63:6
+ ❯ PersonalVault.withObservedTime apps/gateway/src/adapters/sqlite/personal-vault.ts:109:18
+ ❯ SaydoKeyCustody.prepare artifacts/w10-anyvia-bridge-development/candidate/apps/gateway/src/adapters/saydo/key-custody.ts:49:21
+ ❯ artifacts/w10-anyvia-bridge-development/custody.test.ts:47:188
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 1 passed (6)
+   Start at  13:24:18
+   Duration  3.55s (transform 320ms, setup 140ms, import 1.94s, tests 868ms, environment 0ms)
+

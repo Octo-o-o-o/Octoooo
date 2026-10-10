@@ -1,0 +1,1 @@
+{"schemas":["personalContextStatusQuerySchema","personalContextStatusSchema","personalContextBusinessStatusRequestSchema","personalContextBusinessStatusResponseSchema"],"sourceStable":true,"semanticCheckCount":1}

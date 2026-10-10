@@ -1,0 +1,5 @@
+Synthetic local TLS fixture /var/tmp/anyvia-openclaw-local-tls-f0r234hp
+synthetic-native-admission {"runId":"40a9f206-9fcb-4b8d-b700-aaaad68c9687","status":"started"}
+{"testId":"UPGRADE.T08.716","officialOpenClaw":"2026.9.9","actualModel":"claude-haiku-4-5-20251001","maxTokens":128,"tools":[],"providerRequests":1,"finalGuards":3,"peer":"synthetic_local_tls_503","account":"not_run","soleDispatch":"next SQLite integration test; current callback is explicit test oracle"}
+
+
