@@ -15,8 +15,8 @@ public actor PersonalInputOutbox {
         _ = try DeviceEndpoint(credentials.endpoint)
         return String(decoding:try JSONEncoder().encode(["device-input-outbox/1",credentials.endpoint,credentials.deviceID]),as:UTF8.self)
     }
-    public func prepare(id: UUID, permission: PersonalInputPermission, draftRevision: Int, text: String, credentials: DeviceCredentials) async throws -> Item {
-        let original=try PersonalInputSubmission(permission:permission,draftId:id,draftRevision:draftRevision,text:text)
+    public func prepare(id: UUID, permission: PersonalInputPermission, draftRevision: Int, text: String, credentials: DeviceCredentials, media: PersonalInputSubmission.Media? = nil) async throws -> Item {
+        let original=try PersonalInputSubmission(permission:permission,draftId:id,draftRevision:draftRevision,text:text,media:media)
         let value=Item(permission:permission,original:original,endpoint:credentials.endpoint,deviceID:credentials.deviceID,state:"ready")
         _ = try await storage.save(id:id,originalScope:scope(credentials),payload:JSONEncoder().encode(value),expectedRevision:nil)
         return value
