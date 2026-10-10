@@ -1,4 +1,6 @@
 import {parseControlledLinuxConfiguration,type ControlledLinuxConfiguration} from "./gateway/controlled-host/controlled-linux-config.js";
+import {parseLinuxOpenCodeProfile} from './gateway/personal-opencode-linux.js';
+import type {LinuxOpenCodeConfiguration} from './adapters/opencode-linux-scope.js';
 import {parseOpenClawConnectionProfile,type OpenClawConnectionProfile} from "./gateway/personal-openclaw-config.js";
 import {parseOwnedOpenCodeProfile,type OwnedOpenCodeProfile} from "./gateway/personal-opencode-config.js";
 import {parseOwnedClaudeProfiles,type OwnedClaudeProfile} from "./gateway/personal-claude-config.js";
@@ -30,6 +32,7 @@ import type { NtfyConfig } from "./adapters/ntfy.js";
 import type { AssistantLlmConfig } from "./assistant-llm.js";
 
 export interface GatewayConfig {
+  personalLinuxOpenCode?:LinuxOpenCodeConfiguration|undefined;
   personalAcpProfiles?:OwnedAcpProfile[];
   personalOpenCode?:OwnedOpenCodeProfile|undefined;
   personalOpenClaw?:OpenClawConnectionProfile|undefined;
@@ -342,6 +345,7 @@ export function loadConfig(
     personalControlledCodex:parseControlledLinuxConfiguration(env.ANYVIA_CONTROLLED_CODEX_FILE),
     personalAcpProfiles:parseOwnedAcpProfiles(env.ANYVIA_ACP_CONNECTIONS_FILE),
     personalOpenCode:parseOwnedOpenCodeProfile(env.ANYVIA_OPENCODE_CONNECTION_FILE),
+    personalLinuxOpenCode:parseLinuxOpenCodeProfile(env.ANYVIA_OPENCODE_LINUX_SCOPE_FILE),
     personalOpenClaw:parseOpenClawConnectionProfile(env.ANYVIA_OPENCLAW_CONNECTION_FILE),
     personalClaudeProfiles:parseOwnedClaudeProfiles(env.ANYVIA_CLAUDE_CONNECTIONS_FILE),
     personalMcp: parsePersonalMcp(env),

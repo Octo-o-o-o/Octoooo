@@ -19,8 +19,9 @@ export class OpenCodeInvocationRuntimeAdapter implements OpenCodeInvocationRunti
   const current=()=>{owned.assertCurrent();if(controller.signal.aborted||this.active.get(id)!==entry)throw Error("OpenCode source revoked");};
   const send=async(operation:Parameters<OpenCodeOwnedHttp["prepare"]>[0],parameters:Record<string,string>,body:unknown)=>{current();return owned.http.sendAuthorized(owned.http.prepare(operation,parameters,body),controller.signal,write=>authorizeWrite(()=>{current();write();}));};
   void(async()=>{try{
-   const created=await send("v2.session.create",{},{id:payload.requestedSessionId,location:{directory:owned.workspace}});current();
+   const created=await send("v2.session.create",{},{id:payload.requestedSessionId,location:{directory:owned.workspace},...(binding.modelTarget?{model:{id:binding.modelTarget.modelId,providerID:binding.modelTarget.providerId,variant:binding.modelTarget.variant}}:{})});current();
    const session=(created.value as {data?:{id?:string}})?.data?.id;if(!created.ok||session!==payload.requestedSessionId)throw Error("Native session identity not acknowledged");
+   if(binding.modelTarget){const model=(created.value as {data?:{model?:{id?:string;providerID?:string;variant?:string}}})?.data?.model;if(model?.id!==binding.modelTarget.modelId||model.providerID!==binding.modelTarget.providerId||model.variant!==binding.modelTarget.variant)throw Error("Native model selection differs from frozen target");}
    entry.observation={...entry.observation,sessionId:session};this.publish(id,structuredClone(entry.observation),null);
    entry.human=new OpenCodeHumanRequests(binding.instanceEpoch,session,owned.http,current);
    // Publish the source channel before prompt admission so requests cannot be mistaken for another session.

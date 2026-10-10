@@ -43,7 +43,8 @@
         "connectionId",
         "prompt",
         "previewDigest",
-        "expiresAt"
+        "expiresAt",
+        "modelTarget"
       ],
       "properties": {
         "kind": {
@@ -74,6 +75,103 @@
         "expiresAt": {
           "type": "integer",
           "minimum": 0
+        },
+        "modelTarget": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "providerId",
+                "modelId",
+                "origin",
+                "path",
+                "recipientId",
+                "credentialReferenceDigest",
+                "accountEvidence",
+                "billing",
+                "variant"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "anthropic_messages_v1"
+                },
+                "providerId": {
+                  "const": "anthropic"
+                },
+                "modelId": {
+                  "const": "claude-haiku-4-5-20251001"
+                },
+                "origin": {
+                  "const": "https://api.anthropic.com"
+                },
+                "path": {
+                  "const": "/v1/messages"
+                },
+                "recipientId": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+                },
+                "credentialReferenceDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "accountEvidence": {
+                  "const": "not_verified"
+                },
+                "billing": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "priceVersion",
+                    "expiresAt",
+                    "maxRequests",
+                    "maxInputTokens",
+                    "maxOutputTokens",
+                    "maxCostMicros"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "api_usd"
+                    },
+                    "priceVersion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "maxRequests": {
+                      "const": 1
+                    },
+                    "maxInputTokens": {
+                      "const": 200000
+                    },
+                    "maxOutputTokens": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 64000
+                    },
+                    "maxCostMicros": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000000
+                    }
+                  }
+                },
+                "variant": {
+                  "const": "default"
+                }
+              }
+            }
+          ]
         }
       }
     },

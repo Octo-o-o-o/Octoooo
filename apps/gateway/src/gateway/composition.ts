@@ -1,5 +1,6 @@
 import {ControlledLinuxConnections} from "./controlled-host/controlled-linux-connections.js";
 import {composeControlledTrials} from "./controlled-host/controlled-trial-runtime.js";
+import {LinuxOpenCodeConnections} from './personal-opencode-linux.js';
 import {ManagedOpenCodeInvocations,type OpenCodeHostScopePort} from "./personal-opencode-managed.js";
 import {PersonalOpenCodeInvocations} from "../adapters/sqlite/personal-opencode-invocations.js";
 import {ManagedClaudeInvocations,type ClaudeExecutionScopePort} from "./personal-claude-managed.js";
@@ -93,7 +94,8 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalAcpRuntime=config.personalAcpProfiles?.length?new OwnedAcpConnections(config.personalAcpProfiles):null;
   const personalClaudeRuntime=config.personalClaudeProfiles?.length?new OwnedClaudeConnections(config.personalClaudeProfiles):null;
   const personalOpenClawRuntime=config.personalOpenClaw?new OpenClawConnections(config.personalOpenClaw):null;
-  const personalOpenCodeRuntime=config.personalOpenCode?new OwnedOpenCodeConnections(config.personalOpenCode):null;
+  if(config.personalOpenCode&&config.personalLinuxOpenCode)throw Error('Configure one owned OpenCode runtime profile per node');
+  const personalOpenCodeRuntime=config.personalLinuxOpenCode?new LinuxOpenCodeConnections(config.personalLinuxOpenCode):config.personalOpenCode?new OwnedOpenCodeConnections(config.personalOpenCode):null;
   const connectionRuntime=personalControlledCodex||personalConnectionsRuntime||personalAcpRuntime||personalOpenCodeRuntime||personalOpenClawRuntime||personalClaudeRuntime?composeConnectionRuntimes(personalConnectionsRuntime??undefined,personalAcpRuntime??undefined,...(personalOpenCodeRuntime?[personalOpenCodeRuntime]:[]),...(personalOpenClawRuntime?[personalOpenClawRuntime]:[]),...(personalClaudeRuntime?[personalClaudeRuntime]:[]),...(personalControlledCodex?[personalControlledCodex]:[])):null;
   const personalConnections=connectionRuntime?new PersonalConnections(store.database,personal,connectionRuntime):null;
   const personalRotation = new PersonalKeyRotationJournal(store.database,personal);
@@ -105,7 +107,7 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalClaudeManaged=personalConnections?new ManagedClaudeInvocations(store.database,personal,personalConnections,claudeScopes):null;
   if(personalClaudeManaged)personalClaudeRuntime?.attachManagedLifecycle(id=>personalClaudeManaged.stopOwnedConnection(id));
   let personalOpenCodeInvocations:PersonalOpenCodeInvocations|null=null;
-  const personalOpenCodeManaged=personalConnections?new ManagedOpenCodeInvocations(store.database,personal,personalConnections,(space,id,observation)=>{if(!personalOpenCodeInvocations)throw Error("OpenCode observation service not attached");personalOpenCodeInvocations.recordObservation(space,id,observation);},opencodeScopes):null;
+  const personalOpenCodeManaged=personalConnections?new ManagedOpenCodeInvocations(store.database,personal,personalConnections,(space,id,observation)=>{if(!personalOpenCodeInvocations)throw Error("OpenCode observation service not attached");personalOpenCodeInvocations.recordObservation(space,id,observation);},opencodeScopes??(personalOpenCodeRuntime instanceof LinuxOpenCodeConnections?personalOpenCodeRuntime.scopes:undefined)):null;
   if(personalOpenCodeManaged)personalOpenCodeRuntime?.attachManagedLifecycle(id=>personalOpenCodeManaged.stopOwnedConnection(id));
   const claudeHuman=personalClaudeManaged?composeManagedHumanRuntimes(agentInput,personalClaudeManaged):agentInput;
   const managedHuman=personalOpenCodeManaged?composeManagedHumanRuntimes(claudeHuman,personalOpenCodeManaged,"opencode-server:"):claudeHuman;

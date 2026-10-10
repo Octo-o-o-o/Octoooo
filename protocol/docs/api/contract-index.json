@@ -2650,7 +2650,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-opencode-invocations:1",
       "schema": "../contracts/owner/personal-opencode-invocations.schema.json",
-      "sha256": "0ee0ca37207d09b7043e93fc6eb63f7f6b4ae114191cd585189dd5388e1e48c6",
+      "sha256": "3ff6edccee1ad21b51f0ee432257891bb49d890ab2d4517c695e40a7ab457396",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",

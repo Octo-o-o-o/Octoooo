@@ -1,9 +1,11 @@
+import type {OpenCodeModelTarget} from './opencode-model-target.js';
 import type {PersonalWriteBoundary} from "@anyvia/contracts/types";
 /** Only a host-enforced port can issue this binding. Owner JSON is not attestation. */
 export interface OpenCodeExecutionBinding {
  protocol:"opencode-server";connectionId:string;connectionRevision:number;connectionEpoch:number;
  hostId:string;instanceEpoch:string;profileDigest:string;
- policy:{evidenceId:string;expiresAt:number;readOnly:true;networkDisabled:true;builtInToolsDisabled:true};
+ modelTarget?:OpenCodeModelTarget|null;
+ policy:{evidenceId:string;expiresAt:number;readOnly:true;networkDisabled:boolean;networkRecipientDigest?:string;builtInToolsDisabled:true};
 }
 export interface OpenCodeInvocationPayload {operation:"opencode_prompt_v1";prompt:string;maxRequests:1;requestedSessionId:string;requestedMessageId:string}
 export interface OpenCodeInvocationRecord {

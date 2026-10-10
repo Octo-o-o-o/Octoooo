@@ -1,5 +1,6 @@
 import { RuntimeWriterLease } from "./runtime-writer-lease.js";
 import type {ControlledLinuxConnections} from "./gateway/controlled-host/controlled-linux-connections.js";
+import type {LinuxOpenCodeConnections} from './gateway/personal-opencode-linux.js';
 import type {ManagedOpenCodeInvocations,OpenCodeHostScopePort} from "./gateway/personal-opencode-managed.js";
 import type {ManagedClaudeInvocations,ClaudeExecutionScopePort} from "./gateway/personal-claude-managed.js";
 import type {OwnedClaudeConnections} from "./gateway/personal-claude-runtime.js";
@@ -137,7 +138,7 @@ export class Gateway {
   private personalConnectionsRuntime:OwnedCodexConnections|null=null;
   private personalControlledCodex:ControlledLinuxConnections|null=null;
   private personalAcpRuntime:OwnedAcpConnections|null=null;
-  private personalOpenCodeRuntime:OwnedOpenCodeConnections|null=null;
+  private personalOpenCodeRuntime:OwnedOpenCodeConnections|LinuxOpenCodeConnections|null=null;
   private personalOpenClawRuntime:OpenClawConnections|null=null;
   private personalOpenCodeManaged:ManagedOpenCodeInvocations|null=null;
   private personalClaudeManaged:ManagedClaudeInvocations|null=null;

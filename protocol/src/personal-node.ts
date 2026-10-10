@@ -345,6 +345,19 @@ export interface PersonalCandidatePermissionList {spaceId:string;grants:Array<{g
 
 export interface PersonalDataCaseSubject {revision:number;fields:Array<"expectations"|"hardConstraints"|"currentStatement">}
 
-export type PersonalClaudeInvocationResult={kind:"prepared";connectionId:string;instanceEpoch:string;nativeSessionId:null;execution:"not_performed"}|{kind:"preview";id:string;caseId:string;connectionId:string;prompt:string;previewDigest:string;expiresAt:number}|{kind:"delivery";id:string;state:"pending"|"admitted"|"unknown"|"cancelled"|"reconciled";execution:"unknown"};
+export type PersonalClaudeInvocationResult={kind:"prepared";connectionId:string;instanceEpoch:string;nativeSessionId:null;execution:"not_performed"}|{kind:"preview";id:string;caseId:string;connectionId:string;prompt:string;previewDigest:string;expiresAt:number;modelTarget:PersonalOpenCodeModelTarget|null}|{kind:"delivery";id:string;state:"pending"|"admitted"|"unknown"|"cancelled"|"reconciled";execution:"unknown"};
 
-export type PersonalOpenCodeInvocationResult={kind:"prepared";connectionId:string;instanceEpoch:string;nativeSessionId:null;execution:"not_performed"}|{kind:"preview";id:string;caseId:string;connectionId:string;prompt:string;previewDigest:string;expiresAt:number}|{kind:"delivery";id:string;state:"pending"|"admitted"|"unknown"|"cancelled"|"reconciled";execution:"unknown"}|{kind:"detail";id:string;caseId:string;prompt:string;state:"preview"|"queued";quarantined:boolean;observation:{state:"native_admitted"|"unknown";sessionId:string|null;messageId:string|null;admittedSeq:number|null;execution:"unknown"}|null;cancellation:{state:"requested"|"source_accepted"|"unknown";requestedAt:number}|null}|{kind:"history";invocationId:string;highestCursor:number;entries:Array<Record<string,unknown>>;nextCursor:string|null;coverage:"durable_session_only";humanCoverage:"connection_only"}|{kind:"history_refreshed";cursor:number;hasMore:boolean;received:number}|{kind:"cancellation";id:string;state:"requested"|"source_accepted"|"unknown";requestedAt:number;execution:"unknown"};
+export type PersonalOpenCodeInvocationResult={kind:"prepared";connectionId:string;instanceEpoch:string;nativeSessionId:null;execution:"not_performed"}|{kind:"preview";id:string;caseId:string;connectionId:string;prompt:string;previewDigest:string;expiresAt:number;modelTarget:PersonalOpenCodeModelTarget|null}|{kind:"delivery";id:string;state:"pending"|"admitted"|"unknown"|"cancelled"|"reconciled";execution:"unknown"}|{kind:"detail";id:string;caseId:string;prompt:string;state:"preview"|"queued";quarantined:boolean;observation:{state:"native_admitted"|"unknown";sessionId:string|null;messageId:string|null;admittedSeq:number|null;execution:"unknown"}|null;cancellation:{state:"requested"|"source_accepted"|"unknown";requestedAt:number}|null}|{kind:"history";invocationId:string;highestCursor:number;entries:Array<Record<string,unknown>>;nextCursor:string|null;coverage:"durable_session_only";humanCoverage:"connection_only"}|{kind:"history_refreshed";cursor:number;hasMore:boolean;received:number}|{kind:"cancellation";id:string;state:"requested"|"source_accepted"|"unknown";requestedAt:number;execution:"unknown"};
+
+export interface PersonalOpenCodeModelTarget {
+  kind:'anthropic_messages_v1';
+  providerId:'anthropic';
+  modelId:'claude-haiku-4-5-20251001';
+  variant:'default';
+  origin:'https://api.anthropic.com';
+  path:'/v1/messages';
+  recipientId:string;
+  credentialReferenceDigest:string;
+  accountEvidence:'not_verified';
+  billing:{kind:'api_usd';priceVersion:string;expiresAt:number;maxRequests:1;maxInputTokens:200000;maxOutputTokens:number;maxCostMicros:number};
+}
