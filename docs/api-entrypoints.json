@@ -5093,7 +5093,8 @@
         "personal_human_drafts",
         "personal_auth_gc_sequence",
         "personal_native_status_compilers",
-        "personal_native_status_attempts"
+        "personal_native_status_attempts",
+        "personal_claude_invocations"
       ],
       "sideEffects": [
         "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
@@ -5539,7 +5540,9 @@
       "useCase": "personal.humanSources",
       "authority": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
       "handler": "apps/gateway/src/gateway/personal-human-http.ts",
-      "writes": [],
+      "writes": [
+        "personal_vault_clock"
+      ],
       "sideEffects": [
         "Trusted configured RP/origin; WebAuthn operation proof does not assert trusted transaction display or external execution."
       ]
@@ -6473,6 +6476,30 @@
       "writes": [],
       "sideEffects": [
         "Encrypted Owner checkpoint only; exact original authority boundary and revision CAS. Reads actual persisted trial identity without sending, default-agent selection, memory grants, backup claims or fabricated readiness."
+      ]
+    },
+    {
+      "id": "personal.claudeInvocations",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/claude-invocations",
+      "actor": "owner",
+      "useCase": "personal.claudeInvocations",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-claude-invocations.ts",
+      "handler": "apps/gateway/src/gateway/personal-claude-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_dispatch_clock",
+        "personal_objects",
+        "personal_claude_invocations",
+        "personal_dispatches",
+        "personal_case_grants",
+        "personal_case_dispatches",
+        "personal_audit",
+        "personal_auth_gc_sequence"
+      ],
+      "sideEffects": [
+        "Explicit node/generation-bound Owner preparation and single-prompt preview/usage consent through the existing sole Dispatch. No configured HTTP or profile value certifies execution isolation: absent trusted host scope rejects before query. Actual SDK stdin writes synchronously revalidate consumed permit and current Case/connection authority. Native session identity is observed from SDK, never synthesized before prompt. Unknown retains budget and never replays. No claim of remote acceptance or completed business effect."
       ]
     }
   ]

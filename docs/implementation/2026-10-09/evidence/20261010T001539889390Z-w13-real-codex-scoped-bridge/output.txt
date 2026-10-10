@@ -1,0 +1,26 @@
+test_exact_scope_and_forged_lease (__main__.HostTests.test_exact_scope_and_forged_lease) ... ok
+test_expiry_actually_stops_process (__main__.HostTests.test_expiry_actually_stops_process) ... ok
+test_late_old_revoke_does_not_stop_new_instance (__main__.HostTests.test_late_old_revoke_does_not_stop_new_instance) ... ok
+test_real_codex_scoped_bridge_initialize_without_account_or_turn (__main__.HostTests.test_real_codex_scoped_bridge_initialize_without_account_or_turn) ... ERROR
+
+======================================================================
+ERROR: test_real_codex_scoped_bridge_initialize_without_account_or_turn (__main__.HostTests.test_real_codex_scoped_bridge_initialize_without_account_or_turn)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WorkSpace/Octoooo/artifacts/w13-controlled-host-development/test_controlled_linux_host.py", line 45, in test_real_codex_scoped_bridge_initialize_without_account_or_turn
+    lease,child=self.host.establish(scope,relay_authority=lambda actual:checks.append(actual),bridge_binary=Path(__file__).parent/'namespace-bridge-linux-x64')
+                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/WorkSpace/Octoooo/artifacts/w13-controlled-host-development/controlled_linux_host.py", line 57, in establish
+    binary=root/'codex';binary.write_bytes(self.binary);binary.chmod(0o500)
+                        ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 798, in write_bytes
+    return f.write(view)
+           ~~~~~~~^^^^^^
+OSError: [Errno 28] No space left on device
+
+----------------------------------------------------------------------
+Ran 4 tests in 11.569s
+
+FAILED (errors=1)
+
+C:\WorkSpace\Octoooo\artifacts\w13-controlled-host-development\evidence\20261010T001545105316Z

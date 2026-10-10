@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w13-controlled-host-development/controlled-pair-ticket.test.ts (4 tests | 1 failed) 753ms
+   × UPGRADE.T06.405 authenticated ticket revision corruption rejects native bytes instead of using stale in-memory state 176ms
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 13 passed (14)
+   Start at  08:30:44
+   Duration  4.12s (transform 350ms, setup 205ms, import 866ms, tests 2.31s, environment 0ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w13-controlled-host-development/controlled-pair-ticket.test.ts > UPGRADE.T06.405 authenticated ticket revision corruption rejects native bytes instead of using stale in-memory state
+ClientError: 事项写入须在领域事务中
+ ❯ PersonalVault.writeCaseObject apps/gateway/src/adapters/sqlite/personal-vault.ts:377:116
+    375|   writeCaseObject(spaceId: string, id: string, revision: number, value…
+    376|     this.attachmentScope(spaceId);
+    377|     if (!this.db.inTransaction || !id || id.length > 200 || !Number.is…
+       |                                                                                                                    ^
+    378|     const existing = this.db.prepare("SELECT kind,space_id,revision FR…
+    379|     if (id.startsWith("case-revision:") && existing) throw new ClientE…
+ ❯ artifacts/w13-controlled-host-development/controlled-pair-ticket.test.ts:23:262
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+C:\WorkSpace\Octoooo\artifacts\w13-controlled-host-development\evidence\20261010T003048285779Z

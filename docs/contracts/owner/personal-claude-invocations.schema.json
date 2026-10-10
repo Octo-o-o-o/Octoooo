@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-claude-invocations:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "connectionId",
+        "instanceEpoch",
+        "nativeSessionId",
+        "execution"
+      ],
+      "properties": {
+        "kind": {
+          "const": "prepared"
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "instanceEpoch": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "nativeSessionId": {
+          "type": "null"
+        },
+        "execution": {
+          "const": "not_performed"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "caseId",
+        "connectionId",
+        "prompt",
+        "previewDigest",
+        "expiresAt"
+      ],
+      "properties": {
+        "kind": {
+          "const": "preview"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "previewDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "state",
+        "execution"
+      ],
+      "properties": {
+        "kind": {
+          "const": "delivery"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "admitted",
+            "unknown",
+            "cancelled",
+            "reconciled"
+          ]
+        },
+        "execution": {
+          "const": "unknown"
+        }
+      }
+    }
+  ]
+}

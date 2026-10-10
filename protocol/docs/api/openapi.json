@@ -6078,7 +6078,8 @@
           "personal_human_drafts",
           "personal_auth_gc_sequence",
           "personal_native_status_compilers",
-          "personal_native_status_attempts"
+          "personal_native_status_attempts",
+          "personal_claude_invocations"
         ],
         "x-side-effects": [
           "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
@@ -6732,7 +6733,9 @@
         "x-actor": "owner",
         "x-authority": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
         "x-handler": "apps/gateway/src/gateway/personal-human-http.ts",
-        "x-write-upper-bound": [],
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
         "x-side-effects": [
           "Trusted configured RP/origin; WebAuthn operation proof does not assert trusted transaction display or external execution."
         ],
@@ -8887,6 +8890,52 @@
               "application/json": {
                 "schema": {
                   "$ref": "../contracts/owner/personal-onboarding-trials.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/claude-invocations": {
+      "post": {
+        "operationId": "personal.claudeInvocations",
+        "summary": "personal.claudeInvocations",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.claudeInvocations",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-claude-invocations.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-claude-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_dispatch_clock",
+          "personal_objects",
+          "personal_claude_invocations",
+          "personal_dispatches",
+          "personal_case_grants",
+          "personal_case_dispatches",
+          "personal_audit",
+          "personal_auth_gc_sequence"
+        ],
+        "x-side-effects": [
+          "Explicit node/generation-bound Owner preparation and single-prompt preview/usage consent through the existing sole Dispatch. No configured HTTP or profile value certifies execution isolation: absent trusted host scope rejects before query. Actual SDK stdin writes synchronously revalidate consumed permit and current Case/connection authority. Native session identity is observed from SDK, never synthesized before prompt. Unknown retains budget and never replays. No claim of remote acceptance or completed business effect."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-claude-invocations.schema.json"
                 }
               }
             }

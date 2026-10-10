@@ -3,7 +3,7 @@
 本次唯一实施入口：`docs/plan/2026-10-09-complete-implementation/START-HERE.md`。
 开始日期：2026-10-09。状态：in_progress。尚未形成 RC、未整体验收、未上线。
 
-最新增量（2026-10-10 08:16）：`2786e79` 后正式合入 OpenCode/OpenClaw 诊断生命周期21；真实官方Server6测试、66服务、修复后onboarding17服务与9三浏览器通过。为遵守依赖年龄策略，ACP改成熟1.7.0并核对实际schema；现有ACP回归通过。W09任务/历史/Human、Claude成熟295集成、W13隔离与W14恢复监督器继续实施。完整W00—W17未完成，未形成RC/统一验收/上线；dot/Grok Bot/Meta Muse仍分别缺真实接入验收。
+最新增量（2026-10-10 08:33）：`88eb6cc` 后正式合入 Claude59（SDK0.3.295/CLI2.1.295）及15测试/辅助文件；37服务、4官方无账号启动、三引擎31pass/8既有skip，types/lint/boundaries通过。正式默认scope仍拒绝任务，W13工程继续；OpenCode socket-ready撤销竞态已在候选修复、未正式合入。W14原生恢复发现退出句柄缺陷继续修复，W10在独立Saydo树先做合同一致性review。完整W00—W17未完成，未形成RC/统一验收/上线；dot/Grok Bot/Meta Muse仍分别缺真实接入验收。
 
 ## 恢复与基线
 
@@ -30,7 +30,11 @@
 | W07 | in_progress | Codex官方0.162.1 owned生命周期33路径已接正式树、24服务及types/lint/boundaries通过；三消费产品registry隔离实施；实际未登录/无真实模型任务往返 |
 | W08 | in_progress | 实际Gemini/Cursor/Hermes ACP初始化；候选SDK/本人请求/sole Dispatch/Node与Fastify接线通过部分验证，工具隔离与完整执行未闭环 |
 | W09 | in_progress | 官方OpenCode真实schema/权限/历史游标、OpenClaw v4设备认证/只读health已验证；生产Server连接器、执行/恢复继续实施 |
-| W10—W17 | not_started | 按冻结依赖推进，未以历史证据结项；具体前置增量与阻塞保留在追踪矩阵 |
+| W10 | in_progress | 独立Saydo worktree已建，§19合同候选待独立一致性review，尚无生产代码 |
+| W11—W12 | not_started | 按依赖推进；不得据底座或旧原型结项 |
+| W13 | in_progress | 受控执行宿主隔离、实际Codex/授权relay增量；正式任务闸门尚未解除 |
+| W14 | in_progress | 实际加密恢复与本机owned进程监督器候选，完整原生恢复尚未通过 |
+| W15—W17 | not_started | 统一候选、完整回归与最终四角度审查/签名/日用观察/上线均未完成 |
 
 ## 分工与写入边界
 

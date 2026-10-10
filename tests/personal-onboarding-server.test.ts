@@ -9,7 +9,7 @@ import {validOwnerHttpContract} from '../protocol/src/owner-contracts.js';
 import type {TrustedConnectionProfile} from '../apps/gateway/src/modules/shared/connection-types.js';
 
 // Denial-only ports verify persistence/schema without claiming any provider activity.
-test.each(['opencode-server','openclaw-gateway'] as const)('UPGRADE.T07.862 %s onboarding preserves its own identity and cannot borrow a Codex receipt',async provider=>{
+test.each(['opencode-server','openclaw-gateway','claude-agent-sdk'] as const)('UPGRADE.T07.862 %s onboarding preserves its own identity and cannot borrow a Codex receipt',async provider=>{
  const db=new Database(':memory:'),vault=new PersonalVault(db);await vault.initialize('public server onboarding phrase');let calls=0;
  const profile:TrustedConnectionProfile={id:'public-'+provider,provider,hostId:'public-host',mode:provider==='openclaw-gateway'?'external_gateway':'local_personal',experimental:true,binaryVersion:'not-executed',binarySHA256:provider==='openclaw-gateway'?null:'a'.repeat(64),schemaDigest:'b'.repeat(64)};
  const connections=new PersonalConnections(db,vault,{profile:()=>profile,diagnose:async()=>{calls++;throw Error('No real provider in this denial-only test');},stop:async()=>{}});

@@ -15919,6 +15919,443 @@
           "observedTestSourceHash": "971b6ad5dcf078e4dfad0d0aac169c165e8551752f1ea7010426969e83753d0d",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.980",
+          "path": "tests/claude-sdk-claude-connections-http.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "521121ee7e757d6434feb6b3ed396e2c289bc282ae0b0502dc46c9c55b6513b5",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.940",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.941",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.942",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.943",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.944",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.938",
+          "path": "tests/claude-sdk-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "e3629f725fbf57b5b414b868babba182d5b5df6cdc62feeeff997586aee42a41",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.939",
+          "path": "tests/claude-sdk-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "e3629f725fbf57b5b414b868babba182d5b5df6cdc62feeeff997586aee42a41",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.986",
+          "path": "tests/claude-sdk-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "e3629f725fbf57b5b414b868babba182d5b5df6cdc62feeeff997586aee42a41",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.982",
+          "path": "tests/claude-sdk-managed-runtime.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c982ed73f0c65603a49637b06cf93a91fb3a05366980b88136b93d53f152f6e1",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.983",
+          "path": "tests/claude-sdk-managed-runtime.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c982ed73f0c65603a49637b06cf93a91fb3a05366980b88136b93d53f152f6e1",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.981",
+          "path": "tests/claude-sdk-native-human-schema.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "baf2a49aae241eea791a2be2ddd5e6f01beb7fac3dbc27105717508b7ec49a7f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.936",
+          "path": "tests/claude-sdk-native-identity.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "4aa72e7b5070ad26b9a00157d9ee0c6da131eed285fa8e61961d414d8624f859",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.931",
+          "path": "tests/claude-sdk-native-startup.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002655334051Z-w08-claude59-formal-native"
+          ],
+          "observedTestSourceHash": "dd195d0e803bd04f582bb39180cb3678398d15783c25a5e95ddfb82783737494",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.937",
+          "path": "tests/claude-sdk-owned-runtime.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002655334051Z-w08-claude59-formal-native"
+          ],
+          "observedTestSourceHash": "c369a3fb442411a21a48b88f775c398bbb8c2b9cd06a73b65944731dedcae89b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.987",
+          "path": "tests/claude-sdk-owner-answer-ui.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261010T002655353431Z-w08-claude59-formal-browsers"
+          ],
+          "observedTestSourceHash": "188353c518e255f8ee5d254f75ca3b55003c2e9e0d4761e7236ca67710c51e5d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.984",
+          "path": "tests/claude-sdk-owner-human-http.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "330982099d6dc31b0d087c9e8d8c7f1f7738ed2477c01134d95997ccd0d0f9de",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.985",
+          "path": "tests/claude-sdk-owner-human-ui.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261010T002655353431Z-w08-claude59-formal-browsers"
+          ],
+          "observedTestSourceHash": "8d23df9fe225d6d45fb54405fa3e5a43c35b8028489763ee23caa79d1a5a85d2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.988",
+          "path": "tests/claude-sdk-owner-source-revocation.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "f9a3398238e03771e89a0e5b2fe9033e77194dd48edbf9acd5b631fd9ec8128f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.932",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.933",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.934",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.935",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
         }
       ],
       "candidate": null,
@@ -15959,7 +16396,11 @@
         "20261009T235707033533Z-w06-w07-integrated-services",
         "20261009T235727481835Z-w06-w07-integrated-browser",
         "20261010T000643249123Z-w09-formal-services-mature-acp",
-        "20261010T001158198502Z-w09-onboarding-server-services"
+        "20261010T001158198502Z-w09-onboarding-server-services",
+        "20261010T002623102699Z-w08-claude59-formal-services",
+        "20261010T002655334051Z-w08-claude59-formal-native",
+        "20261010T002655353431Z-w08-claude59-formal-browsers",
+        "20261010T003113379342Z-w08-claude59-lint-repair-services"
       ],
       "blockers": [],
       "caseIncrementNote": "本地Case已生产接线、服务及双HTTP16项通过；UI复验中；Obligation/Mandate/native refs/完整W04未完成。HTTP所有mutation强制捕获expected权限边界并事务内校验；未编译硬规则不得派发。",
@@ -15976,7 +16417,8 @@
       "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。",
       "acpIntegrationNote": "49 production paths integrated; official SDK + synthetic peer tests do not verify vendor accounts or task isolation. Production prompt remains fail-closed pending W13. Full merged gate pending.",
       "onboardingHumanIncrementNote": "正式49路径已合并；89服务与48三浏览器通过、6既有平台跳过；types/lint/边界/追踪通过。已认证onboarding不等于完整首次启动/恢复监督器；稳定Codex仍拒绝未验证工具执行。产品真实接入、W13/W14及W00—W17统一验收继续实施。",
-      "serverIntegrationNote": "正式OpenCode/OpenClaw生命周期21接线；真实官方Server6测试通过，但仅诊断/配置/独立连接身份，非任务/账号/Human/历史完整验收。66服务、Server onboarding17与三引擎9通过，types/lint通过；全量当前gate未跑。W13工程与W09完整任务继续，不能以外部账号阻塞替代工程完成。"
+      "serverIntegrationNote": "正式OpenCode/OpenClaw生命周期21接线；真实官方Server6测试通过，但仅诊断/配置/独立连接身份，非任务/账号/Human/历史完整验收。66服务、Server onboarding17与三引擎9通过，types/lint通过；全量当前gate未跑。W13工程与W09完整任务继续，不能以外部账号阻塞替代工程完成。",
+      "claudeIntegrationNote": "Claude59正式接线；SDK0.3.295/CLI2.1.295；37服务、4官方启动、三引擎31pass8既有skip。实际W13 scope未接时默认422；账户/模型任务/OS隔离与完整恢复未验。不据局部验证提升能力。"
     },
     {
       "id": "R07",
@@ -39697,8 +40139,72 @@
         "W06",
         "W07"
       ],
-      "code": [],
-      "composition": [],
+      "code": [
+        "apps/gateway/package.json",
+        "apps/gateway/src/adapters/claude-human-requests.ts",
+        "apps/gateway/src/adapters/claude-sdk-transport.ts",
+        "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "apps/gateway/src/adapters/sqlite/personal-claude-invocations-erasure.ts",
+        "apps/gateway/src/adapters/sqlite/personal-claude-invocations-schema.ts",
+        "apps/gateway/src/adapters/sqlite/personal-claude-invocations.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/gateway/src/adapters/sqlite/personal-human-broker.ts",
+        "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+        "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+        "apps/gateway/src/config.ts",
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-claude-config.ts",
+        "apps/gateway/src/gateway/personal-claude-http.ts",
+        "apps/gateway/src/gateway/personal-claude-managed.ts",
+        "apps/gateway/src/gateway/personal-claude-runtime.ts",
+        "apps/gateway/src/gateway/personal-connections-composite.ts",
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/gateway/src/gateway/personal-human-http.ts",
+        "apps/gateway/src/gateway/personal-human-runtime-composite.ts",
+        "apps/gateway/src/gateway/personal-human-runtime.ts",
+        "apps/gateway/src/gateway/personal-routes.ts",
+        "apps/gateway/src/gateway.ts",
+        "apps/gateway/src/modules/shared/claude-invocation-types.ts",
+        "apps/gateway/src/modules/shared/connection-types.ts",
+        "apps/gateway/src/modules/shared/native-human-identity.ts",
+        "apps/gateway/src/modules/shared/native-human-permissions.ts",
+        "apps/web/src/owner/personal-claude-invocation.tsx",
+        "apps/web/src/owner/personal-connections.tsx",
+        "apps/web/src/owner/personal-human.tsx",
+        "apps/web/src/owner/responses.ts",
+        "docs/api-entrypoints.json",
+        "docs/contracts/owner/personal-claude-invocations.schema.json",
+        "docs/contracts/owner/personal-connections.schema.json",
+        "docs/contracts/owner/personal-human-draft.schema.json",
+        "docs/contracts/owner/personal-human-presentation.schema.json",
+        "docs/contracts/owner/personal-human-request.schema.json",
+        "docs/contracts/owner/personal-human-sources.schema.json",
+        "package.json",
+        "packages/connector-api/src/native-human.ts",
+        "protocol/docs/contracts/owner/personal-claude-invocations.schema.json",
+        "protocol/docs/contracts/owner/personal-connections.schema.json",
+        "protocol/docs/contracts/owner/personal-human-draft.schema.json",
+        "protocol/docs/contracts/owner/personal-human-presentation.schema.json",
+        "protocol/docs/contracts/owner/personal-human-request.schema.json",
+        "protocol/docs/contracts/owner/personal-human-sources.schema.json",
+        "protocol/src/owner-contracts.ts",
+        "protocol/src/owner-schema-runtime.ts",
+        "protocol/src/personal-node.ts",
+        "protocol/src/types.ts",
+        "scripts/api-index.ts",
+        "protocol/src/personal-onboarding.ts",
+        "apps/gateway/src/adapters/sqlite/personal-onboarding.ts",
+        "apps/gateway/src/adapters/sqlite/personal-onboarding-source.ts",
+        "docs/contracts/owner/personal-onboarding.schema.json",
+        "protocol/docs/contracts/owner/personal-onboarding.schema.json",
+        "apps/web/src/owner/personal-native-status.tsx",
+        "tests/personal-key-rotation-backup.test.ts"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway.ts",
+        "apps/gateway/src/gateway/personal-claude-http.ts"
+      ],
       "tests": [
         {
           "id": "UPGRADE.T06.916",
@@ -40131,6 +40637,443 @@
           "observedTestSourceHash": "4d9b51045bbbd814f29b70e83a7704262e0189bbc9eee1dac57c4dcb7f0062c3",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.980",
+          "path": "tests/claude-sdk-claude-connections-http.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "521121ee7e757d6434feb6b3ed396e2c289bc282ae0b0502dc46c9c55b6513b5",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.940",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.941",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.942",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.943",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.944",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.938",
+          "path": "tests/claude-sdk-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "e3629f725fbf57b5b414b868babba182d5b5df6cdc62feeeff997586aee42a41",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.939",
+          "path": "tests/claude-sdk-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "e3629f725fbf57b5b414b868babba182d5b5df6cdc62feeeff997586aee42a41",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.986",
+          "path": "tests/claude-sdk-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "e3629f725fbf57b5b414b868babba182d5b5df6cdc62feeeff997586aee42a41",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.982",
+          "path": "tests/claude-sdk-managed-runtime.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c982ed73f0c65603a49637b06cf93a91fb3a05366980b88136b93d53f152f6e1",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.983",
+          "path": "tests/claude-sdk-managed-runtime.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c982ed73f0c65603a49637b06cf93a91fb3a05366980b88136b93d53f152f6e1",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.981",
+          "path": "tests/claude-sdk-native-human-schema.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "baf2a49aae241eea791a2be2ddd5e6f01beb7fac3dbc27105717508b7ec49a7f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.936",
+          "path": "tests/claude-sdk-native-identity.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "4aa72e7b5070ad26b9a00157d9ee0c6da131eed285fa8e61961d414d8624f859",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.931",
+          "path": "tests/claude-sdk-native-startup.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002655334051Z-w08-claude59-formal-native"
+          ],
+          "observedTestSourceHash": "dd195d0e803bd04f582bb39180cb3678398d15783c25a5e95ddfb82783737494",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.937",
+          "path": "tests/claude-sdk-owned-runtime.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002655334051Z-w08-claude59-formal-native"
+          ],
+          "observedTestSourceHash": "c369a3fb442411a21a48b88f775c398bbb8c2b9cd06a73b65944731dedcae89b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.987",
+          "path": "tests/claude-sdk-owner-answer-ui.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261010T002655353431Z-w08-claude59-formal-browsers"
+          ],
+          "observedTestSourceHash": "188353c518e255f8ee5d254f75ca3b55003c2e9e0d4761e7236ca67710c51e5d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.984",
+          "path": "tests/claude-sdk-owner-human-http.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "330982099d6dc31b0d087c9e8d8c7f1f7738ed2477c01134d95997ccd0d0f9de",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.985",
+          "path": "tests/claude-sdk-owner-human-ui.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261010T002655353431Z-w08-claude59-formal-browsers"
+          ],
+          "observedTestSourceHash": "8d23df9fe225d6d45fb54405fa3e5a43c35b8028489763ee23caa79d1a5a85d2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.988",
+          "path": "tests/claude-sdk-owner-source-revocation.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "f9a3398238e03771e89a0e5b2fe9033e77194dd48edbf9acd5b631fd9ec8128f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.932",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.933",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.934",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.935",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
         }
       ],
       "candidate": null,
@@ -40138,10 +41081,15 @@
       "artifactHash": null,
       "platform": [],
       "evidence": [
-        "20261009T232537655396Z-w08-acp-stable-services"
+        "20261009T232537655396Z-w08-acp-stable-services",
+        "20261010T002623102699Z-w08-claude59-formal-services",
+        "20261010T002655334051Z-w08-claude59-formal-native",
+        "20261010T002655353431Z-w08-claude59-formal-browsers",
+        "20261010T003113379342Z-w08-claude59-lint-repair-services"
       ],
       "blockers": [],
-      "acpIntegrationNote": "49 production paths integrated; official SDK + synthetic peer tests do not verify vendor accounts or task isolation. Production prompt remains fail-closed pending W13. Full merged gate pending."
+      "acpIntegrationNote": "49 production paths integrated; official SDK + synthetic peer tests do not verify vendor accounts or task isolation. Production prompt remains fail-closed pending W13. Full merged gate pending.",
+      "claudeIntegrationNote": "Claude59正式接线；SDK0.3.295/CLI2.1.295；37服务、4官方启动、三引擎31pass8既有skip。实际W13 scope未接时默认422；账户/模型任务/OS隔离与完整恢复未验。不据局部验证提升能力。"
     },
     {
       "id": "W09",
@@ -40433,7 +41381,7 @@
       "id": "W10",
       "title": "Saydo 接入",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/05-完整实施步骤与测试验收.md",
@@ -40556,7 +41504,7 @@
       "id": "W13",
       "title": "设备与远程",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/05-完整实施步骤与测试验收.md",
@@ -40601,7 +41549,7 @@
       "id": "W14",
       "title": "备份恢复迁移",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/05-完整实施步骤与测试验收.md",
@@ -52805,6 +53753,443 @@
           "observedTestSourceHash": "971b6ad5dcf078e4dfad0d0aac169c165e8551752f1ea7010426969e83753d0d",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.980",
+          "path": "tests/claude-sdk-claude-connections-http.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "521121ee7e757d6434feb6b3ed396e2c289bc282ae0b0502dc46c9c55b6513b5",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.940",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.941",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.942",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.943",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.944",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.938",
+          "path": "tests/claude-sdk-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "e3629f725fbf57b5b414b868babba182d5b5df6cdc62feeeff997586aee42a41",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.939",
+          "path": "tests/claude-sdk-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "e3629f725fbf57b5b414b868babba182d5b5df6cdc62feeeff997586aee42a41",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.986",
+          "path": "tests/claude-sdk-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "e3629f725fbf57b5b414b868babba182d5b5df6cdc62feeeff997586aee42a41",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.982",
+          "path": "tests/claude-sdk-managed-runtime.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c982ed73f0c65603a49637b06cf93a91fb3a05366980b88136b93d53f152f6e1",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.983",
+          "path": "tests/claude-sdk-managed-runtime.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c982ed73f0c65603a49637b06cf93a91fb3a05366980b88136b93d53f152f6e1",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.981",
+          "path": "tests/claude-sdk-native-human-schema.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "baf2a49aae241eea791a2be2ddd5e6f01beb7fac3dbc27105717508b7ec49a7f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.936",
+          "path": "tests/claude-sdk-native-identity.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "4aa72e7b5070ad26b9a00157d9ee0c6da131eed285fa8e61961d414d8624f859",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.931",
+          "path": "tests/claude-sdk-native-startup.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002655334051Z-w08-claude59-formal-native"
+          ],
+          "observedTestSourceHash": "dd195d0e803bd04f582bb39180cb3678398d15783c25a5e95ddfb82783737494",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.937",
+          "path": "tests/claude-sdk-owned-runtime.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002655334051Z-w08-claude59-formal-native"
+          ],
+          "observedTestSourceHash": "c369a3fb442411a21a48b88f775c398bbb8c2b9cd06a73b65944731dedcae89b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.987",
+          "path": "tests/claude-sdk-owner-answer-ui.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261010T002655353431Z-w08-claude59-formal-browsers"
+          ],
+          "observedTestSourceHash": "188353c518e255f8ee5d254f75ca3b55003c2e9e0d4761e7236ca67710c51e5d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.984",
+          "path": "tests/claude-sdk-owner-human-http.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "330982099d6dc31b0d087c9e8d8c7f1f7738ed2477c01134d95997ccd0d0f9de",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.985",
+          "path": "tests/claude-sdk-owner-human-ui.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261010T002655353431Z-w08-claude59-formal-browsers"
+          ],
+          "observedTestSourceHash": "8d23df9fe225d6d45fb54405fa3e5a43c35b8028489763ee23caa79d1a5a85d2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.988",
+          "path": "tests/claude-sdk-owner-source-revocation.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "f9a3398238e03771e89a0e5b2fe9033e77194dd48edbf9acd5b631fd9ec8128f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.932",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.933",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.934",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.935",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
         }
       ],
       "candidate": null,
@@ -52824,7 +54209,11 @@
         "20261009T232537655396Z-w08-acp-stable-services",
         "20261009T235707033533Z-w06-w07-integrated-services",
         "20261010T000643249123Z-w09-formal-services-mature-acp",
-        "20261010T001158198502Z-w09-onboarding-server-services"
+        "20261010T001158198502Z-w09-onboarding-server-services",
+        "20261010T002623102699Z-w08-claude59-formal-services",
+        "20261010T002655334051Z-w08-claude59-formal-native",
+        "20261010T002655353431Z-w08-claude59-formal-browsers",
+        "20261010T003113379342Z-w08-claude59-lint-repair-services"
       ],
       "blockers": [],
       "mcpTestGroupNote": "测试编号沿用已归档UPGRADE.T04.7xx命名，不代表HumanRequest验收；本行按真实身份/Outbox/连接器断言归组。",
@@ -52836,7 +54225,8 @@
       "workspaceIncrementNote": "正式W06第二增量52路径与Codex门禁4路径已合入；46服务/21三浏览器与types通过；全量gate上轮1959pass1fail已窄修但新全量仍待。Onboarding/输入成果/移动语音等仍未完整，外部产品仍分别阻塞；不宣布W06/W07完成。",
       "acpIntegrationNote": "49 production paths integrated; official SDK + synthetic peer tests do not verify vendor accounts or task isolation. Production prompt remains fail-closed pending W13. Full merged gate pending.",
       "onboardingHumanIncrementNote": "正式49路径已合并；89服务与48三浏览器通过、6既有平台跳过；types/lint/边界/追踪通过。已认证onboarding不等于完整首次启动/恢复监督器；稳定Codex仍拒绝未验证工具执行。产品真实接入、W13/W14及W00—W17统一验收继续实施。",
-      "serverIntegrationNote": "正式OpenCode/OpenClaw生命周期21接线；真实官方Server6测试通过，但仅诊断/配置/独立连接身份，非任务/账号/Human/历史完整验收。66服务、Server onboarding17与三引擎9通过，types/lint通过；全量当前gate未跑。W13工程与W09完整任务继续，不能以外部账号阻塞替代工程完成。"
+      "serverIntegrationNote": "正式OpenCode/OpenClaw生命周期21接线；真实官方Server6测试通过，但仅诊断/配置/独立连接身份，非任务/账号/Human/历史完整验收。66服务、Server onboarding17与三引擎9通过，types/lint通过；全量当前gate未跑。W13工程与W09完整任务继续，不能以外部账号阻塞替代工程完成。",
+      "claudeIntegrationNote": "Claude59正式接线；SDK0.3.295/CLI2.1.295；37服务、4官方启动、三引擎31pass8既有skip。实际W13 scope未接时默认422；账户/模型任务/OS隔离与完整恢复未验。不据局部验证提升能力。"
     },
     {
       "id": "T07",
@@ -59914,6 +61304,443 @@
           "observedTestSourceHash": "c3e5ef632cfbea644df6f43fada61c27f30de21f3b23abef16fa9e1c0c3bf33b",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.980",
+          "path": "tests/claude-sdk-claude-connections-http.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "521121ee7e757d6434feb6b3ed396e2c289bc282ae0b0502dc46c9c55b6513b5",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.940",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.941",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.942",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.943",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.944",
+          "path": "tests/claude-sdk-claude-invocations.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c38b7210bc70a3c623e011772696e8e5b302865d11f1867c3c903b89d6fa6b20",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.938",
+          "path": "tests/claude-sdk-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "e3629f725fbf57b5b414b868babba182d5b5df6cdc62feeeff997586aee42a41",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.939",
+          "path": "tests/claude-sdk-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "e3629f725fbf57b5b414b868babba182d5b5df6cdc62feeeff997586aee42a41",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.986",
+          "path": "tests/claude-sdk-human-sqlite.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T003113379342Z-w08-claude59-lint-repair-services"
+          ],
+          "observedTestSourceHash": "e3629f725fbf57b5b414b868babba182d5b5df6cdc62feeeff997586aee42a41",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.982",
+          "path": "tests/claude-sdk-managed-runtime.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c982ed73f0c65603a49637b06cf93a91fb3a05366980b88136b93d53f152f6e1",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.983",
+          "path": "tests/claude-sdk-managed-runtime.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "c982ed73f0c65603a49637b06cf93a91fb3a05366980b88136b93d53f152f6e1",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.981",
+          "path": "tests/claude-sdk-native-human-schema.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "baf2a49aae241eea791a2be2ddd5e6f01beb7fac3dbc27105717508b7ec49a7f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.936",
+          "path": "tests/claude-sdk-native-identity.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "4aa72e7b5070ad26b9a00157d9ee0c6da131eed285fa8e61961d414d8624f859",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.931",
+          "path": "tests/claude-sdk-native-startup.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002655334051Z-w08-claude59-formal-native"
+          ],
+          "observedTestSourceHash": "dd195d0e803bd04f582bb39180cb3678398d15783c25a5e95ddfb82783737494",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.937",
+          "path": "tests/claude-sdk-owned-runtime.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002655334051Z-w08-claude59-formal-native"
+          ],
+          "observedTestSourceHash": "c369a3fb442411a21a48b88f775c398bbb8c2b9cd06a73b65944731dedcae89b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.987",
+          "path": "tests/claude-sdk-owner-answer-ui.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261010T002655353431Z-w08-claude59-formal-browsers"
+          ],
+          "observedTestSourceHash": "188353c518e255f8ee5d254f75ca3b55003c2e9e0d4761e7236ca67710c51e5d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.984",
+          "path": "tests/claude-sdk-owner-human-http.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "330982099d6dc31b0d087c9e8d8c7f1f7738ed2477c01134d95997ccd0d0f9de",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.985",
+          "path": "tests/claude-sdk-owner-human-ui.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261010T002655353431Z-w08-claude59-formal-browsers"
+          ],
+          "observedTestSourceHash": "8d23df9fe225d6d45fb54405fa3e5a43c35b8028489763ee23caa79d1a5a85d2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.988",
+          "path": "tests/claude-sdk-owner-source-revocation.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "f9a3398238e03771e89a0e5b2fe9033e77194dd48edbf9acd5b631fd9ec8128f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.932",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.933",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.934",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
+        },
+        {
+          "id": "UPGRADE.T06.935",
+          "path": "tests/claude-sdk-software-query.test.ts",
+          "result": "pass",
+          "fixture": "正式Gateway/SQLite/SDK；官方启动与软件CLI协议peer分开，不是实际账号模型往返",
+          "precondition": "Node22，SDK0.3.295；官方启动须已验证Windows2.1.295原生binary；浏览器使用正式Web构建",
+          "action": "连接诊断、sole Dispatch、原生问题身份、精确回应与最终写入复核",
+          "faultPoint": "撤销/Case删除/旧代次/未知结果/错原生身份/无scope与重复投递",
+          "expectedLocalState": "未证明scope时拒绝执行；unknown保留预算与对账；跨provider不共用假身份",
+          "expectedRemoteEffect": "官方启动不执行任务；软件child只收到许可的精确正文，不证明供应商消费",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T002623102699Z-w08-claude59-formal-services"
+          ],
+          "observedTestSourceHash": "8ba703a432eb9524c1ed493235cc4cf3a0635c96f27d9efe60fe889b7d34806d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only",
+          "platformLimit": "T06.987仅Chromium软件WebAuthn；Firefox/WebKit明确skip，非真机UV"
         }
       ],
       "candidate": null,
@@ -59922,10 +61749,15 @@
       "platform": [],
       "evidence": [
         "20261009T235707033533Z-w06-w07-integrated-services",
-        "20261009T235727481835Z-w06-w07-integrated-browser"
+        "20261009T235727481835Z-w06-w07-integrated-browser",
+        "20261010T002623102699Z-w08-claude59-formal-services",
+        "20261010T002655334051Z-w08-claude59-formal-native",
+        "20261010T002655353431Z-w08-claude59-formal-browsers",
+        "20261010T003113379342Z-w08-claude59-lint-repair-services"
       ],
       "blockers": [],
-      "onboardingHumanIncrementNote": "正式49路径已合并；89服务与48三浏览器通过、6既有平台跳过；types/lint/边界/追踪通过。已认证onboarding不等于完整首次启动/恢复监督器；稳定Codex仍拒绝未验证工具执行。产品真实接入、W13/W14及W00—W17统一验收继续实施。"
+      "onboardingHumanIncrementNote": "正式49路径已合并；89服务与48三浏览器通过、6既有平台跳过；types/lint/边界/追踪通过。已认证onboarding不等于完整首次启动/恢复监督器；稳定Codex仍拒绝未验证工具执行。产品真实接入、W13/W14及W00—W17统一验收继续实施。",
+      "claudeIntegrationNote": "Claude59正式接线；SDK0.3.295/CLI2.1.295；37服务、4官方启动、三引擎31pass8既有skip。实际W13 scope未接时默认422；账户/模型任务/OS隔离与完整恢复未验。不据局部验证提升能力。"
     },
     {
       "id": "ADD-CONNECTOR-SDK",

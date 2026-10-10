@@ -163,6 +163,62 @@
                 "revision",
                 "local"
               ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "instanceEpoch": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                },
+                "requestId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "protocol": {
+                  "const": "claude-agent-sdk"
+                },
+                "sessionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "local": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "invocationId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "invocationId"
+                  ]
+                },
+                "toolUseId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "required": [
+                "protocol",
+                "instanceEpoch",
+                "requestId",
+                "sessionId",
+                "toolUseId",
+                "revision",
+                "local"
+              ]
             }
           ]
         },
@@ -171,7 +227,8 @@
             "item/commandExecution/requestApproval",
             "item/fileChange/requestApproval",
             "item/tool/requestUserInput",
-            "session/request_permission"
+            "session/request_permission",
+            "can_use_tool"
           ]
         },
         "params": {
@@ -257,6 +314,50 @@
                   "properties": {
                     "protocol": {
                       "const": "acp-v1"
+                    }
+                  },
+                  "required": [
+                    "protocol"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "can_use_tool"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "ref": {
+                "properties": {
+                  "protocol": {
+                    "const": "claude-agent-sdk"
+                  }
+                },
+                "required": [
+                  "protocol"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "else": {
+            "properties": {
+              "ref": {
+                "not": {
+                  "properties": {
+                    "protocol": {
+                      "const": "claude-agent-sdk"
                     }
                   },
                   "required": [

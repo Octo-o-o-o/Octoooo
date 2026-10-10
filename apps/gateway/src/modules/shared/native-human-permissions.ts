@@ -2,6 +2,7 @@ import type { NativeHumanRequest } from "@anyvia/contracts/types";
 /** Call only after the live channel validates the exact response against its source options. */
 export function nativeHumanResponseNeedsStepUp(native: NativeHumanRequest, response: unknown): boolean {
   if (!response || typeof response !== "object" || Array.isArray(response)) return true;
+  if(native.ref.protocol === "claude-agent-sdk")return !(native.method === "can_use_tool" && "behavior" in response && response.behavior === "deny");
   if (native.ref.protocol !== "acp-v1") {
     return !(["item/commandExecution/requestApproval", "item/fileChange/requestApproval"].includes(native.method)
       && "decision" in response && ["decline", "cancel"].includes(String(response.decision)));

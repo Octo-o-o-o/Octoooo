@@ -18,6 +18,10 @@ export function nativeHumanSourceIdentity(registrationId: string, value: unknown
   const id = ref.requestId;
   if (!(typeof id === "string" && id && id.length <= 256) && !(typeof id === "number" && Number.isSafeInteger(id))) throw new Error("Invalid native JSON-RPC request ID");
   positive(ref.revision);
+  if (ref.protocol === "claude-agent-sdk") {
+    if(typeof id!=="string"||"threadId" in ref||"turnId" in ref||"itemId" in ref||"toolCallId" in ref)throw new Error("Claude must retain its own native identities");
+    const local=object(ref.local);return ["human-claude-sdk-v1",registrationId,epoch,"string",id,text(ref.sessionId,256),text(ref.toolUseId,256),text(local.invocationId,256)];
+  }
   if (ref.protocol === "acp-v1") {
     const local = object(ref.local);
     if ("threadId" in ref || "turnId" in ref || "itemId" in ref) throw new Error("ACP cannot claim Codex native identities");
@@ -28,13 +32,13 @@ export function nativeHumanSourceIdentity(registrationId: string, value: unknown
 }
 export function nativeHumanSession(value: unknown): string {
   const ref = object(value);
-  if (ref.protocol === "acp-v1") return text(ref.sessionId);
+  if (ref.protocol === "acp-v1" || ref.protocol === "claude-agent-sdk") return text(ref.sessionId);
   if (ref.protocol !== undefined && ref.protocol !== "codex-app-server") throw new Error("Unsupported native identity protocol");
   return text(ref.threadId);
 }
 export function humanBindingSession(value: unknown): string {
   const binding = object(value);
-  if (binding.protocol === "acp-v1") return text(binding.nativeSessionId, 256);
+  if (binding.protocol === "acp-v1" || binding.protocol === "claude-agent-sdk") return text(binding.nativeSessionId, 256);
   if (binding.protocol !== undefined && binding.protocol !== "codex-app-server") throw new Error("Unsupported native binding protocol");
   return text(binding.threadId);
 }
@@ -47,6 +51,8 @@ export function assertNativeHumanCanonical(registrationId: string, canonical: st
     reconstructed = nativeHumanSourceIdentity(registrationId, { ...common, threadId: value[5], turnId: value[6], itemId: value[7] });
   } else if (value[0] === "human-acp-v1" && value.length === 9) {
     reconstructed = nativeHumanSourceIdentity(registrationId, { ...common, protocol: "acp-v1", sessionId: value[5], toolCallId: value[6], local: { invocationId: value[7], requestOrdinal: value[8] } });
+  } else if (value[0] === "human-claude-sdk-v1" && value.length === 8) {
+    reconstructed=nativeHumanSourceIdentity(registrationId,{...common,protocol:"claude-agent-sdk",sessionId:value[5],toolUseId:value[6],local:{invocationId:value[7]}});
   } else throw new Error("Invalid fixed native source suppression input");
   if (JSON.stringify(reconstructed) !== canonical) throw new Error("Native source canonical identity mismatch");
 }

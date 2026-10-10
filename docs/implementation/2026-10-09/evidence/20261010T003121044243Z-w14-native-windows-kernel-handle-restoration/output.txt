@@ -1,0 +1,1 @@
+{"testId":"UPGRADE.T11.360","platform":"windows","originalOwnedPid":39780,"restoredOwnedPid":39384,"oldCredentialRejected":true,"verifiedLockedQuarantine":true,"exactPlaintextRestored":true,"graphicalUiExercised":false}

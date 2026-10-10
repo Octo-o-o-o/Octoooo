@@ -1,0 +1,22 @@
+Scope: all 6 workspace projects
+✓ Lockfile passes supply-chain policies (verified 15m ago)
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 34, reused 34, downloaded 0, added 0
+Progress: resolved 35, reused 34, downloaded 0, added 0
+Progress: resolved 198, reused 150, downloaded 0, added 0
+Progress: resolved 370, reused 289, downloaded 0, added 0
+Progress: resolved 449, reused 370, downloaded 1, added 0
+Progress: resolved 451, reused 370, downloaded 1, added 0
+[WARN] 1 deprecated subdependencies found: prebuild-install@7.1.3
+Progress: resolved 458, reused 371, downloaded 4, added 0
+Packages: +9
++++++++++
+Progress: resolved 458, reused 372, downloaded 8, added 8
+Progress: resolved 458, reused 372, downloaded 9, added 8
+Progress: resolved 458, reused 372, downloaded 9, added 9
+Progress: resolved 458, reused 372, downloaded 9, added 9, done
+
+devDependencies:
++ @anthropic-ai/claude-agent-sdk 0.3.295
+
+Done in 12.6s using pnpm v11.20.0

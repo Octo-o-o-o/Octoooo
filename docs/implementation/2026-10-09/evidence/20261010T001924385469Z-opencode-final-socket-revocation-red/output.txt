@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w09-opencode-task-development/tests/owned-http-final-send.test.ts (2 tests | 1 failed) 207ms
+   × UPGRADE.T08.900 revocation before owned socket connects prevents every effect byte 199ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-opencode-task-development/tests/owned-http-final-send.test.ts > UPGRADE.T08.900 revocation before owned socket connects prevents every effect byte
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ artifacts/w09-opencode-task-development/tests/owned-http-final-send.test.ts:7:297
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  08:19:28
+   Duration  717ms (transform 90ms, setup 0ms, import 268ms, tests 207ms, environment 0ms)
+

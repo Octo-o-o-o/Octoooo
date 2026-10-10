@@ -1371,6 +1371,30 @@
       "websocketMessages": []
     },
     {
+      "id": "urn:octoooo:schema:owner-personal-claude-invocations:1",
+      "schema": "../contracts/owner/personal-claude-invocations.schema.json",
+      "sha256": "efb7b6add9cf88ba070e86dd0577f9e42998191c5f23a84931967ee40b93db9a",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-vault.test.ts",
+        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-vault-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.claudeInvocations"
+      ],
+      "websocketMessages": []
+    },
+    {
       "id": "urn:octoooo:schema:owner-personal-closure-witness:1",
       "schema": "../contracts/owner/personal-closure-witness.schema.json",
       "sha256": "66246a2ec441bdcd328c90e631ec435d527e086b75d2dea86979d38efc39cd19",
@@ -1417,7 +1441,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-connections:1",
       "schema": "../contracts/owner/personal-connections.schema.json",
-      "sha256": "6f5bf929d3784d462b1cc824139e95627b19462cb542f283eb4b4398e7588c41",
+      "sha256": "5d5d45481012cd6620619b715b9815c595bd1b0c40526543c2f68938c0d84f9a",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1899,7 +1923,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-human-draft:1",
       "schema": "../contracts/owner/personal-human-draft.schema.json",
-      "sha256": "79d107d62fcb81c32d5a4ad21532cf2fe9b21802bc58915a825deb0e32a34723",
+      "sha256": "e3acfdc1260ab23c4db5040293538dea7a75d7a1d7aeb7195d2a4a5f5b5475c4",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1948,7 +1972,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-human-presentation:1",
       "schema": "../contracts/owner/personal-human-presentation.schema.json",
-      "sha256": "3f98bbfd78db4ac7e86f2dbbb330c42fb7d28d312f2483f8ba5d9aac5255c034",
+      "sha256": "765892880971ef1b3522d17bea2abc09e4a08c02b82166180ef99ed8368ef7fb",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1970,7 +1994,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-human-request:1",
       "schema": "../contracts/owner/personal-human-request.schema.json",
-      "sha256": "5019bc1ad1f53ed2916cf0ac7d396685644523bf7f73a18dbe90b3878ad6d9bc",
+      "sha256": "d57fa7ee36d750bf772864ec8a278e9669ac8088d1c7a0a08a75d7fb2956bb73",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2040,7 +2064,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-human-sources:1",
       "schema": "../contracts/owner/personal-human-sources.schema.json",
-      "sha256": "03dce61d20cfa7e964f7842ac412669b9277038ccd7f113caf51f1158b8ba16b",
+      "sha256": "8f4ca831d745454508aa8a2522631a802b7f5257a37a0b32feecaab877ada178",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2599,7 +2623,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-onboarding:1",
       "schema": "../contracts/owner/personal-onboarding.schema.json",
-      "sha256": "65a7444d4d74ee631fbe9bff851688bd332095d943b5a7d07cf27911759e36f4",
+      "sha256": "8cbb196f838dc1b49ab8be9692aadc73fcad038f5e1b8dc97fb02330433fa19f",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",

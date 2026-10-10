@@ -50,7 +50,8 @@
             "cursor-cli-acp",
             "hermes-acp",
             "opencode-server",
-            "openclaw-gateway"
+            "openclaw-gateway",
+            "claude-agent-sdk"
           ]
         },
         "label": {
@@ -400,7 +401,8 @@
                       "cursor-cli-acp",
                       "hermes-acp",
                       "opencode-server",
-                      "openclaw-gateway"
+                      "openclaw-gateway",
+                      "claude-agent-sdk"
                     ]
                   },
                   "label": {
@@ -851,7 +853,8 @@
                 "cursor-cli-acp",
                 "hermes-acp",
                 "opencode-server",
-                "openclaw-gateway"
+                "openclaw-gateway",
+                "claude-agent-sdk"
               ]
             },
             "label": {
@@ -2000,7 +2003,8 @@
                       "cursor-cli-acp",
                       "hermes-acp",
                       "opencode-server",
-                      "openclaw-gateway"
+                      "openclaw-gateway",
+                      "claude-agent-sdk"
                     ]
                   },
                   "label": {
@@ -2350,7 +2354,8 @@
                   "cursor-cli-acp",
                   "hermes-acp",
                   "opencode-server",
-                  "openclaw-gateway"
+                  "openclaw-gateway",
+                  "claude-agent-sdk"
                 ]
               },
               "mode": {

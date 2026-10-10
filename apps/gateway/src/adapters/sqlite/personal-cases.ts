@@ -1,4 +1,5 @@
 import {eraseCaseConnectionHumanStarts} from "./personal-connection-human-erasure.js";
+import {eraseCaseClaudeInvocations} from "./personal-claude-invocations-erasure.js";
 import {eraseCaseAcpInvocations} from "./personal-acp-invocations-erasure.js";
 import {eraseCaseNativeStatus} from "./personal-native-status-erasure.js";
 import { eraseCaseHumanRequests } from "./personal-human-requests.js";
@@ -167,6 +168,7 @@ export class PersonalCases {
       eraseCaseNativeStatus(this.db,this.vault,spaceId,id,time);
       eraseCaseConnectionHumanStarts(this.db,this.vault,spaceId,id);
       eraseCaseAcpInvocations(this.db,this.vault,spaceId,id);
+      eraseCaseClaudeInvocations(this.db,this.vault,spaceId,id);
       const refs=this.db.prepare("SELECT object_id FROM personal_case_revisions WHERE case_id=?").all(id) as Array<{object_id:string}>;
       for(const ref of refs)this.vault.eraseCaseObject(spaceId,ref.object_id);
       this.vault.eraseCaseObject(spaceId,id);

@@ -88,7 +88,8 @@
                         "grok-team-bot-mcp",
                         "meta-muse-connector",
                         "opencode-server",
-                        "openclaw-gateway"
+                        "openclaw-gateway",
+                        "claude-agent-sdk"
                       ]
                     },
                     "connectionId": {

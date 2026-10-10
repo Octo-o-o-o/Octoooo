@@ -1,3 +1,4 @@
+import {migrateClaudeInvocations} from "./personal-claude-invocations-schema.js";
 import {migratePersonalWorkspace,personalWorkspaceObjects} from "./personal-workspace-schema.js";
 import {migrateProductConnections} from "./personal-product-connections-schema.js";
 import {migrateAcpInvocations} from "./personal-acp-invocations-schema.js";
@@ -14,6 +15,7 @@ import type Database from "better-sqlite3";
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
  ...personalWorkspaceObjects,
+ {table:"personal_claude_invocations",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_acp_invocations",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_connection_trials",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_product_connections",content:"encrypted_reference",restore:"quarantine"},
@@ -243,6 +245,7 @@ CREATE TRIGGER IF NOT EXISTS personal_data_context_identity BEFORE UPDATE ON per
   migratePersonalWorkspace(db);
   db.transaction(()=>{migratePersonalConnections(db);migrateProductConnections(db);}).immediate();
   db.transaction(()=>migrateAcpInvocations(db)).immediate();
+  db.transaction(()=>migrateClaudeInvocations(db)).immediate();
 }
 
 function migratePersonalHistory(db: Database.Database): void {
@@ -482,6 +485,7 @@ export function personalClockFloor(db: Database.Database): number {
 export function quarantinePersonalWork(db: Database.Database): Record<string, number> {
   const changes: Record<string, number> = {};
   const exists = (table: string) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table);
+  if(exists("personal_claude_invocations"))changes.personal_claude_invocations=db.prepare("UPDATE personal_claude_invocations SET quarantined=1").run().changes;
   if(exists("personal_acp_invocations"))changes.personal_acp_invocations=db.prepare("UPDATE personal_acp_invocations SET quarantined=1").run().changes;
   if(exists("personal_mandate_challenges"))changes.personal_mandate_challenges=db.prepare("UPDATE personal_mandate_challenges SET quarantined=1").run().changes;
   if (exists("personal_vault")) changes.personal_vault = db.prepare(`UPDATE personal_vault SET

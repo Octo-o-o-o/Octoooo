@@ -1,0 +1,10 @@
+$ vitest run --project node --maxWorkers=2 "tests/claude-sdk-claude-invocations.test.ts" "tests/claude-sdk-human-sqlite.test.ts" "tests/claude-sdk-managed-runtime.test.ts" "tests/claude-sdk-native-human-schema.test.ts" "tests/claude-sdk-native-identity.test.ts" "tests/claude-sdk-owner-human-http.test.ts" "tests/claude-sdk-owner-source-revocation.test.ts" "tests/claude-sdk-software-query.test.ts" "tests/personal-onboarding-server.test.ts" "tests/personal-key-rotation-backup.test.ts" "tests/personal-connections.test.ts" "tests/personal-human-native.test.ts"
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  11 passed (11)
+      Tests  37 passed (37)
+   Start at  08:26:28
+   Duration  33.20s (transform 5.08s, setup 700ms, import 33.55s, tests 27.15s, environment 2ms)
+

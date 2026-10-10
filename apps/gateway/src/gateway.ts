@@ -1,3 +1,5 @@
+import type {ManagedClaudeInvocations,ClaudeExecutionScopePort} from "./gateway/personal-claude-managed.js";
+import type {OwnedClaudeConnections} from "./gateway/personal-claude-runtime.js";
 import type {PersonalOnboarding} from "./adapters/sqlite/personal-onboarding.js";
 import type {PersonalWorkspace} from "./adapters/sqlite/personal-workspace.js";
 import type {PersonalProductConnections} from "./adapters/sqlite/personal-product-connections.js";
@@ -133,6 +135,8 @@ export class Gateway {
   private personalAcpRuntime:OwnedAcpConnections|null=null;
   private personalOpenCodeRuntime:OwnedOpenCodeConnections|null=null;
   private personalOpenClawRuntime:OpenClawConnections|null=null;
+  private personalClaudeManaged:ManagedClaudeInvocations|null=null;
+  private personalClaudeRuntime:OwnedClaudeConnections|null=null;
   private personalMcpIdentity:PersonalMcpIdentity|null=null;
   private personalMcpConsumer:PersonalMcpConsumer|null=null;
   private personalMcpOAuthHttp:PersonalMcpOAuthHttp|null=null;
@@ -234,10 +238,12 @@ export class Gateway {
     { name: "native-push", stopOrder: 9, stop: async () => { try { await this.nativePush?.stop(); } finally { this.nativePush = null; } } },
   ]);
 
+  private readonly claudeScopes:ClaudeExecutionScopePort|undefined;
   private readonly localProtectionHost: AuthenticatedDesktopHost | null;
   constructor(
     private readonly config: GatewayConfig,
     dependencies: {
+      claudeScopes?:ClaudeExecutionScopePort;
       localProtectionHost?: AuthenticatedDesktopHost | null;
       transport?: "node" | "fastify";
       consumptionReader?: ConsumptionReader;
@@ -249,6 +255,7 @@ export class Gateway {
       journalHooks?: EventJournalHooks;
     } = {},
   ) {
+    this.claudeScopes=dependencies.claudeScopes;
     this.localProtectionHost = dependencies.localProtectionHost ?? null;
     this.feishuFactory = dependencies.feishuFactory;
     this.consumptionReader = dependencies.consumptionReader;
@@ -412,7 +419,7 @@ export class Gateway {
       );
       this.journal = journal;
       journal.reconcileJsonl();
-      const services = composeServices(this.config, store, journal, this.providers, (device, project, request) => this.feishu?.canDispatch(device, project.id, request) ?? false, this.localProtectionHost);
+      const services = composeServices(this.config, store, journal, this.providers, (device, project, request) => this.feishu?.canDispatch(device, project.id, request) ?? false, this.localProtectionHost,this.claudeScopes);
       this.activitiesInternal = services.activities;
       this.routingInternal = services.routing;
       this.authorizationInternal = services.authorization;
@@ -427,6 +434,7 @@ export class Gateway {
       this.personalLocalUnlock = services.personalLocalUnlock;
       this.personalAttachments = services.personalAttachments;
       this.personalDispatch = services.personalDispatch;
+      this.personalClaudeRuntime=services.personalClaudeRuntime;this.personalClaudeManaged=services.personalClaudeManaged;
       this.personalProductConnections=services.personalProductConnections;this.personalOpenClawRuntime=services.personalOpenClawRuntime;this.personalOpenCodeRuntime=services.personalOpenCodeRuntime;this.personalAcpRuntime=services.personalAcpRuntime;this.personalConnectionTrials=services.personalConnectionTrials;this.personalConnections=services.personalConnections;this.personalConnectionsRuntime=services.personalConnectionsRuntime;
       this.personalMcpHttp=services.personalMcpHttp;this.personalMcpIdentity=services.personalMcpIdentity;this.personalMcpConsumer=services.personalMcpConsumer;this.personalMcpOAuthHttp=services.personalMcpOAuthHttp;
       this.personalData = services.personalData;
@@ -702,13 +710,15 @@ export class Gateway {
   }
 
   private async stopServices(errors: unknown[]): Promise<void> {
-    const connections=this.personalConnections,codex=this.personalConnectionsRuntime,acp=this.personalAcpRuntime,opencode=this.personalOpenCodeRuntime,openclaw=this.personalOpenClawRuntime;
-    this.personalConnections=null;this.personalConnectionsRuntime=null;this.personalAcpRuntime=null;this.personalOpenCodeRuntime=null;this.personalOpenClawRuntime=null;this.personalConnectionTrials=null;this.personalProductConnections=null;
+    const connections=this.personalConnections,codex=this.personalConnectionsRuntime,acp=this.personalAcpRuntime,opencode=this.personalOpenCodeRuntime,openclaw=this.personalOpenClawRuntime,claude=this.personalClaudeRuntime,claudeManaged=this.personalClaudeManaged;
+    this.personalClaudeRuntime=null;this.personalClaudeManaged=null;this.personalConnections=null;this.personalConnectionsRuntime=null;this.personalAcpRuntime=null;this.personalOpenCodeRuntime=null;this.personalOpenClawRuntime=null;this.personalConnectionTrials=null;this.personalProductConnections=null;
     await this.cleanupStep(errors,()=>connections?.dispose());
     await this.cleanupStep(errors,async()=>{await codex?.dispose();});
     await this.cleanupStep(errors,async()=>{await acp?.dispose();});
     await this.cleanupStep(errors,async()=>{await opencode?.dispose();});
     await this.cleanupStep(errors,async()=>{await openclaw?.dispose();});
+    await this.cleanupStep(errors,async()=>{await claude?.dispose();});
+    await this.cleanupStep(errors,async()=>{await claudeManaged?.dispose();});
     await this.cleanupStep(errors,()=>{const http=this.personalMcpHttp;this.personalMcpHttp=null;http?.dispose();const identity=this.personalMcpIdentity;this.personalMcpIdentity=null;this.personalMcpOAuthHttp=null;this.personalMcpConsumer=null;identity?.dispose();});
     await this.cleanupStep(errors, () => { this.personalLocalUnlock?.dispose?.(); });
     await this.cleanupStep(errors,async()=>{const human=this.personalHuman;this.personalHuman=null;await human?.dispose();});

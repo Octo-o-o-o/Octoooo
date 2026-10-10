@@ -1,0 +1,14 @@
+$ eslint .
+
+C:\WorkSpace\Octoooo\tests\claude-sdk-claude-connections-http.test.ts
+  2:20  error  'createHash' is defined but never used                 @typescript-eslint/no-unused-vars
+  4:9   error  'pathToFileURL' is defined but never used              @typescript-eslint/no-unused-vars
+  5:9   error  'readFileSync' is defined but never used               @typescript-eslint/no-unused-vars
+  7:32  error  'writePrivateFileExclusive' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\WorkSpace\Octoooo\tests\claude-sdk-human-sqlite.test.ts
+  17:214  error  '_message' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 5 problems (5 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

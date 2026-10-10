@@ -1,3 +1,4 @@
+import {personalClaudeHttp} from "./personal-claude-http.js";
 import {personalOnboardingHttp} from "./personal-onboarding-http.js";
 import type {PersonalOnboarding} from "../adapters/sqlite/personal-onboarding.js";
 import {personalWorkspaceHttp} from "./personal-workspace-http.js";
@@ -58,6 +59,7 @@ export async function personalHttp(method: string, url: URL, context: {
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
   if(path==="product-connections")return personalProductConnectionsHttp(method,url,{...context,products:context.productConnections??null});
+  if(path==="claude-invocations")return personalClaudeHttp(method,url,context);
   if(path==="connections"){if(!context.connections)throw new HttpError(503,"本节点未配置受管连接 profile");return personalConnectionsHttp(method,url,{...context,connections:context.connections});}
   if(path==="onboarding"||path==="onboarding-trials")return personalOnboardingHttp(method,url,{...context,onboarding:context.onboarding??null});
   if(path==="workspace-history"||path==="workspace-pending")return personalWorkspaceHttp(method,url,{...context,workspace:context.workspace??null});
