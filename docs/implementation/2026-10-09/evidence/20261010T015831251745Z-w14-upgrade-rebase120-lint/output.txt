@@ -1,0 +1,3 @@
+{"file":"apps\\gateway\\src\\upgrade-read-only-records.ts","ruleId":"no-useless-assignment","severity":2,"message":"The value assigned to 'retainedCopyDirectory' is not used in subsequent statements.","line":21,"column":6,"messageId":"unnecessaryAssignment","endLine":21,"endColumn":39}
+{"file":"apps\\gateway\\src\\upgrade-read-only-records.ts","ruleId":"preserve-caught-error","severity":2,"message":"There is no `cause` attached to the symptom error being thrown.","line":49,"column":57,"messageId":"missingCause","endLine":49,"endColumn":162,"suggestions":[{"messageId":"includeCause","fix":{"range":[4240,4240],"text":", { cause: cleanupError }"},"desc":"Include the original caught error as the `cause` of the symptom error."}]}
+{"files":19,"diagnostics":2}

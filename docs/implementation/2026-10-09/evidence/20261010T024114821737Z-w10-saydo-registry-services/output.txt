@@ -1,0 +1,43 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ❯ test/personal-context-registry.test.ts (5 tests | 1 failed) 674ms
+   ✓ UPGRADE.T08.076 登记默认关闭，启用不授予任何操作许可且拒私钥输入 123ms
+   ✓ UPGRADE.T08.077 暂停原子撤销许可，同key新登记不复活旧挑战或句柄 75ms
+   ✓ UPGRADE.T08.078 精确Case及方法许可不升级，篡改身份与SQL权限扩范围均拒绝 75ms
+   ✓ UPGRADE.T08.079 物理库重开不恢复peer会话，过期后回拨仍拒且允许收紧 231ms
+   × UPGRADE.T08.080 真实HTTP登记入口复用本机CAP及Host来源门，不接受peer自报Owner 153ms
+     → expected 403 to be 200 // Object.is equality
+ ✓ test/personal-context-peer.test.ts (3 tests) 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/personal-context-registry.test.ts > UPGRADE.T08.080 真实HTTP登记入口复用本机CAP及Host来源门，不接受peer自报Owner
+AssertionError: expected 403 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 403
+
+ ❯ test/personal-context-registry.test.ts:133:29
+    131|     expect(f.db.prepare("SELECT COUNT(*) n FROM personal_context_regis…
+    132|     const response = await fetch(url, { method: "POST", headers: { aut…
+    133|     expect(response.status).toBe(200);
+       |                             ^
+    134|     const list = await fetch(url, { headers: { authorization: `Bearer …
+    135|     expect(await list.json()).toMatchObject({ ok: true, transport: "no…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 7 passed (8)
+   Start at  10:41:52
+   Duration  7.98s (transform 938ms, setup 4.86s, collect 566ms, tests 707ms, environment 1ms, prepare 970ms)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --maxWorkers=1 test/personal-context-registry.test.ts test/personal-context-peer.test.ts
+{"report": "20261010T024119413090Z-registry-services.json", "exitCode": 1, "sourceChanged": false}

@@ -1,0 +1,64 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts (3 tests | 3 failed) 146ms
+   × UPGRADE.T11.374 actual unchanged migrated database permits stopped rollback; dirty database persists read-only refusal across restart 62ms
+   × UPGRADE.T11.375 actual incomplete migration is never clean; pre-migration rollback retains original 42ms
+   × UPGRADE.T11.376 independent journal audit rejection rolls back phase and revision atomically 41ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.374 actual unchanged migrated database permits stopped rollback; dirty database persists read-only refusal across restart
+Error: 持久化目录权限过宽
+ ❯ assertExistingDedicatedDirectory apps/gateway/src/private-fs.ts:514:11
+    512|   }
+    513|   if (fileMode(inspected.stats) !== PRIVATE_DIR_MODE) {
+    514|     throw new Error("持久化目录权限过宽");
+       |           ^
+    515|   }
+    516|   assertOwnerAccess(inspected.canonical, OWNER_DIR_ACCESS, "owner 权限不足…
+ ❯ ensurePrivateDirectory apps/gateway/src/private-fs.ts:540:5
+ ❯ new UpgradeMaintenanceJournal artifacts/w14-upgrade-supervisor-development/apps/gateway/src/upgrade-maintenance-journal.ts:23:30
+ ❯ fixture artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts:14:16
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts:18:43
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.375 actual incomplete migration is never clean; pre-migration rollback retains original
+Error: 持久化目录权限过宽
+ ❯ assertExistingDedicatedDirectory apps/gateway/src/private-fs.ts:514:11
+    512|   }
+    513|   if (fileMode(inspected.stats) !== PRIVATE_DIR_MODE) {
+    514|     throw new Error("持久化目录权限过宽");
+       |           ^
+    515|   }
+    516|   assertOwnerAccess(inspected.canonical, OWNER_DIR_ACCESS, "owner 权限不足…
+ ❯ ensurePrivateDirectory apps/gateway/src/private-fs.ts:540:5
+ ❯ new UpgradeMaintenanceJournal artifacts/w14-upgrade-supervisor-development/apps/gateway/src/upgrade-maintenance-journal.ts:23:30
+ ❯ fixture artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts:14:16
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts:27:43
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.376 independent journal audit rejection rolls back phase and revision atomically
+Error: 持久化目录权限过宽
+ ❯ assertExistingDedicatedDirectory apps/gateway/src/private-fs.ts:514:11
+    512|   }
+    513|   if (fileMode(inspected.stats) !== PRIVATE_DIR_MODE) {
+    514|     throw new Error("持久化目录权限过宽");
+       |           ^
+    515|   }
+    516|   assertOwnerAccess(inspected.canonical, OWNER_DIR_ACCESS, "owner 权限不足…
+ ❯ ensurePrivateDirectory apps/gateway/src/private-fs.ts:540:5
+ ❯ new UpgradeMaintenanceJournal artifacts/w14-upgrade-supervisor-development/apps/gateway/src/upgrade-maintenance-journal.ts:23:30
+ ❯ fixture artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts:14:16
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts:32:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  3 failed | 4 passed (7)
+   Start at  09:32:27
+   Duration  3.24s (transform 819ms, setup 0ms, import 1.85s, tests 643ms, environment 0ms)
+

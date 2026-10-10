@@ -1,0 +1,107 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-peer.test.ts (3 tests) 26ms
+ ❯ test/personal-context-journal.test.ts (4 tests | 4 failed) 410ms
+   × UPGRADE.T08.054 源端业务和效果回执与审计真实同库回滚 68ms
+     → expected [Function] to throw error including 'injected-audit' but got 'personal_context_expired'
+   × UPGRADE.T08.055 已应用重复请求不会第二次调用源端效果 40ms
+     → personal_context_expired
+   × UPGRADE.T08.056 实际库重开保留 unknown，重复提交和只读对账都不发送 255ms
+     → personal_context_expired
+   × UPGRADE.T08.057 过期失败后回拨不能复活旧操作，账本无个人正文 36ms
+     → expected { high_water: 1791598245411 } to deeply equal { high_water: 2000 }
+ ✓ test/personal-context-source.test.ts (2 tests) 499ms
+ ✓ test/personal-context-events.test.ts (13 tests) 2698ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/personal-context-journal.test.ts > UPGRADE.T08.054 源端业务和效果回执与审计真实同库回滚
+AssertionError: expected [Function] to throw error including 'injected-audit' but got 'personal_context_expired'
+
+Expected: "injected-audit"
+Received: "personal_context_expired"
+
+ ❯ test/personal-context-journal.test.ts:41:163
+     39|     f.db.exec("CREATE TABLE source_effects(id TEXT PRIMARY KEY)");
+     40|     f.failAudit();
+     41|     expect(() => f.journal.applyLocal(value, () => { f.db.prepare("INS…
+       |                                                                                                                                                                   ^
+     42|     expect(f.db.prepare("SELECT * FROM source_effects").all()).toEqual…
+     43|     expect(f.db.prepare("SELECT * FROM personal_context_operations").a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/personal-context-journal.test.ts > UPGRADE.T08.055 已应用重复请求不会第二次调用源端效果
+Error: personal_context_expired
+ ❯ PersonalContextJournal.insert src/personalContext/journal.ts:44:40
+     42|   }
+     43|   private insert(effect: PersonalContextEffect, state: "pending" | "un…
+     44|     if (effect.expiresAt <= now) throw new Error("personal_context_exp…
+       |                                        ^
+     45|     const count = this.db.prepare("SELECT count(*) n FROM personal_con…
+     46|     if (count.n >= 100000) throw new Error("personal_context_journal_c…
+ ❯ src/personalContext/journal.ts:60:12
+ ❯ sqliteTransaction.<anonymous> src/api/sqliteAuditTransaction.ts:12:97
+ ❯ sqliteTransaction ../../node_modules/.pnpm/better-sqlite3@13.0.3/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ src/api/sqliteAuditTransaction.ts:12:107
+ ❯ withPersonalContextClock src/personalContext/clock.ts:20:87
+ ❯ withSqliteAuditTransaction src/api/sqliteAuditTransaction.ts:12:10
+ ❯ src/personalContext/journal.ts:55:12
+ ❯ withPersonalContextClock src/personalContext/clock.ts:22:47
+ ❯ PersonalContextJournal.withClock src/personalContext/journal.ts:35:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/personal-context-journal.test.ts > UPGRADE.T08.056 实际库重开保留 unknown，重复提交和只读对账都不发送
+Error: personal_context_expired
+ ❯ PersonalContextJournal.insert src/personalContext/journal.ts:44:40
+     42|   }
+     43|   private insert(effect: PersonalContextEffect, state: "pending" | "un…
+     44|     if (effect.expiresAt <= now) throw new Error("personal_context_exp…
+       |                                        ^
+     45|     const count = this.db.prepare("SELECT count(*) n FROM personal_con…
+     46|     if (count.n >= 100000) throw new Error("personal_context_journal_c…
+ ❯ src/personalContext/journal.ts:78:12
+ ❯ sqliteTransaction.<anonymous> src/api/sqliteAuditTransaction.ts:12:97
+ ❯ sqliteTransaction ../../node_modules/.pnpm/better-sqlite3@13.0.3/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ src/api/sqliteAuditTransaction.ts:12:107
+ ❯ withPersonalContextClock src/personalContext/clock.ts:20:87
+ ❯ withSqliteAuditTransaction src/api/sqliteAuditTransaction.ts:12:10
+ ❯ src/personalContext/journal.ts:72:12
+ ❯ withPersonalContextClock src/personalContext/clock.ts:22:47
+ ❯ PersonalContextJournal.withClock src/personalContext/journal.ts:35:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/personal-context-journal.test.ts > UPGRADE.T08.057 过期失败后回拨不能复活旧操作，账本无个人正文
+AssertionError: expected { high_water: 1791598245411 } to deeply equal { high_water: 2000 }
+
+- Expected
++ Received
+
+  {
+-   "high_water": 2000,
++   "high_water": 1791598245411,
+  }
+
+ ❯ test/personal-context-journal.test.ts:79:81
+     77|     const columns = f.db.prepare("PRAGMA table_info(personal_context_o…
+     78|     expect(columns.map(x => x.name)).not.toContain("payload_json");
+     79|     expect(f.db.prepare("SELECT high_water FROM personal_context_clock…
+       |                                                                                 ^
+     80|   } finally { f.db.close(); }
+     81| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  4 failed | 18 passed (22)
+   Start at  10:10:40
+   Duration  7.17s (transform 865ms, setup 12.68s, collect 973ms, tests 3.63s, environment 1ms, prepare 2.37s)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/personal-context-events.test.ts test/personal-context-journal.test.ts test/personal-context-source.test.ts test/personal-context-peer.test.ts
+{"report": "20261010T021014513773Z-review-clock-binding-fixes.json", "exitCode": 1, "sourceChanged": false}

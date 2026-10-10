@@ -1,0 +1,31 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/focus-expectations-v04d.test.ts (9 tests) 2419ms
+ ✓ test/focus-daily01.test.ts (22 tests) 4587ms
+ ✓ test/focus-m3-live.test.ts (23 tests) 5679ms
+ ✓ test/focus-conformance.test.ts (29 tests) 6915ms
+ ✓ test/focus-batch3.test.ts (12 tests) 2630ms
+ ✓ test/focus-rebuild-migration.test.ts (3 tests) 517ms
+ ✓ test/focus-services.test.ts (15 tests) 3235ms
+ ✓ test/focus-v04e-screen-a7-a6.test.ts (8 tests) 1257ms
+ ✓ test/focus-timeline.test.ts (7 tests) 1627ms
+ ✓ test/attention-ack-focus-list.test.ts (9 tests) 2024ms
+ ✓ test/focus-migration.test.ts (6 tests) 1862ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > v4-era 老库追赶到最新:Focus 表齐,sessions 两列,幂等再 open  512ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > v19→v20 additive:pending/artifacts/spaces/task_context/needs/space_id/forked_from  347ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > UNIQUE(focus_id,dedupe_key) / activation 单 active / settlement 活跃 partial unique  401ms
+ ✓ test/focus-dependency-fence.test.ts (12 tests) 2859ms
+ ✓ test/focus-obligation-audit-atomic.test.ts (16 tests) 3891ms
+ ✓ test/focus-write-tx.test.ts (7 tests) 1661ms
+ ✓ test/focus-api-audit-atomic.test.ts (90 tests) 20478ms
+   ✓ 'reopen' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  320ms
+   ✓ 'artifact-create' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  330ms
+ ✓ test/focus-stage0.test.ts (5 tests) 177ms
+
+ Test Files  16 passed (16)
+      Tests  273 passed (273)
+   Start at  09:43:09
+   Duration  47.75s (transform 1.65s, setup 12.07s, collect 3.69s, tests 61.82s, environment 3ms, prepare 3.15s)
+
+{"report": "20261010T014306285891Z-focus-native-regression.json", "exitCode": 0, "sourceChanged": false}

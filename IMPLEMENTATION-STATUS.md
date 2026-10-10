@@ -3,7 +3,7 @@
 本次唯一实施入口：`docs/plan/2026-10-09-complete-implementation/START-HERE.md`。
 开始日期：2026-10-09。状态：in_progress。尚未形成 RC、未整体验收、未上线。
 
-最新增量（2026-10-10 09:16）：`b4b0153` 正式 Claude 整合整仓 gate 通过：237文件、2057测试pass/3既有skip，build/lint/types/client/boundaries/traceability通过，源码/制品双稳定。正式delivery已补ws动态依赖、npm打包名单、Windows SBOM路径与外部构建node类型定位；T11.365真实离仓构建/独立进程/SQLite及缺ws反例通过，types/lint通过，尚非npm安装或RC验收。W10独立Saydo树§19两路设计核对及revised4、13项新合同/SQLite/Ed25519/Focus测试通过；journal实际复用原生Focus事务权威、epoch与会话anchor，双产品注册/传输/Anyvia装配仍未完成。W09/W13/W14候选正在冻结，尚未正式集成。完整W00—W17未完成，未形成RC/统一验收/上线；dot/Grok Bot/Meta Muse仍分别缺真实接入验收。
+最新增量（2026-10-10 11:10）：W09/W13/W14原正式接线126文件已保存源码提交f58d5bb；整仓gate第二轮2124通过/1失败/3跳过，private-fs缺env启动10秒偶发超时仍未定位，未放宽门禁。W10登记代码207e730/证据9382dd8与基础阶段均已保存可恢复bundle；37联合测试与两路独立原时钟反例1+1复验通过，受保护传输未接通。OpenCode Linux26冻结候选ec5bad…独立复查新增LIFE-01：pending acquire期间dispose过早返回及cleanup错误未传播，原红保留、作者正在独立增量修复，不先合并候选。原生DeviceInput真实HTTP/Dispatch接线与升级组合选择继续开发验证。W00—W17仍未完成，无RC、统一验收或上线；三消费产品真实能力验收各自保留阻塞。
 
 ## 恢复与基线
 
@@ -30,7 +30,7 @@
 | W07 | in_progress | Codex官方0.162.1 owned生命周期33路径已接正式树、24服务及types/lint/boundaries通过；三消费产品registry隔离实施；实际未登录/无真实模型任务往返 |
 | W08 | in_progress | 实际Gemini/Cursor/Hermes ACP初始化；候选SDK/本人请求/sole Dispatch/Node与Fastify接线通过部分验证，工具隔离与完整执行未闭环 |
 | W09 | in_progress | 官方OpenCode真实schema/权限/历史游标、OpenClaw v4设备认证/只读health已验证；生产Server连接器、执行/恢复继续实施 |
-| W10 | in_progress | 独立Saydo树§19两路设计核对、严格合同/v35 journal/peer签名与原生Focus事务权威13项新测试已过；注册、传输、留存与Anyvia装配仍待完成 |
+| W10 | in_progress | 独立Saydo基础ffd9137/df0a512已提交；后续Owner登记API/v38和签名身份新增8项，最新37联合测试通过；认证双采样修复独立复验1+1通过，受保护传输/当前Anyvia权威/留存与双产品装配未完成 |
 | W11—W12 | not_started | 按依赖推进；不得据底座或旧原型结项 |
 | W13 | in_progress | 受控执行宿主隔离、实际Codex/授权relay增量；正式任务闸门尚未解除 |
 | W14 | in_progress | Windows/Mac owned进程加密恢复候选实测已过；Windows GUI激活/黑屏阻塞；冷中断重跑已绿但原20s超时未定位；正式delivery依赖闭包T365已过，npm离线安装尚未验证 |

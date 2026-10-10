@@ -1,0 +1,3 @@
+Conversion of type '{ origin: "https://evil.example"; kind: "anthropic_messages_v1"; providerId: "anthropic"; modelId: "claude-haiku-4-5-20251001"; variant: "default"; path: "/v1/messages"; recipientId: string; credentialReferenceDigest: string; accountEvidence: "not_verified"; billing: { kind: "api_usd"; priceVersion: string; expiresA...' to type 'PersonalOpenCodeModelTarget' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Types of property 'origin' are incompatible.
+    Type '"https://evil.example"' is not comparable to type '"https://api.anthropic.com"'. C:/WorkSpace/Octoooo/tests/opencode-linux-model-target.test.ts:8

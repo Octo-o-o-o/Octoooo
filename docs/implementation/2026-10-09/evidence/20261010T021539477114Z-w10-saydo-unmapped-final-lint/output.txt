@@ -1,0 +1,10 @@
+
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon\test\personal-context-events.test.ts
+  0:0  warning  File ignored because no matching configuration was supplied
+
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon\test\personal-context-journal.test.ts
+  0:0  warning  File ignored because no matching configuration was supplied
+
+✖ 2 problems (0 errors, 2 warnings)
+
+{"report": "20261010T021544629525Z-unmapped-final-lint.json", "exitCode": 0, "sourceChanged": false}

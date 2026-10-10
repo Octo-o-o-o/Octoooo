@@ -41125,27 +41125,39 @@
         "apps/gateway/src/adapters/opencode-contract.json",
         "apps/gateway/src/adapters/opencode-contract.ts",
         "apps/gateway/src/adapters/opencode-history.ts",
+        "apps/gateway/src/adapters/opencode-human-requests.ts",
+        "apps/gateway/src/adapters/opencode-invocation-runtime.ts",
         "apps/gateway/src/adapters/opencode-owned-http.ts",
         "apps/gateway/src/adapters/opencode-owned-process.ts",
+        "apps/gateway/src/adapters/opencode-sse.ts",
+        "apps/gateway/src/adapters/sqlite/personal-opencode-invocations-erasure.ts",
+        "apps/gateway/src/adapters/sqlite/personal-opencode-invocations-schema.ts",
+        "apps/gateway/src/adapters/sqlite/personal-opencode-invocations.ts",
         "apps/gateway/src/adapters/sqlite/personal-schema.ts",
         "apps/gateway/src/config.ts",
+        "apps/gateway/src/gateway.ts",
         "apps/gateway/src/gateway/composition.ts",
         "apps/gateway/src/gateway/personal-connections-composite.ts",
         "apps/gateway/src/gateway/personal-openclaw-config.ts",
         "apps/gateway/src/gateway/personal-openclaw-runtime.ts",
         "apps/gateway/src/gateway/personal-opencode-config.ts",
+        "apps/gateway/src/gateway/personal-opencode-http.ts",
+        "apps/gateway/src/gateway/personal-opencode-managed.ts",
         "apps/gateway/src/gateway/personal-opencode-runtime.ts",
-        "apps/gateway/src/gateway.ts",
         "apps/gateway/src/modules/shared/connection-types.ts",
+        "apps/gateway/src/modules/shared/opencode-invocation-types.ts",
         "apps/web/src/owner/personal-connections.tsx",
+        "apps/web/src/owner/personal-opencode-invocation.tsx",
         "docs/contracts/owner/personal-connections.schema.json",
+        "docs/contracts/owner/personal-opencode-invocations.schema.json",
         "protocol/docs/contracts/owner/personal-connections.schema.json",
+        "protocol/docs/contracts/owner/personal-opencode-invocations.schema.json",
         "protocol/src/types.ts"
       ],
       "composition": [
         "apps/gateway/src/config.ts",
-        "apps/gateway/src/gateway/composition.ts",
-        "apps/gateway/src/gateway.ts"
+        "apps/gateway/src/gateway.ts",
+        "apps/gateway/src/gateway/composition.ts"
       ],
       "tests": [
         {
@@ -41363,6 +41375,528 @@
           "observedTestSourceHash": "971b6ad5dcf078e4dfad0d0aac169c165e8551752f1ea7010426969e83753d0d",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.900",
+          "path": "tests/opencode-task-owned-http-final-send.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "545d40121445d86dc572f171ff8e26afb21aac7a40f73c3445d47a156d879c87",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.901",
+          "path": "tests/opencode-task-owned-http-final-send.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "545d40121445d86dc572f171ff8e26afb21aac7a40f73c3445d47a156d879c87",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.902",
+          "path": "tests/opencode-task-native-admission.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "be3ae969d73df1b587adc78c3a12b887ffd12abc67c02841f702c2e9b58686e6",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.903",
+          "path": "tests/opencode-task-owned-http-final-send.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "545d40121445d86dc572f171ff8e26afb21aac7a40f73c3445d47a156d879c87",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.904",
+          "path": "tests/opencode-task-human-native-http.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "7d09756384650cfd34caadcb7329f916ec05e0cc9e10e956cb4d90dd64d375ae",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.905",
+          "path": "tests/opencode-task-human-native-http.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "7d09756384650cfd34caadcb7329f916ec05e0cc9e10e956cb4d90dd64d375ae",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.906",
+          "path": "tests/opencode-task-native-admission.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "be3ae969d73df1b587adc78c3a12b887ffd12abc67c02841f702c2e9b58686e6",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.907",
+          "path": "tests/opencode-task-native-identity.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "7457bc33c3d9025cc2927b8429a93e56288590a5dfca1bc8537d3e338f642d99",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.908",
+          "path": "tests/opencode-task-invocation-runtime.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "2c8409130b0b1c40e5cf5c6e9f3c940427f042fc8d1c8bbc42f39391e0b3ec1a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.909",
+          "path": "tests/opencode-task-invocation-runtime.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "2c8409130b0b1c40e5cf5c6e9f3c940427f042fc8d1c8bbc42f39391e0b3ec1a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.910",
+          "path": "tests/opencode-task-opencode-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "302dc5be8ddd90252df33567436d8c0f2c14c641b20bf0fcd1cb2db2b211d1e0",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.911",
+          "path": "tests/opencode-task-opencode-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "302dc5be8ddd90252df33567436d8c0f2c14c641b20bf0fcd1cb2db2b211d1e0",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.912",
+          "path": "tests/opencode-task-opencode-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "302dc5be8ddd90252df33567436d8c0f2c14c641b20bf0fcd1cb2db2b211d1e0",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.913",
+          "path": "tests/opencode-task-opencode-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "302dc5be8ddd90252df33567436d8c0f2c14c641b20bf0fcd1cb2db2b211d1e0",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.914",
+          "path": "tests/opencode-task-opencode-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "302dc5be8ddd90252df33567436d8c0f2c14c641b20bf0fcd1cb2db2b211d1e0",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.915",
+          "path": "tests/opencode-task-opencode-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "302dc5be8ddd90252df33567436d8c0f2c14c641b20bf0fcd1cb2db2b211d1e0",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.916",
+          "path": "tests/opencode-task-managed-lifecycle.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "27ad822b6cf35565fbbe0e09b46c35336caa56ef22bf5ce78f4955dfd748bc14",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.917",
+          "path": "tests/opencode-task-managed-lifecycle.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "27ad822b6cf35565fbbe0e09b46c35336caa56ef22bf5ce78f4955dfd748bc14",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.918",
+          "path": "tests/opencode-task-opencode-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "302dc5be8ddd90252df33567436d8c0f2c14c641b20bf0fcd1cb2db2b211d1e0",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.919",
+          "path": "tests/opencode-task-opencode-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "302dc5be8ddd90252df33567436d8c0f2c14c641b20bf0fcd1cb2db2b211d1e0",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.920",
+          "path": "tests/opencode-task-owner-http.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "6fba15236bae65351e30efbfc6fef2a81d1e05db72a9685e74f5ebd17f06b56c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.922",
+          "path": "tests/opencode-task-owner-protocol-http.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "0cfd0c5f4fe5a4da79bb0ead27ef3ab2f1a59da797e38d4ffb062165f1a74fe2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.923",
+          "path": "tests/opencode-task-owner-protocol-http.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "0cfd0c5f4fe5a4da79bb0ead27ef3ab2f1a59da797e38d4ffb062165f1a74fe2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.926",
+          "path": "tests/opencode-task-human-rotation.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "45a7d46b15f396b1b4800545cf290ff5ec4f813f91ae92f7f0966f93497f0f23",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.927",
+          "path": "tests/opencode-task-opencode-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "302dc5be8ddd90252df33567436d8c0f2c14c641b20bf0fcd1cb2db2b211d1e0",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.928",
+          "path": "tests/opencode-task-opencode-invocations.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "302dc5be8ddd90252df33567436d8c0f2c14c641b20bf0fcd1cb2db2b211d1e0",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.929",
+          "path": "tests/opencode-task-review-safety.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "ff039955a77f1e0c580bb6bff7d1bbcebf0cfddffeb8c34bacc0a26b376cc627",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.930",
+          "path": "tests/opencode-task-review-safety.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "ff039955a77f1e0c580bb6bff7d1bbcebf0cfddffeb8c34bacc0a26b376cc627",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.931",
+          "path": "tests/opencode-task-review-safety.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "ff039955a77f1e0c580bb6bff7d1bbcebf0cfddffeb8c34bacc0a26b376cc627",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -41371,11 +41905,13 @@
       "platform": [],
       "evidence": [
         "20261010T000643249123Z-w09-formal-services-mature-acp",
+        "20261010T000748495578Z-w09-formal-real-server-lifecycles",
         "20261010T001158198502Z-w09-onboarding-server-services",
-        "20261010T000748495578Z-w09-formal-real-server-lifecycles"
+        "20261010T014907654326Z-w09-w13-w14-formal-services"
       ],
       "blockers": [],
-      "serverIntegrationNote": "正式OpenCode/OpenClaw生命周期21接线；真实官方Server6测试通过，但仅诊断/配置/独立连接身份，非任务/账号/Human/历史完整验收。66服务、Server onboarding17与三引擎9通过，types/lint通过；全量当前gate未跑。W13工程与W09完整任务继续，不能以外部账号阻塞替代工程完成。"
+      "serverIntegrationNote": "正式OpenCode/OpenClaw生命周期21接线；真实官方Server6测试通过，但仅诊断/配置/独立连接身份，非任务/账号/Human/历史完整验收。66服务、Server onboarding17与三引擎9通过，types/lint通过；全量当前gate未跑。W13工程与W09完整任务继续，不能以外部账号阻塞替代工程完成。",
+      "integrationCheckpoint": "docs/implementation/2026-10-09/w09-w13-w14-integration.md"
     },
     {
       "id": "W10",
@@ -41432,20 +41968,60 @@
         "20261010T011147908069Z-w10-saydo-native-binding-types",
         "20261010T011158327996Z-w10-saydo-native-binding-contracts",
         "20261010T011307716571Z-w10-saydo-source-boundary-lint",
-        "20261010T011413712593Z-w10-saydo-focus-emoji"
+        "20261010T011413712593Z-w10-saydo-focus-emoji",
+        "20261010T013517511470Z-w10-saydo-committed-events",
+        "20261010T013739072521Z-w10-saydo-events-source-immutability",
+        "20261010T013803897163Z-w10-saydo-events-types",
+        "20261010T014001973185Z-w10-saydo-events-native-session-cursors",
+        "20261010T014143801187Z-w10-saydo-events-changed-lint",
+        "20261010T014143805461Z-w10-saydo-events-final-types",
+        "20261010T014302597608Z-w10-saydo-focus-native-regression",
+        "20261010T015543360126Z-w10-saydo-events-emoji",
+        "20261010T015546339011Z-w10-saydo-events-final-contracts",
+        "20261010T020940727152Z-w10-saydo-review-clock-binding-fixes",
+        "20261010T021139889819Z-w10-saydo-review-clock-shared-fixture",
+        "20261010T021201765773Z-w10-saydo-review-clock-types",
+        "20261010T021244860677Z-w10-saydo-clock-native-regression",
+        "20261010T021329115727Z-w10-saydo-review-fixes-lint",
+        "20261010T021420667748Z-w10-saydo-unmapped-focus-preserved",
+        "20261010T021503661145Z-w10-saydo-review-fixes-emoji",
+        "20261010T021529096864Z-w10-saydo-unmapped-final-types",
+        "20261010T021539477114Z-w10-saydo-unmapped-final-lint",
+        "20261010T022008547189Z-w10-saydo-checkpoint-privacy",
+        "20261010T022324705764Z-w10-saydo-evidence-privacy",
+        "20261010T024114821737Z-w10-saydo-registry-services",
+        "20261010T024114830843Z-w10-saydo-registry-types",
+        "20261010T024256601707Z-w10-saydo-registry-real-owner-header",
+        "20261010T024318274036Z-w10-saydo-registry-owner-lint",
+        "20261010T024318275554Z-w10-saydo-registry-owner-types",
+        "20261010T024428701604Z-w10-saydo-registry-host-wire-fixed",
+        "20261010T025504163744Z-w10-saydo-registry-shared-clock-types",
+        "20261010T025504167430Z-w10-saydo-registry-shared-clock-fixed",
+        "20261010T025809696671Z-w10-saydo-registry-final-lint",
+        "20261010T025809698589Z-w10-saydo-registry-final-privacy",
+        "20261010T030139998119Z-w10-saydo-registry-evidence-privacy"
       ],
       "blockers": [],
       "externalImplementationCheckpoint": {
-        "path": "docs/implementation/2026-10-09/evidence/w10-saydo/checkpoint-20261010T011603Z.zip",
-        "sha256": "47c8f07d1e856ae25b2e90c207b8d607037d66d1e7f6740ca452dea94b02c512",
         "repository": "C:/WorkSpace/Saydo-anyvia-w10-20261010",
-        "base": "e0bd7bfc50146650d4192d156fe1c527d53099f8",
+        "base": "df0a5121d6c42639b8cc6e18b48daac6d981f305",
+        "path": "docs/implementation/2026-10-09/evidence/w10-saydo/registry-20261010T025559Z.zip",
+        "sha256": "c5052f88ea0fc77aff70d76a87c2a3104db520dcd970ed0c39ea2cfa6e8e320a",
+        "foundationCodeCommit": "ffd913797a773dd80fc5bed593d7c8a10a9e95ac",
+        "foundationEvidenceCommit": "df0a5121d6c42639b8cc6e18b48daac6d981f305",
+        "ownerManagementComposed": true,
+        "protectedPeerTransportComposed": false,
+        "currentAnyviaAuthorityComposed": false,
         "productionComposition": false,
-        "newTests": 13,
-        "migrationRegression": "19 pass before native Focus extension; latest native Focus+journal+peer 9 and contracts 4 pass",
-        "reviewScope": "canonical design only including revised4; implementation independent review pending"
+        "newTests": 34,
+        "latestCombinedTests": 37,
+        "reviewScope": "Foundation independent fixes 4+5 pass; registry P-REG01/S02 original regressions independently pass 1+1 after shared durable operation clock fix.",
+        "codeCommit": "207e7305ac9bd40253eda7521488a563ab96e37e",
+        "evidenceCommit": "9382dd80c88060a4dbe8450c8bd3af926aaa70e2",
+        "bundle": "docs/implementation/2026-10-09/evidence/w10-saydo/saydo-registry-9382dd8.bundle",
+        "bundleSHA256": "bfb44a55ffff779a4ee48531de09a73a07fc6d6922bb26ddd04e4773cc35c8ea"
       },
-      "implementationNote": "Versioned contracts, durable digest journal and Ed25519 authentication core in isolated SayDo tree; no production peer registry/transport, permissions/Focus authority, retention or Anyvia composition yet. Not connected and not accepted."
+      "implementationNote": "Saydo Owner registry API, immutable installation/permission ledger and exact signed peer identities are composed locally. Protected peer transport, current Anyvia authority/restore watermarks, original-request proof, retention and two-product execution remain unfinished. Not connected or accepted."
     },
     {
       "id": "W11",
@@ -41566,15 +42142,484 @@
         "W07",
         "W12"
       ],
-      "code": [],
-      "composition": [],
-      "tests": [],
+      "code": [
+        "apps/gateway/src/adapters/controlled-session-registry.ts",
+        "apps/gateway/src/gateway/controlled-host/controlled-codex-relay.ts",
+        "apps/gateway/src/gateway/controlled-host/controlled-dispatch-delivery.ts",
+        "apps/gateway/src/gateway/controlled-host/controlled-linux-config.ts",
+        "apps/gateway/src/gateway/controlled-host/controlled-linux-connections.ts",
+        "apps/gateway/src/gateway/controlled-host/controlled-linux-session.ts",
+        "apps/gateway/src/gateway/controlled-host/controlled-pairing-tunnel.ts",
+        "apps/gateway/src/gateway/controlled-host/controlled-trial-command-gate.ts",
+        "apps/gateway/src/gateway/controlled-host/controlled-trial-runtime.ts",
+        "scripts/controlled-host/namespace-bridge.c",
+        "scripts/controlled-host/owned-cleanup.c"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway.ts",
+        "apps/gateway/src/gateway/composition.ts"
+      ],
+      "tests": [
+        {
+          "id": "UPGRADE.T06.191",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.192",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.193",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.194",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.195",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.196",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.197",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.198",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.400",
+          "path": "tests/w13-controlled-pairing-tunnel.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "d8b2cb5a819d5506283e2ddd2e65a01a5f719018f856fc6e4bf2aab3c970f12f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.401",
+          "path": "tests/w13-controlled-pairing-tunnel.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "d8b2cb5a819d5506283e2ddd2e65a01a5f719018f856fc6e4bf2aab3c970f12f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.402",
+          "path": "tests/w13-controlled-pair-ticket.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "dd9554cb0731b281c8190f128f30e43ce51e426772d1ab5f0f6051ebf76e7d15",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.403",
+          "path": "tests/w13-controlled-pair-ticket.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "dd9554cb0731b281c8190f128f30e43ce51e426772d1ab5f0f6051ebf76e7d15",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.404",
+          "path": "tests/w13-controlled-pair-ticket.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "dd9554cb0731b281c8190f128f30e43ce51e426772d1ab5f0f6051ebf76e7d15",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.405",
+          "path": "tests/w13-controlled-pair-ticket.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "dd9554cb0731b281c8190f128f30e43ce51e426772d1ab5f0f6051ebf76e7d15",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.406",
+          "path": "tests/w13-controlled-session-registry.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "364a69efcc46e65e809ae278cbaf9d36d041cf27ade66a0bb5dcb1a826403741",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.407",
+          "path": "tests/w13-controlled-session-registry.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "364a69efcc46e65e809ae278cbaf9d36d041cf27ade66a0bb5dcb1a826403741",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.408",
+          "path": "tests/w13-controlled-session-registry.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "364a69efcc46e65e809ae278cbaf9d36d041cf27ade66a0bb5dcb1a826403741",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.409",
+          "path": "tests/w13-controlled-session-registry.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "364a69efcc46e65e809ae278cbaf9d36d041cf27ade66a0bb5dcb1a826403741",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.410",
+          "path": "tests/w13-controlled-pairing-tunnel.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "d8b2cb5a819d5506283e2ddd2e65a01a5f719018f856fc6e4bf2aab3c970f12f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.411",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.412",
+          "path": "tests/w13-controlled-trial-command-gate.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "79644801bbfd4ee362d47cf6e1db4c733553aef13d445a3bf96745ff2fe457eb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.413",
+          "path": "tests/w13-controlled-trial-command-gate.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "79644801bbfd4ee362d47cf6e1db4c733553aef13d445a3bf96745ff2fe457eb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.414",
+          "path": "tests/w13-controlled-scope-contract.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "1b14d60ecf39951565b73bd811f6a87359a94b6779d8a1cc2ada66adc1ddfb7f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.415",
+          "path": "tests/w13-controlled-scope-contract.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "1b14d60ecf39951565b73bd811f6a87359a94b6779d8a1cc2ada66adc1ddfb7f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.416",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261010T014907654326Z-w09-w13-w14-formal-services"
+      ],
+      "blockers": [],
+      "integrationCheckpoint": "docs/implementation/2026-10-09/w09-w13-w14-integration.md"
     },
     {
       "id": "W14",
@@ -41607,8 +42652,18 @@
         "W05",
         "W13"
       ],
-      "code": [],
-      "composition": [],
+      "code": [
+        "apps/gateway/src/prepared-restore-controller.ts",
+        "apps/gateway/src/restore-maintenance-cli.ts",
+        "apps/gateway/src/restore-maintenance-journal.ts",
+        "apps/gateway/src/restore-runtime-selection.ts",
+        "apps/gateway/src/runtime-writer-lease.ts",
+        "apps/gateway/src/verify-restored-gateway.ts"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway.ts",
+        "apps/gateway/src/gateway/composition.ts"
+      ],
       "tests": [
         {
           "id": "UPGRADE.T06.131",
@@ -41837,6 +42892,186 @@
           "expectedLocalState": "Complete package resolves its own ws; missing ws child fails; temporary tree removed after child exit",
           "expectedRemoteEffect": "None; no provider login/task or external install",
           "evidenceType": "integration"
+        },
+        {
+          "id": "UPGRADE.T11.350",
+          "path": "tests/runtime-writer-lease.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "ba7b0fdbfc14639b1094f13a957a809378afb369cd049ec84abc6333ad02216f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.351",
+          "path": "tests/runtime-writer-lease.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "ba7b0fdbfc14639b1094f13a957a809378afb369cd049ec84abc6333ad02216f",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.352",
+          "path": "tests/runtime-writer-gateway.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "4cdb884a4bede04258ba30c058a97b5f2f6d139bdd566ef5306568858c2d5bfc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.353",
+          "path": "tests/runtime-writer-gateway.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "4cdb884a4bede04258ba30c058a97b5f2f6d139bdd566ef5306568858c2d5bfc",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.354",
+          "path": "tests/restore-maintenance-journal.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "7fc0aa1b35bc940b850f07057e25b211759990dbaafecf079fa12e3369ba5f37",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.355",
+          "path": "tests/restore-maintenance-journal.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "7fc0aa1b35bc940b850f07057e25b211759990dbaafecf079fa12e3369ba5f37",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.356",
+          "path": "tests/restore-maintenance-journal.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "7fc0aa1b35bc940b850f07057e25b211759990dbaafecf079fa12e3369ba5f37",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.357",
+          "path": "tests/prepared-restore-controller.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "802cb1d716e1309f5c601de9ea50f20f9f5a3e3d210874a9b0e713f3d239ef7b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.362",
+          "path": "tests/restore-config-versions.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "bdd6e222dbf8b5b33e64453e0083d907162abeb8aa3bdc7c4050089c268b1d01",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.380",
+          "path": "tests/upgrade-gateway-guard.test.ts",
+          "result": "pass",
+          "fixture": "Actual isolated SQLite/HTTP and owned software protocol processes; public test data",
+          "precondition": "Pinned Windows Node22 source toolchain; no provider-account task",
+          "action": "Exercise formal production services and failure boundaries described by the test oracle",
+          "faultPoint": "Revocation, stale identity, final-send refusal, transaction failure, process closure or restore maintenance according to test",
+          "expectedLocalState": "Persist correct state and preserve unknown outcomes; fail closed on stale authority",
+          "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T014907654326Z-w09-w13-w14-formal-services"
+          ],
+          "observedTestSourceHash": "ee97c497a9f13ddc377976f50bb505aacc912b98cc931f633cb091c4eaf8f559",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -41845,10 +43080,12 @@
       "platform": [],
       "evidence": [
         "20261009T224531491004Z-w07-products-formal-services",
-        "20261010T010606600590Z-w14-delivery-isolated-toolchain-complete"
+        "20261010T010606600590Z-w14-delivery-isolated-toolchain-complete",
+        "20261010T014907654326Z-w09-w13-w14-formal-services"
       ],
       "blockers": [],
-      "productConnectionIncrementNote": "三产品独立本地OAuth登记与精确family撤销已正式接线；39正式服务及types/lint/boundaries通过。真实dot/Bot/Muse账号/安装/审核/调用仍未验证，不能由SDKfixture替代；W14仅前置恢复增量，不是整个备份工作包完成。"
+      "productConnectionIncrementNote": "三产品独立本地OAuth登记与精确family撤销已正式接线；39正式服务及types/lint/boundaries通过。真实dot/Bot/Muse账号/安装/审核/调用仍未验证，不能由SDKfixture替代；W14仅前置恢复增量，不是整个备份工作包完成。",
+      "integrationCheckpoint": "docs/implementation/2026-10-09/w09-w13-w14-integration.md"
     },
     {
       "id": "W15",

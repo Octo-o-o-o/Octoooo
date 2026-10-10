@@ -1,0 +1,2 @@
+[ok] public-tree-privacy scanned=2395 binary=113 excluded=0 hits=0
+{"report": "20261010T022108368584Z-checkpoint-privacy.json", "exitCode": 0, "sourceChanged": false}

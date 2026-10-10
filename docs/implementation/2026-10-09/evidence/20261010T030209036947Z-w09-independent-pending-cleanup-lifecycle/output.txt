@@ -1,0 +1,43 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w09-opencode-linux-independent-review/lifecycle.test.ts (2 tests | 2 failed) 22ms
+   × independent W09: dispose waits for an aborted in-flight acquire to finish its cleanup 20ms
+   × independent W09: a pending acquire cleanup rejection is observed by dispose 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-opencode-linux-independent-review/lifecycle.test.ts > independent W09: dispose waits for an aborted in-flight acquire to finish its cleanup
+AssertionError: dispose resolved while acquire cleanup is still pending: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ artifacts/w09-opencode-linux-independent-review/lifecycle.test.ts:13:225
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  artifacts/w09-opencode-linux-independent-review/lifecycle.test.ts > independent W09: a pending acquire cleanup rejection is observed by dispose
+AssertionError: dispose silently succeeded despite pending owned cleanup failure: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ artifacts/w09-opencode-linux-independent-review/lifecycle.test.ts:21:291
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  11:02:11
+   Duration  500ms (transform 101ms, setup 0ms, import 289ms, tests 22ms, environment 0ms)
+

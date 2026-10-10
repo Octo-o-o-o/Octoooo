@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts (4 tests | 1 failed) 1350ms
+   × UPGRADE.T11.378 target schema worker performs real Store migrations without opening Gateway or unlocking vault 241ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.378 target schema worker performs real Store migrations without opening Gateway or unlocking vault
+AssertionError: expected undefined to be defined
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts:39:162
+     37| it("UPGRADE.T11.378 target schema worker performs real Store migration…
+     38|  const f=fixture();try{const result=migratePreparedUpgrade(f.home,f.op…
+     39|   const db=new Database(f.candidate,{readonly:true});try{expect(db.pre…
+       |                                                                                                                                                                  ^
+     40|   expect(hashRegularFileNoFollow(f.source).sha256).toBe(f.op.sourceSna…
+     41|   expect(decideStoppedUpgradeRollback(f.home,result.id,result.revision…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 8 passed (9)
+   Start at  09:34:45
+   Duration  4.48s (transform 676ms, setup 0ms, import 1.83s, tests 1.82s, environment 0ms)
+

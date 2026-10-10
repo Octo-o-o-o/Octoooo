@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts (4 tests | 1 failed) 1577ms
+   × UPGRADE.T11.378 target schema worker performs real Store migrations without opening Gateway or unlocking vault 425ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.378 target schema worker performs real Store migrations without opening Gateway or unlocking vault
+Error: 持久化文件权限过宽
+ ❯ assertSafeWritableFile apps/gateway/src/private-fs.ts:570:11
+    568|   const stats = assertSafeReadableFile(path);
+    569|   if (fileMode(stats) !== PRIVATE_FILE_MODE) {
+    570|     throw new Error("持久化文件权限过宽");
+       |           ^
+    571|   }
+    572|   if (stats.nlink !== 1) {
+ ❯ ensurePrivateSqlite apps/gateway/src/private-fs.ts:645:5
+ ❯ Function.acquire artifacts/w14-restore-supervisor-merge-ready-20261010T011735400753Z/overlay/apps/gateway/src/runtime-writer-lease.ts:13:3
+ ❯ decideStoppedUpgradeRollback artifacts/w14-upgrade-supervisor-development/apps/gateway/src/upgrade-rollback-controller.ts:20:84
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/upgrade-rollback-controller.test.ts:41:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 8 passed (9)
+   Start at  09:35:22
+   Duration  4.59s (transform 633ms, setup 0ms, import 1.74s, tests 2.04s, environment 0ms)
+

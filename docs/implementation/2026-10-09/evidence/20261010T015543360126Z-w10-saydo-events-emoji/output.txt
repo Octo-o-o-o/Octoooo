@@ -1,0 +1,2 @@
+[ok] emoji gate: clean
+{"report": "20261010T015605822702Z-events-emoji.json", "exitCode": 0, "sourceChanged": false}

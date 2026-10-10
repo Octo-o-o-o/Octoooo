@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w13-native-clients-development/personal-device-access.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w13-native-clients-development/personal-device-access.test.ts [ artifacts/w13-native-clients-development/personal-device-access.test.ts ]
+Error: Cannot find module '../../modules/shared/client-error.js' imported from C:/WorkSpace/Octoooo/artifacts/w13-native-clients-development/overlay/apps/gateway/src/adapters/sqlite/personal-device-access.ts
+ ❯ artifacts/w13-native-clients-development/overlay/apps/gateway/src/adapters/sqlite/personal-device-access.ts:6:1
+      4| import type {PersonalVault} from './personal-vault.js';
+      5| import type {PersonalDeviceIdentityPort,PersonalDeviceGrant,PersonalDe…
+      6| import {ClientError} from '../../modules/shared/client-error.js';
+       | ^
+      7| interface Row{id:string;space_id:string;device_id:string;object_id:str…
+      8| interface CaseReader {usesDatabase(db:unknown):boolean;get(spaceId:str…
+ ❯ artifacts/w13-native-clients-development/personal-device-access.test.ts:6:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  09:44:59
+   Duration  4.11s (transform 924ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+

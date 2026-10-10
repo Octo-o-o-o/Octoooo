@@ -1,0 +1,21 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w09-opencode-linux-scope-development/tests/owner-model.browser.ts (1 test | 1 failed) 3866ms
+   × UPGRADE.T08.948 Owner exact model recipient and API budget preview with software protocol peer 3865ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-opencode-linux-scope-development/tests/owner-model.browser.ts > UPGRADE.T08.948 Owner exact model recipient and API budget preview with software protocol peer
+Error: Invalid Chai property: toContainText
+ ❯ artifacts/w09-opencode-linux-scope-development/tests/owner-model.browser.ts:3:1203
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  10:30:16
+   Duration  13.00s (transform 2.65s, setup 0ms, import 8.93s, tests 3.87s, environment 0ms)
+

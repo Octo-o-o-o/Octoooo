@@ -1,0 +1,3 @@
+{"root":"/var/tmp/anyvia-w13-lifecycle-proof-AoyeFo","reports":[{"iteration":0,"prepared":true},{"iteration":1,"prepared":true},{"iteration":2,"prepared":true}],"copyFailureCleaned":true,"execution":"offline_only_no_account_or_turn"}
+
+/var/tmp/anyvia-w13-lifecycle-run-a03lg23l

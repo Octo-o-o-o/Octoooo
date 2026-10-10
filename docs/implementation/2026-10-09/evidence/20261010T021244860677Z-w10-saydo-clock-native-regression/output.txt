@@ -1,0 +1,398 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/focus-m3-live.test.ts (23 tests) 7077ms
+   ✓ C1 requestSuspend 门 > stage0 bypass;stage2 idle auto commit 后 session 终态  371ms
+   ✓ C1 requestSuspend 门 > stage1 present 后 session 仍 talking(零语义挂账)  321ms
+   ✓ C2 中断恢复 + V7② > 启动标记 talking session + active activation → interrupted  309ms
+   ✓ C2 中断恢复 + V7② > V7② pre-enumeration kill:下次重建 provisional  310ms
+   ✓ C2 中断恢复 + V7② > V7② 无转写分支如实声明  313ms
+   ✓ C2 中断恢复 + V7② > reconcileOnStartup 含 focusInterrupt  303ms
+   ✓ C3 ConfirmationLoop Focus 分支 + 负向 > focus_anchor accept 走 activation  301ms
+   ✓ C4 RP 编译器+renderer V5 > actionable 层 asOf+sourceRefs≥1;renderer 幂等;冲突并列  318ms
+   ✓ C4 RP 编译器+renderer V5 > seq 空洞拒编译  309ms
+   ✓ C5 binding 生产接线 > 无 Focus 快照 null → binding 不建  307ms
+   ✓ C5 binding 生产接线 > 有 Focus:签发快照 + CAS + authorized + bound  312ms
+   ✓ C5 binding 生产接线 > A5 回归(codex v0.3 审):anchor 复核按签发 session 精确重读,换锚必拒、存量缺锚 fail-closed  354ms
+   ✓ C5 binding 生产接线 > hopper dormant:开关关不写;开则 bound  323ms
+   ✓ C6 shadow + task→obligation 映射 > 结算状态表写死  303ms
+   ✓ C6 shadow + task→obligation 映射 > binding 存在时 task_done → resolved(done)  311ms
+   ✓ C6 shadow + task→obligation 映射 > external_bootstrap 走 FocusWriteTx 被拒(canonical 写闸)  323ms
+ ✓ test/focus-conformance.test.ts (29 tests) 8474ms
+   ✓ Invariant matrix (28) > IM-08 obligation waiting 需 waitingOn  301ms
+   ✓ Invariant matrix (28) > IM-09 resolved 必 resolutionEventId  308ms
+   ✓ Invariant matrix (28) > IM-10 unverified 不得 done  302ms
+   ✓ Invariant matrix (28) > IM-11 activation 一 session 一 active  334ms
+   ✓ Invariant matrix (28) > IM-12 settlement 单活跃 partial unique  319ms
+   ✓ Invariant matrix (28) > IM-13 UNIQUE(session_id, close_attempt)  301ms
+   ✓ Invariant matrix (28) > IM-14 UNIQUE(idempotency_key)  324ms
+   ✓ Invariant matrix (28) > IM-22 revision/seq 连续  301ms
+   ✓ Invariant matrix (28) > IM-24 双连接 dedupe  318ms
+   ✓ Invariant matrix (28) > IM-25 activationId 跨表一致  332ms
+   ✓ Invariant matrix (28) > IM-26 lifecycle 硬前置  315ms
+   ✓ Invariant matrix (28) > IM-28 packet 假 digest verify 拒 + DELETE 拒  303ms
+   ✓ Conformance V1/V2/V4/V7 > V7① settlement 各 phase 恢复:无重复开户/无漏账/无 closed 未结算  349ms
+   ✓ resolver 合同补强 > closed 不静默 found  310ms
+ ✓ test/storage-migration-v5.test.ts (12 tests) 8471ms
+   ✓ DDL v5 追赶迁移(A1) > v4 老库 openDb 后:3 表 + 1 索引 + 6 列齐;migrations 记到 MIGRATIONS 尾项(不写死版本号)  513ms
+   ✓ DDL v5 追赶迁移(A1) > 手术容错:老库已被裸列手术(owner 现场形态)⇒ v5 探测跳过不炸,其余对象照补  538ms
+   ✓ DDL v5 追赶迁移(A1) > 批末 review A-1/B-1:老库同项目双 proposed + generic S3 行 ⇒ v9/v11 迁移收敛不炸  675ms
+   ✓ DDL v5 追赶迁移(A1) > 幂等:迁移后再次 openDb 不重放不炸(v5 已标)  679ms
+   ✓ DDL v5 追赶迁移(A1) > v14:存量 external local workspace 回填 canonical path，并补 session revision/event 表  711ms
+   ✓ DDL v5 追赶迁移(A1) > v15:存量库补 type 不可变写闸，pending 只允许首次定型  690ms
+   ✓ DDL v5 追赶迁移(A1) > v14:存量 managed workspace 越出 daemon-owned root 时 fail-closed  541ms
+   ✓ DDL v5 追赶迁移(A1) > v14:存量 exact/父子 workspace 冲突 fail-closed，不记录迁移版本  589ms
+   ✓ DDL v5 追赶迁移(A1) > 全链冒烟(dogfood 崩点复现面):建 session/插 turn -> pack 编译 -> readiness 落库,全不炸  746ms
+   ✓ DDL v5 追赶迁移(A1) > v30/v34:老库运行身份与计时完整性缺省未知，既有数值不损  797ms
+   ✓ RA-closeout · 带数据老库父表重建回归(code-review A-1/B-3/B-4:修复前升级即砖) > B-4(v10 路径):v4 老库带 sessions/tasks 引用行 ⇒ openDb 全量迁移不炸,行存活  768ms
+   ✓ RA-closeout · 带数据老库父表重建回归(code-review A-1/B-3/B-4:修复前升级即砖) > A-1(v12 路径):v11 库带已消费挑战+引用收据+孤儿挑战 ⇒ openDb 迁 v12 不炸;JOIN 回填真实值;孤儿删除+审计  1199ms
+ ✓ test/focus-obligation-audit-atomic.test.ts (16 tests) 4914ms
+   ✓ 'resolve' 状态、事件与审计原子提交 > 同连接 sink 同步抛 AuditWriteError 时回滚状态、事件、更新时间  304ms
+   ✓ 'resolve' 状态、事件与审计原子提交 > 同连接合法请求提交既有事件与具名审计恰一次  307ms
+   ✓ 'resolve' 状态、事件与审计原子提交 > 文件 sink 在任何语义写前拒绝且文件不存在  315ms
+   ✓ 'resolve' 状态、事件与审计原子提交 > 同文件第二连接不具备同连接事务，前置拒绝且两连接均无新增  307ms
+   ✓ 'resolve' 状态、事件与审计原子提交 > 非法输入、未找到和终态保留原拒绝语义且零写入  314ms
+   ✓ 'resolve' 状态、事件与审计原子提交 > 错 authority 拒绝并保留状态、事件与审计  315ms
+   ✓ 'defer' 状态、事件与审计原子提交 > 真实 SQLite audit INSERT ABORT 拒绝且四表逐字不变  301ms
+   ✓ 'defer' 状态、事件与审计原子提交 > 同连接 sink 同步抛 AuditWriteError 时回滚状态、事件、更新时间  302ms
+   ✓ 'defer' 状态、事件与审计原子提交 > 同连接合法请求提交既有事件与具名审计恰一次  315ms
+   ✓ 'defer' 状态、事件与审计原子提交 > 同文件第二连接不具备同连接事务，前置拒绝且两连接均无新增  311ms
+   ✓ 'defer' 状态、事件与审计原子提交 > 非法输入、未找到和终态保留原拒绝语义且零写入  309ms
+   ✓ 'defer' 状态、事件与审计原子提交 > 错 authority 拒绝并保留状态、事件与审计  341ms
+ ✓ test/focus-services.test.ts (15 tests) 5059ms
+   ✓ B1 registry+resolver+lifecycle > resolveFocus 判别:found/not_found/closed_or_abandoned/authority_mismatch  306ms
+   ✓ B1 registry+resolver+lifecycle > closed 只能 fork：所有出边拒绝且不改写状态、revision 和事件  346ms
+   ✓ B1 registry+resolver+lifecycle > captured 可归档：边表与受控写口一致  314ms
+   ✓ B1 registry+resolver+lifecycle > title 匹配只产候选:多/零/禁静默  329ms
+   ✓ B1 registry+resolver+lifecycle > lifecycle 全边 + 硬前置:带未结义务 close 拒;abandon 逐项 resolved;reopen 升 revision  349ms
+   ✓ B2 obligation 台账 > dedupeKey 幂等 upsert + resolved 必带 resolution event  355ms
+   ✓ B2 obligation 台账 > V2:无证据 resolved 拒;假 resolutionEventId 拒  314ms
+   ✓ B2 obligation 台账 > unverified 不得 resolved(done)  314ms
+   ✓ B3 activation > create + close + anchor CAS + 一 session 一 active  357ms
+   ✓ B3 activation > 关错 activation 拒(IM-25)  317ms
+   ✓ B4 CloseSettlement > 枚举含用户问题+agent 承诺;store_transcript=false 降级  385ms
+   ✓ B4 CloseSettlement > confirmed → committed 挂账 + 原子关 activation;conflict 新行  408ms
+   ✓ IM-24 双连接并发 dedupe > UNIQUE(focus_id,dedupe_key) 双连接不重复开户  322ms
+   ✓ V1 exact-set > obligationsSnapshot 与 owner=human 未结 exact-set  352ms
+ ✓ test/focus-daily01.test.ts (22 tests) 6459ms
+   ✓ 任务级依赖 > 跨 Focus 任务前置拒 dependency_cross_focus;不存在任务 404  327ms
+   ✓ 任务级依赖 > 前置已满足 → set+woken 同事务,不留 waiting;已负向终态 → blocked  332ms
+   ✓ 任务级依赖 > 任务推进唤醒:accepted 条件在 review_approved_waiting_merge 醒;delivered 仅 task_done 醒  372ms
+   ✓ 任务级依赖 > transitionTask 漏斗:failed 终态阻塞依赖方(同事务,blocked 保留列)  324ms
+   ✓ 任务级依赖 > 任务依赖事件写失败时回滚任务状态，重试后只追加一次事件  342ms
+   ✓ 任务级依赖 > 清除等待(preId=null)同清任务列,waiting→open  328ms
+   ✓ 任务级依赖 > 切换任务/义务前置互斥清列  355ms
+   ✓ fork / defer / archive 守卫 > archive 在途任务拒 focus_has_running_work;任务终态后可归档  334ms
+   ✓ GET /api/obligations 读口 > 跨 focus 聚合 + waiting=1 过滤 + 前置标题 join  321ms
+   ✓ 终态义务不得设依赖复活 + 崩溃恢复 > resolved/superseded 设任务或义务依赖拒 obligation_terminal  395ms
+ ✓ test/focus-batch3.test.ts (12 tests) 3567ms
+   ✓ activation 硬门(A-3) > archived focus 上 startActivation / ensure 均拒;reopen 后可 activation  332ms
+   ✓ activation 硬门(A-3) > switchAnchor 目标 archived 时零副作用(旧 activation 仍 active)  365ms
+   ✓ 唤醒矩阵 > done 唤醒清两列;abandoned 转 blocked 不改 needs;终态行不被改;幂等  326ms
+   ✓ 唤醒矩阵 > abandoned 前置 → dep blocked 保留两列 不改 needs  308ms
+   ✓ 唤醒矩阵 > 环检测拒 dependency_cycle  314ms
+   ✓ lane split / retire / parent 未 retired > split 消费建线+归义务;baseline 漂移 stale;parent retired 拒  379ms
+ ✓ test/focus-dependency-fence.test.ts (12 tests) 3733ms
+   ✓ 依赖清除权限与审计事务 > no-op authority_mismatch 仍拒绝且全部表及更新时间不变  309ms
+   ✓ 依赖清除权限与审计事务 > no-op epoch_fence 仍拒绝且全部表及更新时间不变  303ms
+   ✓ 依赖清除权限与审计事务 > HTTP no-op 错authority也返回409且不新增审计  314ms
+   ✓ 依赖清除权限与审计事务 > 授权no-op清除保持状态/时间/事件幂等，HTTP逐请求仍留具名审计  301ms
+   ✓ 依赖清除权限与审计事务 > epoch_fence 拒绝且目标、时间、事件、审计逐字不变  305ms
+   ✓ 依赖清除权限与审计事务 > HTTP 错 authority 清除返回409且无审计副作用  309ms
+   ✓ 依赖清除权限与审计事务 > clear 的实际 audit INSERT 故障回滚全部状态/事件  319ms
+   ✓ 依赖清除权限与审计事务 > obligation 的实际 audit INSERT 故障回滚全部状态/事件  316ms
+   ✓ 依赖清除权限与审计事务 > task 的实际 audit INSERT 故障回滚全部状态/事件  338ms
+   ✓ 依赖清除权限与审计事务 > 文件 sink 无同库能力时写前拒绝，文件与数据库均无新增  307ms
+   ✓ 依赖清除权限与审计事务 > 合法 clear 四列全空、open、同库审计恰一次且不造woken事件  314ms
+ ✓ test/focus-expectations-v04d.test.ts (9 tests) 2871ms
+   ✓ ④d a) 三投影点初始化 + logical_key 稳定 > dispatch 包投影 acceptance+budget;artifact expected;obligation due  351ms
+   ✓ ④d b/c) 包 revision 迁移 + 多 acceptance 键唯一 > 同文本迁移升 revision;新文本新键;未匹配旧行 superseded;同文本多条序次消歧  328ms
+   ✓ ④d d) adjust→pending_ack、二次 409 > adjust 落 pending_ack;二次 adjust 409;旧 active 保留  325ms
+   ✓ ④d e/g) ack 四合一 + CAS 失败保卡 > accepted 四合一:pending_ack→active、旧 active→superseded、事件+ledger+pending 清  336ms
+   ✓ ④d e/g) ack 四合一 + CAS 失败保卡 > CAS 失败释放预占保卡:pending 行仍在、pending_ack 仍 pending_ack  351ms
+   ✓ ④d f) dismissed 保留 / rejected supersede / withdraw > dismissed 保留 pending_ack;rejected 转 superseded;withdraw 写口  370ms
+ ✓ test/focus-migration.test.ts (6 tests) 2472ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > v4-era 老库追赶到最新:Focus 表齐,sessions 两列,幂等再 open  618ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > v19→v20 additive:pending/artifacts/spaces/task_context/needs/space_id/forked_from  681ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > UNIQUE(focus_id,dedupe_key) / activation 单 active / settlement 活跃 partial unique  324ms
+ ✓ test/focus-write-tx.test.ts (7 tests) 2104ms
+   ✓ FocusWriteTx > createFocus + event seq=1 + currentRevision=0  305ms
+   ✓ FocusWriteTx > revision 强制 current+1;跳号/倒序拒(IM-22)  301ms
+   ✓ FocusWriteTx > epoch fence:capturedEpoch 不等拒  308ms
+   ✓ FocusWriteTx > settleRevision 后 currentRevision=latest state  307ms
+ ✓ test/attention-ack-focus-list.test.ts (9 tests) 2817ms
+   ✓ attention ack + focus list projection > a) green 条目 ack → GET 不含该条  317ms
+   ✓ attention ack + focus list projection > c) 同 obligation 先 gray(external waiting)被 ack,再 human+action+open(蓝) → GET 必含  308ms
+   ✓ attention ack + focus list projection > e) openByOwner 只统计 obligation:1 human open + 1 ready_for_review task → human=1  303ms
+   ✓ attention ack + focus list projection > M1 fourState 单 SQL 聚合四组互斥覆盖 obligation  346ms
+   ✓ attention ack + focus list projection > f) projectRefs 与 focus_project_refs 表内容一致  338ms
+   ✓ attention ack + focus list projection > g) 路由级:encodeURIComponent(id) 经 ackAttentionApi(decodeURIComponent) 成功  311ms
+ ✓ test/focus-rebuild-migration.test.ts (3 tests) 636ms
+ ✓ test/focus-stage0.test.ts (5 tests) 285ms
+ ✓ test/focus-timeline.test.ts (7 tests) 2095ms
+   ✓ focus timeline + activation transcript > c) cursor 分页:>limit 条无重无漏  412ms
+   ✓ focus timeline + activation transcript > d) 转写归属校验:aid 不属 fid → 404  324ms
+   ✓ focus timeline + activation transcript > f) 响应体无 transcript_path 与绝对路径字符串  316ms
+ ✓ test/focus-v04e-screen-a7-a6.test.ts (8 tests) 1757ms
+   ✓ ④e A7 证据门(d/e/f) > d) agent 义务 done 无 evidence → 拒(写门+API)  348ms
+   ✓ ④e A7 证据门(d/e/f) > e) evidence 不存在 / 跨 focus / superseded artifact → 三查各拒  327ms
+   ✓ ④e A7 证据门(d/e/f) > f) human 义务口头销账不受门  302ms
+   ✓ ④e A7 证据门(d/e/f) > 合法 event evidence 可销 agent done  323ms
+ ❯ test/focus-api-audit-atomic.test.ts (90 tests | 36 failed) 27926ms
+   × 'create' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 321ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'create' 全表审计原子性 > 同连接同步 sink throw 整库回滚 282ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'create' 全表审计原子性 > 合法请求状态变更且审计恰一次  303ms
+   ✓ 'create' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  304ms
+   ✓ 'create' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  341ms
+   × 'archive' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 360ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'archive' 全表审计原子性 > 同连接同步 sink throw 整库回滚 347ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'archive' 全表审计原子性 > 合法请求状态变更且审计恰一次  350ms
+   ✓ 'archive' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  359ms
+   ✓ 'archive' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  366ms
+   × 'abandon' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 351ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'abandon' 全表审计原子性 > 同连接同步 sink throw 整库回滚 357ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'abandon' 全表审计原子性 > 合法请求状态变更且审计恰一次  368ms
+   ✓ 'abandon' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  366ms
+   ✓ 'abandon' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  361ms
+   × 'fork' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 376ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'fork' 全表审计原子性 > 同连接同步 sink throw 整库回滚 354ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'fork' 全表审计原子性 > 合法请求状态变更且审计恰一次  362ms
+   ✓ 'fork' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  341ms
+   ✓ 'fork' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  371ms
+   × 'reopen' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 350ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'reopen' 全表审计原子性 > 同连接同步 sink throw 整库回滚 377ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'reopen' 全表审计原子性 > 合法请求状态变更且审计恰一次  352ms
+   ✓ 'reopen' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  348ms
+   ✓ 'reopen' 全表审计原子性 > 同文件不同连接也在任何写前拒绝 240ms
+   × 'artifact-create' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 219ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'artifact-create' 全表审计原子性 > 同连接同步 sink throw 整库回滚 211ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'artifact-create' 全表审计原子性 > 合法请求状态变更且审计恰一次 296ms
+   ✓ 'artifact-create' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  334ms
+   ✓ 'artifact-create' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  357ms
+   × 'artifact-realize' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 383ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'artifact-realize' 全表审计原子性 > 同连接同步 sink throw 整库回滚 355ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'artifact-realize' 全表审计原子性 > 合法请求状态变更且审计恰一次  369ms
+   ✓ 'artifact-realize' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  363ms
+   ✓ 'artifact-realize' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  353ms
+   × 'adjust' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 364ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'adjust' 全表审计原子性 > 同连接同步 sink throw 整库回滚 349ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'adjust' 全表审计原子性 > 合法请求状态变更且审计恰一次  354ms
+   ✓ 'adjust' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  343ms
+   ✓ 'adjust' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  366ms
+   × 'withdraw' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 419ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'withdraw' 全表审计原子性 > 同连接同步 sink throw 整库回滚 295ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'withdraw' 全表审计原子性 > 合法请求状态变更且审计恰一次 268ms
+   ✓ 'withdraw' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  350ms
+   ✓ 'withdraw' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  353ms
+   × 'space-create' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 350ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'space-create' 全表审计原子性 > 同连接同步 sink throw 整库回滚 333ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'space-create' 全表审计原子性 > 合法请求状态变更且审计恰一次  330ms
+   ✓ 'space-create' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  337ms
+   ✓ 'space-create' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  368ms
+   × 'space-rename' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 360ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'space-rename' 全表审计原子性 > 同连接同步 sink throw 整库回滚 376ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'space-rename' 全表审计原子性 > 合法请求状态变更且审计恰一次  374ms
+   ✓ 'space-rename' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  324ms
+   ✓ 'space-rename' 全表审计原子性 > 同文件不同连接也在任何写前拒绝 276ms
+   × 'space-delete' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 261ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'space-delete' 全表审计原子性 > 同连接同步 sink throw 整库回滚 320ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'space-delete' 全表审计原子性 > 合法请求状态变更且审计恰一次  328ms
+   ✓ 'space-delete' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  347ms
+   ✓ 'space-delete' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  358ms
+   × 'space-assign' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 366ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'space-assign' 全表审计原子性 > 同连接同步 sink throw 整库回滚 355ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'space-assign' 全表审计原子性 > 合法请求状态变更且审计恰一次  359ms
+   ✓ 'space-assign' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  333ms
+   ✓ 'space-assign' 全表审计原子性 > 同文件不同连接也在任何写前拒绝 224ms
+   × 'lane-create' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 226ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'lane-create' 全表审计原子性 > 同连接同步 sink throw 整库回滚 240ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'lane-create' 全表审计原子性 > 合法请求状态变更且审计恰一次  302ms
+   ✓ 'lane-create' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  351ms
+   ✓ 'lane-create' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  332ms
+   × 'retire' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 353ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'retire' 全表审计原子性 > 同连接同步 sink throw 整库回滚 359ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'retire' 全表审计原子性 > 合法请求状态变更且审计恰一次 244ms
+   ✓ 'retire' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝 196ms
+   ✓ 'retire' 全表审计原子性 > 同文件不同连接也在任何写前拒绝 219ms
+   × 'unretire' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 227ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'unretire' 全表审计原子性 > 同连接同步 sink throw 整库回滚 207ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'unretire' 全表审计原子性 > 合法请求状态变更且审计恰一次 205ms
+   ✓ 'unretire' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝 197ms
+   ✓ 'unretire' 全表审计原子性 > 同文件不同连接也在任何写前拒绝 210ms
+   × 'redo' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚 203ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × 'redo' 全表审计原子性 > 同连接同步 sink throw 整库回滚 206ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 'redo' 全表审计原子性 > 合法请求状态变更且审计恰一次 209ms
+   ✓ 'redo' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝 219ms
+   ✓ 'redo' 全表审计原子性 > 同文件不同连接也在任何写前拒绝 208ms
+   × archive 的 activation 写入故障不能吞掉或部分提交 190ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   × abandon 的 activation 写入故障不能吞掉或部分提交 199ms
+     → expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+   ✓ 只读与 redo preview 不要求写事务能力 191ms
+   ✓ create 可选 direction 失败仍按原语义忽略，审计必提交 207ms
+   ✓ fork 可选 direction 失败仍按原语义忽略，审计必提交 189ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 36 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/focus-api-audit-atomic.test.ts > 'create' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'archive' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'abandon' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'fork' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'reopen' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'artifact-create' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'artifact-realize' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'adjust' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'withdraw' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'space-create' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'space-rename' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'space-delete' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'space-assign' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'lane-create' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'retire' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'unretire' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'redo' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚
+AssertionError: expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+
+- Expected
++ Received
+
+@@ -65,11 +65,11 @@
+    ],
+    "memory_fts_docsize": [],
+    "memory_fts_idx": [],
+    "pending_confirmations": [],
+    "personal_context_clock": [
+-     "{\"singleton\":1,\"high_water\":1791598373120}",
++     "{\"singleton\":1,\"high_water\":1791598373149}",
+    ],
+    "personal_context_event_bindings": [],
+    "personal_context_event_mappings": [],
+    "personal_context_event_stream": [],
+    "personal_context_event_stream_identity": [
+
+ ❯ test/focus-api-audit-atomic.test.ts:75:24
+     73|     let out: ReturnType<typeof entry.call> | undefined;
+     74|     try { out = entry.call(s, createSqliteAuditSink(fx.db)); } catch {…
+     75|     expect(snapshot()).toEqual(before);
+       |                        ^
+     76|     expect(out?.status).toBe(409);
+     77|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/36]⎯
+
+ FAIL  test/focus-api-audit-atomic.test.ts > 'create' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'archive' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'abandon' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'fork' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'reopen' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'artifact-create' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'artifact-realize' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'adjust' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'withdraw' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'space-create' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'space-rename' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'space-delete' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'space-assign' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'lane-create' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'retire' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'unretire' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+ FAIL  test/focus-api-audit-atomic.test.ts > 'redo' 全表审计原子性 > 同连接同步 sink throw 整库回滚
+AssertionError: expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+
+- Expected
++ Received
+
+@@ -65,11 +65,11 @@
+    ],
+    "memory_fts_docsize": [],
+    "memory_fts_idx": [],
+    "pending_confirmations": [],
+    "personal_context_clock": [
+-     "{\"singleton\":1,\"high_water\":1791598373427}",
++     "{\"singleton\":1,\"high_water\":1791598373446}",
+    ],
+    "personal_context_event_bindings": [],
+    "personal_context_event_mappings": [],
+    "personal_context_event_stream": [],
+    "personal_context_event_stream_identity": [
+
+ ❯ test/focus-api-audit-atomic.test.ts:81:71
+     79|     const s = setup(entry.kind); const before = snapshot(); const base…
+     80|     const audit: AuditSink = { sharesSqlite: (db) => base.sharesSqlite…
+     81|     expect(entry.call(s, audit).status).toBe(409); expect(snapshot()).…
+       |                                                                       ^
+     82|   });
+     83|   it("合法请求状态变更且审计恰一次", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/36]⎯
+
+ FAIL  test/focus-api-audit-atomic.test.ts > archive 的 activation 写入故障不能吞掉或部分提交
+ FAIL  test/focus-api-audit-atomic.test.ts > abandon 的 activation 写入故障不能吞掉或部分提交
+AssertionError: expected { Object (action_execution_bindings, approvals, ...) } to deeply equal { Object (action_execution_bindings, approvals, ...) }
+
+- Expected
++ Received
+
+@@ -65,11 +65,11 @@
+    ],
+    "memory_fts_docsize": [],
+    "memory_fts_idx": [],
+    "pending_confirmations": [],
+    "personal_context_clock": [
+-     "{\"singleton\":1,\"high_water\":1791598399927}",
++     "{\"singleton\":1,\"high_water\":1791598399944}",
+    ],
+    "personal_context_event_bindings": [],
+    "personal_context_event_mappings": [],
+    "personal_context_event_stream": [],
+    "personal_context_event_stream_identity": [
+
+ ❯ test/focus-api-audit-atomic.test.ts:108:52
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/36]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  36 failed | 249 passed (285)
+   Start at  10:12:50
+   Duration  30.68s (transform 1.70s, setup 11.75s, collect 3.74s, tests 90.72s, environment 3ms, prepare 1.82s)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run focus test/storage-migration-v5.test.ts
+{"report": "20261010T021248556051Z-clock-native-regression.json", "exitCode": 1, "sourceChanged": false}

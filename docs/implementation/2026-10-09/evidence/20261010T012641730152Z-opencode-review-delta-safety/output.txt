@@ -1,0 +1,43 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w09-opencode-review-fixes-development/safety.test.ts (3 tests | 2 failed) 105ms
+   × UPGRADE.T08.929 inactive invocation/history erasure authenticates all envelopes and preserves another Case 62ms
+   × UPGRADE.T08.930 corrupt inactive residual rejects entire Case deletion transaction 38ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-opencode-review-fixes-development/safety.test.ts > UPGRADE.T08.929 inactive invocation/history erasure authenticates all envelopes and preserves another Case
+ClientError: 恢复口令需为 12–1024 字节，建议使用随机长口令
+ ❯ derive artifacts/w09-opencode-review-fixes-development/overlay/apps/gateway/src/adapters/sqlite/personal-vault.ts:42:111
+     40| }
+     41| function derive(passphrase: string, salt: string): Promise<Buffer> {
+     42|   if (typeof passphrase !== "string" || passphrase.length < 12 || Buff…
+       |                                                                                                               ^
+     43|   return new Promise((resolve, reject) => scrypt(passphrase, Buffer.fr…
+     44|     { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (error, key) =…
+ ❯ PersonalVault.initialize artifacts/w09-opencode-review-fixes-development/overlay/apps/gateway/src/adapters/sqlite/personal-vault.ts:165:24
+ ❯ artifacts/w09-opencode-review-fixes-development/safety.test.ts:10:76
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  artifacts/w09-opencode-review-fixes-development/safety.test.ts > UPGRADE.T08.930 corrupt inactive residual rejects entire Case deletion transaction
+ClientError: 恢复口令需为 12–1024 字节，建议使用随机长口令
+ ❯ derive artifacts/w09-opencode-review-fixes-development/overlay/apps/gateway/src/adapters/sqlite/personal-vault.ts:42:111
+     40| }
+     41| function derive(passphrase: string, salt: string): Promise<Buffer> {
+     42|   if (typeof passphrase !== "string" || passphrase.length < 12 || Buff…
+       |                                                                                                               ^
+     43|   return new Promise((resolve, reject) => scrypt(passphrase, Buffer.fr…
+     44|     { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (error, key) =…
+ ❯ PersonalVault.initialize artifacts/w09-opencode-review-fixes-development/overlay/apps/gateway/src/adapters/sqlite/personal-vault.ts:165:24
+ ❯ artifacts/w09-opencode-review-fixes-development/safety.test.ts:21:76
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 2 passed (4)
+   Start at  09:26:45
+   Duration  1.77s (transform 363ms, setup 0ms, import 1.06s, tests 300ms, environment 0ms)
+

@@ -1,0 +1,24 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w09-opencode-independent-review/erasure-residual.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-opencode-independent-review/erasure-residual.test.ts [ artifacts/w09-opencode-independent-review/erasure-residual.test.ts ]
+Error: Cannot find module './personal-human-rotation-suppression.js' imported from C:/WorkSpace/Octoooo/artifacts/w09-opencode-review-fixes-development/overlay/apps/gateway/src/adapters/sqlite/personal-vault.ts
+ ❯ artifacts/w09-opencode-review-fixes-development/overlay/apps/gateway/src/adapters/sqlite/personal-vault.ts:1:1
+      1| import {rejectRotatedErasedHumanSource} from "./personal-human-rotatio…
+       | ^
+      2| import {eraseMandateActivationMaterial} from "./mandate-activation-cle…
+      3| import { erasePersonalDataScope } from "./personal-data-cleanup.js";
+ ❯ artifacts/w09-opencode-independent-review/erasure-residual.test.ts:4:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 passed (1)
+   Start at  09:25:07
+   Duration  998ms (transform 179ms, setup 0ms, import 267ms, tests 193ms, environment 0ms)
+

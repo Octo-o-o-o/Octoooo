@@ -1,0 +1,2 @@
+[ok] public-tree-privacy scanned=2403 binary=113 excluded=0 hits=0
+{"report": "20261010T030143009725Z-registry-evidence-privacy.json", "exitCode": 0, "sourceChanged": false}

@@ -1,0 +1,130 @@
+[96mapps/gateway/src/adapters/sqlite/attention.ts[0m:[93m1[0m:[93m28[0m - [91merror[0m[90m TS1261: [0mAlready included file name 'C:/WorkSpace/Octoooo/apps/gateway/src/store.ts' differs from file name 'c:/workspace/octoooo/apps/gateway/src/store.ts' only in casing.
+  The file is in the program because:
+    Imported via "../../store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/adapters/sqlite/attention.ts'
+    Imported via "./store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/agent-attention.ts'
+    Imported via "./store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/events.ts'
+    Imported via "../../store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/adapters/sqlite/sources.ts'
+    Imported via "./store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/source-observations.ts'
+    Imported via "../../store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/adapters/sqlite/authorization.ts'
+    Imported via "./store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/authorization.ts'
+    Imported via "./store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/attention-intents.ts'
+    Imported via "../../store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/adapters/sqlite/usage.ts'
+    Imported via "./store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/usage-facts.ts'
+    Imported via "../../store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/adapters/sqlite/push.ts'
+    Imported via "./store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/native-push.ts'
+    Imported via "./store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/quota.ts'
+    Imported via "../../store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/adapters/sqlite/source-delivery.ts'
+    Imported via "../../store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/adapters/sqlite/sync.ts'
+    Imported via "../store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/gateway/composition.ts'
+    Imported via "../../store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/channels/feishu/channel.ts'
+    Imported via "./store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/routing.ts'
+    Imported via "./store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/sync.ts'
+    Imported via "./store.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts'
+    Root file specified for compilation
+    Root file specified for compilation
+  File is ECMAScript module because 'C:/WorkSpace/Octoooo/apps/gateway/package.json' has field "type" with value "module"
+
+[7m1[0m import type { Store } from "../../store.js";
+[7m [0m [91m                           ~~~~~~~~~~~~~~~~[0m
+
+  [96mapps/gateway/src/agent-attention.ts[0m:[93m3[0m:[93m28[0m
+    [7m3[0m import type { Store } from "./store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/events.ts[0m:[93m19[0m:[93m28[0m
+    [7m19[0m import type { Store } from "./store.js";
+    [7m  [0m [96m                           ~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/adapters/sqlite/sources.ts[0m:[93m1[0m:[93m28[0m
+    [7m1[0m import type { Store } from "../../store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/source-observations.ts[0m:[93m4[0m:[93m28[0m
+    [7m4[0m import type { Store } from "./store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/adapters/sqlite/authorization.ts[0m:[93m1[0m:[93m28[0m
+    [7m1[0m import type { Store } from "../../store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/authorization.ts[0m:[93m3[0m:[93m28[0m
+    [7m3[0m import type { Store } from "./store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/attention-intents.ts[0m:[93m4[0m:[93m28[0m
+    [7m4[0m import type { Store } from "./store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/adapters/sqlite/usage.ts[0m:[93m1[0m:[93m28[0m
+    [7m1[0m import type { Store } from "../../store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/usage-facts.ts[0m:[93m3[0m:[93m28[0m
+    [7m3[0m import type { Store } from "./store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/adapters/sqlite/push.ts[0m:[93m1[0m:[93m28[0m
+    [7m1[0m import type { Store } from "../../store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/native-push.ts[0m:[93m3[0m:[93m28[0m
+    [7m3[0m import type { Store } from "./store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/quota.ts[0m:[93m4[0m:[93m28[0m
+    [7m4[0m import type { Store } from "./store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/adapters/sqlite/source-delivery.ts[0m:[93m2[0m:[93m28[0m
+    [7m2[0m import type { Store } from "../../store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/adapters/sqlite/sync.ts[0m:[93m1[0m:[93m28[0m
+    [7m1[0m import type { Store } from "../../store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/gateway/composition.ts[0m:[93m62[0m:[93m28[0m
+    [7m62[0m import type { Store } from "../store.js";
+    [7m  [0m [96m                           ~~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/channels/feishu/channel.ts[0m:[93m1[0m:[93m28[0m
+    [7m1[0m import type { Store } from "../../store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/routing.ts[0m:[93m3[0m:[93m28[0m
+    [7m3[0m import type { Store } from "./store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/sync.ts[0m:[93m3[0m:[93m28[0m
+    [7m3[0m import type { Store } from "./store.js";
+    [7m [0m [96m                           ~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/gateway.ts[0m:[93m90[0m:[93m23[0m
+    [7m90[0m import { Store } from "./store.js";
+    [7m  [0m [96m                      ~~~~~~~~~~~~[0m
+    File is included via import here.
+[96mapps/gateway/src/gateway.ts[0m:[93m1[0m:[93m36[0m - [91merror[0m[90m TS1261: [0mAlready included file name 'C:/WorkSpace/Octoooo/apps/gateway/src/runtime-writer-lease.ts' differs from file name 'c:/workspace/octoooo/apps/gateway/src/runtime-writer-lease.ts' only in casing.
+  The file is in the program because:
+    Imported via "./runtime-writer-lease.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts'
+    Root file specified for compilation
+  File is ECMAScript module because 'C:/WorkSpace/Octoooo/apps/gateway/package.json' has field "type" with value "module"
+
+[7m1[0m import { RuntimeWriterLease } from "./runtime-writer-lease.js";
+[7m [0m [91m                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/index.ts[0m:[93m3[0m:[93m25[0m - [91merror[0m[90m TS1261: [0mAlready included file name 'C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts' differs from file name 'c:/workspace/octoooo/apps/gateway/src/gateway.ts' only in casing.
+  The file is in the program because:
+    Root file specified for compilation
+    Imported via "./gateway.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/index.ts'
+    Imported via "./gateway.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/installer.ts'
+    Root file specified for compilation
+  File is ECMAScript module because 'C:/WorkSpace/Octoooo/apps/gateway/package.json' has field "type" with value "module"
+
+[7m3[0m import { Gateway } from "./gateway.js";
+[7m [0m [91m                        ~~~~~~~~~~~~~~[0m
+
+  [96mapps/gateway/src/installer.ts[0m:[93m10[0m:[93m25[0m
+    [7m10[0m import { Gateway } from "./gateway.js";
+    [7m  [0m [96m                        ~~~~~~~~~~~~~~[0m
+    File is included via import here.
+
+{"overlayFiles":3,"diagnostics":3,"formalEmit":false}

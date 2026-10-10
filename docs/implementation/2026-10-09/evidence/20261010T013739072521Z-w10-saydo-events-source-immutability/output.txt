@@ -1,0 +1,16 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-peer.test.ts (3 tests) 32ms
+ ✓ test/personal-context-source.test.ts (2 tests) 557ms
+ ✓ test/personal-context-journal.test.ts (4 tests) 512ms
+   ✓ UPGRADE.T08.056 实际库重开保留 unknown，重复提交和只读对账都不发送  321ms
+ ✓ test/personal-context-events.test.ts (5 tests) 1173ms
+   ✓ UPGRADE.T08.063 真实终态事件保留空来源会话且不会复活Focus执行权  324ms
+
+ Test Files  4 passed (4)
+      Tests  14 passed (14)
+   Start at  09:38:10
+   Duration  7.05s (transform 1.21s, setup 17.45s, collect 1.24s, tests 2.27s, environment 1ms, prepare 2.55s)
+
+{"report": "20261010T013743473861Z-events-source-immutability.json", "exitCode": 0, "sourceChanged": false}

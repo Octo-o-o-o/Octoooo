@@ -1,0 +1,115 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts (10 tests | 4 failed) 1389ms
+   × UPGRADE.T06.195 real TLS relay writes through sole Dispatch and cannot replay 158ms
+   × UPGRADE.T06.196 authority revoked during DNS preparation never sends upstream bytes 154ms
+   × UPGRADE.T06.197 invalid TLS peer and arbitrary path never release model bytes 153ms
+   × UPGRADE.T06.416 actual SQLite consumed permit, sole stdio writer and software native child reach real TLS once 151ms
+ ❯ artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-pairing-tunnel.test.ts (3 tests | 2 failed) 27ms
+   × UPGRADE.T06.400 actual end-to-end TLS auth tunnel restricts SNI and closes on pairing cancellation 16ms
+   × UPGRADE.T06.410 real TLS client with alternate SNI never reaches the fixed upstream 7ms
+{"nativeSsePayloadType":"object","event":"message","idPresent":false}
+ ❯ artifacts/w09-w13-w14-root-integration/candidate/tests/opencode-task-owner-http.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-w13-w14-root-integration/candidate/tests/opencode-task-owner-http.test.ts [ artifacts/w09-w13-w14-root-integration/candidate/tests/opencode-task-owner-http.test.ts ]
+Error: ENOENT: no such file or directory, open 'C:\WorkSpace\Octoooo\artifacts\w09-w13-w14-root-integration\candidate\protocol\docs\contracts\activity.schema.json'
+ ❯ artifacts/w09-w13-w14-root-integration/candidate/protocol/src/owner-schema-runtime.ts:10:54
+
+ ❯ protocol/src/owner-contracts.ts:1:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts > UPGRADE.T06.195 real TLS relay writes through sole Dispatch and cannot replay
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture artifacts/w09-w13-w14-root-integration/candidate/tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tlsFixture artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts:49:19
+ ❯ artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts:65:102
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts > UPGRADE.T06.196 authority revoked during DNS preparation never sends upstream bytes
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture artifacts/w09-w13-w14-root-integration/candidate/tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tlsFixture artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts:49:19
+ ❯ artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts:66:108
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts > UPGRADE.T06.197 invalid TLS peer and arbitrary path never release model bytes
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture artifacts/w09-w13-w14-root-integration/candidate/tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tlsFixture artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts:49:19
+ ❯ artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts:67:102
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts > UPGRADE.T06.416 actual SQLite consumed permit, sole stdio writer and software native child reach real TLS once
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture artifacts/w09-w13-w14-root-integration/candidate/tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tlsFixture artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts:49:19
+ ❯ artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-dispatch-delivery.test.ts:73:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-pairing-tunnel.test.ts > UPGRADE.T06.400 actual end-to-end TLS auth tunnel restricts SNI and closes on pairing cancellation
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture artifacts/w09-w13-w14-root-integration/candidate/tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-pairing-tunnel.test.ts:10:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-pairing-tunnel.test.ts > UPGRADE.T06.410 real TLS client with alternate SNI never reaches the fixed upstream
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture artifacts/w09-w13-w14-root-integration/candidate/tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ artifacts/w09-w13-w14-root-integration/candidate/tests/w13-controlled-pairing-tunnel.test.ts:32:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  3 failed | 18 passed (21)
+      Tests  6 failed | 54 passed (60)
+   Start at  09:28:16
+   Duration  46.34s (transform 2.85s, setup 494ms, import 15.04s, tests 23.95s, environment 2ms)
+

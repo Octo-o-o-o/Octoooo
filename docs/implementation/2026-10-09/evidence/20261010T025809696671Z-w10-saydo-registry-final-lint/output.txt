@@ -1,0 +1,10 @@
+
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon\test\personal-context-peer.test.ts
+  0:0  warning  File ignored because no matching configuration was supplied
+
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon\test\personal-context-registry.test.ts
+  0:0  warning  File ignored because no matching configuration was supplied
+
+✖ 2 problems (0 errors, 2 warnings)
+
+{"report": "20261010T025813073642Z-registry-final-lint.json", "exitCode": 0, "sourceChanged": false}

@@ -1,0 +1,17 @@
+$ eslint .
+
+C:\WorkSpace\Octoooo\tests\w13-software-native-trial-child.cjs
+  2:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:12  error  'require' is not defined                 no-undef
+  2:42  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:42  error  'require' is not defined                 no-undef
+  3:19  error  'process' is not defined                 no-undef
+  3:83  error  'process' is not defined                 no-undef
+  4:19  error  'process' is not defined                 no-undef
+  5:33  error  'process' is not defined                 no-undef
+  6:5   error  'Buffer' is not defined                  no-undef
+  6:35  error  'process' is not defined                 no-undef
+
+✖ 10 problems (10 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

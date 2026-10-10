@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w13-native-clients-development/personal-device-http.test.ts (3 tests | 2 failed) 29ms
+   × UPGRADE.T10.310 real node paired device receives only explicit summary 18ms
+   × UPGRADE.T10.310 real fastify paired device receives only explicit summary 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w13-native-clients-development/personal-device-http.test.ts > UPGRADE.T10.310 real node paired device receives only explicit summary
+ FAIL  artifacts/w13-native-clients-development/personal-device-http.test.ts > UPGRADE.T10.310 real fastify paired device receives only explicit summary
+Error: 持久化目录权限过宽
+ ❯ assertExistingDedicatedDirectory apps/gateway/src/private-fs.ts:514:11
+    512|   }
+    513|   if (fileMode(inspected.stats) !== PRIVATE_DIR_MODE) {
+    514|     throw new Error("持久化目录权限过宽");
+       |           ^
+    515|   }
+    516|   assertOwnerAccess(inspected.canonical, OWNER_DIR_ACCESS, "owner 权限不足…
+ ❯ assertDedicatedDirectoryOrCreatable apps/gateway/src/private-fs.ts:523:5
+ ❯ assertPersistentRuntimePaths apps/gateway/src/private-fs.ts:790:3
+ ❯ new Gateway artifacts/w13-native-clients-development/overlay/apps/gateway/src/gateway.ts:273:5
+ ❯ r6Gateway tests/helpers/r6-gateway.ts:27:19
+ ❯ artifacts/w13-native-clients-development/personal-device-http.test.ts:8:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 8 passed (10)
+   Start at  10:22:16
+   Duration  9.84s (transform 2.48s, setup 0ms, import 8.31s, tests 1.09s, environment 0ms)
+

@@ -1,0 +1,50 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ❯ test/personal-context-registry.test.ts (6 tests | 1 failed) 676ms
+   ✓ UPGRADE.T08.076 登记默认关闭，启用不授予任何操作许可且拒私钥输入 106ms
+   ✓ UPGRADE.T08.077 暂停原子撤销许可，同key新登记不复活旧挑战或句柄 64ms
+   ✓ UPGRADE.T08.078 精确Case及方法许可不升级，篡改身份与SQL权限扩范围均拒绝 58ms
+   ✓ UPGRADE.T08.079 物理库重开不恢复peer会话，过期后回拨仍拒且允许收紧 216ms
+   × UPGRADE.T08.080 真实HTTP登记入口复用本机CAP及Host来源门，不接受peer自报Owner 150ms
+     → expected 200 to be 403 // Object.is equality
+   ✓ UPGRADE.T08.081 正文在途撤销本机身份后最终写入拒绝，审计不假记成功 61ms
+ ✓ test/personal-context-events.test.ts (13 tests) 3206ms
+ ✓ test/focus-migration.test.ts (6 tests) 1638ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > v4-era 老库追赶到最新:Focus 表齐,sessions 两列,幂等再 open  417ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > v19→v20 additive:pending/artifacts/spaces/task_context/needs/space_id/forked_from  432ms
+ ✓ test/personal-context-journal.test.ts (4 tests) 472ms
+ ✓ test/focus-rebuild-migration.test.ts (3 tests) 498ms
+ ✓ test/personal-context-peer.test.ts (3 tests) 29ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/personal-context-registry.test.ts > UPGRADE.T08.080 真实HTTP登记入口复用本机CAP及Host来源门，不接受peer自报Owner
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ test/personal-context-registry.test.ts:129:31
+    127|     for (const headers of [{}, { "x-saydo-token": "peer-self-declared-…
+    128|       const response = await fetch(url, { method: "POST", headers: { "…
+    129|       expect(response.status).toBe(403);
+       |                               ^
+    130|     }
+    131|     expect(f.db.prepare("SELECT COUNT(*) n FROM personal_context_regis…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 34 passed (35)
+   Start at  10:43:03
+   Duration  14.51s (transform 957ms, setup 4.61s, collect 811ms, tests 6.52s, environment 2ms, prepare 977ms)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --maxWorkers=1 test/personal-context-registry.test.ts test/personal-context-peer.test.ts test/personal-context-journal.test.ts test/personal-context-events.test.ts test/focus-migration.test.ts test/focus-rebuild-migration.test.ts
+{"report": "20261010T024301355271Z-registry-real-owner-header.json", "exitCode": 1, "sourceChanged": false}

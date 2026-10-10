@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ✓ artifacts/w09-opencode-linux-scope-development/model-target.test.ts (3 tests) 7ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  10:38:49
+   Duration  391ms (transform 69ms, setup 0ms, import 142ms, tests 7ms, environment 0ms)
+

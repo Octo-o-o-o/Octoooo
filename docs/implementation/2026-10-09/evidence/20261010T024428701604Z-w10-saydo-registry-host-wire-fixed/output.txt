@@ -1,0 +1,18 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-registry.test.ts (6 tests) 552ms
+ ✓ test/personal-context-events.test.ts (13 tests) 2788ms
+ ✓ test/focus-migration.test.ts (6 tests) 1473ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > v4-era 老库追赶到最新:Focus 表齐,sessions 两列,幂等再 open  380ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > v19→v20 additive:pending/artifacts/spaces/task_context/needs/space_id/forked_from  357ms
+ ✓ test/focus-rebuild-migration.test.ts (3 tests) 435ms
+ ✓ test/personal-context-journal.test.ts (4 tests) 328ms
+ ✓ test/personal-context-peer.test.ts (3 tests) 16ms
+
+ Test Files  6 passed (6)
+      Tests  35 passed (35)
+   Start at  10:44:33
+   Duration  11.68s (transform 807ms, setup 3.65s, collect 629ms, tests 5.59s, environment 1ms, prepare 668ms)
+
+{"report": "20261010T024431998459Z-registry-host-wire-fixed.json", "exitCode": 0, "sourceChanged": false}

@@ -1,0 +1,4 @@
+Error: Unsafe executable source
+    at copyVerified (/mnt/c/WorkSpace/Octoooo/artifacts/w13-host-lifecycle-fixes/lifecycle-probe.cjs:11084:88)
+    at async _ControlledLinuxSession.start (/mnt/c/WorkSpace/Octoooo/artifacts/w13-host-lifecycle-fixes/lifecycle-probe.cjs:11171:7)
+    at async main (/mnt/c/WorkSpace/Octoooo/artifacts/w13-host-lifecycle-fixes/lifecycle-probe.cjs:12354:21)

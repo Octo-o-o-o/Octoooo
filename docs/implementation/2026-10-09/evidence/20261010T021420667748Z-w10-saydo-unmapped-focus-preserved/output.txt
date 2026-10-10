@@ -1,0 +1,159 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/focus-m3-live.test.ts (23 tests) 7071ms
+   ✓ C1 requestSuspend 门 > stage0 bypass;stage2 idle auto commit 后 session 终态  385ms
+   ✓ C1 requestSuspend 门 > stage1 present 后 session 仍 talking(零语义挂账)  333ms
+   ✓ C2 中断恢复 + V7② > 启动标记 talking session + active activation → interrupted  354ms
+   ✓ C2 中断恢复 + V7② > V7② pre-enumeration kill:下次重建 provisional  346ms
+   ✓ C2 中断恢复 + V7② > V7② 无转写分支如实声明  312ms
+   ✓ C2 中断恢复 + V7② > closed session 禁 rebuild  317ms
+   ✓ C4 RP 编译器+renderer V5 > actionable 层 asOf+sourceRefs≥1;renderer 幂等;冲突并列  332ms
+   ✓ C5 binding 生产接线 > A5 回归(codex v0.3 审):anchor 复核按签发 session 精确重读,换锚必拒、存量缺锚 fail-closed  323ms
+   ✓ C5 binding 生产接线 > hopper dormant:开关关不写;开则 bound  300ms
+   ✓ C6 shadow + task→obligation 映射 > binding 存在时 task_done → resolved(done)  318ms
+   ✓ C6 shadow + task→obligation 映射 > external_bootstrap 走 FocusWriteTx 被拒(canonical 写闸)  314ms
+ ✓ test/focus-conformance.test.ts (29 tests) 8689ms
+   ✓ Invariant matrix (28) > IM-05 resolutionEventId 同 Focus+合法 type  324ms
+   ✓ Invariant matrix (28) > IM-06 currentRevision=latest state  331ms
+   ✓ Invariant matrix (28) > IM-07 event payload 判别 schema+version  314ms
+   ✓ Invariant matrix (28) > IM-08 obligation waiting 需 waitingOn  315ms
+   ✓ Invariant matrix (28) > IM-09 resolved 必 resolutionEventId  325ms
+   ✓ Invariant matrix (28) > IM-10 unverified 不得 done  304ms
+   ✓ Invariant matrix (28) > IM-11 activation 一 session 一 active  326ms
+   ✓ Invariant matrix (28) > IM-14 UNIQUE(idempotency_key)  322ms
+   ✓ Invariant matrix (28) > IM-15..19 packet/binding 约束(假 digest 插入可存但 verify 拒;DELETE 拒;bound 无 ref 拒)  308ms
+   ✓ Invariant matrix (28) > IM-20 focus_events 禁 UPDATE/DELETE  312ms
+   ✓ Invariant matrix (28) > IM-24 双连接 dedupe  302ms
+   ✓ Conformance V1/V2/V4/V7 > V7① settlement 各 phase 恢复:无重复开户/无漏账/无 closed 未结算  324ms
+   ✓ resolver 合同补强 > closed 不静默 found  306ms
+ ✓ test/storage-migration-v5.test.ts (12 tests) 8993ms
+   ✓ DDL v5 追赶迁移(A1) > v4 老库 openDb 后:3 表 + 1 索引 + 6 列齐;migrations 记到 MIGRATIONS 尾项(不写死版本号)  687ms
+   ✓ DDL v5 追赶迁移(A1) > 手术容错:老库已被裸列手术(owner 现场形态)⇒ v5 探测跳过不炸,其余对象照补  700ms
+   ✓ DDL v5 追赶迁移(A1) > 批末 review A-1/B-1:老库同项目双 proposed + generic S3 行 ⇒ v9/v11 迁移收敛不炸  795ms
+   ✓ DDL v5 追赶迁移(A1) > 幂等:迁移后再次 openDb 不重放不炸(v5 已标)  769ms
+   ✓ DDL v5 追赶迁移(A1) > v14:存量 external local workspace 回填 canonical path，并补 session revision/event 表  747ms
+   ✓ DDL v5 追赶迁移(A1) > v15:存量库补 type 不可变写闸，pending 只允许首次定型  711ms
+   ✓ DDL v5 追赶迁移(A1) > v14:存量 managed workspace 越出 daemon-owned root 时 fail-closed  568ms
+   ✓ DDL v5 追赶迁移(A1) > v14:存量 exact/父子 workspace 冲突 fail-closed，不记录迁移版本  578ms
+   ✓ DDL v5 追赶迁移(A1) > 全链冒烟(dogfood 崩点复现面):建 session/插 turn -> pack 编译 -> readiness 落库,全不炸  737ms
+   ✓ DDL v5 追赶迁移(A1) > v30/v34:老库运行身份与计时完整性缺省未知，既有数值不损  749ms
+   ✓ RA-closeout · 带数据老库父表重建回归(code-review A-1/B-3/B-4:修复前升级即砖) > B-4(v10 路径):v4 老库带 sessions/tasks 引用行 ⇒ openDb 全量迁移不炸,行存活  746ms
+   ✓ RA-closeout · 带数据老库父表重建回归(code-review A-1/B-3/B-4:修复前升级即砖) > A-1(v12 路径):v11 库带已消费挑战+引用收据+孤儿挑战 ⇒ openDb 迁 v12 不炸;JOIN 回填真实值;孤儿删除+审计  1178ms
+ ✓ test/focus-services.test.ts (15 tests) 4324ms
+   ✓ B1 registry+resolver+lifecycle > lifecycle 全边 + 硬前置:带未结义务 close 拒;abandon 逐项 resolved;reopen 升 revision  302ms
+   ✓ B4 CloseSettlement > 枚举含用户问题+agent 承诺;store_transcript=false 降级  302ms
+   ✓ B4 CloseSettlement > confirmed → committed 挂账 + 原子关 activation;conflict 新行  310ms
+ ✓ test/focus-obligation-audit-atomic.test.ts (16 tests) 4311ms
+ ✓ test/focus-daily01.test.ts (22 tests) 5509ms
+   ✓ 任务级依赖 > 前置已满足 → set+woken 同事务,不留 waiting;已负向终态 → blocked  324ms
+   ✓ 任务级依赖 > 任务推进唤醒:accepted 条件在 review_approved_waiting_merge 醒;delivered 仅 task_done 醒  306ms
+ ✓ test/focus-batch3.test.ts (12 tests) 3136ms
+   ✓ activation 硬门(A-3) > switchAnchor 目标 archived 时零副作用(旧 activation 仍 active)  317ms
+   ✓ 唤醒矩阵 > done 唤醒清两列;abandoned 转 blocked 不改 needs;终态行不被改;幂等  313ms
+ ✓ test/focus-dependency-fence.test.ts (12 tests) 3381ms
+   ✓ 依赖清除权限与审计事务 > obligation 的实际 audit INSERT 故障回滚全部状态/事件  303ms
+   ✓ 依赖清除权限与审计事务 > task 的实际 audit INSERT 故障回滚全部状态/事件  301ms
+ ✓ test/personal-context-events.test.ts (13 tests) 4169ms
+   ✓ UPGRADE.T08.070 原生事件过期观察在回拨及重新打开数据库后保持  355ms
+   ✓ UPGRADE.T08.071 分页每次只使用一个已持久时间且后续到期不能回拨  304ms
+   ✓ UPGRADE.T08.072 业务与审计外层失败不回滚时钟且不残留旧scope  332ms
+   ✓ UPGRADE.T08.073 未接入时钟的原始嵌套事务拒绝映射捕获且原生事件回滚  317ms
+   ✓ UPGRADE.T08.074 绑定不可换Case或anchor且损坏旧投影仍拒绝披露  340ms
+   ✓ UPGRADE.T08.075 登记范围只能单调撤销且源捕获版本损坏拒绝  317ms
+   ✓ UPGRADE.T08.063 真实终态事件保留空来源会话且不会复活Focus执行权  342ms
+   ✓ UPGRADE.T08.066 源事件不可改写，伪造来源会话与损坏投影不能通过校验  317ms
+   ✓ UPGRADE.T08.067 已观察的披露到期不因墙钟回拨复活  314ms
+   ✓ UPGRADE.T08.069 跨Focus提交游标独立于各自原生seq且分页不跨映射  428ms
+ ✓ test/attention-ack-focus-list.test.ts (9 tests) 2812ms
+   ✓ attention ack + focus list projection > b) 同 task 先 green 被 ack,再 ready_for_review(橙) → GET 必含  306ms
+   ✓ attention ack + focus list projection > d) 橙色条目 POST ack → 409,ack 表无写入  311ms
+   ✓ attention ack + focus list projection > f) projectRefs 与 focus_project_refs 表内容一致  307ms
+   ✓ attention ack + focus list projection > g) 路由级:encodeURIComponent(id) 经 ackAttentionApi(decodeURIComponent) 成功  320ms
+ ✓ test/focus-expectations-v04d.test.ts (9 tests) 2882ms
+   ✓ ④d a) 三投影点初始化 + logical_key 稳定 > dispatch 包投影 acceptance+budget;artifact expected;obligation due  311ms
+   ✓ ④d e/g) ack 四合一 + CAS 失败保卡 > accepted 四合一:pending_ack→active、旧 active→superseded、事件+ledger+pending 清  326ms
+   ✓ ④d e/g) ack 四合一 + CAS 失败保卡 > CAS 失败释放预占保卡:pending 行仍在、pending_ack 仍 pending_ack  315ms
+   ✓ ④d f) dismissed 保留 / rejected supersede / withdraw > dismissed 保留 pending_ack;rejected 转 superseded;withdraw 写口  321ms
+   ✓ ④d h) dispatch 编译过滤 > pending_ack 不进编译;next_dispatch 默认排除  320ms
+   ✓ ④d i) 原子化 artifact create 行为不变 > create expected:行+事件同事务;失败无半态;成功可 list  326ms
+   ✓ ④d helpers > textHash16 与 logical_key 确定性  313ms
+ ✓ test/focus-migration.test.ts (6 tests) 2379ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > 全新库 openDb 后 Focus 表齐 + sessions 两列 + migrations 尾项=最新  303ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > v4-era 老库追赶到最新:Focus 表齐,sessions 两列,幂等再 open  727ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > v19→v20 additive:pending/artifacts/spaces/task_context/needs/space_id/forked_from  504ms
+   ✓ Focus DDL v16/v17/v18/v19/v20/v21/v22/v23/v24 > UNIQUE(focus_id,dedupe_key) / activation 单 active / settlement 活跃 partial unique  300ms
+ ✓ test/focus-write-tx.test.ts (7 tests) 1931ms
+   ✓ FocusWriteTx > createFocus + event seq=1 + currentRevision=0  310ms
+   ✓ FocusWriteTx > revision 强制 current+1;跳号/倒序拒(IM-22)  307ms
+ ✓ test/focus-timeline.test.ts (7 tests) 2104ms
+   ✓ focus timeline + activation transcript > a) 事件→item 映射:obligation_opened / artifact_realized / session_segment  350ms
+   ✓ focus timeline + activation transcript > b) 中断缺尾段 endTs=null(无 activation_closed)  309ms
+   ✓ focus timeline + activation transcript > c) cursor 分页:>limit 条无重无漏  324ms
+ ✓ test/focus-v04e-screen-a7-a6.test.ts (8 tests) 1508ms
+   ✓ ④e A6 会话生命周期(g) > ws 断开 → idle 定时器取消(不产生幽灵收尾)  336ms
+ ✓ test/personal-context-source.test.ts (2 tests) 576ms
+   ✓ UPGRADE.T08.061 原会话切走再切回，旧跨产品绑定不会随相同Focus复活  313ms
+ ✓ test/focus-rebuild-migration.test.ts (3 tests) 563ms
+ ✓ test/focus-stage0.test.ts (5 tests) 280ms
+ ✓ test/personal-context-peer.test.ts (3 tests) 29ms
+ ✓ test/personal-context-journal.test.ts (4 tests) 576ms
+ ✓ test/focus-api-audit-atomic.test.ts (90 tests) 27551ms
+   ✓ 'create' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚  367ms
+   ✓ 'create' 全表审计原子性 > 同连接同步 sink throw 整库回滚  334ms
+   ✓ 'create' 全表审计原子性 > 合法请求状态变更且审计恰一次  312ms
+   ✓ 'create' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  339ms
+   ✓ 'create' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  382ms
+   ✓ 'archive' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚  347ms
+   ✓ 'archive' 全表审计原子性 > 同连接同步 sink throw 整库回滚  366ms
+   ✓ 'archive' 全表审计原子性 > 合法请求状态变更且审计恰一次  379ms
+   ✓ 'archive' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  359ms
+   ✓ 'archive' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  341ms
+   ✓ 'abandon' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚  326ms
+   ✓ 'abandon' 全表审计原子性 > 同连接同步 sink throw 整库回滚  330ms
+   ✓ 'abandon' 全表审计原子性 > 合法请求状态变更且审计恰一次  394ms
+   ✓ 'abandon' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  330ms
+   ✓ 'abandon' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  329ms
+   ✓ 'fork' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚  347ms
+   ✓ 'fork' 全表审计原子性 > 同连接同步 sink throw 整库回滚  332ms
+   ✓ 'fork' 全表审计原子性 > 合法请求状态变更且审计恰一次  331ms
+   ✓ 'fork' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  309ms
+   ✓ 'fork' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  334ms
+   ✓ 'reopen' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚  331ms
+   ✓ 'reopen' 全表审计原子性 > 同连接同步 sink throw 整库回滚  333ms
+   ✓ 'reopen' 全表审计原子性 > 合法请求状态变更且审计恰一次  348ms
+   ✓ 'reopen' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  337ms
+   ✓ 'reopen' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  355ms
+   ✓ 'artifact-create' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  321ms
+   ✓ 'artifact-realize' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚  332ms
+   ✓ 'artifact-realize' 全表审计原子性 > 同连接同步 sink throw 整库回滚  328ms
+   ✓ 'artifact-realize' 全表审计原子性 > 合法请求状态变更且审计恰一次  315ms
+   ✓ 'artifact-realize' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  304ms
+   ✓ 'artifact-realize' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  341ms
+   ✓ 'adjust' 全表审计原子性 > 同连接同步 sink throw 整库回滚  315ms
+   ✓ 'withdraw' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚  329ms
+   ✓ 'space-create' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  329ms
+   ✓ 'space-rename' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚  327ms
+   ✓ 'space-rename' 全表审计原子性 > 同连接同步 sink throw 整库回滚  335ms
+   ✓ 'space-rename' 全表审计原子性 > 合法请求状态变更且审计恰一次  354ms
+   ✓ 'space-rename' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  333ms
+   ✓ 'space-rename' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  310ms
+   ✓ 'space-delete' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚  303ms
+   ✓ 'space-delete' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  321ms
+   ✓ 'space-assign' 全表审计原子性 > 合法请求状态变更且审计恰一次  346ms
+   ✓ 'space-assign' 全表审计原子性 > 未知和文件 sink 在任何写前拒绝  328ms
+   ✓ 'space-assign' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  322ms
+   ✓ 'lane-create' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚  376ms
+   ✓ 'lane-create' 全表审计原子性 > 同连接同步 sink throw 整库回滚  362ms
+   ✓ 'retire' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚  349ms
+   ✓ 'retire' 全表审计原子性 > 同连接同步 sink throw 整库回滚  349ms
+   ✓ 'retire' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  312ms
+   ✓ 'unretire' 全表审计原子性 > 真实 SQLite audit INSERT ABORT 整库回滚  329ms
+   ✓ 'unretire' 全表审计原子性 > 同文件不同连接也在任何写前拒绝  335ms
+
+ Test Files  21 passed (21)
+      Tests  307 passed (307)
+   Start at  10:14:26
+   Duration  30.46s (transform 1.92s, setup 14.20s, collect 4.42s, tests 92.77s, environment 4ms, prepare 2.62s)
+
+{"report": "20261010T021424715281Z-unmapped-focus-preserved.json", "exitCode": 0, "sourceChanged": false}

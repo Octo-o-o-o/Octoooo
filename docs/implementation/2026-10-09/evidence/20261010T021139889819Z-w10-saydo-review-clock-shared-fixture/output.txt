@@ -1,0 +1,18 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-peer.test.ts (3 tests) 28ms
+ ✓ test/personal-context-journal.test.ts (4 tests) 631ms
+   ✓ UPGRADE.T08.056 实际库重开保留 unknown，重复提交和只读对账都不发送  475ms
+ ✓ test/personal-context-source.test.ts (2 tests) 913ms
+   ✓ UPGRADE.T08.061 原会话切走再切回，旧跨产品绑定不会随相同Focus复活  506ms
+   ✓ UPGRADE.T08.062 原生权威与生命周期拒绝不被正确revision冒充  403ms
+ ✓ test/personal-context-events.test.ts (13 tests) 3067ms
+   ✓ UPGRADE.T08.070 原生事件过期观察在回拨及重新打开数据库后保持  631ms
+
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
+   Start at  10:11:45
+   Duration  5.90s (transform 872ms, setup 7.80s, collect 1.14s, tests 4.64s, environment 1ms, prepare 552ms)
+
+{"report": "20261010T021143905441Z-review-clock-shared-fixture.json", "exitCode": 0, "sourceChanged": false}

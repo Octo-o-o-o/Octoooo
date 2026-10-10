@@ -1,0 +1,37 @@
+{
+  "archive": "docs/implementation/2026-10-09/evidence/w09-w13-w14-integration/integration-20261010T025907Z.zip",
+  "sha256": "e2c307c3965aa5efddac338d21e775a58c37158a373cd2028c25849fda142eb8",
+  "sourceFiles": 127,
+  "packages": [
+    {
+      "path": "docs/implementation/2026-10-09/evidence/w09-w13-w14-integration/w09-opencode-task-66-review.zip",
+      "sha256": "90d60f7c9c0174f57cb8554731c4814d4617fc6ecfa7ce5c81a47428478c28c3",
+      "bytes": 6296934
+    },
+    {
+      "path": "docs/implementation/2026-10-09/evidence/w09-w13-w14-integration/w13-codex-linux-controlled-frozen.zip",
+      "sha256": "954e130c63a1c04844d68c7ed064fda50b3832c688b5c36613bd38d6d1d2a09d",
+      "bytes": 284750
+    },
+    {
+      "path": "docs/implementation/2026-10-09/evidence/w09-w13-w14-integration/w14-restore-supervisor-merge-ready-20261010T011735400753Z.zip",
+      "sha256": "acf1afc279be3b057d49bc1555fb74566ff7ae623b12a90085ce7ccd7184f092",
+      "bytes": 5213988
+    },
+    {
+      "path": "docs/implementation/2026-10-09/evidence/w09-w13-w14-integration/w09-opencode-review-fixes.zip",
+      "sha256": "b7ea401e3a91092356d8e0f22de7ede7ea8a3010a6f4e16384c08f3720b02158",
+      "bytes": 47991
+    },
+    {
+      "path": "docs/implementation/2026-10-09/evidence/w09-w13-w14-integration/w13-lifecycle-fixes.zip",
+      "sha256": "97a2930ce5743f252bf85122d604a98e8a5210e829555e94aa9798382c14fbf3",
+      "bytes": 484467
+    },
+    {
+      "path": "docs/implementation/2026-10-09/evidence/w09-w13-w14-integration/w14-prestore-lease-fix-frozen-20261010T014403541249Z.zip",
+      "sha256": "427fae66d2d5afafe0009c9e31758db632c4c8d17eba30bb00d555ee9cc201dc",
+      "bytes": 84616
+    }
+  ]
+}

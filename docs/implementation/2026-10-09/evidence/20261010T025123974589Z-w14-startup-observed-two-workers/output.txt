@@ -1,0 +1,56 @@
+{"kind": "diagnostic_only", "preloadSHA256": "e164fdd6cc53b6b0a0b0c152bc351e5b20bd5b29cdef20dcb4af0b9582de8e6b", "traceDirectory": "C:\\WorkSpace\\Octoooo\\artifacts\\w14-startup-diagnostics\\20261010T025126Z", "note": "Explicit fixed test-only preload; not normal gate acceptance. No timeout or production behavior change."}
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-audit"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-sqlite-audit"}
+{"level":"error","event":"gateway.internal","message":"injected-sqlite-audit"}
+
+ Test Files  2 passed (2)
+      Tests  226 passed | 1 skipped (227)
+   Start at  10:51:27
+   Duration  37.19s (transform 4.34s, setup 308ms, import 14.40s, tests 53.30s, environment 0ms)
+
+{"trace": "10172.jsonl", "sha256": "97efd8e5abeb999a5e5c44d8e157a4c48ad2f086654dce64f61dd546ace91604", "bytes": 174}
+{"event":"preload","pid":10172,"elapsedMs":0,"cpu":{"user":46000,"system":0}}
+{"event":"gateway.started","pid":10172,"elapsedMs":3552,"cpu":{"user":3453000,"system":921000}}
+
+{"trace": "15720.jsonl", "sha256": "fde3b1e56f8b2d9e9e8928f01162a51d9f96dcf5271c78e1278f04143d52a561", "bytes": 266}
+{"event":"preload","pid":15720,"elapsedMs":0,"cpu":{"user":46000,"system":46000}}
+{"event":"heartbeat","pid":15720,"elapsedMs":2405,"cpu":{"user":2703000,"system":734000}}
+{"event":"exit","pid":15720,"elapsedMs":2415,"cpu":{"user":2703000,"system":734000},"code":1}
+
+{"trace": "18076.jsonl", "sha256": "263b062885cb67c880315934ec6331ef58f8c68213db1e7b2bb41d6d7b4cb601", "bytes": 266}
+{"event":"preload","pid":18076,"elapsedMs":0,"cpu":{"user":46000,"system":31000}}
+{"event":"heartbeat","pid":18076,"elapsedMs":2591,"cpu":{"user":3078000,"system":859000}}
+{"event":"exit","pid":18076,"elapsedMs":2602,"cpu":{"user":3156000,"system":859000},"code":1}
+
+{"trace": "26488.jsonl", "sha256": "3be45314b66390736242062fa9cd58e85c281c9d308da5014e276631fb69fb01", "bytes": 266}
+{"event":"preload","pid":26488,"elapsedMs":0,"cpu":{"user":78000,"system":15000}}
+{"event":"heartbeat","pid":26488,"elapsedMs":2660,"cpu":{"user":3156000,"system":828000}}
+{"event":"exit","pid":26488,"elapsedMs":2669,"cpu":{"user":3156000,"system":828000},"code":1}
+
+{"trace": "26524.jsonl", "sha256": "6952bbf8c91677bb5d68238b533322a0bc7ed710bb810c5bade0abff6f56cc90", "bytes": 266}
+{"event":"preload","pid":26524,"elapsedMs":0,"cpu":{"user":78000,"system":15000}}
+{"event":"heartbeat","pid":26524,"elapsedMs":2538,"cpu":{"user":3250000,"system":625000}}
+{"event":"exit","pid":26524,"elapsedMs":2549,"cpu":{"user":3265000,"system":625000},"code":1}
+
+{"trace": "32888.jsonl", "sha256": "63a38ad2fd3c38d485f4533b8d331b51fc410373eac56f8bbd30e5aab6ef2fec", "bytes": 266}
+{"event":"preload","pid":32888,"elapsedMs":0,"cpu":{"user":46000,"system":31000}}
+{"event":"heartbeat","pid":32888,"elapsedMs":2371,"cpu":{"user":2828000,"system":718000}}
+{"event":"exit","pid":32888,"elapsedMs":2378,"cpu":{"user":2828000,"system":718000},"code":1}
+
+{"trace": "35392.jsonl", "sha256": "b87531813567b86f5ed6caf8298618e3a6cb7970e5b8e0047174cfaad82dadaa", "bytes": 266}
+{"event":"preload","pid":35392,"elapsedMs":0,"cpu":{"user":31000,"system":62000}}
+{"event":"heartbeat","pid":35392,"elapsedMs":2397,"cpu":{"user":2843000,"system":640000}}
+{"event":"exit","pid":35392,"elapsedMs":2407,"cpu":{"user":2859000,"system":640000},"code":1}
+

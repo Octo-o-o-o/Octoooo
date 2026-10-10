@@ -1,0 +1,3 @@
+(node:32392) PromiseRejectionHandledWarning: Promise rejection was handled asynchronously (rejection id: 1)
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"unhandledRejections":1,"awaitedFailurePreserved":true,"actualChildExited":true,"fixture":"intentional missing private cleanup root; no data or native account"}

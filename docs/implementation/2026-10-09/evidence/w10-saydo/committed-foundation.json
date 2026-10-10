@@ -1,0 +1,26 @@
+{
+  "state": "in_progress",
+  "codeCommit": "ffd913797a773dd80fc5bed593d7c8a10a9e95ac",
+  "evidenceCommit": "df0a5121d6c42639b8cc6e18b48daac6d981f305",
+  "branch": "codex/anyvia-w10-20261010",
+  "bundle": "docs/implementation/2026-10-09/evidence/w10-saydo/saydo-foundation-df0a512.bundle",
+  "sha256": "80bcb14db26898d3d5e2c2722d19f074f07f453f10e4b48ccb4cabcc01b951c5",
+  "productionComposition": false,
+  "realEnvironmentAcceptance": false,
+  "deployed": false,
+  "distinctNewTests": 26,
+  "nativeCombinedTests": 307,
+  "independentFixReviews": {
+    "clock": 4,
+    "binding": 5
+  },
+  "remaining": [
+    "Owner registry and independent current permissions",
+    "Protected transport and mutual installation identity",
+    "Current external revocation/deletion state after restore",
+    "Gap recovery and consistent snapshot",
+    "B1 minimal context and derived history retention",
+    "Original request owner proof and S3",
+    "Anyvia composition, sole Dispatch and UI"
+  ]
+}

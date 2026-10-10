@@ -1,0 +1,8 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+No test files found, exiting with code 1
+
+include: C:\WorkSpace\Octoooo\artifacts\w14-restore-independent-review\*.test.ts
+exclude:  **/node_modules/**, **/.git/**
+

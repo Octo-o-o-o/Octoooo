@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w09-opencode-independent-review/erasure-residual.test.ts (1 test | 1 failed) 202ms
+   × independent OpenCode Case erasure clears authenticated residual ciphertext even if old projection marks deleted 201ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-opencode-independent-review/erasure-residual.test.ts > independent OpenCode Case erasure clears authenticated residual ciphertext even if old projection marks deleted
+AssertionError: expected '{"version":1,"keyId":"vault-v1","wrap…' to be null
+
+- Expected:
+null
+
++ Received:
+"{\"version\":1,\"keyId\":\"vault-v1\",\"wrappedKey\":{\"algorithm\":\"A256GCM\",\"nonce\":\"3tIsuH3tkkJ2a1eG\",\"ciphertext\":\"pgdRwX96PWt1PlrImEgLeQKi9CG40cbI5Uo+zEGgbl0=\",\"tag\":\"atzcm7Kpcgfq5vSddEPXbw==\"},\"payload\":{\"algorithm\":\"A256GCM\",\"nonce\":\"C6b35LWm2KaPCXwA\",\"ciphertext\":\"1tUt6UdUDA0gV+yubTlfs2Uyel9bb3BP1z2ud69iJu+rGuXaLqvCI1jxjHBiX4mryRcEvOYnklq1ciY+1Ss3vMAuvrfLxpjIgxhAKMlrat2Eb8iEEmY6Tfsl8z08TNThki1rGnlxw7pZhM2KtXwqT5zX3F3yFC87PE4yGgr0Xwp563C53ELqY0Ov8x5Uk/xKapBp0A==\",\"tag\":\"EcKGvo1s8WiWbk4dWYSh+g==\"}}"
+
+ ❯ artifacts/w09-opencode-independent-review/erasure-residual.test.ts:12:161
+     10|  db.prepare("UPDATE personal_objects SET state='deleted' WHERE id=?").…
+     11|  cases.delete('unified',c.id,c.revision,'owner',expected);
+     12|  const remaining=db.prepare('SELECT envelope FROM personal_objects WHE…
+       |                                                                                                                                                                 ^
+     13|  }finally{vault.dispose();db.close();}
+     14| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  09:21:15
+   Duration  1.18s (transform 304ms, setup 0ms, import 788ms, tests 202ms, environment 0ms)
+

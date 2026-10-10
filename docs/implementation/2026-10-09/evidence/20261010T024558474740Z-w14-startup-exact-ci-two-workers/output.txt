@@ -1,0 +1,39 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-audit"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-sqlite-audit"}
+{"level":"error","event":"gateway.internal","message":"injected-sqlite-audit"}
+ ❯ |node| tests/private-fs.test.ts (162 tests | 1 failed | 1 skipped) 42511ms
+       × 缺失 env 文件是合法的，不读取仓库 .env 且可启动 10070ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > 缺失 env 文件是合法的，不读取仓库 .env 且可启动
+Error: gateway 未启动: 
+
+ ❯ Timeout.<anonymous> tests/private-fs.test.ts:2044:20
+    2042|         await new Promise<void>((resolveWait, reject) => {
+    2043|           const timer = setTimeout(() => {
+    2044|             reject(new Error(`gateway 未启动: ${stdout}\n${stderr}`));
+       |                    ^
+    2045|           }, 10_000);
+    2046|           child.stdout?.on("data", (chunk: string) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 225 passed | 1 skipped (227)
+   Start at  10:46:03
+   Duration  51.32s (transform 4.99s, setup 328ms, import 16.66s, tests 69.83s, environment 0ms)
+

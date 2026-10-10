@@ -1,0 +1,5 @@
+Error: close not shared
+    at main (/mnt/c/WorkSpace/Octoooo/artifacts/w13-host-lifecycle-fixes/baseline-lifecycle-probe.cjs:12656:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+/var/tmp/anyvia-w13-lifecycle-run-q5un5814

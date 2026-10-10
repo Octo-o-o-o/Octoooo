@@ -1,0 +1,38 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-peer.test.ts (3 tests) 16ms
+ ✓ test/personal-context-journal.test.ts (4 tests) 392ms
+ ✓ test/personal-context-source.test.ts (2 tests) 483ms
+ ❯ test/personal-context-events.test.ts (5 tests | 1 failed) 1070ms
+   ✓ UPGRADE.T08.063 真实终态事件保留空来源会话且不会复活Focus执行权  301ms
+   ✓ UPGRADE.T08.064 Focus级范围不会广播到只允许会话事件的映射，旧事件不补造 229ms
+   ✓ UPGRADE.T08.065 提交绑定失败与原生状态事件及全局游标一起回滚 188ms
+   × UPGRADE.T08.066 更改真实来源正文或伪造来源会话不能通过新签名摘要 182ms
+     → focus_events immutable
+   ✓ UPGRADE.T08.067 已观察的披露到期不因墙钟回拨复活 165ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/personal-context-events.test.ts > UPGRADE.T08.066 更改真实来源正文或伪造来源会话不能通过新签名摘要
+SqliteError: focus_events immutable
+ ❯ test/personal-context-events.test.ts:90:76
+     88|     expect(() => f.journal.admitOutbound({ ...forged, payloadDigest: p…
+     89|     // 故障注入，不是源事件的产品修改入口。
+     90|     f.db.prepare("UPDATE focus_events SET actor_kind='daemon' WHERE id…
+       |                                                                            ^
+     91|     expect(() => f.events.page(f.mapping.id, 0)).toThrow("provenance_i…
+     92|   } finally { f.close(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 13 passed (14)
+   Start at  09:35:44
+   Duration  5.56s (transform 770ms, setup 12.85s, collect 867ms, tests 1.96s, environment 1ms, prepare 2.36s)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/personal-context-events.test.ts test/personal-context-journal.test.ts test/personal-context-source.test.ts test/personal-context-peer.test.ts
+{"report": "20261010T013520188962Z-committed-events.json", "exitCode": 1, "sourceChanged": false}
