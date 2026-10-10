@@ -90,7 +90,13 @@ describe("B1 receiver",()=>{
   it("refuses a device credential at startup, including revoked devices",async()=>{
     const f=await fixture(),device=pairFixtureDevice(f.gateway.store,hash(tokenA));
     f.gateway.store.revokeDevice(device,new Date().toISOString());await f.gateway.stop();
-    await expect(fixture("node",f.dir)).rejects.toMatchObject({cause:{message:"source-delivery credentials must be dedicated"}});
+    // 启动清理是否包装 cause 取决于本次创建资源；两种情况下都必须因凭据串用而拒绝。
+    let failure: unknown;
+    try { await fixture("node",f.dir); } catch (error) { failure=error; }
+    expect(failure).toBeInstanceOf(Error);
+    const messages:string[]=[];let cursor:unknown=failure;
+    for(let depth=0;depth<4&&cursor instanceof Error;depth++){messages.push(cursor.message);cursor=cursor.cause;}
+    expect(messages).toContain("source-delivery credentials must be dedicated");
   });
   it("blocks runtime device credential collisions without changing receipts or device grants",async()=>{
     const f=await fixture(),id=randomUUID();expect((await f.request(id)).status).toBe(201);

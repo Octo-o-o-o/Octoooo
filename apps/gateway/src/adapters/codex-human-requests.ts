@@ -1,5 +1,5 @@
 import { randomUUID,createHash } from "node:crypto";
-import { Ajv } from "ajv";
+import { Ajv, type ValidateFunction } from "ajv";
 import { ClientError } from "../client-error.js";
 import type { NativeHumanChannel,CodexNativeHumanMethod,CodexNativeHumanRef,NativeHumanRef,NativeHumanRequest,NativeHumanSnapshot } from "@anyvia/connector-api";
 import {codexHumanSchemas} from "./codex-human-schemas.js";
@@ -7,7 +7,14 @@ type CodexRequest = Omit<NativeHumanRequest,"ref"|"method"> & {ref:CodexNativeHu
 import {codexStableHumanIdentity,validateCodexStableHumanFrame,validateCodexStableSchema} from './codex-human-stable-validation.js';
 const names={"item/commandExecution/requestApproval":"CommandExecutionRequestApproval","item/fileChange/requestApproval":"FileChangeRequestApproval","item/tool/requestUserInput":"ToolRequestUserInput"} as const;
 const ajv=new Ajv({strict:false,allErrors:false,validateFormats:false});
-const validators=Object.fromEntries(Object.entries(codexHumanSchemas).map(([name,schema])=>[name,ajv.compile(schema)]));
+// 只有固定方法映射可选择本地 schema，避免启动时编译所有未使用协议。
+const validators=new Map<string,ValidateFunction>();
+function validator(name:string):ValidateFunction{
+ if(!Object.hasOwn(codexHumanSchemas,name))throw new ClientError("原生回应结构无效",422);
+ let result=validators.get(name);
+ if(!result){result=ajv.compile(codexHumanSchemas[name as keyof typeof codexHumanSchemas]);validators.set(name,result);}
+ return result;
+}
 const key=(id:string|number)=>JSON.stringify([typeof id,id]);
 const validId=(v:unknown):v is string|number=>typeof v==="string"&&v.length>0&&v.length<=256||typeof v==="number"&&Number.isSafeInteger(v);
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
@@ -27,8 +34,8 @@ export class CodexHumanRequests implements NativeHumanChannel {
   if(this.stableUserInput){validateCodexStableHumanFrame(frame);if(frame.id!==undefined&&frame.method!=="item/tool/requestUserInput")return false;}
   if(frame.id!==undefined&&frame.method&&Object.hasOwn(names,frame.method)){
    if(!validId(frame.id)||!object(frame.params)||Buffer.byteLength(JSON.stringify(frame.params))>64*1024)throw new ClientError("原生请求身份或容量无效",422);
-   const method=frame.method as CodexNativeHumanMethod,params=frame.params,validator=validators[names[method]+"Params"]!;
-   if(this.stableUserInput)validateCodexStableSchema(names[method]+"Params",params);else if(!validator(params))throw new ClientError("原生请求不匹配锁定schema",422);
+   const method=frame.method as CodexNativeHumanMethod,params=frame.params;
+   if(this.stableUserInput)validateCodexStableSchema(names[method]+"Params",params);else if(!validator(names[method]+"Params")(params))throw new ClientError("原生请求不匹配锁定schema",422);
    const nativeKey=key(frame.id),prior=this.requests.get(nativeKey);
    if(prior){if(prior.state!=="pending")throw new ClientError("已终止原生请求ID被重放",409);if(prior.method===method&&digest(prior.params)===digest(params))return true;}
    if(!prior&&this.requests.size>=128)throw new ClientError("原生请求容量已满，需核对并重新连接",429);
@@ -54,7 +61,7 @@ export class CodexHumanRequests implements NativeHumanChannel {
  validateResponse(ref:NativeHumanRef,result:unknown):unknown {
   const r=this.requests.get(key(ref.requestId));if(this.closed||!r||r.state!=="pending"||JSON.stringify(r.ref)!==JSON.stringify(ref))throw new ClientError("原生请求版本或连接已变化",409);
   if(!object(result)||Buffer.byteLength(JSON.stringify(result))>32*1024)throw new ClientError("原生回应结构无效",422);
-  if(this.stableUserInput)validateCodexStableSchema(names[r.method]+"Response",result);else if(!validators[names[r.method]+"Response"]!(result))throw new ClientError("原生回应结构无效",422);
+  if(this.stableUserInput)validateCodexStableSchema(names[r.method]+"Response",result);else if(!validator(names[r.method]+"Response")(result))throw new ClientError("原生回应结构无效",422);
   if(r.method!=="item/tool/requestUserInput"){
    if(Object.keys(result).join(",")!=="decision"||!["accept","decline","cancel"].includes(String(result.decision)))throw new ClientError("只允许本次批准、拒绝或取消；不授予会话级权限",422);
    if(result.decision==="accept"&&!r.contextComplete)throw new ClientError("关键原始上下文缺失，不能批准",409);
