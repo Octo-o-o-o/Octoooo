@@ -89,7 +89,8 @@
                         "meta-muse-connector",
                         "opencode-server",
                         "openclaw-gateway",
-                        "claude-agent-sdk"
+                        "claude-agent-sdk",
+                        "saydo-local-pipe"
                       ]
                     },
                     "connectionId": {

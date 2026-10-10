@@ -8642,6 +8642,46 @@
         ]
       }
     },
+    "/v3/owner/personal/connections/saydo": {
+      "post": {
+        "operationId": "personal.saydoConnection",
+        "summary": "personal.saydoConnection",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.saydoConnection",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/saydo/peer-registry.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-saydo-http.ts",
+        "x-write-upper-bound": [
+          "personal_objects",
+          "personal_audit",
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Owner 原始边界复核；当前 Windows 用户 DPAPI 与 Vault 双层密钥托管；精确 SayDo 公钥与私有管道描述符登记、状态读取和本地密钥擦除。登记不授予任务能力，不确认远端撤销。"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-saydo-connection.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
     "/v3/owner/personal/product-connections": {
       "get": {
         "operationId": "personal.productConnectionsRead",

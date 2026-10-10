@@ -1,7 +1,14 @@
 import type {OperationAuthentication,OperationPrincipal,OperationTarget,OperationTargetResolver} from "../../modules/shared/operation-authentication.js";
 import {createHash,randomUUID} from "node:crypto";
 import type Database from "better-sqlite3";
-import {generateRegistrationOptions,verifyRegistrationResponse,generateAuthenticationOptions,verifyAuthenticationResponse,type AuthenticationResponseJSON,type RegistrationResponseJSON,type WebAuthnCredential} from "@simplewebauthn/server";
+import type {AuthenticationResponseJSON,RegistrationResponseJSON,WebAuthnCredential} from "@simplewebauthn/server";
+// 仅在实际认证时加载验签依赖；保留调用后的原权限/会话/目标同事务复核。
+import type * as WebAuthnServerModule from "@simplewebauthn/server";
+type WebAuthnServer=typeof WebAuthnServerModule;
+const generateRegistrationOptions:WebAuthnServer["generateRegistrationOptions"]=async(...args)=>(await import("@simplewebauthn/server")).generateRegistrationOptions(...args);
+const verifyRegistrationResponse:WebAuthnServer["verifyRegistrationResponse"]=async(...args)=>(await import("@simplewebauthn/server")).verifyRegistrationResponse(...args);
+const generateAuthenticationOptions:WebAuthnServer["generateAuthenticationOptions"]=async(...args)=>(await import("@simplewebauthn/server")).generateAuthenticationOptions(...args);
+const verifyAuthenticationResponse:WebAuthnServer["verifyAuthenticationResponse"]=async(...args)=>(await import("@simplewebauthn/server")).verifyAuthenticationResponse(...args);
 import type {PersonalDecisionChallenge,PersonalWriteBoundary} from "@anyvia/contracts/types";
 import type {PersonalVault} from "./personal-vault.js";
 import type {DecisionAuthentication,DecisionPrincipal} from "./human-request-types.js";

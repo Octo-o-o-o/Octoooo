@@ -1,3 +1,4 @@
+import type {SaydoLocalServices} from "../adapters/saydo/connection-runtime.js";
 import {personalDeviceInputHttp} from "./personal-device-input-http.js";
 import type {PersonalDeviceInput} from "./personal-device-input.js";
 import {personalDeviceHttp} from "./personal-device-http.js";
@@ -164,6 +165,7 @@ export interface GatewayProtocolContext {
   readonly personalProductConnections?:PersonalProductConnections|null;
   readonly personalConnectionTrials?:PersonalConnectionTrials|null;
   readonly personalConnections?:PersonalConnections|null;
+  readonly personalSaydo?:SaydoLocalServices|null;
   readonly personalRotation:PersonalKeyRotationJournal|null;
   readonly personalLocalUnlock: LocalUnlockService | null;
   readonly personalHuman:PersonalHumanRuntime|null;
@@ -368,7 +370,7 @@ export class GatewayProtocolAdapter {
       if (this.context.personalDeviceAccess && await personalDeviceHttp(method,url,{service:this.context.personalDeviceAccess,request,response,owner:()=>this.requireStaticToken(request,this.context.config.ownerToken),device:()=>this.requireDevice(request,"activity:view").id,readJson:()=>this.readJson(request,16*1024),reply:(status,body)=>this.sendJson(response,status,body)})) return;
 
       if (await personalHttp(method, url, {
-        productConnections:this.context.personalProductConnections??null,connectionTrials:this.context.personalConnectionTrials??null,connections:this.context.personalConnections??null,onboarding:this.context.personalOnboarding,workspace:this.context.personalWorkspace, rotation:this.context.personalRotation, mcpIdentity:this.context.personalMcpIdentity, data: this.context.personalData, human:this.context.personalHuman, mandates: this.context.personalMandates, cases: this.context.personalCases, exporter: this.context.personalExport, localUnlock: this.context.personalLocalUnlock, attachments: this.context.personalAttachments, request, response,
+        productConnections:this.context.personalProductConnections??null,connectionTrials:this.context.personalConnectionTrials??null,connections:this.context.personalConnections??null,saydo:this.context.personalSaydo??null,onboarding:this.context.personalOnboarding,workspace:this.context.personalWorkspace, rotation:this.context.personalRotation, mcpIdentity:this.context.personalMcpIdentity, data: this.context.personalData, human:this.context.personalHuman, mandates: this.context.personalMandates, cases: this.context.personalCases, exporter: this.context.personalExport, localUnlock: this.context.personalLocalUnlock, attachments: this.context.personalAttachments, request, response,
         owner: () => this.requireStaticToken(request, this.context.config.ownerToken), vault: this.context.personal, dispatch: this.context.personalDispatch, importer: this.context.personalImport,
         // Owner authentication occurs before this reader. JSON escaping can expand the bounded plaintext.
         readJson: () => this.readJson(request, url.pathname.endsWith("/key-rotation") ? 16*1024 : url.pathname.endsWith("/import") ? 7 * 1024 * 1024

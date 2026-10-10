@@ -1,3 +1,5 @@
+import type {SaydoLocalServices} from "../adapters/saydo/connection-runtime.js";
+import {personalSaydoHttp} from "./personal-saydo-http.js";
 import {personalOpenCodeHttp} from "./personal-opencode-http.js";
 import {personalClaudeHttp} from "./personal-claude-http.js";
 import {personalOnboardingHttp} from "./personal-onboarding-http.js";
@@ -42,6 +44,7 @@ export async function personalHttp(method: string, url: URL, context: {
   productConnections?:PersonalProductConnections|null;
   connectionTrials?:PersonalConnectionTrials|null;
   connections?:PersonalConnections|null;
+  saydo?:SaydoLocalServices|null;
   workspace?:PersonalWorkspace|null;
   onboarding?:PersonalOnboarding|null;
   rotation?:PersonalKeyRotationJournal|null;
@@ -62,6 +65,7 @@ export async function personalHttp(method: string, url: URL, context: {
   if(path==="product-connections")return personalProductConnectionsHttp(method,url,{...context,products:context.productConnections??null});
   if(path==="opencode-invocations")return personalOpenCodeHttp(method,url,context);
   if(path==="claude-invocations")return personalClaudeHttp(method,url,context);
+  if(path==="connections/saydo"){context.response.setHeader("Cache-Control","no-store");if(!context.saydo)throw new HttpError(503,"此节点未配置本机SayDo受管接入");return personalSaydoHttp(method,url,{...context,...context.saydo});}
   if(path==="connections"){if(!context.connections)throw new HttpError(503,"本节点未配置受管连接 profile");return personalConnectionsHttp(method,url,{...context,connections:context.connections});}
   if(path==="onboarding"||path==="onboarding-trials")return personalOnboardingHttp(method,url,{...context,onboarding:context.onboarding??null});
   if(path==="workspace-history"||path==="workspace-pending")return personalWorkspaceHttp(method,url,{...context,workspace:context.workspace??null});

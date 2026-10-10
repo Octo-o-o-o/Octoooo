@@ -6366,6 +6366,24 @@
       ]
     },
     {
+      "id": "personal.saydoConnection",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/connections/saydo",
+      "actor": "owner",
+      "useCase": "personal.saydoConnection",
+      "authority": "apps/gateway/src/adapters/saydo/peer-registry.ts",
+      "handler": "apps/gateway/src/gateway/personal-saydo-http.ts",
+      "writes": [
+        "personal_objects",
+        "personal_audit",
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner 原始边界复核；当前 Windows 用户 DPAPI 与 Vault 双层密钥托管；精确 SayDo 公钥与私有管道描述符登记、状态读取和本地密钥擦除。登记不授予任务能力，不确认远端撤销。"
+      ]
+    },
+    {
       "id": "personal.productConnectionsRead",
       "transport": "HTTP",
       "method": "GET",

@@ -1,6 +1,7 @@
 import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contracts/browser/owner";
 
 export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
+  if(method==="POST"&&path==="/v3/owner/personal/connections/saydo")return "personal-saydo-connection";
   if(method==="POST"&&path==="/v3/owner/personal/device-input")return "personal-device-input";
   if(method==="POST"&&path==="/v3/owner/personal/device-access")return "personal-device-access";
   if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/opencode-invocations")return "personal-opencode-invocations";
@@ -110,6 +111,14 @@ export function validOwnerResponse(kind: OwnerHttpContract, path: string, value:
   if (!validOwnerHttpContract(kind, value)) return false;
   const body = value as Record<string, unknown>;
   const segments = path.split("/");
+  if(kind==="personal-saydo-connection"){
+    if(typeof input!=="string")return false;
+    const request=JSON.parse(input) as Record<string,unknown>;
+    if(request.action==="prepare")return body.connectionId===request.id&&typeof body.publicKey==="string"&&typeof body.instanceId==="string";
+    if(request.action==="state")return typeof body.identity==="object"&&body.identity!==null&&body.taskCapability==="not_verified";
+    if(request.action==="register")return !('identity' in body)&&body.state==="configured"&&body.taskCapability==="not_verified";
+    return request.action==="erase"&&typeof body.erased==="number"&&body.remoteRevocation==="not_confirmed";
+  }
   if (kind === "activity-detail" && (body.activity as { id: string }).id !== segments[4]) return false;
   if (kind === "routing" && body.activity_id !== segments[3]) return false;
   if ((kind === "revoke" || kind === "rotate") && ((body.device as { id: string }).id !== segments[3]

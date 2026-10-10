@@ -8,6 +8,7 @@ interface Entry { id: string; transport: string; method?: string; entry: string;
 type Json = Record<string, unknown>;
 const reference = (name: string) => ({ $ref: `../contracts/${name}.schema.json` });
 const responseContracts: Record<string, string> = {
+ "personal.saydoConnection":"owner/personal-saydo-connection",
  "personal.deviceInput.manage":"owner/personal-device-input",
  "personal.deviceInput.submitOrObserve":"http/personal-device-input",
  "personal.deviceAccess.manage":"owner/personal-device-access",

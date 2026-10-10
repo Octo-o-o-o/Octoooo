@@ -1,4 +1,5 @@
 export const personalHttpRoutes = [
+ {method:"POST",url:"/v3/owner/personal/connections/saydo",useCase:"personal.saydoConnection"},
  {method:"GET",url:"/v3/owner/personal/opencode-invocations",useCase:"personal.opencodeInvocationsRead"},
  {method:"POST",url:"/v3/owner/personal/opencode-invocations",useCase:"personal.opencodeInvocations"},
  {method:"POST",url:"/v3/owner/personal/claude-invocations",useCase:"personal.claudeInvocations"},

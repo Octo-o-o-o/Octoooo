@@ -51,7 +51,8 @@
             "hermes-acp",
             "opencode-server",
             "openclaw-gateway",
-            "claude-agent-sdk"
+            "claude-agent-sdk",
+            "saydo-local-pipe"
           ]
         },
         "label": {
@@ -406,7 +407,8 @@
                       "hermes-acp",
                       "opencode-server",
                       "openclaw-gateway",
-                      "claude-agent-sdk"
+                      "claude-agent-sdk",
+                      "saydo-local-pipe"
                     ]
                   },
                   "label": {
@@ -862,7 +864,8 @@
                 "hermes-acp",
                 "opencode-server",
                 "openclaw-gateway",
-                "claude-agent-sdk"
+                "claude-agent-sdk",
+                "saydo-local-pipe"
               ]
             },
             "label": {
@@ -2016,7 +2019,8 @@
                       "hermes-acp",
                       "opencode-server",
                       "openclaw-gateway",
-                      "claude-agent-sdk"
+                      "claude-agent-sdk",
+                      "saydo-local-pipe"
                     ]
                   },
                   "label": {
@@ -2371,7 +2375,8 @@
                   "hermes-acp",
                   "opencode-server",
                   "openclaw-gateway",
-                  "claude-agent-sdk"
+                  "claude-agent-sdk",
+                  "saydo-local-pipe"
                 ]
               },
               "mode": {

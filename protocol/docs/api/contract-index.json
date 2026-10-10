@@ -1525,7 +1525,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-connections:1",
       "schema": "../contracts/owner/personal-connections.schema.json",
-      "sha256": "e79769af5bf220ee12a1204f3bfb98ecccb3a0f8a7e7a3c4aed405313c4ba4fd",
+      "sha256": "1546afd27e28398af883420d0eeb31eee8cccbeda7ec715096c08724eaf55282",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2755,7 +2755,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-onboarding:1",
       "schema": "../contracts/owner/personal-onboarding.schema.json",
-      "sha256": "8cbb196f838dc1b49ab8be9692aadc73fcad038f5e1b8dc97fb02330433fa19f",
+      "sha256": "02de4546d522c82d495cb5a8c0923409fce1d79c9adb6876b063ee68df048c7f",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2947,6 +2947,30 @@
       "browserEntry": "@anyvia/contracts/browser",
       "httpOperations": [
         "personal.records"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-saydo-connection:1",
+      "schema": "../contracts/owner/personal-saydo-connection.schema.json",
+      "sha256": "2e8fb8c50f371d8d913bacb0118e3d8ad3876fe3fe08232d0ccef16655c81b61",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/web/src/owner/client.ts",
+        "apps/web/src/owner/responses.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-vault.test.ts",
+        "tests/personal-vault-gateway.test.ts",
+        "tests/personal-vault-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.saydoConnection"
       ],
       "websocketMessages": []
     },

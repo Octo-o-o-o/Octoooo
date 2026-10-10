@@ -1,3 +1,6 @@
+import {SaydoConnectionRuntime,type SaydoLocalServices} from "../adapters/saydo/connection-runtime.js";
+import {SaydoKeyCustody} from "../adapters/saydo/key-custody.js";
+import {SaydoPeerRegistry} from "../adapters/saydo/peer-registry.js";
 import {ClientError} from "../modules/shared/client-error.js";
 import {PersonalDeviceInputPermissions} from "../adapters/sqlite/personal-device-input-permissions.js";
 import {PersonalDeviceInputSubmissions} from "../adapters/sqlite/personal-device-input-submissions.js";
@@ -102,8 +105,11 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalOpenClawRuntime=config.personalOpenClaw?new OpenClawConnections(config.personalOpenClaw):null;
   if(config.personalOpenCode&&config.personalLinuxOpenCode)throw Error('Configure one owned OpenCode runtime profile per node');
   const personalOpenCodeRuntime=config.personalLinuxOpenCode?new LinuxOpenCodeConnections(config.personalLinuxOpenCode):config.personalOpenCode?new OwnedOpenCodeConnections(config.personalOpenCode):null;
-  const connectionRuntime=personalControlledCodex||personalConnectionsRuntime||personalAcpRuntime||personalOpenCodeRuntime||personalOpenClawRuntime||personalClaudeRuntime?composeConnectionRuntimes(personalConnectionsRuntime??undefined,personalAcpRuntime??undefined,...(personalOpenCodeRuntime?[personalOpenCodeRuntime]:[]),...(personalOpenClawRuntime?[personalOpenClawRuntime]:[]),...(personalClaudeRuntime?[personalClaudeRuntime]:[]),...(personalControlledCodex?[personalControlledCodex]:[])):null;
+  let personalSaydo:SaydoLocalServices|null=null;
+  const personalSaydoRuntime=process.platform==='win32'?new SaydoConnectionRuntime(()=>{if(!personalSaydo)throw Error('SayDo services not attached');return personalSaydo;}):null;
+  const connectionRuntime=personalControlledCodex||personalConnectionsRuntime||personalAcpRuntime||personalOpenCodeRuntime||personalOpenClawRuntime||personalClaudeRuntime||personalSaydoRuntime?composeConnectionRuntimes(personalConnectionsRuntime??undefined,personalAcpRuntime??undefined,...(personalOpenCodeRuntime?[personalOpenCodeRuntime]:[]),...(personalOpenClawRuntime?[personalOpenClawRuntime]:[]),...(personalClaudeRuntime?[personalClaudeRuntime]:[]),...(personalControlledCodex?[personalControlledCodex]:[]),...(personalSaydoRuntime?[personalSaydoRuntime]:[])):null;
   const personalConnections=connectionRuntime?new PersonalConnections(store.database,personal,connectionRuntime):null;
+  if(personalConnections&&personalSaydoRuntime){const keys=new SaydoKeyCustody(store.database,personal,personalConnections);personalSaydo={keys,peers:new SaydoPeerRegistry(store.database,personal,personalConnections,keys),runtime:personalSaydoRuntime};}
   const personalRotation = new PersonalKeyRotationJournal(store.database,personal);
   const personalMcpIdentity=config.personalMcp?new PersonalMcpIdentity(store.database,personal,config.personalMcp,()=>createHash("sha256").update(config.ownerToken).digest("hex")):null;
   const personalData = new PersonalDataAccess(store.database,personal,new LocalDataPrincipals(personal,personalMcpIdentity??undefined));
@@ -146,7 +152,7 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalLocalUnlock = process.platform === "darwin" ? new OSLocalUnlockService(store.database, personal, new MacDataProtectionProvider(desktopHost, config.personalLocalUnlock === true), config.personalLocalUnlock === true) : new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
   const personalExport = new PersonalExport(store.database, personal);
   const personalProductConnections=personalMcpIdentity?new PersonalProductConnections(store.database,personal,personalMcpIdentity,personalData):null;
-  return { personalDeviceInput, personalDeviceAccess, personalControlledCodex,personalOpenCodeManaged,personalOpenCodeInvocations,personalClaudeRuntime,personalClaudeManaged,personalClaudeInvocations,personalOpenClawRuntime,personalOpenCodeRuntime,personalOnboarding, personalAcpRuntime,personalWorkspace, personalProductConnections,personalConnectionTrials,personalConnections,personalConnectionsRuntime,personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
+  return { personalSaydo, personalDeviceInput, personalDeviceAccess, personalControlledCodex,personalOpenCodeManaged,personalOpenCodeInvocations,personalClaudeRuntime,personalClaudeManaged,personalClaudeInvocations,personalOpenClawRuntime,personalOpenCodeRuntime,personalOnboarding, personalAcpRuntime,personalWorkspace, personalProductConnections,personalConnectionTrials,personalConnections,personalConnectionsRuntime,personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
 }
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {

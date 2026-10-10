@@ -30,6 +30,7 @@ export class PersonalOnboardingSource implements OnboardingSource {
   if(trialId){const stored=this.trials!.readOnboardingEvidence("unified",trialId,expected);trial=stored.trial;currentBoundary=!stored.quarantined&&dispatchEffectDigest(stored.originalExpected)===dispatchEffectDigest(expected);if(trial.connectionId!==c.id||trial.instanceId!==target.instanceId||trial.accountBindingId!==target.accountBindingId)throw new ClientError("试运行不属于当前所选连接与账户",409);}
   if(c.instanceId!==target.instanceId||c.accountBindingId!==target.accountBindingId||c.connectionEpoch!==target.connectionEpoch||c.state==="removed"||c.state==="paused")return result("unavailable","连接已暂停、移除或重新加入，请明确重选当前连接；不会自动切换目标。");
   if(c.provider!==target.provider)throw new ClientError("首次设置的产品与真实连接不一致",422);
+  if(c.provider==="saydo-local-pipe")return result("unavailable","SayDo 公钥登记与真实握手可在连接中心核对；任务创建和首次真实问答尚未接通，保留设置后可选择其他目标。");
   if(c.provider!=="codex")return result("tool_isolation_unverified",`${c.provider==="claude-agent-sdk"?"Claude Agent SDK":c.provider==="opencode-server"?"OpenCode Server":c.provider==="openclaw-gateway"?"OpenClaw Gateway":"该 ACP 连接"}的工具隔离与首次真实往返尚待验证；保留其独立产品身份，不按 Codex 测试冒充就绪。`);
   if(!this.trials||!this.runtime)return result("unavailable","此节点尚未接通该产品的独立试运行服务。");
   const historic=!!trial?.accepted&&trial.observation?.state==="completed"&&trial.observation.expectedMarker&&!trial.observation.truncated&&!!trial.observation.outputDigest&&trial.accepted.threadId===trial.observation.threadId&&trial.accepted.turnId===trial.observation.turnId;

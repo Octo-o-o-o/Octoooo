@@ -1,3 +1,4 @@
+import type {SaydoLocalServices} from "./adapters/saydo/connection-runtime.js";
 import {PersonalDevicePush} from "./gateway/personal-device-push.js";
 import type {PersonalDeviceInput} from "./gateway/personal-device-input.js";
 import type {PersonalDeviceAccess} from "./adapters/sqlite/personal-device-access.js";
@@ -139,6 +140,7 @@ export class Gateway {
   private personalProductConnections:PersonalProductConnections|null=null;
   private personalConnectionTrials:PersonalConnectionTrials|null=null;
   private personalConnections:PersonalConnections|null=null;
+  private personalSaydo:SaydoLocalServices|null=null;
   private personalConnectionsRuntime:OwnedCodexConnections|null=null;
   private personalControlledCodex:ControlledLinuxConnections|null=null;
   private personalAcpRuntime:OwnedAcpConnections|null=null;
@@ -308,6 +310,7 @@ export class Gateway {
       get personalMcpHttp(){return runtime().personalMcpHttp;},
       get personalProductConnections(){return runtime().personalProductConnections;},
       get personalConnectionTrials(){return runtime().personalConnectionTrials;},
+      get personalSaydo(){return runtime().personalSaydo;},
       get personalConnections(){return runtime().personalConnections;},
       get personalMcpIdentity(){return runtime().personalMcpIdentity;},
       get personalMcpOAuthHttp(){return runtime().personalMcpOAuthHttp;},
@@ -468,7 +471,7 @@ export class Gateway {
       this.personalAttachments = services.personalAttachments;
       this.personalDispatch = services.personalDispatch;
       this.personalClaudeRuntime=services.personalClaudeRuntime;this.personalClaudeManaged=services.personalClaudeManaged;this.personalOpenCodeManaged=services.personalOpenCodeManaged;
-      this.personalProductConnections=services.personalProductConnections;this.personalOpenClawRuntime=services.personalOpenClawRuntime;this.personalOpenCodeRuntime=services.personalOpenCodeRuntime;this.personalAcpRuntime=services.personalAcpRuntime;this.personalConnectionTrials=services.personalConnectionTrials;this.personalConnections=services.personalConnections;this.personalConnectionsRuntime=services.personalConnectionsRuntime;this.personalControlledCodex=services.personalControlledCodex;
+      this.personalProductConnections=services.personalProductConnections;this.personalOpenClawRuntime=services.personalOpenClawRuntime;this.personalOpenCodeRuntime=services.personalOpenCodeRuntime;this.personalAcpRuntime=services.personalAcpRuntime;this.personalConnectionTrials=services.personalConnectionTrials;this.personalConnections=services.personalConnections;this.personalSaydo=services.personalSaydo;this.personalConnectionsRuntime=services.personalConnectionsRuntime;this.personalControlledCodex=services.personalControlledCodex;
       this.personalMcpHttp=services.personalMcpHttp;this.personalMcpIdentity=services.personalMcpIdentity;this.personalMcpConsumer=services.personalMcpConsumer;this.personalMcpOAuthHttp=services.personalMcpOAuthHttp;
       this.personalData = services.personalData;
     this.personalMandates = services.personalMandates;
@@ -766,9 +769,11 @@ export class Gateway {
   }
 
   private async stopServices(errors: unknown[]): Promise<void> {
+    const saydo=this.personalSaydo;this.personalSaydo=null;
     const connections=this.personalConnections,controlledCodex=this.personalControlledCodex,codex=this.personalConnectionsRuntime,acp=this.personalAcpRuntime,opencode=this.personalOpenCodeRuntime,openclaw=this.personalOpenClawRuntime,claude=this.personalClaudeRuntime,claudeManaged=this.personalClaudeManaged,opencodeManaged=this.personalOpenCodeManaged;
     this.personalControlledCodex=null;this.personalClaudeRuntime=null;this.personalClaudeManaged=null;this.personalOpenCodeManaged=null;this.personalConnections=null;this.personalConnectionsRuntime=null;this.personalAcpRuntime=null;this.personalOpenCodeRuntime=null;this.personalOpenClawRuntime=null;this.personalConnectionTrials=null;this.personalProductConnections=null;
     await this.cleanupStep(errors,()=>connections?.dispose());
+    await this.cleanupStep(errors,async()=>{await saydo?.runtime.dispose();});
     await this.cleanupStep(errors,async()=>{await codex?.dispose();});
     await this.cleanupStep(errors,async()=>{await controlledCodex?.dispose();});
     await this.cleanupStep(errors,async()=>{await acp?.dispose();});
