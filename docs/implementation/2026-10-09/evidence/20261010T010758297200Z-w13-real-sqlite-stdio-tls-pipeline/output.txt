@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w13-controlled-host-development/controlled-dispatch-delivery.test.ts (10 tests | 1 failed) 1975ms
+   × UPGRADE.T06.416 actual SQLite consumed permit, sole stdio writer and software native child reach real TLS once 230ms
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 24 passed (25)
+   Start at  09:08:03
+   Duration  8.36s (transform 741ms, setup 309ms, import 2.95s, tests 3.54s, environment 1ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w13-controlled-host-development/controlled-dispatch-delivery.test.ts > UPGRADE.T06.416 actual SQLite consumed permit, sole stdio writer and software native child reach real TLS once
+ClientError: 资料写入边界须在事务内核验
+ ❯ PersonalVault.assertOwnerWriteBoundary apps/gateway/src/adapters/sqlite/personal-vault.ts:495:39
+    493|   /** Mandatory external Owner boundary. Never capture a newer status …
+    494|   assertOwnerWriteBoundary(expected: PersonalWriteBoundary): void {
+    495|     if (!this.db.inTransaction) throw new ClientError("资料写入边界须在事务内核验",…
+       |                                       ^
+    496|     if (!expected || typeof expected !== "object" || Array.isArray(exp…
+    497|       Object.keys(expected).some(key => !["nodeId", "authorityEpoch", …
+ ❯ Object.assertCurrent artifacts/w13-controlled-host-development/controlled-dispatch-delivery.test.ts:76:252
+ ❯ current artifacts/w13-controlled-host-development/controlled-session-registry.ts:17:14
+ ❯ publishControlledSession artifacts/w13-controlled-host-development/controlled-session-registry.ts:25:2
+ ❯ artifacts/w13-controlled-host-development/controlled-dispatch-delivery.test.ts:76:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+C:\WorkSpace\Octoooo\artifacts\w13-controlled-host-development\evidence\20261010T010812025430Z

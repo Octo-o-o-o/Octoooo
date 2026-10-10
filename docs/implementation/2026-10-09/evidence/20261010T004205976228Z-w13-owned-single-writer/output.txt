@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  4 passed (4)
+      Tests  18 passed (18)
+   Start at  08:42:10
+   Duration  5.47s (transform 466ms, setup 269ms, import 1.18s, tests 2.81s, environment 1ms)
+
+
+C:\WorkSpace\Octoooo\artifacts\w13-controlled-host-development\evidence\20261010T004215627751Z

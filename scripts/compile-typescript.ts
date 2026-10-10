@@ -10,7 +10,8 @@ export function compileTypeScript(files: string[], rootDir: string, outDir: stri
   writeFileSync(config, JSON.stringify({
     compilerOptions: {
       target: "ES2022", module: "NodeNext", moduleResolution: "NodeNext", strict: true,
-      types: ["node"], skipLibCheck: true, declaration: true, emitDeclarationOnly: declarationOnly,
+      types: ["node"], typeRoots: [resolve(import.meta.dirname, "../node_modules/@types")],
+      skipLibCheck: true, declaration: true, emitDeclarationOnly: declarationOnly,
       rootDir: resolve(rootDir), outDir: output,
     },
     files: files.map((file) => resolve(file)),

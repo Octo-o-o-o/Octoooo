@@ -1,0 +1,13 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-journal.test.ts (4 tests) 270ms
+ ✓ test/personal-context-peer.test.ts (3 tests) 21ms
+ ✓ test/personal-context-source.test.ts (2 tests) 382ms
+
+ Test Files  3 passed (3)
+      Tests  9 passed (9)
+   Start at  09:10:30
+   Duration  6.20s (transform 700ms, setup 3.76s, collect 349ms, tests 673ms, environment 0ms, prepare 766ms)
+
+{"report": "20261010T010956595885Z-native-focus-binding.json", "exitCode": 0, "sourceChanged": false}

@@ -1,0 +1,52 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w09-opencode-task-development/tests/owner-http.test.ts (2 tests | 2 failed) 1843ms
+   × UPGRADE.T08.920 node real Owner HTTP exposes exact managed path but never grants missing host isolation 489ms
+   × UPGRADE.T08.920 fastify real Owner HTTP exposes exact managed path but never grants missing host isolation 1350ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-opencode-task-development/tests/owner-http.test.ts > UPGRADE.T08.920 node real Owner HTTP exposes exact managed path but never grants missing host isolation
+ FAIL  artifacts/w09-opencode-task-development/tests/owner-http.test.ts > UPGRADE.T08.920 fastify real Owner HTTP exposes exact managed path but never grants missing host isolation
+Error: Unsafe owned OpenCode executable
+ ❯ OwnedOpenCodeProcesses.checkBinary apps/gateway/src/adapters/opencode-owned-process.ts:23:142
+
+ ❯ new OwnedOpenCodeProcesses apps/gateway/src/adapters/opencode-owned-process.ts:21:222
+ ❯ new OwnedOpenCodeConnections apps/gateway/src/gateway/personal-opencode-runtime.ts:12:18
+ ❯ composeServices apps/gateway/src/gateway/composition.ts:92:57
+ ❯ Gateway.initializePersistence apps/gateway/src/gateway.ts:426:24
+ ❯ Gateway.startInternal apps/gateway/src/gateway.ts:638:18
+ ❯ Gateway.start apps/gateway/src/gateway.ts:608:18
+ ❯ artifacts/w09-opencode-task-development/tests/owner-http.test.ts:4:907
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  artifacts/w09-opencode-task-development/tests/owner-http.test.ts > UPGRADE.T08.920 node real Owner HTTP exposes exact managed path but never grants missing host isolation
+ FAIL  artifacts/w09-opencode-task-development/tests/owner-http.test.ts > UPGRADE.T08.920 fastify real Owner HTTP exposes exact managed path but never grants missing host isolation
+AggregateError: 持久化回滚失败
+ ❯ PrivateCreationTracker.rollback apps/gateway/src/private-fs.ts:152:13
+    150|     this.identities.clear();
+    151|     if (failures.length > 0) {
+    152|       throw new AggregateError(failures, "持久化回滚失败", { cause: failures[…
+       |             ^
+    153|     }
+    154|   }
+ ❯ Gateway.startInternal apps/gateway/src/gateway.ts:667:19
+ ❯ Gateway.start apps/gateway/src/gateway.ts:608:18
+ ❯ artifacts/w09-opencode-task-development/tests/owner-http.test.ts:4:907
+
+Caused by: Error: 持久化回滚失败（absent）
+ ❯ PrivateCreationTracker.rollback apps/gateway/src/private-fs.ts:141:23
+ ❯ Gateway.startInternal apps/gateway/src/gateway.ts:667:19
+ ❯ Gateway.start apps/gateway/src/gateway.ts:608:18
+ ❯ artifacts/w09-opencode-task-development/tests/owner-http.test.ts:4:907
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  1 failed | 7 skipped (8)
+      Tests  2 failed | 20 skipped (22)
+   Start at  08:52:46
+   Duration  28.73s (transform 4.72s, setup 0ms, import 24.82s, tests 1.84s, environment 1ms)
+

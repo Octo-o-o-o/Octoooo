@@ -1,0 +1,23 @@
+{
+  "state": "passed",
+  "initialized": {
+    "userAgent": "anyvia_control/0.162.1 (Linux Unknown; x86_64) unknown (anyvia_control; 0.0.0-probe)",
+    "codexHome": "/home/agent",
+    "platformFamily": "unix",
+    "platformOs": "linux"
+  },
+  "account": {
+    "account": null,
+    "requiresOpenaiAuth": true,
+    "workspaceRouting": null
+  },
+  "modelProvider": "anyvia_scoped_codex",
+  "proxyFeature": true,
+  "notifications": 2,
+  "guards": 0,
+  "scope": "Actual pinned Linux Codex through Node owned namespace+bridge; no login/thread/turn/model",
+  "root": "/var/tmp/anyvia-w13-node-session-xsWGiU",
+  "stderr": "\u001b[2m2026-10-10T00:36:13.953940Z\u001b[0m \u001b[31mERROR\u001b[0m \u001b[2mcodex_app_server\u001b[0m\u001b[2m:\u001b[0m Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the bundled bubblewrap in the meantime.\n"
+}
+
+/var/tmp/anyvia-w13-node-tools-ype2u5oy

@@ -1,0 +1,13 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-source.test.ts (2 tests) 391ms
+ ✓ test/personal-context-journal.test.ts (4 tests) 309ms
+ ✓ test/personal-context-peer.test.ts (3 tests) 19ms
+
+ Test Files  3 passed (3)
+      Tests  9 passed (9)
+   Start at  09:11:12
+   Duration  4.73s (transform 808ms, setup 2.62s, collect 375ms, tests 719ms, environment 1ms, prepare 355ms)
+
+{"report": "20261010T011110527564Z-journal-source-wired.json", "exitCode": 0, "sourceChanged": false}

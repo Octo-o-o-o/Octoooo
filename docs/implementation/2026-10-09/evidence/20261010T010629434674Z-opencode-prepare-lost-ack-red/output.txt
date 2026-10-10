@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w09-opencode-task-development/tests/owner-protocol-http.test.ts (3 tests | 1 failed | 2 skipped) 1266ms
+   × UPGRADE.T08.923 repeated prepare after lost ACK reuses exact unconsumed scope without starting another source 1264ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-opencode-task-development/tests/owner-protocol-http.test.ts > UPGRADE.T08.923 repeated prepare after lost ACK reuses exact unconsumed scope without starting another source
+AssertionError: {"error":"OpenCode owned process already active or capacity reached"}: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ artifacts/w09-opencode-task-development/tests/owner-protocol-http.test.ts:5:494
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  09:06:34
+   Duration  11.27s (transform 2.82s, setup 0ms, import 9.41s, tests 1.27s, environment 0ms)
+

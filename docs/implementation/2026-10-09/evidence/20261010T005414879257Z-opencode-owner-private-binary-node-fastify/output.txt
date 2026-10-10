@@ -1,0 +1,38 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w09-opencode-task-development/tests/owner-http.test.ts (2 tests | 2 skipped) 153ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-opencode-task-development/tests/owner-http.test.ts [ artifacts/w09-opencode-task-development/tests/owner-http.test.ts ]
+Error: 持久化文件不安全
+ ❯ wrapFs apps/gateway/src/private-fs.ts:240:11
+    238|       throw error;
+    239|     }
+    240|     throw new Error(fallback, { cause: error });
+       |           ^
+    241|   }
+    242| }
+ ❯ chmodNewPrivateFile apps/gateway/src/private-fs.ts:414:3
+ ❯ finalizeNewPrivateFile apps/gateway/src/private-fs.ts:1130:5
+ ❯ artifacts/w09-opencode-task-development/tests/owner-http.test.ts:5:348
+
+Caused by: Error: Windows private filesystem validation failed
+ ❯ openSync apps/gateway/src/windows-private-fs.ts:74:51
+ ❯ apps/gateway/src/private-fs.ts:415:16
+ ❯ wrapFs apps/gateway/src/private-fs.ts:235:12
+ ❯ chmodNewPrivateFile apps/gateway/src/private-fs.ts:414:3
+ ❯ finalizeNewPrivateFile apps/gateway/src/private-fs.ts:1130:5
+ ❯ artifacts/w09-opencode-task-development/tests/owner-http.test.ts:5:348
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EACCES' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 skipped (8)
+      Tests  22 skipped (22)
+   Start at  08:54:20
+   Duration  15.30s (transform 4.00s, setup 0ms, import 13.16s, tests 153ms, environment 1ms)
+

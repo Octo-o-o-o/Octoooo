@@ -1,0 +1,4 @@
+/var/tmp/anyvia-w13-runtime-probe-HVTP1j
+{"binaryVersion":"codex-cli 0.162.1","binarySHA256":"628e35487d888a28f0427fc37501da529dd3d81fcbad7a2c3421c1e8670d92e1","schemaDigest":"c258e7b56ef3880951a7fd8acf178d05774a34d0c79807d4aabea0d7bafc50fe","experimental":true,"account":{"state":"missing","mode":null,"vendorAccountId":null,"label":null},"policy":{"readOnly":true,"toolsDisabled":false,"networkDisabled":false},"evidence":[{"operation":"handshake","state":"passed","observedAt":1791593732787,"detail":"Pinned Linux Codex in private namespace; only public empty readonly workspace. Native tools are not claimed absent. Network is phase-scoped, not globally disabled."},{"operation":"task_roundtrip","state":"not_run","observedAt":1791593732787,"detail":"No task executed; account/model acceptance remains unverified."}]}
+
+/var/tmp/anyvia-w13-runtime-evidence-_3fiw6ow

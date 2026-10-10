@@ -1,0 +1,70 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ❯ test/storage-migration-v5.test.ts (12 tests | 2 failed) 4910ms
+   ✓ DDL v5 追赶迁移(A1) > v4 老库 openDb 后:3 表 + 1 索引 + 6 列齐;migrations 记到 MIGRATIONS 尾项(不写死版本号)  423ms
+   ✓ DDL v5 追赶迁移(A1) > 手术容错:老库已被裸列手术(owner 现场形态)⇒ v5 探测跳过不炸,其余对象照补  409ms
+   ✓ DDL v5 追赶迁移(A1) > 批末 review A-1/B-1:老库同项目双 proposed + generic S3 行 ⇒ v9/v11 迁移收敛不炸  386ms
+   ✓ DDL v5 追赶迁移(A1) > 幂等:迁移后再次 openDb 不重放不炸(v5 已标)  396ms
+   × DDL v5 追赶迁移(A1) > v14:存量 external local workspace 回填 canonical path，并补 session revision/event 表 316ms
+     → v14 project prj_mig14external workspace rejected: workspace_outside_owner_home
+   ✓ DDL v5 追赶迁移(A1) > v15:存量库补 type 不可变写闸，pending 只允许首次定型  405ms
+   ✓ DDL v5 追赶迁移(A1) > v14:存量 managed workspace 越出 daemon-owned root 时 fail-closed  310ms
+   × DDL v5 追赶迁移(A1) > v14:存量 exact/父子 workspace 冲突 fail-closed，不记录迁移版本 302ms
+     → expected [Function] to throw error matching /v14 workspace conflict/u but got 'v14 project prj_mig14parent workspace…'
+   ✓ DDL v5 追赶迁移(A1) > 全链冒烟(dogfood 崩点复现面):建 session/插 turn -> pack 编译 -> readiness 落库,全不炸  451ms
+   ✓ DDL v5 追赶迁移(A1) > v30/v34:老库运行身份与计时完整性缺省未知，既有数值不损  444ms
+   ✓ RA-closeout · 带数据老库父表重建回归(code-review A-1/B-3/B-4:修复前升级即砖) > B-4(v10 路径):v4 老库带 sessions/tasks 引用行 ⇒ openDb 全量迁移不炸,行存活  384ms
+   ✓ RA-closeout · 带数据老库父表重建回归(code-review A-1/B-3/B-4:修复前升级即砖) > A-1(v12 路径):v11 库带已消费挑战+引用收据+孤儿挑战 ⇒ openDb 迁 v12 不炸;JOIN 回填真实值;孤儿删除+审计  650ms
+ ✓ test/personal-context-journal.test.ts (4 tests) 368ms
+ ✓ test/personal-context-peer.test.ts (3 tests) 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/storage-migration-v5.test.ts > DDL v5 追赶迁移(A1) > v14:存量 external local workspace 回填 canonical path，并补 session revision/event 表
+Error: v14 project prj_mig14external workspace rejected: workspace_outside_owner_home
+ ❯ src/storage/ddl.ts:1526:13
+    1524|     } catch (err) {
+    1525|       const code = err instanceof WorkspacePolicyError ? err.code : "w…
+    1526|       throw new Error(`v14 project ${item.id} workspace rejected: ${co…
+       |             ^
+    1527|     }
+    1528|   });
+ ❯ Object.applyDdlV14ProjectAnchors [as apply] src/storage/ddl.ts:1521:88
+ ❯ src/storage/db.ts:56:29
+ ❯ sqliteTransaction ../../node_modules/.pnpm/better-sqlite3@13.0.3/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ migrate src/storage/db.ts:67:7
+ ❯ openDb src/storage/db.ts:23:3
+ ❯ test/storage-migration-v5.test.ts:182:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/storage-migration-v5.test.ts > DDL v5 追赶迁移(A1) > v14:存量 exact/父子 workspace 冲突 fail-closed，不记录迁移版本
+AssertionError: expected [Function] to throw error matching /v14 workspace conflict/u but got 'v14 project prj_mig14parent workspace…'
+
+- Expected: 
+/v14 workspace conflict/u
+
++ Received: 
+"v14 project prj_mig14parent workspace rejected: workspace_outside_owner_home"
+
+ ❯ test/storage-migration-v5.test.ts:271:34
+    269|       );
+    270|     });
+    271|     expect(() => openDb(dbPath)).toThrow(/v14 workspace conflict/u);
+       |                                  ^
+    272|     const raw = new Database(dbPath, { readonly: true });
+    273|     expect(raw.prepare("SELECT version FROM schema_migrations WHERE ve…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 17 passed (19)
+   Start at  08:53:21
+   Duration  11.47s (transform 988ms, setup 3.81s, collect 612ms, tests 5.31s, environment 1ms, prepare 842ms)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/personal-context-peer.test.ts test/personal-context-journal.test.ts test/storage-migration-v5.test.ts --maxWorkers=1
+{"report": "20261010T005313526230Z-migration-regression.json", "exitCode": 1, "sourceChanged": false}

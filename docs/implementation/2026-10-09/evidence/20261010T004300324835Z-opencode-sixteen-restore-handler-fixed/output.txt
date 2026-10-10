@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"nativeSsePayloadType":"object","event":"message","idPresent":false}
+
+ Test Files  6 passed (6)
+      Tests  16 passed (16)
+   Start at  08:43:04
+   Duration  21.36s (transform 655ms, setup 0ms, import 2.44s, tests 16.96s, environment 1ms)
+

@@ -1,0 +1,6 @@
+Scope: 2 of 8 workspace projects
+packages/contracts typecheck$ tsc --noEmit
+packages/contracts typecheck: Done
+packages/daemon typecheck$ tsc --noEmit
+packages/daemon typecheck: Done
+{"report": "20261010T011151215496Z-native-binding-types.json", "exitCode": 0, "sourceChanged": false}

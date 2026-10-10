@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-peer.test.ts (3 tests) 33ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  08:52:17
+   Duration  5.38s (transform 855ms, setup 4.15s, collect 48ms, tests 33ms, environment 0ms, prepare 664ms)
+
+{"report": "20261010T005148113773Z-peer-crypto-tests.json", "exitCode": 0, "sourceChanged": false}

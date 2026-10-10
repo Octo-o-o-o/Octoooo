@@ -1,0 +1,28 @@
+$ pnpm build:device && pnpm build:owner
+'pnpm' is not recognized as an internal or external command,
+operable program or batch file.
+C:\WorkSpace\Octoooo\apps\web:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @anyvia/web@0.1.0-local.1 build: `pnpm build:device && pnpm build:owner`
+Exit status 1
+{"test":"T11.365","passed":false,"temporaryDirectoryRemoved":true}
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: C:\Users\satan\AppData\Roaming\fnm\node-versions\v22.23.2\installation\node.exe C:/Users/satan/AppData/Roaming/fnm/node-versions/v24.21.0/installation/node_modules/corepack/dist/pnpm.js --filter @anyvia/web build
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at buildDelivery (C:\WorkSpace\Octoooo\scripts\build-delivery.ts:45:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async <anonymous> (C:\WorkSpace\Octoooo\scripts\test-delivery-runtime.ts:14:21) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 23796,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v22.23.2

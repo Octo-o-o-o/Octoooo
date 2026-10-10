@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { nativePackages, sqliteBinding } from "./native-runtime.js";
+import { runtimePackages, sqliteBinding } from "./native-runtime.js";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,7 +18,7 @@ export async function buildInstaller(): Promise<{ directory: string; tarball: st
   cpSync(join(directory, "THIRD_PARTY_NOTICES.txt"), join(stage, "THIRD_PARTY_NOTICES.txt"));
   cpSync("docs/architecture-delivery.md", join(stage, "README.md"));
   chmodSync(join(stage, "runtime/installer.mjs"), 0o755);
-  const bundled = [...nativePackages().keys()];
+  const bundled = [...runtimePackages().keys()];
   const dependencies = Object.fromEntries(bundled.map((name) => [name,
     (JSON.parse(readFileSync(join(stage, "node_modules", name, "package.json"), "utf8")) as { version: string }).version]));
   // npm applies the bundled dependency's own files allowlist as well.

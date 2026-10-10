@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/contracts
+
+ ✓ test/personal-context.test.ts (4 tests) 24ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  09:12:04
+   Duration  1.77s (transform 341ms, setup 0ms, collect 1.13s, tests 24ms, environment 0ms, prepare 319ms)
+
+{"report": "20261010T011202723499Z-native-binding-contracts.json", "exitCode": 0, "sourceChanged": false}

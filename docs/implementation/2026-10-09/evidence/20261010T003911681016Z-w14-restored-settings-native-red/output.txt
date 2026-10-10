@@ -1,0 +1,7 @@
+{"testId":"UPGRADE.T11.360","platform":"windows","originalOwnedPid":41752,"restoredOwnedPid":2184,"oldCredentialRejected":true,"verifiedLockedQuarantine":true,"exactPlaintextRestored":true,"graphicalUiExercised":false}
+{"phase":"configure-after-restoration","error":"\u6062\u590D\u540E\u7684\u914D\u7F6E\u662F\u4E0D\u53EF\u53D8\u6062\u590D\u70B9\uFF1B\u8BF7\u901A\u8FC7\u672C\u673A\u7EF4\u62A4\u6D41\u7A0B\u4FDD\u5B58\u65B0\u7684\u914D\u7F6E\u7248\u672C"}
+Unhandled exception. System.InvalidOperationException: 恢复后的配置是不可变恢复点；请通过本机维护流程保存新的配置版本
+   at Anyvia.GatewayHost.Tool(String command, String input, String[] arguments) in C:\WorkSpace\Octoooo\artifacts\w14-restore-supervisor-development\surfaces\desktop\windows\Anyvia\GatewayHost.cs:line 59
+   at Program.<Main>$(String[] args) in C:\WorkSpace\Octoooo\artifacts\w14-restore-supervisor-development\native-restore-proof\Program.cs:line 29
+   at Program.<Main>$(String[] args) in C:\WorkSpace\Octoooo\artifacts\w14-restore-supervisor-development\native-restore-proof\Program.cs:line 37
+   at Program.<Main>(String[] args)

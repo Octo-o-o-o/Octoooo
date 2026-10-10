@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w13-controlled-host-development/controlled-pairing-tunnel.test.ts (3 tests | 1 failed) 87ms
+   × UPGRADE.T06.410 real TLS client with alternate SNI never reaches the fixed upstream 29ms
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 18 passed (19)
+   Start at  08:46:34
+   Duration  6.29s (transform 597ms, setup 321ms, import 1.38s, tests 3.21s, environment 1ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w13-controlled-host-development/controlled-pairing-tunnel.test.ts > UPGRADE.T06.410 real TLS client with alternate SNI never reaches the fixed upstream
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ artifacts/w13-controlled-host-development/controlled-pairing-tunnel.test.ts:42:56
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+C:\WorkSpace\Octoooo\artifacts\w13-controlled-host-development\evidence\20261010T004641339436Z

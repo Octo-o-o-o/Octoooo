@@ -1,0 +1,2 @@
+{"testId":"UPGRADE.T11.360","platform":"windows","originalOwnedPid":30980,"restoredOwnedPid":40316,"oldCredentialRejected":true,"verifiedLockedQuarantine":true,"exactPlaintextRestored":true,"graphicalUiExercised":false}
+{"testId":"UPGRADE.T11.361","immutablePriorConfigurationsPreserved":true,"newSettingsSelected":true,"sameRestoredNodeVerified":true}

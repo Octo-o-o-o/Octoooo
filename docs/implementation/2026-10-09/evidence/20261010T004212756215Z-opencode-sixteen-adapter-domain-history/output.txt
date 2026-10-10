@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w09-opencode-task-development/tests/opencode-invocations.test.ts (6 tests | 1 failed) 5125ms
+   × UPGRADE.T08.914 OpenCode restore explicitly quarantines preview and pending dispatch without reopening authority 179ms
+{"nativeSsePayloadType":"object","event":"message","idPresent":false}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w09-opencode-task-development/tests/opencode-invocations.test.ts > UPGRADE.T08.914 OpenCode restore explicitly quarantines preview and pending dispatch without reopening authority
+Error: Missing explicit restore handler: personal_opencode_history
+ ❯ quarantinePersonalWork apps/gateway/src/adapters/sqlite/personal-schema.ts:517:131
+    511|   for(const entry of personalObjects){if(entry.restore!=="retain"&&exi…
+    512|   return changes;
+    513| }
+       |  ^
+    514|
+ ❯ Function.<anonymous> artifacts/w09-opencode-task-development/tests/opencode-invocations.test.ts:17:292
+ ❯ Function.sqliteTransaction node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:65:24
+ ❯ artifacts/w09-opencode-task-development/tests/opencode-invocations.test.ts:17:322
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 15 passed (16)
+   Start at  08:42:17
+   Duration  19.06s (transform 610ms, setup 0ms, import 2.19s, tests 15.18s, environment 1ms)
+

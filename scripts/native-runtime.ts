@@ -3,6 +3,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 export function nativePackages(): Map<string, string> {
+  return runtimePackages(["better-sqlite3"]);
+}
+
+// Some bundled SDKs resolve package files at runtime through createRequire.
+// Include their complete required dependency trees in delivery and npm packing.
+export function runtimePackages(roots = ["better-sqlite3", "ws"]): Map<string, string> {
   const found = new Map<string, string>();
   function visit(name: string, from: NodeJS.Require): void {
     if (found.has(name)) return;
@@ -11,7 +17,7 @@ export function nativePackages(): Map<string, string> {
     found.set(name, dirname(metadataPath));
     for (const dependency of Object.keys(metadata.dependencies ?? {})) visit(dependency, createRequire(metadataPath));
   }
-  visit("better-sqlite3", createRequire(import.meta.url));
+  for (const name of roots) visit(name, createRequire(import.meta.url));
   return found;
 }
 

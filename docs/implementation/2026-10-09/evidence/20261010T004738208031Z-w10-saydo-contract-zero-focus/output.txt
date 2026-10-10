@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/contracts
+
+ ✓ test/personal-context.test.ts (4 tests) 31ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  08:49:04
+   Duration  4.57s (transform 448ms, setup 0ms, collect 2.97s, tests 31ms, environment 0ms, prepare 847ms)
+
+{"report": "20261010T004836050837Z-contract-zero-focus.json", "exitCode": 0, "sourceChanged": false}

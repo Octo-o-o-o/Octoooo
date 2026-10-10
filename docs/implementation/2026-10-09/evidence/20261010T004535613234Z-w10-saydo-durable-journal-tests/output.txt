@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-journal.test.ts (4 tests) 432ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  08:46:14
+   Duration  8.24s (transform 1.51s, setup 5.65s, collect 321ms, tests 432ms, environment 0ms, prepare 1.08s)
+
+{"report": "20261010T004541048341Z-durable-journal-tests.json", "exitCode": 0, "sourceChanged": false}

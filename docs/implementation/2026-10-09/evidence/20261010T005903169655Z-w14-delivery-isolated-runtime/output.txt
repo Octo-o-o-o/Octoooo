@@ -1,0 +1,12 @@
+{"test":"T11.365","passed":false,"temporaryDirectoryRemoved":true}
+C:\WorkSpace\Octoooo\src\test-support\toolchain.ts:15
+  throw new Error("Set ANYVIA_TEST_PNPM_CLI to the pinned pnpm.cjs toolchain path");
+        ^
+
+Error: Set ANYVIA_TEST_PNPM_CLI to the pinned pnpm.cjs toolchain path
+    at pnpmInvocation (C:\WorkSpace\Octoooo\src\test-support\toolchain.ts:15:9)
+    at buildDelivery (C:\WorkSpace\Octoooo\scripts\build-delivery.ts:45:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async <anonymous> (C:\WorkSpace\Octoooo\scripts\test-delivery-runtime.ts:14:21)
+
+Node.js v22.23.2

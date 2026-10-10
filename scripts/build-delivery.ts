@@ -1,5 +1,5 @@
 import { pnpmInvocation } from "../src/test-support/toolchain.js";
-import { nativePackages } from "./native-runtime.js";
+import { runtimePackages } from "./native-runtime.js";
 import { copyRuntimeDependencies } from "./copy-runtime-dependencies.js";
 import { compileTypeScript } from "./compile-typescript.js";
 import { pathToFileURL } from "node:url";
@@ -30,7 +30,7 @@ export async function buildDelivery(parent = resolve("artifacts")): Promise<stri
   cpSync(join(gateway, "runtime/source-connectors.mjs"), join(connector, "runtime/source-connectors.mjs"));
   cpSync("docs/contracts", join(connector, "docs/contracts"), { recursive: true });
   cpSync("examples/architecture/connector.mjs", join(connector, "examples/connector.mjs"));
-  const native = nativePackages();
+  const native = runtimePackages();
   for (const [name, path] of native) cpSync(realpathSync(path), join(gateway, "node_modules", name), { recursive: true });
   writeFileSync(join(gateway, "start.mjs"), `import { Gateway } from './runtime/gateway.mjs';
 import { loadConfig } from './runtime/config.mjs';
@@ -66,7 +66,7 @@ for (const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>{void gateway
     ...["device", "owner"].flatMap(product => JSON.parse(readFileSync(`apps/web/dist/${product}-inputs.json`, "utf8")) as string[]),
     ...[...native.keys()].map(name => join(gateway, "node_modules", name, "package.json"))];
   for (const input of noticeInputs) {
-    if (!input.includes("node_modules/")) continue;
+    if (!input.replaceAll("\\", "/").includes("node_modules/")) continue;
     let dir = resolve(input, "..");
     let metadata: { name: string; version: string; license?: string } | undefined;
     while (dir !== resolve(dir, "..")) {

@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  1 passed | 5 skipped (6)
+      Tests  5 passed | 10 skipped (15)
+   Start at  08:38:32
+   Duration  3.58s (transform 565ms, setup 0ms, import 1.70s, tests 772ms, environment 1ms)
+

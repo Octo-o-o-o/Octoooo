@@ -1,0 +1,178 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/prepared-restore-controller.test.ts (1 test | 1 failed) 43ms
+   × UPGRADE.T11.357 actual backup preparation selects fresh credentials, preserves original and boots quarantined locked Gateway 42ms
+ ❯ artifacts/w14-restore-supervisor-development/tests/restore-maintenance-journal.test.ts (3 tests | 3 failed) 77ms
+   × UPGRADE.T11.354 durable restoration selection retains original, CAS and restart block unverified launch 37ms
+   × UPGRADE.T11.355 actual journal audit INSERT failure rolls back configuration pointer and revision together 20ms
+   × UPGRADE.T11.356 damaged durable selection must not silently recreate original configuration 19ms
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-lease.test.ts (2 tests | 2 failed) 57ms
+   × UPGRADE.T11.350 independent actual SQLite process lease excludes a second writer without locking business transactions 35ms
+   × UPGRADE.T11.351 actual child crash releases the separate process lock without touching the original business database 21ms
+ ❯ artifacts/w14-restore-supervisor-development/tests/restore-config-versions.test.ts (1 test | 1 failed) 31ms
+   × UPGRADE.T11.362 restored settings create immutable CAS versions, survive restart and roll back failed publication 30ms
+stdout | artifacts/w14-restore-supervisor-development/tests/runtime-writer-gateway.test.ts > UPGRADE.T11.353 actual afterStore startup failure closes business writer before releasing lease
+PUBLIC startup rollback diagnostic {"message":"网关启动回滚失败","errors":[{"message":"The module '\\\\?\\C:\\WorkSpace\\Octoooo\\node_modules\\.pnpm\\better-sqlite3@12.11.1\\node_modules\\better-sqlite3\\build\\Release\\better_sqlite3.node'\nwas compiled against a different Node.js version using\nNODE_MODULE_VERSION 127. This version of Node.js requires\nNODE_MODULE_VERSION 137. Please try re-compiling or re-installing\nthe module (for instance, using `npm rebuild` or `npm install`).","cause":null},{"message":"持久化回滚失败","errors":[{"message":"持久化回滚失败（retained）","cause":null},{"message":"持久化回滚失败（retained）","cause":null}]}]}
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-gateway.test.ts (2 tests | 2 failed) 385ms
+   × UPGRADE.T11.352 actual Gateway excludes second writer while business HTTP remains usable, stop releases exact lease 268ms
+   × UPGRADE.T11.353 actual afterStore startup failure closes business writer before releasing lease 115ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/prepared-restore-controller.test.ts > UPGRADE.T11.357 actual backup preparation selects fresh credentials, preserves original and boots quarantined locked Gateway
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new Store artifacts/w14-restore-supervisor-development/runtime/src/store.ts:232:30
+    230|     let previousJournalMode: string | null = null;
+    231|     try {
+    232|       const openedDatabase = new Database(databasePath);
+       |                              ^
+    233|       database = openedDatabase;
+    234|       this.database = openedDatabase;
+ ❯ artifacts/w14-restore-supervisor-development/tests/prepared-restore-controller.test.ts:19:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/restore-config-versions.test.ts > UPGRADE.T11.362 restored settings create immutable CAS versions, survive restart and roll back failed publication
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new RestoreMaintenanceJournal artifacts/w14-restore-supervisor-development/runtime/src/restore-maintenance-journal.ts:18:264
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/restore-config-versions.test.ts:12:246
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/restore-maintenance-journal.test.ts > UPGRADE.T11.354 durable restoration selection retains original, CAS and restart block unverified launch
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new RestoreMaintenanceJournal artifacts/w14-restore-supervisor-development/runtime/src/restore-maintenance-journal.ts:18:264
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/restore-maintenance-journal.test.ts:10:153
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/restore-maintenance-journal.test.ts > UPGRADE.T11.355 actual journal audit INSERT failure rolls back configuration pointer and revision together
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new RestoreMaintenanceJournal artifacts/w14-restore-supervisor-development/runtime/src/restore-maintenance-journal.ts:18:264
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/restore-maintenance-journal.test.ts:11:158
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/restore-maintenance-journal.test.ts > UPGRADE.T11.356 damaged durable selection must not silently recreate original configuration
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new RestoreMaintenanceJournal artifacts/w14-restore-supervisor-development/runtime/src/restore-maintenance-journal.ts:18:264
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/restore-maintenance-journal.test.ts:12:172
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/runtime-writer-gateway.test.ts > UPGRADE.T11.352 actual Gateway excludes second writer while business HTTP remains usable, stop releases exact lease
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ RuntimeWriterLease.acquire artifacts/w14-restore-supervisor-development/runtime/src/runtime-writer-lease.ts:14:142
+
+ ❯ Gateway.initializePersistence artifacts/w14-restore-supervisor-development/runtime/src/gateway.ts:408:43
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/runtime-writer-gateway.test.ts > UPGRADE.T11.352 actual Gateway excludes second writer while business HTTP remains usable, stop releases exact lease
+AggregateError: 持久化回滚失败
+ ❯ PrivateCreationTracker.rollback artifacts/w14-restore-supervisor-development/runtime/src/private-fs.ts:152:13
+    150|     this.identities.clear();
+    151|     if (failures.length > 0) {
+    152|       throw new AggregateError(failures, "持久化回滚失败", { cause: failures[…
+       |             ^
+    153|     }
+    154|   }
+ ❯ Gateway.startInternal artifacts/w14-restore-supervisor-development/runtime/src/gateway.ts:675:19
+ ❯ Gateway.start artifacts/w14-restore-supervisor-development/runtime/src/gateway.ts:611:18
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-gateway.test.ts:11:17
+
+Caused by: Error: 持久化回滚失败（retained）
+ ❯ PrivateCreationTracker.rollback artifacts/w14-restore-supervisor-development/runtime/src/private-fs.ts:141:23
+ ❯ Gateway.startInternal artifacts/w14-restore-supervisor-development/runtime/src/gateway.ts:675:19
+ ❯ Gateway.start artifacts/w14-restore-supervisor-development/runtime/src/gateway.ts:611:18
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-gateway.test.ts:11:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/runtime-writer-gateway.test.ts > UPGRADE.T11.353 actual afterStore startup failure closes business writer before releasing lease
+AssertionError: expected '{"message":"网关启动回滚失败","errors":[{"mes…' to contain 'PUBLIC injected startup failure'
+
+Expected: "PUBLIC injected startup failure"
+Received: "{"message":"网关启动回滚失败","errors":[{"message":"The module '\\\\?\\C:\\WorkSpace\\Octoooo\\node_modules\\.pnpm\\better-sqlite3@12.11.1\\node_modules\\better-sqlite3\\build\\Release\\better_sqlite3.node'\nwas compiled against a different Node.js version using\nNODE_MODULE_VERSION 127. This version of Node.js requires\nNODE_MODULE_VERSION 137. Please try re-compiling or re-installing\nthe module (for instance, using `npm rebuild` or `npm install`).","cause":null},{"message":"持久化回滚失败","errors":[{"message":"持久化回滚失败（retained）","cause":null},{"message":"持久化回滚失败（retained）","cause":null}]}]}"
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-gateway.test.ts:16:444
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/runtime-writer-lease.test.ts > UPGRADE.T11.350 independent actual SQLite process lease excludes a second writer without locking business transactions
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ RuntimeWriterLease.acquire artifacts/w14-restore-supervisor-development/runtime/src/runtime-writer-lease.ts:14:142
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-lease.test.ts:13:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  artifacts/w14-restore-supervisor-development/tests/runtime-writer-lease.test.ts > UPGRADE.T11.351 actual child crash releases the separate process lock without touching the original business database
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ RuntimeWriterLease.acquire artifacts/w14-restore-supervisor-development/runtime/src/runtime-writer-lease.ts:14:142
+
+ ❯ artifacts/w14-restore-supervisor-development/tests/runtime-writer-lease.test.ts:19:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  5 failed | 1 passed (6)
+      Tests  9 failed | 1 passed (10)
+   Start at  09:13:41
+   Duration  13.56s (transform 2.56s, setup 0ms, import 10.58s, tests 1.89s, environment 0ms)
+

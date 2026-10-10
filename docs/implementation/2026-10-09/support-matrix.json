@@ -1127,7 +1127,7 @@
       "runtimeVersion": null,
       "protocolVersion": null,
       "schemaDigest": null,
-      "state": "not_started",
+      "state": "in_progress",
       "capabilityState": "unverified",
       "workPackages": [
         "W10",
@@ -1173,8 +1173,39 @@
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261010T004104279466Z-w10-saydo-contract-types",
+        "20261010T004206356435Z-w10-saydo-personal-contract-tests",
+        "20261010T004535613234Z-w10-saydo-durable-journal-tests",
+        "20261010T004623229543Z-w10-saydo-journal-lint",
+        "20261010T004623229549Z-w10-saydo-journal-types",
+        "20261010T004738183403Z-w10-saydo-journal-types-fixed",
+        "20261010T004738208031Z-w10-saydo-contract-zero-focus",
+        "20261010T005144312728Z-w10-saydo-peer-crypto-tests",
+        "20261010T005307368863Z-w10-saydo-migration-regression",
+        "20261010T005307368949Z-w10-saydo-peer-types",
+        "20261010T005307372038Z-w10-saydo-peer-lint",
+        "20261010T005913200646Z-w10-saydo-migration-home-fixed",
+        "20261010T010512582732Z-w10-saydo-emoji-check",
+        "20261010T010952719079Z-w10-saydo-native-focus-binding",
+        "20261010T011107105266Z-w10-saydo-journal-source-wired",
+        "20261010T011147908069Z-w10-saydo-native-binding-types",
+        "20261010T011158327996Z-w10-saydo-native-binding-contracts",
+        "20261010T011307716571Z-w10-saydo-source-boundary-lint",
+        "20261010T011413712593Z-w10-saydo-focus-emoji"
+      ],
+      "blockers": [],
+      "externalImplementationCheckpoint": {
+        "path": "docs/implementation/2026-10-09/evidence/w10-saydo/checkpoint-20261010T011603Z.zip",
+        "sha256": "47c8f07d1e856ae25b2e90c207b8d607037d66d1e7f6740ca452dea94b02c512",
+        "repository": "C:/WorkSpace/Saydo-anyvia-w10-20261010",
+        "base": "e0bd7bfc50146650d4192d156fe1c527d53099f8",
+        "productionComposition": false,
+        "newTests": 13,
+        "migrationRegression": "19 pass before native Focus extension; latest native Focus+journal+peer 9 and contracts 4 pass",
+        "reviewScope": "canonical design only including revised4; implementation independent review pending"
+      },
+      "implementationNote": "Versioned contracts, durable digest journal and Ed25519 authentication core in isolated SayDo tree; no production peer registry/transport, permissions/Focus authority, retention or Anyvia composition yet. Not connected and not accepted."
     },
     {
       "profileId": "DATA-MCP-M",

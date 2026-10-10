@@ -1,0 +1,121 @@
+[91merror[0m[90m TS1149: [0mFile name 'c:/workspace/octoooo/apps/gateway/src/installer.ts' differs from already included file name 'C:/WorkSpace/Octoooo/apps/gateway/src/installer.ts' only in casing.
+  The file is in the program because:
+    Root file specified for compilation
+    Root file specified for compilation
+  File is ECMAScript module because 'C:/WorkSpace/Octoooo/apps/gateway/package.json' has field "type" with value "module"
+[96mapps/gateway/src/gateway.ts[0m:[93m1[0m:[93m36[0m - [91merror[0m[90m TS1261: [0mAlready included file name 'C:/WorkSpace/Octoooo/apps/gateway/src/runtime-writer-lease.ts' differs from file name 'c:/workspace/octoooo/apps/gateway/src/runtime-writer-lease.ts' only in casing.
+  The file is in the program because:
+    Imported via "./runtime-writer-lease.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts'
+    Imported via "./runtime-writer-lease.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/installer.ts'
+    Imported via "./runtime-writer-lease.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/prepared-restore-controller.ts'
+    Root file specified for compilation
+  File is ECMAScript module because 'C:/WorkSpace/Octoooo/apps/gateway/package.json' has field "type" with value "module"
+
+[7m1[0m import { RuntimeWriterLease } from "./runtime-writer-lease.js";
+[7m [0m [91m                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+  [96mapps/gateway/src/installer.ts[0m:[93m12[0m:[93m36[0m
+    [7m12[0m import { RuntimeWriterLease } from "./runtime-writer-lease.js";
+    [7m  [0m [96m                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/prepared-restore-controller.ts[0m:[93m7[0m:[93m34[0m
+    [7m7[0m import {RuntimeWriterLease} from "./runtime-writer-lease.js";
+    [7m [0m [96m                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+[96mapps/gateway/src/index.ts[0m:[93m3[0m:[93m25[0m - [91merror[0m[90m TS1261: [0mAlready included file name 'C:/WorkSpace/Octoooo/apps/gateway/src/gateway.ts' differs from file name 'c:/workspace/octoooo/apps/gateway/src/gateway.ts' only in casing.
+  The file is in the program because:
+    Root file specified for compilation
+    Imported via "./gateway.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/index.ts'
+    Imported via "./gateway.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/installer.ts'
+    Root file specified for compilation
+  File is ECMAScript module because 'C:/WorkSpace/Octoooo/apps/gateway/package.json' has field "type" with value "module"
+
+[7m3[0m import { Gateway } from "./gateway.js";
+[7m [0m [91m                        ~~~~~~~~~~~~~~[0m
+
+  [96mapps/gateway/src/installer.ts[0m:[93m10[0m:[93m25[0m
+    [7m10[0m import { Gateway } from "./gateway.js";
+    [7m  [0m [96m                        ~~~~~~~~~~~~~~[0m
+    File is included via import here.
+[96mapps/gateway/src/installer.ts[0m:[93m11[0m:[93m65[0m - [91merror[0m[90m TS1261: [0mAlready included file name 'C:/WorkSpace/Octoooo/apps/gateway/src/restore-runtime-selection.ts' differs from file name 'c:/workspace/octoooo/apps/gateway/src/restore-runtime-selection.ts' only in casing.
+  The file is in the program because:
+    Imported via "./restore-runtime-selection.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/installer.ts'
+    Root file specified for compilation
+  File is ECMAScript module because 'C:/WorkSpace/Octoooo/apps/gateway/package.json' has field "type" with value "module"
+
+[7m11[0m import { resolveManagedRuntimeEnv, pendingManagedRestore } from "./restore-runtime-selection.js";
+[7m  [0m [91m                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/installer.ts[0m:[93m14[0m:[93m43[0m - [91merror[0m[90m TS1261: [0mAlready included file name 'C:/WorkSpace/Octoooo/apps/gateway/src/restore-maintenance-cli.ts' differs from file name 'c:/workspace/octoooo/apps/gateway/src/restore-maintenance-cli.ts' only in casing.
+  The file is in the program because:
+    Imported via "./restore-maintenance-cli.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/installer.ts'
+    Root file specified for compilation
+  File is ECMAScript module because 'C:/WorkSpace/Octoooo/apps/gateway/package.json' has field "type" with value "module"
+
+[7m14[0m import { restoreMaintenanceCommand } from "./restore-maintenance-cli.js";
+[7m  [0m [91m                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/prepared-restore-controller.ts[0m:[93m6[0m:[93m43[0m - [91merror[0m[90m TS1261: [0mAlready included file name 'C:/WorkSpace/Octoooo/apps/gateway/src/backup.ts' differs from file name 'c:/workspace/octoooo/apps/gateway/src/backup.ts' only in casing.
+  The file is in the program because:
+    Root file specified for compilation
+    Imported via "./backup.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/prepared-restore-controller.ts'
+    Root file specified for compilation
+  File is ECMAScript module because 'C:/WorkSpace/Octoooo/apps/gateway/package.json' has field "type" with value "module"
+
+[7m6[0m import {prepareRestore,verifyBackup} from "./backup.js";
+[7m [0m [91m                                          ~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/restore-maintenance-cli.ts[0m:[93m7[0m:[93m41[0m - [91merror[0m[90m TS1261: [0mAlready included file name 'C:/WorkSpace/Octoooo/apps/gateway/src/prepared-restore-controller.ts' differs from file name 'c:/workspace/octoooo/apps/gateway/src/prepared-restore-controller.ts' only in casing.
+  The file is in the program because:
+    Imported via "./prepared-restore-controller.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/restore-maintenance-cli.ts'
+    Root file specified for compilation
+  File is ECMAScript module because 'C:/WorkSpace/Octoooo/apps/gateway/package.json' has field "type" with value "module"
+
+[7m7[0m import {PreparedRestoreController} from "./prepared-restore-controller.js";
+[7m [0m [91m                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/restore-maintenance-cli.ts[0m:[93m8[0m:[93m37[0m - [91merror[0m[90m TS1261: [0mAlready included file name 'C:/WorkSpace/Octoooo/apps/gateway/src/verify-restored-gateway.ts' differs from file name 'c:/workspace/octoooo/apps/gateway/src/verify-restored-gateway.ts' only in casing.
+  The file is in the program because:
+    Imported via "./verify-restored-gateway.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/restore-maintenance-cli.ts'
+    Root file specified for compilation
+  File is ECMAScript module because 'C:/WorkSpace/Octoooo/apps/gateway/package.json' has field "type" with value "module"
+
+[7m8[0m import {verifyRestoredGateway} from "./verify-restored-gateway.js";
+[7m [0m [91m                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/restore-runtime-selection.ts[0m:[93m3[0m:[93m63[0m - [91merror[0m[90m TS1261: [0mAlready included file name 'C:/WorkSpace/Octoooo/apps/gateway/src/restore-maintenance-journal.ts' differs from file name 'c:/workspace/octoooo/apps/gateway/src/restore-maintenance-journal.ts' only in casing.
+  The file is in the program because:
+    Imported via "./restore-maintenance-journal.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/restore-runtime-selection.ts'
+    Imported via "./restore-maintenance-journal.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/installer.ts'
+    Imported via "./restore-maintenance-journal.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/restore-maintenance-cli.ts'
+    Imported via "./restore-maintenance-journal.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/prepared-restore-controller.ts'
+    Imported via "./restore-maintenance-journal.js" from file 'C:/WorkSpace/Octoooo/apps/gateway/src/verify-restored-gateway.ts'
+    Root file specified for compilation
+  File is ECMAScript module because 'C:/WorkSpace/Octoooo/apps/gateway/package.json' has field "type" with value "module"
+
+[7m3[0m import {RestoreMaintenanceJournal,type RestoreOperation} from "./restore-maintenance-journal.js";
+[7m [0m [91m                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+  [96mapps/gateway/src/installer.ts[0m:[93m13[0m:[93m43[0m
+    [7m13[0m import { RestoreMaintenanceJournal } from "./restore-maintenance-journal.js";
+    [7m  [0m [96m                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/restore-maintenance-cli.ts[0m:[93m6[0m:[93m83[0m
+    [7m6[0m import {RestoreMaintenanceJournal,type RestoreOperation,type RestoreRequest} from "./restore-maintenance-journal.js";
+    [7m [0m [96m                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/prepared-restore-controller.ts[0m:[93m8[0m:[93m85[0m
+    [7m8[0m import {RestoreMaintenanceJournal,type RestoreOperation,type RestoredIdentity} from "./restore-maintenance-journal.js";
+    [7m [0m [96m                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+  [96mapps/gateway/src/verify-restored-gateway.ts[0m:[93m3[0m:[93m37[0m
+    [7m3[0m import type {RestoredIdentity} from "./restore-maintenance-journal.js";
+    [7m [0m [96m                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    File is included via import here.
+[96mapps/gateway/src/runtime-writer-lease.ts[0m:[93m15[0m:[93m280[0m - [91merror[0m[90m TS2322: [0mType 'number | bigint' is not assignable to type 'number'.
+  Type 'bigint' is not assignable to type 'number'.
+
+[7m15[0m   try{lock.pragma("busy_timeout=0");if(lock.pragma("journal_mode=MEMORY",{simple:true})!=="memory")throw Error("维护锁临时日志模式不可用");lock.exec("BEGIN IMMEDIATE");finalizePrivateSqlite(lockPath,prior,tracker);const value=new RuntimeWriterLease(lock,canonical,lockPath,{dev:business.dev,ino:business.ino},{dev:identity.dev,ino:identity.ino});value.assertCurrent();return value;}
+[7m  [0m [91m                                                                                                                                                                                                                                                                                       ~~~[0m
+
+  [96mapps/gateway/src/runtime-writer-lease.ts[0m:[93m10[0m:[93m144[0m
+    [7m10[0m  private constructor(private lock:Database.Database,readonly databasePath:string,readonly lockPath:string,private databaseIdentity:{dev:number;ino:number},private lockIdentity:{dev:number;ino:number}){}
+    [7m  [0m [96m                                                                                                                                               ~~~[0m
+    The expected type comes from property 'ino' which is declared here on type '{ dev: number; ino: number; }'
+
+{"overlayFiles":9,"diagnostics":10,"formalEmit":false}
