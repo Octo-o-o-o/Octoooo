@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:personal-device-artifacts:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grantId",
+        "grantRevision",
+        "spaceId",
+        "caseId",
+        "artifactId",
+        "versionId",
+        "sha256",
+        "title",
+        "fileName",
+        "mimeType",
+        "byteLength",
+        "expiresAt",
+        "sourceKind",
+        "sourceControl"
+      ],
+      "properties": {
+        "grantId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "grantRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "caseId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifactId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "versionId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sourceKind": {
+          "enum": [
+            "owner_import",
+            "agent_output"
+          ]
+        },
+        "sourceControl": {
+          "enum": [
+            "verified",
+            "unverified"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "artifacts"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "artifacts": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "grantId",
+              "grantRevision",
+              "spaceId",
+              "caseId",
+              "artifactId",
+              "versionId",
+              "sha256",
+              "title",
+              "fileName",
+              "mimeType",
+              "byteLength",
+              "expiresAt",
+              "sourceKind",
+              "sourceControl"
+            ],
+            "properties": {
+              "grantId": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+              },
+              "grantRevision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "spaceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "caseId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "artifactId": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+              },
+              "versionId": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "fileName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "mimeType": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "byteLength": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16777216
+              },
+              "expiresAt": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "sourceKind": {
+                "enum": [
+                  "owner_import",
+                  "agent_output"
+                ]
+              },
+              "sourceControl": {
+                "enum": [
+                  "verified",
+                  "unverified"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

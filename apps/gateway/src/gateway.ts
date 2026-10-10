@@ -1,3 +1,12 @@
+import type {PersonalCloudBackup} from './backup-cloud/service.js';
+import type {BackupRestrictionWitness} from './backup-cloud/restriction-witness.js';
+import type {MacOpenClawConnections} from "./gateway/personal-openclaw-macos.js";
+import type {MacClaudeConnections,MacOpenCodeConnections} from "./gateway/personal-macos-native.js";
+import type {PersonalMaintenanceManaged} from "./gateway/personal-maintenance-managed.js";
+import type {PersonalFollowups} from './adapters/sqlite/personal-followups.js';
+import type {PersonalMaintenance} from './adapters/sqlite/personal-maintenance.js';
+import type {PersonalMandateResponses} from "./adapters/sqlite/personal-mandate-responses.js";
+import type {PersonalDeviceArtifacts} from "./adapters/sqlite/personal-device-artifacts.js";
 import type {PersonalArtifacts} from "./adapters/sqlite/personal-artifacts.js";
 import type {PersonalAttention} from "./adapters/sqlite/personal-attention.js";
 import type {SaydoLocalServices} from "./adapters/saydo/connection-runtime.js";
@@ -150,17 +159,24 @@ export class Gateway {
   private personalConnectionsRuntime:OwnedCodexConnections|null=null;
   private personalControlledCodex:ControlledLinuxConnections|null=null;
   private personalAcpRuntime:OwnedAcpConnections|null=null;
-  private personalOpenCodeRuntime:OwnedOpenCodeConnections|LinuxOpenCodeConnections|null=null;
-  private personalOpenClawRuntime:OpenClawConnections|LinuxOpenClawConnections|null=null;
+  private personalOpenCodeRuntime:OwnedOpenCodeConnections|LinuxOpenCodeConnections|MacOpenCodeConnections|null=null;
+  private personalOpenClawRuntime:OpenClawConnections|LinuxOpenClawConnections|MacOpenClawConnections|null=null;
   private personalOpenClawManaged:ManagedOpenClawInvocations|null=null;
   private personalOpenCodeManaged:ManagedOpenCodeInvocations|null=null;
   private personalClaudeManaged:ManagedClaudeInvocations|null=null;
-  private personalClaudeRuntime:OwnedClaudeConnections|null=null;
+  private personalClaudeRuntime:OwnedClaudeConnections|MacClaudeConnections|null=null;
   private personalMcpIdentity:PersonalMcpIdentity|null=null;
   private personalMcpConsumer:PersonalMcpConsumer|null=null;
   private personalMcpOAuthHttp:PersonalMcpOAuthHttp|null=null;
   private personalData: PersonalDataAccess | null = null;
   private personalMandates: PersonalMandates | null = null;
+  private personalFollowups:PersonalFollowups|null=null;
+  private personalBackup:PersonalCloudBackup|null=null;
+  private personalBackupWitness:BackupRestrictionWitness|null=null;
+  private personalMaintenance:PersonalMaintenance|null=null;
+  private personalMaintenanceManaged:PersonalMaintenanceManaged|null=null;
+  private personalMandateResponses:PersonalMandateResponses|null=null;
+  private personalDeviceArtifacts:PersonalDeviceArtifacts|null=null;
   private personalArtifacts:PersonalArtifacts|null=null;
   private personalAttention:PersonalAttention|null=null;
   private personalHuman:PersonalHumanRuntime|null=null;
@@ -329,6 +345,11 @@ export class Gateway {
       get personalMcpOAuthHttp(){return runtime().personalMcpOAuthHttp;},
       get personalData() { return runtime().personalData; },
       get personalMandates() { return runtime().personalMandates; },
+      get personalFollowups(){return runtime().personalFollowups;},
+      get personalBackup(){return runtime().personalBackup;},
+      get personalMaintenance(){return runtime().personalMaintenance;},
+      get personalMandateResponses(){return runtime().personalMandateResponses;},
+      get personalDeviceArtifacts(){return runtime().personalDeviceArtifacts;},
       get personalArtifacts(){return runtime().personalArtifacts;},
       get personalAttention(){return runtime().personalAttention;},
       get personalHuman() {return runtime().personalHuman;},
@@ -499,6 +520,11 @@ export class Gateway {
       this.personalProviderMedia = services.personalProviderMedia;
       this.personalDeviceMedia = services.personalDeviceMedia;
       this.personalOnboarding = services.personalOnboarding;
+      this.personalFollowups=services.personalFollowups;
+      this.personalBackup=services.personalBackup;this.personalBackupWitness=services.personalBackupWitness;
+      this.personalMaintenance=services.personalMaintenance;this.personalMaintenanceManaged=services.personalMaintenanceManaged;
+      this.personalMandateResponses=services.personalMandateResponses;
+      this.personalDeviceArtifacts=services.personalDeviceArtifacts;
       this.personalArtifacts=services.personalArtifacts;
       this.personalAttention=services.personalAttention;this.personalAttention.start();
       this.personalHuman=services.personalHuman;this.personalHuman.start(services.personalDispatch);
@@ -795,6 +821,7 @@ export class Gateway {
     this.personalControlledCodex=null;this.personalClaudeRuntime=null;this.personalClaudeManaged=null;this.personalOpenCodeManaged=null;this.personalOpenClawManaged=null;this.personalConnections=null;this.personalConnectionsRuntime=null;this.personalAcpRuntime=null;this.personalOpenCodeRuntime=null;this.personalOpenClawRuntime=null;this.personalConnectionTrials=null;this.personalProductConnections=null;
     await this.cleanupStep(errors,()=>connections?.dispose());
     await this.cleanupStep(errors,async()=>{await saydo?.events?.dispose();});
+    await this.cleanupStep(errors,async()=>{await saydo?.business?.dispose();});
     await this.cleanupStep(errors,async()=>{await saydo?.runtime.dispose();});
     await this.cleanupStep(errors,async()=>{await codex?.dispose();});
     await this.cleanupStep(errors,async()=>{await controlledCodex?.dispose();});
@@ -807,6 +834,12 @@ export class Gateway {
     await this.cleanupStep(errors,async()=>{await openclawManaged?.dispose();});
     await this.cleanupStep(errors,()=>{const http=this.personalMcpHttp;this.personalMcpHttp=null;http?.dispose();const identity=this.personalMcpIdentity;this.personalMcpIdentity=null;this.personalMcpOAuthHttp=null;this.personalMcpConsumer=null;identity?.dispose();});
     await this.cleanupStep(errors, () => { this.personalLocalUnlock?.dispose?.(); });
+    this.personalFollowups=null;
+    await this.cleanupStep(errors,async()=>{const backup=this.personalBackup;this.personalBackup=null;await backup?.close();});
+    await this.cleanupStep(errors,()=>{const witness=this.personalBackupWitness;this.personalBackupWitness=null;witness?.close();});
+    this.personalMaintenance?.dispose();this.personalMaintenance=null;this.personalMaintenanceManaged?.dispose();this.personalMaintenanceManaged=null;
+    this.personalMandateResponses=null;
+    this.personalDeviceArtifacts=null;
     this.personalArtifacts=null;
     await this.cleanupStep(errors,async()=>{this.personalAttention?.dispose();this.personalAttention=null;});
     await this.cleanupStep(errors,async()=>{const human=this.personalHuman;this.personalHuman=null;await human?.dispose();});

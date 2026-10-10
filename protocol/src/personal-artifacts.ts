@@ -1,5 +1,5 @@
 /** An artifact is a stable identity; each version binds immutable, authenticated bytes. */
-export interface PersonalArtifactSource {
+export interface PersonalArtifactOwnerSource {
   kind: "owner_import";
   caseId: string | null;
   threadId: string | null;
@@ -8,6 +8,23 @@ export interface PersonalArtifactSource {
   sourceId: string;
   control: "unverified";
 }
+export interface PersonalArtifactAgentSource {
+  kind: "agent_output";
+  control: "verified";
+  caseId: string;
+  threadId: string;
+  /** Native turn identity; null when the source protocol has no turn IDs. */
+  turnId: string | null;
+  invocationId: string;
+  producer: string;
+  sourceId: string;
+  connectionId: string;
+  instanceId: string;
+  connectionEpoch: number;
+  accountBindingId: string | null;
+  runtimeInstanceEpoch: string;
+}
+export type PersonalArtifactSource = PersonalArtifactOwnerSource | PersonalArtifactAgentSource;
 export interface PersonalArtifactVersion {
   id: string;
   artifactId: string;
@@ -46,7 +63,7 @@ export interface PersonalArtifactImport {
   attachmentId: string;
   attachmentRevision: number;
   sha256: string;
-  source: PersonalArtifactSource;
+  source: PersonalArtifactOwnerSource;
 }
 export interface PersonalArtifactFilter {
   name?: string;

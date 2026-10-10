@@ -1,3 +1,4 @@
+import {migratePersonalMandateResponses} from "./personal-mandate-response-schema.js";
 import type Database from "better-sqlite3";
 
 /** Invoke at the end of migratePersonalSchema, after original Mandate tables.
@@ -5,6 +6,7 @@ import type Database from "better-sqlite3";
  * No missing legacy descriptor is fabricated or made executable. */
 export function migrateMandateReviewSchema(db: Database.Database): void {
   db.transaction(() => {
+    migratePersonalMandateResponses(db);
     const installed = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='personal_mandate_content_update'").get();
     db.exec(`
       CREATE TABLE IF NOT EXISTS personal_mandate_activations (

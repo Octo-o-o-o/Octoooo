@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-mandate-response:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+    },
+    "spaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+    },
+    "actor": {
+      "const": "representative"
+    },
+    "dispatch": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "urn:octoooo:schema:owner-personal-dispatch:1"
+        }
+      ]
+    },
+    "source": {
+      "$ref": "urn:octoooo:schema:owner-personal-human-request:1"
+    },
+    "executionOutcome": {
+      "const": "not_inferred"
+    }
+  },
+  "required": [
+    "id",
+    "spaceId",
+    "caseId",
+    "requestId",
+    "actor",
+    "dispatch",
+    "source",
+    "executionOutcome"
+  ]
+}

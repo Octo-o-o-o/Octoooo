@@ -6915,6 +6915,275 @@
       "sideEffects": [
         "Owner-only encrypted artifact metadata. Each version binds an existing ready attachment and content hash; imported provenance grants no native control."
       ]
+    },
+    {
+      "id": "personal.attentionReview",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/attention-review",
+      "actor": "owner",
+      "useCase": "personal.attentionReview",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-attention.ts",
+      "handler": "apps/gateway/src/gateway/personal-attention-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Read current authoritative sources without admitting notifications or marking read; clock high-water is retained."
+      ]
+    },
+    {
+      "id": "personal.attentionReturn",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/attention-return",
+      "actor": "owner",
+      "useCase": "personal.attentionReturn",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-attention.ts",
+      "handler": "apps/gateway/src/gateway/personal-attention-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Read current authoritative sources without admitting notifications or marking read; clock high-water is retained."
+      ]
+    },
+    {
+      "id": "personal.compileMandateResponse",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/mandate-response-compile",
+      "actor": "owner",
+      "useCase": "personal.compileMandateResponse",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mandate-responses.ts",
+      "handler": "apps/gateway/src/gateway/personal-mandate-response-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_case_objects",
+        "personal_mandate_responses",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Freeze current native effect and owner-specified response without granting authority."
+      ]
+    },
+    {
+      "id": "personal.mandateResponse",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/mandate-response",
+      "actor": "owner",
+      "useCase": "personal.mandateResponse",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mandate-responses.ts",
+      "handler": "apps/gateway/src/gateway/personal-mandate-response-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner-only exact native response and authoritative source state; no execution outcome inference."
+      ]
+    },
+    {
+      "id": "personal.submitMandateResponse",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/mandate-response",
+      "actor": "owner",
+      "useCase": "personal.submitMandateResponse",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-mandate-responses.ts",
+      "handler": "apps/gateway/src/gateway/personal-mandate-response-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_case_objects",
+        "personal_grants",
+        "personal_dispatches",
+        "personal_human_attempts",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Atomic authorized representative response queued through existing mandate budgets and human-response worker; unknown outcomes are not replayed."
+      ]
+    },
+    {
+      "id": "personal.deviceArtifacts.manage",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/device-artifacts",
+      "actor": "owner",
+      "useCase": "personal.deviceArtifacts.manage",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-device-artifacts.ts",
+      "handler": "apps/gateway/src/gateway/personal-device-artifacts-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_case_objects",
+        "personal_device_artifact_grants",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Owner grants or revokes device-specific artifact bytes access; general summary access does not authorize files."
+      ]
+    },
+    {
+      "id": "personal.deviceArtifacts.read",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/device/personal/artifacts",
+      "actor": "current device bearer + exact grant + final one-use delivery ticket",
+      "useCase": "personal.deviceArtifacts.read",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-device-artifacts.ts",
+      "handler": "apps/gateway/src/gateway/personal-device-artifacts-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Exact artifact version/hash disclosure is checked against current device, vault, source and owner grant before no-store bytes delivery."
+      ]
+    },
+    {
+      "id": "personal.maintenance",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/maintenance",
+      "actor": "owner",
+      "useCase": "personal.maintenance",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-maintenance.ts",
+      "handler": "apps/gateway/src/gateway/personal-maintenance-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Reads authenticated maintenance history under the current vault boundary and advances the observed clock; does not start provider work or consume a new execution grant."
+      ]
+    },
+    {
+      "id": "personal.manageMaintenance",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/maintenance",
+      "actor": "owner",
+      "useCase": "personal.manageMaintenance",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-maintenance.ts",
+      "handler": "apps/gateway/src/gateway/personal-maintenance-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_maintenance_jobs",
+        "personal_objects",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Bounded explicitly confirmed maintenance provider request through sole Dispatch; output only creates unconfirmed candidates. Cancellation and unknown outcomes never refund consumed authority."
+      ]
+    },
+    {
+      "id": "personal.followup",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/followup",
+      "actor": "owner",
+      "useCase": "personal.followup",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-followups.ts",
+      "handler": "apps/gateway/src/gateway/personal-followup-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_followup_compilers",
+        "personal_acp_invocations",
+        "personal_dispatches",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Owner prepares exact no-tools Grok followup; activation-bound Mandate shares single Dispatch budget and final transport gate. One subscription request, monetary amount unknown, no replay."
+      ]
+    },
+    {
+      "id": "personal.acpInvocations",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/acp-invocations",
+      "actor": "owner",
+      "useCase": "personal.acpInvocations",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-acp-invocations.ts",
+      "handler": "apps/gateway/src/gateway/personal-acp-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_dispatch_clock",
+        "personal_objects",
+        "personal_acp_invocations",
+        "personal_dispatches",
+        "personal_case_grants",
+        "personal_case_dispatches",
+        "personal_audit",
+        "personal_auth_gc_sequence"
+      ],
+      "sideEffects": [
+        "Explicit generation-bound Owner preparation and one prompt through the sole Dispatch. The Grok Mac scope verifies OS file/exec/egress boundaries; a host-only credential relay compiles only the authorized prompt to a fixed model endpoint and denies auxiliary requests and tools. Native ACP session identity and terminal response remain distinct from local invocation IDs. Unknown outcomes retain budget and never replay."
+      ]
+    },
+    {
+      "id": "personal.backupRead",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/backup",
+      "actor": "owner",
+      "useCase": "personal.backupRead",
+      "authority": "apps/gateway/src/backup-cloud/service.ts",
+      "handler": "apps/gateway/src/backup-cloud/owner-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "explicit catalog read from selected backup target"
+      ]
+    },
+    {
+      "id": "personal.backupWrite",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/backup",
+      "actor": "owner",
+      "useCase": "personal.backupWrite",
+      "authority": "apps/gateway/src/backup-cloud/service.ts",
+      "handler": "apps/gateway/src/backup-cloud/owner-http.ts",
+      "writes": [
+        "independent backup control journal"
+      ],
+      "sideEffects": [
+        "explicit encrypted backup transfer or isolated restore preparation"
+      ]
+    },
+    {
+      "id": "personal.saydoBusinessRead",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/saydo-business",
+      "actor": "owner",
+      "useCase": "personal.saydoBusiness",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-saydo-business.ts",
+      "handler": "apps/gateway/src/gateway/personal-saydo-business-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner reads scoped business jobs."
+      ]
+    },
+    {
+      "id": "personal.saydoBusinessWrite",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/saydo-business",
+      "actor": "owner",
+      "useCase": "personal.saydoBusiness",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-saydo-business.ts",
+      "handler": "apps/gateway/src/gateway/personal-saydo-business-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_audit",
+        "personal_saydo_business_jobs"
+      ],
+      "sideEffects": [
+        "Explicit Owner business plan, confirmation, submission and status operations through the scoped SayDo connection; unknown results are not automatically replayed."
+      ]
     }
   ]
 }

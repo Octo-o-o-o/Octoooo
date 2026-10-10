@@ -3,8 +3,13 @@ import type {PersonalArtifacts} from "../adapters/sqlite/personal-artifacts.js";
 import {parsePersonalWriteBoundary} from "./personal-write-boundary-http.js";
 import {assertOnlyKeys,HttpError,requireObject,requireText} from "./validation.js";
 
-export async function personalArtifactsHttp(method:string,url:URL,context:{artifacts:PersonalArtifacts|null;readJson():Promise<unknown>;reply(status:number,body:unknown):void}):Promise<boolean>{
+export async function personalArtifactsHttp(method:string,url:URL,context:{artifacts:PersonalArtifacts|null;readJson():Promise<unknown>;reply(status:number,body:unknown):void;signal?:AbortSignal}):Promise<boolean>{
   const service=context.artifacts;if(!service)throw new HttpError(503,"成果服务尚未就绪");
+  const signal=context.signal??new AbortController().signal;
+  if(method==="GET"&&url.searchParams.get("action")==="outputs"){
+    for(const key of url.searchParams.keys())if(!["action","spaceId","caseId"].includes(key)||url.searchParams.getAll(key).length!==1)throw new HttpError(400,"来源成果查询无效");
+    context.reply(200,{outputs:await service.outputs(requireText(url.searchParams.get("spaceId"),"spaceId",200),requireText(url.searchParams.get("caseId"),"caseId",200),signal)});return true;
+  }
   if(method==="GET"){
     const filterKeys=["name","mimePrefix","producer","caseId","threadId","createdAfter","createdBefore"] as const;
     const allowed=["spaceId","id","versionId","before","limit","cursor",...filterKeys];
@@ -25,6 +30,14 @@ export async function personalArtifactsHttp(method:string,url:URL,context:{artif
     return true;
   }
   const body=requireObject(await context.readJson()),expected=parsePersonalWriteBoundary(body.expected);
+  if(body.action==="import-agent"){
+    assertOnlyKeys(body,["action","input","expected"]);const input=requireObject(body.input);assertOnlyKeys(input,["spaceId","caseId","outputId","artifactId","versionId","title","expectedRevision","parentVersionId"]);
+    context.reply(201,await service.importAgent(input as unknown as Parameters<PersonalArtifacts["importAgent"]>[0],expected,signal));return true;
+  }
+  if(body.action==="request-revision"){
+    assertOnlyKeys(body,["action","input","expected"]);const input=requireObject(body.input);assertOnlyKeys(input,["spaceId","artifactId","versionId","sha256","requestId","instruction"]);
+    context.reply(202,await service.requestRevision(input as unknown as Parameters<PersonalArtifacts["requestRevision"]>[0],expected,signal));return true;
+  }
   if(body.action==="import"){
     assertOnlyKeys(body,["action","input","expected"]);const input=requireObject(body.input);
     assertOnlyKeys(input,["artifactId","versionId","spaceId","title","expectedRevision","parentVersionId","attachmentId","attachmentRevision","sha256","source"]);

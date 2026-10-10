@@ -3,6 +3,8 @@ import { personalHttpRoutes } from "./personal-routes.js";
 /** Route ownership for both listeners. Raw handlers retain protocol and body validation. */
 export const httpRoutes = [
   ...personalHttpRoutes,
+  {method:"POST",url:"/v3/owner/personal/device-artifacts",useCase:"personal.deviceArtifacts.manage"},
+  {method:"GET",url:"/v3/device/personal/artifacts",useCase:"personal.deviceArtifacts.read"},
   {method:"POST",url:"/v3/owner/personal/device-media",useCase:"personal.deviceMedia.manage"},
   {method:"POST",url:"/v3/device/personal/media",useCase:"personal.deviceMedia.prepareOrObserve"},
   {method:"PUT",url:"/v3/device/personal/media",useCase:"personal.deviceMedia.upload"},

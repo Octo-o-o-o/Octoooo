@@ -30,16 +30,19 @@ it("UPGRADE.T11.301 backup pins survive concurrent deletion and restore exact au
     } } })).rejects.toThrow();
     expect(store.database.prepare("SELECT count(*) AS n FROM personal_attachment_pins").get()).toEqual({ n: 0 });
     expect(files.list("unified").attachments[0]?.state).toBe("ready");
+    const beforeSnapshot=Date.now();let firstCopyAt=0;
     let deletedDuringSnapshotCopy = false;
     const backup = await createBackup(env, process.cwd(), {
       exclusiveWrite: { writeSync: (fd, data, offset, length) => {
         if (!deletedDuringSnapshotCopy) {
-          deletedDuringSnapshotCopy = true;
+          firstCopyAt=Date.now();deletedDuringSnapshotCopy = true;
           expect(files.delete("unified", ready.id, 1)).toMatchObject({ deleted: true, storageDisposition: "retained_by_pin" });
         }
         return writeSync(fd, data, offset, length);
       } },
     });
+    expect(backup.dataSnapshotAt).toBeGreaterThanOrEqual(beforeSnapshot);expect(backup.dataSnapshotAt).toBeLessThanOrEqual(firstCopyAt);
+    expect(JSON.parse(readFileSync(join(backup.backup,"manifest.json"),"utf8")).data_snapshot_at).toBe(backup.dataSnapshotAt);
     expect(deletedDuringSnapshotCopy).toBe(true); expect(verifyBackup(backup.backup).status).toBe("verified");
     expect(store.database.prepare("SELECT count(*) AS n FROM personal_attachment_pins").get()).toEqual({ n: 0 });
     // Windows handle-bound deletion reclaims bytes; POSIX fails closed and retains

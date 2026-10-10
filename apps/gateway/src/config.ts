@@ -1,3 +1,11 @@
+import {parseSaydoModelConfiguration,type SaydoModelConfiguration} from './gateway/personal-saydo-model-config.js';
+import {parseBackupConfiguration} from './backup-cloud/config.js';
+import type {BackupConfiguration} from './backup-cloud/types.js';
+import {parseMacOpenClawProfile} from './gateway/personal-openclaw-macos.js';
+import type {OpenClawMacConfiguration} from './adapters/openclaw-macos-scope.js';
+import {parseMacClaudeProfile,parseMacOpenCodeProfile} from './gateway/personal-macos-native.js';
+import type {MacClaudeConfiguration} from './adapters/claude-macos-scope.js';
+import type {MacOpenCodeConfiguration} from './adapters/opencode-macos-scope.js';
 import {parseLinuxOpenClawProfile} from './gateway/personal-openclaw-linux.js';
 import type {OpenClawLinuxConfiguration} from './adapters/openclaw-linux-scope.js';
 import {parseControlledLinuxConfiguration,type ControlledLinuxConfiguration} from "./gateway/controlled-host/controlled-linux-config.js";
@@ -34,11 +42,17 @@ import type { NtfyConfig } from "./adapters/ntfy.js";
 import type { AssistantLlmConfig } from "./assistant-llm.js";
 
 export interface GatewayConfig {
+  personalSaydoModel?:SaydoModelConfiguration|undefined;
+  personalBackup?:BackupConfiguration|undefined;
+  personalBackupRuntime?:{envFile:string;resourcesRoot:string;configFile?:string};
+  personalMacClaude?:MacClaudeConfiguration|undefined;
+  personalMacOpenCode?:MacOpenCodeConfiguration|undefined;
   personalLinuxOpenCode?:LinuxOpenCodeConfiguration|undefined;
   personalAcpProfiles?:OwnedAcpProfile[];
   personalOpenCode?:OwnedOpenCodeProfile|undefined;
   personalOpenClaw?:OpenClawConnectionProfile|undefined;
   personalLinuxOpenClaw?:OpenClawLinuxConfiguration|undefined;
+  personalMacOpenClaw?:OpenClawMacConfiguration|undefined;
   personalClaudeProfiles?:OwnedClaudeProfile[];
   personalConnections?:OwnedCodexConnectionConfiguration|undefined;
   personalControlledCodex?:ControlledLinuxConfiguration|undefined;
@@ -303,6 +317,7 @@ export function assertPersistentRuntimeEnv(env: NodeJS.ProcessEnv): void {
 }
 
 export interface LoadConfigOptions {
+  resourcesRoot?:string;
   envFile?: string;
 }
 
@@ -336,6 +351,9 @@ export function loadConfig(
   });
 
   return {
+    personalBackup:parseBackupConfiguration(env.OCTO_PERSONAL_BACKUP_CONFIG),
+    personalSaydoModel:parseSaydoModelConfiguration(env.OCTO_SAYDO_B1_MODEL_CONFIG),
+    personalBackupRuntime:{envFile,resourcesRoot:resolve(options.resourcesRoot??cwd),...(env.OCTO_PERSONAL_BACKUP_CONFIG?{configFile:resolve(env.OCTO_PERSONAL_BACKUP_CONFIG)}:{})},
     sourceDeliveries: sourceDeliveryConfigFile(env.OCTO_SOURCE_DELIVERIES_FILE),
     externalConnectors: ExternalConnectors.fromFile(env.OCTO_CONNECTORS_FILE, env),
     externalSources: ExternalSources.fromFile(env.OCTO_SOURCE_CONNECTORS_FILE, env),
@@ -352,12 +370,15 @@ export function loadConfig(
     personalLocalUnlock: env.OCTO_PERSONAL_LOCAL_UNLOCK === "true",
     personalWebAuthn: parsePersonalWebAuthn(env),
     personalConnections:parseOwnedCodexConnections(env.ANYVIA_CODEX_CONNECTIONS_FILE),
+    personalMacClaude:parseMacClaudeProfile(env.ANYVIA_CLAUDE_MAC_SCOPE_FILE),
+    personalMacOpenCode:parseMacOpenCodeProfile(env.ANYVIA_OPENCODE_MAC_SCOPE_FILE),
     personalControlledCodex:parseControlledLinuxConfiguration(env.ANYVIA_CONTROLLED_CODEX_FILE),
     personalAcpProfiles:parseOwnedAcpProfiles(env.ANYVIA_ACP_CONNECTIONS_FILE),
     personalOpenCode:parseOwnedOpenCodeProfile(env.ANYVIA_OPENCODE_CONNECTION_FILE),
     personalLinuxOpenCode:parseLinuxOpenCodeProfile(env.ANYVIA_OPENCODE_LINUX_SCOPE_FILE),
     personalOpenClaw:parseOpenClawConnectionProfile(env.ANYVIA_OPENCLAW_CONNECTION_FILE),
     personalLinuxOpenClaw:parseLinuxOpenClawProfile(env.ANYVIA_OPENCLAW_LINUX_SCOPE_FILE),
+    personalMacOpenClaw:parseMacOpenClawProfile(env.ANYVIA_OPENCLAW_MAC_SCOPE_FILE),
     personalClaudeProfiles:parseOwnedClaudeProfiles(env.ANYVIA_CLAUDE_CONNECTIONS_FILE),
     personalMcp: parsePersonalMcp(env),
     pairingTtlMs: 10 * 60 * 1000,

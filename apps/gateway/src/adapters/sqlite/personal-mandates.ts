@@ -1,3 +1,4 @@
+import {eraseCaseMandateResponses} from "./personal-mandate-response-erasure.js";
 import type {PersonalMandateDataPresentation} from "@anyvia/contracts/types";
 import {eraseMandateActivationMaterial} from "./mandate-activation-cleanup.js";
 import type {OperationAuthentication,MandateActivationTarget} from "../../modules/shared/operation-authentication.js";
@@ -122,6 +123,7 @@ export class PersonalMandates{
 export function eraseCaseMandates(db:Database.Database,vault:PersonalVault,spaceId:string,caseId:string,time:number):void{
  if(!vault.usesDatabase(db)||!db.inTransaction)throw new ClientError("委托删除必须同事务",409);
  eraseMandateActivationMaterial(db,vault,{caseId},time);
+ eraseCaseMandateResponses(db,vault,spaceId,caseId);
  const mandates=db.prepare("SELECT id,object_id FROM personal_mandates WHERE case_id=? AND space_id=?").all(caseId,spaceId) as Array<{id:string;object_id:string}>;
  for(const mandate of mandates){
   const current=`mandate:${mandate.id}`,history=`case-revision:mandate:${mandate.id}:`,activation=`case-revision:mandate-activation:${mandate.id}:`;

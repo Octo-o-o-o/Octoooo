@@ -1,5 +1,6 @@
 import type Database from "better-sqlite3";
 export const personalAttentionObjects=[
+ {table:"personal_attention_push_attempts",content:"metadata_only",restore:"retain"},
  {table:"personal_attention_policies",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_attention_queue",content:"metadata_only",restore:"quarantine"},
  {table:"personal_attention_decisions",content:"metadata_only",restore:"retain"},
@@ -10,7 +11,8 @@ export const personalAttentionObjects=[
 /** Metadata references only; never copy native questions or private statements. */
 export function migratePersonalAttention(db:Database.Database):void {
  db.transaction(()=>{
-  db.exec(`CREATE TABLE IF NOT EXISTS personal_attention_policies(space_id TEXT PRIMARY KEY,revision INTEGER NOT NULL,object_id TEXT NOT NULL UNIQUE,quarantined INTEGER NOT NULL DEFAULT 0);
+  db.exec(`CREATE TABLE IF NOT EXISTS personal_attention_push_attempts(id TEXT PRIMARY KEY,state TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL);
+   CREATE TABLE IF NOT EXISTS personal_attention_policies(space_id TEXT PRIMARY KEY,revision INTEGER NOT NULL,object_id TEXT NOT NULL UNIQUE,quarantined INTEGER NOT NULL DEFAULT 0);
    CREATE TABLE IF NOT EXISTS personal_attention_queue(kind TEXT NOT NULL,source_id TEXT NOT NULL,space_id TEXT NOT NULL,case_id TEXT NOT NULL,next_at INTEGER NOT NULL DEFAULT 0,current_decision_id TEXT,failure INTEGER NOT NULL DEFAULT 0,quarantined INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(kind,source_id));
    CREATE INDEX IF NOT EXISTS personal_attention_due ON personal_attention_queue(quarantined,next_at,kind,source_id);
    CREATE INDEX IF NOT EXISTS personal_attention_failed ON personal_attention_queue(space_id) WHERE failure=1;

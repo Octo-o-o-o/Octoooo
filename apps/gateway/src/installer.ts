@@ -111,7 +111,7 @@ async function main(): Promise<void> {
     OCTO_EVENT_LOG: saved.OCTO_EVENT_LOG ?? join(home, "logs", "events.jsonl"),
     OCTO_DEVICES_PATH: saved.OCTO_DEVICES_PATH ?? join(root, "devices.yaml"),
   };
-  const config = loadConfig(env, home, { envFile });
+  const config = loadConfig(env, home, { envFile,resourcesRoot:root });
   config.webRoot = new URL("../web/", compatibilityResourceUrl(import.meta.url)).href;
   const localHost = config.host === "0.0.0.0" ? "127.0.0.1" : config.host === "::" ? "[::1]" : config.host.includes(":") ? `[${config.host}]` : config.host;
   const url = `http://${localHost}:${config.port}`;
@@ -171,7 +171,7 @@ async function main(): Promise<void> {
       if (updates.OCTO_PORT && current.OCTO_URL) {
         const endpoint = new URL(current.OCTO_URL); endpoint.port = updates.OCTO_PORT; next.OCTO_URL = endpoint.origin; updates.OCTO_URL = endpoint.origin;
       }
-      loadConfig({ ...next, OCTO_DB_PATH: env.OCTO_DB_PATH, OCTO_EVENT_LOG: env.OCTO_EVENT_LOG, OCTO_DEVICES_PATH: env.OCTO_DEVICES_PATH }, home, { envFile });
+      loadConfig({ ...next, OCTO_DB_PATH: env.OCTO_DB_PATH, OCTO_EVENT_LOG: env.OCTO_EVENT_LOG, OCTO_DEVICES_PATH: env.OCTO_DEVICES_PATH }, home, { envFile,resourcesRoot:root });
       const retained = original.split(/\r?\n/u).filter((line) => {
         const key = /^\s*(?:export\s+)?([A-Z0-9_]+)\s*=/u.exec(line)?.[1];
         return key === undefined || !Object.hasOwn(updates, key);

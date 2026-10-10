@@ -1,3 +1,4 @@
+import {eraseCaseMaintenance} from './personal-maintenance-erasure.js';
 import {eraseCaseOpenClawInvocations} from "./personal-openclaw-invocations-erasure.js";
 import {eraseCaseSaydoEvents} from './personal-saydo-event-erasure.js';
 import {eraseCaseDeviceGrants} from "./personal-device-erasure.js";
@@ -169,6 +170,7 @@ export class PersonalCases {
       eraseCaseResponsibilities(this.db,this.vault,spaceId,id);
       eraseCaseHumanRequests(this.db,this.vault,spaceId,id,time);
       eraseCaseMandates(this.db,this.vault,spaceId,id,time);
+      eraseCaseMaintenance(this.db,this.vault,spaceId,id);
       eraseCaseNativeStatus(this.db,this.vault,spaceId,id,time);
       eraseCaseSaydoEvents(this.db,this.vault,spaceId,id,time);
       eraseCaseConnectionHumanStarts(this.db,this.vault,spaceId,id);

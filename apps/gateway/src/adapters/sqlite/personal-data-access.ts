@@ -3,7 +3,7 @@ import {validateAttachmentSubjects,type DataAttachmentAuthority,type DataAttachm
 import {canonicalMcpUrl} from "../../modules/shared/mcp-oauth-url.js";
 import {PersonalCases} from "./personal-cases.js";
 import type {DataCaseSubject} from "./data-access-types.js";
-import {PersonalCandidatePermissions} from "./personal-candidate-permissions.js";
+import {PersonalCandidatePermissions,type SaydoCandidateAuthority} from "./personal-candidate-permissions.js";
 import type {McpIdentityPort} from "../../modules/shared/mcp-identity.js";
 import {DataOwnerReads} from "./data-owner-reads.js";
 import {appendDataGrantHistory,assertDataGrantTombstone} from "./data-grant-history.js";
@@ -32,7 +32,9 @@ export class PersonalDataAccess {
 
   private candidateIdentity:(McpIdentityPort & {usesDatabase(db:Database.Database):boolean})|null=null;
   attachCandidateIdentity(identity:McpIdentityPort & {usesDatabase(db:Database.Database):boolean}){if(!identity.usesDatabase(this.db)||this.candidateIdentity&&this.candidateIdentity!==identity)throw new Error("Candidate identity must be authoritative and fixed");this.candidateIdentity=identity;}
-  candidatePermissions(){if(!this.candidateIdentity)throw new ClientError("真实候选提交连接服务未启用",503);return new PersonalCandidatePermissions(this.db,this.vault,this.candidateIdentity,this.principals,this);}
+  private saydoCandidateAuthority:SaydoCandidateAuthority|null=null;
+  attachSaydoCandidateAuthority(authority:SaydoCandidateAuthority){if(this.saydoCandidateAuthority||!authority.usesDatabase(this.db))throw new Error("SayDo candidate authority must be authoritative and fixed");this.saydoCandidateAuthority=authority;}
+  candidatePermissions(){if(!this.candidateIdentity&&!this.saydoCandidateAuthority)throw new ClientError("真实候选提交连接服务未启用",503);const service=new PersonalCandidatePermissions(this.db,this.vault,this.candidateIdentity,this.principals,this);if(this.saydoCandidateAuthority)service.attachSaydoAuthority(this.saydoCandidateAuthority);return service;}
   constructor(private db: Database.Database, private vault: PersonalVault, private principals: DataPrincipalRegistry) {
     if (!vault.usesDatabase(db)) throw new Error("Data access must share authoritative vault database");
   }

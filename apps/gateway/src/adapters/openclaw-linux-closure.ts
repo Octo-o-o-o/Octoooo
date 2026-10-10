@@ -7,7 +7,7 @@ type Entry={path:string;sha256:string;bytes:number}|{path:string;link:string}|{p
 /** Deployment input, never an Owner claim. The complete closure is fixed before
  * namespace creation; extra files, mutable parents and escaping links reject. */
 export async function verifyOpenClawClosure(root:string,manifestPath:string,expectedSha256:string,signal:AbortSignal,snapshotRoot?:string):Promise<{root:string;manifestSha256:string;files:number;bytes:number}> {
- if(process.platform!=='linux'||!isAbsolute(root)||!isAbsolute(manifestPath)||!/^[a-f0-9]{64}$/.test(expectedSha256))throw Error('OpenClaw closure configuration invalid');
+ if(!['linux','darwin'].includes(process.platform)||!isAbsolute(root)||!isAbsolute(manifestPath)||!/^[a-f0-9]{64}$/.test(expectedSha256))throw Error('OpenClaw closure configuration invalid');
  const current=()=>{if(signal.aborted)throw new DOMException('Closure verification cancelled','AbortError');};
  const safeStat=async(path:string)=>{const s=await lstat(path);if(s.uid!==process.getuid?.()||(s.mode&0o022))throw Error('OpenClaw closure is not privately controlled');return s;};
  const rs=await safeStat(root);if(!rs.isDirectory()||rs.isSymbolicLink()||(rs.mode&0o077)||await realpath(root)!==root)throw Error('OpenClaw closure root unsafe');

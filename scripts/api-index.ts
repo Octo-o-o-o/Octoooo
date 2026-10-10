@@ -8,6 +8,13 @@ interface Entry { id: string; transport: string; method?: string; entry: string;
 type Json = Record<string, unknown>;
 const reference = (name: string) => ({ $ref: `../contracts/${name}.schema.json` });
 const responseContracts: Record<string, string> = {
+ "personal.saydoBusiness":"owner/personal-saydo-business",
+ "personal.backupRead":"owner/personal-backup","personal.backupWrite":"owner/personal-backup",
+ "personal.compileMandateResponse":"owner/personal-mandate-response-compile","personal.mandateResponse":"owner/personal-mandate-response","personal.submitMandateResponse":"owner/personal-dispatch",
+ "personal.followup":"owner/personal-followup",
+ "personal.maintenance":"owner/personal-maintenance","personal.manageMaintenance":"owner/personal-maintenance",
+ "personal.attentionReview":"owner/personal-attention-review","personal.attentionReturn":"owner/personal-attention-return",
+ "personal.deviceArtifacts.manage":"owner/personal-device-artifacts","personal.deviceArtifacts.read":"http/personal-device-artifacts",
  "personal.saydoEvents":"owner/personal-saydo-events",
  "personal.deviceMedia.manage":"owner/personal-device-media",
  "personal.deviceMedia.prepareOrObserve":"http/personal-device-media",
@@ -24,6 +31,7 @@ const responseContracts: Record<string, string> = {
  "personal.openclawInvocations":"owner/personal-openclaw-invocations",
  "personal.opencodeInvocationsRead":"owner/personal-opencode-invocations",
  "personal.opencodeInvocations":"owner/personal-opencode-invocations",
+ "personal.acpInvocations":"owner/personal-acp-invocations",
  "personal.claudeInvocations":"owner/personal-claude-invocations",
  "personal.onboardingRead":"owner/personal-onboarding", "personal.onboardingWrite":"owner/personal-onboarding", "personal.onboardingTrials":"owner/personal-onboarding-trials",
  "personal.productConnectionsRead":"owner/personal-product-connections","personal.productConnectionsMutation":"owner/personal-product-connections",
@@ -117,6 +125,12 @@ function contractLinks(root: string, path: string): Json {
   } else if (path === "owner/personal-openclaw-invocations.schema.json") {
     consumers = ["apps/gateway/src/gateway/personal-openclaw-http.ts", "apps/web/src/owner/personal-openclaw-invocation.tsx"];
     tests = ["tests/openclaw/domain.test.ts", "tests/openclaw/integration/gateway.test.ts", "tests/openclaw/integration/owner-ui.test.ts"];
+  } else if (path === "owner/personal-backup.schema.json") {
+    consumers = ["apps/gateway/src/backup-cloud/owner-http.ts", "apps/web/src/owner/personal-backup.tsx"];
+    tests = ["tests/personal-cloud-backup.test.ts", "tests/personal-cloud-backup-http.test.ts", "tests/personal-cloud-backup-ui.test.ts"];
+  } else if (path === "owner/personal-saydo-business.schema.json") {
+    consumers = ["apps/gateway/src/gateway/personal-saydo-business-http.ts", "apps/web/src/owner/personal-saydo-business.tsx"];
+    tests = ["tests/saydo-business-cross.test.ts", "tests/saydo-business-owner-contract.test.ts", "tests/saydo-business-owner-ui.test.ts"];
   } else if (path === "owner/personal-saydo-events.schema.json") {
     consumers = ["apps/gateway/src/gateway/personal-saydo-event-http.ts", "apps/web/src/owner/personal-saydo-events.tsx"];
     tests = ["tests/saydo-event-history.test.ts"];

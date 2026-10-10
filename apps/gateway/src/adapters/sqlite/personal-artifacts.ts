@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import {eraseArtifactScope} from "./personal-artifacts-erasure.js";
 import type Database from "better-sqlite3";
 import type { PersonalArtifact, PersonalArtifactFilter, PersonalArtifactImport, PersonalArtifactVersion, PersonalWriteBoundary } from "@anyvia/contracts/types";
@@ -7,6 +7,8 @@ import type { PersonalVault } from "./personal-vault.js";
 import type { PersonalAttachments } from "./personal-attachments.js";
 import type { PersonalCases } from "./personal-cases.js";
 
+import type {PersonalArtifactAgentRuntime,PersonalArtifactOutput} from "./personal-artifacts-runtime.js";
+
 type ArtifactRow = {id:string;space_id:string;revision:number;object_id:string;erased:number};
 type VersionRow = {id:string;artifact_id:string;space_id:string;number:number;object_id:string;attachment_id:string;case_id:string|null;erased:number};
 const identifier = (value:unknown): value is string => typeof value==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value);
@@ -14,9 +16,10 @@ const text = (value:unknown,max:number): value is string => typeof value==="stri
 
 /** Owner import does not attest external provenance or grant any native session authority. */
 export class PersonalArtifacts {
-  constructor(private readonly db:Database.Database,private readonly vault:PersonalVault,private readonly attachments:PersonalAttachments,private readonly cases:PersonalCases) {
+  constructor(private readonly db:Database.Database,private readonly vault:PersonalVault,private readonly attachments:PersonalAttachments,private readonly cases:PersonalCases,private readonly runtime:PersonalArtifactAgentRuntime|null=null) {
     if(!vault.usesDatabase(db)||!attachments.usesDatabase(db)||!cases.usesDatabase(db))throw new Error("Artifacts must share authority database");
   }
+  usesDatabase(db:unknown):boolean{return this.db===db;}
   get(spaceId:string,id:string):PersonalArtifact {
     this.vault.attachmentScope(spaceId);
     const row=this.db.prepare("SELECT * FROM personal_artifacts WHERE id=? AND space_id=? AND erased=0").get(id,spaceId) as ArtifactRow|undefined;
@@ -37,6 +40,9 @@ export class PersonalArtifacts {
     if(!input||!identifier(input.artifactId)||!identifier(input.versionId)||!identifier(input.attachmentId)||!text(input.title,512)||!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0||!Number.isSafeInteger(input.attachmentRevision)||input.attachmentRevision<1||!/^[a-f0-9]{64}$/.test(input.sha256))throw new ClientError("成果导入参数无效");
     const source=input.source;
     if(!source||source.kind!=="owner_import"||source.control!=="unverified"||!text(source.producer,200)||!text(source.sourceId,200)||[source.caseId,source.threadId,source.turnId].some(value=>value!==null&&!text(value,200))||Object.keys(source).some(key=>!["kind","control","caseId","threadId","turnId","producer","sourceId"].includes(key)))throw new ClientError("成果来源无效");
+    return this.saveVersion(input,source,expected);
+  }
+  private saveVersion(input:Omit<PersonalArtifactImport,"source">,source:PersonalArtifactVersion["source"],expected:PersonalWriteBoundary):{artifact:PersonalArtifact;version:PersonalArtifactVersion} {
     return this.vault.withObservedTime(time=>this.db.transaction(()=>{
       this.vault.assertOwnerWriteBoundary(expected);this.vault.attachmentScope(input.spaceId);
       const duplicate=this.db.prepare("SELECT * FROM personal_artifact_versions WHERE id=?").get(input.versionId) as VersionRow|undefined;
@@ -60,6 +66,48 @@ export class PersonalArtifacts {
       this.write(artifact,"artifact.imported",time);
       return {artifact,version};
     }).immediate());
+  }
+  private agentRuntime():PersonalArtifactAgentRuntime {if(!this.runtime)throw new ClientError("尚无可读取成果的已验证工作方",503);return this.runtime;}
+  private checkOutput(value:PersonalArtifactOutput,spaceId:string,caseId:string):void {
+    const s=value?.source;
+    if(!value||value.spaceId!==spaceId||!text(value.outputId,200)||!text(value.fileName,512)||/[\\/]/.test(value.fileName)||!text(value.mimeType,200)||!Number.isSafeInteger(value.byteLength)||value.byteLength<0||value.byteLength>1024**3||!/^[a-f0-9]{64}$/.test(value.sha256)||!s||s.kind!=="agent_output"||s.control!=="verified"||s.caseId!==caseId||[s.threadId,s.invocationId,s.producer,s.sourceId,s.connectionId,s.instanceId,s.runtimeInstanceEpoch].some(v=>!text(v,200))||(s.turnId!==null&&!text(s.turnId,200))||!Number.isSafeInteger(s.connectionEpoch)||s.connectionEpoch<0||(s.accountBindingId!==null&&!text(s.accountBindingId,200)))throw new ClientError("原工作方成果身份无效",422);
+    if(value.revisionOf&&(!identifier(value.revisionOf.artifactId)||!identifier(value.revisionOf.versionId)||!/^[a-f0-9]{64}$/.test(value.revisionOf.sha256)))throw new ClientError("原工作方版本关联无效",422);
+  }
+  async outputs(spaceId:string,caseId:string,signal:AbortSignal):Promise<PersonalArtifactOutput[]> {
+    this.cases.get(spaceId,caseId);const result=await this.agentRuntime().list(spaceId,caseId,signal);
+    this.cases.get(spaceId,caseId);if(signal.aborted)throw new ClientError("成果读取已取消",409);
+    if(!Array.isArray(result)||result.length>100)throw new ClientError("工作方成果数量超限",422);
+    for(const output of result)this.checkOutput(output,spaceId,caseId);return result;
+  }
+  async importAgent(input:{spaceId:string;caseId:string;outputId:string;artifactId:string;versionId:string;title:string;expectedRevision:number;parentVersionId:string|null},expected:PersonalWriteBoundary,signal:AbortSignal):Promise<{artifact:PersonalArtifact;version:PersonalArtifactVersion}> {
+    if(!identifier(input.artifactId)||!identifier(input.versionId)||!text(input.title,512)||!text(input.outputId,200)||!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0||(input.parentVersionId!==null&&!identifier(input.parentVersionId)))throw new ClientError("成果回流参数无效");
+    const guard=()=>{if(signal.aborted)throw new ClientError("成果读取已取消",409);this.vault.withObservedTime(()=>this.db.transaction(()=>{this.vault.assertOwnerWriteBoundary(expected);this.cases.get(input.spaceId,input.caseId);})());};guard();
+    const read=await this.agentRuntime().read({spaceId:input.spaceId,caseId:input.caseId,outputId:input.outputId},signal);guard();read.assertCurrent();
+    const output=structuredClone(read.output);this.checkOutput(output,input.spaceId,input.caseId);
+    if(output.outputId!==input.outputId)throw new ClientError("工作方成果标识不匹配",422);
+    // Retry of the same owner import cannot allocate another attachment or create another version.
+    const duplicate=this.db.prepare("SELECT 1 FROM personal_artifact_versions WHERE id=?").get(input.versionId);
+    if(duplicate){const artifact=this.get(input.spaceId,input.artifactId),version=this.version(input.spaceId,input.artifactId,input.versionId);if(artifact.title!==input.title||version.sha256!==output.sha256||JSON.stringify(version.source)!==JSON.stringify(output.source)||version.parentVersionId!==input.parentVersionId)throw new ClientError("成果版本标识内容不同",409);return {artifact,version};}
+    const checkParent=()=>{
+      const exists=this.db.prepare("SELECT 1 FROM personal_artifacts WHERE id=?").get(input.artifactId),current=exists?this.get(input.spaceId,input.artifactId):null;
+      if((current?.revision??0)!==input.expectedRevision||(current?.latestVersionId??null)!==input.parentVersionId)throw new ClientError("成果父版本已变化",409);
+      if(current){const parent=this.version(input.spaceId,current.id,current.latestVersionId),ref=output.revisionOf;
+        if(!ref||ref.artifactId!==current.id||ref.versionId!==parent.id||ref.sha256!==parent.sha256||parent.source.kind!=="agent_output"||parent.source.connectionId!==output.source.connectionId||parent.source.instanceId!==output.source.instanceId||parent.source.runtimeInstanceEpoch!==output.source.runtimeInstanceEpoch||parent.source.connectionEpoch!==output.source.connectionEpoch||parent.source.accountBindingId!==output.source.accountBindingId||parent.source.threadId!==output.source.threadId)throw new ClientError("成果缺少原版本的真实修改关联",409);
+      }else if(output.revisionOf)throw new ClientError("修改成果须回到原成果版本链",409);
+    };checkParent();
+    const pending=this.attachments.prepareOwnerUpload({spaceId:input.spaceId,fileName:output.fileName,mimeType:output.mimeType,byteLength:output.byteLength,uploadId:randomUUID()},expected);
+    const checked=(async function*(){for await(const chunk of read.body){guard();read.assertCurrent();yield chunk;}guard();read.assertCurrent();})();
+    const ready=await this.attachments.uploadOwner(input.spaceId,pending.id,pending.revision,checked,expected,signal);
+    guard();read.assertCurrent();checkParent();if(ready.sha256!==output.sha256)throw new ClientError("工作方成果哈希不匹配；未加入成果库",422);
+    return this.saveVersion({...input,attachmentId:ready.id,attachmentRevision:ready.revision,sha256:output.sha256},output.source,expected);
+  }
+  async requestRevision(input:{spaceId:string;artifactId:string;versionId:string;sha256:string;requestId:string;instruction:string},expected:PersonalWriteBoundary,signal:AbortSignal){
+    if(!identifier(input.requestId)||!text(input.instruction,16000))throw new ClientError("成果修改要求无效");
+    const version=this.version(input.spaceId,input.artifactId,input.versionId);
+    if(version.source.kind!=="agent_output")throw new ClientError("导入来源没有已验证的原生控制通道",409);
+    const guard=()=>{if(signal.aborted)throw new ClientError("修改请求已取消；请核对是否已受理",409);this.vault.withObservedTime(()=>this.db.transaction(()=>this.vault.assertOwnerWriteBoundary(expected))());const current=this.version(input.spaceId,input.artifactId,input.versionId);const file=this.attachments.inspectReady(input.spaceId,current.attachmentId,current.attachmentRevision);if(input.sha256!==current.sha256||file.sha256!==input.sha256)throw new ClientError("原成果文件已变化",409);};guard();
+    const result=await this.agentRuntime().requestRevision({...input,source:structuredClone(version.source),expected},signal,guard);
+    if(result.requestId!==input.requestId||result.threadId!==version.source.threadId||!text(result.dispatchId,200)||!["draft","accepted","unknown"].includes(result.state))throw new ClientError("修改回执不匹配；状态未知，请回到来源核对",422);return result;
   }
   private write(value:PersonalArtifact,operation:string,time:number):void {
     this.vault.writeCaseObject(value.spaceId,`artifact:${value.id}`,value.revision,value);

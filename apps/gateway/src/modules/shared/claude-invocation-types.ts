@@ -1,10 +1,12 @@
+import type {OpenCodeModelTarget} from "./opencode-model-target.js";
 import type {PersonalDeviceInputBinding} from "./personal-device-input-types.js";
 import type {PersonalWriteBoundary} from "@anyvia/contracts/types";
 /** Internal attestations are produced by a controlled runtime, never accepted from Owner JSON. */
 export interface ClaudeExecutionBinding {
  protocol:"claude-agent-sdk";connectionId:string;connectionRevision:number;connectionEpoch:number;
  hostId:string;instanceEpoch:string;profileDigest:string;
- policy:{evidenceId:string;expiresAt:number;readOnly:true;networkDisabled:true;builtInToolsDisabled:true};
+ modelTarget?:OpenCodeModelTarget|null;
+ policy:{evidenceId:string;expiresAt:number;readOnly:true;networkDisabled:boolean;networkRecipientDigest?:string;builtInToolsDisabled:true};
 }
 export interface ClaudeInvocationPayload {operation:"claude_prompt_v1";prompt:string;maxRequests:1}
 export interface ClaudeInvocationRecord {
@@ -12,6 +14,7 @@ export interface ClaudeInvocationRecord {
  id:string;spaceId:string;caseId:string;caseRevision:number;controlGeneration:number;hardConstraintsRevision:number;
  expected:PersonalWriteBoundary;binding:ClaudeExecutionBinding;payload:ClaudeInvocationPayload;previewDigest:string;
  expiresAt:number;state:"preview"|"queued";consentDigest:string|null;
+ output?:{text:string;truncated:boolean;sha256:string;nativeSessionId:string};
  observation:{state:"local_started"|"terminal"|"unknown";stopReason:string|null;remoteAcceptance:"unknown"}|null;
 }
 export interface ClaudeInvocationRuntime {

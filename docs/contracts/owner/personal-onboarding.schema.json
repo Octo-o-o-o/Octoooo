@@ -84,6 +84,7 @@
                         "gemini-cli-acp",
                         "cursor-cli-acp",
                         "hermes-acp",
+          "grok-build-acp",
                         "chatgpt-dot-plugin",
                         "grok-team-bot-mcp",
                         "meta-muse-connector",

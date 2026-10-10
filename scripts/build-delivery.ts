@@ -15,7 +15,7 @@ export async function buildDelivery(parent = resolve("artifacts")): Promise<stri
   const root = mkdtempSync(join(parent, "architecture-delivery-"));
   const gateway = join(root, "gateway"); const web = join(root, "web"); const sdk = join(root, "client");
   mkdirSync(join(gateway, "runtime"), { recursive: true }); mkdirSync(sdk);
-  const bundle = await build({ metafile: true, entryPoints: { gateway: "apps/gateway/src/gateway.ts", config: "apps/gateway/src/config.ts", installer: "apps/gateway/src/installer.ts", cli: "apps/gateway/src/cli.ts", "source-connectors": "apps/gateway/src/adapters/source-connectors.ts" }, outdir: join(gateway, "runtime"), bundle: true,
+  const bundle = await build({ metafile: true, entryPoints: { gateway: "apps/gateway/src/gateway.ts", config: "apps/gateway/src/config.ts", service: "apps/gateway/src/packaged-service.ts", installer: "apps/gateway/src/installer.ts", cli: "apps/gateway/src/cli.ts", "source-connectors": "apps/gateway/src/adapters/source-connectors.ts" }, outdir: join(gateway, "runtime"), bundle: true,
     platform: "node", format: "esm", outExtension: { ".js": ".mjs" }, external: ["better-sqlite3"], target: "node20",
     plugins: [{ name: "desktop-host-singleton", setup(builder) {
       // Keep installer and the pre-import bootstrap on the same private-channel module instance.

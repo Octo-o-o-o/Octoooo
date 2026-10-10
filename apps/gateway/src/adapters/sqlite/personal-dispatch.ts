@@ -234,7 +234,7 @@ export class PersonalDispatch {
     return this.vault.withObservedTime(() => this.cancelAt(id, revision, expected), this.now);
   }
   /** Trusted internal compiler/connector path. Owner HTTP uses createOwnerGrant. */
-  createEnqueueAtomic(prepare:()=>{grant:DispatchGrantInput;intent:Omit<DispatchInput,"grantId"|"grantRevision">}):DispatchView{
+  createEnqueueAtomic(prepare:()=>{grant:DispatchGrantInput;intent:Omit<DispatchInput,"grantId"|"grantRevision">},committed?:(view:DispatchView)=>void):DispatchView{
     return this.vault.withObservedTime(()=>{const now=this.time();return this.db.transaction(()=>{const value=prepare();
       const existing=this.db.prepare("SELECT id,object_id,state,revision FROM personal_dispatches WHERE id=?").get(value.intent.id) as DispatchRow|undefined;
       if(existing){const intent=this.intent(existing).value,grant=this.grant(intent.input.grantId).value;const {id:grantId,revision:grantRevision,active,...scope}=grant;
@@ -242,7 +242,7 @@ export class PersonalDispatch {
         this.validate(intent,now);
         return this.enqueueAt({...value.intent,grantId,grantRevision},undefined,now);
       }
-      const grant=this.createGrantAt(value.grant,undefined,now);return this.enqueueAt({...value.intent,grantId:grant.id,grantRevision:grant.revision},undefined,now);}).immediate();},this.now);
+      const grant=this.createGrantAt(value.grant,undefined,now),view=this.enqueueAt({...value.intent,grantId:grant.id,grantRevision:grant.revision},undefined,now);committed?.(view);return view;}).immediate();},this.now);
   }
   createGrant(input: DispatchGrantInput): DispatchGrant {
     return this.vault.withObservedTime(() => this.createGrantAt(input), this.now);
@@ -429,6 +429,22 @@ export class PersonalDispatch {
       if(!["admitted","unknown"].includes(row.state)||!item.value.permit?.consumed||item.value.permit.expiresAt<=now||dispatchEffectDigest(binding)!==dispatchEffectDigest(item.value.binding))return fail("Final adapter delivery binding expired or changed");
       const grant=this.validate(item.value,now);if(grant.mandateBinding)this.mandates!.assertReservation(grant.mandateBinding,grant,id);
       write();
+    }).immediate();},this.now);
+  }
+  /** 同一实际writer同时受若干既有许可约束；没有新的admission、permit或自动重试。 */
+  withConsumedDeliveries(deliveries:ReadonlyArray<{id:string;host:DispatchHost;binding:PersonalDispatchBinding}>,write:()=>void):void {
+    if(typeof write!=="function"||write.constructor.name==="AsyncFunction")throw new ClientError("Combined delivery writer must be synchronous",422);
+    if(!Array.isArray(deliveries)||deliveries.length<1||deliveries.length>4||new Set(deliveries.map(d=>d.id)).size!==deliveries.length)throw new ClientError("Combined delivery requires one to four distinct original dispatches",422);
+    this.vault.withObservedTime(()=>{const now=this.time();this.db.transaction(()=>{
+      let scope:string|undefined;
+      for(const delivery of deliveries){
+        const row=this.row(delivery.id),item=this.intent(row);this.host(item.value,delivery.host);
+        if(!["admitted","unknown"].includes(row.state)||!item.value.permit?.consumed||item.value.permit.expiresAt<=now||dispatchEffectDigest(delivery.binding)!==dispatchEffectDigest(item.value.binding))return fail("Combined delivery original permit expired or changed");
+        const grant=this.validate(item.value,now),binding=item.value.binding,identity=JSON.stringify([binding.authorityEpoch,binding.vaultGeneration,binding.restrictionSequence,grant.spaceId]);
+        if(scope!==undefined&&scope!==identity)return fail("Combined delivery cannot cross an authority boundary or space");scope=identity;
+        if(grant.mandateBinding)this.mandates!.assertReservation(grant.mandateBinding,grant,delivery.id);
+      }
+      const result:unknown=write();if(result&&typeof (result as {then?:unknown}).then==="function")throw new ClientError("Combined delivery writer must be synchronous",422);
     }).immediate();},this.now);
   }
   markUnknown(id: string, host: DispatchHost): DispatchView {

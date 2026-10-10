@@ -43,7 +43,7 @@ import UserNotifications
         return [.banner, .list, .sound]
     }
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        await MainActor.run { guard let store = self.store else { return }; if !store.connected || store.isMock { store.restoreIfPaired() }; Task { await store.refresh() } }
+        await MainActor.run { PersonalDraftEntry.shared.request(opensDraft:false); guard let store = self.store else { return }; if !store.connected || store.isMock { store.restoreIfPaired() }; Task { await store.refresh() } }
     }
 }
 #endif

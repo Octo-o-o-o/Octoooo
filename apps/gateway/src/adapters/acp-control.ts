@@ -1,9 +1,11 @@
+import type {ChildProcessWithoutNullStreams} from "node:child_process";
 import type { ControlConnector, SessionState, TargetRef } from "@anyvia/connector-api";
 import { AcpTransport } from "./acp-transport.js";
 import { AcpHumanRequests } from "./acp-human-requests.js";
 
-export type AcpProfile = "generic-acp" | "gemini-cli-acp" | "cursor-cli-acp" | "hermes-acp";
+export type AcpProfile = "generic-acp" | "gemini-cli-acp" | "cursor-cli-acp" | "hermes-acp" | "grok-build-acp";
 export const acpProfiles = {
+  "grok-build-acp": { args: ["agent", "--no-leader", "stdio"], documentation: "https://docs.x.ai/build/cli/headless-scripting" },
   "generic-acp": { args: [] as string[], documentation: "https://agentclientprotocol.com/protocol/v1/initialization" },
   "gemini-cli-acp": { args: ["--acp"], documentation: "https://geminicli.com/docs/cli/acp-mode/" },
   "cursor-cli-acp": { args: ["acp"], documentation: "https://prod.cursor.com/docs/cli/acp" },
@@ -18,8 +20,10 @@ export function acpControl(input: {
   prefixArgs: string[];
   cwd: string;
   env: NodeJS.ProcessEnv;
+  ownedChild: ChildProcessWithoutNullStreams;
 }): ControlConnector {
-  const transport = new AcpTransport({ ...input, args: [...input.prefixArgs, ...acpProfiles[input.profile].args] });
+  if (!input.ownedChild) throw new Error("ACP control requires an owned OS-isolated process");
+  const transport = new AcpTransport({ ...input, args: [...input.prefixArgs, ...acpProfiles[input.profile].args] }, input.ownedChild);
   let prepared: ReturnType<AcpTransport["initialize"]> | undefined;
   const prepare = () => prepared ??= transport.initialize();
   const inspect = (id: string): SessionState => {

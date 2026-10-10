@@ -8,6 +8,45 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
 }
 
 @MainActor final class SurfaceStore: ObservableObject {
+    @Published var personalArtifacts:[PersonalDeviceArtifact]=[]
+    @Published var personalArtifactStatus="仅展示本人明确授予此设备的精确成果版本"
+    @Published var personalArtifactBytes:Data?
+    @Published var personalArtifactSelected:PersonalDeviceArtifact?
+    private var personalArtifactTask:Task<Void,Never>?
+    private var personalArtifactSerial=0
+    func clearPersonalArtifacts(){personalArtifactSerial+=1;personalArtifactTask?.cancel();personalArtifactTask=nil;personalArtifacts=[];personalArtifactBytes=nil;personalArtifactSelected=nil}
+    func refreshPersonalArtifacts(){
+     clearPersonalArtifacts();guard connected,!isMock,!readonly,let binding=credentials else{return};let ticket=personalArtifactSerial,epoch=session
+     personalArtifactTask=Task{[weak self] in guard let self else{return};do{let values=try await PersonalArtifactClient().catalog(credentials:binding);guard !Task.isCancelled,ticket==self.personalArtifactSerial,epoch==self.session else{return};self.personalArtifacts=values;self.personalArtifactStatus=values.isEmpty ? "本人尚未明确授予此设备成果版本读取":"请选择本人共享的确切版本；不代表已验收或允许修改"}catch{if ticket==self.personalArtifactSerial{self.personalArtifactStatus="成果授权不可用；请重新核对本人授权或节点解锁状态"}}}
+    }
+    func readPersonalArtifact(_ artifact:PersonalDeviceArtifact){
+     guard connected,!isMock,!readonly,let binding=credentials,personalArtifacts.contains(artifact) else{return};personalArtifactTask?.cancel();personalArtifactSerial+=1;let ticket=personalArtifactSerial,epoch=session;personalArtifactBytes=nil;personalArtifactSelected=nil
+     personalArtifactTask=Task{[weak self] in guard let self else{return};do{let bytes=try await PersonalArtifactClient().download(credentials:binding,artifact:artifact);guard !Task.isCancelled,ticket==self.personalArtifactSerial,epoch==self.session else{return};self.personalArtifactSelected=artifact;self.personalArtifactBytes=bytes;self.personalArtifactStatus="已核对精确版本的文件长度和SHA256；查看不等于验收"}catch{if ticket==self.personalArtifactSerial{self.personalArtifactStatus="原成果版本无法读取或已撤销；没有切换到其他版本"}}}
+    }
+    func draftPersonalArtifactFeedback(_ artifact:PersonalDeviceArtifact,instruction:String){
+     guard !readonly,!isMock,!personalInputBusy,artifact.caseId != nil,personalArtifactSelected==artifact,!instruction.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty,instruction.utf8.count<=8192 else{return}
+     // New draft only. The user must separately select a precise case/target input permission.
+     newPersonalInputDraft()
+     let id=personalInputDraftID
+     Task{@MainActor in
+      await personalInputTask?.value
+      guard personalInputDraftID==id,!personalInputHasRequest else{return}
+      editPersonalInput("针对成果 \(artifact.artifactId) 的原版本 \(artifact.versionId)，SHA256 \(artifact.sha256)，事项 \(artifact.caseId!)。反馈：\n"+instruction)
+     }
+    }
+    func importWatchDraft(_ packet:PersonalWatchDraft)async->Bool {
+     guard !readonly,!isMock,!personalInputBusy else{return false}
+     do {try packet.validate();guard personalInputDraftIDs.contains(packet.id)||personalInputDraftIDs.count<64 else{throw InputDraftStorageError.capacity}
+      clearPersonalInput();personalInputBusy=true;let ticket=personalInputSerial
+      await personalDraftWrite?.value
+      let (storage,_)=try inputStorage(),bytes=Data(packet.text.utf8)
+      if let existing=try await storage.load(id:packet.id,originalScope:"unbound-local-text/1"){guard existing.payload==bytes else{throw InputDraftStorageError.stale}}
+      else{_ = try await storage.save(id:packet.id,originalScope:"unbound-local-text/1",payload:bytes,expectedRevision:nil)}
+      var history=personalInputDraftIDs;if !history.contains(packet.id){history.append(packet.id)};UserDefaults.standard.set(history.map(\.uuidString),forKey:"anyvia.native.input.history")
+      guard ticket==personalInputSerial else{return false}
+      UserDefaults.standard.set(packet.id.uuidString,forKey:"anyvia.native.input.active");personalInputBusy=false;openPersonalInput();return true
+     }catch{personalInputBusy=false;personalInputStatus="手表原稿未能另存；现有草稿未覆盖。请解锁或检查原稿标识。";return false}
+    }
     private func mediaStorage() throws -> (EncryptedInputMediaStore,EncryptedInputDraftStore,PersonalMediaOutbox) {
         _ = try inputStorage()
         guard let value=UserDefaults.standard.string(forKey:"anyvia.native.input.installation"),let installation=UUID(uuidString:value) else{throw InputDraftStorageError.malformed}
@@ -15,25 +54,45 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
         return (EncryptedInputMediaStore(storage:try EncryptedInputDraftStore(directory:root.appendingPathComponent("media"),installationID:installation)),try EncryptedInputDraftStore(directory:root.appendingPathComponent("media-index"),installationID:installation),PersonalMediaOutbox(storage:try EncryptedInputDraftStore(directory:root.appendingPathComponent("media-upload"),installationID:installation)))
     }
     func clearPersonalMediaAuthority(){personalMediaSerial+=1;personalMediaTask?.cancel();personalMediaTask=nil;personalMediaBusy=false;personalMediaPolicies=[];personalMediaContexts=[];personalMediaContextID="";personalMediaUpload=nil}
-    private func clearPersonalMedia(){clearPersonalMediaAuthority();personalMediaReference=nil;personalMediaStatus="原图片仍保留在本机；不会自动上传或发送"}
+    private func clearPersonalMedia(){clearPersonalMediaAuthority();personalMediaReference=nil;personalMediaPreview=nil;personalMediaStatus="原图片仍保留在本机；不会自动上传或发送"}
     func restorePersonalMedia(){guard !personalMediaBusy,!personalInputBusy else{return};openPersonalInput()}
     #if os(iOS)
     func importPersonalImage(_ url:URL){
+        do {
+            let access=url.startAccessingSecurityScopedResource();defer{if access{url.stopAccessingSecurityScopedResource()}}
+            let values=try url.resourceValues(forKeys:[.isRegularFileKey,.fileSizeKey]);guard values.isRegularFile==true,let size=values.fileSize,size>0,size<=16*1024*1024 else{throw InputDraftStorageError.oversized}
+            importPersonalImageData(try Data(contentsOf:url))
+        } catch { personalMediaStatus="图片无法读取；请重新选取不超过16MiB的JPEG/PNG。未上传。" }
+    }
+    func importPersonalImageData(_ input:Data){
         guard !readonly,!isMock,!personalInputHasRequest,!personalMediaBusy,personalMediaReference==nil else{return}
         let id=personalInputDraftID,ticket=personalMediaSerial;personalMediaBusy=true;personalMediaStatus="正在本机转换并加密保存…"
         personalMediaTask=Task{[weak self] in guard let self else{return};do{
             await self.personalDraftWrite?.value;try Task.checkCancellation()
-            let (draft,_)=try self.inputStorage();guard let saved=try await draft.load(id:id,originalScope:"unbound-local-text/1"),!saved.payload.isEmpty else{throw InputDraftStorageError.stale}
-            let access=url.startAccessingSecurityScopedResource();defer{if access{url.stopAccessingSecurityScopedResource()}}
-            let values=try url.resourceValues(forKeys:[.isRegularFileKey,.fileSizeKey]);guard values.isRegularFile==true,let size=values.fileSize,size>0,size<=16*1024*1024 else{throw InputDraftStorageError.oversized}
-            var input=try Data(contentsOf:url);defer{input.resetBytes(in:0..<input.count)};var bytes=try PersonalImagePreparation.normalize(input);defer{bytes.resetBytes(in:0..<bytes.count)}
+            let (draft,_)=try self.inputStorage();let draftRevision:Int
+            if let saved=try await draft.load(id:id,originalScope:"unbound-local-text/1"){draftRevision=saved.revision}else{draftRevision=try await draft.save(id:id,originalScope:"unbound-local-text/1",payload:Data(),expectedRevision:nil)}
+            guard !input.isEmpty,input.count<=16*1024*1024 else{throw InputDraftStorageError.oversized}
+            var bytes=try PersonalImagePreparation.normalize(input);defer{bytes.resetBytes(in:0..<bytes.count)}
             try Task.checkCancellation();guard self.personalMediaSerial==ticket,self.personalInputDraftID==id else{throw InputDraftStorageError.stale}
-            let (media,index,_)=try self.mediaStorage();let reference=try await media.save(originalScope:"unbound-local-image/1",draftID:id,draftRevision:saved.revision,mimeType:"image/jpeg",bytes:bytes)
+            let (media,index,_)=try self.mediaStorage();let reference=try await media.save(originalScope:"unbound-local-image/1",draftID:id,draftRevision:draftRevision,mimeType:"image/jpeg",bytes:bytes)
             _ = try await index.save(id:id,originalScope:"unbound-local-image/1",payload:JSONEncoder().encode(reference),expectedRevision:nil)
-            guard !Task.isCancelled,self.personalMediaSerial==ticket,self.personalInputDraftID==id else{return};self.personalMediaReference=reference;self.personalMediaStatus="已保存转换后图片；未上传。原文字版本已固定，修改内容请新建草稿。"
+            guard !Task.isCancelled,self.personalMediaSerial==ticket,self.personalInputDraftID==id else{return};self.personalMediaReference=reference;self.personalMediaPreview=bytes;self.personalMediaStatus="已保存转换后图片；未上传。原文字版本已固定，修改内容请新建草稿。"
         }catch{if self.personalMediaSerial==ticket{self.personalMediaStatus="图片未完成导入；未上传，原稿保留"}};if self.personalMediaSerial==ticket{self.personalMediaBusy=false}}
     }
     #endif
+    func continuePersonalImageDraft(_ text:String){
+     guard !readonly,!isMock,!personalInputBusy,!personalInputHasRequest,!personalMediaBusy,let original=personalMediaReference,!text.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty,text.utf8.count<=16384,personalInputDraftIDs.count<64 else{return}
+     let ticket=personalMediaSerial;personalMediaBusy=true
+     personalMediaTask=Task{[weak self] in guard let self else{return};do{
+      let (media,index,_)=try self.mediaStorage(),(draft,_)=try self.inputStorage();var bytes=try await media.load(originalScope:"unbound-local-image/1",reference:original);defer{bytes.resetBytes(in:0..<bytes.count)}
+      let id=UUID();let revision=try await draft.save(id:id,originalScope:"unbound-local-text/1",payload:Data(text.utf8),expectedRevision:nil)
+      let ref=try await media.save(originalScope:"unbound-local-image/1",draftID:id,draftRevision:revision,mimeType:original.mimeType,bytes:bytes)
+      _ = try await index.save(id:id,originalScope:"unbound-local-image/1",payload:JSONEncoder().encode(ref),expectedRevision:nil)
+      var history=self.personalInputDraftIDs;history.append(id);UserDefaults.standard.set(history.map(\.uuidString),forKey:"anyvia.native.input.history")
+      guard !Task.isCancelled,self.personalMediaSerial==ticket else{return}
+      UserDefaults.standard.set(id.uuidString,forKey:"anyvia.native.input.active");self.personalMediaBusy=false;self.openPersonalInput()
+     }catch{if self.personalMediaSerial==ticket{self.personalMediaBusy=false;self.personalMediaStatus="补充后的图文稿尚未保存；原图文稿保留，未发送"}}}
+    }
     func refreshPersonalMediaPolicies(permissionID:String){
         guard connected,!isMock,!personalMediaBusy,let binding=credentials,let permission=personalInputPermissions.first(where:{$0.id==permissionID}) else{return}
         let ticket=personalMediaSerial,epoch=session;personalMediaBusy=true;personalMediaTask=Task{[weak self] in guard let self else{return};do{let values=try await PersonalMediaClient().policies(credentials:binding,permission:permission);guard !Task.isCancelled,self.personalMediaSerial==ticket,self.session==epoch else{return};self.personalMediaPolicies=values;self.personalMediaStatus=values.isEmpty ? "本人尚未批准此设备上传图片":"请选择原上传许可；这不授权 Agent 读取"}catch{if self.personalMediaSerial==ticket{self.personalMediaPolicies=[];self.personalMediaStatus="上传许可不可用；未上传"}};if self.personalMediaSerial==ticket{self.personalMediaBusy=false}}
@@ -64,6 +123,7 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
             guard !Task.isCancelled,self.personalMediaSerial==ticket,self.session==epoch else{return};self.personalMediaContexts=values;self.personalMediaStatus=values.isEmpty ? "没有与原图片、事项、实例完全一致的有效双授权":"请明确选择原接收范围；仍未派发"
         }catch{if self.personalMediaSerial==ticket{self.personalMediaContexts=[];self.personalMediaStatus="原接收范围不可用；不会去掉图片只发文字"}};if self.personalMediaSerial==ticket{self.personalMediaBusy=false}}
     }
+    @Published var personalMediaPreview:Data?
     @Published var personalSummaries: [PersonalDeviceSummary] = []
     @Published var personalSummaryStatus = "尚未读取本人明确共享的事项"
     private var personalSummaryTask: Task<Void, Never>?
@@ -145,7 +205,11 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
                 var request:PersonalInputOutbox.Item?
                 if let credential=self.credentials { request=try await outbox.load(id:id,credentials:credential) }
                 guard !Task.isCancelled,self.personalInputSerial==serial,self.session==epoch else{return}
-                self.personalMediaReference=mediaRef;self.personalDraftRevisions[id]=saved?.revision;self.personalInputRevision=saved?.revision;self.personalInputText=saved.map{String(decoding:$0.payload,as:UTF8.self)} ?? ""
+                var restoredPreview:Data?
+                if let mediaRef {restoredPreview=try await self.mediaStorage().0.load(originalScope:"unbound-local-image/1",reference:mediaRef)}
+                guard !Task.isCancelled,self.personalInputSerial==serial,self.session==epoch else{return}
+                self.personalMediaReference=mediaRef;self.personalMediaPreview=restoredPreview
+                self.personalDraftRevisions[id]=saved?.revision;self.personalInputRevision=saved?.revision;self.personalInputText=saved.map{String(decoding:$0.payload,as:UTF8.self)} ?? ""
                 self.personalInputHasRequest=request != nil
                 self.personalInputStatus=request == nil ? "本机加密草稿；尚未发送" : "已有原请求记录；只能核对原请求，不会自动重发"
             } catch {

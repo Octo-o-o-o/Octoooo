@@ -18,7 +18,9 @@ export async function artifactBytes(client:OwnerClient,version:PersonalArtifactV
     success=true;return result;
   }finally{if(!success){result.fill(0);await reader.cancel().catch(()=>undefined);}reader.releaseLock();}
 }
-export function artifactPreviewKind(mime:string):"text"|"image"|"audio"|"video"|"unsupported"{
+export function artifactPreviewKind(mime:string):"text"|"image"|"audio"|"video"|"pdf"|"office"|"unsupported"{
+  if(mime==="application/pdf")return "pdf";
+  if(["application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.openxmlformats-officedocument.presentationml.presentation"].includes(mime))return "office";
   if(["text/plain","text/markdown","text/csv","text/html","image/svg+xml","application/json","text/x-diff","text/x-patch"].includes(mime))return "text";
   if(["image/png","image/jpeg","image/gif","image/webp"].includes(mime))return "image";
   if(["audio/mpeg","audio/ogg","audio/wav","audio/mp4"].includes(mime))return "audio";

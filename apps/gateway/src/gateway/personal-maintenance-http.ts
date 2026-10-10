@@ -1,0 +1,11 @@
+import type {PersonalMaintenance} from '../adapters/sqlite/personal-maintenance.js';
+import {assertOnlyKeys,requireObject,requireText,HttpError} from './validation.js';
+import {parsePersonalWriteBoundary} from './personal-write-boundary-http.js';
+export async function personalMaintenanceHttp(method:string,url:URL,c:{owner():void;maintenance:PersonalMaintenance|null;readJson():Promise<unknown>;reply(status:number,body:unknown):void}){
+ c.owner();const service=c.maintenance;if(!service)throw new HttpError(503,'维护候选服务未就绪，原始记录仍可手动管理');
+ if(method==='GET'){if([...url.searchParams.keys()].some(k=>!['spaceId','id','caseId'].includes(k)||url.searchParams.getAll(k).length!==1)||url.searchParams.has('id')===url.searchParams.has('caseId'))throw new HttpError(400,'维护查询无效');const spaceId=requireText(url.searchParams.get('spaceId'),'spaceId',128);c.reply(200,url.searchParams.has('id')?service.get(spaceId,requireText(url.searchParams.get('id'),'id',128)):service.list(spaceId,requireText(url.searchParams.get('caseId'),'caseId',128)));return true;}
+ if(method!=='POST'||url.search)throw new HttpError(405,'维护操作需要POST');const b=requireObject(await c.readJson());c.owner();const expected=parsePersonalWriteBoundary(b.expected);
+ if(b.action==='prepare'){assertOnlyKeys(b,['action','clientId','spaceId','caseId','contextId','providerId','expected']);c.reply(201,await service.prepare({clientId:requireText(b.clientId,'clientId',128),spaceId:requireText(b.spaceId,'spaceId',128),caseId:requireText(b.caseId,'caseId',128),contextId:requireText(b.contextId,'contextId',128),providerId:requireText(b.providerId,'providerId',128),expected}));}
+ else if(b.action==='start'||b.action==='cancel'){assertOnlyKeys(b,b.action==='start'?['action','spaceId','id','revision','scopeDigest','expected']:['action','spaceId','id','revision','expected']);if(!Number.isSafeInteger(b.revision)||(b.revision as number)<1)throw new HttpError(400,'维护版本无效');const args=[requireText(b.spaceId,'spaceId',128),requireText(b.id,'id',128),b.revision as number] as const;c.reply(200,b.action==='start'?await service.start(...args,requireText(b.scopeDigest,'scopeDigest',64),expected):service.cancel(...args,expected));}
+ else throw new HttpError(400,'维护操作无效');return true;
+}

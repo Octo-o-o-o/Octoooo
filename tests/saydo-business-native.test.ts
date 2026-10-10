@@ -1,0 +1,54 @@
+// Actual two-product Windows named pipe, source test credential, Anyvia DPAPI, SQLite/B1 + local TLS fixture. No provider account.
+import Database from 'better-sqlite3';
+import {randomUUID} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import {join} from 'node:path';
+import {createServer,type RequestOptions} from 'node:https';
+import type {AddressInfo} from 'node:net';
+import {afterEach,expect,test,vi} from 'vitest';
+import {PersonalVault} from '../apps/gateway/src/adapters/sqlite/personal-vault.js';
+import {PersonalCases} from '../apps/gateway/src/adapters/sqlite/personal-cases.js';
+import {PersonalConnections} from '../apps/gateway/src/adapters/sqlite/personal-connections.js';
+import {PersonalDataAccess} from '../apps/gateway/src/adapters/sqlite/personal-data-access.js';
+import {PersonalDispatch} from '../apps/gateway/src/adapters/sqlite/personal-dispatch.js';
+import {PersonalCandidatePermissions} from '../apps/gateway/src/adapters/sqlite/personal-candidate-permissions.js';
+import {PersonalSaydoBusiness,type SaydoBusinessHandoff} from '../apps/gateway/src/adapters/sqlite/personal-saydo-business.js';
+import {personalSaydoBusinessDDL} from '../apps/gateway/src/adapters/sqlite/personal-saydo-business-schema.js';
+import {migratePersonalConnections} from '../apps/gateway/src/adapters/sqlite/personal-connections-schema.js';
+import {SaydoB1Model} from '../apps/gateway/src/adapters/saydo/b1-model.js';
+import {compileOpenCodeModelTarget,openCodeTargetDigest} from '../apps/gateway/src/modules/shared/opencode-model-target.js';
+import {fork} from 'node:child_process';
+import {SaydoKeyCustody} from '../apps/gateway/src/adapters/saydo/key-custody.js';
+import {SaydoPeerRegistry} from '../apps/gateway/src/adapters/saydo/peer-registry.js';
+import type {SaydoListenerDescriptor} from '../apps/gateway/src/adapters/saydo/peer-registry.js';
+import {readFileSync} from 'node:fs';
+import {X509Certificate} from 'node:crypto';
+const sourceRoot=process.env.ANYVIA_SAYDO_SOURCE;
+const cross=test.runIf(process.platform==='win32'&&!!sourceRoot);
+const cleanups:Array<()=>Promise<void>>=[];afterEach(async()=>{for(const close of cleanups.splice(0))await close();vi.restoreAllMocks();});
+async function fixture(){
+ const db=new Database(':memory:'),vault=new PersonalVault(db);await vault.initialize('synthetic B1 isolated cross product');db.transaction(()=>{migratePersonalConnections(db);db.exec(personalSaydoBusinessDDL);})();
+ const status=vault.status(),expected={nodeId:status.nodeId!,authorityEpoch:status.authorityEpoch,vaultGeneration:status.vaultGeneration,restrictionSequence:status.restrictionSequence},cases=new PersonalCases(db,vault),c=cases.create({clientId:randomUUID(),spaceId:'unified',rawStatement:'PUBLIC_CROSS_B1',expectations:[],hardConstraints:[]},'owner',expected);
+ const connections=new PersonalConnections(db,vault,{profile:id=>({id,provider:'saydo-local-pipe',hostId:'local-windows',mode:'local_personal',experimental:true,binaryVersion:'fixture',binarySHA256:null,schemaDigest:'fixture'}),diagnose:async()=>{throw Error('fixture');},stop:async()=>{}}),connection=connections.create({clientId:randomUUID(),spaceId:'unified',profileId:'saydo-local-pipe',label:'cross fixture'},expected);
+ const keys=new SaydoKeyCustody(db,vault,connections),local=keys.prepare('unified',connection.id,connection.revision,expected),peers=new SaydoPeerRegistry(db,vault,connections,keys);
+ const child=fork(join(sourceRoot!,'packages/daemon/test/fixtures/personal-context-business-native-peer.ts'),[],{execArgv:['--import',pathToFileURL(join(sourceRoot!,'packages/daemon/node_modules/tsx/dist/loader.mjs')).href],stdio:['ignore','pipe','pipe','ipc']});
+ let outputBytes=0;child.stdout?.on('data',chunk=>{outputBytes+=chunk.length;if(outputBytes>262144)child.kill();});child.stderr?.on('data',chunk=>{outputBytes+=chunk.length;if(outputBytes>262144)child.kill();});
+ const rpc=(type:string,fields:Record<string,unknown>={})=>new Promise<unknown>((resolve,reject)=>{const id=randomUUID(),timer=setTimeout(()=>{cleanup();reject(Error('source IPC timed out'));},30000);const receive=(m:{id?:string;error?:string;result?:unknown})=>{if(m.id!==id)return;cleanup();if(m.error)reject(Error(m.error));else resolve(m.result);};const ended=()=>{cleanup();reject(Error('source exited'));};const cleanup=()=>{clearTimeout(timer);child.off('message',receive);child.off('exit',ended);};child.on('message',receive);child.once('exit',ended);child.send({id,type,...fields});});
+ let closePromise:Promise<void>|undefined;
+ const closeChild=()=>closePromise??=(async()=>{if(child.exitCode!==null){if(child.exitCode!==0)throw Error('source exited before cleanup');return;}try{await rpc('close');}catch(error){child.kill();throw new Error('source cleanup request failed',{cause:error});}await new Promise<void>((resolve,reject)=>{if(child.exitCode!==null){if(child.exitCode===0)resolve();else reject(Error('source cleanup exit'));return;}const t=setTimeout(()=>{child.kill();reject(Error('source cleanup timeout'));},5000);child.once('exit',code=>{clearTimeout(t);if(code===0)resolve();else reject(Error('source cleanup exit'));});});})();cleanups.push(closeChild);
+ const source=await rpc('init',{options:{nodeId:expected.nodeId,caseId:c.id,expected,peerPublicKey:local.publicKey,peerInstallationId:local.installationId}}) as {session:{binding:SaydoListenerDescriptor};publicKey:string};
+ peers.register('unified',connection.id,connection.revision,0,source.publicKey,source.session.binding,expected);
+ const target=compileOpenCodeModelTarget({recipientId:'saydo-model-fixture',credentialReferenceDigest:'a'.repeat(64),maxOutputTokens:128,maxCostMicros:1000000},Date.now());
+ const tlsDirectory=process.env.ANYVIA_PUBLIC_TLS_FIXTURE_DIR;if(!tlsDirectory)throw Error('Public native TLS fixture directory required');const cert=readFileSync(join(tlsDirectory,'cert.pem')),key=readFileSync(join(tlsDirectory,'key.pem'));if(new X509Certificate(cert).subject!=='CN=localhost')throw Error('Public native TLS certificate subject');let requests=0,body='';const server=createServer({cert,key},(req,res)=>{requests++;req.on('data',chunk=>body+=chunk);req.on('end',()=>{res.writeHead(200,{'Content-Type':'text/event-stream'});for(const frame of [{type:'message_start',message:{type:'message',model:target.modelId,content:[]}},{type:'content_block_start',index:0,content_block:{type:'text',text:''}},{type:'content_block_delta',index:0,delta:{type:'text_delta',text:'PUBLIC_B1_ANSWER'}},{type:'content_block_stop',index:0},{type:'message_delta',delta:{stop_reason:'end_turn'}},{type:'message_stop'}])res.write('data: '+JSON.stringify(frame)+'\n\n');res.end();});});await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const port=(server.address() as AddressInfo).port;
+ class FixtureModel extends SaydoB1Model {protected override async destination():Promise<RequestOptions>{return {hostname:'127.0.0.1',port,servername:'localhost',ca:cert,rejectUnauthorized:true};}}
+ const model=new FixtureModel(target,()=> 'PUBLIC-SYNTHETIC-KEY');
+ const registry={resolve(id:string){if(id==='anyvia.local.compiler')return {id,revision:1,locality:'local' as const,providerId:'anyvia',installationId:expected.nodeId,hostKeyId:'local',hostId:'local',connectionId:'local',sessionId:'local',audience:'compiler'};return service.resolvePrincipal(id);}},data=new PersonalDataAccess(db,vault,registry),dispatch=new PersonalDispatch(db,vault),candidates=new PersonalCandidatePermissions(db,vault,null,registry,data);dispatch.attachDataAccess(data);
+ const service:PersonalSaydoBusiness=new PersonalSaydoBusiness(db,vault,cases,connections,keys,peers,data,dispatch,candidates,model);
+ const record=vault.saveRecord({spaceId:'unified',kind:'preference',semanticKey:'public_b1',text:'PUBLIC_PERSONAL_SOURCE',source:{namespace:'owner',eventId:'fixture-owner',revision:1,actor:'owner',derivedFrom:[]},purposes:['b1_answer'],validUntil:null,caseId:null});const expiresAt=Date.now()+180000;
+ const compile=(recipientId:string)=>{const common={spaceId:'unified',caseId:c.id,processingPurpose:'b1_answer',recordRevisions:{[record.id]:record.revision},fields:['text','kind','semanticKey'] as Array<'text'|'kind'|'semanticKey'>,expiresAt,maxUses:1,maxBytes:65536},processor=data.create({...common,clientId:randomUUID(),kind:'processor_read',principalId:'anyvia.local.compiler'},expected),disclosure=data.create({...common,clientId:randomUUID(),kind:'recipient_disclosure',principalId:recipientId},expected);return {context:data.compile({clientId:randomUUID(),spaceId:'unified',caseId:c.id,processingPurpose:common.processingPurpose,recordRevisions:common.recordRevisions,fields:common.fields,expiresAt,maxBytes:65536,processorGrantId:processor.id,disclosureGrantId:disclosure.id,recipientId},expected),processor,disclosure};};
+ const sourceContext=compile('saydo-source:'+connection.id),modelContext=compile(target.recipientId);
+ const prepared=await rpc('queue',{sourceContextId:sourceContext.context.id,modelContextId:modelContext.context.id,modelTargetId:target.recipientId,recipientId:'saydo-source:'+connection.id}) as {handoff:SaydoBusinessHandoff};
+ const job=service.register({id:randomUUID(),spaceId:'unified',caseId:c.id,connectionId:connection.id,connectionRevision:connection.revision,handoff:prepared.handoff as SaydoBusinessHandoff,sourceContextId:sourceContext.context.id,candidateGrantId:null,candidateGrantRevision:null,modelAuthorization:{targetDigest:openCodeTargetDigest(target),maxCostMicros:target.billing.maxCostMicros,maxRequests:1},resultDisclosure:{recipientId:'saydo-source:'+connection.id,allowDerivedOutput:true,maxBytes:16384},responseEffect:null},expected);
+ return {db,vault,service,job,expected,requests:()=>requests,body:()=>body,sourceResult:()=>rpc('result',{operationId:job.handoff.operationId}),async close(){await service.dispose();try{await closeChild();}finally{connections.dispose();vault.dispose();db.close();server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}}};
+}
+cross('actual Windows source v2 session + both protected key stores + Anyvia dual disclosures + TLS B1 return',async()=>{const f=await fixture();try{expect(await f.service.run('unified',f.job.id,1,f.expected)).toMatchObject({state:'completed'});expect(f.requests()).toBe(1);expect(f.body()).toContain('PUBLIC_PERSONAL_SOURCE');expect(f.body()).toContain('external_personal_context');expect(await f.sourceResult()).toMatchObject({state:'applied',result:{output:'PUBLIC_B1_ANSWER'}});const stored=f.service.list('unified',f.job.caseId,f.expected);expect(JSON.stringify(stored)).not.toContain('PUBLIC_B1_ANSWER');expect(JSON.stringify(stored)).not.toContain('PUBLIC_B1_QUESTION');expect(f.db.prepare('SELECT count(*) n FROM personal_dispatches').get()).toEqual({n:5});await expect(f.service.run('unified',f.job.id,1,f.expected)).rejects.toThrow();expect(f.requests()).toBe(1);}finally{await f.close();}});

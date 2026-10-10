@@ -1,3 +1,5 @@
+import {PersonalFollowupTools} from './personal-followups.js';
+import {PersonalMandateResponseTools} from "./personal-mandate-responses.js";
 import {PersonalNativeStatusTools} from "./personal-native-status.js";
 import "./personal-mandates.css";
 import {useEffect,useId,useRef,useState} from "react";
@@ -35,6 +37,8 @@ export function PersonalMandates({client,caseItem,expectedStatus,onBack,onCaseCh
  return <section className="personal-mandates" style={{maxWidth:900,overflowWrap:"anywhere"}} aria-label="有限委托"><button disabled={busy} onClick={onBack}>返回事项</button><h2>有限委托</h2><p>{currentCase.rawStatement} · 事项 v{currentCase.revision} · {currentCase.state}</p><p>先保存原话和有界规则，再核对服务端冻结的实际效果。草案、模型解释和资料读取许可都不等于行动授权。</p>
  <h3>事项硬规则</h3>{currentCase.hardConstraints.length?<ul>{currentCase.hardConstraints.map((x,i)=><li key={i}>{x}</li>)}</ul>:<p>没有已保存的硬规则。</p>}{error&&<p role="alert">{error}；不会自动重发或改用其他主持。</p>}{message&&<p role="status">{message}</p>}
  <PersonalNativeStatusTools caseItem={currentCase} selected={selected} request={request} run={run} disabled={busy||review!=="none"} onCreated={async value=>{clearPreview();await list();await choose(value.id);setMessage("固定状态查询草案已保存，请核对实际效果并认证激活。尚未查询原生会话。");}}/>
+ <PersonalFollowupTools caseItem={currentCase} selected={selected} request={request} run={run} disabled={busy||review!=="none"} onCreated={async value=>{clearPreview();await list();await choose(value.id);setMessage("一次追问草案已保存，请核对确切文字、目标与订阅调用上限并认证激活。");}}/>
+ <PersonalMandateResponseTools caseItem={currentCase} selected={selected} request={request} run={run} disabled={busy||review!=="none"} onCreated={async value=>{clearPreview();await list();await choose(value.id);setMessage("有限代表草案已保存，请核对完整原生效果并认证激活。尚未回应来源。");}}/>
  <button disabled={busy} onClick={()=>void run(()=>list())}>刷新委托列表</button><button disabled={busy} onClick={()=>{setSelected(null);setDraft(fresh(currentCase));setBudget(null);setHistory(null);setHistorical(null);setReview("none");clearPreview();}}>新建有限委托</button>
  <ul aria-label="委托列表">{items.map(m=><li key={m.id}><button disabled={busy} onClick={()=>void run(()=>choose(m.id))}>{m.proposal.rawStatement.slice(0,70)} · {m.state} · v{m.revision}</button></li>)}</ul>{next&&<button disabled={busy} onClick={()=>void run(()=>list(next))}>加载更多委托</button>}
  {selected&&<><h3>当前保存版本 v{selected.revision} · {selected.state}</h3><p>{selected.proposal.rawStatement}</p><p>本人授予：{selected.grantedBy??"尚未授予"}；主持版本 {selected.hostRevision}；控制代次 {selected.controlGeneration}</p></>}

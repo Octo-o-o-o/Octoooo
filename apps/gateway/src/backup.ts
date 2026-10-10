@@ -326,6 +326,7 @@ export async function createBackup(
 ): Promise<{
   status: "verified";
   backup: string;
+  dataSnapshotAt: number;
   event_records: number;
   retention: number;
   removed: string[];
@@ -392,16 +393,16 @@ export async function createBackup(
       readonly: true,
       fileMustExist: true,
     });
-    let snapshot: Buffer;
+    let snapshot: Buffer;let dataSnapshotAt=0;
     try {
       if (sourceDatabase.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_attachments'").get()) {
         sourceDatabase.close();
         pinnedDatabase = new Database(databasePath, { fileMustExist: true });
         snapshot = pinnedDatabase.transaction(() => {
           attachmentPin = attachmentBackupManifest(pinnedDatabase!, `backup_${randomBytes(16).toString("hex")}`);
-          return pinnedDatabase!.serialize();
+          dataSnapshotAt=Date.now();return pinnedDatabase!.serialize();
         }).immediate();
-      } else snapshot = sourceDatabase.serialize();
+      } else snapshot = sourceDatabase.transaction(()=>{dataSnapshotAt=Date.now();return sourceDatabase.serialize();})();
     } finally {
       if (sourceDatabase.open) sourceDatabase.close();
     }
@@ -450,6 +451,7 @@ export async function createBackup(
     const manifest = {
       schema_version: "1.0.0",
       created_at: new Date().toISOString(),
+      data_snapshot_at: dataSnapshotAt,
       source: {
         database: basename(databasePath),
         event_log: basename(eventLogPath),
@@ -502,6 +504,7 @@ export async function createBackup(
     return {
       ...verified,
       backup: destination,
+      dataSnapshotAt,
       retention,
       removed,
       retention_warnings: retentionWarnings,

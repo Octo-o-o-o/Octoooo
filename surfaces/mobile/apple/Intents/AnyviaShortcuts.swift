@@ -4,6 +4,9 @@ struct AnyviaShortcuts: AppShortcutsProvider {
     static var shortcutTileColor: ShortcutTileColor { .navy }
     #if os(iOS)
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: OpenPersonalVoiceDraftIntent(), phrases: ["用 \(.applicationName) 说一句"], shortTitle: "语音草稿", systemImageName: "mic")
+        AppShortcut(intent: OpenPersonalCameraDraftIntent(), phrases: ["用 \(.applicationName) 拍一下"], shortTitle: "相机草稿", systemImageName: "camera")
+        AppShortcut(intent: OpenPersonalPendingIntent(), phrases: ["用 \(.applicationName) 打开待回应"], shortTitle: "待回应", systemImageName: "tray")
         AppShortcut(
             intent: OpenPersonalDraftIntent(),
             phrases: ["用 \(.applicationName) 打开本机草稿"],

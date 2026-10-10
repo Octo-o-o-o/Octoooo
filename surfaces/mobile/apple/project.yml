@@ -31,6 +31,8 @@ targets:
       - path: Intents
         excludes: [Info.plist, OctooooIntents.entitlements]
     dependencies:
+      - target: OctooooWatchCompanion
+        embed: true
       - package: OctoCore
       - target: OctooooIntents
         embed: true
@@ -45,6 +47,7 @@ targets:
         CFBundleShortVersionString: "1.0.9"
         CFBundleVersion: "11"
         NSLocalNetworkUsageDescription: 连接你配置并授权的局域网 Anyvia 网关
+        NSCameraUsageDescription: 明确拍摄图片后在本机核对并加密保存，不自动上传或发送
         NSMicrophoneUsageDescription: 用于向 Anyvia 口述查询用量和任务
         NSSpeechRecognitionUsageDescription: 将口述转为文字后发给已授权网关
         NSPhotoLibraryUsageDescription: 选取照片作为待机背景，仅保存在本 App
@@ -65,7 +68,7 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: 'UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: 'UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
         INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking: YES
-        INFOPLIST_KEY_UIRequiresFullScreen: YES
+        INFOPLIST_KEY_UIRequiresFullScreen: NO
         INFOPLIST_KEY_UIStatusBarHidden: YES
         INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance: YES
         INFOPLIST_KEY_UIFileSharingEnabled: YES
@@ -114,6 +117,35 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Watch/OctooooWatch.entitlements
         SDKROOT: watchos
         INFOPLIST_KEY_WKWatchOnly: YES
+  OctooooWatchCompanion:
+    type: application
+    platform: watchOS
+    sources:
+      - path: App
+        excludes:
+          - OctooooApp.swift
+          - Info.plist
+          - DisplayMedia.swift
+          - VoiceSheet.swift
+          - StandbyView.swift
+          - UsagePane.swift
+          - InboxPane.swift
+          - SettingsPane.swift
+          - SurfaceTheme.swift
+      - path: Assets.xcassets
+      - Watch
+      - path: Intents
+        excludes: [MarkReadIntent.swift, DismissIntent.swift, Info.plist, OctooooIntents.entitlements]
+    dependencies:
+      - package: OctoCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.octoooo.r6.apple.watch
+        CODE_SIGN_ENTITLEMENTS: Watch/OctooooWatch.entitlements
+        SDKROOT: watchos
+        INFOPLIST_KEY_WKWatchOnly: NO
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: org.octoooo.r6.apple
+        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES
   OctooooPresentationTests:
     type: bundle.unit-test
     platform: iOS
@@ -155,3 +187,8 @@ schemes:
         OctooooWatch: all
     test:
       targets: [OctooooWatchUITests]
+
+  OctooooWatchCompanion:
+    build:
+      targets:
+        OctooooWatchCompanion: all

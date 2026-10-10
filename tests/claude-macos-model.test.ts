@@ -1,0 +1,22 @@
+import type {Server} from 'node:http';
+import {test,expect} from 'vitest';
+import {createServer,type RequestOptions} from 'node:https';
+import {mkdtempSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import type {AddressInfo} from 'node:net';
+import {randomUUID} from 'node:crypto';
+import type {PersonalConnection} from '@anyvia/contracts/types';
+import {claudeTestBinary} from './helpers/native-provider-binaries.js';
+import {MacClaudeScope,ClaudeMacModelRelay} from '../apps/gateway/src/adapters/claude-macos-scope.js';
+import type {OpenCodeModelTarget} from '../apps/gateway/src/modules/shared/opencode-model-target.js';
+import {publicTlsFixture} from './w13-public-tls-fixture.js';
+test('UPGRADE.T11.992 official Mac Claude native returns TLS fixture text through host-only credential relay and final guard',async()=>{
+ const root=realpathSync(mkdtempSync(join(tmpdir(),'anyvia-claude-model-'))),{cert,key}=publicTlsFixture('localhost');let relayPort=0,requests=0,headers:unknown,body:unknown;const incoming:unknown[]=[];
+ const server=createServer({cert,key},(req,res)=>{let raw='';req.on('data',part=>raw+=part);req.on('end',()=>{requests++;headers=req.headers;body=JSON.parse(raw);res.writeHead(200,{'Content-Type':'text/event-stream'});const frames=[['message_start',{type:'message_start',message:{id:'msg_fixture',type:'message',role:'assistant',content:[],model:'claude-haiku-4-5-20251001',stop_reason:null,stop_sequence:null,usage:{input_tokens:10,output_tokens:0}}}],['content_block_start',{type:'content_block_start',index:0,content_block:{type:'text',text:''}}],['content_block_delta',{type:'content_block_delta',index:0,delta:{type:'text_delta',text:'PUBLIC CLAUDE TLS FIXTURE RESPONSE'}}],['content_block_stop',{type:'content_block_stop',index:0}],['message_delta',{type:'message_delta',delta:{stop_reason:'end_turn',stop_sequence:null},usage:{output_tokens:8}}],['message_stop',{type:'message_stop'}]];for(const [event,data]of frames)res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);res.end();});});
+ await new Promise<void>(done=>server.listen(0,'127.0.0.1',done));const port=(server.address() as AddressInfo).port;
+ class FixtureRelay extends ClaudeMacModelRelay{override async listenTcp(){relayPort=await super.listenTcp();return relayPort;}protected override async destination():Promise<RequestOptions>{return {hostname:'127.0.0.1',port,servername:'localhost',ca:cert,rejectUnauthorized:true};}}
+ class FixtureScope extends MacClaudeScope{protected static override createModelRelay(target:OpenCodeModelTarget,credential:()=>string,write:(effect:()=>void)=>void,current:()=>void,signal:AbortSignal){const relay=new FixtureRelay(target,credential,write,current,signal);(relay as unknown as {server:Server}).server.on('request',req=>{let raw='';req.on('data',part=>raw+=part);req.on('end',()=>incoming.push({url:req.url,body:raw}));});return relay;}}
+ const credential=join(root,'fixture-credential');writeFileSync(credential,'SYNTHETIC-NOT-A-PROVIDER-ACCOUNT',{mode:0o600});let scope:MacClaudeScope|undefined;
+ try{scope=await FixtureScope.acquire({root,executable:claudeTestBinary(),hostId:'fixture',profileId:'model',model:{credentialFile:credential,recipientId:'synthetic-tls-peer',maxOutputTokens:4096,maxCostMicros:1000000}},{id:randomUUID(),revision:1,connectionEpoch:1,hostId:'fixture',profileId:'model',provider:'claude-agent-sdk'} as PersonalConnection,new AbortController().signal);expect((await fetch('http://127.0.0.1:'+relayPort+'/v1/messages',{method:'POST',body:'{}'})).status).toBe(403);expect(requests).toBe(0);let writes=0;scope.bindModelDispatch(write=>{writes++;write();});const query=scope.transport.begin(randomUUID(),'Return the public fixture phrase only.',write=>write());const messages=[];try{for await(const message of query)messages.push(message);}catch(error){throw new Error('Native relay fixture rejected: '+JSON.stringify(incoming),{cause:error});}expect(requests,JSON.stringify({body,messages,incoming})).toBe(1);expect(headers).toMatchObject({'x-api-key':'SYNTHETIC-NOT-A-PROVIDER-ACCOUNT'});expect(writes).toBeGreaterThan(0);expect(JSON.stringify(messages)).toContain('PUBLIC CLAUDE TLS FIXTURE RESPONSE');expect(scope.binding.policy.networkDisabled).toBe(false);}finally{await scope?.close();await new Promise<void>(done=>server.close(()=>done()));rmSync(root,{recursive:true,force:true});}
+},60000);

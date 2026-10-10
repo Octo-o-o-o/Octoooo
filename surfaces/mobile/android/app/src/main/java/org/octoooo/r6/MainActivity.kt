@@ -68,6 +68,8 @@ class MainActivity:ComponentActivity(){
     private var sharedInput by mutableStateOf<String?>(null)
     private var personalEntry by mutableStateOf<String?>(null)
     private fun captureSharedText(source:Intent?){
+        if(!BuildConfig.SMART_DISPLAY&&source?.action in setOf("org.octoooo.r6.OPEN_PERSONAL_VOICE","org.octoooo.r6.OPEN_PERSONAL_CAMERA")){personalEntry=(if(source?.action?.endsWith("VOICE")==true)"voice:" else "camera:")+java.util.UUID.randomUUID().toString();source?.action=null;return}
+        if(!BuildConfig.SMART_DISPLAY&&source?.action=="org.octoooo.r6.OPEN_PERSONAL_PENDING"){personalEntry="summary:"+java.util.UUID.randomUUID().toString();source.action=null;return}
         if(!BuildConfig.SMART_DISPLAY&&source?.action=="org.octoooo.r6.OPEN_PERSONAL_DRAFT"){personalEntry=java.util.UUID.randomUUID().toString();source.action=null;return}
         if(BuildConfig.SMART_DISPLAY||source?.action!=Intent.ACTION_SEND||source.type!="text/plain")return
         val text=PersonalSharedText.parse(source.action,source.type,runCatching{source.getCharSequenceExtra(Intent.EXTRA_TEXT)}.getOrNull(),BuildConfig.SMART_DISPLAY)
@@ -312,13 +314,14 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
 
 @Composable private fun PersonalSummaryScreen(client:SurfaceClient,state:SurfaceState,draftEntry:String?=null){
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(client,state.connected,state.mock){
+    LaunchedEffect(client,state.connected,state.mock,draftEntry){
         if(state.connected&&!state.mock)while(true){client.refreshPersonalSummaries();delay(8000)}
     }
     LaunchedEffect(Unit){while(true){now=System.currentTimeMillis();delay(500)}}
     DisposableEffect(client){onDispose{client.clearPersonalSummaries()}}
     LazyColumn(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         if(!client.readonly&&!state.mock)item{PersonalInputPane(client,draftEntry)}
+        if(!client.readonly&&!state.mock)item{PersonalArtifactsPane(client)}
         item{Text("本人共享给此设备的摘要",style=MaterialTheme.typography.titleLarge);Text(state.personalSummaryStatus)}
         state.personalSummaries.filter{it.expiresAt>now}.forEach{summary->
             items(summary.cases,key={summary.grantId+it.caseId}){entry->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){Text(entry.label,style=MaterialTheme.typography.titleMedium);Text("${entry.state} · 版本 ${entry.revision}");Text("只读；请在可信手机或电脑中打开 Anyvia 处理")}}}
@@ -335,7 +338,7 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
     var selected by remember {mutableStateOf("")}
     var consent by remember {mutableStateOf(false)}
     var expanded by remember {mutableStateOf(false)}
-    LaunchedEffect(draftEntry){if(draftEntry!=null){expanded=true;controller.open();consent=false;selected=""}}
+    LaunchedEffect(draftEntry){if(draftEntry!=null&&!draftEntry.startsWith("summary:")){expanded=true;controller.open();consent=false;selected=""}}
     val unlock=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){controller.open();consent=false;selected=""}
     var speechText by remember{mutableStateOf("")}
     var speechStatus by remember{mutableStateOf("")}
@@ -343,6 +346,16 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
     var speechDraft by remember{mutableStateOf(input.id)}
     var speechOriginal by remember{mutableStateOf("")}
     val speech=remember(context){PersonalOnDeviceSpeech(context){text,status,running->speechText=text;speechStatus=status;speechRunning=running}}
+    var cameraOpen by remember{mutableStateOf(false)}
+    var cameraDraft by remember{mutableStateOf(input.id)}
+    var cameraStatus by remember{mutableStateOf("")}
+    val cameraPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted&&expanded&&lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)&&input.id==cameraDraft&&!input.busy&&!input.hasRequest&&input.media==null){cameraOpen=true}else cameraStatus="相机权限未允许或原草稿已变化；未拍摄，可选择已有图片"}
+    if(cameraOpen)PersonalCameraPane(onPhoto={bytes->cameraOpen=false;if(input.id==cameraDraft&&lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)){controller.importImageBytes(bytes);consent=false}else bytes.fill(0)},onDismiss={cameraOpen=false})
+    var mediaContext by remember {mutableStateOf("")}
+    var mediaPolicy by remember {mutableStateOf("")}
+    var revisedImageText by remember {mutableStateOf("")}
+    val imagePicker=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()){uri->if(uri!=null){controller.importImage(uri);consent=false;mediaContext="";mediaPolicy=""}}
+    LaunchedEffect(input.id,selected){mediaContext="";mediaPolicy="";consent=false}
     val microphone=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->
         if(granted&&expanded&&lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)&&input.id==speechDraft&&input.text==speechOriginal&&!input.busy&&!input.hasRequest)speech.start()
         else {speech.cancel();speechStatus=if(granted)"原草稿或前台状态已变化，请重新点击" else "麦克风权限被拒绝；可以继续打字，未上传语音"}
@@ -362,9 +375,11 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             TextButton(onClick={expanded=!expanded;if(expanded)controller.open() else {speech.cancel();controller.clear()};consent=false;selected=""}){Text("本机草稿与明确授权的任务输入")}
             if(expanded){
+                if(draftEntry?.startsWith("voice:")==true)Text("语音入口：在前台点击开始录音，最终文字先核对。")
+                if(draftEntry?.startsWith("camera:")==true)Text("相机入口：拍摄并核对图片，再补充文字或语音意图。")
                 Text(input.status,style=MaterialTheme.typography.bodySmall)
                 Button(onClick={val guard=context.getSystemService(KeyguardManager::class.java);guard.createConfirmDeviceCredentialIntent("解锁本机草稿","只解锁本机加密材料，不授权发送任务")?.let{unlock.launch(it)}}){Text("验证本机解锁以访问草稿")}
-                OutlinedTextField(value=input.text,onValueChange={controller.edit(it);consent=false},label={Text("本机加密文字草稿")},enabled=!input.busy&&!input.hasRequest&&!speechRunning,modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=6)
+                OutlinedTextField(value=input.text,onValueChange={controller.edit(it);consent=false},label={Text("本机加密文字草稿")},enabled=!input.busy&&!input.hasRequest&&input.media==null&&!speechRunning,modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=6)
                 Text("语音只用系统本机识别，最终文字先留在这里核对；不上传录音、不自动发送。",style=MaterialTheme.typography.bodySmall)
                 TextButton(enabled=!input.busy&&!input.hasRequest&&!speechRunning,onClick={
                     speechDraft=input.id;speechOriginal=input.text;consent=false;speechText=""
@@ -380,9 +395,34 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
                         val merged=if(speechOriginal.isBlank())speechText else speechOriginal+"\n"+speechText
                         if(input.id!=speechDraft||input.text!=speechOriginal)speechStatus="原草稿已变化；保留转写供核对，不覆盖"
                         else if(merged.toByteArray(Charsets.UTF_8).size>16384)speechStatus="合并文字超过16KiB；未覆盖草稿"
-                        else {controller.edit(merged);consent=false;speechText="";speechStatus="已交给本机加密保存；请检查保存状态，再另行选择目标发送"}
-                    }){Text("将最终转写插入原草稿")}
+                        else {if(input.media!=null)controller.continueImageDraft(merged) else controller.edit(merged);consent=false;speechText="";speechStatus="已交给本机加密保存；请检查保存状态，再另行选择目标发送"}
+                    }){Text(if(input.media==null)"将最终转写插入原草稿" else "用本图与转写另存新草稿")}
                     TextButton(onClick={speech.cancel()}){Text("丢弃本次转写")}
+                }
+                TextButton(enabled=!input.busy&&!input.hasRequest&&input.media==null,onClick={cameraDraft=input.id;consent=false;if(context.checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED)cameraOpen=true else cameraPermission.launch(android.Manifest.permission.CAMERA)}){Text("拍一张并在本机核对")}
+                if(cameraStatus.isNotEmpty())Text(cameraStatus)
+                TextButton(enabled=!input.busy&&!input.hasRequest&&input.media==null,onClick={imagePicker.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))}){Text("选择一张图片并在本机准备")}
+                if(input.mediaStatus.isNotEmpty())Text(input.mediaStatus,style=MaterialTheme.typography.bodySmall)
+                input.mediaPreview?.let{bytes->
+                    var preview by remember(bytes){mutableStateOf<Bitmap?>(null)}
+                    LaunchedEffect(bytes){preview=withContext(Dispatchers.Default){android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size,android.graphics.BitmapFactory.Options().apply{inSampleSize=4})}}
+                    DisposableEffect(bytes){onDispose{preview?.recycle();preview=null}}
+                    preview?.let{Image(it.asImageBitmap(),contentDescription="去除原EXIF后的实际上传图片预览",modifier=Modifier.fillMaxWidth().heightIn(max=240.dp))}
+                }
+                input.media?.let{media->
+                    OutlinedTextField(value=revisedImageText,onValueChange={if(it.toByteArray().size<=16384)revisedImageText=it},label={Text("补充或修改这张图的意图")},modifier=Modifier.fillMaxWidth())
+                    TextButton(enabled=!input.busy&&!input.hasRequest&&revisedImageText.isNotBlank(),onClick={controller.continueImageDraft(revisedImageText);revisedImageText="";consent=false;selected=""}){Text("用本图与补充文字另存新草稿")}
+                    Text("原稿保留；新图文稿重新核对目标与授权，不继承原上传或外发许可。")
+
+                    Text("${media.mimeType} · ${media.byteLength} 字节 · SHA256 ${media.sha256.take(12)}；图片与原文字版本绑定。")
+                    TextButton(enabled=!input.busy&&selected.isNotEmpty()&&!input.mediaHasOperation,onClick={controller.loadMediaPolicies(selected);consent=false;mediaPolicy=""}){Text("读取本人授予的图片上传范围")}
+                    input.mediaPolicies.forEach{policy->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=mediaPolicy==policy.id,onClick={mediaPolicy=policy.id;consent=false});Text("上传范围 ${policy.id.take(8)}；仅上传节点，不授予Agent读取")}}
+                    Button(enabled=!input.busy&&!input.mediaHasOperation&&mediaPolicy.isNotEmpty(),onClick={controller.uploadMedia(selected,mediaPolicy);consent=false}){Text("明确上传本图一次")}
+                    if(input.mediaHasOperation)TextButton(enabled=!input.busy,onClick={controller.reconcileMedia();consent=false;mediaContext=""}){Text("只读核对原图片上传")}
+                    if(input.mediaSession?.state=="ready"){
+                        TextButton(enabled=!input.busy&&selected.isNotEmpty(),onClick={controller.loadMediaContexts(selected);consent=false;mediaContext=""}){Text("读取已授权给原目标的精确图片上下文")}
+                        input.mediaContexts.forEach{id->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=mediaContext==id,onClick={mediaContext=id;consent=false});Text("精确图片上下文 ${id.take(12)}")}}
+                    }
                 }
                 TextButton(onClick={controller.newDraft();consent=false;selected=""},enabled=!input.busy){Text("新建本机草稿")}
                 var historyOpen by remember{mutableStateOf(false)}
@@ -398,9 +438,9 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
                     Text("每次1个请求，最多${body.getInt("maxSubmissions")}次。金额未知；次数不是货币上限。仅文字，不含资料读取、批准或媒体权限。",style=MaterialTheme.typography.bodySmall)
                     Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=consent,onCheckedChange={consent=it});Text("已核对本次原目标与费用范围")}
                 }
-                Button(onClick={controller.send(selected);consent=false},enabled=consent&&selected.isNotEmpty()&&input.text.isNotBlank()&&!input.busy&&!input.hasRequest){Text("保存并发送一次原请求")}
+                Button(onClick={controller.send(selected,mediaContext.takeIf{it.isNotEmpty()});consent=false},enabled=consent&&selected.isNotEmpty()&&input.text.isNotBlank()&&!input.busy&&!input.hasRequest&&(input.media==null||(mediaContext in input.mediaContexts&&input.mediaPermissionId==selected&&input.mediaSession?.state=="ready"))){Text("保存并发送一次原请求")}
                 if(input.hasRequest)TextButton(onClick={controller.reconcile()},enabled=!input.busy){Text("只读核对原请求")}
-                Text("离线只保留草稿，不会自动发送。图片/音频附件、远端转写与新建事项尚未在此入口接通；手表不提供任务派发。",style=MaterialTheme.typography.bodySmall)
+                Text("离线只保留草稿，不会自动发送。图片须独立上传与精确外发授权；远端转写与新建事项不在此入口，手表不提供任务派发。",style=MaterialTheme.typography.bodySmall)
             }
         }
     }

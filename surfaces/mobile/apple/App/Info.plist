@@ -48,6 +48,8 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>连接你配置并授权的局域网 Anyvia 网关</string>
+	<key>NSCameraUsageDescription</key>
+	<string>明确拍摄图片后在本机核对并加密保存，不自动上传或发送</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>用于向 Anyvia 口述查询用量和任务</string>
 	<key>NSPhotoLibraryUsageDescription</key>

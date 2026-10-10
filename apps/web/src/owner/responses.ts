@@ -1,6 +1,15 @@
 import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contracts/browser/owner";
 
 export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
+  if(["GET","POST"].includes(method)&&path==="/v3/owner/personal/saydo-business")return "personal-saydo-business";
+  if(["GET","POST"].includes(method)&&path==="/v3/owner/personal/backup")return "personal-backup";
+  if(method==="POST"&&path==="/v3/owner/personal/followup")return "personal-followup";
+  if(["GET","POST"].includes(method)&&path==="/v3/owner/personal/maintenance")return "personal-maintenance";
+  if(method==="POST"&&path==="/v3/owner/personal/device-artifacts")return "personal-device-artifacts";
+  if(method==="GET"&&path==="/v3/owner/personal/attention-review")return "personal-attention-review";
+  if(method==="GET"&&path==="/v3/owner/personal/attention-return")return "personal-attention-return";
+  if(method==="POST"&&path==="/v3/owner/personal/mandate-response-compile")return "personal-mandate-response-compile";
+  if(path==="/v3/owner/personal/mandate-response")return method==="GET"?"personal-mandate-response":method==="POST"?"personal-dispatch":null;
   if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/artifacts")return "personal-artifacts";
   if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/saydo-events")return "personal-saydo-events";
   if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/attention-policy")return "personal-attention-policy";
@@ -11,6 +20,7 @@ export function ownerResponseContract(method: string, path: string): OwnerHttpCo
   if(method==="POST"&&path==="/v3/owner/personal/device-access")return "personal-device-access";
   if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/openclaw-invocations")return "personal-openclaw-invocations";
   if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/opencode-invocations")return "personal-opencode-invocations";
+  if(method==="POST"&&path==="/v3/owner/personal/acp-invocations")return "personal-acp-invocations";
   if(method==="POST"&&path==="/v3/owner/personal/claude-invocations")return "personal-claude-invocations";
   if(method==="GET"&&path==="/v3/owner/personal/onboarding-trials")return "personal-onboarding-trials";
   if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/onboarding")return "personal-onboarding";
@@ -117,9 +127,21 @@ export function validOwnerResponse(kind: OwnerHttpContract, path: string, value:
   if (!validOwnerHttpContract(kind, value)) return false;
   const body = value as Record<string, unknown>;
   const segments = path.split("/");
+  if(kind==="personal-saydo-business"){
+    if(typeof input!=="string")return Array.isArray(body.jobs);
+    const request=JSON.parse(input) as Record<string,unknown>;
+    if(request.action==='model-info')return 'model' in body;
+    const job=body.job as {id?:unknown;state?:unknown}|undefined;
+    if(request.action==='register')return job?.id===(request.input as {id?:unknown})?.id&&job?.state==='active';
+    if(request.action==='revoke')return job?.id===request.id&&job?.state==='revoked';
+    const result=body.result as {kind?:unknown;state?:unknown}|undefined;
+    if(request.action==='status')return result?.kind==='status';
+    return request.action==='run'&&(result?.state==='completed'||result?.kind==='awaiting_source_confirmation');
+  }
   if(kind==="personal-saydo-events"){
     if(typeof input!=="string")return 'mappings' in body||'items' in body;
     const request=JSON.parse(input) as Record<string,unknown>;
+    if(request.action==='sync_window')return body.state==='window_ended';
     if(request.action==='sync')return ['empty','blocked_unknown','acknowledged'].includes(String(body.state));
     const mapping=body.mapping as {id?:unknown;state?:unknown}|undefined;
     return !!mapping&&(request.action==='register'?mapping.id===(request.mapping as {id?:unknown})?.id:request.action==='revoke'&&mapping.id===request.id&&mapping.state==='revoked');

@@ -41,11 +41,11 @@ struct PersonalVoiceDraftPane: View {
    if recording {Text(speech.liveTranscript).lineLimit(8);HStack{Button("结束并核对最终转写",action:finish).disabled(finishing);Button("取消本次语音",action:cancel)}}
    if !reviewed.isEmpty {
     Text(reviewed)
-    Button("将最终转写插入原草稿"){
+    Button(store.personalMediaReference == nil ? "将最终转写插入原草稿":"用本图与最终转写另存新草稿"){
      let merged=originalText.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty ? reviewed : originalText+"\n"+reviewed
      guard store.personalInputDraftID==originalID,store.personalInputText==originalText,!store.personalInputHasRequest else{status="原草稿已变化；未覆盖，请重新核对";return}
      guard merged.utf8.count<=16384 else{status="合并内容超过16KiB；未修改原稿";return}
-     store.editPersonalInput(merged);onEdit();reviewed="";status="已交给本机加密保存；请检查保存状态，再另行选择目标发送"
+     if store.personalMediaReference != nil{store.continuePersonalImageDraft(merged)}else{store.editPersonalInput(merged)};onEdit();reviewed="";status="已交给本机加密保存；请检查保存状态，再另行选择目标发送"
     }.disabled(store.personalInputBusy)
     Button("丢弃本次转写",action:cancel)
    }

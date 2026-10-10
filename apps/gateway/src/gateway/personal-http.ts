@@ -1,3 +1,13 @@
+import {personalSaydoBusinessHttp} from './personal-saydo-business-http.js';
+import type {PersonalCloudBackup} from '../backup-cloud/service.js';
+import {personalBackupHttp} from '../backup-cloud/owner-http.js';
+import type {PersonalFollowups} from '../adapters/sqlite/personal-followups.js';
+import {personalFollowupHttp} from './personal-followup-http.js';
+import {personalAcpHttp} from "./personal-acp-http.js";
+import type {PersonalMaintenance} from '../adapters/sqlite/personal-maintenance.js';
+import {personalMaintenanceHttp} from './personal-maintenance-http.js';
+import {personalMandateResponseHttp} from "./personal-mandate-response-http.js";
+import type {PersonalMandateResponses} from "../adapters/sqlite/personal-mandate-responses.js";
 import {personalArtifactsHttp} from "./personal-artifacts-http.js";
 import type {PersonalArtifacts} from "../adapters/sqlite/personal-artifacts.js";
 import {personalSaydoEventHttp} from './personal-saydo-event-http.js';
@@ -47,6 +57,10 @@ import { personalHttpRoutes } from "./personal-routes.js";
 
 /** Owner-only entrypoint. Existing device QueryGrants confer no personal-vault access. */
 export async function personalHttp(method: string, url: URL, context: {
+  followups?:PersonalFollowups|null;
+  backup?:PersonalCloudBackup|null;
+  maintenance?:PersonalMaintenance|null;
+  mandateResponses?:PersonalMandateResponses|null;
   artifacts?:PersonalArtifacts|null;
   attention?:PersonalAttention|null;
   productConnections?:PersonalProductConnections|null;
@@ -70,12 +84,23 @@ export async function personalHttp(method: string, url: URL, context: {
   const vault = context.vault;
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
-  if(path==="artifacts")return personalArtifactsHttp(method,url,{...context,artifacts:context.artifacts??null});
-  if(path==="attention-policy"||path==="attention-inbox")return personalAttentionHttp(method,url,{...context,attention:context.attention??null});
+  if(path==="artifacts"){
+   const controller=new AbortController(),abort=()=>controller.abort(),closed=()=>{if(!context.response.writableFinished)abort();};
+   context.request.once('aborted',abort);context.response.once('close',closed);if(context.request.aborted||context.response.destroyed)abort();
+   try{return await personalArtifactsHttp(method,url,{...context,artifacts:context.artifacts??null,signal:controller.signal});}
+   finally{context.request.removeListener('aborted',abort);context.response.removeListener('close',closed);}
+  }
+  if(path==='followup')return personalFollowupHttp(method,url,{...context,followups:context.followups??null});
+  if(path==='backup')return personalBackupHttp(method,url,{...context,backup:context.backup??null,origin:typeof context.request.headers.origin==='string'?context.request.headers.origin:''});
+  if(path==='maintenance')return personalMaintenanceHttp(method,url,{...context,maintenance:context.maintenance??null});
+  if(path==='mandate-response'||path==='mandate-response-compile')return personalMandateResponseHttp(method,url,{...context,mandateResponses:context.mandateResponses??null});
+  if(["attention-policy","attention-inbox","attention-review","attention-return"].includes(path))return personalAttentionHttp(method,url,{...context,attention:context.attention??null});
   if(path==="product-connections")return personalProductConnectionsHttp(method,url,{...context,products:context.productConnections??null});
   if(path==="openclaw-invocations")return personalOpenClawHttp(method,url,{...context,invocations:context.human?.openclaw?.invocations??null,managed:context.human?.openclaw?.managed??null});
   if(path==="opencode-invocations")return personalOpenCodeHttp(method,url,context);
+  if(path==="acp-invocations")return personalAcpHttp(method,url,context);
   if(path==="claude-invocations")return personalClaudeHttp(method,url,context);
+  if(path==="saydo-business"){context.response.setHeader("Cache-Control","no-store");if(!context.saydo?.business)throw new HttpError(503,"本节点SayDo业务未配置");return personalSaydoBusinessHttp(method,url,{...context,business:context.saydo.business,vault});}
   if(path==="saydo-events"){context.response.setHeader("Cache-Control","no-store");if(!context.saydo?.events)throw new HttpError(503,"本节点事件接收未配置");return personalSaydoEventHttp(method,url,{...context,events:context.saydo.events,vault});}
   if(path==="connections/saydo"){context.response.setHeader("Cache-Control","no-store");if(!context.saydo)throw new HttpError(503,"此节点未配置本机SayDo受管接入");return personalSaydoHttp(method,url,{...context,...context.saydo});}
   if(path==="connections"){if(!context.connections)throw new HttpError(503,"本节点未配置受管连接 profile");return personalConnectionsHttp(method,url,{...context,connections:context.connections});}

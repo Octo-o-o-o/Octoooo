@@ -1,0 +1,14 @@
+import {randomUUID} from 'node:crypto';
+import {expect,test} from 'vitest';
+import {validOwnerHttpContract} from '@anyvia/contracts/owner';
+import type {PersonalSaydoBusinessJob} from '@anyvia/contracts/types';
+test('UPGRADE.T08.835 strict Owner SayDo completion requires source receipt and rejects extra credential data',()=>{
+ const id=randomUUID(),caseId=randomUUID(),connectionId=randomUUID(),nodeId=randomUUID(),hash='sha256:'+'a'.repeat(64),expected={nodeId,authorityEpoch:1,vaultGeneration:1,restrictionSequence:0};
+ const principal={id:'saydo-source:'+connectionId,revision:1,locality:'local' as const,providerId:'saydo-local-pipe',installationId:randomUUID(),hostKeyId:hash,hostId:'public-host',connectionId:randomUUID(),sessionId:'public-session',audience:'saydo-personal-business-v2'};
+ const job:PersonalSaydoBusinessJob={id,spaceId:'unified',caseId,connectionId,connectionRevision:1,handoff:{operationId:randomUUID(),payloadDigest:hash,envelopeDigest:hash,permissionId:randomUUID(),method:'candidate/propose',boundary:{installationId:principal.installationId,nodeId,connectionId:randomUUID(),connectionEpoch:1,authorityEpoch:1,vaultGeneration:1,restrictionSequence:0},link:{spaceId:'unified',caseId,caseRevision:1,controlGeneration:1,hardConstraintsRevision:1,focusId:'foc_'+'0'.repeat(26),focusRevision:1,focusAuthorityEpoch:1,focusAnchorRevision:1,sessionId:'ses_'+'0'.repeat(26)},expiresAt:Date.now()+60000},sourceContextId:null,candidateGrantId:randomUUID(),candidateGrantRevision:1,modelAuthorization:null,resultDisclosure:null,responseEffect:null,revision:3,state:'completed',expected,instanceId:randomUUID(),peerRevision:1,peerDigest:hash,principal,modelPrincipal:null,modelTargetDigest:null,createdAt:Date.now(),receipt:{digest:hash,sourceReceiptDigest:hash,result:{kind:'candidate',recordId:randomUUID(),recordRevision:1,automaticApproval:false,sourceEventId:'fev_'+'0'.repeat(26),sourceDigest:hash,originalKind:'fact',taint:'external_source_claim'}}};
+ const valid=(value:unknown)=>validOwnerHttpContract('personal-saydo-business',value);
+ expect(valid({job})).toBe(true);expect(valid({result:{state:'completed',receipt:job.receipt}})).toBe(true);
+ expect(valid({job:{...job,receipt:null}})).toBe(false);expect(valid({job:{...job,receipt:{...job.receipt,sourceReceiptDigest:null}}})).toBe(false);
+ expect(valid({jobs:[{job,quarantined:false}],credentialFile:'/private/not-a-real-file'})).toBe(false);expect(valid({model:null})).toBe(true);
+ const status={operationId:job.handoff.operationId,payloadDigest:hash,state:'applied',sourceReceiptDigest:null};expect(valid({result:{kind:'status',status}})).toBe(false);expect(valid({result:{kind:'status',status:{...status,sourceReceiptDigest:hash}}})).toBe(true);expect(valid({result:{kind:'status',status:{...status,state:'unknown'}}})).toBe(true);
+});

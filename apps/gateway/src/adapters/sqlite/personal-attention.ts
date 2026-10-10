@@ -106,6 +106,50 @@ export class PersonalAttention {
    return {spaceId,items,nextCursor,workerError:this.error??(this.db.prepare('SELECT 1 FROM personal_attention_queue WHERE space_id=? AND failure=1 LIMIT 1').get(spaceId)?'提醒核对失败；原待处理事项未清除，请重试或检查节点':null),deliveryChannel:'app_local' as const};
   })());
  }
+ /** Internal projection for the existing explicitly authorized generic device notice.
+  * References remain inside the node; neither keys nor source content reach the push provider. */
+ usesDatabase(db:unknown){return db===this.db;}
+ nativeKeys(spaceId:string,caseIds:readonly string[]):string[] {
+  if(!caseIds.length||caseIds.length>32||new Set(caseIds).size!==caseIds.length)fail('通知事项范围无效',400);
+  return this.vault.withObservedTime((time,wall)=>{
+   this.vault.attachmentScope(spaceId);const rule=this.policy(spaceId).rule;
+   const page=this.db.prepare(`SELECT q.* FROM personal_attention_queue q JOIN personal_attention_decisions d ON d.id=q.current_decision_id WHERE q.space_id=? AND q.case_id IN (${caseIds.map(()=>'?').join(',')}) AND d.admitted_at IS NOT NULL AND (q.kind>? OR (q.kind=? AND q.source_id>?)) ORDER BY q.kind,q.source_id LIMIT 128`);
+   const keys=new Set<string>();let afterKind='',afterSource='';
+   for(;;){const refs=page.all(spaceId,...caseIds,afterKind,afterKind,afterSource) as Ref[];if(!refs.length)break;
+   for(const ref of refs){const item=this.decision(ref,time,wall,false);if(!item||item.reason!=='eligible'||item.admittedAt===null)continue;
+    // Batching is display/notification only. Source decisions and their admission budgets stay independent.
+    const window=rule.mergeMinutes*60000;
+    if(window&&!item.urgent&&time<item.admittedAt+window)continue;
+    keys.add(window&&!item.urgent?this.vault.attachmentCursor(JSON.stringify(['native-merge-v1',spaceId,item.caseId,Math.floor(item.admittedAt/window)])):item.id);
+   }
+   afterKind=refs[refs.length-1]!.kind;afterSource=refs[refs.length-1]!.source_id;
+   }
+   return [...keys].sort();
+  });
+ }
+ /** Review suppressed sources too, including queue entries for which the worker has never succeeded.
+  * A page is explicitly a sample. It never marks read, clears an obligation, or grants an action. */
+ review(spaceId:string,after='',limit=20){
+  if(this.db.inTransaction||typeof after!=='string'||after.length>256||!Number.isSafeInteger(limit)||limit<1||limit>50)fail('漏报核对分页无效',400);
+  return this.vault.withObservedTime((time,wall)=>this.db.transaction(()=>{
+   this.vault.attachmentScope(spaceId);
+   const refs=this.db.prepare("SELECT *,kind||':'||source_id AS cursor FROM personal_attention_queue WHERE space_id=? AND kind||':'||source_id>? ORDER BY kind,source_id LIMIT ?").all(spaceId,after,limit+1) as Array<Ref&{cursor:string;failure:number;current_decision_id:string|null}>;
+   const samples=refs.slice(0,limit).map(ref=>{try{const item=this.decision(ref,time,wall,false);return {sourceKind:ref.kind,sourceId:ref.source_id,caseId:ref.case_id,item,reviewState:ref.failure?'worker_failed':!ref.current_decision_id?'not_processed':item?.deadline!==null&&item?.deadline!==undefined&&item.deadline<=time&&!['resolved','already_read'].includes(item.reason)?'deadline_passed':'checked'};}catch{return {sourceKind:ref.kind,sourceId:ref.source_id,caseId:ref.case_id,item:null,reviewState:'source_unavailable'};}});
+   return {spaceId,observedAt:time,samples,nextAfter:refs.length>limit?refs[limit-1]!.cursor:null,coverage:'sample' as const,changesApplied:false as const};
+  })());
+ }
+ /** Current authoritative responsibility view. “Since” is a time filter, never evidence that the user saw a previous card. */
+ returnCard(spaceId:string,caseId:string,since:number){
+  if(this.db.inTransaction||!Number.isSafeInteger(since)||since<0)fail('回归时间无效',400);
+  return this.vault.withObservedTime((time,wall)=>this.db.transaction(()=>{
+   this.vault.attachmentScope(spaceId);const c=this.vault.caseDispatchState(spaceId,caseId);if(!c||c.state==='deleted')fail('事项不存在',404);
+   const body=this.vault.readCaseObject<{id:string;spaceId:string;revision:number;state:string;rawStatement:string;latestAmendment:unknown;updatedAt:number}>(spaceId,caseId);
+   if(!body||body.value.id!==caseId||body.value.spaceId!==spaceId||body.value.revision!==c.revision)fail('回归事项身份损坏',422);
+   const refs=this.db.prepare('SELECT * FROM personal_attention_queue WHERE space_id=? AND case_id=? ORDER BY kind,source_id LIMIT 101').all(spaceId,caseId) as Ref[];
+   const entries=refs.slice(0,100).map(ref=>{const item=this.decision(ref,time,wall,false);if(!item)return null;const source=ref.kind==='human'?this.human.get(spaceId,ref.source_id):this.obligations.get(spaceId,caseId,ref.source_id);return {sourceKind:ref.kind,sourceId:ref.source_id,revision:source.revision,changedSince:source.updatedAt>since,attention:item,responsible:ref.kind==='human'?{kind:'owner' as const}:(source as PersonalObligation).responsible,state:ref.kind==='human'?(source as PersonalHumanRequest).remoteState.state:(source as PersonalObligation).state};}).filter(x=>x!==null);
+   return {spaceId,caseId,observedAt:time,since,caseRevision:c.revision,state:body.value.state,request:body.value.rawStatement,latestAmendment:body.value.latestAmendment,changedSince:body.value.updatedAt>since,entries,coverage:refs.length>100?'truncated' as const:'complete_current_sources' as const,executionOutcome:'not_inferred' as const};
+  })());
+ }
  start():void {if(this.timer||this.disposed)return;const tick=()=>{this.timer=null;if(this.disposed)return;let delay=1000;try{if(this.processBatch().processed>0)delay=0;}catch{this.error='提醒核对失败；原待处理事项未清除，请重试或检查节点';}this.timer=setTimeout(tick,delay);this.timer.unref();};this.timer=setTimeout(tick,0);this.timer.unref();}
  dispose():void {this.disposed=true;if(this.timer)clearTimeout(this.timer);this.timer=null;}
  private audit(operation:string,id:string,revision:number,time:number){this.db.prepare('INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES(?,?,?,?)').run(operation,id,revision,time);}

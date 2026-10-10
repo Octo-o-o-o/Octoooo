@@ -10,8 +10,10 @@ export interface OpenCodeExecutionBinding {
  modelTarget?:OpenCodeModelTarget|null;
  policy:{evidenceId:string;expiresAt:number;readOnly:true;networkDisabled:boolean;networkRecipientDigest?:string;builtInToolsDisabled:true};
 }
-export interface OpenCodeInvocationPayload {media?:{contextId:string;subjects:DataAttachmentSubject[];recipientId:string;instanceEpoch:string};operation:"opencode_prompt_v1";prompt:string;maxRequests:1;requestedSessionId:string;requestedMessageId:string}
+export interface OpenCodeContinuation {previousInvocationId:string;sessionId:string;checkpoint:{cursor:number;terminalEventId:string;digest:string};artifact:{artifactId:string;versionId:string;sha256:string}}
+export interface OpenCodeInvocationPayload {continuation?:OpenCodeContinuation;media?:{contextId:string;subjects:DataAttachmentSubject[];recipientId:string;instanceEpoch:string};operation:"opencode_prompt_v1";prompt:string;maxRequests:1;requestedSessionId:string;requestedMessageId:string}
 export interface OpenCodeInvocationRecord {
+ continuedBy?:string;
  deviceInputBinding?:PersonalDeviceInputBinding;
  id:string;spaceId:string;caseId:string;caseRevision:number;controlGeneration:number;hardConstraintsRevision:number;
  expected:PersonalWriteBoundary;binding:OpenCodeExecutionBinding;payload:OpenCodeInvocationPayload;previewDigest:string;
@@ -20,6 +22,7 @@ export interface OpenCodeInvocationRecord {
  observation:{state:"native_admitted"|"unknown";sessionId:string|null;messageId:string|null;admittedSeq:number|null;execution:"unknown"}|null;
 }
 export interface OpenCodeInvocationRuntime {
+ continuationCheckpoint?(binding:OpenCodeExecutionBinding,id:string,signal:AbortSignal):Promise<OpenCodeContinuation["checkpoint"]>;
  stopConnection(connectionId:string):void;
  binding(spaceId:string,connectionId:string):OpenCodeExecutionBinding;
  /** New native session and prompt writes must each invoke the same consumed Dispatch final guard.

@@ -23,6 +23,7 @@ struct SurfaceView: View {
     @ObservedObject private var personalEntry=PersonalDraftEntry.shared
     @State private var entryInboxVisible=false
     @State private var idleTick = 0
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #else
     @State private var settings = false
     @AppStorage("presentation.watch.avatar") private var watchAvatarOn = false
@@ -154,7 +155,7 @@ struct SurfaceView: View {
 
     @ViewBuilder
     private var padContent: some View {
-        if isPad {
+        if isPad && horizontalSizeClass == .regular {
             padPager
         } else if #available(iOS 18.0, *) {
             modernTabs
@@ -273,6 +274,8 @@ struct SurfaceView: View {
                 .accessibilityIdentifier("conversation-detail")
             } else {
                 VStack(spacing: 8) { personalSummaryPane
+                PersonalArtifactsPane(store:store)
+                PersonalWatchInboxPane(store:store)
                 personalInputPane
                 InboxPane(store: store, selectedActivity: $selectedActivity, mode: $inboxMode, onVoice: { voice = true })
                 }
@@ -283,13 +286,16 @@ struct SurfaceView: View {
     private func openPersonalEntry(){
         guard scenePhase == .active,let request=personalEntry.pending else{return}
         voice=false;store.agentConversationID=nil;entryInboxVisible=true;tab = .inbox
-        inputExpanded=true;inputConsent=false;inputPermission="";idleTick=0
+        inputExpanded=personalEntry.opensDraft;inputConsent=false;inputPermission="";idleTick=0
+        store.refreshPersonalSummaries()
         personalEntry.consume(request)
     }
 
     private var personalInputPane: some View {
         DisclosureGroup("本机草稿与明确授权的任务输入",isExpanded:$inputExpanded) {
             VStack(alignment:.leading,spacing:8) {
+                if personalEntry.kind=="voice"{Text("语音入口：点击下方“开始本机语音草稿”，录音在前台明确开始。").font(.caption)}
+                if personalEntry.kind=="camera"{Text("相机入口：点击“拍一张并核对”，拍完再补充文字或语音意图。").font(.caption)}
                 Text(store.personalInputStatus).font(.caption)
                 PersonalVoiceDraftPane(store:store,onEdit:{inputConsent=false})
                 TextEditor(text:Binding(get:{store.personalInputText},set:{store.editPersonalInput($0);inputConsent=false}))
@@ -363,6 +369,7 @@ struct SurfaceView: View {
     #if os(watchOS)
     private var watchContent: some View {
         TabView {
+            PersonalWatchDraftPane()
             ScrollView {
                 VStack(spacing: 8) {
                     Text("OCTOOOO").font(.caption2).foregroundStyle(blue)

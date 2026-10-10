@@ -16,6 +16,7 @@ class FirebasePushService : FirebaseMessagingService() {
         if (CredentialVault(applicationContext).load() == null || message.data["type"] != "octoooo.refresh") return
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
+        launch.action = "org.octoooo.r6.OPEN_PERSONAL_PENDING"
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("octoooo_updates", "Anyvia 更新", NotificationManager.IMPORTANCE_DEFAULT))
         val open = PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

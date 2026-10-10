@@ -1,1 +1,1 @@
-<resources><string name="personal_draft_shortcut">本机草稿</string><string name="personal_draft_shortcut_description">打开本机草稿，不自动录音或发送</string></resources>
+<resources><string name="personal_draft_shortcut">本机草稿</string><string name="personal_draft_shortcut_description">打开本机草稿，不自动录音或发送</string><string name="personal_voice_shortcut">语音草稿</string><string name="personal_camera_shortcut">相机草稿</string><string name="personal_pending_shortcut">待回应</string></resources>

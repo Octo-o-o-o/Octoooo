@@ -1,0 +1,523 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-acp-invocations:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "connectionId",
+        "nativeSessionId",
+        "instanceEpoch",
+        "expiresAt",
+        "model",
+        "execution"
+      ],
+      "properties": {
+        "kind": {
+          "const": "prepared"
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "nativeSessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "instanceEpoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "execution": {
+          "const": "not_performed"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "caseId",
+        "connectionId",
+        "nativeSessionId",
+        "prompt",
+        "previewDigest",
+        "expiresAt",
+        "cost"
+      ],
+      "properties": {
+        "kind": {
+          "const": "preview"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "nativeSessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "previewDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unit",
+            "requests",
+            "amountUnknown"
+          ],
+          "properties": {
+            "unit": {
+              "const": "subscription-request"
+            },
+            "requests": {
+              "const": 1
+            },
+            "amountUnknown": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "state",
+        "execution"
+      ],
+      "properties": {
+        "kind": {
+          "const": "delivery"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "admitted",
+            "acknowledged",
+            "unknown",
+            "cancelled",
+            "failed"
+          ]
+        },
+        "execution": {
+          "const": "unknown"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "caseId",
+        "nativeSessionId",
+        "state",
+        "observation",
+        "output",
+        "dispatch"
+      ],
+      "properties": {
+        "kind": {
+          "const": "detail"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "nativeSessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "state": {
+          "enum": [
+            "preview",
+            "queued"
+          ]
+        },
+        "observation": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state",
+                "stopReason",
+                "remoteAcceptance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "local_started",
+                    "terminal",
+                    "unknown"
+                  ]
+                },
+                "stopReason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "remoteAcceptance": {
+                  "const": "unknown"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "truncated",
+                "sha256"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 1048576
+                },
+                "truncated": {
+                  "type": "boolean"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dispatch": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "state",
+                "revision"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "state": {
+                  "enum": [
+                    "pending",
+                    "admitted",
+                    "acknowledged",
+                    "unknown",
+                    "cancelled",
+                    "failed"
+                  ]
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "caseId",
+        "nativeSessionId",
+        "state",
+        "observation",
+        "output",
+        "dispatch",
+        "connectionId",
+        "prompt",
+        "quarantined"
+      ],
+      "properties": {
+        "kind": {
+          "const": "history"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "nativeSessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "state": {
+          "enum": [
+            "preview",
+            "queued"
+          ]
+        },
+        "observation": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state",
+                "stopReason",
+                "remoteAcceptance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "local_started",
+                    "terminal",
+                    "unknown"
+                  ]
+                },
+                "stopReason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "remoteAcceptance": {
+                  "const": "unknown"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "truncated",
+                "sha256"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 1048576
+                },
+                "truncated": {
+                  "type": "boolean"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dispatch": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "state",
+                "revision"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "state": {
+                  "enum": [
+                    "pending",
+                    "admitted",
+                    "acknowledged",
+                    "unknown",
+                    "cancelled",
+                    "failed"
+                  ]
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "prompt": {
+          "type": "string",
+          "maxLength": 16384
+        },
+        "quarantined": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "invocations",
+        "nextCursor"
+      ],
+      "properties": {
+        "kind": {
+          "const": "list"
+        },
+        "invocations": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "caseId",
+              "prompt",
+              "state",
+              "quarantined"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-f0-9-]{36}$"
+              },
+              "caseId": {
+                "type": "string",
+                "pattern": "^[a-f0-9-]{36}$"
+              },
+              "prompt": {
+                "type": "string",
+                "maxLength": 16384
+              },
+              "state": {
+                "enum": [
+                  "preview",
+                  "queued"
+                ]
+              },
+              "quarantined": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        }
+      }
+    }
+  ]
+}

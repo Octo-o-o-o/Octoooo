@@ -1,3 +1,4 @@
+import {eraseDeviceArtifactGrants} from "./personal-device-artifacts-erasure.js";
 import type Database from "better-sqlite3";
 import type {PersonalArtifact,PersonalArtifactVersion} from "@anyvia/contracts/types";
 import {ClientError} from "../../modules/shared/client-error.js";
@@ -10,6 +11,7 @@ export function eraseArtifactScope(db:Database.Database,vault:ArtifactErasureVau
   if(!db.inTransaction)throw new Error("Artifact erasure requires transaction");
   const targets=new Set<string>(scope.artifactId?[scope.artifactId]:[]);
   for(const {value} of artifactVersions(db,vault))if((scope.caseId!==undefined&&value.source.caseId===scope.caseId)||scope.attachmentIds?.includes(value.attachmentId))targets.add(value.artifactId);
+  eraseDeviceArtifactGrants(db,vault,targets,time);
   for(const version of artifactVersions(db,vault))if(targets.has(version.value.artifactId))vault.eraseCaseObjectResidual(version.value.spaceId,version.objectId);
   for(const id of targets){
     const row=db.prepare("SELECT space_id FROM personal_objects WHERE id=? AND envelope<>''").get(`artifact:${id}`) as {space_id:string}|undefined;

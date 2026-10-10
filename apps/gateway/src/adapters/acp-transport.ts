@@ -57,6 +57,7 @@ export class AcpTransport {
   private readonly active = new Map<string, string>();
   private readonly sessions = new Set<string>();
   private readonly listeners = new Set<(value: AcpPermission) => void>();
+  private readonly invocationListeners=new Set<(invocation:AcpInvocation)=>void>();
   private readonly updateListeners = new Set<(value: acp.SessionNotification) => void>();
   private readonly tools = new Map<string, acp.ToolCallUpdate>();
   private readonly rawPermissions = new Map<string, Record<string, unknown>>();
@@ -76,8 +77,8 @@ export class AcpTransport {
   private outgoing = "";
   private readonly decoder = new TextDecoder("utf-8", { fatal: true });
 
-  constructor(input: { executable: string; args: string[]; cwd: string; env: NodeJS.ProcessEnv }) {
-    this.process = spawn(input.executable, input.args, {
+  constructor(input: { executable: string; args: string[]; cwd: string; env: NodeJS.ProcessEnv }, ownedChild?: ChildProcessWithoutNullStreams) {
+    this.process = ownedChild ?? spawn(input.executable, input.args, {
       cwd: input.cwd, env: input.env, stdio: "pipe", windowsHide: true, shell: false,
     });
     // Drain but never persist provider stderr (it can contain credentials or user content).
@@ -192,15 +193,18 @@ export class AcpTransport {
     void this.connection.agent.request("session/prompt", { sessionId, prompt: [{ type: "text", text }] }).then((result) => {
       if (!this.stopped) { value.state = "terminal"; value.stopReason = result.stopReason; }
       this.active.delete(sessionId);
-      this.clearPending(sessionId);
+      this.clearPending(sessionId);this.emitInvocation(value);
     }, () => {
       value.state = "unknown";
+      this.emitInvocation(value);
       // Failure does not establish a stopped remote prompt. Keep this session occupied.
       this.clearPending(sessionId);
     });
     return clone(value);
   }
 
+  subscribeInvocations(listener:(invocation:AcpInvocation)=>void){this.invocationListeners.add(listener);return()=>this.invocationListeners.delete(listener);}
+  private emitInvocation(value:AcpInvocation){for(const listener of this.invocationListeners)try{listener(clone(value));}catch{value.state="unknown";this.close();break;}}
   inspect(invocationId: string): AcpInvocation | null { return clone(this.invocations.get(invocationId) ?? null); }
   sessionStatus(sessionId: string): { known: boolean; busy: boolean; connected: boolean } {
     return { known: this.sessions.has(sessionId), busy: this.active.has(sessionId), connected: !this.stopped };
@@ -275,7 +279,7 @@ export class AcpTransport {
   private invalidate(): void {
     if (this.stopped) return;
     this.stopped = true;
-    for (const value of this.invocations.values()) if (value.state === "local_started") value.state = "unknown";
+    for (const value of this.invocations.values()) if (value.state === "local_started") {value.state = "unknown";this.emitInvocation(value);}
     for (const p of this.permissions.values()) { if (p.value.state === "pending") { p.value.state = "unknown"; this.emit(p); } p.fail(new Error("ACP connection closed")); p.cleanup(); }
     this.tools.clear();
     this.rawPermissions.clear();

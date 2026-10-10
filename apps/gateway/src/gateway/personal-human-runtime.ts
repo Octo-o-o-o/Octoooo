@@ -1,3 +1,5 @@
+import type {ManagedAcpInvocations} from "./personal-acp-managed.js";
+import type {PersonalAcpInvocations} from "../adapters/sqlite/personal-acp-invocations.js";
 import type {ManagedOpenClawInvocations} from "./personal-openclaw-managed.js";
 import type {PersonalOpenClawInvocations} from "../adapters/sqlite/personal-openclaw-invocations.js";
 import type {ManagedOpenCodeInvocations} from "./personal-opencode-managed.js";
@@ -19,6 +21,7 @@ import {PersonalDecisionSessions} from "../adapters/sqlite/personal-decision-ses
 import {PersonalHumanBroker} from "../adapters/sqlite/personal-human-broker.js";
 import {HumanResponseWorker} from "../adapters/sqlite/human-response-worker.js";
 export class PersonalHumanRuntime {
+ acp:{managed:ManagedAcpInvocations;invocations:PersonalAcpInvocations}|null=null;
  openclaw:{managed:ManagedOpenClawInvocations;invocations:PersonalOpenClawInvocations}|null=null;
  opencode:{managed:ManagedOpenCodeInvocations;invocations:PersonalOpenCodeInvocations}|null=null;
  claude:{managed:ManagedClaudeInvocations;invocations:PersonalClaudeInvocations}|null=null;

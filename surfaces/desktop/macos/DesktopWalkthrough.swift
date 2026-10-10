@@ -1,12 +1,13 @@
 import AppKit
 import WebKit
+import Darwin
 
 @MainActor enum DesktopWalkthrough {
     static func run(_ app: AppDelegate, arguments: [String]) async {
         func value(_ flag: String) -> String? { arguments.firstIndex(of: flag).flatMap { $0 + 1 < arguments.count ? arguments[$0 + 1] : nil } }
         guard value("--home") != nil, let reportPath = value("--report"), let port = value("--port"),
               app.host.home.resolvingSymlinksInPath().path.hasPrefix(FileManager.default.temporaryDirectory.resolvingSymlinksInPath().path + "/") else {
-            print("Walkthrough requires an explicit temporary home, report, and port."); NSApp.terminate(nil); return
+            print("Walkthrough requires an explicit temporary home, report, and port."); exit(EXIT_FAILURE)
         }
         let report = URL(fileURLWithPath: reportPath)
         var checks: [String] = []
@@ -25,6 +26,29 @@ import WebKit
             throw DesktopFailure(message: "Timed out: " + label)
         }
         func js(_ panel: OwnerPanel, _ script: String) async throws -> Any? { try await panel.webView.evaluateJavaScript(script) }
+        func capture(_ panel: OwnerPanel, _ name: String) async {
+            let folder = report.deletingLastPathComponent()
+            if let text = try? await js(panel, "JSON.stringify({url:location.pathname+location.hash,desktopBridge:!!window.__ANYVIA_DESKTOP_BRIDGE__,text:document.body.innerText},null,2)") as? String {
+                try? text.write(to: folder.appendingPathComponent("desktop-" + name + "-ui.json"), atomically: true, encoding: .utf8)
+            }
+            if let image = try? await panel.webView.takeSnapshot(configuration: nil), let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff), let png = bitmap.representation(using: .png, properties: [:]) {
+                try? png.write(to: folder.appendingPathComponent("desktop-" + name + ".png"))
+            }
+        }
+        func ownerPage(_ panel: OwnerPanel, _ page: String) async throws {
+            // The Owner landing page is node onboarding, not Device pairing. Use the
+            // actual menu, including its collapsed groups, before asserting Device UI.
+            try await wait("Owner menu " + page, { (try? await js(panel, "!!document.querySelector('[data-nav=\(page)]')")) as? Bool == true })
+            let opened = try await js(panel, """
+            (() => { const button=document.querySelector('[data-nav=\(page)]');
+              if (!button || button.disabled) return false;
+              const groups=[]; for(let parent=button.parentElement;parent;parent=parent.parentElement) if(parent.tagName==='DETAILS') groups.push(parent);
+              for(const group of groups.reverse()) if(!group.open) group.querySelector(':scope > summary')?.click();
+              if(!button.getClientRects().length) return false; button.click(); return true;
+            })()
+            """) as? Bool
+            if opened != true { throw DesktopFailure(message: "Owner menu is not actionable: " + page) }
+        }
         do {
             app.host.port = port
             app.setupWindow.makeKeyAndOrderFront(nil)
@@ -41,8 +65,13 @@ import WebKit
             app.setupWindow.orderOut(nil)
             try require(await app.host.probe(), "closing setup window keeps gateway running")
             var panel = try OwnerPanel(host: app.host); app.panel = panel; panel.show()
+            try await wait("native Owner node onboarding", { (try? await js(panel, "document.body.innerText.includes('开始使用 Anyvia') && document.body.innerText.includes('新建个人节点') && document.body.innerText.includes('连接自己的已有节点') && document.body.innerText.includes('从备份恢复')")) as? Bool == true })
+            try require(panel.identity.token == nil, "Owner node onboarding does not implicitly approve the Device identity")
+            await capture(panel, "node-onboarding")
+            try await ownerPage(panel, "device")
             try await wait("native onboarding", { (try? await js(panel, "document.querySelector('#desktop-onboarding')?.hidden === false && document.querySelector('#desktop-connect')?.disabled === false")) as? Bool == true })
             try require(panel.identity.token == nil, "first panel requires explicit device consent")
+            await capture(panel, "device-consent")
             _ = try await js(panel, "document.querySelector('#desktop-connect').click()")
             try await wait("panel connected", { (try? await js(panel, "document.querySelector('#connection')?.textContent === '已连接'")) as? Bool == true && panel.identity.token != nil })
             try require(panel.persistenceFailure == nil, "private desktop identity persisted")
@@ -52,7 +81,7 @@ import WebKit
             try require(true, "first pair refreshes presentation settings without stale authentication error")
             _ = try await js(panel, "[...document.querySelectorAll('button')].find(e=>e.textContent==='打开 Owner Console').click()")
             try await wait("owner navigation", { (try? await js(panel, "!!document.querySelector('[data-nav=studio]')")) as? Bool == true })
-            _ = try await js(panel, "document.querySelector('[data-nav=studio]').click()")
+            try await ownerPage(panel, "studio")
             try await wait("studio file input", { (try? await js(panel, "!!document.querySelector('input[type=file]')")) as? Bool == true })
             _ = try await js(panel, "document.querySelector('input[type=file]').click();true;")
             try await wait("native file picker", { panel.filePickerRequests == 1 && panel.window.attachedSheet != nil })
@@ -65,7 +94,7 @@ import WebKit
             _ = try await js(panel, "localStorage.setItem('octoooo.fontStep','1');true;")
             try await wait("private visual preferences", { panel.identity.preferences?["octoooo.fontStep"] == "1" })
             let firstIdentity = panel.identity
-            _ = try await js(panel, "document.querySelector('[data-nav=device]').click()")
+            try await ownerPage(panel, "device")
             try await wait("device navigation", { (try? await js(panel, "!!document.querySelector('[data-nav=inbox]')")) as? Bool == true })
             _ = try await js(panel, "document.querySelector('[data-nav=inbox]').click()")
             try await wait("device ready before message", { (try? await js(panel, "document.querySelector('#connection')?.textContent === '已连接'")) as? Bool == true })
@@ -74,7 +103,7 @@ import WebKit
             try require(true, "weak desktop Device view preserves sensitive activity redaction")
             _ = try await js(panel, "[...document.querySelectorAll('button')].find(e=>e.textContent==='打开 Owner Console').click()")
             try await wait("owner history navigation", { (try? await js(panel, "!!document.querySelector('[data-nav=history]')")) as? Bool == true })
-            _ = try await js(panel, "document.querySelector('[data-nav=history]').click()")
+            try await ownerPage(panel, "history")
             try await wait("sample message", { (try? await js(panel, "document.body.innerText.includes('本机连接已就绪')")) as? Bool == true })
             try require(true, "explicit pair and real local CLI message rendered")
             let image = try await panel.webView.takeSnapshot(configuration: nil)
@@ -85,6 +114,7 @@ import WebKit
             try require(await app.host.probe(), "closing full panel keeps gateway running")
             panel.close(); app.panel = nil
             panel = try OwnerPanel(host: app.host); app.panel = panel; panel.show()
+            try await ownerPage(panel, "device")
             try await wait("identity reuse", { (try? await js(panel, "document.querySelector('#connection')?.textContent === '已连接'")) as? Bool == true })
             try require(panel.identity.id == firstIdentity.id && panel.identity.token == firstIdentity.token, "reopened private WebView reuses device identity")
             try require((try await js(panel, "localStorage.getItem('octoooo.fontStep')")) as? String == "1", "visual preferences survive private WebView recreation")
@@ -103,12 +133,19 @@ import WebKit
             panel = try OwnerPanel(host: app.host); app.panel = panel; panel.show()
             try await wait("revoked panel", { panel.identity.token == nil })
             try require(panel.identity.token == nil, "revoked identity cleared without automatic reapproval")
+            _ = try await js(panel, "window.__walkthroughDocument='before-revoked-reload';true;")
             panel.webView.reload()
+            try await wait("revoked new document", { (try? await js(panel, "document.readyState==='complete' && window.__walkthroughDocument!=='before-revoked-reload'")) as? Bool == true })
+            try await ownerPage(panel, "device")
             try await wait("revoked reload", { (try? await js(panel, "document.querySelector('#desktop-onboarding')?.hidden === false")) as? Bool == true })
             try require(panel.identity.token == nil, "reload cannot restore revoked token from old bootstrap")
-            _ = try await js(panel, "window.webkit.messageHandlers.anyviaReset.postMessage({action:'reset'});true;")
+            _ = try await js(panel, "window.__walkthroughDocument='before-reset';window.webkit.messageHandlers.anyviaReset.postMessage({action:'reset'});true;")
+            try await wait("reset identity persisted", { panel.identity.id != firstIdentity.id && panel.identity.token == nil })
+            try await wait("reset new document", { (try? await js(panel, "document.readyState==='complete' && window.__walkthroughDocument!=='before-reset'")) as? Bool == true })
+            try await ownerPage(panel, "device")
             try await wait("reset reload", { ((try? await js(panel, "document.querySelector('#desktop-onboarding')?.hidden === false")) as? Bool == true) && panel.identity.id != firstIdentity.id && panel.identity.token == nil })
             try require(panel.identity.id != firstIdentity.id, "explicit reset uses a fresh identity and still requires consent")
+            await capture(panel, "reset-consent")
             panel.close(); app.panel = nil
             await app.host.stop()
             let stoppedProbe = await app.host.probe()
@@ -165,8 +202,12 @@ import WebKit
         await app.host.shutdown()
         if let external, external.isRunning { external.terminate(); external.waitUntilExit() }
         let result: [String: Any] = ["passed": passed, "checks": checks, "failure": failure ?? "", "scope": "native macOS app with real bundled gateway; synthetic local data"]
-        try? JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys]).write(to: report)
+        do { try JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys]).write(to: report, options: .atomic) }
+        catch { print("Desktop walkthrough report could not be persisted."); exit(EXIT_FAILURE) }
         print("Desktop walkthrough: \(passed ? "passed" : "failed")")
-        NSApp.terminate(nil)
+        // All owned resources are already drained. A failed acceptance must also
+        // fail the process, rather than NSApplication's normal zero-code exit.
+        app.timer?.invalidate()
+        exit(passed ? EXIT_SUCCESS : EXIT_FAILURE)
     }
 }

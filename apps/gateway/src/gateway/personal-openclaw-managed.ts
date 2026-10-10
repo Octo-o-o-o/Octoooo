@@ -14,6 +14,7 @@ export interface OpenClawHostScopePort {
   /** Installs the exact consumed Dispatch final check at the model egress writer.
    * This is not an Owner-provided boolean or a tool permission mode. */
   bindModelDispatch(guard:(write:()=>void)=>void):void;
+  bindContinuationModelDispatch?(guard:(write:()=>void)=>void,prompt:string):void;
  }>;
 }
 type Scope=Awaited<ReturnType<OpenClawHostScopePort["acquire"]>>;
@@ -54,7 +55,9 @@ export class ManagedOpenClawInvocations implements OpenClawInvocationRuntime {
  }
  binding(spaceId:string,id:string){return this.read(time=>{const live=this.live.get(id);if(!live||live.connection.spaceId!==spaceId||this.disposed)throw new ClientError("OpenClaw controlled source unavailable",409);this.vault.assertOwnerWriteBoundary(live.expected);if(!this.same(live.connection,this.connections.get(spaceId,id)))throw new ClientError("OpenClaw source generation changed",409);this.runtime.assertBinding(live.scope.binding,time);if(live.scope.binding.policy.expiresAt<=time||live.scope.binding.target.expiresAt<=time)throw new ClientError("OpenClaw scope expired",409);return structuredClone(live.scope.binding);});}
  assertBinding(binding:OpenClawExecutionBinding,time:number){if(!isDeepStrictEqual(this.binding(binding.spaceId,binding.connectionId),binding))throw new ClientError("OpenClaw scope changed",409);this.runtime.assertBinding(binding,time);}
- begin(binding:OpenClawExecutionBinding,id:string,payload:OpenClawInvocationPayload,authorizeWrite:(write:()=>void)=>void){const live=this.live.get(binding.connectionId);if(!live||live.dispatchId||!isDeepStrictEqual(this.binding(binding.spaceId,binding.connectionId),binding))throw new ClientError("OpenClaw invocation cannot replay",409);live.scope.bindModelDispatch(write=>authorizeWrite(()=>{this.binding(binding.spaceId,binding.connectionId);write();}));live.dispatchId=id;live.sessionKey=payload.requestedSessionKey;this.runtime.begin(binding,id,payload,authorizeWrite);}
+ begin(binding:OpenClawExecutionBinding,id:string,payload:OpenClawInvocationPayload,authorizeWrite:(write:()=>void)=>void){const live=this.live.get(binding.connectionId);if(!live||(payload.continuation?live.dispatchId!==payload.continuation.previousInvocationId:!!live.dispatchId)||!isDeepStrictEqual(this.binding(binding.spaceId,binding.connectionId),binding))throw new ClientError("OpenClaw invocation cannot replay",409);const guard=(write:()=>void)=>authorizeWrite(()=>{this.binding(binding.spaceId,binding.connectionId);write();});if(payload.continuation){if(!live.scope.bindContinuationModelDispatch)throw new ClientError("原模型通道不支持受控续问",422);guard(()=>live.scope.bindContinuationModelDispatch!(guard,payload.prompt));}else live.scope.bindModelDispatch(guard);live.dispatchId=id;live.sessionKey=payload.requestedSessionKey;this.runtime.begin(binding,id,payload,authorizeWrite);}
+ artifacts(...args:Parameters<OpenClawInvocationRuntimeAdapter["artifacts"]>){return this.runtime.artifacts(...args);}
+ continuationCheckpoint(...args:Parameters<OpenClawInvocationRuntimeAdapter["continuationCheckpoint"]>){return this.runtime.continuationCheckpoint(...args);}
  history(...args:Parameters<OpenClawInvocationRuntime["history"]>){return this.runtime.history(...args);}
  interrupt(...args:Parameters<OpenClawInvocationRuntime["interrupt"]>){return this.runtime.interrupt(...args);}
  private event(live:Live,event:Record<string,unknown>){

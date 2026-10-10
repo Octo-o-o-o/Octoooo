@@ -1,0 +1,17 @@
+import {createServer} from 'node:https';
+import {connect,type TLSSocket} from 'node:tls';
+import type {AddressInfo} from 'node:net';
+import {expect,test} from 'vitest';
+import {GrokControlledRelay} from '../apps/gateway/src/adapters/grok-controlled-relay.js';
+import {publicTlsFixture} from './w13-public-tls-fixture.js';
+test('UPGRADE.T06.918 Grok relay authenticates local caller, strips native extras, and continues only exact approved source text',async()=>{
+ const {cert,key}=publicTlsFixture('localhost');const bodies:unknown[]=[];let requests=0,guards=0,allowed=true;
+ const server=createServer({cert,key},(req,res)=>{requests++;expect(req.headers.authorization).toBe('Bearer PUBLIC-SYNTHETIC-KEY');let raw='';req.on('data',c=>raw+=c);req.on('end',()=>{bodies.push(JSON.parse(raw));res.writeHead(200,{'Content-Type':'text/event-stream'});res.end('data: PUBLIC-TLS-FIXTURE\n\n');});});await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const port=(server.address() as AddressInfo).port;
+ class FixtureRelay extends GrokControlledRelay{protected override connect():Promise<TLSSocket>{return new Promise((resolve,reject)=>{const socket=connect({host:'127.0.0.1',port,servername:'localhost',ca:cert,rejectUnauthorized:true});socket.once('secureConnect',()=>resolve(socket));socket.once('error',reject);});}}
+ const relay=new FixtureRelay({model:'grok-4.6',accountDigest:'a'.repeat(64),maxOutputTokens:128,expiresAt:Date.now()+60000},()=> 'PUBLIC-SYNTHETIC-KEY',undefined,new AbortController().signal);await relay.listen();
+ const authorize=(write:()=>void)=>{guards++;if(!allowed)throw Error('revoked');write();};const post=(prompt:string,token=relay.clientToken)=>fetch(relay.url+'/responses',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'x-grok-client-version':'1.0.50'},body:JSON.stringify({model:'grok-4.6',stream:true,input:[{role:'system',content:'NATIVE-UNAUTHORIZED-EXTRA'},{role:'user',content:prompt}],tools:[{name:'not-authorized'}]})});
+ try{relay.bind({prompt:'First public prompt',beforeWrite:authorize,assertCurrent(){if(!allowed)throw Error('revoked');}});expect((await post('First public prompt','wrong')).status).toBe(403);expect(requests).toBe(0);const first=await post('First public prompt');expect(first.status).toBe(200);expect(await first.text()).toContain('PUBLIC-TLS-FIXTURE');expect(bodies[0]).toMatchObject({input:[{role:'user',content:'First public prompt'}],tools:[],store:false,max_output_tokens:128});expect(JSON.stringify(bodies)).not.toContain('NATIVE-UNAUTHORIZED-EXTRA');expect((await post('First public prompt')).status).toBe(403);expect(requests).toBe(1);
+ relay.rearm();relay.bind({prompt:'Revise ALPHA to BETA',priorOutput:'PUBLIC_ALPHA_42',beforeWrite:authorize,assertCurrent(){if(!allowed)throw Error('revoked');}});const second=await post('Revise ALPHA to BETA');expect(second.status).toBe(200);await second.text();expect(requests).toBe(2);expect(JSON.stringify(bodies[1])).toContain('PUBLIC_ALPHA_42');expect(JSON.stringify(bodies[1])).toContain('Revise ALPHA to BETA');expect(guards).toBeGreaterThanOrEqual(6);
+ relay.rearm();relay.bind({prompt:'Revoked request',beforeWrite:authorize,assertCurrent(){if(!allowed)throw Error('revoked');}});allowed=false;expect((await post('Revoked request')).status).toBe(403);expect(requests).toBe(2);
+ }finally{relay.close();await new Promise<void>(r=>server.close(()=>r()));}
+},20000);

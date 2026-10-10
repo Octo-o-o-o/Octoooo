@@ -51,7 +51,7 @@ data class PersonalInputMedia(val contextId:String,val sessionIds:List<String>){
 }
 /** A paired credential supplies transport identity only; each tool still needs the precise Owner-created allowance. */
 class PersonalInputClient:AutoCloseable {
- private val http=OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).callTimeout(20,TimeUnit.SECONDS).connectTimeout(10,TimeUnit.SECONDS).build()
+ private val http=OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false).callTimeout(20,TimeUnit.SECONDS).connectTimeout(10,TimeUnit.SECONDS).build()
  suspend fun catalog(credentials:DeviceCredentials):List<PersonalInputPermission>{
   val data=request(credentials,JSONObject().put("action","catalog"));require(data.getInt("version")==1);val rows=data.getJSONArray("permissions");require(rows.length()<=32)
   val permissions=(0 until rows.length()).map{PersonalInputPermission(rows.getJSONObject(it).toString()).also{p->p.validate()}}
@@ -67,9 +67,8 @@ class PersonalInputClient:AutoCloseable {
  suspend fun mediaContexts(credentials:DeviceCredentials,permission:PersonalInputPermission,draftId:UUID,draftRevision:Int,sessionIds:List<String>,after:String?=null):JSONObject{
   permission.validate();require(draftRevision>0&&sessionIds.size in 1..8&&sessionIds.toSet().size==sessionIds.size);sessionIds.forEach{PersonalInputPermission.uuid(it)};require(after==null||after.length in 1..128)
   val input=JSONObject().put("permissionId",permission.id).put("draftId",draftId.toString()).put("draftRevision",draftRevision).put("sessionIds",org.json.JSONArray(sessionIds));if(after!=null)input.put("after",after)
-  val result=request(credentials,JSONObject().put("action","mediaContexts").put("input",input).put("expected",permission.fields().getJSONObject("expected")));val options=result.getJSONArray("options");require(options.length()<=16)
-  val ids=mutableSetOf<String>();for(i in 0 until options.length()){val v=options.getJSONObject(i);require(v.getString("id").length in 1..128&&ids.add(v.getString("id"))&&v.getString("digest").matches(Regex("[a-f0-9]{64}"))&&v.getLong("expiresAt")>System.currentTimeMillis()&&v.getString("recipientId").isNotBlank()&&v.getString("instanceEpoch").isNotBlank()&&v.getLong("byteLength")>0)}
-  require(result.isNull("nextAfter")||result.getString("nextAfter").length in 1..128);return result
+  val result=request(credentials,JSONObject().put("action","mediaContexts").put("input",input).put("expected",permission.fields().getJSONObject("expected")))
+  validatePersonalMediaContextPage(result,permission.id,draftId,draftRevision,permission.fields().getLong("expiresAt"));return result
  }
  private suspend fun request(credentials:DeviceCredentials,body:JSONObject):JSONObject{
   currentCoroutineContext().ensureActive()
@@ -93,4 +92,12 @@ class PersonalInputClient:AutoCloseable {
    return PersonalInputReceipt(original.requestId,input.getString("id"),state,dispatch)
   }
  }
+}
+
+/** Validate the response identity before exposing any context as selectable authority. */
+fun validatePersonalMediaContextPage(result:JSONObject,permissionId:String,draftId:UUID,draftRevision:Int,permissionExpiry:Long,now:Long=System.currentTimeMillis()){
+ require(result.getInt("version")==1&&result.getString("permissionId")==permissionId&&result.getString("draftId")==draftId.toString()&&result.getInt("draftRevision")==draftRevision)
+ val options=result.getJSONArray("options");require(options.length()<=16);val ids=mutableSetOf<String>()
+ for(i in 0 until options.length()){val v=options.getJSONObject(i);require(v.getString("id").length in 1..128&&ids.add(v.getString("id"))&&v.getString("digest").matches(Regex("[a-f0-9]{64}"))&&v.getLong("expiresAt")>now&&v.getLong("expiresAt")<=permissionExpiry&&v.getString("recipientId").startsWith("provider-media:")&&v.getLong("byteLength") in 1..16777216);PersonalInputPermission.uuid(v.getString("instanceEpoch"))}
+ require(result.isNull("nextAfter")||result.getString("nextAfter").length in 1..128)
 }

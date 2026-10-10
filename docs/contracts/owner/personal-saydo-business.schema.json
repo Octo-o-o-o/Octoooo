@@ -1,0 +1,1304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-saydo-business:1",
+  "$defs": {
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "authorityEpoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "vaultGeneration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "restrictionSequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "nodeId",
+        "authorityEpoch",
+        "vaultGeneration",
+        "restrictionSequence"
+      ]
+    },
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "locality": {
+          "enum": [
+            "local",
+            "remote"
+          ]
+        },
+        "providerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "installationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "hostKeyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "hostId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "locality",
+        "providerId",
+        "installationId",
+        "hostKeyId",
+        "hostId",
+        "connectionId",
+        "sessionId",
+        "audience"
+      ]
+    },
+    "b1": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "modelContextId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "modelTargetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "maxOutputTokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "promptDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "localPackDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "modelContextId",
+        "modelTargetId",
+        "maxOutputTokens",
+        "promptDigest",
+        "localPackDigest"
+      ]
+    },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "payloadDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "envelopeDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "permissionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "method": {
+          "enum": [
+            "compile/request",
+            "candidate/propose",
+            "request/respond"
+          ]
+        },
+        "boundary": {
+          "type": "object",
+          "properties": {
+            "installationId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "nodeId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "connectionId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "connectionEpoch": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "authorityEpoch": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "vaultGeneration": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "restrictionSequence": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "installationId",
+            "nodeId",
+            "connectionId",
+            "connectionEpoch",
+            "authorityEpoch",
+            "vaultGeneration",
+            "restrictionSequence"
+          ],
+          "additionalProperties": false
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "spaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "caseId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "caseRevision": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "controlGeneration": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "hardConstraintsRevision": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "focusId": {
+              "type": "string",
+              "pattern": "^foc_[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "focusRevision": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "focusAuthorityEpoch": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "focusAnchorRevision": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "sessionId": {
+              "type": "string",
+              "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+            }
+          },
+          "required": [
+            "spaceId",
+            "caseId",
+            "caseRevision",
+            "controlGeneration",
+            "hardConstraintsRevision",
+            "focusId",
+            "focusRevision",
+            "focusAuthorityEpoch",
+            "focusAnchorRevision",
+            "sessionId"
+          ],
+          "additionalProperties": false
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "b1": {
+          "$ref": "#/$defs/b1"
+        }
+      },
+      "required": [
+        "operationId",
+        "payloadDigest",
+        "envelopeDigest",
+        "permissionId",
+        "method",
+        "boundary",
+        "link",
+        "expiresAt"
+      ]
+    },
+    "responseEffect": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "const": "anyvia-saydo-personal-business/2"
+        },
+        "operationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "boundary": {
+          "type": "object",
+          "properties": {
+            "installationId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "nodeId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "connectionId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "connectionEpoch": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "authorityEpoch": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "vaultGeneration": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "restrictionSequence": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "installationId",
+            "nodeId",
+            "connectionId",
+            "connectionEpoch",
+            "authorityEpoch",
+            "vaultGeneration",
+            "restrictionSequence"
+          ],
+          "additionalProperties": false
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "spaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "caseId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "caseRevision": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "controlGeneration": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "hardConstraintsRevision": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "focusId": {
+              "type": "string",
+              "pattern": "^foc_[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "focusRevision": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "focusAuthorityEpoch": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "focusAnchorRevision": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "sessionId": {
+              "type": "string",
+              "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+            }
+          },
+          "required": [
+            "spaceId",
+            "caseId",
+            "caseRevision",
+            "controlGeneration",
+            "hardConstraintsRevision",
+            "focusId",
+            "focusRevision",
+            "focusAuthorityEpoch",
+            "focusAnchorRevision",
+            "sessionId"
+          ],
+          "additionalProperties": false
+        },
+        "expiresAt": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "payloadDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "method": {
+          "type": "string",
+          "const": "request/respond"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "receiptId": {
+              "type": "string",
+              "pattern": "^apr_[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "requestRevision": {
+              "type": "number",
+              "const": 1
+            },
+            "requestDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "requestKind": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            },
+            "decision": {
+              "type": "string",
+              "enum": [
+                "accept",
+                "reject"
+              ]
+            },
+            "actor": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "source_suggestion"
+                },
+                "preparationDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "kind",
+                "preparationDigest"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "receiptId",
+            "requestRevision",
+            "requestDigest",
+            "requestKind",
+            "decision",
+            "actor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "protocol",
+        "operationId",
+        "boundary",
+        "link",
+        "expiresAt",
+        "payloadDigest",
+        "method",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "caseId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "connectionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "connectionRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "handoff": {
+          "$ref": "#/$defs/handoff"
+        },
+        "sourceContextId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidateGrantId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidateGrantRevision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modelAuthorization": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "targetDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "maxCostMicros": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000
+                },
+                "maxRequests": {
+                  "const": 1
+                }
+              },
+              "required": [
+                "targetDigest",
+                "maxCostMicros",
+                "maxRequests"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resultDisclosure": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "recipientId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "allowDerivedOutput": {
+                  "const": true
+                },
+                "maxBytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16384
+                }
+              },
+              "required": [
+                "recipientId",
+                "allowDerivedOutput",
+                "maxBytes"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "responseEffect": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/responseEffect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "spaceId",
+        "caseId",
+        "connectionId",
+        "connectionRevision",
+        "handoff",
+        "sourceContextId",
+        "candidateGrantId",
+        "candidateGrantRevision",
+        "modelAuthorization",
+        "resultDisclosure",
+        "responseEffect"
+      ]
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "sourceReceiptDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "result": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "b1"
+                },
+                "outputDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16384
+                },
+                "retention": {
+                  "const": "source_memory_only"
+                },
+                "modelEvidence": {
+                  "const": "api_response"
+                }
+              },
+              "required": [
+                "kind",
+                "outputDigest",
+                "bytes",
+                "retention",
+                "modelEvidence"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "candidate"
+                },
+                "recordId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "recordRevision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "automaticApproval": {
+                  "const": false
+                },
+                "sourceEventId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "sourceDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "originalKind": {
+                  "enum": [
+                    "fact",
+                    "inference",
+                    "preference"
+                  ]
+                },
+                "taint": {
+                  "const": "external_source_claim"
+                }
+              },
+              "required": [
+                "kind",
+                "recordId",
+                "recordRevision",
+                "automaticApproval",
+                "sourceEventId",
+                "sourceDigest",
+                "originalKind",
+                "taint"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "digest",
+        "sourceReceiptDigest",
+        "result"
+      ]
+    },
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "caseId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "connectionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "connectionRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "handoff": {
+          "$ref": "#/$defs/handoff"
+        },
+        "sourceContextId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidateGrantId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidateGrantRevision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modelAuthorization": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "targetDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "maxCostMicros": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000
+                },
+                "maxRequests": {
+                  "const": 1
+                }
+              },
+              "required": [
+                "targetDigest",
+                "maxCostMicros",
+                "maxRequests"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resultDisclosure": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "recipientId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "allowDerivedOutput": {
+                  "const": true
+                },
+                "maxBytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16384
+                }
+              },
+              "required": [
+                "recipientId",
+                "allowDerivedOutput",
+                "maxBytes"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "responseEffect": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/responseEffect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "enum": [
+            "active",
+            "unknown",
+            "completed",
+            "revoked"
+          ]
+        },
+        "expected": {
+          "$ref": "#/$defs/expected"
+        },
+        "instanceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "peerRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "peerDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "principal": {
+          "$ref": "#/$defs/principal"
+        },
+        "modelPrincipal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/principal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modelTargetDigest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/receipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "spaceId",
+        "caseId",
+        "connectionId",
+        "connectionRevision",
+        "handoff",
+        "sourceContextId",
+        "candidateGrantId",
+        "candidateGrantRevision",
+        "modelAuthorization",
+        "resultDisclosure",
+        "responseEffect",
+        "revision",
+        "state",
+        "expected",
+        "instanceId",
+        "peerRevision",
+        "peerDigest",
+        "principal",
+        "modelPrincipal",
+        "modelTargetDigest",
+        "createdAt",
+        "receipt"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "receipt": {
+                "$ref": "#/$defs/receipt"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recipientId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        "providerId": {
+          "const": "anthropic"
+        },
+        "modelId": {
+          "const": "claude-haiku-4-5-20251001"
+        },
+        "origin": {
+          "const": "https://api.anthropic.com"
+        },
+        "path": {
+          "const": "/v1/messages"
+        },
+        "billing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "priceVersion",
+            "expiresAt",
+            "maxRequests",
+            "maxInputTokens",
+            "maxOutputTokens",
+            "maxCostMicros"
+          ],
+          "properties": {
+            "kind": {
+              "const": "api_usd"
+            },
+            "priceVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "expiresAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxRequests": {
+              "const": 1
+            },
+            "maxInputTokens": {
+              "const": 200000
+            },
+            "maxOutputTokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64000
+            },
+            "maxCostMicros": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "recipientId",
+        "providerId",
+        "modelId",
+        "origin",
+        "path",
+        "billing",
+        "digest"
+      ]
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "awaiting_source_confirmation"
+            },
+            "operationId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "payloadDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "receiptId": {
+              "type": "string",
+              "pattern": "^apr_[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "sourceUi": {
+              "type": "string",
+              "const": "approvals"
+            }
+          },
+          "required": [
+            "kind",
+            "operationId",
+            "payloadDigest",
+            "receiptId",
+            "sourceUi"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "status"
+            },
+            "status": {
+              "type": "object",
+              "properties": {
+                "operationId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "payloadDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "not_found",
+                    "pending",
+                    "applied",
+                    "rejected",
+                    "unknown",
+                    "expired"
+                  ]
+                },
+                "sourceReceiptDigest": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "operationId",
+                "payloadDigest",
+                "state",
+                "sourceReceiptDigest"
+              ],
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "state": {
+                        "const": "applied"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "sourceReceiptDigest": {
+                        "type": "string",
+                        "pattern": "^sha256:[a-f0-9]{64}$"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "completed"
+            },
+            "receipt": {
+              "$ref": "#/$defs/receipt"
+            }
+          },
+          "required": [
+            "state",
+            "receipt"
+          ]
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jobs": {
+          "type": "array",
+          "maxItems": 257,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "job": {
+                "$ref": "#/$defs/job"
+              },
+              "quarantined": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "job",
+              "quarantined"
+            ]
+          }
+        }
+      },
+      "required": [
+        "jobs"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "job": {
+          "$ref": "#/$defs/job"
+        }
+      },
+      "required": [
+        "job"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/model"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "model"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      },
+      "required": [
+        "result"
+      ]
+    }
+  ]
+}

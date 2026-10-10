@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-followup:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "action": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "kind": {
+              "const": "ask_followup"
+            },
+            "purpose": {
+              "const": "acp_prompt"
+            },
+            "compiledActionRef": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+            },
+            "maxCostMicros": {
+              "const": 1000000
+            },
+            "workUnits": {
+              "const": 1
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "purpose",
+            "compiledActionRef",
+            "maxCostMicros",
+            "workUnits"
+          ]
+        },
+        "effectPresentation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "session/prompt"
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "recipient": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "prompt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "model": {
+                  "const": "grok-4.6"
+                },
+                "origin": {
+                  "const": "https://cli-chat-proxy.grok.com"
+                },
+                "builtInToolsDisabled": {
+                  "const": true
+                },
+                "maxRequests": {
+                  "const": 1
+                },
+                "budgetUnit": {
+                  "const": "subscription-request: 1000000 units = one request; not USD"
+                },
+                "monetaryAmount": {
+                  "const": "unknown"
+                },
+                "actor": {
+                  "const": "representative"
+                },
+                "instanceEpoch": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "priorInvocationId": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+                    }
+                  ]
+                },
+                "priorOutputDigest": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "prompt",
+                "model",
+                "origin",
+                "builtInToolsDisabled",
+                "maxRequests",
+                "budgetUnit",
+                "monetaryAmount",
+                "actor",
+                "instanceEpoch",
+                "priorInvocationId",
+                "priorOutputDigest"
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "target",
+            "recipient",
+            "parameters"
+          ]
+        },
+        "actor": {
+          "const": "representative"
+        },
+        "state": {
+          "const": "compiled_not_authorized"
+        }
+      },
+      "required": [
+        "id",
+        "caseId",
+        "spaceId",
+        "expiresAt",
+        "action",
+        "effectPresentation",
+        "actor",
+        "state"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "const": "prepared"
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nativeSessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "instanceEpoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "state",
+        "connectionId",
+        "nativeSessionId",
+        "instanceEpoch",
+        "expiresAt"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "actor": {
+          "const": "representative"
+        },
+        "dispatch": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "urn:octoooo:schema:owner-personal-dispatch:1"
+            }
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "state": {
+                  "enum": [
+                    "local_started",
+                    "terminal",
+                    "unknown"
+                  ]
+                },
+                "stopReason": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  ]
+                },
+                "remoteAcceptance": {
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "state",
+                "stopReason",
+                "remoteAcceptance"
+              ]
+            }
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 1048576
+                },
+                "truncated": {
+                  "type": "boolean"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "text",
+                "truncated",
+                "sha256"
+              ]
+            }
+          ]
+        },
+        "executionOutcome": {
+          "const": "not_inferred"
+        },
+        "monetaryAmount": {
+          "const": "unknown"
+        }
+      },
+      "required": [
+        "id",
+        "spaceId",
+        "caseId",
+        "actor",
+        "dispatch",
+        "source",
+        "output",
+        "executionOutcome",
+        "monetaryAmount"
+      ]
+    }
+  ]
+}

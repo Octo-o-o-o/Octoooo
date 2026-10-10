@@ -1,0 +1,726 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-backup:1",
+  "title": "Personal encrypted cloud backup result",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/status"
+    },
+    {
+      "$ref": "#/$defs/job"
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "schemaVersion": {
+                "const": 1
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dataSnapshotAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "restrictionSequence": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "restrictionObservedAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "object": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "size"
+                ]
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cipher": {
+                "const": "aes-256-gcm-scrypt-v1"
+              },
+              "scope": {
+                "const": "encrypted-closed-snapshot"
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "id",
+              "createdAt",
+              "dataSnapshotAt",
+              "restrictionSequence",
+              "restrictionObservedAt",
+              "object",
+              "sha256",
+              "bytes",
+              "cipher",
+              "scope"
+            ]
+          },
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "items"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,39}$"
+        },
+        "accountBinding": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "quotaRemaining": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkedAt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "profileId",
+        "accountBinding",
+        "quotaRemaining",
+        "checkedAt"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,39}$"
+        },
+        "authorizationUrl": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 16384
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "maxItems": 10
+        }
+      },
+      "required": [
+        "profileId",
+        "authorizationUrl",
+        "expiresAt",
+        "scopes"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,39}$"
+        },
+        "disabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "profileId",
+        "disabled"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,39}$"
+        },
+        "deleted": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+          },
+          "maxItems": 1000
+        },
+        "retained": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "profileId",
+        "deleted",
+        "retained"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,39}$"
+        },
+        "state": {
+          "enum": [
+            "connected",
+            "cancelled"
+          ]
+        }
+      },
+      "required": [
+        "profileId",
+        "state"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "items",
+        "nextCursor"
+      ],
+      "properties": {
+        "kind": {
+          "const": "archived-jobs"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 25,
+          "items": {
+            "$ref": "#/$defs/job"
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configured": {
+          "type": "boolean"
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,39}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "provider": {
+                "enum": [
+                  "directory",
+                  "google-drive",
+                  "onedrive"
+                ]
+              },
+              "maxBytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxTotalBytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "retentionCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "scopes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "maxItems": 10
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "provider",
+              "maxBytes",
+              "maxTotalBytes",
+              "retentionCount",
+              "disabled",
+              "scopes"
+            ]
+          },
+          "maxItems": 8
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+              },
+              "profileId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,39}$"
+              },
+              "kind": {
+                "enum": [
+                  "backup",
+                  "restore"
+                ]
+              },
+              "phase": {
+                "enum": [
+                  "pending",
+                  "snapshot",
+                  "sealing",
+                  "uploading",
+                  "verifying",
+                  "available",
+                  "downloading",
+                  "decrypting",
+                  "prepared",
+                  "paused",
+                  "failed"
+                ]
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "updatedAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalBytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "backupId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "dataSnapshotAt": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "restrictionSequence": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "restrictionObservedAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "preparedDirectory": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "failure": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "configuration",
+                      "authentication",
+                      "network",
+                      "quota",
+                      "integrity",
+                      "identity",
+                      "cancelled",
+                      "conflict",
+                      "unsupported",
+                      "interrupted"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "restrictionVerified": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "profileId",
+              "kind",
+              "phase",
+              "createdAt",
+              "updatedAt",
+              "bytes",
+              "totalBytes",
+              "backupId",
+              "dataSnapshotAt",
+              "restrictionSequence",
+              "restrictionObservedAt",
+              "preparedDirectory",
+              "failure",
+              "restrictionVerified"
+            ]
+          },
+          "maxItems": 100
+        },
+        "restrictionSequence": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "restrictionObservedAt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "restrictionError": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 500
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "archivedJobs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "configured",
+        "profiles",
+        "jobs",
+        "restrictionSequence",
+        "restrictionObservedAt"
+      ]
+    },
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "profileId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,39}$"
+        },
+        "kind": {
+          "enum": [
+            "backup",
+            "restore"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "pending",
+            "snapshot",
+            "sealing",
+            "uploading",
+            "verifying",
+            "available",
+            "downloading",
+            "decrypting",
+            "prepared",
+            "paused",
+            "failed"
+          ]
+        },
+        "createdAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updatedAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "totalBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "backupId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dataSnapshotAt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "restrictionSequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "restrictionObservedAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "preparedDirectory": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "failure": {
+          "anyOf": [
+            {
+              "enum": [
+                "configuration",
+                "authentication",
+                "network",
+                "quota",
+                "integrity",
+                "identity",
+                "cancelled",
+                "conflict",
+                "unsupported",
+                "interrupted"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "restrictionVerified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "profileId",
+        "kind",
+        "phase",
+        "createdAt",
+        "updatedAt",
+        "bytes",
+        "totalBytes",
+        "backupId",
+        "dataSnapshotAt",
+        "restrictionSequence",
+        "restrictionObservedAt",
+        "preparedDirectory",
+        "failure",
+        "restrictionVerified"
+      ]
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "createdAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dataSnapshotAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "restrictionSequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "restrictionObservedAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "object": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "size"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cipher": {
+          "const": "aes-256-gcm-scrypt-v1"
+        },
+        "scope": {
+          "const": "encrypted-closed-snapshot"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "id",
+        "createdAt",
+        "dataSnapshotAt",
+        "restrictionSequence",
+        "restrictionObservedAt",
+        "object",
+        "sha256",
+        "bytes",
+        "cipher",
+        "scope"
+      ]
+    }
+  }
+}

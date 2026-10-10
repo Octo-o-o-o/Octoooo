@@ -48,6 +48,27 @@ async function fixture(patch: Partial<DispatchGrantInput> = {}, onDisk = false) 
 }
 
 describe("personal durable dispatch foundation",()=>{
+  it("SayDo combined delivery checks every original grant and writes once",async()=>{
+    const f=await fixture();
+    const consume=(id:string)=>{f.service.enqueue(f.input(id));const permit=f.service.admit(id,f.host).permit!;const consumed=f.service.consumePermit(id,f.host,permit.token);return {id,host:f.host,binding:consumed.binding};};
+    const first=consume("source-data");f.renew();const second=consume("model-call");let writes=0;
+    const budget=f.service.inspectBudget(first.binding.grantId);
+    f.service.withConsumedDeliveries([first,second],()=>{writes++;});expect(writes).toBe(1);
+    expect(f.service.inspectBudget(first.binding.grantId)).toEqual(budget);
+    expect(()=>f.service.withConsumedDeliveries([first,first],()=>{writes++;})).toThrow("distinct");
+    expect(()=>f.service.withConsumedDeliveries([first,{...second,binding:{...second.binding,sessionId:"other"}}],()=>{writes++;})).toThrow("changed");
+    expect(()=>f.service.withConsumedDeliveries([first,{...second,host:{...f.host,connectionId:"foreign-node"}}],()=>{writes++;})).toThrow();
+    f.service.revokeGrant(second.binding.grantId,1);
+    expect(()=>f.service.withConsumedDeliveries([first,second],()=>{writes++;})).toThrow();expect(writes).toBe(1);
+  });
+  it("SayDo combined delivery rejects expired originals and foreign vault dispatches",async()=>{
+    const a=await fixture(),b=await fixture();
+    const consume=(f:typeof a,id:string)=>{f.service.enqueue(f.input(id));const permit=f.service.admit(id,f.host).permit!;return {id,host:f.host,binding:f.service.consumePermit(id,f.host,permit.token).binding};};
+    const first=consume(a,"a-source"),second=consume(b,"foreign-source");let writes=0;
+    expect(()=>a.service.withConsumedDeliveries([first,second],()=>{writes++;})).toThrow();
+    a.advance(30001);expect(()=>a.service.withConsumedDeliveries([first],()=>{writes++;})).toThrow("expired");expect(writes).toBe(0);
+  });
+
   it("UPGRADE.T05.214 future readonly observation cannot widen action authority after rollback", async () => {
     const f = await fixture(); f.service.enqueue(f.input());
     const before = f.service.inspectBudget(f.grant.id);

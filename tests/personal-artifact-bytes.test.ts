@@ -16,5 +16,7 @@ it("UPGRADE.T11.947 artifact viewer verifies size and hash before creating any u
   const prior=calls;await expect(artifactBytes(client,{...version,byteLength:artifactMemoryLimit+1},signal)).rejects.toThrow("32 MiB");expect(calls).toBe(prior);
   const aborted=new AbortController();aborted.abort();await expect(artifactBytes(client,version,aborted.signal)).rejects.toThrow("中断");
   for(const mime of ["text/html","image/svg+xml","text/markdown","text/csv"])expect(artifactPreviewKind(mime)).toBe("text");
-  for(const mime of ["application/pdf","application/vnd.ms-excel","application/javascript"])expect(artifactPreviewKind(mime)).toBe("unsupported");
+  expect(artifactPreviewKind("application/pdf")).toBe("pdf");
+  expect(artifactPreviewKind("application/vnd.openxmlformats-officedocument.wordprocessingml.document")).toBe("office");
+  for(const mime of ["application/vnd.ms-excel","application/javascript"])expect(artifactPreviewKind(mime)).toBe("unsupported");
 });

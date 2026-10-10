@@ -1,3 +1,7 @@
+import {personalSaydoBusinessDDL} from './personal-saydo-business-schema.js';
+import {migratePersonalFollowups} from './personal-followup-schema.js';
+import {migratePersonalMaintenance} from './personal-maintenance-schema.js';
+import {migratePersonalDeviceArtifacts} from "./personal-device-artifacts-schema.js";
 import {migratePersonalArtifacts,personalArtifactObjects} from "./personal-artifacts-schema.js";
 import {migrateOpenClawInvocations} from "./personal-openclaw-invocations-schema.js";
 import {migrateSaydoEvents} from './personal-saydo-event-schema.js';
@@ -22,7 +26,11 @@ import {detachRestoredUpgradeWatermark} from "../../upgrade-write-watermark.js";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+ {table:"personal_followup_compilers",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_maintenance_jobs",content:"encrypted_reference",restore:"quarantine"},
  ...personalArtifactObjects,
+ {table:"personal_device_artifact_grants",content:"encrypted_reference",restore:"quarantine"},
+ {table:"personal_mandate_responses",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_device_media_policies",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_device_media_policy_versions",content:"encrypted_reference",restore:"retain"},
  {table:"personal_device_media_sessions",content:"encrypted_reference",restore:"quarantine"},
@@ -32,6 +40,7 @@ export const personalObjects = [
  {table:"personal_device_input_submissions",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_device_grants",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_device_grant_versions",content:"encrypted_reference",restore:"retain"},
+  {table:"personal_backup_witness_stamp",content:"metadata_only",restore:"retain"},
   {table:"anyvia_upgrade_write_watermark",content:"metadata_only",restore:"quarantine"},
  ...personalWorkspaceObjects,
  {table:"personal_openclaw_history",content:"encrypted_reference",restore:"retain"},
@@ -59,6 +68,7 @@ export const personalObjects = [
  {table:"personal_mcp_families",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_mcp_tokens",content:"encrypted_reference",restore:"quarantine"},
 
+ {table:"personal_saydo_business_jobs",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_saydo_event_mappings",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_saydo_event_receipts",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_saydo_event_state",content:"metadata_only",restore:"retain"},
@@ -270,10 +280,11 @@ CREATE TRIGGER IF NOT EXISTS personal_data_context_identity BEFORE UPDATE ON per
   migratePersonalMcpIdentity(db);
   migratePersonalToolSchema(db);
   migrateSaydoEvents(db);
+  db.exec(personalSaydoBusinessDDL);
   migratePersonalArtifacts(db);
   migratePersonalWorkspace(db);
   migratePersonalAttention(db);
-  db.transaction(()=>{migratePersonalConnections(db);migrateProductConnections(db);migratePersonalDevices(db);migratePersonalDeviceMedia(db);}).immediate();
+  db.transaction(()=>{migratePersonalConnections(db);migrateProductConnections(db);migratePersonalDevices(db);migratePersonalDeviceMedia(db);migratePersonalDeviceArtifacts(db);}).immediate();
   db.transaction(()=>migrateAcpInvocations(db)).immediate();
   db.transaction(()=>migrateClaudeInvocations(db)).immediate();
   db.transaction(()=>migrateOpenCodeInvocations(db)).immediate();
@@ -500,6 +511,8 @@ CREATE TRIGGER IF NOT EXISTS personal_human_source_auth_page_update AFTER UPDATE
 CREATE TRIGGER IF NOT EXISTS personal_human_source_auth_page_delete AFTER DELETE ON personal_human_sources BEGIN UPDATE personal_human_state SET sequence=sequence+1 WHERE singleton=1; END;
 `);
   migrateMandateReviewSchema(db);
+  migratePersonalMaintenance(db);
+  migratePersonalFollowups(db);
     migratePersonalAuthMaintenance(db);
     migrateNativeStatus(db);
 
@@ -520,7 +533,7 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
   changes.anyvia_upgrade_write_watermark=detachRestoredUpgradeWatermark(db);
   const exists = (table: string) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table);
   if(exists("personal_openclaw_invocations"))changes.personal_openclaw_invocations=db.prepare("UPDATE personal_openclaw_invocations SET quarantined=1").run().changes;
-  for(const table of ["personal_saydo_event_mappings","personal_saydo_event_receipts"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
+  for(const table of ["personal_saydo_event_mappings","personal_saydo_event_receipts","personal_saydo_business_jobs"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
   if(exists("personal_opencode_invocations"))changes.personal_opencode_invocations=db.prepare("UPDATE personal_opencode_invocations SET quarantined=1").run().changes;
   if(exists("personal_claude_invocations"))changes.personal_claude_invocations=db.prepare("UPDATE personal_claude_invocations SET quarantined=1").run().changes;
   if(exists("personal_acp_invocations"))changes.personal_acp_invocations=db.prepare("UPDATE personal_acp_invocations SET quarantined=1").run().changes;
@@ -540,7 +553,7 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
   if(exists("personal_auth_credentials"))changes.personal_auth_credentials=db.prepare("UPDATE personal_auth_credentials SET active=0,revision=revision+1 WHERE active=1").run().changes;
   if(exists("personal_auth_ceremonies"))changes.personal_auth_ceremonies=db.prepare("UPDATE personal_auth_ceremonies SET state='quarantined'").run().changes;
   if(exists("personal_auth_gc_state"))changes.personal_auth_gc_state=db.prepare("UPDATE personal_auth_gc_state SET phase='reset',boundary='',error=NULL WHERE singleton=1").run().changes;
-  for(const table of ["personal_native_status_compilers","personal_native_status_attempts"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
+  for(const table of ["personal_followup_compilers","personal_maintenance_jobs","personal_device_artifact_grants","personal_mandate_responses","personal_native_status_compilers","personal_native_status_attempts"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
   if(exists("personal_connection_trials"))changes.personal_connection_trials=db.prepare("UPDATE personal_connection_trials SET quarantined=1 WHERE quarantined=0").run().changes;
   for(const table of ["personal_device_input_permissions","personal_device_input_submissions","personal_device_media_policies","personal_device_media_sessions"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1 WHERE quarantined=0`).run().changes;
   if(exists("personal_device_grants"))changes.personal_device_grants=db.prepare("UPDATE personal_device_grants SET quarantined=1 WHERE quarantined=0").run().changes;

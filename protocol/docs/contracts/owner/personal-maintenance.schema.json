@@ -1,0 +1,755 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-maintenance:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "enum": [
+            "prepared",
+            "running",
+            "completed",
+            "failed",
+            "unknown",
+            "cancelled"
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "providerId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "providerLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "modelId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "modelRevision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "templateVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "spaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "contextId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "recipientId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "caseId": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+            },
+            "contextDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "recordRevisions": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 20,
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "expiresAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "cost": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "subscription_request"
+                    },
+                    "maxRequests": {
+                      "const": 1
+                    },
+                    "amountUnknown": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "maxRequests",
+                    "amountUnknown"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "metered"
+                    },
+                    "currency": {
+                      "const": "USD"
+                    },
+                    "maxCostMicros": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "priceRevision": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "currency",
+                    "maxCostMicros",
+                    "priceRevision"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "providerId",
+            "providerLabel",
+            "modelId",
+            "modelRevision",
+            "templateVersion",
+            "spaceId",
+            "contextId",
+            "recipientId",
+            "caseId",
+            "contextDigest",
+            "recordRevisions",
+            "expiresAt",
+            "cost"
+          ]
+        },
+        "scopeDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "nodeId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "authorityEpoch": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "vaultGeneration": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "restrictionSequence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "nodeId",
+            "authorityEpoch",
+            "vaultGeneration",
+            "restrictionSequence"
+          ]
+        },
+        "caseRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "controlGeneration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "createdAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "updatedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "candidateIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+          },
+          "maxItems": 10
+        },
+        "dispatchId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          ]
+        },
+        "providerReceiptId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          ]
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "subscription_request"
+                    },
+                    "requests": {
+                      "const": 1
+                    },
+                    "amountUnknown": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "requests",
+                    "amountUnknown"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "metered"
+                    },
+                    "currency": {
+                      "const": "USD"
+                    },
+                    "costMicros": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "priceRevision": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "currency",
+                    "costMicros",
+                    "priceRevision"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "budget": {
+          "enum": [
+            "not_consumed",
+            "reserved_not_refunded"
+          ]
+        },
+        "failure": {
+          "enum": [
+            "none",
+            "provider_unknown",
+            "invalid_output",
+            "source_changed",
+            "cancelled"
+          ]
+        },
+        "quarantined": {
+          "type": "boolean"
+        },
+        "automaticApproval": {
+          "const": false
+        },
+        "sourceRecordsPreserved": {
+          "const": true
+        }
+      },
+      "required": [
+        "id",
+        "spaceId",
+        "caseId",
+        "revision",
+        "state",
+        "scope",
+        "scopeDigest",
+        "expected",
+        "caseRevision",
+        "controlGeneration",
+        "createdAt",
+        "updatedAt",
+        "candidateIds",
+        "dispatchId",
+        "providerReceiptId",
+        "cost",
+        "budget",
+        "failure",
+        "quarantined",
+        "automaticApproval",
+        "sourceRecordsPreserved"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+              },
+              "spaceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "caseId": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "state": {
+                "enum": [
+                  "prepared",
+                  "running",
+                  "completed",
+                  "failed",
+                  "unknown",
+                  "cancelled"
+                ]
+              },
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "providerId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "providerLabel": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "modelId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "modelRevision": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "templateVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "spaceId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "contextId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "recipientId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "caseId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                  },
+                  "contextDigest": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "recordRevisions": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 20,
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "expiresAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "cost": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "subscription_request"
+                          },
+                          "maxRequests": {
+                            "const": 1
+                          },
+                          "amountUnknown": {
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "maxRequests",
+                          "amountUnknown"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "metered"
+                          },
+                          "currency": {
+                            "const": "USD"
+                          },
+                          "maxCostMicros": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "priceRevision": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "currency",
+                          "maxCostMicros",
+                          "priceRevision"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "providerId",
+                  "providerLabel",
+                  "modelId",
+                  "modelRevision",
+                  "templateVersion",
+                  "spaceId",
+                  "contextId",
+                  "recipientId",
+                  "caseId",
+                  "contextDigest",
+                  "recordRevisions",
+                  "expiresAt",
+                  "cost"
+                ]
+              },
+              "scopeDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "nodeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "authorityEpoch": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "vaultGeneration": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "restrictionSequence": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "nodeId",
+                  "authorityEpoch",
+                  "vaultGeneration",
+                  "restrictionSequence"
+                ]
+              },
+              "caseRevision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "controlGeneration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "updatedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "candidateIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                },
+                "maxItems": 10
+              },
+              "dispatchId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                ]
+              },
+              "providerReceiptId": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                ]
+              },
+              "cost": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "subscription_request"
+                          },
+                          "requests": {
+                            "const": 1
+                          },
+                          "amountUnknown": {
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "requests",
+                          "amountUnknown"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "metered"
+                          },
+                          "currency": {
+                            "const": "USD"
+                          },
+                          "costMicros": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "priceRevision": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "currency",
+                          "costMicros",
+                          "priceRevision"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "budget": {
+                "enum": [
+                  "not_consumed",
+                  "reserved_not_refunded"
+                ]
+              },
+              "failure": {
+                "enum": [
+                  "none",
+                  "provider_unknown",
+                  "invalid_output",
+                  "source_changed",
+                  "cancelled"
+                ]
+              },
+              "quarantined": {
+                "type": "boolean"
+              },
+              "automaticApproval": {
+                "const": false
+              },
+              "sourceRecordsPreserved": {
+                "const": true
+              }
+            },
+            "required": [
+              "id",
+              "spaceId",
+              "caseId",
+              "revision",
+              "state",
+              "scope",
+              "scopeDigest",
+              "expected",
+              "caseRevision",
+              "controlGeneration",
+              "createdAt",
+              "updatedAt",
+              "candidateIds",
+              "dispatchId",
+              "providerReceiptId",
+              "cost",
+              "budget",
+              "failure",
+              "quarantined",
+              "automaticApproval",
+              "sourceRecordsPreserved"
+            ]
+          },
+          "maxItems": 64
+        },
+        "runtimeAvailable": {
+          "type": "boolean"
+        },
+        "automaticApproval": {
+          "const": false
+        }
+      },
+      "required": [
+        "jobs",
+        "runtimeAvailable",
+        "automaticApproval"
+      ]
+    }
+  ]
+}

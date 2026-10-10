@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-mandate-response-compile:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+    },
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+    },
+    "spaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "expiresAt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "enum": [
+            "answer_confirmed",
+            "choose_within_mandate"
+          ]
+        },
+        "purpose": {
+          "enum": [
+            "mandate_exact_native_answer",
+            "mandate_exact_native_choice"
+          ]
+        },
+        "compiledActionRef": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+        },
+        "maxCostMicros": {
+          "const": 0
+        },
+        "workUnits": {
+          "const": 1
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "purpose",
+        "compiledActionRef",
+        "maxCostMicros",
+        "workUnits"
+      ]
+    },
+    "effectPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "enum": [
+            "item/commandExecution/requestApproval",
+            "item/fileChange/requestApproval",
+            "item/tool/requestUserInput"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "recipient": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "nativeMethod": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "originalRequest": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "originalItem": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "response": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "selection": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "allowedPriority": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "nativeMethod",
+            "originalRequest",
+            "originalItem",
+            "response",
+            "selection",
+            "allowedPriority"
+          ]
+        }
+      },
+      "required": [
+        "operation",
+        "target",
+        "recipient",
+        "parameters"
+      ]
+    },
+    "actor": {
+      "const": "representative"
+    },
+    "state": {
+      "const": "compiled_not_authorized"
+    }
+  },
+  "required": [
+    "id",
+    "caseId",
+    "spaceId",
+    "expiresAt",
+    "action",
+    "effectPresentation",
+    "actor",
+    "state"
+  ]
+}

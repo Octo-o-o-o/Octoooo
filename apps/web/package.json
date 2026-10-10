@@ -22,7 +22,8 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "@anyvia/contracts": "workspace:*",
-    "@simplewebauthn/browser": "14.0.0"
+    "@simplewebauthn/browser": "14.0.0",
+    "pdfjs-dist": "6.4.299"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

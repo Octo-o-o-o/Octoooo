@@ -129,70 +129,170 @@
           "maximum": 9007199254740991
         },
         "source": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "const": "owner_import"
-            },
-            "control": {
-              "const": "unverified"
-            },
-            "caseId": {
-              "anyOf": [
-                {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "owner_import"
+                },
+                "control": {
+                  "const": "unverified"
+                },
+                "caseId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "threadId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "turnId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "producer": {
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 200
                 },
-                {
-                  "type": "null"
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
                 }
+              },
+              "required": [
+                "kind",
+                "control",
+                "caseId",
+                "threadId",
+                "turnId",
+                "producer",
+                "sourceId"
               ]
             },
-            "threadId": {
-              "anyOf": [
-                {
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "agent_output"
+                },
+                "control": {
+                  "const": "verified"
+                },
+                "caseId": {
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 200
                 },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "turnId": {
-              "anyOf": [
-                {
+                "threadId": {
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 200
                 },
-                {
-                  "type": "null"
+                "turnId": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  ]
+                },
+                "producer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "instanceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "runtimeInstanceEpoch": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "connectionEpoch": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "accountBindingId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "invocationId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
                 }
+              },
+              "required": [
+                "kind",
+                "control",
+                "caseId",
+                "threadId",
+                "turnId",
+                "producer",
+                "sourceId",
+                "connectionId",
+                "instanceId",
+                "runtimeInstanceEpoch",
+                "connectionEpoch",
+                "accountBindingId",
+                "invocationId"
               ]
-            },
-            "producer": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "sourceId": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
             }
-          },
-          "required": [
-            "kind",
-            "control",
-            "caseId",
-            "threadId",
-            "turnId",
-            "producer",
-            "sourceId"
           ]
         },
         "storage": {
@@ -222,6 +322,177 @@
         "storage",
         "access",
         "retention"
+      ]
+    },
+    "agentOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outputId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1073741824
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "agent_output"
+            },
+            "control": {
+              "const": "verified"
+            },
+            "caseId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "threadId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "turnId": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              ]
+            },
+            "producer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "sourceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "connectionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "instanceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "runtimeInstanceEpoch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "connectionEpoch": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "accountBindingId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "invocationId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "kind",
+            "control",
+            "caseId",
+            "threadId",
+            "turnId",
+            "producer",
+            "sourceId",
+            "connectionId",
+            "instanceId",
+            "runtimeInstanceEpoch",
+            "connectionEpoch",
+            "accountBindingId",
+            "invocationId"
+          ]
+        },
+        "revisionOf": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "artifactId": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                },
+                "versionId": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "artifactId",
+                "versionId",
+                "sha256"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "outputId",
+        "spaceId",
+        "fileName",
+        "mimeType",
+        "byteLength",
+        "sha256",
+        "source",
+        "revisionOf"
       ]
     }
   },
@@ -330,6 +601,98 @@
       "required": [
         "deleted",
         "filesRetained"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outputs": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/agentOutput"
+          }
+        }
+      },
+      "required": [
+        "outputs"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "dispatchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "accepted",
+            "unknown"
+          ]
+        },
+        "threadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "approval": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "enum": [
+                "opencode",
+                "openclaw",
+                "acp"
+              ]
+            },
+            "previewDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "prompt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16384
+            },
+            "maxCostMicros": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "costUnit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "expiresAt": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "provider",
+            "previewDigest",
+            "prompt",
+            "maxCostMicros",
+            "costUnit",
+            "expiresAt"
+          ]
+        }
+      },
+      "required": [
+        "requestId",
+        "dispatchId",
+        "state",
+        "threadId"
       ]
     }
   ]

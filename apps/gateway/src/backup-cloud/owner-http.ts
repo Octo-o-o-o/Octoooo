@@ -1,0 +1,15 @@
+import type {PersonalCloudBackup} from './service.js';
+import {BackupFailure} from './types.js';
+import {assertOnlyKeys,requireObject,requireText,HttpError} from '../gateway/validation.js';
+export async function personalBackupHttp(method:string,url:URL,c:{owner():void;backup:PersonalCloudBackup|null;readJson():Promise<unknown>;reply(status:number,body:unknown):void;origin:string}){
+ c.owner();const service=c.backup;if(!service){if(method==='GET'&&!url.search){c.reply(200,{configured:false,profiles:[],jobs:[],restrictionSequence:null,restrictionObservedAt:null});return true;}throw new HttpError(503,'此节点尚未配置独立备份目标');}
+ try{if(method==='GET'){if(!url.search){c.reply(200,service.status());return true;}if(url.searchParams.get('history')==='true'){if([...url.searchParams.keys()].some(k=>!['history','after'].includes(k)||url.searchParams.getAll(k).length!==1))throw new HttpError(400,'备份查询无效');c.reply(200,service.history(url.searchParams.get('after')??''));return true;}if([...url.searchParams.keys()].some(k=>!['profileId','catalog'].includes(k)||url.searchParams.getAll(k).length!==1)||url.searchParams.get('catalog')!=='true')throw new HttpError(400,'备份查询无效');c.reply(200,{items:await service.catalog(requireText(url.searchParams.get('profileId'),'profileId',40))});return true;}
+  if(method!=='POST'||url.search)throw new HttpError(405,'备份操作需要POST');const b=requireObject(await c.readJson());c.owner();let result:unknown;
+  if(['authorize','probe','disconnect','enable-directory','prune'].includes(String(b.action))){assertOnlyKeys(b,['action','profileId']);const id=requireText(b.profileId,'profileId',40);result=b.action==='authorize'?service.authorize(id,c.origin):b.action==='probe'?await service.probe(id):b.action==='disconnect'?await service.disconnect(id):b.action==='enable-directory'?service.enableDirectory(id):await service.prune(id);}
+  else if(b.action==='backup'||b.action==='restore'){assertOnlyKeys(b,b.action==='backup'?['action','profileId','phrase']:['action','profileId','phrase','backupId']);result=await service.start(requireText(b.profileId,'profileId',40),requireText(b.phrase,'phrase',1024),b.action==='restore'?requireText(b.backupId,'backupId',40):undefined);}
+  else if(b.action==='resume'){assertOnlyKeys(b,['action','id','phrase']);result=await service.resume(requireText(b.id,'id',40),requireText(b.phrase,'phrase',1024));}
+  else if(b.action==='pause'){assertOnlyKeys(b,['action','id']);result=await service.pause(requireText(b.id,'id',40));}
+  else if(b.action==='oauth-callback'){assertOnlyKeys(b,['action','state','code','error']);result=await service.callback(requireText(b.state,'state',200),typeof b.code==='string'?b.code:'',typeof b.error==='string'?b.error:null,AbortSignal.timeout(30000));}
+  else throw new HttpError(400,'未知的备份操作');c.reply(200,result);return true;
+ }catch(error){if(error instanceof BackupFailure)throw new HttpError(error.kind==='configuration'?400:error.kind==='authentication'?409:error.kind==='conflict'||error.kind==='identity'?409:error.kind==='quota'?413:502,error.message);throw error;}
+}

@@ -22,6 +22,8 @@ export interface SaydoEventMapping extends SaydoEventMappingInput {revision:numb
 interface MappingRow{id:string;space_id:string;case_id:string;object_id:string;revision:number;state:string;erased:number;quarantined:number}
 interface ReceiptRow{id:string;space_id:string;case_id:string;mapping_id:string;object_id:string;connection_instance:string;operation_id:string;effect_digest:string;source_sequence:number;receipt_digest:string;erased:number;quarantined:number}
 export interface SaydoEventObservation {id:string;spaceId:string;caseId:string;mappingId:string;connectionId:string;instanceId:string;peerIdentity:PersonalContextPeerIdentity;effect:PersonalContextEventEffect;receivedAt:number;receiptDigest:string;source:'saydo';ownerVerified:false}
+export type SaydoSyncOutcome={state:'empty';acknowledgedSequence:number}|{state:'blocked_unknown';operationId:string}|{state:'acknowledged';observationId:string;receiptDigest:string};
+export interface SaydoSyncWindow {state:'window_ended';polls:number;acknowledged:number;last:SaydoSyncOutcome|null}
 interface Attempt {mappingId:string;stopped:boolean;pipe?:Win32PersonalPipe;transport?:PersonalContextWindowsTransport;done:Promise<void>;resolve():void}
 interface Session {mapping:SaydoEventMapping;attempt:Attempt;signal:AbortSignal;peerRevision:number;peerDigest:string}
 /** 只有本服务真实握手后才mint私有句柄；HTTP无法提交effect或自报认证。 */
@@ -73,23 +75,30 @@ export class PersonalSaydoEvents {
   const o:SaydoEventObservation={id,spaceId:m.spaceId,caseId:m.caseId,mappingId:m.id,connectionId:m.connectionId,instanceId:m.instanceId,peerIdentity:structuredClone(m.peerIdentity),effect:e,receivedAt:time,receiptDigest,source:'saydo',ownerVerified:false};this.vault.writeCaseObject(m.spaceId,'case-revision:saydo-event:'+id,1,o);
   this.db.prepare('INSERT INTO personal_saydo_event_receipts(id,space_id,case_id,mapping_id,object_id,connection_instance,operation_id,effect_digest,source_sequence,receipt_digest) VALUES(?,?,?,?,?,?,?,?,?,?)').run(id,m.spaceId,m.caseId,m.id,'case-revision:saydo-event:'+id,m.instanceId,e.operationId,e.payloadDigest,e.payload.commitSequence,receiptDigest);this.audit('saydo.event_received',id,1,time);return o;
  });}
- async syncOne(space:string,id:string,revision:number,expected:PersonalWriteBoundary,signal?:AbortSignal,assertOwner:()=>void=()=>{}){
+ async syncOne(space:string,id:string,revision:number,expected:PersonalWriteBoundary,signal?:AbortSignal,assertOwner:()=>void=()=>{}){return this.syncSession(space,id,revision,expected,signal,assertOwner);}
+ /** 本人明确启动的有界同步；同一握手内轮询，结束后不自动重连。 */
+ async syncWindow(space:string,id:string,revision:number,expected:PersonalWriteBoundary,signal?:AbortSignal,assertOwner:()=>void=()=>{}){return this.syncSession(space,id,revision,expected,signal,assertOwner,true);}
+ private async syncSession(space:string,id:string,revision:number,expected:PersonalWriteBoundary,signal:AbortSignal|undefined,assertOwner:()=>void,continuous=false){
   if(signal?.aborted)fail('事件读取已取消');if(this.disposed||this.cleanupFailures.length)fail('事件服务清理状态未确认');if(this.attempts.has(id)||this.attempts.size>=4)throw new ClientError('事件读取正在进行',409);
   const m=this.tx(time=>{this.vault.assertOwnerWriteBoundary(expected);const {m}=this.load(space,id);if(m.revision!==revision||!equal(m.expected,expected))fail('事件映射原版本已变化');this.current(m,time);return m;});
   const lease=this.connections.acquireScopedLease(space,m.connectionId,m.connectionRevision,m.expected);let resolve!:()=>void;const done=new Promise<void>(r=>{resolve=r;}),a:Attempt={mappingId:id,stopped:false,done,resolve};this.attempts.set(id,a);
-  const abort=()=>this.stopAttempt(a);signal?.addEventListener('abort',abort,{once:true});lease.signal.addEventListener('abort',abort,{once:true});let handle:object|undefined,failure:unknown,result:unknown;
+  const abort=()=>this.stopAttempt(a);signal?.addEventListener('abort',abort,{once:true});lease.signal.addEventListener('abort',abort,{once:true});let handle:object|undefined,failure:unknown,result:SaydoSyncOutcome|SaydoSyncWindow|undefined;
   let originalPeer:ReturnType<SaydoPeerRegistry['read']>|undefined;
   const guard=()=>{assertOwner();if(a.stopped||signal?.aborted||lease.signal.aborted)fail('事件原会话已取消');const peer=this.tx(time=>this.current(m,time));if(originalPeer&&(peer.revision!==originalPeer.revision||peer.descriptorDigest!==originalPeer.descriptorDigest))fail('事件原会话描述已变化');return peer;};
-  const timer=setTimeout(abort,30000);timer.unref();let opening=false;
+  const started=performance.now(),windowDeadline=started+(continuous?120000:30000);let lastTick=started;
+  const windowCurrent=()=>{const at=performance.now();if(!Number.isFinite(at)||at<lastTick||at>=windowDeadline)fail('事件同步窗口已结束');lastTick=at;guard();};
+  const timer=setTimeout(abort,continuous?125000:30000);timer.unref();let opening=false;
   try{
    const peer=guard();originalPeer=peer;opening=true;a.pipe=await openWin32PersonalPipe(peer.descriptor.endpoint);opening=false;guard();
    if(!equal(a.pipe.assertCurrent().peer,peer.descriptor.local))fail('事件对端进程身份已变化');
    a.transport=await this.keys.establishSession(space,m.connectionId,m.connectionRevision,m.expected,a.pipe,{identity:peer.descriptor.identity,bootEpoch:randomBytes(32).toString('base64url'),expectedPeerBootEpoch:peer.descriptor.bootEpoch,peerKey:createPublicKey(peer.publicKey)});guard();
    handle={};this.handles.set(handle,{mapping:m,attempt:a,signal:lease.signal,peerRevision:peer.revision,peerDigest:peer.descriptorDigest});const authenticated=handle;
-   const client=new SaydoEventClient(a.transport,m.peerIdentity,()=>{this.tx(time=>{this.session(authenticated,time);});});
+   const client=new SaydoEventClient(a.transport,m.peerIdentity,()=>{windowCurrent();this.tx(time=>{this.session(authenticated,time);});});
    const writer=(commit:()=>void)=>this.tx(time=>{assertOwner();this.session(authenticated,time);commit();});
    const query={method:'event/poll' as const,mappingId:m.sourceMappingId,mappingRevision:m.sourceMappingRevision,streamEpoch:m.streamEpoch};
-   const polled=await client.poll(query,writer);guard();
+   const outcomes:SaydoSyncOutcome[]=[];
+   for(let iteration=0;iteration<(continuous?100:1);iteration++){
+   windowCurrent();const polled=await client.poll(query,writer);guard();
    if(polled.kind==='empty'){if(polled.acknowledgedSequence<m.initialSequence)fail('事件源游标回退');result={state:'empty',acknowledgedSequence:polled.acknowledgedSequence};}
    else{
     const observation=polled.kind==='effect'?this.accept(authenticated,polled.effect):this.tx(time=>{this.session(authenticated,time);const row=this.db.prepare('SELECT * FROM personal_saydo_event_receipts WHERE connection_instance=? AND operation_id=?').get(m.instanceId,polled.operationId) as ReceiptRow|undefined;if(!row)return null;const o=this.receipt(row,m);if(o.effect.payloadDigest!==polled.payloadDigest||o.effect.payload.commitSequence!==polled.commitSequence)fail('未知事件原回执不匹配');return o;});
@@ -100,6 +109,13 @@ export class PersonalSaydoEvents {
      result={state:'acknowledged',observationId:observation.id,receiptDigest:observation.receiptDigest};
     }
    }
+   if(!continuous)break;
+   if(!result)throw Error('saydo_event_sync_result_missing');
+   outcomes.push(result);
+   if(result.state==='blocked_unknown'||iteration===99||performance.now()+2250>=windowDeadline)break;
+   await new Promise<void>((resolve,reject)=>{const cancel=()=>{clearTimeout(wait);signal?.removeEventListener('abort',cancel);lease.signal.removeEventListener('abort',cancel);reject(Error('saydo_event_sync_cancelled'));};const wait=setTimeout(()=>{signal?.removeEventListener('abort',cancel);lease.signal.removeEventListener('abort',cancel);resolve();},1000);signal?.addEventListener('abort',cancel,{once:true});lease.signal.addEventListener('abort',cancel,{once:true});if(signal?.aborted||lease.signal.aborted)cancel();});
+   }
+   if(continuous)result={state:'window_ended',polls:outcomes.length,acknowledged:outcomes.filter(x=>x.state==='acknowledged').length,last:outcomes.at(-1)??null};
   }catch(error){failure=error;if(opening&&!a.pipe)this.cleanupFailures.push(error);}
   finally{
    if(handle)this.handles.delete(handle);a.stopped=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);lease.signal.removeEventListener('abort',abort);
