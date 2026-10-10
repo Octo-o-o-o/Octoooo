@@ -285,6 +285,19 @@
                     ]
                   }
                 }
+              },
+              "allowedParts": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "text",
+                    "transcript",
+                    "image"
+                  ]
+                }
               }
             }
           }
@@ -343,6 +356,101 @@
         },
         "execution": {
           "const": "not_attested"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "permissionId",
+        "draftId",
+        "draftRevision",
+        "options",
+        "nextAfter"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "permissionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "draftId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "draftRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "options": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "digest",
+              "expiresAt",
+              "recipientId",
+              "instanceEpoch",
+              "processingPurpose",
+              "byteLength"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "expiresAt": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "recipientId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "instanceEpoch": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "processingPurpose": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "byteLength": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        },
+        "nextAfter": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     }

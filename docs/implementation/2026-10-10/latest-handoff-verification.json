@@ -1,0 +1,12 @@
+{
+  "main": "b14e5b1043fd31a820ef362b4643e7fbab114c07",
+  "remoteChanges": "two documentation files only",
+  "saydoRemoteBranch": "codex/anyvia-w10-20261010",
+  "saydoRemoteSHA": "8c0e067b3458369ce33a234c3879e309e5fee1fa",
+  "saydoMainSHA": "e0bd7bfc50146650d4192d156fe1c527d53099f8",
+  "zipCount": 112,
+  "zipFailures": [],
+  "lfsPull": "pass",
+  "lfsFsck": "pass",
+  "windowsLocalInventory": "reported by Windows audit; not independently re-enumerated on Mac"
+}

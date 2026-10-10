@@ -1,0 +1,58 @@
+{
+  "base": "b14e5b1043fd31a820ef362b4643e7fbab114c07",
+  "sourceHashes": {
+    "scripts/prepare-opencode-mac.py": "14e32ac5677077f08761ccff0b8cc372b02103723cd717409e5aa6f87e01fbb3",
+    "tests/helpers/native-provider-binaries.ts": "b93d5bc3d7fc4600868d3cb071a6c48d27877755dbea647341f7e7acd062f6ee",
+    "tests/helpers/owner-navigation.ts": "f2758522ca5841f8d0fbcc5b0070f26553e9968fdc79e2bf4040e6a446358fac",
+    "tests/macos-setup.ts": "d5cfcfeb59b42fddff7fe2fe49efff3a3a8b52bb06b362d04a112d72ce1fdf48",
+    "tests/opencode-owned-process-native.test.ts": "3fddb5992e99599197ba06fa32bd5468e278ac1f984cf781c509b3b621619977",
+    "IMPLEMENTATION-STATUS.md": "e4f9baaecb0b468d1a1658eee711234d36678f508ddc31d4633c8fe831954fc8",
+    "apps/gateway/src/adapters/opencode-owned-process.ts": "67e3cfbb942acb0d17deed88cec02790f74c0f2487564606a2735bc30064c0ff",
+    "apps/gateway/src/adapters/sqlite/personal-os-local-unlock.ts": "be0fd3c6389f1a2a22cb687c9a04e38f2869728cd819f674c701b1666f30d9dc",
+    "apps/gateway/src/gateway/personal-claude-runtime.ts": "7687e9d4c68de474dfc129aa1bc8f0848ae6bef25f3b02a005b1f207c5dd96cc",
+    "apps/gateway/src/gateway/personal-opencode-runtime.ts": "0ee3c669dbbe15318760b9d5a029e4b9d2200187c583a4df13a4b4100d38b059",
+    "apps/web/src/owner/main.tsx": "48dab2627aa514e484df1e569f44e8852d5345535ef264d0003cf73d11d428e4",
+    "apps/web/src/owner/personal.tsx": "bd70403454fac0175fb2d1ce2189d3f2840b5ec7fb3026f9b2a73ce8cf64b623",
+    "pnpm-workspace.yaml": "72f44986729b95b21641a9f9c5759ec1da2eba40a5609a503a255b8864c1e2fa",
+    "tests/acp-connections-http.test.ts": "5451e7efefcbd617cfb84b7a4979b7082c749da7d377c61f7b6255f819a0b2e4",
+    "tests/claude-sdk-claude-connections-http.test.ts": "d53d0df3ee3a2cff128c4b481ec41906b9f6130c54cc5dc83934838549ee951b",
+    "tests/claude-sdk-native-startup.test.ts": "4720f654d1340aaf9bd29112ba65cd4da5abade874069de3ceaafee9d21d5e21",
+    "tests/claude-sdk-owned-runtime.test.ts": "b01f343d86600a6eee38b5ebd4bdce82044758867198c4501b5ee5a0c6b6720a",
+    "tests/claude-sdk-owner-fixture.ts": "48f6717c412f2b8dc3ad1563517b2e1ce07c940efda75f77fc6a7fd7cd99a8ae",
+    "tests/opencode-linux-owner-model-fixture.ts": "950afbe558c1197c0ea908e783a58a2f66fe0458e36842cb04ef5c948e24ed68",
+    "tests/opencode-task-native-fixture.ts": "934a75490ebb7c707cc403af6c216d93b8b9b146ad92ada342ebcf3a85b82b4b",
+    "tests/opencode-task-owner-default-fixture.ts": "3b7185c3b3d286273e347b35a881accddd4eb9123c4c1761c017aa027276927d",
+    "tests/opencode-task-owner-http.test.ts": "495f83ee9046a710ae240e7ece0d4f4d54536f44a8402e1e9c66707bd48ebd2b",
+    "tests/opencode-task-owner-protocol-fixture.ts": "a01272e398e29a0d48d6cc364ff2f67192aa6524d915272d2fec3d788fb87c0d",
+    "tests/personal-attachments-ui.test.ts": "5fedfbd5bafe8ce5c46987138a8a5a4e4cd17b59f1288e7631c7c025cbc3a596",
+    "tests/personal-key-rotation-attachments.test.ts": "691ff1401a07fcd3bd9c251aacc4cf211536dd1ffd7773ef6b715eddabdda10b",
+    "tests/personal-key-rotation-http.test.ts": "0240b86c4b469d7d1fe52296d4b6621600c9deee3ff6b2dcd57456ada71072ad",
+    "tests/personal-locked-poll-ui.test.ts": "5ab7f8dc609b15dc907b0fceabd5471889c6f7fd35e980827f41bdf1d5f1925d",
+    "tests/personal-vault-ui.test.ts": "95f56190b583a051d1f1359d0d738d76dab946746ef09863fde96ccaf75d10b1",
+    "tests/upgrade-runtime-manifest.test.ts": "6841288c0370e625bd4ba896b106ae9458c5a18cc793ee6f7fccd856983a4468",
+    "tests/web-products.test.ts": "30eb8c93b27aac53b0a29ec796b8c035b96bfad22c3074b181bfaf091656a165",
+    "vitest.browser.config.ts": "49407b60fee0f20b1d6c170c5d2f1ef3f475d75e115c56561fae39299e6c2f49",
+    "vitest.config.ts": "b29d4374507b1299b8ae6426fd2e215a977fe1f36ec0a6e8518dabe07f652866"
+  },
+  "node": {
+    "passed": 2198,
+    "skipped": 55
+  },
+  "tooling": {
+    "passed": 311
+  },
+  "smoke": {
+    "passed": 1
+  },
+  "native": {
+    "passed": 9
+  },
+  "chromium": {
+    "passed": 154,
+    "skipped": 4
+  },
+  "e2e": "passed",
+  "gateEvidence": "mac-platform-full-gate-throttle.log through native, mac-browser-e2e.log for final browser/E2E after two browser fixture changes",
+  "singleGateFullFinal": "not yet rerun as one command after final test-only changes",
+  "remaining": "four candidate groups unintegrated; Firefox/WebKit not yet run; real accounts/devices/platforms remain unverified"
+}

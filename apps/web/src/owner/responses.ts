@@ -1,9 +1,15 @@
 import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contracts/browser/owner";
 
 export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
+  if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/artifacts")return "personal-artifacts";
+  if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/saydo-events")return "personal-saydo-events";
+  if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/attention-policy")return "personal-attention-policy";
+  if(method==="GET"&&path==="/v3/owner/personal/attention-inbox")return "personal-attention-inbox";
   if(method==="POST"&&path==="/v3/owner/personal/connections/saydo")return "personal-saydo-connection";
+  if(method==="POST"&&path==="/v3/owner/personal/device-media")return "personal-device-media";
   if(method==="POST"&&path==="/v3/owner/personal/device-input")return "personal-device-input";
   if(method==="POST"&&path==="/v3/owner/personal/device-access")return "personal-device-access";
+  if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/openclaw-invocations")return "personal-openclaw-invocations";
   if((method==="GET"||method==="POST")&&path==="/v3/owner/personal/opencode-invocations")return "personal-opencode-invocations";
   if(method==="POST"&&path==="/v3/owner/personal/claude-invocations")return "personal-claude-invocations";
   if(method==="GET"&&path==="/v3/owner/personal/onboarding-trials")return "personal-onboarding-trials";
@@ -111,6 +117,13 @@ export function validOwnerResponse(kind: OwnerHttpContract, path: string, value:
   if (!validOwnerHttpContract(kind, value)) return false;
   const body = value as Record<string, unknown>;
   const segments = path.split("/");
+  if(kind==="personal-saydo-events"){
+    if(typeof input!=="string")return 'mappings' in body||'items' in body;
+    const request=JSON.parse(input) as Record<string,unknown>;
+    if(request.action==='sync')return ['empty','blocked_unknown','acknowledged'].includes(String(body.state));
+    const mapping=body.mapping as {id?:unknown;state?:unknown}|undefined;
+    return !!mapping&&(request.action==='register'?mapping.id===(request.mapping as {id?:unknown})?.id:request.action==='revoke'&&mapping.id===request.id&&mapping.state==='revoked');
+  }
   if(kind==="personal-saydo-connection"){
     if(typeof input!=="string")return false;
     const request=JSON.parse(input) as Record<string,unknown>;

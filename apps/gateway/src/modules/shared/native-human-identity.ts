@@ -18,6 +18,11 @@ export function nativeHumanSourceIdentity(registrationId: string, value: unknown
   const id = ref.requestId;
   if (!(typeof id === "string" && id && id.length <= 256) && !(typeof id === "number" && Number.isSafeInteger(id))) throw new Error("Invalid native JSON-RPC request ID");
   positive(ref.revision);
+  if (ref.protocol === "openclaw-gateway") {
+    if(typeof id!=="string"||["threadId","turnId","itemId","toolCallId","toolUseId","local","sessionId"].some(k=>k in ref))throw new Error("OpenClaw must retain its actual nullable native identity");
+    const nativeSession=ref.nativeSessionId===null?null:text(ref.nativeSessionId,256);
+    return ["human-openclaw-v1",registrationId,epoch,"string",id,text(ref.bootId,256),text(ref.socketConnectionId,256),text(ref.deviceId,256),text(ref.sessionKey,256),nativeSession,text(ref.runId,256)];
+  }
   if (ref.protocol === "opencode-server") {
     if(typeof id!=="string"||!["permission","question"].includes(String(ref.kind))||["threadId","turnId","itemId","toolCallId","toolUseId","local"].some(k=>k in ref))throw new Error("OpenCode must retain only its actual native identity");
     const session=text(ref.sessionId,200);if(!/^ses[a-zA-Z0-9_-]*$/.test(session)||!(ref.kind==="permission"?/^per[a-zA-Z0-9_-]*$/:/^que[a-zA-Z0-9_-]*$/).test(id))throw new Error("OpenCode native ID invalid");
@@ -37,12 +42,14 @@ export function nativeHumanSourceIdentity(registrationId: string, value: unknown
 }
 export function nativeHumanSession(value: unknown): string {
   const ref = object(value);
+  if (ref.protocol === "openclaw-gateway") return text(ref.sessionKey,256);
   if (ref.protocol === "acp-v1" || ref.protocol === "claude-agent-sdk" || ref.protocol === "opencode-server") return text(ref.sessionId);
   if (ref.protocol !== undefined && ref.protocol !== "codex-app-server") throw new Error("Unsupported native identity protocol");
   return text(ref.threadId);
 }
 export function humanBindingSession(value: unknown): string {
   const binding = object(value);
+  if (binding.protocol === "openclaw-gateway") return text(binding.nativeSessionKey,256);
   if (binding.protocol === "acp-v1" || binding.protocol === "claude-agent-sdk" || binding.protocol === "opencode-server") return text(binding.nativeSessionId, 256);
   if (binding.protocol !== undefined && binding.protocol !== "codex-app-server") throw new Error("Unsupported native binding protocol");
   return text(binding.threadId);
@@ -60,6 +67,8 @@ export function assertNativeHumanCanonical(registrationId: string, canonical: st
     reconstructed=nativeHumanSourceIdentity(registrationId,{...common,protocol:"claude-agent-sdk",sessionId:value[5],toolUseId:value[6],local:{invocationId:value[7]}});
   } else if(value[0] === "human-opencode-v1" && value.length === 7) {
     reconstructed=nativeHumanSourceIdentity(registrationId,{...common,protocol:"opencode-server",sessionId:value[5],kind:value[6]});
+  } else if(value[0] === "human-openclaw-v1" && value.length === 11) {
+    reconstructed=nativeHumanSourceIdentity(registrationId,{...common,protocol:"openclaw-gateway",bootId:value[5],socketConnectionId:value[6],deviceId:value[7],sessionKey:value[8],nativeSessionId:value[9],runId:value[10]});
   } else throw new Error("Invalid fixed native source suppression input");
   if (JSON.stringify(reconstructed) !== canonical) throw new Error("Native source canonical identity mismatch");
 }

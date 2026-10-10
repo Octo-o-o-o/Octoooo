@@ -1,16 +1,16 @@
+import {openCodeTestBinary} from "./helpers/native-provider-binaries.js";
 import {compileOpenCodeModelTarget,openCodeTargetDigest} from '../apps/gateway/src/modules/shared/opencode-model-target.js';
 import {createServer,type ServerResponse} from "node:http";
 import {randomUUID} from "node:crypto";
 import {resolve,join} from "node:path";
-import {readFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 import {Gateway} from "../apps/gateway/src/gateway.js";
-import {ensurePrivateDirectory,writePrivateFileExclusive} from "../apps/gateway/src/private-fs.js";
+import {ensurePrivateDirectory} from "../apps/gateway/src/private-fs.js";
 import {OpenCodeOwnedHttp} from "../apps/gateway/src/adapters/opencode-owned-http.js";
 /** Independent software wire peer, not a vendor account or OS isolation attestation. */
 export async function ownerProtocolFixture(transport:"node"|"fastify"="node",web=false){
  const root=resolve("artifacts/w09-opencode-linux-scope-development/protocol-fixtures",randomUUID());ensurePrivateDirectory(root);
- const executable=join(root,"opencode.exe");writePrivateFileExclusive(executable,readFileSync(resolve("artifacts/w09-server-connectors-development/official/opencode-windows-x64/package/bin/opencode.exe")));
+ const executable=openCodeTestBinary();
  let session="",pending=false,active=true;const writes:Array<{path:string;body:unknown}>=[],streams=new Set<ServerResponse>();
  const server=createServer((req,res)=>{const path=new URL(req.url!,"http://localhost").pathname;if(req.method==="GET"&&path==="/api/event"){res.writeHead(200,{"Content-Type":"text/event-stream"});res.write(": ready\n\n");streams.add(res);res.on("close",()=>streams.delete(res));return;}res.setHeader("Content-Type","application/json");if(req.method==="GET"){if(path.endsWith("/permission")){res.end(JSON.stringify({data:[]}));return;}if(path.endsWith("/question")){res.end(JSON.stringify({data:pending?[{id:"que_software",sessionID:session,questions:[{question:"Original software question",header:"Choose",options:[{label:"A",description:"first"},{label:"B",description:"second"}],multiple:false,custom:true}]}]:[]}));return;}if(path.endsWith("/history")){res.end(JSON.stringify({data:[],hasMore:false}));return;}res.writeHead(404);res.end();return;}let raw="";req.on("data",part=>raw+=part);req.on("end",()=>{const body=raw?JSON.parse(raw):undefined;writes.push({path,body});if(path==="/api/session"){session=body.id;res.end(JSON.stringify({data:{id:session,projectID:"software-project",cost:0,tokens:{input:0,output:0,reasoning:0,cache:{read:0,write:0}},time:{created:1,updated:1},title:"Software protocol only",location:{directory:root},model:body.model}}));return;}if(path.endsWith("/prompt")){pending=true;res.end(JSON.stringify({data:{id:body.id,sessionID:session,admittedSeq:1,prompt:body.prompt,delivery:body.delivery,timeCreated:1}}));for(const stream of streams)stream.write('event: message\ndata: {}\n\n');return;}if(path.endsWith("/reject")||path.endsWith("/reply")){pending=false;res.writeHead(204);res.end();return;}if(path.endsWith("/interrupt")){res.writeHead(204);res.end();return;}res.writeHead(404);res.end();});});
  await new Promise<void>(done=>server.listen(0,"127.0.0.1",done));const port=(server.address() as {port:number}).port;

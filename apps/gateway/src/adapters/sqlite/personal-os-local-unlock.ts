@@ -25,7 +25,8 @@ export class OSLocalUnlockService {
     if (typeof expectedNodeId !== "string" || !expectedNodeId || expectedNodeId.length > 200) throw new ClientError("缺少原始本机解锁节点", 400);
     if (status.nodeId !== expectedNodeId) throw new ClientError("本机解锁目标节点已变化", 409);
     if (!Number.isSafeInteger(revision) || revision < 0 || revision >= Number.MAX_SAFE_INTEGER || revision !== row.revision || !Number.isSafeInteger(generation) || generation !== status.vaultGeneration) throw new Error("Local unlock state changed");
-    if (enabling && (!this.allowed || this.provider.availability() !== "available" || !status.initialized || status.restoreQuarantined)) throw new Error("Local unlock unavailable");
+    if (enabling && (!this.allowed || this.provider.availability() !== "available")) throw new ClientError("Local unlock unavailable", 503);
+    if (enabling && (!status.initialized || status.restoreQuarantined)) throw new ClientError("Local unlock unavailable", 409);
     // Explicit cross-provider migration only; existing active DPAPI is never silently replaced.
     if (enabling && (this.db.prepare("SELECT enabled FROM personal_local_unlock WHERE singleton=1").get() as { enabled: number } | undefined)?.enabled) throw new Error("Revoke previous local provider first");
     return { row, status };

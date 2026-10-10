@@ -58,6 +58,7 @@ try {
   assert.equal(statSync(configPath).mode & 0o777, 0o600);
   assert.equal(statSync(home).mode & 0o777, 0o700);
   assert(initial.includes("OCTO_SESSION_SCAN=false"));
+  assert(initial.includes("OCTO_QUOTA_OFFICIAL=0"), "fresh installation must not inspect host accounts before opt-in");
   const reservation = createServer();
   await new Promise<void>((done) => reservation.listen(0, "127.0.0.1", done));
   const port = (reservation.address() as { port: number }).port;

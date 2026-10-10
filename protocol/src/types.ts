@@ -252,3 +252,7 @@ export interface PersonalProductConnection {id:string;spaceId:string;profileId:P
 export interface PersonalProductConnectionView {connection:PersonalProductConnection;localOAuth:{available:boolean;scope:string;expiresAt:number;resource:string;installationLabel:string};officialProductIdentity:"unverified";remoteTaskControl:"unverified";recipientSelfReport:"not_observed"|"historical_authenticated_principal_report"}
 export interface PersonalProductConnectionList {profiles:PersonalProductProfile[];connections:Array<PersonalProductConnectionView&{quarantined:boolean}>;nextCursor:string|null}
 export interface PersonalProductConnectionHistory {connectionId:string;versions:Array<{historical:true;connection:PersonalProductConnection}>;nextCursor:string|null}
+
+export type * from "./personal-saydo-events.js";
+export type * from "./personal-attention.js";
+export type * from "./personal-artifacts.js";

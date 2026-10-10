@@ -1,3 +1,5 @@
+import {parseLinuxOpenClawProfile} from './gateway/personal-openclaw-linux.js';
+import type {OpenClawLinuxConfiguration} from './adapters/openclaw-linux-scope.js';
 import {parseControlledLinuxConfiguration,type ControlledLinuxConfiguration} from "./gateway/controlled-host/controlled-linux-config.js";
 import {parseLinuxOpenCodeProfile} from './gateway/personal-opencode-linux.js';
 import type {LinuxOpenCodeConfiguration} from './adapters/opencode-linux-scope.js';
@@ -36,6 +38,7 @@ export interface GatewayConfig {
   personalAcpProfiles?:OwnedAcpProfile[];
   personalOpenCode?:OwnedOpenCodeProfile|undefined;
   personalOpenClaw?:OpenClawConnectionProfile|undefined;
+  personalLinuxOpenClaw?:OpenClawLinuxConfiguration|undefined;
   personalClaudeProfiles?:OwnedClaudeProfile[];
   personalConnections?:OwnedCodexConnectionConfiguration|undefined;
   personalControlledCodex?:ControlledLinuxConfiguration|undefined;
@@ -354,6 +357,7 @@ export function loadConfig(
     personalOpenCode:parseOwnedOpenCodeProfile(env.ANYVIA_OPENCODE_CONNECTION_FILE),
     personalLinuxOpenCode:parseLinuxOpenCodeProfile(env.ANYVIA_OPENCODE_LINUX_SCOPE_FILE),
     personalOpenClaw:parseOpenClawConnectionProfile(env.ANYVIA_OPENCLAW_CONNECTION_FILE),
+    personalLinuxOpenClaw:parseLinuxOpenClawProfile(env.ANYVIA_OPENCLAW_LINUX_SCOPE_FILE),
     personalClaudeProfiles:parseOwnedClaudeProfiles(env.ANYVIA_CLAUDE_CONNECTIONS_FILE),
     personalMcp: parsePersonalMcp(env),
     pairingTtlMs: 10 * 60 * 1000,

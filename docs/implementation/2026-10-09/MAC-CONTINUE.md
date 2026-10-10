@@ -68,3 +68,10 @@ MBP 用户 wangyixiao 的 `/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-2
 此前代理在 MBP 广泛 Swift 测试中误触固定 Keychain 服务 `org.octoooo.r6.assistant-settings` 的 `state` 项；调用返回值被丢弃，是否修改原值未知，已停止此类测试。不得声称用户钥匙串未变，不扫描/猜测恢复；以后只用隔离命名空间或不执行存储代码的构建/纯测试。
 
 此前自动审批拒绝写 `artifacts/w07-codex-human-stable-development/DESIGN.md` 后发生错误换工具重试，原记录已保留。该路径不得再尝试写入或通过管理员桥绕过。后续候选都不能用通过测试覆盖这条异常。
+
+
+## Mac 后续结果（2026-10-10 21:54 +08:00）
+
+本交接的四组冻结候选已在独立工作副本 `/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-20261010` 逐批接入并完成本轮工程回归。Claude/OpenCode Mac 缺口已修复；单次完整 gate、API 索引及三引擎整轮均通过。Node 2,290 通过 / 55 跳过；三引擎 429 通过 / 26 跳过。新版 Playwright 1.64.0 在 Mac 验证，Windows/Linux 尚未用新版重跑。原有“完整产品闭环、真实平台/账号/设备、最终独立 review/发布”待验项继续保留，本轮没有据此结清完整产品。
+
+详见 [Mac 候选合入与回归](../2026-10-10/MAC-CANDIDATE-INTEGRATION.md)、最终结果 JSON 与证据 ZIP。没有新建提交、推送或部署；原工作区及上述异常记录保留。

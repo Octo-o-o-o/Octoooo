@@ -46,7 +46,9 @@ it("UPGRADE.T01.821 locked status polling preserves current recovery input but c
     await page.getByRole("heading", { name: "解锁资料库", exact: true }).waitFor();
     const passphrase = page.getByLabel("恢复口令（至少 12 个字符）", { exact: true });
     const states: Array<{ state: string; vaultGeneration: number }> = [];
+    const generations: number[] = [];
     for (const changed of [false, false, true]) {
+      const batchStart = states.length;
       if (changed) expect((await gateway.request("/v3/owner/personal/vault", owner, "POST", { action: "lock" })).status).toBe(200);
       let observed!: () => void, delivered!: () => void;
       const reached = new Promise<void>(done => { observed = done; });
@@ -58,22 +60,26 @@ it("UPGRADE.T01.821 locked status polling preserves current recovery input but c
         states.push(await response.json()); observed(); await gate;
         await route.fulfill({ response }); delivered();
       });
-      // Only the real 8-second status poll is active; no manual refresh can mask this race.
+      // The workspace and page both poll real status every 8 seconds; hold all responses in this observation batch.
       await reached;
+      await expect.poll(() => states.length - batchStart, { timeout: 12000 }).toBeGreaterThanOrEqual(2);
       await passphrase.fill(secret);
       expect(await page.getByRole("button", { name: "解锁资料库", exact: true }).isEnabled()).toBe(true);
       release!(); await finished;
+      await page.unrouteAll({ behavior: "wait" });
       await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
       if (changed) await expect.poll(() => passphrase.inputValue()).toBe("");
       else {
         expect(await passphrase.inputValue()).toBe(secret);
         expect(await page.getByRole("button", { name: "解锁资料库", exact: true }).isEnabled()).toBe(true);
       }
-      await page.unroute("**/v3/owner/personal/vault");
+      const batch = states.slice(batchStart);
+      expect(batch.length).toBeGreaterThan(0);
+      expect(batch.every(status => status.state === "locked" && status.vaultGeneration === batch[0]!.vaultGeneration)).toBe(true);
+      generations.push(batch[0]!.vaultGeneration);
     }
-    expect(states.map(status => status.state)).toEqual(["locked", "locked", "locked"]);
-    expect(states[0]!.vaultGeneration).toBe(states[1]!.vaultGeneration);
-    expect(states[2]!.vaultGeneration).toBeGreaterThan(states[1]!.vaultGeneration);
+    expect(generations[0]).toBe(generations[1]);
+    expect(generations[2]).toBeGreaterThan(generations[1]!);
     await passphrase.fill(secret); await page.getByRole("button", { name: "解锁资料库", exact: true }).click();
     await page.getByRole("heading", { name: "记下一条资料", exact: true }).waitFor();
     expect(await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }))).not.toContain(secret);

@@ -1,6 +1,7 @@
+import {pinnedPriceEvidence,assertPinnedPriceEvidence,verifyOfficialPriceText} from "../apps/gateway/src/modules/shared/model-price-evidence.js";
 import {describe,it,expect} from 'vitest';
 import {compileOpenCodeModelTarget,inspectOpenCodeModelRequest,assertOpenCodeModelTarget} from '../apps/gateway/src/modules/shared/opencode-model-target.js';
-const now=Date.parse('2026-10-10T00:00:00Z');
+const now=pinnedPriceEvidence.validFrom;
 const config={recipientId:'operator-registered-anthropic',credentialReferenceDigest:'a'.repeat(64),maxOutputTokens:4096,maxCostMicros:1000000};
 const request={model:'claude-haiku-4-5-20251001',max_tokens:4096,stream:true,messages:[{role:'user',content:'synthetic local only'}]};
 describe('OpenCode frozen native model request compilation',()=>{
@@ -8,3 +9,5 @@ describe('OpenCode frozen native model request compilation',()=>{
  it('UPGRADE.T08.936 refuses model switching, expired quote, changed recipient and extra fees',()=>{const target=compileOpenCodeModelTarget(config,now);expect(()=>assertOpenCodeModelTarget({...target,origin:'https://evil.example'} as unknown as typeof target,now)).toThrow();expect(()=>assertOpenCodeModelTarget(target,target.billing.expiresAt)).toThrow();for(const update of [{model:'claude-haiku-4-5'}, {max_tokens:4097},{service_tier:'priority'},{tools:[{type:'web_search_20250305',name:'web_search'}]},{container:'remote'},{messages:[{role:'user',content:[{type:'image',source:{type:'url',url:'https://example.com/private'}}]}]}])expect(()=>inspectOpenCodeModelRequest(target,Buffer.from(JSON.stringify({...request,...update})),now)).toThrow();});
  it('UPGRADE.T08.937 rejects configuration and actual wire body expansion',()=>{expect(()=>compileOpenCodeModelTarget({...config,origin:'https://evil.example'} as typeof config,now)).toThrow();const target=compileOpenCodeModelTarget(config,now);expect(()=>inspectOpenCodeModelRequest(target,Buffer.alloc(1048577),now)).toThrow();expect(()=>inspectOpenCodeModelRequest(target,Buffer.from('{'),now)).toThrow();});
 });
+
+it("UPGRADE.T08.939 renewed evidence covers seven-day observation but cannot bypass stale or changed pricing",()=>{expect(()=>compileOpenCodeModelTarget(config,now+7*86400000)).not.toThrow();expect(()=>assertPinnedPriceEvidence(pinnedPriceEvidence,pinnedPriceEvidence.expiresAt-7*86400000,8*86400000)).toThrow();expect(()=>assertPinnedPriceEvidence({...pinnedPriceEvidence,expiresAt:pinnedPriceEvidence.expiresAt+86400000},now)).toThrow();const source="Model ID: `claude-haiku-4-5-20251001`\nContext window: 200K tokens · Max output: 64K tokens\n### Pricing\n| Input | $1 / MTok |\n| Output | $5 / MTok |\n| [1h cache write](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) | $2 / MTok |\n### Capabilities";expect(()=>verifyOfficialPriceText(source)).not.toThrow();expect(()=>verifyOfficialPriceText(source.replace("$5","$6"))).toThrow();expect(()=>verifyOfficialPriceText(source.replace("$2","$3"))).toThrow();});

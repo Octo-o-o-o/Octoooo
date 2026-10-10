@@ -1,3 +1,4 @@
+import {claimOpenCodePreparedMedia,type OpenCodePreparedMedia} from "../modules/shared/opencode-media-runtime.js";
 import type {OpenCodeExecutionBinding,OpenCodeInvocationPayload,OpenCodeInvocationRecord,OpenCodeInvocationRuntime} from "../modules/shared/opencode-invocation-types.js";
 import type {OpenCodeOwnedHttp} from "./opencode-owned-http.js";
 import {OpenCodeHumanRequests} from "./opencode-human-requests.js";
@@ -11,12 +12,13 @@ export class OpenCodeInvocationRuntimeAdapter implements OpenCodeInvocationRunti
  private active=new Map<string,{binding:OpenCodeExecutionBinding;controller:AbortController;observation:Observation;stop():void;human:OpenCodeHumanRequests|undefined}>();
  constructor(private scope:OpenCodeExecutionScopePort|undefined,private publish:(id:string,observation:Observation,human:OpenCodeHumanRequests|null)=>void){}
  binding(spaceId:string,connectionId:string){if(!this.scope)throw Error("OpenCode host execution isolation is not connected");return this.scope.binding(spaceId,connectionId);}
- begin(binding:OpenCodeExecutionBinding,id:string,payload:OpenCodeInvocationPayload,authorizeWrite:(write:()=>void)=>void){
+ begin(binding:OpenCodeExecutionBinding,id:string,payload:OpenCodeInvocationPayload,authorizeWrite:(write:()=>void)=>void,media?:OpenCodePreparedMedia){
   if(!this.scope||this.active.has(id)||[...this.active.values()].some(v=>v.binding.connectionId===binding.connectionId&&(!v.controller.signal.aborted||v.binding.instanceEpoch===binding.instanceEpoch||v.binding.connectionEpoch>=binding.connectionEpoch)))throw Error("OpenCode invocation unavailable or unresolved");
   if(payload.operation!=="opencode_prompt_v1"||payload.maxRequests!==1||payload.requestedSessionId!=="ses_"+id.replaceAll("-","")||payload.requestedMessageId!=="msg_"+id.replaceAll("-",""))throw Error("OpenCode durable intent identity invalid");
   const owned=this.scope.acquire(binding),controller=new AbortController();owned.assertCurrent();
-  const entry={binding,controller,observation:{state:"unknown",sessionId:null,messageId:null,admittedSeq:null,execution:"unknown"} as Observation,stop:()=>owned.stop(),human:undefined as OpenCodeHumanRequests|undefined};this.active.set(id,entry);
-  const current=()=>{owned.assertCurrent();if(controller.signal.aborted||this.active.get(id)!==entry)throw Error("OpenCode source revoked");};
+  const images=media?claimOpenCodePreparedMedia(media,id,JSON.stringify(payload),binding.instanceEpoch):undefined;
+  const entry={binding,controller,observation:{state:"unknown",sessionId:null,messageId:null,admittedSeq:null,execution:"unknown"} as Observation,stop:()=>{images?.close();owned.stop();},human:undefined as OpenCodeHumanRequests|undefined};this.active.set(id,entry);
+  const current=()=>{owned.assertCurrent();images?.assertCurrent();if(controller.signal.aborted||this.active.get(id)!==entry)throw Error("OpenCode source revoked");};
   const send=async(operation:Parameters<OpenCodeOwnedHttp["prepare"]>[0],parameters:Record<string,string>,body:unknown)=>{current();return owned.http.sendAuthorized(owned.http.prepare(operation,parameters,body),controller.signal,write=>authorizeWrite(()=>{current();write();}));};
   void(async()=>{try{
    const created=await send("v2.session.create",{},{id:payload.requestedSessionId,location:{directory:owned.workspace},...(binding.modelTarget?{model:{id:binding.modelTarget.modelId,providerID:binding.modelTarget.providerId,variant:binding.modelTarget.variant}}:{})});current();
@@ -32,7 +34,7 @@ export class OpenCodeInvocationRuntimeAdapter implements OpenCodeInvocationRunti
    const human=entry.human;
    void(async()=>{try{for await(const frame of live.frames){void frame;current();await human.refresh(controller.signal);}}catch{if(!controller.signal.aborted){human.close();entry.observation={...entry.observation,state:"unknown"};try{this.publish(id,structuredClone(entry.observation),human);}catch{/* Revoked durable authority remains unknown. */}}}finally{live.close();}})();
    await human.refresh(controller.signal);current();
-   const result=await send("v2.session.prompt",{sessionID:session},{id:payload.requestedMessageId,prompt:{text:payload.prompt},delivery:"queue",resume:true});current();
+   const result=await send("v2.session.prompt",{sessionID:session},{id:payload.requestedMessageId,prompt:{text:payload.prompt,...(images?{files:images.files}:{})},delivery:"queue",resume:true});current();
    const admitted=(result.value as {data?:{id?:string;sessionID?:string;admittedSeq?:number}})?.data;
    if(!result.ok||admitted?.id!==payload.requestedMessageId||admitted.sessionID!==session||!Number.isSafeInteger(admitted.admittedSeq))throw Error("Native admission evidence invalid");
    entry.observation={state:"native_admitted",sessionId:session,messageId:admitted.id,admittedSeq:admitted.admittedSeq!,execution:"unknown"};this.publish(id,structuredClone(entry.observation),entry.human);

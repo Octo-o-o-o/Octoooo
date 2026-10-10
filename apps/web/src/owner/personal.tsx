@@ -24,10 +24,14 @@ type Draft = ReturnType<typeof emptyDraft>;
 
 export function Personal({client,initialRecordId=""}:{client:OwnerClient;initialRecordId?:string}){
  const workspace=usePersonalWorkspace();
+ const lastSpace=useRef("");
+ if(workspace?.spaceId)lastSpace.current=workspace.spaceId;
  if(!workspace)return <PersonalBody client={client}/>;
- if(!workspace.status)return <section><h1>我的资料</h1><p>正在读取资料库状态…</p><button type="button" onClick={()=>void workspace.refresh()}>重新读取</button></section>;
+ // Resolve the initial shared space before mounting editable forms. Otherwise
+ // the first space selection changes their key and discards freshly chosen files.
+ if(!workspace.status||(workspace.status.state==="unlocked"&&workspace.loading&&!workspace.spaceId&&!lastSpace.current))return <section><h1>我的资料</h1><p>正在读取资料库状态…</p><button type="button" onClick={()=>void workspace.refresh()}>重新读取</button></section>;
  const select=(id:string)=>{if(id===workspace.spaceId)return;if(workspace.spaces.some(space=>space.id===id))workspace.selectSpace(id);else void workspace.refresh(id);};
- return <PersonalBody key={JSON.stringify([workspace.status.nodeId,workspace.status.ownerId,workspace.spaceId,initialRecordId])} client={client} initialSpaceId={workspace.spaceId} initialRecordId={initialRecordId} onSpaceSelected={select}/>;
+ return <PersonalBody key={JSON.stringify([workspace.status.nodeId,workspace.status.ownerId,workspace.spaceId||lastSpace.current,initialRecordId])} client={client} initialSpaceId={workspace.spaceId} initialRecordId={initialRecordId} onSpaceSelected={select}/>;
 }
 function PersonalBody({client,initialSpaceId="",initialRecordId="",onSpaceSelected}:{client:OwnerClient;initialSpaceId?:string;initialRecordId?:string;onSpaceSelected?:(id:string)=>void}) {
   const [dataOwner,setDataOwner]=useState(false);

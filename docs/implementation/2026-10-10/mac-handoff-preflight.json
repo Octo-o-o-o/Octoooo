@@ -1,0 +1,1321 @@
+{
+  "head": "b14e5b1043fd31a820ef362b4643e7fbab114c07",
+  "packages": [
+    {
+      "file": "openclaw-complete-frozen.zip",
+      "sha256": "24265b74b1dd91dc2ece85eda70e8027cf74a39cc508730716740072b23e58f9",
+      "crc": "pass"
+    },
+    {
+      "file": "openclaw-review-fixes-frozen.zip",
+      "sha256": "206857792be841a1256aa4b4a2a9b155617dcbae6d5aecd69a3e746b4b155fe8",
+      "crc": "pass"
+    },
+    {
+      "file": "media-native-handoff.zip",
+      "sha256": "1c5a0e43857d66706669c5339304a956872e2dc1cf6999c90d77ad3fef37e580",
+      "crc": "pass"
+    },
+    {
+      "file": "openclaw-root-merge-candidate.zip",
+      "sha256": "ec114bb9038e83d8e907e9b11c4465c9321e134e37a604fc783a164a0484d687",
+      "crc": "pass"
+    },
+    {
+      "file": "saydo-formal-native-probe.zip",
+      "sha256": "9ab9b61c73d9ed83f6417cd755777a14632a5b024f1ca0d6bbec31a4ffe1877e",
+      "crc": "pass"
+    },
+    {
+      "file": "attention-w11-w12-handoff.zip",
+      "sha256": "da8790a39019e522d103ddcc796e350fc8ee2577a2537b86bbc9f7803557a869",
+      "crc": "pass"
+    },
+    {
+      "file": "media-native-supplement.zip",
+      "sha256": "ffad6177707fc9f21819d5a239265fca1ef755bd2c887e86735056dfbcfb2ca7",
+      "crc": "pass"
+    },
+    {
+      "file": "receiver-checkpoint-20261010T0710.zip",
+      "sha256": "d3c9bae1c51122200922f38f93857df9a33aa3cade5d06083e2ad9e1d942263f",
+      "crc": "pass"
+    }
+  ],
+  "candidates": {
+    "openclaw": {
+      "verifiedManifestEntries": 133,
+      "pathCount": 61,
+      "counts": {
+        "add": 27,
+        "three-way-clean": 13,
+        "base-unchanged": 20,
+        "three-way-conflict": 1
+      },
+      "paths": [
+        {
+          "path": "apps/gateway/src/adapters/openclaw-approval-snapshot.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "e2163958a63d99c37a19e7d5a36de90f89cd7e703ae4525a0e91115c41908619"
+        },
+        {
+          "path": "apps/gateway/src/adapters/openclaw-guarded-socket.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "1d90bab5dde4831384fce3dbb581c3afe5e0d222369a49f60f7c827a8402ae6c"
+        },
+        {
+          "path": "apps/gateway/src/adapters/openclaw-history.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "21d50765fa811622623c8d0c966dfe4920d0bbd7a79c4cb51360e9ff328ea7f4"
+        },
+        {
+          "path": "apps/gateway/src/adapters/openclaw-human-requests.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "8c8860721e105b5753ae6b110b22e5f132a7fda883a1890fc5f8e0af28119cf6"
+        },
+        {
+          "path": "apps/gateway/src/adapters/openclaw-invocation-runtime.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "a483a4459bc19954003ed319aa997522e7e9a2f9353a3a76267cd154cc7ae1c0"
+        },
+        {
+          "path": "apps/gateway/src/adapters/openclaw-linux-closure.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "0d0e61216e05465df55fbffb4add99209f329cb8b6ccab2a25421c4327e2eb35"
+        },
+        {
+          "path": "apps/gateway/src/adapters/openclaw-linux-process.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "9d19e49318d9c42152e2305aae3a4c7f13d738f7140f52d781dd138b60753495"
+        },
+        {
+          "path": "apps/gateway/src/adapters/openclaw-linux-scope.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "98fffeea9178ed99072b2424933c4f1a230474b9af561712348d7e055901ff85"
+        },
+        {
+          "path": "apps/gateway/src/adapters/openclaw-run-projection.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "18dfe5dbea76020618a3409e306b8de4f29d1ccba6e583ff5fb7751f74b8992a"
+        },
+        {
+          "path": "apps/gateway/src/adapters/openclaw-scope-clock.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "499836206758c6770e03d87093a9cb3a583be3e8ec66ef7aeee3a887820b2716"
+        },
+        {
+          "path": "apps/gateway/src/adapters/openclaw-task-transport.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "92b56d1d40e8daea1753e754ed42c3be1680e5663c48a6962127d3cbca4b5234"
+        },
+        {
+          "path": "apps/gateway/src/adapters/opencode-model-relay.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "8270bd3b2ad71b9f0bb4e942e2b06433357b1a8313b332e083c128f95d3aef83",
+          "candidateSHA256": "ca7726534b237d05223bac4c97e796a0474e0ce1a1fdb26fa45c114a00342699"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "7dc9391576b54a19512a3343a1a56f25d6e481d67efdbf182de9cac8d5e1f8a4",
+          "candidateSHA256": "7a1a846888e9e34627f90251a4ff818790f18d0cb163565f14b7831e966c0d05"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "a14ae921b68cab8374578505dd24ba8ad0777372bca3e1917e6b1d7089e55ab0",
+          "candidateSHA256": "e3530565836bf6e8e6d94081696a8b9b9538d97e9fb1e891c7486cae2df5dd7a"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-human-broker.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "de996f79af5b7c16a892644367acfb387cb5334bed43fa7fd04d2415683c6606",
+          "candidateSHA256": "768d947825d7618e706632bb3b8bf2b9590c535cdc8b547b5525f3145c17c1a2"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "cc129ef3e58e675604b28443b79097c278dd3edac2e1ed8dbb30eb4e27e54fe6",
+          "candidateSHA256": "5ef373488b50a04ed62d48419f485d78306c4b2d6762a8710ee31a11964ba971"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-openclaw-invocations-erasure.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "4389f2c7a9f8ec32d44e588a2064f529b8112a7f9eed4438c4a8de56e0a76538"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-openclaw-invocations-schema.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "44f2ed3a3a52e544a3433ee3fbd9e54f33f2a3619c5c00358aae609103377b9a"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-openclaw-invocations.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "efbecee4bfc2743c45fcbda207c4833cc7586b91e488da6b216241697eb20fe9"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "f718d4b53f85763a8bf41079bb2e276d490091005a02d7aefde8e246d195cc05",
+          "candidateSHA256": "6e3cfa0e5d290c7df3ec99e98ed01993b97883e018051f80b0bc624fecefc651"
+        },
+        {
+          "path": "apps/gateway/src/config.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "f28f58913231953df9691b818d92a50947fa0fb1f37d331219a4ed4fa74b3dcb",
+          "candidateSHA256": "be615fda800d1abc9db1d53cdc061f85fd4c79f8300bea94b2b407f47351d13a"
+        },
+        {
+          "path": "apps/gateway/src/gateway/composition.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "4af80c2c00765939a6fa5b1a1021ccd44d9c1bda8c4dda331a565a9bd4ff4c96",
+          "candidateSHA256": "5fbac11ec8ffc9d4f9bef56189a0fad22268f36be82053360e7c404a863cfaf8"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-http.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "97e6d9e07591069671d2492cfd7bbe2d1512702479d624ca4d12725976e9453d",
+          "candidateSHA256": "1d9cff00cf85dfd9af02aca7c811849ce76ddb03eaa4a93ba98a9e500170700b"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-human-http.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "820664e7db17f35b14e34c23f8f61e40c1f7fd59523cc2e2411b6a0d80541d5b",
+          "candidateSHA256": "4dc51f84b570df9b27f56a9f83c542c219252fa414e060a3e99fcd3f5b633731"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-human-runtime-composite.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "d87198eb1fa59985971170cd817e351e8f318cf1a38f7af813d23648f07f0e6f",
+          "candidateSHA256": "9ededbc2b07d7258abd2454248ac2cba3e7728dfbdc72d247c14207a4f398b76"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-human-runtime.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "2192fed45b6777dc3f885fc47c4499053071c5f23124dda8ccb9a4165f545ba8",
+          "candidateSHA256": "c4c8c6b7136753a81b5bb20786322f076ca8c36d59510222bf0d3752df0e579f"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-openclaw-http.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "22bfc7a4784655d5a65523bb380425cb0971d5f515ea7691c7fb8bd3fb62ca18"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-openclaw-linux.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "19331161cae97fe341181e851db50a0a37093c35e19b05f63a9d242d3cf5d77a"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-openclaw-managed.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "c39b25af54f4d271b0688957ad5642787f138eab69ca1ed1f43e978c6953583f"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-openclaw-runtime.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "b34c7630c98695799841c9feec94572e948669f43003d783ce76a13f13c87fda",
+          "candidateSHA256": "356083dd2f1d8e1548a4f885baf9f514ad777e9c17fb0f30871b7222ee19a621"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-routes.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "de3611918481ff9b73b7b20f9fd4291ce507a4ce127cdaf56820b4a65f966694",
+          "candidateSHA256": "50faa9b83dd17be2d9cf2b70442bad28a9561ad2769c16999e256704a2580c44"
+        },
+        {
+          "path": "apps/gateway/src/gateway.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "d042386685c3e22e472f1c5b6e6da2e5c4b84d65a4ac4757a7c7595fbd193135",
+          "candidateSHA256": "9c63da4bd9000e78502a66c8774efea86859a14901843c82a49c0aa9fd42ad35"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/native-human-identity.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "178d86970737736cfb0ad24322c68854ed8db59dc83d26af3dc9519227f9e8cd",
+          "candidateSHA256": "2b11c41d3c6f2fe2de5f201cabb5654f1bc6bdc0ec91c93faeda6f903efbc214"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/native-human-permissions.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "120ddb8214c40f14a77c14cde1139b1f1f9d1f6523d39929a0e71296930959d7",
+          "candidateSHA256": "c200d9801b6e5a31fb9fcb743feb30edaf15603c2919598ba8a8ac496796b72b"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/openclaw-invocation-types.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "bf793e32ea6bfa2a6492af27bb0f2939ed32e7ebc273b508a1e500d0a7a4607d"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/openclaw-model-target.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "7bacc9d0382312ef1e1391d4715009a927fdacb6efa3feb2c343343c957808d6"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/openclaw-run-types.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "9fc0112a7c6c4c27a5c339d2b1aa8d0aa92cfb0c104b0e85acd473191c967fda"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/openclaw-sync-authority.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "1127062ff1d8b1e3ee1052722f246966ea3303514a3ee04640978331e32bf874"
+        },
+        {
+          "path": "apps/web/src/owner/personal-connections.tsx",
+          "state": "three-way-conflict",
+          "currentSHA256": "3e72c06379a22ff0ed8d32c457780516ca8bbd6e587a6a64e44fd8c0ba0b5eb2",
+          "candidateSHA256": "78a1360cf8089f05793752ba57a11d9cd34ea329d7e24c5bf4c32f29a16b94c2"
+        },
+        {
+          "path": "apps/web/src/owner/personal-human.tsx",
+          "state": "three-way-clean",
+          "currentSHA256": "cd73f3d56566769eccbc84b98eb44fdd2982209ed50ea03f9f3defbd286e71ff",
+          "candidateSHA256": "1c659df7826f3c9a88f8b863bb9313da3bd41b4ce1610e1c5240483a5b716a41"
+        },
+        {
+          "path": "apps/web/src/owner/personal-openclaw-invocation.tsx",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "6ae68a9ad9b76c3e0e189ea1e376fed99749e3e1a1d1507f4dc93b4e67cff22f"
+        },
+        {
+          "path": "apps/web/src/owner/responses.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "295167d598bcd296b5b7fa5d0ee3e4ecdc19858d8f4d2a82adc0e2649f33dae7",
+          "candidateSHA256": "69f12d0634552837d35397ae3d482c9c778b5445b0aa3d5ebca1efc61295da5a"
+        },
+        {
+          "path": "docs/api-entrypoints.json",
+          "state": "three-way-clean",
+          "currentSHA256": "66c7da06cb36decb38b2e07119bdbae7b381ccebf0a0292b8dd91050f44f0450",
+          "candidateSHA256": "2ec272d72ac4dd4c4834eee4569fe3dfffa4474741faace3072c5cdfde71c97f"
+        },
+        {
+          "path": "docs/contracts/owner/personal-human-draft.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "325b72999be832fcfc1a8e4694f29bed09a3b7d3fd9d3071958748f9a44a55b8",
+          "candidateSHA256": "1982eaf4822d80da0e0de3c8b001c43a53077fe3a26c31779e0cea363e119080"
+        },
+        {
+          "path": "docs/contracts/owner/personal-human-presentation.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "6e42fb9c0f5f339d65db24e8104c2a7786b2896156ec50028c674d82ae8c04a1",
+          "candidateSHA256": "32df60ccd2eef0b45b03bb0305114eed08f7816d94103c8aabedd71da5ec56ea"
+        },
+        {
+          "path": "docs/contracts/owner/personal-human-request.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "413422b3ecad9eb0a28d3064c27390be3b823753c1867d83d8f2609a18db2c0d",
+          "candidateSHA256": "29c997d9fff73adcc6149bb5daae2886dd5eae266d9f2598dd473e9091819144"
+        },
+        {
+          "path": "docs/contracts/owner/personal-human-sources.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "3f7a6ce14d0eb4f28523875c239ee59bf1e0b44df1b7eee38b6b45383e4b77bf",
+          "candidateSHA256": "80ae311aa5b07568e915cd2702a99d491d750c275e3e8e02cb2253505af55d65"
+        },
+        {
+          "path": "docs/contracts/owner/personal-openclaw-invocations.schema.json",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "27d5808e6f427817fff5baf760d1e75a960b6c245beda95aadfe2089d36e704b"
+        },
+        {
+          "path": "docs/implementation/2026-10-09/openclaw-linux-scope.md",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "aa42d76d083cc60ebe78e3d516d675f2ac32cacca2aed7b7d62de796b1b62e7d"
+        },
+        {
+          "path": "packages/connector-api/src/native-human.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "c6e9051ebfe515ef133db7433f7ecca0fabcf19703691c1e9700e7069e0f45e8",
+          "candidateSHA256": "7ebc245345e38a01363060c538d5a700d43c1bc48a64db68f078c52f2b395549"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-human-draft.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "325b72999be832fcfc1a8e4694f29bed09a3b7d3fd9d3071958748f9a44a55b8",
+          "candidateSHA256": "1982eaf4822d80da0e0de3c8b001c43a53077fe3a26c31779e0cea363e119080"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-human-presentation.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "6e42fb9c0f5f339d65db24e8104c2a7786b2896156ec50028c674d82ae8c04a1",
+          "candidateSHA256": "32df60ccd2eef0b45b03bb0305114eed08f7816d94103c8aabedd71da5ec56ea"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-human-request.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "413422b3ecad9eb0a28d3064c27390be3b823753c1867d83d8f2609a18db2c0d",
+          "candidateSHA256": "29c997d9fff73adcc6149bb5daae2886dd5eae266d9f2598dd473e9091819144"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-human-sources.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "3f7a6ce14d0eb4f28523875c239ee59bf1e0b44df1b7eee38b6b45383e4b77bf",
+          "candidateSHA256": "80ae311aa5b07568e915cd2702a99d491d750c275e3e8e02cb2253505af55d65"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-openclaw-invocations.schema.json",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "27d5808e6f427817fff5baf760d1e75a960b6c245beda95aadfe2089d36e704b"
+        },
+        {
+          "path": "protocol/src/owner-contracts.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "d766f178b997f4a555bbd74d6c9abfec8dcd67ac14f77a3baf89ee2cef448b33",
+          "candidateSHA256": "1717f4eb61af9b7c59c1f136832137821e0632e5c9797cc7a090c84fe366132a"
+        },
+        {
+          "path": "protocol/src/owner-schema-runtime.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "026226788b801e41d46c0a4ceb9275b4dcf24df3e17783dd4455a9c841debcf5",
+          "candidateSHA256": "b4d7cae3b28956f7ed56295a461626880aaf33d9bb98f70a7f87ce088e1a4800"
+        },
+        {
+          "path": "protocol/src/personal-node.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "81fade3c34338a01fe415223c2e1d95e8388ef4fdcbd43f11dd665d30eda8703",
+          "candidateSHA256": "40d50fafdc53b08910f74d8778260b292695f0aefa2f61f498f10ea8d9421466"
+        },
+        {
+          "path": "scripts/api-index.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "664d43e8e08593c528b5ec104ceca309a7a9e2622a6ae99c1ea16e393e3d7d6b",
+          "candidateSHA256": "ae15d1c0567432e80d0c54f5b20c54636219e9ffa89c1e9c9c2a53a930d53943"
+        },
+        {
+          "path": "scripts/controlled-host/openclaw_cleanup.c",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "def89cbfd62ea864341634597377553c041eec258c25d90b37e9fe1eceb1f317"
+        },
+        {
+          "path": "scripts/controlled-host/openclaw_ingress.c",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "0eea0a1cd311563a63cc91c9884e95c4648b1b5ea5e6a37d75fba4ae03581660"
+        }
+      ]
+    },
+    "attention": {
+      "verifiedManifestEntries": 38,
+      "pathCount": 24,
+      "counts": {
+        "three-way-clean": 2,
+        "base-unchanged": 12,
+        "add": 10
+      },
+      "paths": [
+        {
+          "path": "docs/api-entrypoints.json",
+          "state": "three-way-clean",
+          "currentSHA256": "66c7da06cb36decb38b2e07119bdbae7b381ccebf0a0292b8dd91050f44f0450",
+          "candidateSHA256": "e95ad6ca30e54b5bee77e5fa2434ba1e1d7e49137779d2ad09fa98f004477745"
+        },
+        {
+          "path": "scripts/api-index.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "664d43e8e08593c528b5ec104ceca309a7a9e2622a6ae99c1ea16e393e3d7d6b",
+          "candidateSHA256": "a17a5ccad919d4524f6185c51f238840183868ba1497bcefeea6dfe6d86aae70"
+        },
+        {
+          "path": "protocol/src/owner-contracts.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "d766f178b997f4a555bbd74d6c9abfec8dcd67ac14f77a3baf89ee2cef448b33",
+          "candidateSHA256": "6be5aedb89a0c0f4caebd84641ee867e47c274a8eacac6598bfa3a566eff4121"
+        },
+        {
+          "path": "protocol/src/owner-schema-runtime.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "026226788b801e41d46c0a4ceb9275b4dcf24df3e17783dd4455a9c841debcf5",
+          "candidateSHA256": "51b852c51b5056e6dd64679c945b4af669556d25cae3fda1a3b3f1eed0e5993c"
+        },
+        {
+          "path": "protocol/src/personal-attention.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "c4ec0aa07f131504a8dca66522579a06a2a64f0333763a12dcb5b994ffc1815c"
+        },
+        {
+          "path": "protocol/src/types.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "5d796d32a0922b9a8db0e0266414d98b96b29af12c4095fbca16d48b2bcb9249",
+          "candidateSHA256": "a499b42531491c0f4027180ae6cb5c63b64f34e1b700ce70b87725d99afd732a"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-attention-inbox.schema.json",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "b6f1d575a2174e7b1cf7facb436e84d84c7bb8af2da5f49f30a834b42e18f659"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-attention-policy.schema.json",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "862e37cc039d12cd4c56acaeb097938bcbee74c87998c97be2ac411706416b88"
+        },
+        {
+          "path": "docs/contracts/owner/personal-attention-inbox.schema.json",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "b6f1d575a2174e7b1cf7facb436e84d84c7bb8af2da5f49f30a834b42e18f659"
+        },
+        {
+          "path": "docs/contracts/owner/personal-attention-policy.schema.json",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "862e37cc039d12cd4c56acaeb097938bcbee74c87998c97be2ac411706416b88"
+        },
+        {
+          "path": "apps/web/src/owner/main.tsx",
+          "state": "three-way-clean",
+          "currentSHA256": "48dab2627aa514e484df1e569f44e8852d5345535ef264d0003cf73d11d428e4",
+          "candidateSHA256": "4b261707ec46da37de6a19776cf5196808eceddf0db1c43ea06dabd9cbcbada0"
+        },
+        {
+          "path": "apps/web/src/owner/personal-attention.tsx",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "de472ce696c91a52f2695b5a0b4eee7a8af15964494b007526a7c67aa201f26f"
+        },
+        {
+          "path": "apps/web/src/owner/responses.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "295167d598bcd296b5b7fa5d0ee3e4ecdc19858d8f4d2a82adc0e2649f33dae7",
+          "candidateSHA256": "4e4d13578d7bce8a6851e0646e7fec5d8f142c1303c8beec237d9645ac793011"
+        },
+        {
+          "path": "apps/gateway/src/gateway.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "d042386685c3e22e472f1c5b6e6da2e5c4b84d65a4ac4757a7c7595fbd193135",
+          "candidateSHA256": "7fbe906fbe18742a5febd348e73c0ac6fd558f58150109fac9cc8b28e451f0fa"
+        },
+        {
+          "path": "apps/gateway/src/gateway/composition.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "4af80c2c00765939a6fa5b1a1021ccd44d9c1bda8c4dda331a565a9bd4ff4c96",
+          "candidateSHA256": "ea0a205c57e9e14f14f0df708a5b95a9f73139ec80f1a4bd7be6379defb2ba08"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-attention-http.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "a42e05e58ca5f1bb8a87ddba09261b6b6c7d4f06ce4b3d97d38bc6dad59d1f90"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-http.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "97e6d9e07591069671d2492cfd7bbe2d1512702479d624ca4d12725976e9453d",
+          "candidateSHA256": "120b063b0e9d37d128b444c8dbe7dbc0fc4cc53d9825499e501025de1ab65001"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-routes.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "de3611918481ff9b73b7b20f9fd4291ce507a4ce127cdaf56820b4a65f966694",
+          "candidateSHA256": "adfad439be121bbd0394b5567e81b93268f8f23c2b3022c93fe754806f9e4d73"
+        },
+        {
+          "path": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "af1ab40a14da460eff670fe8eab8182670bd9bddd435afc34a6989f163436fc9",
+          "candidateSHA256": "8743bfeb6400d09c11857204e1157c6c0811ebd55888c0c9df95e13668b691ab"
+        },
+        {
+          "path": "apps/gateway/src/modules/personal/domain/attention-policy.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "7b669549cb4b5a2ba112e3179a42b4c3b5271d1d37fdf1136208d4cd49cd849c"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-attention-schema.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "bb42ed59e1d91dbb9a6a54a8af59470a9529ea0c8809e64de38f6ceffe035e23"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-attention.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "0fef0edd7f268bdc87bbada738267cd5d62ec2bdee3e61ee4ebf4c3d258a07b2"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "a9a1ee64041d068426964c757981e859cfd4114e4828765322fb2a8abc332d20",
+          "candidateSHA256": "47d15fb14f5b944af29b57b64193517ba0f6dc45dcc02f93e9e65e828868865c"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "f718d4b53f85763a8bf41079bb2e276d490091005a02d7aefde8e246d195cc05",
+          "candidateSHA256": "3db23506232c6153a29da4bcf7f0541e2451078e847587aa9d1796279a235ffa"
+        }
+      ]
+    },
+    "media": {
+      "verifiedManifestEntries": 237,
+      "pathCount": 72,
+      "counts": {
+        "three-way-clean": 9,
+        "base-unchanged": 33,
+        "add": 24,
+        "three-way-conflict": 6
+      },
+      "paths": [
+        {
+          "path": "apps/gateway/src/adapters/opencode-invocation-runtime.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "0aff9f34836d1c6345be253fa455354fcd079f077be4e12bdab4111581c16d37",
+          "candidateSHA256": "8f19166c379d733afdad22e3c2148d60457a365faf2285a2d3ad3366ecb87d8c"
+        },
+        {
+          "path": "apps/gateway/src/adapters/opencode-linux-scope.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "46be24669ca9b352b9dce834ad9975fa778423e09fadb8a839ea340ed5379814",
+          "candidateSHA256": "a7a316a7339d25053d8fdbfea57e317787b7bc85876c80d8562f54df068f169e"
+        },
+        {
+          "path": "apps/gateway/src/adapters/opencode-model-relay.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "8270bd3b2ad71b9f0bb4e942e2b06433357b1a8313b332e083c128f95d3aef83",
+          "candidateSHA256": "3b100aeb902347eb22e2b709b4c351a400023cb4de0fb8e6610f3db54e8a7203"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/data-access-types.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "6fc54058bbc0fb98ea43f59681f626641c50a7a4108bdd9ef44b02880bc0c26d",
+          "candidateSHA256": "9497a5b293eea29358dae33e2e1db82bc7c71df356d1bfc240e5880d9e1bc1e8"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "c29764d3441c4972f3890b1887e84af9c498b319c2d1f31be03daceaa74defbb",
+          "candidateSHA256": "89a4caebcf4934878278c6197653188cc0cebcc03ebdc39d19ea01be525ef232"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "c46596e181ce0db34875a806cd675f4b58c66a9bd5e9a6b9fcb05f24e66ae281",
+          "candidateSHA256": "4b590462b6636dc850bf54aae5ee89809dc5a6710dab41eb0a3421bf1da81ced"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "e661d2043f55ac5c899e2c403e64b335386e9cdc0642396e75c5dd81a16852dc",
+          "candidateSHA256": "83a60c2f78ecedc27b2a8095435e28942e71528235bfd9ae14b20deb2909715c"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-data-cleanup.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "c83403b0032919ae3dae3396da4febddd44a75d21659e38aef3e0d6777803318",
+          "candidateSHA256": "ed6f697527d0cbcdd90e5607b774831ce49672b0fcdb20bab54729a4d1c88cf9"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-data-principals.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "a377d292e047af1d2ad420335ef5b6977f2eaa66154ddb0862c76e6fb7419b3d",
+          "candidateSHA256": "0fd1d8cb6b127b2a9f530e84e9ae751c688c1c4f2d5a11aeee0822cb64be82a0"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-device-input-media.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "aa403f665e0a2184e4cf390179a8aa571a59026b8f0d9e1507690f025daefe1f"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-device-input-permissions.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "3e9e91c226169843e30f4f870d49f02cb403c2d6b2838f8ced61058917731d22",
+          "candidateSHA256": "ff6ac0a81c205c156ed0c590fc6baea11d5653007a5d4b5ef4f8cf67478d0025"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-device-input-submissions.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "152b9ea7b404fd41fd8e510061a180eef06faa4cac65ddbd35d092ddbb4b912c",
+          "candidateSHA256": "a648e4a934bff67ee3ebd30a31f7228eaaa77e2eefb34ac17ac88e7e205863ed"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-device-media-bytes.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "b0500179295cc25a3b1a391051b98b7064e83083abb36678a4b140fdbc0f2bab"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-device-media-schema.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "8ecf55c213055967be0d3136a6d1cbdaedb9fe7a9c393e2ad26b711c47c17d36"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-device-media.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "0625159ad7dd78e00d68c5dfd57860aaf9a88304f3a9c55096b26e36f2dd025e"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "a14ae921b68cab8374578505dd24ba8ad0777372bca3e1917e6b1d7089e55ab0",
+          "candidateSHA256": "8c15da2daf67de3bf5f6a9bca028803afd56d341651bebc85f44d97945ec7e34"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-opencode-invocations.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "1fb15815fa3c52685f7fa6c4bbdcc7bb76781c9fa1821cc28402c6b70003101b",
+          "candidateSHA256": "060272b41efac84862ab2c216a9207c8f2920db7624a60dff710389d3268a0a0"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-provider-media.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "68d563456edacbd6aaaa6cb633b6de0e9ffae3047e3fd4f7b7133dd251776403"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "f718d4b53f85763a8bf41079bb2e276d490091005a02d7aefde8e246d195cc05",
+          "candidateSHA256": "6c8dc77770ae67cff77490dd39bbc68dc0e587b90b1b49b30afc71a64befe31a"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "c274fe1bd10207f2f132ad7047f3e4baacd5862b7a6dfb17b8c3e8a85164053f",
+          "candidateSHA256": "fb2882e74632d1b73ef82222296019f6f7eb1c0fcdb3661b0b11a8a5e3642bca"
+        },
+        {
+          "path": "apps/gateway/src/device-ingress.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "80d84c011a56c0bf5a634b12ef6caa156e90ad594cb3e616c87d3d23b76ffe3f",
+          "candidateSHA256": "1dc0fc1ab5f5745e37f19cbf74fcf6cbadbc0d69b9f8316589e12b6701c370e3"
+        },
+        {
+          "path": "apps/gateway/src/gateway/composition.ts",
+          "state": "three-way-conflict",
+          "currentSHA256": "4af80c2c00765939a6fa5b1a1021ccd44d9c1bda8c4dda331a565a9bd4ff4c96",
+          "candidateSHA256": "299bb586dadbc7a342e21ba6d4f9855e424915a489f05cffb89d0e69f5be88dd"
+        },
+        {
+          "path": "apps/gateway/src/gateway/http-routes.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "888ba58dcb7f29dcd5ee6f8bdcc7dd52281087cadf3789d7b1a286ccce583111",
+          "candidateSHA256": "b765012424819de0450e8af91e1c0a30767ca53e908844d29791d431aeb92759"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-device-input-http.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "a854a96fa139ddd220d186ec57ed695e9d6219f34877248bd3dc3fb6ee928237",
+          "candidateSHA256": "dde1505f71a8127d7bdba123d3417af0ff74e26cca78e03b34534c95f71c5b10"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-device-input.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "a6393691f2ec79983a586574ce6fb892edacc1448506929bdf37576a4cc67092",
+          "candidateSHA256": "2e662834b3c16bfe9e768fccfeb043466a900d9e91ca8f3a2e8882bf2eb94111"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-device-media-http.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "4b33b71b02942142ec0a680312e1e674abe143ade3b6bdea380db87cf02440c8"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-opencode-managed.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "0972b36ce2b8dff263c82e6f5fdc1ced84d40446b62d7a5ffad7989381db09a1",
+          "candidateSHA256": "7de5f1d1f192bde998f886f1f7e632f10bc87c0d43bbd01ff5f8f48f8cf1d7d1"
+        },
+        {
+          "path": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "state": "three-way-conflict",
+          "currentSHA256": "af1ab40a14da460eff670fe8eab8182670bd9bddd435afc34a6989f163436fc9",
+          "candidateSHA256": "f128bcc9b6b4f6724fa30f888697bd77b92e82ac7b2962db1bc16a88cce7fb97"
+        },
+        {
+          "path": "apps/gateway/src/gateway.ts",
+          "state": "three-way-conflict",
+          "currentSHA256": "d042386685c3e22e472f1c5b6e6da2e5c4b84d65a4ac4757a7c7595fbd193135",
+          "candidateSHA256": "b880291cf5ad3de5c994049bbab1bbe49cc4d2b33bb9f69acc05d439b0983877"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/opencode-invocation-types.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "26aaa1230e32884c4b18d1c83d9cfeb9f5bc9b1499fbb99dafe5763cd95c0310",
+          "candidateSHA256": "ae0b0976cbd18e6cad774c6a48dd32469f29847bd3c4060fafe8d3c667953d18"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/opencode-media-runtime.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "c3bba0324a2583157ee52059559f5779fa9f73dae13388bcba735c3f74634516"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/owned-provider-media.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "7beaf30baffaf98da3d808ef23a2eb82c14716f7acd2bd284ed42f0682219b5f"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/personal-data-media.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "d9f02171f5a14f48bc445b33502990bea73d7812e16ed67c3b97e939bf104ea7"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/personal-device-input-types.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "f3df9fb198dd84c24cd4dda66e1926cd443f349efd227150916955d666c74d34",
+          "candidateSHA256": "3d565e140a6c1ce66e7e7fd9552afb224e192033344f23ec379914384c6a088a"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/personal-device-media-manifest.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "84b26ff179a2a00be586a8d802b56776fe6b54ff6cf736ce1d535346e273bb20"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/personal-device-media-types.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "d2dcc38683bddd6ae165f31a3b292c5bdc1f565250db0683eb82fcb23e024403"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/personal-device-media-upload.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "1018b7c819f1ce9c9fca34bcd327eed81e7ffa9e65840602db9385161cd8409f"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/provider-media-dispatch.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "f6e4a0f8c54bb5411b33d0da340ee13535fbdf2f03ad92b6dd55c60fba7dc0f5"
+        },
+        {
+          "path": "apps/gateway/src/modules/shared/provider-media-encoding.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "222c701c4efef6c331ccd51543854d0f7fcf5dd16fb0ebcd7991309cb72ebcb0"
+        },
+        {
+          "path": "apps/web/src/owner/personal-data-owner.tsx",
+          "state": "base-unchanged",
+          "currentSHA256": "d8475382b2832e3fc27c3038f3fd69c4f16c6bab63a292a79e8ac8c90eb62e83",
+          "candidateSHA256": "5dad2efd2f366ff7f5fd916f9d2753dfe9eaef803f0689c445eec29c8481db3c"
+        },
+        {
+          "path": "apps/web/src/owner/personal-device-input.tsx",
+          "state": "base-unchanged",
+          "currentSHA256": "e1ae0af8f54bf678323f30cfc24c1921bda9e9d1a4db7c9617b19be10c452967",
+          "candidateSHA256": "eb9c98cf583fd57a31cfd8bb85f5efb540a9bca8b45267d62c77734a6ad5d6e1"
+        },
+        {
+          "path": "apps/web/src/owner/personal-device-media.tsx",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "a7544f049f2d72f388543c066cc616ce6b3817f33d8441b9ad4af7d6caad819c"
+        },
+        {
+          "path": "apps/web/src/owner/personal-media-disclosure.tsx",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "4ed10ca2c858911722e44bd28bc812ec66abc2fcc93bc682023c19969a31cc33"
+        },
+        {
+          "path": "apps/web/src/owner/responses.ts",
+          "state": "three-way-conflict",
+          "currentSHA256": "295167d598bcd296b5b7fa5d0ee3e4ecdc19858d8f4d2a82adc0e2649f33dae7",
+          "candidateSHA256": "70c36d1b69d9bf8d4efe536e4a372699a82445bb3e96868f4f2337b19161f8e0"
+        },
+        {
+          "path": "docs/api-entrypoints.json",
+          "state": "three-way-clean",
+          "currentSHA256": "66c7da06cb36decb38b2e07119bdbae7b381ccebf0a0292b8dd91050f44f0450",
+          "candidateSHA256": "2ed208c2bf5b516fa85e305ac2fe5492a6595d0c553bdecede12a44ac3a96b08"
+        },
+        {
+          "path": "docs/contracts/http/personal-device-input.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "9769f720319b0628d3d4dfd778f61bbc7a68b96cfc2dcf733370f208cf4d8b43",
+          "candidateSHA256": "f822fb5fcfb089801409220a11a18573834bcd542c641b89b5f9c13160746b0b"
+        },
+        {
+          "path": "docs/contracts/http/personal-device-media.schema.json",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "72533aeb4858750585c1d4453c803703c8059a81c0d15ede21f9315a9ba235ad"
+        },
+        {
+          "path": "docs/contracts/owner/personal-data-context-list.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "67c14c82dc32337455b2e138c0993ae6f11bdab3b2b735e218dc88d534e3d074",
+          "candidateSHA256": "ce766101a3bea1078256ce7d2fa3b06a2b999249f709af01fe7c9de13e6e97bd"
+        },
+        {
+          "path": "docs/contracts/owner/personal-data-context-receipt.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "791050608c8d82daa82ed0953a8b3e450e9dfc05c30131f427031f0530f2e798",
+          "candidateSHA256": "696c179a168f906bb68f583b46549f669b506b63b951a8fd67678d9dac945019"
+        },
+        {
+          "path": "docs/contracts/owner/personal-data-grant-list.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "ca2859e192d674f1a925ea4fbdbae857033f4dd2adf91d5ad59cbf11d8a06e17",
+          "candidateSHA256": "14c6c8641d3846afa12de851d1e22dbc3b77671640d84d01cbb1e754e044eb44"
+        },
+        {
+          "path": "docs/contracts/owner/personal-data-grant-version.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "27120761ad265637c7ed6c457b2a6fc3f37a4ef58c4dc9cd127858911f5211f9",
+          "candidateSHA256": "05c35ff01f1dc011b6af5a19315af000cfdfb1c3d0ad763bfec3267edd523ad3"
+        },
+        {
+          "path": "docs/contracts/owner/personal-data-grant.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "dbfd6602f45581211472482bb4bca34134cf0b2e0ec8e51b70398da383913016",
+          "candidateSHA256": "8fc8c1153111260ecf596c3f97e61428dc5dcc10eb6055826bc55097a3fca636"
+        },
+        {
+          "path": "docs/contracts/owner/personal-device-input.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "2d51aac5baf2eed709702e29a07710a0d1b8b8374c04eb7bc8ac1e0b2525a56c",
+          "candidateSHA256": "909eadb9fe0777d34fdb63db5db04499b48d6274fd77086544a9be5c21f9bda2"
+        },
+        {
+          "path": "docs/contracts/owner/personal-device-media.schema.json",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "66d684a37a33975600d579b2b44fb569ab5ad4e62b9db5363b35836aa4a7cf66"
+        },
+        {
+          "path": "protocol/docs/contracts/http/personal-device-input.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "9769f720319b0628d3d4dfd778f61bbc7a68b96cfc2dcf733370f208cf4d8b43",
+          "candidateSHA256": "f822fb5fcfb089801409220a11a18573834bcd542c641b89b5f9c13160746b0b"
+        },
+        {
+          "path": "protocol/docs/contracts/http/personal-device-media.schema.json",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "72533aeb4858750585c1d4453c803703c8059a81c0d15ede21f9315a9ba235ad"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-data-context-list.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "67c14c82dc32337455b2e138c0993ae6f11bdab3b2b735e218dc88d534e3d074",
+          "candidateSHA256": "ce766101a3bea1078256ce7d2fa3b06a2b999249f709af01fe7c9de13e6e97bd"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-data-context-receipt.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "791050608c8d82daa82ed0953a8b3e450e9dfc05c30131f427031f0530f2e798",
+          "candidateSHA256": "696c179a168f906bb68f583b46549f669b506b63b951a8fd67678d9dac945019"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-data-grant-list.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "ca2859e192d674f1a925ea4fbdbae857033f4dd2adf91d5ad59cbf11d8a06e17",
+          "candidateSHA256": "14c6c8641d3846afa12de851d1e22dbc3b77671640d84d01cbb1e754e044eb44"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-data-grant-version.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "27120761ad265637c7ed6c457b2a6fc3f37a4ef58c4dc9cd127858911f5211f9",
+          "candidateSHA256": "05c35ff01f1dc011b6af5a19315af000cfdfb1c3d0ad763bfec3267edd523ad3"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-data-grant.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "dbfd6602f45581211472482bb4bca34134cf0b2e0ec8e51b70398da383913016",
+          "candidateSHA256": "8fc8c1153111260ecf596c3f97e61428dc5dcc10eb6055826bc55097a3fca636"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-device-input.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "2d51aac5baf2eed709702e29a07710a0d1b8b8374c04eb7bc8ac1e0b2525a56c",
+          "candidateSHA256": "909eadb9fe0777d34fdb63db5db04499b48d6274fd77086544a9be5c21f9bda2"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-device-media.schema.json",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "66d684a37a33975600d579b2b44fb569ab5ad4e62b9db5363b35836aa4a7cf66"
+        },
+        {
+          "path": "protocol/src/owner-contracts.ts",
+          "state": "three-way-conflict",
+          "currentSHA256": "d766f178b997f4a555bbd74d6c9abfec8dcd67ac14f77a3baf89ee2cef448b33",
+          "candidateSHA256": "b50762fbe1de267862b9c2b44347e35b14e10a773e30e94d9ce2968b84381807"
+        },
+        {
+          "path": "protocol/src/owner-schema-runtime.ts",
+          "state": "three-way-conflict",
+          "currentSHA256": "026226788b801e41d46c0a4ceb9275b4dcf24df3e17783dd4455a9c841debcf5",
+          "candidateSHA256": "1c62c999539e1cb8ea31edb8d6d1c174df99f9dbb13d437edc83c9e3b1331067"
+        },
+        {
+          "path": "protocol/src/personal-node.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "81fade3c34338a01fe415223c2e1d95e8388ef4fdcbd43f11dd665d30eda8703",
+          "candidateSHA256": "056eddeafbac98ef5bc6b3ce40ea731d7e0b656030dbc1a08378f314c82a1f2d"
+        },
+        {
+          "path": "scripts/api-index.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "664d43e8e08593c528b5ec104ceca309a7a9e2622a6ae99c1ea16e393e3d7d6b",
+          "candidateSHA256": "143d2ca8effac8e54fcb6b2f816a1eb8e50be756a3d2259d9b5339735dadf4b8"
+        },
+        {
+          "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/EncryptedInputDraftStore.kt",
+          "state": "three-way-clean",
+          "currentSHA256": "6cad7c04bc8844dd27dfd341a498e586d1234fd25e22665c54690af716145212",
+          "candidateSHA256": "9d1d4ce2d380b19976a4680fd2536597af04758601754810bc1cbfede9279208"
+        },
+        {
+          "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/EncryptedInputMediaStore.kt",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "8f66bb8136b9ca3de5a7e73ec4cc4c896c9685c53fd07d55af407dad0cbba7c7"
+        },
+        {
+          "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalImagePreparation.kt",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "609399f47ef9e7870dc25d1b7ce6968981f5d325cff7e2086a6010a2aa66fc48"
+        },
+        {
+          "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/EncryptedInputMediaStoreTest.kt",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "dc6d2bd3ea3ae4c5b4936e483dd8669a02622e80d69e0aebc5b0958e3f4b8597"
+        },
+        {
+          "path": "surfaces/mobile/apple/Sources/OctoCore/EncryptedInputMediaStore.swift",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "116df858604a7c31aa5a30fb8378becaf8963c2f5e25a24e8dcab3d2011419c4"
+        }
+      ]
+    },
+    "saydo": {
+      "verifiedManifestEntries": 55,
+      "pathCount": 33,
+      "counts": {
+        "base-unchanged": 20,
+        "add": 11,
+        "three-way-clean": 2
+      },
+      "paths": [
+        {
+          "path": "apps/gateway/src/adapters/saydo/connection-runtime.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "811797a9707198bfae690d0515edb7424fec74cad978b97e4bb83ca4ac3b5f77",
+          "candidateSHA256": "c143e9060d727e403fb9cf1f246dd7dbfb2180250e865b38b0908e7e440b70dc"
+        },
+        {
+          "path": "apps/gateway/src/adapters/saydo/event-client.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "1fa2ad112f9c461f31f9af13fadaa19927cd4c9760d0fcad49f741a18253403b"
+        },
+        {
+          "path": "apps/gateway/src/adapters/saydo/event-contracts.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "52a173cf1b09ffd65bc769a4df6cb6641bc4b64a65fc964976a4fec03bdb80df"
+        },
+        {
+          "path": "apps/gateway/src/adapters/saydo/event-types.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "fd24af66bd303748df85f089f25b96e4946df2bc2ea2ab4fd48cda86051b5890"
+        },
+        {
+          "path": "apps/gateway/src/adapters/saydo/peer-registry.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "e31a093dd3e542a2db0341a9f9371b25c6c099a081aa7b8636d2192539423d3d",
+          "candidateSHA256": "e38fd7e71b319fa10cd3015bab3200b4893a1dcb28189e380d455c05e5831966"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "7dc9391576b54a19512a3343a1a56f25d6e481d67efdbf182de9cac8d5e1f8a4",
+          "candidateSHA256": "b5b5ff062fbaf9d257de79488858ccce7c46b4bea1ea65a872660763308319b7"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-connections.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "8c5cb935ca7ae465bbf0f7b1331d97c7aedb64de85ba7b07e48844e7e3b67494",
+          "candidateSHA256": "d15eac856fafcfd6bab75027717504543598a2d45f496abcdf3344ee4e22cf3b"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-saydo-event-erasure.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "1b9791334f4fead8977986f6746c642da55f4353ea1b4b2a993b8c1964f4c8e2"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-saydo-event-read.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "0948c86e70bebfc765fd99aeb2835874d8f9af3f671f88dada1737cc11f77d66"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-saydo-event-schema.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "7cbb60d00ecfffc2b1197d6e83cb9dcfa699f63b4535f7c1fa085109f4aee7ff"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-saydo-events.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "a0e1dc8bfc273cae6ad5e1f0d8edf590d013cc83df484ed842ba6b67a3ae13d4"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "f718d4b53f85763a8bf41079bb2e276d490091005a02d7aefde8e246d195cc05",
+          "candidateSHA256": "f78c88aabdb9108eba9e9890acf43bafdf347939767af0a5e633ea9718738e59"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-workspace-history.ts",
+          "state": "three-way-clean",
+          "currentSHA256": "adff7235aeb7566443a944c7741d82fb33047f6ec1dc680df6226fd76b609bc9",
+          "candidateSHA256": "e3f0a5833cb78c7e6bcd55e892149e572221835e94e0fba4a87dbf3fc6284f34"
+        },
+        {
+          "path": "apps/gateway/src/adapters/sqlite/personal-workspace-schema.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "f4fc53477f451c5ecd7aa93997b6f462bc68cdf9e690caee4f9e76ba82b99597",
+          "candidateSHA256": "12c5b7aa0a9d5be3c5660e414dd1e214eb6c01d8512276a217d5ff750d05c4a3"
+        },
+        {
+          "path": "apps/gateway/src/gateway/composition.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "4af80c2c00765939a6fa5b1a1021ccd44d9c1bda8c4dda331a565a9bd4ff4c96",
+          "candidateSHA256": "d7632ffa2420d0e7bf6b8e8c5016fcd50efad3aad243c1be04eee10529797782"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-http.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "97e6d9e07591069671d2492cfd7bbe2d1512702479d624ca4d12725976e9453d",
+          "candidateSHA256": "1df53a6c85e4e9de07c069581919984e966f8f925b08ff6534e724b522863aa4"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-routes.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "de3611918481ff9b73b7b20f9fd4291ce507a4ce127cdaf56820b4a65f966694",
+          "candidateSHA256": "08adb52e2e2bd6a942d5df2882430210517e6439bd6f6af8c93b3b4fbf85049f"
+        },
+        {
+          "path": "apps/gateway/src/gateway/personal-saydo-event-http.ts",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "afcf503eaa7fac272f17fa2aaeb2908e441c49bbf65d701996dea498b09b8b8d"
+        },
+        {
+          "path": "apps/gateway/src/gateway.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "d042386685c3e22e472f1c5b6e6da2e5c4b84d65a4ac4757a7c7595fbd193135",
+          "candidateSHA256": "7b6dcc0b9284d02214eb815994c4671e8bce2d5ffd3a22284abe51f1928ea3d8"
+        },
+        {
+          "path": "apps/web/src/owner/main.tsx",
+          "state": "three-way-clean",
+          "currentSHA256": "48dab2627aa514e484df1e569f44e8852d5345535ef264d0003cf73d11d428e4",
+          "candidateSHA256": "b50b728a0e18e8dbf4f0219a447ff1d1c2b4c8bf4a8139f4ed5d792587d0d1f7"
+        },
+        {
+          "path": "apps/web/src/owner/personal-cases.tsx",
+          "state": "base-unchanged",
+          "currentSHA256": "7c4c6af9acf3a1f6e499e21a909f4735b81f89f609f59fda137ce5abb7e8cef4",
+          "candidateSHA256": "d43c9dd9146113d22a0a94f6b1468358dd0d14f2ddce2cdf96a3c5000caae5e1"
+        },
+        {
+          "path": "apps/web/src/owner/personal-saydo-events.tsx",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "4080e6f37d6f81b78719b067549185336db2b906639a965cdb76dbe4ff419276"
+        },
+        {
+          "path": "apps/web/src/owner/responses.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "295167d598bcd296b5b7fa5d0ee3e4ecdc19858d8f4d2a82adc0e2649f33dae7",
+          "candidateSHA256": "e736f0f9167e0198edc7ca19b2de0e9f98de0e9b1d7bad0694e5ed6cbad84b4f"
+        },
+        {
+          "path": "apps/web/src/owner/workspace-records.tsx",
+          "state": "base-unchanged",
+          "currentSHA256": "b93acf81bce475124c7e81dfcacd38315031fc29788eff73487d3e49a2d0ca86",
+          "candidateSHA256": "7691ab7cb21143abaf80ed16cb77638139e0eb732c644172b498914f465c49c7"
+        },
+        {
+          "path": "docs/contracts/owner/personal-saydo-events.schema.json",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "427acb9df37be80eb300e83d28443c9b5515a2b282b2c22e2ad2b0900cb17a04"
+        },
+        {
+          "path": "docs/contracts/owner/personal-workspace-history.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "efd347c237876b60ab2f1633a411ce9012f9352652d9b59a115f2c962979c92b",
+          "candidateSHA256": "6dbd46bba0fc2845dccb8a7379e36f3ac2e95d96acab74bf397a82e38a32d921"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-saydo-events.schema.json",
+          "state": "add",
+          "currentSHA256": null,
+          "candidateSHA256": "427acb9df37be80eb300e83d28443c9b5515a2b282b2c22e2ad2b0900cb17a04"
+        },
+        {
+          "path": "protocol/docs/contracts/owner/personal-workspace-history.schema.json",
+          "state": "base-unchanged",
+          "currentSHA256": "efd347c237876b60ab2f1633a411ce9012f9352652d9b59a115f2c962979c92b",
+          "candidateSHA256": "6dbd46bba0fc2845dccb8a7379e36f3ac2e95d96acab74bf397a82e38a32d921"
+        },
+        {
+          "path": "protocol/src/owner-contracts.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "d766f178b997f4a555bbd74d6c9abfec8dcd67ac14f77a3baf89ee2cef448b33",
+          "candidateSHA256": "a554d3a28903fb15821b17d22c7c603aceefd7b50c99e2bfe4acd15ea4f97497"
+        },
+        {
+          "path": "protocol/src/owner-schema-runtime.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "026226788b801e41d46c0a4ceb9275b4dcf24df3e17783dd4455a9c841debcf5",
+          "candidateSHA256": "e6fbc792538ed154942a284e1567634b9331257ead1aebd6964e6bf9ca11d3b6"
+        },
+        {
+          "path": "protocol/src/personal-workspace.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "75cfb7fa9f1d3dfe8a464d1059bc8993e647f0955d48125305ec96ed7675c588",
+          "candidateSHA256": "1c83c473df8c123d8a15868b66dabfabf483a7b586ed052d48f46bd9ad78d1e3"
+        },
+        {
+          "path": "protocol/src/types.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "5d796d32a0922b9a8db0e0266414d98b96b29af12c4095fbca16d48b2bcb9249",
+          "candidateSHA256": "dd21c3cee0448491676c70e71eb2f3b51b9bbca63a60741ee916f6f2456247ab"
+        },
+        {
+          "path": "scripts/api-index.ts",
+          "state": "base-unchanged",
+          "currentSHA256": "664d43e8e08593c528b5ec104ceca309a7a9e2622a6ae99c1ea16e393e3d7d6b",
+          "candidateSHA256": "ba875ad046c8f3a3f9bf10d31f446db7741491f249dc99d3999c3897504d1be4"
+        }
+      ]
+    }
+  },
+  "applied": false,
+  "sharedPaths": {
+    "apps/gateway/src/adapters/opencode-model-relay.ts": [
+      "openclaw",
+      "media"
+    ],
+    "apps/gateway/src/adapters/sqlite/personal-cases.ts": [
+      "openclaw",
+      "saydo"
+    ],
+    "apps/gateway/src/adapters/sqlite/personal-dispatch.ts": [
+      "openclaw",
+      "media"
+    ],
+    "apps/gateway/src/adapters/sqlite/personal-schema.ts": [
+      "openclaw",
+      "attention",
+      "media",
+      "saydo"
+    ],
+    "apps/gateway/src/gateway/composition.ts": [
+      "openclaw",
+      "attention",
+      "media",
+      "saydo"
+    ],
+    "apps/gateway/src/gateway/personal-http.ts": [
+      "openclaw",
+      "attention",
+      "saydo"
+    ],
+    "apps/gateway/src/gateway/personal-routes.ts": [
+      "openclaw",
+      "attention",
+      "saydo"
+    ],
+    "apps/gateway/src/gateway.ts": [
+      "openclaw",
+      "attention",
+      "media",
+      "saydo"
+    ],
+    "apps/web/src/owner/responses.ts": [
+      "openclaw",
+      "attention",
+      "media",
+      "saydo"
+    ],
+    "docs/api-entrypoints.json": [
+      "openclaw",
+      "attention",
+      "media"
+    ],
+    "protocol/src/owner-contracts.ts": [
+      "openclaw",
+      "attention",
+      "media",
+      "saydo"
+    ],
+    "protocol/src/owner-schema-runtime.ts": [
+      "openclaw",
+      "attention",
+      "media",
+      "saydo"
+    ],
+    "protocol/src/personal-node.ts": [
+      "openclaw",
+      "media"
+    ],
+    "scripts/api-index.ts": [
+      "openclaw",
+      "attention",
+      "media",
+      "saydo"
+    ],
+    "protocol/src/types.ts": [
+      "attention",
+      "saydo"
+    ],
+    "apps/web/src/owner/main.tsx": [
+      "attention",
+      "saydo"
+    ],
+    "apps/gateway/src/gateway/protocol-adapter.ts": [
+      "attention",
+      "media"
+    ]
+  }
+}

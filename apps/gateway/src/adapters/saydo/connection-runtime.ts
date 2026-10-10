@@ -1,3 +1,4 @@
+import type {PersonalSaydoEvents} from '../sqlite/personal-saydo-events.js';
 import {createPublicKey,randomBytes} from 'node:crypto';
 import type {ConnectionDiagnostic,ConnectionRuntimePort,PersonalConnection,TrustedConnectionProfile} from '../../modules/shared/connection-types.js';
 import {localProtectionAvailable} from '../../windows-private-fs.js';
@@ -8,7 +9,7 @@ import type {PersonalContextWindowsTransport} from './windows-transport.js';
 import {PERSONAL_CONTEXT_PROTOCOL,PERSONAL_CONTEXT_TRANSPORT_SCHEMA_DIGEST,jcsSerialize} from './transport-contracts.js';
 
 interface Attempt {instanceId:string;stopped:boolean;cancelled:boolean;pipe?:Win32PersonalPipe;transport?:PersonalContextWindowsTransport;done:Promise<void>;resolve():void}
-export interface SaydoLocalServices {keys:SaydoKeyCustody;peers:SaydoPeerRegistry;runtime:SaydoConnectionRuntime}
+export interface SaydoLocalServices {events?:PersonalSaydoEvents;keys:SaydoKeyCustody;peers:SaydoPeerRegistry;runtime:SaydoConnectionRuntime}
 /** 诊断只做本人已登记对端的真实握手，绝不自动发业务效果或把整个源端称为沙箱。 */
 export class SaydoConnectionRuntime implements ConnectionRuntimePort {
  private attempts=new Map<string,Attempt>();

@@ -125,7 +125,7 @@ it("UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload
     await fileArticle.getByRole("button", { name: "删除附件", exact: true }).click();
     expect(await fileArticle.getByRole("heading", { name: fixture.name, exact: true }).count()).toBe(1);
     await fileArticle.getByRole("button", { name: "确认删除附件", exact: true }).click();
-    await page.getByText("附件已从当前空间删除；外部副本未抹除。", { exact: true }).waitFor();
+    await page.getByText(process.platform === "win32" ? "附件已从当前空间删除；外部副本未抹除。" : "附件已从当前空间删除；当前系统尚不能安全回收密文文件，存储块仍保留。外部副本未抹除。", { exact: true }).waitFor();
     expect(await fileArticle.count()).toBe(0);
     await page.getByLabel("选择原始附件（最多 1 GiB）", { exact: true }).setInputFiles(fixture);
     await page.getByLabel("当前个人空间", { exact: true }).selectOption(other.id);

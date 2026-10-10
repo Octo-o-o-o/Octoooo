@@ -3,7 +3,7 @@ import type {NavigationState} from "../shared/navigation.js";
 import mark from "./anyvia-mark.svg";
 import "./product-owner.css";
 
-const primary=new Set(["workspace","human","cases","personal"]);
+const primary=new Set(["workspace","human","cases","artifacts","personal"]);
 export function OwnerProductMenu({state}:{state:NavigationState}){
   const more=useRef<HTMLDetailsElement>(null);
   useEffect(()=>{if(more.current&&!primary.has(state.view))more.current.open=true;},[state.view]);

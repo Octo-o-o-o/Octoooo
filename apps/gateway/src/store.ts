@@ -1,3 +1,4 @@
+import { historicalQuotaPairing } from "./adapters/sqlite/historical-event.js";
 import { IdentityService } from "./modules/identity/application/service.js";
 import { SqliteIdentityRepository } from "./adapters/sqlite/identity.js";
 import { SqliteRoutingRepository } from "./adapters/sqlite/routing.js";
@@ -1490,6 +1491,8 @@ export class Store {
     }
     const validation = validateContractAtVersion("event-envelope", version, parsed);
     if (!validation.valid) {
+      const historical = historicalQuotaPairing(parsed);
+      if (historical) return historical;
       throw new Error(
         `事件信封违反契约: ${validation.errors
           .map((error) => `${error.instancePath} ${error.message ?? "校验失败"}`)

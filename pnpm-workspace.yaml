@@ -6,4 +6,5 @@ storeDir: .pnpm-store
 allowBuilds:
   better-sqlite3: true
   esbuild: true
+  koffi@3.1.6: true
   protobufjs: false

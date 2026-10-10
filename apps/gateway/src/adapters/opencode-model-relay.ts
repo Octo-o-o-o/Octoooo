@@ -1,3 +1,4 @@
+import type {ProviderMediaWriter} from '../modules/shared/provider-media-encoding.js';
 import { lookup } from 'node:dns/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { request, type RequestOptions } from 'node:https';
@@ -22,6 +23,9 @@ export class OpenCodeModelRelay {
  private readonly server=createServer({maxHeaderSize:16384},(req,res)=>{void this.handle(req,res);});
  private readonly abort = new AbortController();
  private closed=false;
+ private media:ProviderMediaWriter|undefined;
+ bindMedia(writer:ProviderMediaWriter){if(this.media||this.active||this.accepted||this.closed)throw Error("Media writer binding unavailable");this.media=writer;}
+ private inspectBody(body:Buffer){if(this.media)this.media.inspect(body,this.time());else inspectOpenCodeModelRequest(this.target,body,this.time());}
  private highWater=0;
  private active=false;
  private accepted=false;
@@ -37,7 +41,7 @@ export class OpenCodeModelRelay {
   if(signal.aborted)this.cancel();
   this.timer=setTimeout(this.cancel,120000);this.timer.unref();
  }
- private readonly cancel=()=>{this.closed=true;this.abort.abort();this.server.closeAllConnections();this.server.close();};
+ private readonly cancel=()=>{this.closed=true;this.media?.dispose();this.abort.abort();this.server.closeAllConnections();this.server.close();};
  async listen(path:string):Promise<void>{
   if(this.closed||process.platform!=='linux')throw new Error('Controlled Unix relay requires Linux');
   const directory=dirname(path);const parent=await lstat(directory);
@@ -49,6 +53,7 @@ export class OpenCodeModelRelay {
  }
  /** Fixed pinned provider destination; test subclasses may provide a local TLS peer solely in
   * software fixtures. This is never selected from Owner/connector input. */
+ protected localAuthority():string{return '127.0.0.1:46125';}
  protected async destination():Promise<RequestOptions>{
   const addresses=await lookup('api.anthropic.com',{all:true,verbatim:true});
   if(!addresses.length||addresses.some(a=>!publicRelayAddress(a.address)))throw new Error('Non-public provider address');
@@ -62,7 +67,7 @@ export class OpenCodeModelRelay {
   const finish=()=>upstream?.destroy();
   res.once('close',finish);
   try{
-   if(this.closed||this.active||this.accepted||req.method!=='POST'||req.url!=='/v1/messages'||req.headers.host!=='127.0.0.1:46125')throw new Error('Relay request denied');
+   if(this.closed||this.active||this.accepted||req.method!=='POST'||req.url!=='/v1/messages'||req.headers.host!==this.localAuthority())throw new Error('Relay request denied');
    const names=new Set<string>();for(let i=0;i<req.rawHeaders.length;i+=2){const name=req.rawHeaders[i]!.toLowerCase();if(names.has(name))throw new Error('Duplicate header');names.add(name);}
    if(['transfer-encoding','upgrade','expect','proxy-authorization'].some(k=>names.has(k)))throw new Error('Unsupported framing');
    const length=req.headers['content-length'];if(typeof length!=='string'||!/^\d{1,8}$/.test(length)||Number(length)>1048576)throw new Error('Request limit');
@@ -70,7 +75,7 @@ export class OpenCodeModelRelay {
    const chunks:Buffer[]=[];let bytes=0;
    for await(const chunk of req){if(this.closed)throw new Error('Relay closed');const part=Buffer.from(chunk as Uint8Array);bytes+=part.length;if(bytes>Number(length))throw new Error('Body limit');chunks.push(part);}
    if(bytes!==Number(length))throw new Error('Incomplete body');
-   const body=Buffer.concat(chunks);this.assertScope();inspectOpenCodeModelRequest(this.target,body,this.time());
+   const body=Buffer.concat(chunks);this.assertScope();this.inspectBody(body);
    const destination=await this.destination();
    if(this.closed||res.destroyed||req.aborted)throw new Error('Relay closed');
    const key=this.credential();if(!key||key.length>4096||/[\r\n]/.test(key))throw Error('Provider credential unavailable');
@@ -87,7 +92,7 @@ export class OpenCodeModelRelay {
      tls.once('secureConnect',()=>{if(!tls.authorized)reject(new Error('TLS verification failed'));else resolve();});
     });
    });
-   this.authorizeWrite(()=>{this.assertScope();inspectOpenCodeModelRequest(this.target,body,this.time());if(this.closed||res.destroyed||req.aborted)throw new Error('Relay closed');this.accepted=true;upstream!.end(body);});
+   this.authorizeWrite(()=>{this.assertScope();this.inspectBody(body);if(this.closed||res.destroyed||req.aborted)throw new Error('Relay closed');this.media?.beforeWrite(body,this.time());this.accepted=true;upstream!.end(body);});
    const response=await responsePromise;
    const status=response.statusCode??502;if(status===101||(status>=300&&status<400))throw new Error('Redirect denied');
    let total=0;

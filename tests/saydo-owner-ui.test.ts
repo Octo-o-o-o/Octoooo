@@ -1,3 +1,4 @@
+import {openOwnerPage} from "./helpers/owner-navigation.js";
 import {mkdirSync,readFileSync,rmSync,writeFileSync,readdirSync} from "node:fs";
 import {createHash,randomUUID,generateKeyPairSync,randomBytes} from "node:crypto";
 import {tmpdir} from "node:os";
@@ -31,3 +32,30 @@ it.runIf(process.platform==='win32')('UPGRADE.T08.829 actual Owner browser prepa
  await page.getByRole('button',{name:'暂停连接',exact:true}).click();await section.getByRole('button',{name:'擦除此连接留存的本机密钥',exact:true}).click();await section.getByText('已擦除 1 份本机受保护密钥；远端撤销尚未确认。',{exact:true}).waitFor();
  expect((await(await f.api('connections?spaceId=unified')).json()).connections[0].connection.state).toBe('paused');
 });
+
+it('SayDo event panel respects native availability and clears drafts when switching Case',async()=>{
+ const f=await fixture();const init=await f.api('vault',{action:'initialize',passphrase:phrase});expect(init.status).toBe(200);
+ const status=await init.json(),expected={nodeId:status.nodeId,authorityEpoch:status.authorityEpoch,vaultGeneration:status.vaultGeneration,restrictionSequence:status.restrictionSequence};
+ for(const rawStatement of ['SayDo 本地历史事项一','SayDo 本地历史事项二'])expect((await f.api('cases',{clientId:randomUUID(),spaceId:'unified',rawStatement,expectations:[],hardConstraints:[],expected})).status).toBe(200);
+ const page=await f.page(),errors:string[]=[];page.on('pageerror',error=>errors.push(String(error)));
+ await openOwnerPage(page,'我的事项');
+ await page.getByRole('button',{name:/SayDo 本地历史事项一/}).click();
+ const panel=page.getByRole('region',{name:'SayDo 来源事件',exact:true});
+ const resultText=process.platform==='win32'?'本节点尚无此事项的来源事件。':'本节点事件接收未配置';
+ await panel.getByRole('button',{name:'查看来源事件',exact:true}).click();
+ await panel.getByRole('button',{name:'读取映射与来源历史',exact:true}).click();
+ await panel.getByText(resultText,{exact:process.platform==='win32'}).waitFor();
+ await panel.getByText('登记新的来源映射（高级）',{exact:true}).click();
+ await panel.getByRole('button',{name:'读取当前连接',exact:true}).click();
+ const description=panel.getByLabel('源端事件映射描述',{exact:true});await description.fill('尚未登记的本地草稿');
+ await page.getByRole('button',{name:/SayDo 本地历史事项二/}).click();
+ await panel.getByRole('button',{name:'查看来源事件',exact:true}).click();
+ await panel.getByText('登记新的来源映射（高级）',{exact:true}).click();expect(await description.inputValue()).toBe('');
+ await panel.getByRole('button',{name:'读取映射与来源历史',exact:true}).click();await panel.getByText(resultText,{exact:process.platform==='win32'}).waitFor();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect((await f.api('saydo-events',{action:'ingest',effect:{summary:'Owner cannot mint source authentication'},expected})).status).toBeGreaterThanOrEqual(400);
+ expect((await f.api('vault',{action:'lock'})).status).toBe(200);
+ await panel.getByRole('button',{name:'读取映射与来源历史',exact:true}).click();
+ await expect.poll(()=>panel.getByText(resultText,{exact:process.platform==='win32'}).count()).toBe(0);
+ expect(errors).toEqual([]);
+},60000);

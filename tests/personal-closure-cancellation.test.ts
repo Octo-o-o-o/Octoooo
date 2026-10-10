@@ -44,11 +44,16 @@ it.each(["node", "fastify"] as const)("UPGRADE.T03.442 real %s disconnected clos
     }
     let started!: () => void; const scanning = new Promise<void>(resolve => { started = resolve; });
     let completion: Promise<unknown> | undefined, scanned = 0;
+    const closureServices = new WeakSet<PersonalObligations>();
     const originalGet = PersonalObligations.prototype.get, originalPrepare = PersonalObligations.prototype.prepareClosure;
     const read = vi.spyOn(PersonalObligations.prototype, "get").mockImplementation(function (this: PersonalObligations, ...args) {
-      const value = originalGet.apply(this, args); scanned++; started(); return value;
+      const value = originalGet.apply(this, args);
+      // The reminder worker also reads obligations. Only this closure scan may trigger cancellation.
+      if (closureServices.has(this)) { scanned++; started(); }
+      return value;
     });
     const prepare = vi.spyOn(PersonalObligations.prototype, "prepareClosure").mockImplementation(function (this: PersonalObligations, ...args) {
+      closureServices.add(this);
       const pending = originalPrepare.apply(this, args); completion = pending; void pending.catch(() => undefined); return pending;
     });
     restore = () => { read.mockRestore(); prepare.mockRestore(); };

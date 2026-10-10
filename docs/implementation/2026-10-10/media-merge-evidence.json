@@ -1,0 +1,434 @@
+[
+  {
+    "path": "apps/gateway/src/adapters/opencode-invocation-runtime.ts",
+    "state": "clean",
+    "pre": "0aff9f34836d1c6345be253fa455354fcd079f077be4e12bdab4111581c16d37",
+    "post": "8f19166c379d733afdad22e3c2148d60457a365faf2285a2d3ad3366ecb87d8c"
+  },
+  {
+    "path": "apps/gateway/src/adapters/opencode-linux-scope.ts",
+    "state": "clean",
+    "pre": "46be24669ca9b352b9dce834ad9975fa778423e09fadb8a839ea340ed5379814",
+    "post": "a7a316a7339d25053d8fdbfea57e317787b7bc85876c80d8562f54df068f169e"
+  },
+  {
+    "path": "apps/gateway/src/adapters/opencode-model-relay.ts",
+    "state": "clean",
+    "pre": "ca7726534b237d05223bac4c97e796a0474e0ce1a1fdb26fa45c114a00342699",
+    "post": "78e5a7c62967abecbf083f168f45a2833ac30a10e838d506090cbd450fef02fb"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/data-access-types.ts",
+    "state": "clean",
+    "pre": "6fc54058bbc0fb98ea43f59681f626641c50a7a4108bdd9ef44b02880bc0c26d",
+    "post": "9497a5b293eea29358dae33e2e1db82bc7c71df356d1bfc240e5880d9e1bc1e8"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/data-owner-reads.ts",
+    "state": "clean",
+    "pre": "c29764d3441c4972f3890b1887e84af9c498b319c2d1f31be03daceaa74defbb",
+    "post": "89a4caebcf4934878278c6197653188cc0cebcc03ebdc39d19ea01be525ef232"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+    "state": "clean",
+    "pre": "c46596e181ce0db34875a806cd675f4b58c66a9bd5e9a6b9fcb05f24e66ae281",
+    "post": "4b590462b6636dc850bf54aae5ee89809dc5a6710dab41eb0a3421bf1da81ced"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+    "state": "clean",
+    "pre": "e661d2043f55ac5c899e2c403e64b335386e9cdc0642396e75c5dd81a16852dc",
+    "post": "83a60c2f78ecedc27b2a8095435e28942e71528235bfd9ae14b20deb2909715c"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-data-cleanup.ts",
+    "state": "clean",
+    "pre": "c83403b0032919ae3dae3396da4febddd44a75d21659e38aef3e0d6777803318",
+    "post": "ed6f697527d0cbcdd90e5607b774831ce49672b0fcdb20bab54729a4d1c88cf9"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-data-principals.ts",
+    "state": "clean",
+    "pre": "a377d292e047af1d2ad420335ef5b6977f2eaa66154ddb0862c76e6fb7419b3d",
+    "post": "0fd1d8cb6b127b2a9f530e84e9ae751c688c1c4f2d5a11aeee0822cb64be82a0"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-device-input-media.ts",
+    "state": "add",
+    "pre": null,
+    "post": "aa403f665e0a2184e4cf390179a8aa571a59026b8f0d9e1507690f025daefe1f"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-device-input-permissions.ts",
+    "state": "clean",
+    "pre": "3e9e91c226169843e30f4f870d49f02cb403c2d6b2838f8ced61058917731d22",
+    "post": "ff6ac0a81c205c156ed0c590fc6baea11d5653007a5d4b5ef4f8cf67478d0025"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-device-input-submissions.ts",
+    "state": "clean",
+    "pre": "152b9ea7b404fd41fd8e510061a180eef06faa4cac65ddbd35d092ddbb4b912c",
+    "post": "a648e4a934bff67ee3ebd30a31f7228eaaa77e2eefb34ac17ac88e7e205863ed"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-device-media-bytes.ts",
+    "state": "add",
+    "pre": null,
+    "post": "b0500179295cc25a3b1a391051b98b7064e83083abb36678a4b140fdbc0f2bab"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-device-media-schema.ts",
+    "state": "add",
+    "pre": null,
+    "post": "ed46b366afc5107dd31556c6476f844183c8948c274c688d4146ffa8b173f4ed"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-device-media.ts",
+    "state": "add",
+    "pre": null,
+    "post": "0625159ad7dd78e00d68c5dfd57860aaf9a88304f3a9c55096b26e36f2dd025e"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+    "state": "clean",
+    "pre": "e3530565836bf6e8e6d94081696a8b9b9538d97e9fb1e891c7486cae2df5dd7a",
+    "post": "9263176b999a8f1a0ed78319a1c26f9dbb32f43a9e5250b9032de08626acb65d"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-opencode-invocations.ts",
+    "state": "clean",
+    "pre": "1fb15815fa3c52685f7fa6c4bbdcc7bb76781c9fa1821cc28402c6b70003101b",
+    "post": "060272b41efac84862ab2c216a9207c8f2920db7624a60dff710389d3268a0a0"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-provider-media.ts",
+    "state": "add",
+    "pre": null,
+    "post": "68d563456edacbd6aaaa6cb633b6de0e9ffae3047e3fd4f7b7133dd251776403"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+    "state": "resolved-preserve-both",
+    "pre": "b2504f1816883417c2ce9663d1919fbe32b3f80e9bfe4c0c986afbd68ae823f4",
+    "post": "7f92c679926ce8372c1e53f85bb6b50a62c5b966ff96160e2dd9bc0d8a5fcddb"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+    "state": "clean",
+    "pre": "c274fe1bd10207f2f132ad7047f3e4baacd5862b7a6dfb17b8c3e8a85164053f",
+    "post": "e4280e9769d3799c4a1add4d69a90b815472b207a439df9985fc592a7aa40302"
+  },
+  {
+    "path": "apps/gateway/src/device-ingress.ts",
+    "state": "clean",
+    "pre": "80d84c011a56c0bf5a634b12ef6caa156e90ad594cb3e616c87d3d23b76ffe3f",
+    "post": "1dc0fc1ab5f5745e37f19cbf74fcf6cbadbc0d69b9f8316589e12b6701c370e3"
+  },
+  {
+    "path": "apps/gateway/src/gateway/composition.ts",
+    "state": "resolved-preserve-both",
+    "pre": "4e344371944b34ccc6c42821b1532fe70ca8c6bee827aa2c5d43794b9b043582",
+    "post": "20d0cda40f0a4719dcb7d87dc12b342c70397aea4248ab42c881313f7ab42627"
+  },
+  {
+    "path": "apps/gateway/src/gateway/http-routes.ts",
+    "state": "clean",
+    "pre": "888ba58dcb7f29dcd5ee6f8bdcc7dd52281087cadf3789d7b1a286ccce583111",
+    "post": "b765012424819de0450e8af91e1c0a30767ca53e908844d29791d431aeb92759"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-device-input-http.ts",
+    "state": "clean",
+    "pre": "a854a96fa139ddd220d186ec57ed695e9d6219f34877248bd3dc3fb6ee928237",
+    "post": "dde1505f71a8127d7bdba123d3417af0ff74e26cca78e03b34534c95f71c5b10"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-device-input.ts",
+    "state": "clean",
+    "pre": "a6393691f2ec79983a586574ce6fb892edacc1448506929bdf37576a4cc67092",
+    "post": "2e662834b3c16bfe9e768fccfeb043466a900d9e91ca8f3a2e8882bf2eb94111"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-device-media-http.ts",
+    "state": "add",
+    "pre": null,
+    "post": "4b33b71b02942142ec0a680312e1e674abe143ade3b6bdea380db87cf02440c8"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-opencode-managed.ts",
+    "state": "clean",
+    "pre": "0972b36ce2b8dff263c82e6f5fdc1ced84d40446b62d7a5ffad7989381db09a1",
+    "post": "7de5f1d1f192bde998f886f1f7e632f10bc87c0d43bbd01ff5f8f48f8cf1d7d1"
+  },
+  {
+    "path": "apps/gateway/src/gateway/protocol-adapter.ts",
+    "state": "resolved-preserve-both",
+    "pre": "af1ab40a14da460eff670fe8eab8182670bd9bddd435afc34a6989f163436fc9",
+    "post": "4f6d6c8651446b51f2d1262e651f8c49836ffe1ca82bc3bf95d8c708b62d3afc"
+  },
+  {
+    "path": "apps/gateway/src/gateway.ts",
+    "state": "resolved-preserve-both",
+    "pre": "75a98d19964e5837879a866d5a192890fafa97198e9e9845ff6a7096e25b5998",
+    "post": "ca878c94a3ef85d029ec612e508fd218395b933fa946cf94112f628ce93b407f"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/opencode-invocation-types.ts",
+    "state": "clean",
+    "pre": "26aaa1230e32884c4b18d1c83d9cfeb9f5bc9b1499fbb99dafe5763cd95c0310",
+    "post": "ae0b0976cbd18e6cad774c6a48dd32469f29847bd3c4060fafe8d3c667953d18"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/opencode-media-runtime.ts",
+    "state": "add",
+    "pre": null,
+    "post": "c3bba0324a2583157ee52059559f5779fa9f73dae13388bcba735c3f74634516"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/owned-provider-media.ts",
+    "state": "add",
+    "pre": null,
+    "post": "795a66487bad5f7344c8b1555eef6c86b11e5f2a663efe9241521397f71b29dd"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/personal-data-media.ts",
+    "state": "add",
+    "pre": null,
+    "post": "d9f02171f5a14f48bc445b33502990bea73d7812e16ed67c3b97e939bf104ea7"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/personal-device-input-types.ts",
+    "state": "clean",
+    "pre": "f3df9fb198dd84c24cd4dda66e1926cd443f349efd227150916955d666c74d34",
+    "post": "3d565e140a6c1ce66e7e7fd9552afb224e192033344f23ec379914384c6a088a"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/personal-device-media-manifest.ts",
+    "state": "add",
+    "pre": null,
+    "post": "75ac426d5c30a343477944e2bad92d34f3b7dd989da46ab0c0d44642c9ba02ed"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/personal-device-media-types.ts",
+    "state": "add",
+    "pre": null,
+    "post": "5197565407599718b87d12ae72aae20bfd8dabf2b2aaae94106ec92c9f1b29d6"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/personal-device-media-upload.ts",
+    "state": "add",
+    "pre": null,
+    "post": "b8374ab183164673e379d87f89e02493ca6d4b5dc6b37b6e436c2f7cc595b9fd"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/provider-media-dispatch.ts",
+    "state": "add",
+    "pre": null,
+    "post": "e2ec9abb478777dc4894f35efa1e6385bf7a3f328ee973574061b7adb8782c0a"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/provider-media-encoding.ts",
+    "state": "add",
+    "pre": null,
+    "post": "222c701c4efef6c331ccd51543854d0f7fcf5dd16fb0ebcd7991309cb72ebcb0"
+  },
+  {
+    "path": "apps/web/src/owner/personal-data-owner.tsx",
+    "state": "clean",
+    "pre": "d8475382b2832e3fc27c3038f3fd69c4f16c6bab63a292a79e8ac8c90eb62e83",
+    "post": "5dad2efd2f366ff7f5fd916f9d2753dfe9eaef803f0689c445eec29c8481db3c"
+  },
+  {
+    "path": "apps/web/src/owner/personal-device-input.tsx",
+    "state": "clean",
+    "pre": "e1ae0af8f54bf678323f30cfc24c1921bda9e9d1a4db7c9617b19be10c452967",
+    "post": "eb9c98cf583fd57a31cfd8bb85f5efb540a9bca8b45267d62c77734a6ad5d6e1"
+  },
+  {
+    "path": "apps/web/src/owner/personal-device-media.tsx",
+    "state": "add",
+    "pre": null,
+    "post": "a7544f049f2d72f388543c066cc616ce6b3817f33d8441b9ad4af7d6caad819c"
+  },
+  {
+    "path": "apps/web/src/owner/personal-media-disclosure.tsx",
+    "state": "add",
+    "pre": null,
+    "post": "4ed10ca2c858911722e44bd28bc812ec66abc2fcc93bc682023c19969a31cc33"
+  },
+  {
+    "path": "apps/web/src/owner/responses.ts",
+    "state": "resolved-preserve-both",
+    "pre": "e79384e3bb8630e434686d7e56724f7646365730a343f790dc0ccb3cb10d15ca",
+    "post": "4ef740a4304122a7d3e55761a475824f4d2cbb9e9e71d04e40046429a5259c2d"
+  },
+  {
+    "path": "docs/api-entrypoints.json",
+    "state": "resolved-preserve-both",
+    "pre": "3593b8fad41be7fe5eb21edf9b03402fa100c47385faf1f3a1502b99dfe848cd",
+    "post": "7e3e48a5bce068c991482c3453d235d04a74546eaa712b808e185770b8dd4096"
+  },
+  {
+    "path": "docs/contracts/http/personal-device-input.schema.json",
+    "state": "clean",
+    "pre": "9769f720319b0628d3d4dfd778f61bbc7a68b96cfc2dcf733370f208cf4d8b43",
+    "post": "f822fb5fcfb089801409220a11a18573834bcd542c641b89b5f9c13160746b0b"
+  },
+  {
+    "path": "docs/contracts/http/personal-device-media.schema.json",
+    "state": "add",
+    "pre": null,
+    "post": "72533aeb4858750585c1d4453c803703c8059a81c0d15ede21f9315a9ba235ad"
+  },
+  {
+    "path": "docs/contracts/owner/personal-data-context-list.schema.json",
+    "state": "clean",
+    "pre": "67c14c82dc32337455b2e138c0993ae6f11bdab3b2b735e218dc88d534e3d074",
+    "post": "ce766101a3bea1078256ce7d2fa3b06a2b999249f709af01fe7c9de13e6e97bd"
+  },
+  {
+    "path": "docs/contracts/owner/personal-data-context-receipt.schema.json",
+    "state": "clean",
+    "pre": "791050608c8d82daa82ed0953a8b3e450e9dfc05c30131f427031f0530f2e798",
+    "post": "696c179a168f906bb68f583b46549f669b506b63b951a8fd67678d9dac945019"
+  },
+  {
+    "path": "docs/contracts/owner/personal-data-grant-list.schema.json",
+    "state": "clean",
+    "pre": "ca2859e192d674f1a925ea4fbdbae857033f4dd2adf91d5ad59cbf11d8a06e17",
+    "post": "14c6c8641d3846afa12de851d1e22dbc3b77671640d84d01cbb1e754e044eb44"
+  },
+  {
+    "path": "docs/contracts/owner/personal-data-grant-version.schema.json",
+    "state": "clean",
+    "pre": "27120761ad265637c7ed6c457b2a6fc3f37a4ef58c4dc9cd127858911f5211f9",
+    "post": "05c35ff01f1dc011b6af5a19315af000cfdfb1c3d0ad763bfec3267edd523ad3"
+  },
+  {
+    "path": "docs/contracts/owner/personal-data-grant.schema.json",
+    "state": "clean",
+    "pre": "dbfd6602f45581211472482bb4bca34134cf0b2e0ec8e51b70398da383913016",
+    "post": "8fc8c1153111260ecf596c3f97e61428dc5dcc10eb6055826bc55097a3fca636"
+  },
+  {
+    "path": "docs/contracts/owner/personal-device-input.schema.json",
+    "state": "clean",
+    "pre": "2d51aac5baf2eed709702e29a07710a0d1b8b8374c04eb7bc8ac1e0b2525a56c",
+    "post": "909eadb9fe0777d34fdb63db5db04499b48d6274fd77086544a9be5c21f9bda2"
+  },
+  {
+    "path": "docs/contracts/owner/personal-device-media.schema.json",
+    "state": "add",
+    "pre": null,
+    "post": "66d684a37a33975600d579b2b44fb569ab5ad4e62b9db5363b35836aa4a7cf66"
+  },
+  {
+    "path": "protocol/docs/contracts/http/personal-device-input.schema.json",
+    "state": "clean",
+    "pre": "9769f720319b0628d3d4dfd778f61bbc7a68b96cfc2dcf733370f208cf4d8b43",
+    "post": "f822fb5fcfb089801409220a11a18573834bcd542c641b89b5f9c13160746b0b"
+  },
+  {
+    "path": "protocol/docs/contracts/http/personal-device-media.schema.json",
+    "state": "add",
+    "pre": null,
+    "post": "72533aeb4858750585c1d4453c803703c8059a81c0d15ede21f9315a9ba235ad"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-data-context-list.schema.json",
+    "state": "clean",
+    "pre": "67c14c82dc32337455b2e138c0993ae6f11bdab3b2b735e218dc88d534e3d074",
+    "post": "ce766101a3bea1078256ce7d2fa3b06a2b999249f709af01fe7c9de13e6e97bd"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-data-context-receipt.schema.json",
+    "state": "clean",
+    "pre": "791050608c8d82daa82ed0953a8b3e450e9dfc05c30131f427031f0530f2e798",
+    "post": "696c179a168f906bb68f583b46549f669b506b63b951a8fd67678d9dac945019"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-data-grant-list.schema.json",
+    "state": "clean",
+    "pre": "ca2859e192d674f1a925ea4fbdbae857033f4dd2adf91d5ad59cbf11d8a06e17",
+    "post": "14c6c8641d3846afa12de851d1e22dbc3b77671640d84d01cbb1e754e044eb44"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-data-grant-version.schema.json",
+    "state": "clean",
+    "pre": "27120761ad265637c7ed6c457b2a6fc3f37a4ef58c4dc9cd127858911f5211f9",
+    "post": "05c35ff01f1dc011b6af5a19315af000cfdfb1c3d0ad763bfec3267edd523ad3"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-data-grant.schema.json",
+    "state": "clean",
+    "pre": "dbfd6602f45581211472482bb4bca34134cf0b2e0ec8e51b70398da383913016",
+    "post": "8fc8c1153111260ecf596c3f97e61428dc5dcc10eb6055826bc55097a3fca636"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-device-input.schema.json",
+    "state": "clean",
+    "pre": "2d51aac5baf2eed709702e29a07710a0d1b8b8374c04eb7bc8ac1e0b2525a56c",
+    "post": "909eadb9fe0777d34fdb63db5db04499b48d6274fd77086544a9be5c21f9bda2"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-device-media.schema.json",
+    "state": "add",
+    "pre": null,
+    "post": "66d684a37a33975600d579b2b44fb569ab5ad4e62b9db5363b35836aa4a7cf66"
+  },
+  {
+    "path": "protocol/src/owner-contracts.ts",
+    "state": "resolved-preserve-both",
+    "pre": "7c9e3a56ba962e48ae99228016ba761d4cda2ac0bbac87c2163413f4ab353f32",
+    "post": "6d08762e28946b5e49c0397bc0145f27f6fff598ba54e5a269eceefac8424e69"
+  },
+  {
+    "path": "protocol/src/owner-schema-runtime.ts",
+    "state": "resolved-preserve-both",
+    "pre": "72b3fc075b8581dab2d67eaba6bec47a219856489aeb5b08bfc8c6f5b2c42b9d",
+    "post": "0b9e9d57a0dd0fde1b0dfc81dc7fb2391f88cc2b34d4913815c6a1eb5be1b978"
+  },
+  {
+    "path": "protocol/src/personal-node.ts",
+    "state": "clean",
+    "pre": "40d50fafdc53b08910f74d8778260b292695f0aefa2f61f498f10ea8d9421466",
+    "post": "9b3d4a494d135644211591967f26f45b966bfadbd11891ebc7c3ab3ffcb2f5b9"
+  },
+  {
+    "path": "scripts/api-index.ts",
+    "state": "resolved-preserve-both",
+    "pre": "97c385e318dc4d6e2a1c3957439fed8c795e54363628df915e035bcc3cba209d",
+    "post": "9acf751d02cb2ec21ad57f5ee0ba3baa27ffb68fa60239fcb4b0a12be8a8c392"
+  },
+  {
+    "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/EncryptedInputDraftStore.kt",
+    "state": "clean",
+    "pre": "6cad7c04bc8844dd27dfd341a498e586d1234fd25e22665c54690af716145212",
+    "post": "9a2748fd06b128e0803fff49d867add82d62d2c24d3a2940b9a6d33902730dfa"
+  },
+  {
+    "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/EncryptedInputMediaStore.kt",
+    "state": "add",
+    "pre": null,
+    "post": "97048d93452b0bcedac29bf7e6b4edcdbfb46544c6a35133cced779de3542e2d"
+  },
+  {
+    "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalImagePreparation.kt",
+    "state": "add",
+    "pre": null,
+    "post": "2b0d982318f56b8585f137bda4fcb6f05a0ff781657bafe3510cfad8280a2789"
+  },
+  {
+    "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/EncryptedInputMediaStoreTest.kt",
+    "state": "add",
+    "pre": null,
+    "post": "ef9e73e3f67ab877b323435f096590b14f20fbedd3bf1598ec9113cf558e5264"
+  },
+  {
+    "path": "surfaces/mobile/apple/Sources/OctoCore/EncryptedInputMediaStore.swift",
+    "state": "add",
+    "pre": null,
+    "post": "b334ed41c28844f14c72b45b6cdc9670b5bac7d7c27c6b8e6eb15e532478eeaf"
+  }
+]

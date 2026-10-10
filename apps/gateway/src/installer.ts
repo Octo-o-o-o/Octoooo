@@ -99,7 +99,7 @@ async function main(): Promise<void> {
     if (!["init", "start"].includes(command)) throw new Error("尚未初始化；先运行 anyvia init");
     ensurePrivateDirectory(home);
     const entries = {
-      OCTO_HOST: "127.0.0.1", OCTO_PORT: "8787", OCTO_SESSION_SCAN: "false",
+      OCTO_HOST: "127.0.0.1", OCTO_PORT: "8787", OCTO_SESSION_SCAN: "false", OCTO_QUOTA_OFFICIAL: "0",
       OCTO_SOURCE_TOKEN: randomBytes(32).toString("hex"), OCTO_OWNER_TOKEN: randomBytes(32).toString("hex"),
     };
     writePrivateFileExclusive(envFile, Object.entries(entries).map(([key, value]) => `${key}=${value}`).join("\n") + "\n");

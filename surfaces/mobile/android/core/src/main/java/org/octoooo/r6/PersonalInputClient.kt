@@ -24,6 +24,7 @@ data class PersonalInputPermission(val snapshot:String){
   require(p.getString("spaceId").length in 1..128&&p.getLong("expiresAt")>now&&p.getInt("maxSubmissions") in 1..32)
   val b=p.getJSONObject("expected");uuid(b.getString("nodeId"));for(k in listOf("authorityEpoch","vaultGeneration","restrictionSequence"))require(b.getLong(k)>=0)
   val t=p.getJSONObject("target");uuid(t.getString("connectionId"));require(t.getString("hostId").length in 1..200&&t.getString("provider") in setOf("claude","opencode")&&t.getLong("connectionRevision")>0&&t.getLong("connectionEpoch")>=0)
+  p.optJSONArray("allowedParts")?.let { parts -> val values=(0 until parts.length()).map{parts.getString(it)};require(values==listOf("text")||values==listOf("text","image"));if("image" in values)require(t.getString("provider")=="opencode"&&t.has("modelTarget")) }
   val c=p.getJSONObject("caseScope");uuid(c.getString("caseId"));require(c.getLong("caseRevision")>0&&c.getLong("controlGeneration")>=0&&c.getLong("hardConstraintsRevision")>=0)
   val cost=p.getJSONObject("perSubmission");require(cost.getInt("maxRequests")==1&&cost.getLong("maxCostMicros") in 1L..1000000L)
   val model=t.optJSONObject("modelTarget")
@@ -36,14 +37,18 @@ data class PersonalInputOriginal(val snapshot:String){
  fun fields()=JSONObject(snapshot)
  val requestId:String get()=fields().getString("requestId")
  companion object{
-  fun create(permission:PersonalInputPermission,draftId:UUID,revision:Int,text:String):PersonalInputOriginal{
+  fun create(permission:PersonalInputPermission,draftId:UUID,revision:Int,text:String,media:PersonalInputMedia?=null):PersonalInputOriginal{
    permission.validate();require(revision>0&&text.isNotBlank()&&text.toByteArray(Charsets.UTF_8).size<=16384)
    val target=permission.fields().getJSONObject("target")
-   return PersonalInputOriginal(JSONObject().put("id",UUID.randomUUID().toString()).put("permissionId",permission.id).put("requestId",UUID.randomUUID().toString()).put("draftId",draftId.toString()).put("draftRevision",revision).put("text",text).put("route",JSONObject().put("hostId",target.getString("hostId")).put("connectionId",target.getString("connectionId"))).toString())
+   val value=JSONObject().put("id",UUID.randomUUID().toString()).put("permissionId",permission.id).put("requestId",UUID.randomUUID().toString()).put("draftId",draftId.toString()).put("draftRevision",revision).put("text",text).put("route",JSONObject().put("hostId",target.getString("hostId")).put("connectionId",target.getString("connectionId")))
+   if(media!=null){val parts=permission.fields().optJSONArray("allowedParts");require(parts!=null&&(0 until parts.length()).any{parts.getString(it)=="image"}&&target.getString("provider")=="opencode");value.put("media",media.fields())};return PersonalInputOriginal(value.toString())
   }
  }
 }
 data class PersonalInputReceipt(val requestId:String,val submissionId:String,val state:String,val dispatchId:String?)
+data class PersonalInputMedia(val contextId:String,val sessionIds:List<String>){
+ fun fields():JSONObject{require(contextId.length in 1..128&&sessionIds.size in 1..8&&sessionIds.toSet().size==sessionIds.size);sessionIds.forEach{PersonalInputPermission.uuid(it)};return JSONObject().put("contextId",contextId).put("sessionIds",org.json.JSONArray(sessionIds))}
+}
 /** A paired credential supplies transport identity only; each tool still needs the precise Owner-created allowance. */
 class PersonalInputClient:AutoCloseable {
  private val http=OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).callTimeout(20,TimeUnit.SECONDS).connectTimeout(10,TimeUnit.SECONDS).build()
@@ -58,6 +63,14 @@ class PersonalInputClient:AutoCloseable {
   return decode(request(credentials,JSONObject().put("action","submit").put("input",input).put("expected",permission.fields().getJSONObject("expected"))),original)
  }
  suspend fun status(credentials:DeviceCredentials,original:PersonalInputOriginal,originalPermission:PersonalInputPermission):PersonalInputReceipt=decode(request(credentials,JSONObject().put("action","status").put("requestId",original.requestId).put("expected",originalPermission.fields().getJSONObject("expected"))),original)
+ /** Read-only discovery of already explicitly granted exact media; no context compilation or authority is created. */
+ suspend fun mediaContexts(credentials:DeviceCredentials,permission:PersonalInputPermission,draftId:UUID,draftRevision:Int,sessionIds:List<String>,after:String?=null):JSONObject{
+  permission.validate();require(draftRevision>0&&sessionIds.size in 1..8&&sessionIds.toSet().size==sessionIds.size);sessionIds.forEach{PersonalInputPermission.uuid(it)};require(after==null||after.length in 1..128)
+  val input=JSONObject().put("permissionId",permission.id).put("draftId",draftId.toString()).put("draftRevision",draftRevision).put("sessionIds",org.json.JSONArray(sessionIds));if(after!=null)input.put("after",after)
+  val result=request(credentials,JSONObject().put("action","mediaContexts").put("input",input).put("expected",permission.fields().getJSONObject("expected")));val options=result.getJSONArray("options");require(options.length()<=16)
+  val ids=mutableSetOf<String>();for(i in 0 until options.length()){val v=options.getJSONObject(i);require(v.getString("id").length in 1..128&&ids.add(v.getString("id"))&&v.getString("digest").matches(Regex("[a-f0-9]{64}"))&&v.getLong("expiresAt")>System.currentTimeMillis()&&v.getString("recipientId").isNotBlank()&&v.getString("instanceEpoch").isNotBlank()&&v.getLong("byteLength")>0)}
+  require(result.isNull("nextAfter")||result.getString("nextAfter").length in 1..128);return result
+ }
  private suspend fun request(credentials:DeviceCredentials,body:JSONObject):JSONObject{
   currentCoroutineContext().ensureActive()
   val bytes=body.toString().toByteArray(Charsets.UTF_8);require(bytes.size<=32768)

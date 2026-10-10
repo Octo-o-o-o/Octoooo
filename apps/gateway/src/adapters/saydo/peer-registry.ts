@@ -27,6 +27,7 @@ export function parseSaydoListenerDescriptor(input:unknown):SaydoListenerDescrip
 /** Owner 明确选定的公钥和监听描述；保存配置不能宣称对端已连接或已获业务授权。 */
 export class SaydoPeerRegistry {
  constructor(private readonly db:Database.Database,private readonly vault:PersonalVault,private readonly connections:PersonalConnections,private readonly keys:SaydoKeyCustody){if(!vault.usesDatabase(db)||!connections.usesDatabase(db)||!keys.usesDatabase(db))throw Error('saydo_peer_database');}
+ usesDatabase(db:Database.Database):boolean{return this.db===db&&this.vault.usesDatabase(db)&&this.connections.usesDatabase(db)&&this.keys.usesDatabase(db);}
  private object(id:string,instance:string){return 'saydo-peer:'+id+':'+instance;}
  private current(spaceId:string,id:string,revision:number,expected:PersonalWriteBoundary){
   this.vault.assertOwnerWriteBoundary(expected);if(this.vault.status().restoreQuarantined)throw Error('saydo_peer_restore_quarantined');

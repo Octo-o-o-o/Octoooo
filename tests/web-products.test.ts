@@ -1,3 +1,4 @@
+import { openOwnerPage } from "./helpers/owner-navigation.js";
 import { captureScreenshot } from "./helpers/screenshots.js";
 import { sourceIdentityKey } from "../src/source-observations.js";
 import { createServer } from "node:http";
@@ -83,7 +84,7 @@ it("independent React origins pair, read, revoke and isolate owner credentials u
     await screen.goto(device.url); await screen.getByLabel("Gateway 地址").fill(gateway.url); await screen.getByRole("button", { name: "连接", exact: true }).click();
     await screen.getByRole("heading", { name: "配对此设备" }).waitFor();
     await consolePage.goto(consoleWeb.url); await consolePage.getByLabel("Gateway 地址").fill(gateway.url); await consolePage.getByRole("button", { name: "连接", exact: true }).click();
-    await consolePage.getByLabel("Owner Token").fill(owner); await consolePage.getByRole("button", { name: "解锁", exact: true }).click();
+    await consolePage.getByLabel("Owner Token").fill(owner); await consolePage.getByRole("button", { name: "解锁", exact: true }).click(); await openOwnerPage(consolePage, "配对与设备");
     await consolePage.getByRole("button", { name: "批准为 Web 设备" }).click();
     await screen.getByRole("heading", { name: "收件箱" }).waitFor();
     const activity = await gateway.request("/v1/events", source, "POST", { title: "React 跨 Origin 事项", body: "由真实隔离 Gateway 传递", sensitivity: "low" });
@@ -112,9 +113,9 @@ it("independent React origins pair, read, revoke and isolate owner credentials u
     await screen.getByText(/回复已存入测试收件箱/).waitFor();
     const replies = await gateway.request("/v1/test-inbox", owner);
     expect((await replies.json() as { replies: Array<{ text: string }> }).replies.filter(row => row.text === "React 唯一回复")).toHaveLength(1);
-    await consolePage.getByRole("button", { name: "回复收件箱", exact: true }).click();
+    await openOwnerPage(consolePage, "回复收件箱");
     await consolePage.getByText("React 唯一回复", { exact: true }).waitFor();
-    await consolePage.getByRole("button", { name: "全部事项", exact: true }).click();
+    await openOwnerPage(consolePage, "设备历史");
     await consolePage.getByRole("heading", { name: "React 跨 Origin 事项", exact: true }).waitFor();
     await consolePage.getByRole("button", { name: "查看事项：React 跨 Origin 事项", exact: true }).click();
     const ownerDetails = consolePage.getByRole("dialog", { name: "事项详情", exact: true });
@@ -124,11 +125,11 @@ it("independent React origins pair, read, revoke and isolate owner credentials u
     await consolePage.keyboard.press("Escape"); await ownerDetails.waitFor({ state: "hidden" });
     await consolePage.getByLabel("事项状态", { exact: true }).selectOption("read");
     await consolePage.getByRole("heading", { name: "React 跨 Origin 事项", exact: true }).waitFor();
-    await consolePage.getByRole("button", { name: "通知场景", exact: true }).click();
+    await openOwnerPage(consolePage, "通知场景");
     await consolePage.getByRole("button", { name: "勿扰", exact: true }).click();
     await consolePage.waitForFunction(() => [...document.querySelectorAll("button")].some(button => button.textContent === "勿扰" && button.getAttribute("aria-pressed") === "true"));
     expect((await (await gateway.request("/v1/context", owner)).json() as { context: string }).context).toBe("dnd");
-    await consolePage.getByRole("button", { name: "配对与设备", exact: true }).click();
+    await openOwnerPage(consolePage, "配对与设备");
     await screen.getByRole("button", { name: "事项历史", exact: true }).click();
     await screen.getByRole("heading", { name: "事项历史", exact: true }).waitFor();
     await screen.getByRole("heading", { name: "React 跨 Origin 事项", exact: true }).waitFor();
@@ -144,9 +145,9 @@ it("independent React origins pair, read, revoke and isolate owner credentials u
     await screen.getByText("未知值不代表零用量，也不代表可用余额。").waitFor();
     await screen.getByRole("button", { name: "AI 消耗", exact: true }).click();
     await screen.getByText("此设备尚未获得 AI 消耗权限，请由 Owner 核对设备属性与来源授权。").waitFor();
-    await consolePage.getByRole("button", { name: "AI 消耗", exact: true }).click();
+    await openOwnerPage(consolePage, "AI 消耗");
     await consolePage.getByText("尚未连接消耗来源。").waitFor();
-    await consolePage.getByRole("button", { name: "配对与设备", exact: true }).click();
+    await openOwnerPage(consolePage, "配对与设备");
     await screen.getByRole("button", { name: "收件箱", exact: true }).click();
     await screen.setViewportSize({ width: 390, height: 844 });
     expect(await screen.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -156,9 +157,9 @@ it("independent React origins pair, read, revoke and isolate owner credentials u
     expect(await screen.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }))).not.toContain(owner);
     expect(await consolePage.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }))).not.toContain(owner);
     expect((await gateway.request("/v1/events", source, "POST", { title: "授权变更后的未读事项", body: "独立待办", sensitivity: "low" })).status).toBe(201);
-    await consolePage.getByRole("button", { name: "管理授权", exact: true }).click();
+    await openOwnerPage(consolePage, "管理授权");
     await consolePage.getByRole("heading", { name: "设备与来源授权" }).waitFor();
-    await consolePage.locator("summary").click();
+    await consolePage.locator("main summary").click();
     await consolePage.getByLabel("包含所选来源的历史事项", { exact: true }).check();
     await consolePage.getByLabel("webhook", { exact: true }).check();
     await consolePage.getByLabel("标读与忽略事项", { exact: true }).uncheck();
@@ -167,16 +168,16 @@ it("independent React origins pair, read, revoke and isolate owner credentials u
     expect((await updated).status()).toBe(200);
     await screen.getByRole("heading", { name: "授权变更后的未读事项" }).waitFor();
     await screen.waitForFunction(() => [...document.querySelectorAll("button")].some(button => button.textContent === "标为已读" && button.disabled));
-    await consolePage.locator("summary").click();
+    await consolePage.locator("main summary").click();
     await captureScreenshot(consolePage, { path: "test-results/web-products/owner-management.png", fullPage: true });
-    await consolePage.getByRole("button", { name: "配对与设备", exact: true }).click();
+    await openOwnerPage(consolePage, "配对与设备");
     const revokeResponse = consolePage.waitForResponse(response => /\/v1\/devices\/[^/]+\/revoke$/.test(new URL(response.url()).pathname) && response.request().method() === "POST");
     await consolePage.getByRole("button", { name: "撤销此设备" }).click();
     const revoked = await revokeResponse; expect(revoked.status(), await revoked.text()).toBe(200);
     try { await screen.getByRole("heading", { name: "授权变更后的未读事项" }).waitFor({ state: "hidden" }); }
     catch (error) { writeFileSync("test-results/web-products/revocation-diagnostic.json", JSON.stringify({ errors, frames, html: await screen.locator("#root").innerHTML(), screen: await screen.locator("body").innerText(), ownerStatus: await consolePage.locator("[role=status]").allTextContents() }, null, 2)); throw error; }
     await consolePage.route("**/v2/owner/management", route => route.fulfill({ status: 401, body: "revoked", headers: { "Access-Control-Allow-Origin": consoleWeb.url } }));
-    await consolePage.getByRole("button", { name: "管理授权", exact: true }).click();
+    await openOwnerPage(consolePage, "管理授权");
     await consolePage.getByRole("heading", { name: "解锁 Owner Console", exact: true }).waitFor();
     expect(await consolePage.getByRole("heading", { name: "设备与来源授权" }).count()).toBe(0);
     expect(errors).toEqual([]);
@@ -270,7 +271,7 @@ it("Owner can choose pairing target/quota and rotate a device credential without
     await device.goto(deviceWeb.url); await device.getByLabel("Gateway 地址").fill(gateway.url); await device.getByRole("button", { name: "连接", exact: true }).click();
     await device.getByRole("heading", { name: "配对此设备" }).waitFor();
     await consolePage.goto(ownerWeb.url); await consolePage.getByLabel("Gateway 地址").fill(gateway.url); await consolePage.getByRole("button", { name: "连接", exact: true }).click();
-    await consolePage.getByLabel("Owner Token").fill(owner); await consolePage.getByRole("button", { name: "解锁", exact: true }).click();
+    await consolePage.getByLabel("Owner Token").fill(owner); await consolePage.getByRole("button", { name: "解锁", exact: true }).click(); await openOwnerPage(consolePage, "配对与设备");
     await consolePage.getByLabel("批准后的逻辑目标").selectOption("mac-notification");
     await consolePage.getByLabel("允许查看账号用量", { exact: true }).check();
     await consolePage.getByRole("button", { name: "批准为 Mac 通知设备", exact: true }).click();
@@ -309,8 +310,8 @@ it("React Feishu management approves an empty query grant and requires explicit 
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } }); await page.goto(ownerWeb.url); await page.getByLabel("Gateway 地址").fill(gateway.url); await page.getByRole("button", { name: "连接", exact: true }).click();
-    await page.getByLabel("Owner Token").fill(owner); await page.getByRole("button", { name: "解锁", exact: true }).click();
-    await page.getByRole("button", { name: "飞书渠道", exact: true }).click();
+    await page.getByLabel("Owner Token").fill(owner); await page.getByRole("button", { name: "解锁", exact: true }).click(); await openOwnerPage(page, "配对与设备");
+    await openOwnerPage(page, "飞书渠道");
     await page.getByRole("button", { name: "启用已配置的测试私聊", exact: true }).click();
     await page.getByRole("button", { name: "停用飞书", exact: true }).waitFor();
     receive({ event_type: "im.message.receive_v1", app_id: "ui-app", tenant_key: "ui-tenant", event_id: crypto.randomUUID(), sender: { tenant_key: "ui-tenant", sender_type: "user", sender_id: { open_id: "ui-actor" } }, message: { message_id: crypto.randomUUID(), create_time: String(Date.now()), chat_id: "ui-chat", chat_type: "p2p", message_type: "text", content: JSON.stringify({ text: "/pair" }) } });
@@ -391,8 +392,8 @@ it("Owner speech configuration, credentials, grants and preferences stay separat
     const paired = await gateway.pair("speech-owner-target");
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } }); await page.goto(ownerWeb.url);
     await page.getByLabel("Gateway 地址").fill(gateway.url); await page.getByRole("button", { name: "连接", exact: true }).click();
-    await page.getByLabel("Owner Token").fill(owner); await page.getByRole("button", { name: "解锁", exact: true }).click();
-    await page.getByRole("button", { name: "语音服务", exact: true }).click();
+    await page.getByLabel("Owner Token").fill(owner); await page.getByRole("button", { name: "解锁", exact: true }).click(); await openOwnerPage(page, "配对与设备");
+    await openOwnerPage(page, "语音服务");
     await page.getByLabel("服务类型", { exact: true }).selectOption("openai-speech-binary-v1");
     await page.getByLabel("服务地址", { exact: true }).fill(`http://127.0.0.1:${(provider.address() as AddressInfo).port}/v1/audio/speech`);
     await page.getByLabel("允许已登记的本机地址", { exact: true }).check();
@@ -488,8 +489,8 @@ it("React Avatar Studio restores original crop projects and separately saves, pu
     const paired = await gateway.pair("avatar-browser", undefined, { form_factor: "mobile", occasion: "work", auth_class: "strong", presentation_cap: "full" });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } }), errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
     await page.goto(ownerWeb.url); await page.getByLabel("Gateway 地址").fill(gateway.url); await page.getByRole("button", { name: "连接", exact: true }).click();
-    await page.getByLabel("Owner Token").fill(owner); await page.getByRole("button", { name: "解锁", exact: true }).click();
-    await page.getByRole("button", { name: "形象制作", exact: true }).click();
+    await page.getByLabel("Owner Token").fill(owner); await page.getByRole("button", { name: "解锁", exact: true }).click(); await openOwnerPage(page, "配对与设备");
+    await openOwnerPage(page, "形象制作");
     const png = await page.evaluate(() => { const canvas = document.createElement("canvas"); canvas.width = 640; canvas.height = 480; const context = canvas.getContext("2d")!; context.fillStyle = "#286470"; context.fillRect(0, 0, 640, 480); context.fillStyle = "#fedcba"; context.fillRect(280, 180, 120, 80); return canvas.toDataURL("image/png").split(",")[1]!; });
     await page.getByLabel("角色图片", { exact: true }).setInputFiles({ name: "synthetic-owned.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
     await page.waitForFunction(() => ![...document.querySelectorAll("fieldset")].some(fieldset => fieldset.disabled && fieldset.textContent?.includes("本机编辑")));
@@ -635,14 +636,14 @@ it("Owner actions use a separate Device identity and authoritative readback surv
     const page = await context.newPage(); const mutations: string[] = [];
     page.on("request", request => { if (/\/v1\/activities\/[^/]+\/(read|dismiss)$/.test(new URL(request.url()).pathname)) mutations.push(request.headers().authorization ?? ""); });
     await page.goto(site.url); await page.getByLabel("Gateway 地址").fill(gateway.url); await page.getByRole("button", { name: "连接", exact: true }).click();
-    await page.getByLabel("Owner Token").fill(owner); await page.getByRole("button", { name: "解锁", exact: true }).click();
-    await page.getByRole("button", { name: "全部事项", exact: true }).click();
+    await page.getByLabel("Owner Token").fill(owner); await page.getByRole("button", { name: "解锁", exact: true }).click(); await openOwnerPage(page, "配对与设备");
+    await openOwnerPage(page, "设备历史");
     await page.getByRole("heading", { name: "Owner 权威全文" }).waitFor();
     expect(await page.getByRole("button", { name: "标为已读", exact: true }).isDisabled()).toBe(true);
     await page.getByRole("button", { name: "操作设备", exact: true }).click();
     await page.getByRole("heading", { name: "收件箱", exact: true }).waitFor();
     await page.getByRole("button", { name: "打开 Owner Console", exact: true }).click();
-    await page.getByRole("button", { name: "全部事项", exact: true }).click();
+    await openOwnerPage(page, "设备历史");
     const detailPath = `${gateway.url}/v1/owner/activities/${created.activity.id}`;
     let held: (() => void) | undefined; const captured = new Promise<void>(resolve => { held = resolve; });
     await page.route(detailPath, async route => {
@@ -855,19 +856,21 @@ it("React exposes labelled keyboard dialogs, restores focus, and reflows both pr
     const consolePage = await browser.newPage({ viewport: { width: 780, height: 1000 }, reducedMotion: "reduce" });
     await device.goto(deviceWeb.url); await device.getByRole("heading", { name: "收件箱", exact: true }).waitFor();
     await consolePage.goto(ownerWeb.url); await consolePage.getByLabel("Gateway 地址").fill(gateway.url); await consolePage.getByRole("button", { name: "连接", exact: true }).click();
-    await consolePage.getByLabel("Owner Token").fill(owner); await consolePage.getByRole("button", { name: "解锁", exact: true }).click();
+    await consolePage.getByLabel("Owner Token").fill(owner); await consolePage.getByRole("button", { name: "解锁", exact: true }).click(); await openOwnerPage(consolePage, "配对与设备");
     await consolePage.getByRole("button", { name: "锁定", exact: true }).waitFor();
     for (const [index, page] of [device, consolePage].entries()) {
       expect(await page.locator("html").getAttribute("lang")).toBe("zh-CN");
       await page.locator(".skip-link").focus(); await page.keyboard.press("Enter");
       expect(await page.locator("main").evaluate(node => node === document.activeElement)).toBe(true);
-      const search = page.getByRole("button", { name: "搜索事项与页面", exact: true });
+      const searchLabel = index === 0 ? "搜索事项与页面" : "搜索页面";
+      const dialogLabel = index === 0 ? "快速查找" : "搜索页面";
+      const search = page.getByRole("button", { name: searchLabel, exact: true });
       await search.focus(); await page.keyboard.press("Enter");
-      const dialog = page.getByRole("dialog", { name: "快速查找", exact: true }); await dialog.waitFor();
+      const dialog = page.getByRole("dialog", { name: dialogLabel, exact: true }); await dialog.waitFor();
       for (let i = 0; i < 16; i++) { await page.keyboard.press(i % 2 ? "Shift+Tab" : "Tab"); expect(await dialog.evaluate(node => node.contains(document.activeElement))).toBe(true); }
-      const snapshot = await dialog.ariaSnapshot(); expect(snapshot).toContain('dialog "快速查找"'); expect(snapshot).toContain("搜索事项与页面");
+      const snapshot = await dialog.ariaSnapshot(); expect(snapshot).toContain(`dialog "${dialogLabel}"`); expect(snapshot).toContain(searchLabel);
       await page.keyboard.press("Escape"); expect(await search.evaluate(node => node === document.activeElement)).toBe(true);
-      await page.getByRole("button", { name: "设置", exact: true }).click();
+      if (index === 1) await openOwnerPage(page, "设置"); else await page.getByRole("button", { name: "设置", exact: true }).click();
       await page.evaluate(() => { document.documentElement.style.zoom = "2"; });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       mkdirSync("test-results/web-products", { recursive: true });
@@ -899,12 +902,12 @@ it("all product pages keep readable geometry across desktop, narrow screens and 
     await page.getByText("第四行：正文不能被旧样式截断。", { exact: false }).waitFor();
     expect(await page.locator(".activity-body").first().evaluate(element => element.getBoundingClientRect().height >= parseFloat(getComputedStyle(element).lineHeight) * 4 - 1)).toBe(true);
     await consolePage.goto(admin.url); await consolePage.getByLabel("Gateway 地址").fill(gateway.url); await consolePage.getByRole("button", { name: "连接", exact: true }).click();
-    await consolePage.getByLabel("Owner Token", { exact: true }).fill(owner); await consolePage.getByRole("button", { name: "解锁", exact: true }).click();
+    await consolePage.getByLabel("Owner Token", { exact: true }).fill(owner); await consolePage.getByRole("button", { name: "解锁", exact: true }).click(); await openOwnerPage(consolePage, "配对与设备");
     await consolePage.locator("[data-nav='devices']").waitFor();
     for (const [product, screen] of [["device", page], ["owner", consolePage]] as const) {
       const pages = await screen.locator("[data-nav]").evaluateAll(elements => elements.map(element => element.getAttribute("data-nav")!));
       for (const id of pages.filter(id => product !== "owner" || id !== "device")) {
-        await screen.locator(`[data-nav='${id}']`).click();
+        if (product === "owner") { const label = await screen.locator(`[data-nav='${id}']`).textContent(); await openOwnerPage(screen, label!); } else await screen.locator(`[data-nav='${id}']`).click();
         await screen.locator("main h1").first().waitFor();
         for (const width of [1440, 768, 390, 320]) {
           await screen.setViewportSize({ width, height: 900 });
@@ -931,7 +934,7 @@ it("all product pages keep readable geometry across desktop, narrow screens and 
       await screen.locator("[data-nav='settings']").click();
       for (const skin of ["console", "paper", "phosphor", "daylight"]) {
         await screen.getByLabel("外观", { exact: true }).selectOption(skin);
-        const selected = screen.locator(".product-nav > button[aria-pressed='true']");
+        const selected = screen.locator(".product-nav button[aria-pressed='true']");
         await selected.hover();
         const contrast = await selected.evaluate(element => {
           const style = getComputedStyle(element);
@@ -948,7 +951,7 @@ it("all product pages keep readable geometry across desktop, narrow screens and 
       await screen.getByLabel("墨水屏低刷新模式", { exact: true }).check();
       await captureScreenshot(screen, { path: `${directory}/${product}-eink.png`, fullPage: true });
       await screen.getByLabel("墨水屏低刷新模式", { exact: true }).uncheck();
-      await screen.getByRole("button", { name: "搜索事项与页面", exact: true }).click();
+      await screen.getByRole("button", { name: product === "owner" ? "搜索页面" : "搜索事项与页面", exact: true }).click();
       await screen.getByRole("dialog").waitFor();
       expect(await screen.getByRole("dialog").evaluate(element => element.getBoundingClientRect().right <= innerWidth && element.getBoundingClientRect().left >= 0)).toBe(true);
       await captureScreenshot(screen, { path: `${directory}/${product}-search-mobile.png`, fullPage: true });

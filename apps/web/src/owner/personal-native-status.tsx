@@ -15,9 +15,10 @@ export function PersonalNativeStatusTools({caseItem,selected,request,run,disable
    const target=value.targets.find(t=>{
     if(t.projectId!==b.projectId)return false;
     if("nativeSessionId" in b)return "nativeSessionId" in t&&t.protocol===b.protocol&&t.nativeSessionId===b.nativeSessionId;
+    if ("nativeSessionKey" in b) return "nativeSessionKey" in t && t.protocol===b.protocol && t.nativeSessionKey===b.nativeSessionKey;
     return "threadId" in t&&t.threadId===b.threadId;
    });
-   const provider=b.protocol==="claude-agent-sdk"?"Claude":b.protocol==="opencode-server"?"OpenCode":"ACP";
+   const provider=b.protocol==="claude-agent-sdk"?"Claude":b.protocol==="opencode-server"?"OpenCode":b.protocol==="openclaw-gateway"?"OpenClaw":"ACP";
    return{id:b.id,active:b.active&&supported,label:!supported?`${provider} 会话（此协议暂不支持状态查询）`:target?`${target.projectName} · ${target.title}`:`事项的受管会话 ${index+1}（完整目标会在核对时显示）`};
   });
   setSources(old=>cursor?[...old,...rows]:rows);setNext(value.bindingsNextCursor);setLoaded(true);

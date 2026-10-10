@@ -10,7 +10,7 @@ export class OwnedOpenCodeConnections implements ConnectionRuntimePort {
  private readonly trusted:Readonly<TrustedConnectionProfile>;
  constructor(options:OwnedOpenCodeProfile){
   this.processes=new OwnedOpenCodeProcesses(options);
-  this.trusted=Object.freeze({id:"opencode-owned-server-local",provider:"opencode-server",hostId:options.hostId,mode:"local_personal",experimental:true,binaryVersion:pinnedOpenCode.version,binarySHA256:pinnedOpenCode.binarySHA256,schemaDigest:pinnedOpenCode.schemaSHA256});
+  this.trusted=Object.freeze({id:"opencode-owned-server-local",provider:"opencode-server",hostId:options.hostId,mode:"local_personal",experimental:true,binaryVersion:pinnedOpenCode.version,binarySHA256:this.processes.profile.binarySHA256,schemaDigest:pinnedOpenCode.schemaSHA256});
  }
  profile(id:string){if(id!==this.trusted.id)throw new ClientError("OpenCode profile unavailable",422);return this.trusted;}
  profiles(){return [this.trusted];}

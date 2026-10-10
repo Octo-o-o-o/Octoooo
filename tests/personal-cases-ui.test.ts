@@ -60,21 +60,10 @@ async function ownerWeb() {
 }
 
 it("UPGRADE.T03.422 real Owner Case page lost ACK, complete rules, control history and lock cleanup",{timeout:90000},async()=>{
- const web=await ownerWeb();cleanup.push(web.close);const gateway=await r6Gateway(undefined,{allowedOrigins:[web.url]});cleanup.push(gateway.close);
- const api=async(path:string,body?:unknown)=>{
-  if(body!==undefined&&(path==="cases"||path==="case-actions")){
-   const status=await (await gateway.request("/v3/owner/personal/vault",owner)).json() as {nodeId:string;authorityEpoch:number;vaultGeneration:number;restrictionSequence:number};
-   body={...body as object,expected:{nodeId:status.nodeId,authorityEpoch:status.authorityEpoch,vaultGeneration:status.vaultGeneration,restrictionSequence:status.restrictionSequence}};
-  }
-  return gateway.request("/v3/owner/personal/"+path,owner,body===undefined?"GET":"POST",body);
- };
- expect((await api("vault",{action:"initialize",passphrase:"case-browser-recovery-fixture"})).status).toBe(200);
- const browser=await ({chromium,firefox,webkit})[engine].launch({headless:true});cleanup.push(()=>browser.close());
- const page=await browser.newPage({viewport:{width:390,height:844}});page.setDefaultTimeout(10000);
- await page.goto(web.url);await page.getByLabel("Gateway 地址").fill(gateway.url);await page.getByRole("button",{name:"连接",exact:true}).click();await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();await page.getByRole("button",{name:"我的事项",exact:true}).click();
+ const {page,api}=await reviewFixture();
  await page.getByLabel("事项原话").fill("浏览器原话私密");await page.getByLabel("候选解释（可选，不授权）").fill("只是候选");await page.getByRole("button",{name:"添加期待",exact:true}).click();await page.getByLabel("期待 1",{exact:true}).fill("第一期待");await page.getByRole("button",{name:"添加期待",exact:true}).click();await page.getByLabel("期待 2",{exact:true}).fill("第二期待");await page.getByRole("button",{name:"添加硬规则",exact:true}).click();await page.getByLabel("硬规则 1",{exact:true}).fill("不准外发");await page.getByRole("button",{name:"添加硬规则",exact:true}).click();await page.getByLabel("硬规则 2",{exact:true}).fill("不准支出");
  let dropped=false;await page.route("**/v3/owner/personal/cases",async route=>{if(!dropped&&route.request().method()==="POST"){dropped=true;const actual=await route.fetch();expect(actual.status()).toBe(200);await route.abort("failed");}else await route.continue();});
- await page.getByRole("button",{name:"仅保存事项",exact:true}).click();await page.getByRole("alert").filter({hasText:"创建重试"}).waitFor();await page.getByRole("button",{name:"仅保存事项",exact:true}).click();await page.getByRole("heading",{name:"事项详情 v1",exact:true}).waitFor();
+ await page.getByRole("button",{name:"仅保存事项",exact:true}).click();await expect.poll(()=>dropped).toBe(true);await page.getByRole("alert").filter({hasText:"创建重试"}).waitFor();await page.getByRole("button",{name:"仅保存事项",exact:true}).click();await page.getByRole("heading",{name:"事项详情 v1",exact:true}).waitFor();
  const list=await (await api("cases?spaceId=unified")).json() as {cases:Array<{id:string;hardConstraints:string[]}>};expect(list.cases).toHaveLength(1);expect(list.cases[0]!.hardConstraints).toEqual(["不准外发","不准支出"]);
  await page.getByLabel("修订说明",{exact:true}).fill("保留全部硬规则");await page.getByRole("button",{name:"保存修订",exact:true}).click();await page.getByRole("heading",{name:"事项详情 v2",exact:true}).waitFor();
  await page.getByLabel("控制理由",{exact:true}).fill("本人核对");await page.getByRole("button",{name:"暂停事项",exact:true}).click();await page.getByRole("heading",{name:"事项详情 v3",exact:true}).waitFor();

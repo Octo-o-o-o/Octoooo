@@ -1,3 +1,4 @@
+import type {DataAttachmentSubject} from "../../modules/shared/personal-data-media.js";
 import type { PersonalWriteBoundary } from "@anyvia/contracts/types";
 export type PersonalDataField = "text" | "kind" | "semanticKey" | "validUntil";
 export type PersonalDataGrantKind = "processor_read" | "recipient_disclosure";
@@ -7,6 +8,7 @@ export type {DataPrincipal} from "../../modules/shared/data-principal.js";
 export interface DataPrincipalRegistry { resolve(id: string): DataPrincipal; listAvailable?(after?:string,limit?:number):{principals:DataPrincipal[];nextAfter:string|null} }
 export interface DataCaseSubject {revision:number;fields:Array<"expectations"|"hardConstraints"|"currentStatement">}
 export interface DataGrantInput {
+  attachmentSubjects?:DataAttachmentSubject[];
   caseRequirements?:DataCaseSubject;
   clientId: string; kind: PersonalDataGrantKind; spaceId: string; caseId: string | null;
   principalId: string; processingPurpose: string; recordRevisions: Record<string, number>;
@@ -17,6 +19,7 @@ export interface DataGrant extends DataGrantInput {
   principal: DataPrincipal; expected: PersonalWriteBoundary; createdAt: number;
 }
 export interface DataCompileInput {
+  attachmentSubjects?:DataAttachmentSubject[];
   caseRequirements?:DataCaseSubject;
   clientId: string; spaceId: string; caseId: string; processorGrantId: string;
   disclosureGrantId: string; recipientId: string; processingPurpose: string;
@@ -24,13 +27,14 @@ export interface DataCompileInput {
   expiresAt: number; maxBytes: number;
 }
 export interface DataCompiledContext {
+  attachmentSubjects?:DataAttachmentSubject[];
   caseRequirements?:DataCaseSubject;
   id: string; spaceId: string; caseId: string; processorGrantId: string; disclosureGrantId: string;
   controlGeneration: number; hardConstraintsRevision: number;
   processorGrantRevision: number; disclosureGrantRevision: number; recipient: DataPrincipal;
   processingPurpose: string; recordRevisions: Record<string, number>; fields: PersonalDataField[];
   expected: PersonalWriteBoundary; expiresAt: number; byteLength: number; digest: string;
-  payload: { effect?:"requirements_transfer_only"; caseRequirements?:{id:string;revision:number;controlGeneration:number;hardConstraintsRevision:number;values:Partial<Record<"expectations"|"hardConstraints"|"currentStatement",string|string[]>>}; version: 1; purpose: string; records: Array<{ id: string; revision: number; values: Partial<Record<PersonalDataField, string | number | null>> }> };
+  payload: { attachments?:DataAttachmentSubject[]; effect?:"requirements_transfer_only"; caseRequirements?:{id:string;revision:number;controlGeneration:number;hardConstraintsRevision:number;values:Partial<Record<"expectations"|"hardConstraints"|"currentStatement",string|string[]>>}; version: 1; purpose: string; records: Array<{ id: string; revision: number; values: Partial<Record<PersonalDataField, string | number | null>> }> };
 }
 export interface DataContextReceipt { id: string; digest: string; byteLength: number; recordCount: number; expiresAt: number; disclosure: "not_sent" | "queued" | "unknown" | "handed_to_host"; recipientReports?:Array<{id:string;report:"received"|"used";principalId:string;observedAt:number;evidence:"authenticated_principal_report"}> }
 export interface DataDispatchBinding { contextId: string }

@@ -1,3 +1,4 @@
+import {pinnedPriceEvidence,assertPinnedPriceEvidence} from "../apps/gateway/src/modules/shared/model-price-evidence.js";
 import { pnpmInvocation } from "../src/test-support/toolchain.js";
 import { runtimePackages } from "./native-runtime.js";
 import { copyRuntimeDependencies } from "./copy-runtime-dependencies.js";
@@ -9,6 +10,7 @@ import { createHash } from "node:crypto";
 import { join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 export async function buildDelivery(parent = resolve("artifacts")): Promise<string> {
+  assertPinnedPriceEvidence(pinnedPriceEvidence,Date.now(),8*86400000);
   mkdirSync(parent, { recursive: true });
   const root = mkdtempSync(join(parent, "architecture-delivery-"));
   const gateway = join(root, "gateway"); const web = join(root, "web"); const sdk = join(root, "client");

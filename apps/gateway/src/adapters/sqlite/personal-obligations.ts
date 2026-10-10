@@ -9,6 +9,7 @@ type Row={id:string;case_id:string;space_id:string;revision:number;object_id:str
 const activeClosureScans = new WeakMap<PersonalVault, number>();
 export class PersonalObligations{
  constructor(private db:Database.Database,private vault:PersonalVault,private cases:CaseReader){if(!vault.usesDatabase(db)||!cases.usesDatabase(db))throw new Error("Obligations must share vault database");}
+ usesDatabase(db:Database.Database){return this.db===db;}
  private boundary(expected:PersonalWriteBoundary){
   const current=this.vault.status();if(current.state!=="unlocked")throw new ClientError("请先解锁",423);
   if(!expected||expected.nodeId!==current.nodeId||expected.authorityEpoch!==current.authorityEpoch||expected.vaultGeneration!==current.vaultGeneration||expected.restrictionSequence!==current.restrictionSequence)throw new ClientError("请求的节点或权限代次已变化",409);

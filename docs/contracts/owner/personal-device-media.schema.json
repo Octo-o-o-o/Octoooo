@@ -1,0 +1,505 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-device-media:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "permissionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "permissionRevision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "spaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "deviceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "expected": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nodeId",
+                "authorityEpoch",
+                "vaultGeneration",
+                "restrictionSequence"
+              ],
+              "properties": {
+                "nodeId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "authorityEpoch": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "vaultGeneration": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "restrictionSequence": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "expiresAt": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "state": {
+              "enum": [
+                "active",
+                "revoked"
+              ]
+            },
+            "upload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mimeTypes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "image/jpeg",
+                      "image/png",
+                      "audio/wav"
+                    ]
+                  }
+                },
+                "maxItems": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "maxItemBytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16777216
+                },
+                "maxTotalBytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 33554432
+                }
+              },
+              "required": [
+                "mimeTypes",
+                "maxItems",
+                "maxItemBytes",
+                "maxTotalBytes"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "permissionId",
+            "permissionRevision",
+            "spaceId",
+            "deviceId",
+            "expected",
+            "revision",
+            "expiresAt",
+            "state",
+            "upload"
+          ]
+        }
+      },
+      "required": [
+        "policy"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "policies": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "permissionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "permissionRevision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "spaceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "deviceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "nodeId",
+                  "authorityEpoch",
+                  "vaultGeneration",
+                  "restrictionSequence"
+                ],
+                "properties": {
+                  "nodeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "authorityEpoch": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "vaultGeneration": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "restrictionSequence": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "expiresAt": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "state": {
+                "enum": [
+                  "active",
+                  "revoked"
+                ]
+              },
+              "upload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mimeTypes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "image/jpeg",
+                        "image/png",
+                        "audio/wav"
+                      ]
+                    }
+                  },
+                  "maxItems": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8
+                  },
+                  "maxItemBytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16777216
+                  },
+                  "maxTotalBytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 33554432
+                  }
+                },
+                "required": [
+                  "mimeTypes",
+                  "maxItems",
+                  "maxItemBytes",
+                  "maxTotalBytes"
+                ]
+              },
+              "quarantined": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "permissionId",
+              "permissionRevision",
+              "spaceId",
+              "deviceId",
+              "expected",
+              "revision",
+              "expiresAt",
+              "state",
+              "upload",
+              "quarantined"
+            ]
+          }
+        },
+        "nextCursor": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "after": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "snapshot": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "after",
+                "snapshot"
+              ]
+            }
+          ]
+        },
+        "snapshot": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "spaceId",
+        "policies",
+        "nextCursor",
+        "snapshot"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "currentRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "versions": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "permissionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "permissionRevision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "spaceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "deviceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "nodeId",
+                  "authorityEpoch",
+                  "vaultGeneration",
+                  "restrictionSequence"
+                ],
+                "properties": {
+                  "nodeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "authorityEpoch": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "vaultGeneration": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "restrictionSequence": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "expiresAt": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "state": {
+                "enum": [
+                  "active",
+                  "revoked"
+                ]
+              },
+              "upload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mimeTypes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "image/jpeg",
+                        "image/png",
+                        "audio/wav"
+                      ]
+                    }
+                  },
+                  "maxItems": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8
+                  },
+                  "maxItemBytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16777216
+                  },
+                  "maxTotalBytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 33554432
+                  }
+                },
+                "required": [
+                  "mimeTypes",
+                  "maxItems",
+                  "maxItemBytes",
+                  "maxTotalBytes"
+                ]
+              },
+              "historical": {
+                "const": true
+              }
+            },
+            "required": [
+              "id",
+              "permissionId",
+              "permissionRevision",
+              "spaceId",
+              "deviceId",
+              "expected",
+              "revision",
+              "expiresAt",
+              "state",
+              "upload",
+              "historical"
+            ]
+          }
+        },
+        "nextBeforeRevision": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "currentRevision",
+        "versions",
+        "nextBeforeRevision"
+      ]
+    }
+  ]
+}

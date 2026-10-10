@@ -6,6 +6,7 @@ export const personalWorkspaceObjects = [
 ] as const;
 
 export const workspaceInputs = [
+  "personal_saydo_event_mappings", "personal_saydo_event_receipts",
   "personal_objects", "personal_audit", "personal_record_versions", "personal_cases",
   "personal_case_revisions", "personal_obligations", "personal_obligation_versions",
   "personal_mandates", "personal_mandate_versions", "personal_human_requests",

@@ -8,6 +8,8 @@ const schemaDigest="64fcdc5c3ffb71410ac367ef2185ba2fd60f08301d53246b165973039632
 export class OpenClawConnections implements ConnectionRuntimePort {
  private readonly trusted:Readonly<TrustedConnectionProfile>;
  private readonly live=new Map<string,{instanceId:string;client:OpenClawReadonlyClient}>();
+ private stopManaged:((id:string,instanceId?:string)=>Promise<void>)|undefined;
+ attachManagedLifecycle(stop:(id:string,instanceId?:string)=>Promise<void>){if(this.stopManaged)throw Error("OpenClaw managed lifecycle already attached");this.stopManaged=stop;}
  private disposed=false;
  private readonly options:Readonly<OpenClawConnectionProfile>;
  constructor(options:Readonly<OpenClawConnectionProfile>){
@@ -37,6 +39,6 @@ export class OpenClawConnections implements ConnectionRuntimePort {
   finally{if(this.live.get(c.id)===slot)this.live.delete(c.id);await client.stop();}
  }
  observe(c:Readonly<PersonalConnection>){this.assertConnection(c);return {state:this.live.get(c.id)?.instanceId===c.instanceId?'running' as const:'stopped' as const,credentials:'ephemeral' as const};}
- async stop(id:string,instanceId?:string){const slot=this.live.get(id);if(!slot||instanceId&&slot.instanceId!==instanceId)return;this.live.delete(id);await slot.client.stop();}
+ async stop(id:string,instanceId?:string){await this.stopManaged?.(id,instanceId);const slot=this.live.get(id);if(!slot||instanceId&&slot.instanceId!==instanceId)return;this.live.delete(id);await slot.client.stop();}
  async dispose(){this.disposed=true;await Promise.all([...this.live.keys()].map(id=>this.stop(id)));}
 }

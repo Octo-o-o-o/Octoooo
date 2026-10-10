@@ -288,15 +288,16 @@
             },
             "allowedParts": {
               "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "uniqueItems": true,
               "items": {
                 "enum": [
                   "text",
-                  "transcription"
+                  "transcript",
+                  "image"
                 ]
-              },
-              "minItems": 1,
-              "maxItems": 2,
-              "uniqueItems": true
+              }
             },
             "maxSubmissions": {
               "type": "integer",
@@ -630,15 +631,16 @@
                   },
                   "allowedParts": {
                     "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "uniqueItems": true,
                     "items": {
                       "enum": [
                         "text",
-                        "transcription"
+                        "transcript",
+                        "image"
                       ]
-                    },
-                    "minItems": 1,
-                    "maxItems": 2,
-                    "uniqueItems": true
+                    }
                   },
                   "maxSubmissions": {
                     "type": "integer",
@@ -920,6 +922,19 @@
         "consentDigest": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
+        },
+        "allowedParts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "text",
+              "transcript",
+              "image"
+            ]
+          }
         }
       }
     }

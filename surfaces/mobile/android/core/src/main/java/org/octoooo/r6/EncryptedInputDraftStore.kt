@@ -23,12 +23,12 @@ import javax.crypto.spec.GCMParameterSpec
 class InputDraftStorageFailure(message:String):Exception(message)
 data class LocalInputDraftSnapshot(val revision:Int,val payload:ByteArray)
 /** Separate authenticated OS key. No token-derived key and no plaintext fallback. */
-class EncryptedInputDraftStore(context:Context,private val installationId:UUID,subdirectory:String="anyvia-input-drafts-v1"){
+class EncryptedInputDraftStore(context:Context,private val installationId:UUID,subdirectory:String="anyvia-input-drafts-v1"):InputDraftStoragePort{
  private val app=context.applicationContext
  private val directory=File(app.noBackupFilesDir,subdirectory)
  private val maximum=2*1024*1024
  private val alias="anyvia-input-draft-v1-$installationId"
- init{require(subdirectory in setOf("anyvia-input-drafts-v1","anyvia-input-outbox-v1"));check(directory.mkdirs()||directory.isDirectory);check(!Files.isSymbolicLink(directory.toPath()))}
+ init{require(subdirectory in setOf("anyvia-input-drafts-v1","anyvia-input-outbox-v1","anyvia-input-media-v1"));check(directory.mkdirs()||directory.isDirectory);check(!Files.isSymbolicLink(directory.toPath()))}
  private fun key():SecretKey{
   val guard=app.getSystemService(KeyguardManager::class.java)
   if(!guard.isDeviceSecure||guard.isDeviceLocked)throw InputDraftStorageFailure("Unlock the device before accessing a draft")
@@ -52,8 +52,8 @@ class EncryptedInputDraftStore(context:Context,private val installationId:UUID,s
   val revision=decoded.getInt("revision");val payload=Base64.decode(decoded.getString("payload"),Base64.NO_WRAP)
   require(decoded.getInt("version")==1&&revision>0&&payload.size<=maximum);return LocalInputDraftSnapshot(revision,payload)
  }
- fun load(id:UUID,originalScope:String):LocalInputDraftSnapshot?=locked{read(id,originalScope)}
- fun save(id:UUID,originalScope:String,payload:ByteArray,expectedRevision:Int?):Int=locked{
+ override fun load(id:UUID,originalScope:String):LocalInputDraftSnapshot?=locked{read(id,originalScope)}
+ override fun save(id:UUID,originalScope:String,payload:ByteArray,expectedRevision:Int?):Int=locked{
   require(payload.size<=maximum);val prior=read(id,originalScope);if(prior?.revision!=expectedRevision)throw InputDraftStorageFailure("Draft revision changed")
   if(prior==null&&(directory.listFiles()?.count{it.extension=="aead"}?:0)>=64)throw InputDraftStorageFailure("Draft storage is full")
   val revision=prior?.revision?:0;if(revision==Int.MAX_VALUE)throw InputDraftStorageFailure("Draft revision exhausted")
@@ -63,7 +63,7 @@ class EncryptedInputDraftStore(context:Context,private val installationId:UUID,s
   try{output.write(encrypted);atomic.finishWrite(output)}catch(error:Throwable){atomic.failWrite(output);throw error}
   revision+1
  }
- fun remove(id:UUID,originalScope:String,expectedRevision:Int)=locked{
+ override fun remove(id:UUID,originalScope:String,expectedRevision:Int)=locked{
   val prior=read(id,originalScope)?:throw InputDraftStorageFailure("Draft missing");if(prior.revision!=expectedRevision)throw InputDraftStorageFailure("Draft revision changed");AtomicFile(file(id)).delete()
  }
 }

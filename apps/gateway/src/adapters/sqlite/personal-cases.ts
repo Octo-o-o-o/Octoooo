@@ -1,3 +1,5 @@
+import {eraseCaseOpenClawInvocations} from "./personal-openclaw-invocations-erasure.js";
+import {eraseCaseSaydoEvents} from './personal-saydo-event-erasure.js';
 import {eraseCaseDeviceGrants} from "./personal-device-erasure.js";
 import {eraseCaseOpenCodeInvocations} from "./personal-opencode-invocations-erasure.js";
 import {eraseCaseConnectionHumanStarts} from "./personal-connection-human-erasure.js";
@@ -168,10 +170,12 @@ export class PersonalCases {
       eraseCaseHumanRequests(this.db,this.vault,spaceId,id,time);
       eraseCaseMandates(this.db,this.vault,spaceId,id,time);
       eraseCaseNativeStatus(this.db,this.vault,spaceId,id,time);
+      eraseCaseSaydoEvents(this.db,this.vault,spaceId,id,time);
       eraseCaseConnectionHumanStarts(this.db,this.vault,spaceId,id);
       eraseCaseAcpInvocations(this.db,this.vault,spaceId,id);
       eraseCaseClaudeInvocations(this.db,this.vault,spaceId,id);
       eraseCaseOpenCodeInvocations(this.db,this.vault,spaceId,id);
+      eraseCaseOpenClawInvocations(this.db,this.vault,spaceId,id);
       eraseCaseDeviceGrants(this.db,this.vault,spaceId,id,time);
       const refs=this.db.prepare("SELECT object_id FROM personal_case_revisions WHERE case_id=?").all(id) as Array<{object_id:string}>;
       for(const ref of refs)this.vault.eraseCaseObject(spaceId,ref.object_id);

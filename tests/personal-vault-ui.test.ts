@@ -1,3 +1,4 @@
+import { openOwnerPage } from "./helpers/owner-navigation.js";
 import { fixtureBoundary } from "./helpers/personal-write-fixture.js";
 import { createServer } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -42,7 +43,7 @@ it("UPGRADE.T02.204 owner UI uses real encrypted gateway for records, candidates
     await page.goto(web.url);
     await page.getByLabel("Gateway 地址").fill(gateway.url); await page.getByRole("button", { name: "连接", exact: true }).click();
     await page.getByLabel("Owner Token").fill(owner); await page.getByRole("button", { name: "解锁", exact: true }).click();
-    await page.getByRole("button", { name: "我的资料", exact: true }).click();
+    await openOwnerPage(page, "我的资料");
     await page.getByLabel("恢复口令（至少 12 个字符）", { exact: true }).fill("ui-test-recovery-long-passphrase");
     await page.getByLabel("再次输入恢复口令").fill("ui-test-recovery-long-passphrase");
     await page.getByRole("button", { name: "创建个人资料库", exact: true }).click();

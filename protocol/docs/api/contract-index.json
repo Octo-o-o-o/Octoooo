@@ -613,7 +613,7 @@
     {
       "id": "urn:octoooo:schema:http-personal-device-input:1",
       "schema": "../contracts/http/personal-device-input.schema.json",
-      "sha256": "9769f720319b0628d3d4dfd778f61bbc7a68b96cfc2dcf733370f208cf4d8b43",
+      "sha256": "f822fb5fcfb089801409220a11a18573834bcd542c641b89b5f9c13160746b0b",
       "consumers": [
         "packages/client/src/client.ts",
         "packages/client/src/presentation.ts"
@@ -635,6 +635,28 @@
       "browserEntry": "@anyvia/contracts/browser",
       "httpOperations": [
         "NATIVE-INPUT-submit-observe"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:http-personal-device-media:1",
+      "schema": "../contracts/http/personal-device-media.schema.json",
+      "sha256": "72533aeb4858750585c1d4453c803703c8059a81c0d15ede21f9315a9ba235ad",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-device-media-http.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/media/personal-device-media.test.ts",
+        "tests/media/personal-device-media-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "NATIVE-MEDIA-prepareOrObserve",
+        "NATIVE-MEDIA-upload"
       ],
       "websocketMessages": []
     },
@@ -1184,6 +1206,31 @@
       "websocketMessages": []
     },
     {
+      "id": "urn:octoooo:schema:owner-personal-artifacts:1",
+      "schema": "../contracts/owner/personal-artifacts.schema.json",
+      "sha256": "93a79bf8c3319369d638db5c98a86ca1cd261d1756179ba26d70d0d0b0d9e950",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-artifacts-http.ts",
+        "apps/web/src/owner/personal-artifacts.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/personal-artifacts.test.ts",
+        "tests/personal-artifacts-http.test.ts",
+        "tests/personal-artifact-bytes.test.ts",
+        "tests/personal-artifacts-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.artifactsRead",
+        "personal.artifactsWrite"
+      ],
+      "websocketMessages": []
+    },
+    {
       "id": "urn:octoooo:schema:owner-personal-attachment-deletion:1",
       "schema": "../contracts/owner/personal-attachment-deletion.schema.json",
       "sha256": "966e1c81b59d8338ebab2c718d2b422a50a02fc8f6c6270ca7d12ba9985340b2",
@@ -1278,6 +1325,53 @@
       "browserEntry": "@anyvia/contracts/browser",
       "httpOperations": [
         "personal.attachments"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-attention-inbox:1",
+      "schema": "../contracts/owner/personal-attention-inbox.schema.json",
+      "sha256": "b11bca551173b6b3fca4a575c84e47e9915824ed3a0a629d38f0ab0c6d20978d",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-attention-http.ts",
+        "apps/web/src/owner/personal-attention.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/attention/personal-attention.test.ts",
+        "tests/attention/personal-attention-http.test.ts",
+        "tests/attention/attention-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.attentionInbox"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-attention-policy:1",
+      "schema": "../contracts/owner/personal-attention-policy.schema.json",
+      "sha256": "3807b963970cef8a878f8c46b30207ebdeda5d5b808c2dde4392a9ae171a070e",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-attention-http.ts",
+        "apps/web/src/owner/personal-attention.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/attention/personal-attention.test.ts",
+        "tests/attention/personal-attention-http.test.ts",
+        "tests/attention/attention-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.attentionPolicy",
+        "personal.saveAttentionPolicy"
       ],
       "websocketMessages": []
     },
@@ -1574,7 +1668,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-data-context-list:1",
       "schema": "../contracts/owner/personal-data-context-list.schema.json",
-      "sha256": "67c14c82dc32337455b2e138c0993ae6f11bdab3b2b735e218dc88d534e3d074",
+      "sha256": "ce766101a3bea1078256ce7d2fa3b06a2b999249f709af01fe7c9de13e6e97bd",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1598,7 +1692,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-data-context-receipt:1",
       "schema": "../contracts/owner/personal-data-context-receipt.schema.json",
-      "sha256": "791050608c8d82daa82ed0953a8b3e450e9dfc05c30131f427031f0530f2e798",
+      "sha256": "696c179a168f906bb68f583b46549f669b506b63b951a8fd67678d9dac945019",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1694,7 +1788,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-data-grant-list:1",
       "schema": "../contracts/owner/personal-data-grant-list.schema.json",
-      "sha256": "ca2859e192d674f1a925ea4fbdbae857033f4dd2adf91d5ad59cbf11d8a06e17",
+      "sha256": "14c6c8641d3846afa12de851d1e22dbc3b77671640d84d01cbb1e754e044eb44",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1718,7 +1812,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-data-grant-version:1",
       "schema": "../contracts/owner/personal-data-grant-version.schema.json",
-      "sha256": "27120761ad265637c7ed6c457b2a6fc3f37a4ef58c4dc9cd127858911f5211f9",
+      "sha256": "05c35ff01f1dc011b6af5a19315af000cfdfb1c3d0ad763bfec3267edd523ad3",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1742,7 +1836,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-data-grant:1",
       "schema": "../contracts/owner/personal-data-grant.schema.json",
-      "sha256": "dbfd6602f45581211472482bb4bca34134cf0b2e0ec8e51b70398da383913016",
+      "sha256": "8fc8c1153111260ecf596c3f97e61428dc5dcc10eb6055826bc55097a3fca636",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1911,7 +2005,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-device-input:1",
       "schema": "../contracts/owner/personal-device-input.schema.json",
-      "sha256": "2d51aac5baf2eed709702e29a07710a0d1b8b8374c04eb7bc8ac1e0b2525a56c",
+      "sha256": "909eadb9fe0777d34fdb63db5db04499b48d6274fd77086544a9be5c21f9bda2",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -1929,6 +2023,27 @@
       "browserEntry": "@anyvia/contracts/browser",
       "httpOperations": [
         "NATIVE-INPUT-manage"
+      ],
+      "websocketMessages": []
+    },
+    {
+      "id": "urn:octoooo:schema:owner-personal-device-media:1",
+      "schema": "../contracts/owner/personal-device-media.schema.json",
+      "sha256": "66d684a37a33975600d579b2b44fb569ab5ad4e62b9db5363b35836aa4a7cf66",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-device-media-http.ts"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/media/personal-device-media.test.ts",
+        "tests/media/personal-device-media-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "NATIVE-MEDIA-manage"
       ],
       "websocketMessages": []
     },
@@ -2055,7 +2170,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-human-draft:1",
       "schema": "../contracts/owner/personal-human-draft.schema.json",
-      "sha256": "325b72999be832fcfc1a8e4694f29bed09a3b7d3fd9d3071958748f9a44a55b8",
+      "sha256": "1982eaf4822d80da0e0de3c8b001c43a53077fe3a26c31779e0cea363e119080",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2104,7 +2219,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-human-presentation:1",
       "schema": "../contracts/owner/personal-human-presentation.schema.json",
-      "sha256": "6e42fb9c0f5f339d65db24e8104c2a7786b2896156ec50028c674d82ae8c04a1",
+      "sha256": "32df60ccd2eef0b45b03bb0305114eed08f7816d94103c8aabedd71da5ec56ea",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2126,7 +2241,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-human-request:1",
       "schema": "../contracts/owner/personal-human-request.schema.json",
-      "sha256": "413422b3ecad9eb0a28d3064c27390be3b823753c1867d83d8f2609a18db2c0d",
+      "sha256": "29c997d9fff73adcc6149bb5daae2886dd5eae266d9f2598dd473e9091819144",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2196,7 +2311,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-human-sources:1",
       "schema": "../contracts/owner/personal-human-sources.schema.json",
-      "sha256": "3f7a6ce14d0eb4f28523875c239ee59bf1e0b44df1b7eee38b6b45383e4b77bf",
+      "sha256": "80ae311aa5b07568e915cd2702a99d491d750c275e3e8e02cb2253505af55d65",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2780,9 +2895,33 @@
       "websocketMessages": []
     },
     {
+      "id": "urn:octoooo:schema:owner-personal-openclaw-invocations:1",
+      "schema": "../contracts/owner/personal-openclaw-invocations.schema.json",
+      "sha256": "8c082adec88de3eea3f9580ba184b19112a904bd82880777be2d9b14140ce0ef",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-openclaw-http.ts",
+        "apps/web/src/owner/personal-openclaw-invocation.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/openclaw/domain.test.ts",
+        "tests/openclaw/integration/gateway.test.ts",
+        "tests/openclaw/integration/owner-ui.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.openclawInvocations",
+        "personal.openclawInvocationsRead"
+      ],
+      "websocketMessages": []
+    },
+    {
       "id": "urn:octoooo:schema:owner-personal-opencode-invocations:1",
       "schema": "../contracts/owner/personal-opencode-invocations.schema.json",
-      "sha256": "3ff6edccee1ad21b51f0ee432257891bb49d890ab2d4517c695e40a7ab457396",
+      "sha256": "641e0b1e4468c8084ff3785a8e65ad24770dcf148c7341f5bc427f1480807ae5",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -2975,6 +3114,28 @@
       "websocketMessages": []
     },
     {
+      "id": "urn:octoooo:schema:owner-personal-saydo-events:1",
+      "schema": "../contracts/owner/personal-saydo-events.schema.json",
+      "sha256": "84a36bac05aae0dbc6340398c6e06bf2a17a4c1edc47f518c983f69cc872150b",
+      "consumers": [
+        "apps/gateway/src/gateway/personal-saydo-event-http.ts",
+        "apps/web/src/owner/personal-saydo-events.tsx"
+      ],
+      "fixtureSources": [],
+      "inlineFixtureTests": [
+        "tests/saydo-event-history.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "personal.saydoEventsRead",
+        "personal.saydoEventsWrite"
+      ],
+      "websocketMessages": []
+    },
+    {
       "id": "urn:octoooo:schema:owner-personal-space:1",
       "schema": "../contracts/owner/personal-space.schema.json",
       "sha256": "cd11c9cf863845f7d38c6fc233d8ed6d6998c8fcd02536cb53da0a2db3ffe8f1",
@@ -3072,7 +3233,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-workspace-history:1",
       "schema": "../contracts/owner/personal-workspace-history.schema.json",
-      "sha256": "efd347c237876b60ab2f1633a411ce9012f9352652d9b59a115f2c962979c92b",
+      "sha256": "f62a447eeca1d82f6f5f1f3e70137d92ed52decf08c378ce44288c0c044193b1",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",

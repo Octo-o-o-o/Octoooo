@@ -5096,7 +5096,10 @@
         "personal_native_status_attempts",
         "personal_claude_invocations",
         "personal_opencode_invocations",
-        "personal_opencode_history"
+        "personal_opencode_history",
+        "personal_attention_queue",
+        "personal_attention_decisions",
+        "personal_attention_state"
       ],
       "sideEffects": [
         "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
@@ -5161,7 +5164,10 @@
         "personal_obligation_versions",
         "personal_obligation_state",
         "personal_audit",
-        "personal_auth_gc_sequence"
+        "personal_auth_gc_sequence",
+        "personal_attention_queue",
+        "personal_attention_decisions",
+        "personal_attention_state"
       ],
       "sideEffects": [
         "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
@@ -5183,7 +5189,10 @@
         "personal_obligation_versions",
         "personal_obligation_state",
         "personal_audit",
-        "personal_auth_gc_sequence"
+        "personal_auth_gc_sequence",
+        "personal_attention_queue",
+        "personal_attention_decisions",
+        "personal_attention_state"
       ],
       "sideEffects": [
         "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
@@ -5367,7 +5376,10 @@
         "personal_audit",
         "personal_auth_ceremonies",
         "personal_human_drafts",
-        "personal_auth_gc_sequence"
+        "personal_auth_gc_sequence",
+        "personal_attention_queue",
+        "personal_attention_decisions",
+        "personal_attention_state"
       ],
       "sideEffects": [
         "Explicit Owner native-request binding and bounded encrypted decision workflow; managed native response worker is separate; pipe send never claims source acceptance; high-impact step-up unavailable by default"
@@ -5398,7 +5410,10 @@
         "personal_audit",
         "personal_auth_ceremonies",
         "personal_human_drafts",
-        "personal_auth_gc_sequence"
+        "personal_auth_gc_sequence",
+        "personal_attention_queue",
+        "personal_attention_decisions",
+        "personal_attention_state"
       ],
       "sideEffects": [
         "Explicit Owner native-request binding and bounded encrypted decision workflow; managed native response worker is separate; pipe send never claims source acceptance; high-impact step-up unavailable by default"
@@ -6315,7 +6330,10 @@
         "personal_search_state",
         "personal_source_key_epochs",
         "personal_vault",
-        "personal_vault_clock"
+        "personal_vault_clock",
+        "personal_attention_queue",
+        "personal_attention_decisions",
+        "personal_attention_state"
       ],
       "sideEffects": [
         "Explicit Owner recovery phrase and captured boundary/job CAS; bounded re-encryption and managed attachment files, same-transaction audit; invalidates action authority and OS convenience unlock; preserves old copies on verification failure; no external dispatch"
@@ -6661,6 +6679,241 @@
       ],
       "sideEffects": [
         "Explicit text request may dispatch exactly one bounded provider task through existing owned runtime; catalog/status do not execute; retry of queued original request never replays; high-impact approvals require trusted Owner"
+      ]
+    },
+    {
+      "id": "personal.openclawInvocations",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/openclaw-invocations",
+      "actor": "owner",
+      "useCase": "personal.openclawInvocations",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-openclaw-invocations.ts",
+      "handler": "apps/gateway/src/gateway/personal-openclaw-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_dispatch_clock",
+        "personal_objects",
+        "personal_openclaw_invocations",
+        "personal_dispatches",
+        "personal_case_grants",
+        "personal_case_dispatches",
+        "personal_audit",
+        "personal_auth_gc_sequence",
+        "personal_openclaw_history"
+      ],
+      "sideEffects": [
+        "Explicit Owner preparation, durable single invocation and exact frozen consent use sole Dispatch. Trusted host enforcing scope required; absent scope fails closed. Session and prompt final socket writes revalidate consumed permit. Native input admission and interrupt ACK never prove execution completion. Unknown budgets remain reserved without replay. History is bounded owned-session-only; live Human coverage is separately incomplete."
+      ]
+    },
+    {
+      "id": "personal.openclawInvocationsRead",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/openclaw-invocations",
+      "actor": "owner",
+      "useCase": "personal.openclawInvocationsRead",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-openclaw-invocations.ts",
+      "handler": "apps/gateway/src/gateway/personal-openclaw-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner reads authenticated encrypted local invocation or signed-keyset history; no source write or task execution."
+      ]
+    },
+    {
+      "id": "personal.saydoEventsRead",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/saydo-events",
+      "actor": "owner",
+      "useCase": "personal.saydoEvents",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-saydo-events.ts",
+      "handler": "apps/gateway/src/gateway/personal-saydo-event-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "Owner reads scoped mappings or validated encrypted observed history; no source write."
+      ]
+    },
+    {
+      "id": "personal.saydoEventsWrite",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/saydo-events",
+      "actor": "owner",
+      "useCase": "personal.saydoEvents",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-saydo-events.ts",
+      "handler": "apps/gateway/src/gateway/personal-saydo-event-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_audit",
+        "personal_saydo_event_mappings",
+        "personal_saydo_event_receipts",
+        "personal_saydo_event_state"
+      ],
+      "sideEffects": [
+        "Explicit Owner mapping registration, revocation or one authenticated local SayDo event poll and exact original receipt ACK. Observations do not change Case facts or action authority. Restored state is quarantined; unknown results never replay source content."
+      ]
+    },
+    {
+      "id": "NATIVE-MEDIA-manage",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/device-media",
+      "actor": "Owner original boundary",
+      "useCase": "personal.deviceMedia.manage",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-device-media.ts",
+      "handler": "apps/gateway/src/gateway/personal-device-media-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_device_media_policies",
+        "personal_device_media_policy_versions",
+        "personal_device_media_sessions",
+        "personal_attachments",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Explicit encrypted attachment upload only; no OCR/ASR, provider transmission, historical memory permission or task execution. Unknown upload reservation remains charged."
+      ]
+    },
+    {
+      "id": "NATIVE-MEDIA-prepareOrObserve",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/device/personal/media",
+      "actor": "Current paired device plus original exact DeviceInput/media upload allowance and boundary",
+      "useCase": "personal.deviceMedia.prepareOrObserve",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-device-media.ts",
+      "handler": "apps/gateway/src/gateway/personal-device-media-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_device_media_policies",
+        "personal_device_media_policy_versions",
+        "personal_device_media_sessions",
+        "personal_attachments",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Explicit encrypted attachment upload only; no OCR/ASR, provider transmission, historical memory permission or task execution. Unknown upload reservation remains charged."
+      ]
+    },
+    {
+      "id": "NATIVE-MEDIA-upload",
+      "transport": "HTTP",
+      "method": "PUT",
+      "entry": "/v3/device/personal/media",
+      "actor": "Current paired device plus original exact DeviceInput/media upload allowance and boundary",
+      "useCase": "personal.deviceMedia.upload",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-device-media.ts",
+      "handler": "apps/gateway/src/gateway/personal-device-media-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_device_media_policies",
+        "personal_device_media_policy_versions",
+        "personal_device_media_sessions",
+        "personal_attachments",
+        "personal_audit"
+      ],
+      "sideEffects": [
+        "Explicit encrypted attachment upload only; no OCR/ASR, provider transmission, historical memory permission or task execution. Unknown upload reservation remains charged."
+      ]
+    },
+    {
+      "id": "personal.attentionPolicy",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/attention-policy",
+      "actor": "owner",
+      "useCase": "personal.attentionPolicy",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-attention.ts",
+      "handler": "apps/gateway/src/gateway/personal-attention-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "App-local notification permission and authenticated source reference only; no native action, no external push, no read/answer transition. Source rechecked at read."
+      ]
+    },
+    {
+      "id": "personal.saveAttentionPolicy",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/attention-policy",
+      "actor": "owner",
+      "useCase": "personal.saveAttentionPolicy",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-attention.ts",
+      "handler": "apps/gateway/src/gateway/personal-attention-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_attention_policies",
+        "personal_attention_queue",
+        "personal_attention_state",
+        "personal_audit",
+        "personal_workspace_state"
+      ],
+      "sideEffects": [
+        "App-local notification permission and authenticated source reference only; no native action, no external push, no read/answer transition. Source rechecked at read."
+      ]
+    },
+    {
+      "id": "personal.attentionInbox",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/attention-inbox",
+      "actor": "owner",
+      "useCase": "personal.attentionInbox",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-attention.ts",
+      "handler": "apps/gateway/src/gateway/personal-attention-http.ts",
+      "writes": [
+        "personal_vault_clock"
+      ],
+      "sideEffects": [
+        "App-local notification permission and authenticated source reference only; no native action, no external push, no read/answer transition. Source rechecked at read."
+      ]
+    },
+    {
+      "id": "personal.artifactsRead",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/artifacts",
+      "actor": "owner",
+      "useCase": "personal.artifactsRead",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-artifacts.ts",
+      "handler": "apps/gateway/src/gateway/personal-artifacts-http.ts",
+      "writes": [],
+      "sideEffects": [
+        "Owner-only encrypted artifact metadata. Each version binds an existing ready attachment and content hash; imported provenance grants no native control."
+      ]
+    },
+    {
+      "id": "personal.artifactsWrite",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v3/owner/personal/artifacts",
+      "actor": "owner",
+      "useCase": "personal.artifactsWrite",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-artifacts.ts",
+      "handler": "apps/gateway/src/gateway/personal-artifacts-http.ts",
+      "writes": [
+        "personal_vault_clock",
+        "personal_objects",
+        "personal_artifacts",
+        "personal_artifact_versions",
+        "personal_artifact_state",
+        "personal_audit",
+        "personal_workspace_state"
+      ],
+      "sideEffects": [
+        "Owner-only encrypted artifact metadata. Each version binds an existing ready attachment and content hash; imported provenance grants no native control."
       ]
     }
   ]

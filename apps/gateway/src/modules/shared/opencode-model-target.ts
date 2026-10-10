@@ -1,3 +1,4 @@
+import {pinnedPriceEvidence,assertPinnedPriceEvidence} from "./model-price-evidence.js";
 import {createHash} from 'node:crypto';
 import {ClientError} from './client-error.js';
 
@@ -14,11 +15,12 @@ import type {PersonalOpenCodeModelTarget as OpenCodeModelTarget} from '@anyvia/c
 // At most 200K input at the conservative 1-hour cache-write rate ($2/MTok), plus output $5/MTok.
 // Reject every extra paid server feature, geography/tier selection, and unknown request field.
 // This ceiling is pre-tax API usage, not an assurance about the account's complete invoice.
-const PRICE_VERSION='anthropic-haiku-4.5-standard-global-2026-10-10';
-const PRICE_EXPIRY=Date.parse('2026-10-11T00:00:00Z');
+const PRICE_VERSION=pinnedPriceEvidence.version;
+const PRICE_EXPIRY=pinnedPriceEvidence.expiresAt;
 const hex=/^[a-f0-9]{64}$/;
 function denied(message:string):never {throw new ClientError(message,422);}
 export function compileOpenCodeModelTarget(config:OpenCodeTargetConfiguration,time:number):OpenCodeModelTarget {
+  try{assertPinnedPriceEvidence(pinnedPriceEvidence,time);}catch{denied("OpenCode price evidence unavailable or expired; renew official pricing evidence");}
   if(!config||Object.keys(config).sort().join(',')!=='credentialReferenceDigest,maxCostMicros,maxOutputTokens,recipientId'||!Number.isSafeInteger(time)||time<0||time>=PRICE_EXPIRY)denied('OpenCode price evidence unavailable or expired');
   if(typeof config.recipientId!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/.test(config.recipientId)||!hex.test(config.credentialReferenceDigest)||!Number.isSafeInteger(config.maxOutputTokens)||config.maxOutputTokens<1||config.maxOutputTokens>64000||!Number.isSafeInteger(config.maxCostMicros))denied('OpenCode target configuration invalid');
   const bound=400000+5*config.maxOutputTokens;

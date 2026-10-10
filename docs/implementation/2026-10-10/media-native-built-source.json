@@ -1,0 +1,521 @@
+{
+  "meaning": "Source files in the isolated build copies match this working tree. xcodegen project and plist generation happened only in the scratch copy. No app launch or broad Swift tests.",
+  "files": [
+    {
+      "path": "surfaces/mobile/apple/Package.swift",
+      "sha256": "a1eb04075357bf87f8a46de0d7987946ab7392863593ef0782b95b541da9f204"
+    },
+    {
+      "path": "surfaces/mobile/apple/UITests/PresentationHardwareUITests.swift",
+      "sha256": "7a542adf990075e8e790db16e6f72561eeba2dbc5946f74f7c7836bcf76d1f6b"
+    },
+    {
+      "path": "surfaces/mobile/apple/UITests/SurfaceUITests.swift",
+      "sha256": "f7184db789c2752514f6a6bc482bf327d9a170eec79001cfb56c5092d78419c6"
+    },
+    {
+      "path": "surfaces/mobile/apple/UITests/ProjectVoiceLiveUITests.swift",
+      "sha256": "2491fe1b8c24dda28142b34244c55c9b6ef28434271764b35fe9252a57dcab53"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/SettingsPane.swift",
+      "sha256": "5740b19959da90b4f388d33296442b23e55c0cdd6e7879b07b10b1ed7f84756f"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/PersonalVoiceDraftPane.swift",
+      "sha256": "d3da65b19e7440086375de2a6d0ff5dd0960182a9501cd373b9c36eb69bd41a8"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/PersonalImageDraftPane.swift",
+      "sha256": "ad690a5fb6c6989c47dae8fc396367d386e1726603bd9943564c851e41e9a643"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/FontScale.swift",
+      "sha256": "8572a895e172751a2d6c84d1a9fd82ce98c2ea808fbce15c4ec03786dd9cd3e6"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/PushDelegate.swift",
+      "sha256": "ae0b4c44c68942fe124038fb70506bf96b4b2f88a433a4ce53bf243579aac3fd"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/PresentationRuntime.swift",
+      "sha256": "5d7f650b0e452bc7f360686be78cabc651a0616977c55ba50efc137f8cdb7986"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/StandbyView.swift",
+      "sha256": "26204dfc0f8c176c11c0f2abf9542832d75043d1e163abce83b2a30e555b133e"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/SurfaceStore.swift",
+      "sha256": "653232b72984d0af25186abf029be8c3f8a85a26b84493468c317f1777381db0"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/PersonalDraftEntry.swift",
+      "sha256": "1f196a6d4942d536c018d47fd742009a7536ea65fb4108f76c5252e9f7156268"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/UsagePane.swift",
+      "sha256": "4d488bd5b9282c7a2f11e316e9188e7a7d064546e2b2a9195e1e739b8375f3ff"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/InboxPane.swift",
+      "sha256": "2bd68fa9908a7f9f1c32311aca6aeed5142100d19b1b0b5bf9bc265d729c1c6f"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/SurfaceView.swift",
+      "sha256": "1d82c4822b97269c586927fde68c0203f40e5473f664b256616f5f9cc766a405"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/PersonalImagePreparation.swift",
+      "sha256": "3dfec36d18f5899ff00b22d935c35692458e7dff6082cbcd05b18db0dc4c62cf"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/DisplayMedia.swift",
+      "sha256": "8e0c19856623d63e83b3471eec9d1ac03f02bb675a5d4b37c9dd6fbdde049fb8"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/VoiceSheet.swift",
+      "sha256": "8d00b502ab5d48e33a66e51718f21f214fb6751df2cefd0beec50a7b60431a43"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/VoiceBlocks.swift",
+      "sha256": "2f0e67ea38298a3ee81d74096847c13e6a6d0af421987a467e970db56e7fa92e"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/SurfaceTheme.swift",
+      "sha256": "79ce8326d339edd6ae5d7ef6827b2e68dc727f494d3701b8604c9526e3787538"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/Credentials.swift",
+      "sha256": "186a68aa0b3c7f4f679fb6b527f4d73f039d56cbce75257475c3d47117653462"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/OctooooApp.swift",
+      "sha256": "d2f65cd8cf4e849cb5c7b0dda37891a2d3e5801cac936ffcf5206bcdeca7d75f"
+    },
+    {
+      "path": "surfaces/mobile/apple/PresentationTests/PresentationRuntimeTests.swift",
+      "sha256": "09c14851a42d9f4aa71ad9e73df02a3a7d9bbe3b70f2ed141ced5ac759e96840"
+    },
+    {
+      "path": "surfaces/mobile/apple/PresentationTests/PresentationDeviceIntegrationTests.swift",
+      "sha256": "86881c9c833e0eaf16f1b8d50f6ddc6c05e79e6fcc3583458a711129c0a73f95"
+    },
+    {
+      "path": "surfaces/mobile/apple/WatchUITests/WatchUITests.swift",
+      "sha256": "30a7106dfcfad99897728f4c3b1d3086cfee46d05257b4e18a73f4d592e09b29"
+    },
+    {
+      "path": "surfaces/mobile/apple/Watch/OctooooWatch.swift",
+      "sha256": "96f02f1b023030a08be85bb1dcfe684d49b997b980a5439fb66e5e6b8d931089"
+    },
+    {
+      "path": "surfaces/mobile/apple/Intents/AnyviaShortcuts.swift",
+      "sha256": "61e2e8604191fbcb69dd4074ce5b8b0a2a9fc6d2dcf0334b9f36f810af582a37"
+    },
+    {
+      "path": "surfaces/mobile/apple/Intents/ItemDetailIntent.swift",
+      "sha256": "43b5b1b2dd192f93b17e3bcd455a167cac927c8d2a0ade30461b9d205391b89c"
+    },
+    {
+      "path": "surfaces/mobile/apple/Intents/MarkReadIntent.swift",
+      "sha256": "eebd7a239adb2c702dcb6df5d8430e2a9ffb64079bd74b168ed20c93544b8297"
+    },
+    {
+      "path": "surfaces/mobile/apple/Intents/ConversationContext.swift",
+      "sha256": "69a06a74be4978e1a8101b9c4b2dc962eddf404cb5d09aa7cce5abe7972344bb"
+    },
+    {
+      "path": "surfaces/mobile/apple/Intents/AskAnyviaIntent.swift",
+      "sha256": "3224d575c325b81cade051f8e49f4861b82e797eca60ab8b33e6aaf0c24fa96c"
+    },
+    {
+      "path": "surfaces/mobile/apple/Intents/BriefingIntent.swift",
+      "sha256": "60474abd321eb237ffdcbe83d2f0a017234419855f18a065282d4c4999a341f4"
+    },
+    {
+      "path": "surfaces/mobile/apple/Intents/AssistantIntentSupport.swift",
+      "sha256": "1cb2f2d60c53ef09c5595fbb22a7de11fb4c6ecff6b1a8d62dfbf19f5df80234"
+    },
+    {
+      "path": "surfaces/mobile/apple/Intents/DismissIntent.swift",
+      "sha256": "b9967ab9b45385db45fbae963c9a132e5d016c9ceb42cabc188fe24e67d7b70f"
+    },
+    {
+      "path": "surfaces/mobile/apple/Tests/OctoCoreTests/GoldenTests.swift",
+      "sha256": "2254b5321e13c33118addb67624e2fafb8065698d508a4d6d8167d0dd36b3405"
+    },
+    {
+      "path": "surfaces/mobile/apple/Tests/OctoCoreTests/EncryptedInputDraftTests.swift",
+      "sha256": "8ce56cdfc3ee52b2753814b8cbb50a5797ced7b20831f06d4c56a39614cf11c0"
+    },
+    {
+      "path": "surfaces/mobile/apple/Tests/OctoCoreTests/PersonalSummaryTests.swift",
+      "sha256": "dfcb23eb91c00bb304c96f5fbb83f77c1a91b136cdf2c92308d97e53a79a3921"
+    },
+    {
+      "path": "surfaces/mobile/apple/Tests/OctoCoreTests/PersonalInputTests.swift",
+      "sha256": "506e1c9b8ef8aca1db28433358a092b6ca796f54ae8925328f9bca13a412db42"
+    },
+    {
+      "path": "surfaces/mobile/apple/Tests/OctoCoreTests/UsageBoardTests.swift",
+      "sha256": "9e85f5122a7fe0cfa4a0054449ae65a06b3e45406cb65eda4f39a156b7a21adc"
+    },
+    {
+      "path": "surfaces/mobile/apple/Tests/OctoCoreTests/AssistantClientTests.swift",
+      "sha256": "4f26e895da103346fcfea6d2a721bb3eacaf871eff3114e9b26937c8b59bf1a2"
+    },
+    {
+      "path": "surfaces/mobile/apple/Tests/OctoCoreTests/LockCanvasTests.swift",
+      "sha256": "fd0d14a8fc939cebd7b7aa392d6644c66d177baa1aed75b3cf239ff88421fc92"
+    },
+    {
+      "path": "surfaces/mobile/apple/Tests/OctoCoreTests/SyncCacheTests.swift",
+      "sha256": "2dcbfe534700b9de514b6e5361287f48bc007b7aa5c4a4b9d1cddd6bc4ddf75d"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/FontStep.swift",
+      "sha256": "77f1c15fe6f358cb16a8e8cbcadb6a64e92b5764695e9e6f86971cf9690a0f1a"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/SyncCache.swift",
+      "sha256": "27b1225949f2a0522a6f2578bb083799b7f96c593d76614250234777909ec7f3"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/PersonalMediaOutbox.swift",
+      "sha256": "79dcdc77fdf6ec7268c2293cb3d2394762c1716958d069eafd4c005b0ea880fe"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/PersonalInputClient.swift",
+      "sha256": "1f4de1167b46bf2df4706483521f200e00338be0d7a92c461a318350245a3ff6"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/EncryptedInputDraftStore.swift",
+      "sha256": "543257226a9e0e841b4f2c2fa1bd29f291984f8ee9da9bc620523d4dc1fbec67"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/LockCanvas.swift",
+      "sha256": "ab78ad98b47b67c00cf531b5b2913f8c01e3e1c7137a09ae7f11d5d58166220f"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/PersonalSummaryClient.swift",
+      "sha256": "f88cc386d0344bd180cd7ddc25d87850cb7a58c7b57eda30ef4c80fdee1ca0f3"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/PersonalInputOutbox.swift",
+      "sha256": "8bf74c0a7996d5451f4fab363f8b143b72db742de51c124a6a7974056a8a2ec5"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/PersonalMediaClient.swift",
+      "sha256": "99db7ec929d0e76a1a18e3c8b733844b75e3dbc685c27f75d1d7193bbed9a3b5"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/EncryptedInputMediaStore.swift",
+      "sha256": "b334ed41c28844f14c72b45b6cdc9670b5bac7d7c27c6b8e6eb15e532478eeaf"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/Credentials.swift",
+      "sha256": "49e40a56253225d00e3651c2cbb6d7079c37d224db320dec642e180c842515a9"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/UsageBoard.swift",
+      "sha256": "39ba93ec16546587cacb6523dd9341fc1d249317209ea4440c07ec583f84692c"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/Endpoint.swift",
+      "sha256": "43ff7eda2b869108ede2f67c5583042e5d02610e2585a2343ab615d83139be47"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/DisplayAmbient.swift",
+      "sha256": "293d21c8a4f9d16f7b82f072b512b5b379270c34ee9f14c5a212fc0292643b9c"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/Assistant/AssistantModels.swift",
+      "sha256": "13b39f2f1a83606ab3a4c3d57f15a99e2bc59d1fb507da2dc72b39975e91993c"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/Assistant/AssistantClient.swift",
+      "sha256": "4eab68ea31f1aed491d1913509c5c41de5438181fe6c0dcedabef69f80f35527"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/Assistant/AssistantSettings.swift",
+      "sha256": "9ac08695377c225df3042511844b74563703e7563911b16ad8601e4fb9694833"
+    },
+    {
+      "path": "surfaces/mobile/apple/Sources/OctoCore/Presentation/PresentationCapability.swift",
+      "sha256": "ad6e2e11f10dd187c096c9ed5a7cc55ae0ca707fc0b9e7be65025cb3577c81e0"
+    },
+    {
+      "path": "surfaces/mobile/android/build.gradle.kts",
+      "sha256": "a5b710a62b89f86f045c587047cbf517edc351cace41676d3f0b3f710f88b6db"
+    },
+    {
+      "path": "surfaces/mobile/android/settings.gradle.kts",
+      "sha256": "bd25270cdcb917a15a6418a79debb52e854bbe671e9fd50d845586334ef6588b"
+    },
+    {
+      "path": "surfaces/mobile/android/core/build.gradle.kts",
+      "sha256": "b559abe435a2ecf693cf53e8f709e61717ac969f741e74642b010bc275637869"
+    },
+    {
+      "path": "surfaces/mobile/android/app/build.gradle.kts",
+      "sha256": "5e83278141e18912dc3d845f2294c2b12853de211325b8a53f409cfa315f528e"
+    },
+    {
+      "path": "surfaces/mobile/android/wear/build.gradle.kts",
+      "sha256": "0995f6b8e61e95f825a0c3fd99d23d588d632477eb4835acb76f5e78ee4027c7"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/AvatarPoseTest.kt",
+      "sha256": "489ac61257e3295236765fb0c97c177224f2501bc745d3d80f4918936fe19a84"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/DeviceEndpointTest.kt",
+      "sha256": "4bd4c486d3062839a7ba45eba0fca3c9701e4e9dcb9c22cba78231128c6c4fd6"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/SyncCacheTest.kt",
+      "sha256": "82424305200740fc425823fea01191d7ac194a67da73b0e40539fc2e6df02175"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/DisplayAmbientTest.kt",
+      "sha256": "81e8469341c36b4321a551e7e54822b455c4a8070e6763163fed8088cedaac8c"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/AssistantMessagesTest.kt",
+      "sha256": "82d9185ba9c55b5ff6d3cac27b3c6b684806c90013d3677ce6b681b86d36cbe2"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/PersonalSharedTextTest.kt",
+      "sha256": "91341d1ec699b0e942628929e253a9fe5b995d223f94542c2f7f397173b5306e"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/PersonalSpeechFenceTest.kt",
+      "sha256": "f6b8e10f8f4085488fa9a8bd930dc802f9a3e40888d2745ea5b686f6ab817c87"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/AssistantTransportTest.kt",
+      "sha256": "8c3acb8e4360caea63ee116985ee50e04c1b3bdca9b17c3c7c4167b9c3f5be36"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/EncryptedInputMediaStoreTest.kt",
+      "sha256": "ef9e73e3f67ab877b323435f096590b14f20fbedd3bf1598ec9113cf558e5264"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/GoldenTest.kt",
+      "sha256": "5eb4e9b3267ef92b5ecbe960cd1b5bbde7cc9008c3018bc09574828faae1db50"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/EncryptedInputDraftStore.kt",
+      "sha256": "9a2748fd06b128e0803fff49d867add82d62d2c24d3a2940b9a6d33902730dfa"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PushRegistration.kt",
+      "sha256": "13d6d536b908cd9aecec6bb32cfdd3234967ec42c049f70ffcebc926cc036a48"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/AvatarPose.kt",
+      "sha256": "d917df4e20c61498ad2738845d095c07bfaf074949a7fd701bcf22ee16ea8baf"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/DisplayAmbient.kt",
+      "sha256": "9be9c839fc2ef217712b5e29210af998b86a775b74e2f3f5ac36de0ca44573ec"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalOnDeviceSpeech.kt",
+      "sha256": "cd1a4f96c73b137b2034200e5df897f3372e09ccc3d68e08ebd4c3e5ba43e68a"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/SyncCache.kt",
+      "sha256": "a4e0a18e5cd7fd272d7bf98ca7371c95494ef31862e189d74c22bd9513680fae"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalInputClient.kt",
+      "sha256": "4ef1038a1ee3e446ffc611d320e578cadba99b73638243a0fa60b349521a9cf7"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalSpeechFence.kt",
+      "sha256": "2fee00aae95136264012ae617d97925120785ad4164a864332c052624681dcc0"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/DeviceEndpoint.kt",
+      "sha256": "65c6a840877f571040e3e6ffde116d4185be3515abf6ced5aca454c1b0cde7a5"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalMediaOutbox.kt",
+      "sha256": "b4826b0b7e69cfe3422b0e39b732fe4a5653a2c3be59a739d7a9ee2922c1d3c7"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/SurfaceIdentity.kt",
+      "sha256": "d603df2e3ef9cc8dfc9715a33e9a793adf7a14cdd5814eeae7d99a500ecdb493"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalImagePreparation.kt",
+      "sha256": "2b0d982318f56b8585f137bda4fcb6f05a0ff781657bafe3510cfad8280a2789"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/AudioCoordinator.kt",
+      "sha256": "be04b90de1185cebf7545cf31d5833d61a32c27cc296e6e0e926a9bedf1b49f9"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalInputOutbox.kt",
+      "sha256": "c3973526efaccabf80bf73eeccab552d17547f4aa035b24631b67cc779055f90"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/AssistantTransport.kt",
+      "sha256": "94d223f2752bef6e128701691862f37c8b73ac5893474fd3cb9fa41bc19fb35e"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/SurfaceClient.kt",
+      "sha256": "8e6f207595e476d09abb0a538c5c868721da7a1059069a32cec061cc5a14f3ba"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/EncryptedInputMediaStore.kt",
+      "sha256": "97048d93452b0bcedac29bf7e6b4edcdbfb46544c6a35133cced779de3542e2d"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/HitlAdmission.kt",
+      "sha256": "dfe0d55a6218e2c411ad077c411c188c088e7450285e030ac48e9f04c2ae7fa4"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/AssistantMessages.kt",
+      "sha256": "3a605c9d10d8666d441dcf19ea3feac01f4752fd34af2c76453c8b88dc15c737"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/CredentialVault.kt",
+      "sha256": "8bc7c9e1561079e7fe88f740338401d46e98a7a7e62a05ea75cfcc1632e90695"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalMediaClient.kt",
+      "sha256": "5f19906b3b5866391f47abe627d04697ae3dddb0b361458a2c7f9e94316bd16c"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalSharedText.kt",
+      "sha256": "05d368cf778d50a3c82387ff6f997411d6d2f0ec9fa1948296bd5425a46c6330"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalSummaryClient.kt",
+      "sha256": "7bf9489e3d4c17187413102ab7ba46990413d6bd710e96ff6db3592aca85be95"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalNativeInputController.kt",
+      "sha256": "9f4a29f1e5a83e78a19d21ce29b1f1dd617cae383e40fc73ac16af9880a59e70"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/DisplaySkin.kt",
+      "sha256": "9329cf8291d75d374244a0a40ae2bdbc017333371a726f44a810ec700311be57"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/VoiceMeter.kt",
+      "sha256": "4055c7bcd34e388e052bce6924a2d499fccc6a310ef3370642e2dfae6c4bc7fd"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/androidTest/java/org/octoooo/r6/PresentationHardwareTest.kt",
+      "sha256": "233fa7e1dfa5a67bb6bf38f691a3b3591b304611d5a49096869694f41c5419f5"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/androidTest/java/org/octoooo/r6/PresentationPlaybackTest.kt",
+      "sha256": "6afe9b5a66c3bb37c9e750d402e52690b1ff13aa85f1482550884ac32b39c712"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/androidTest/java/org/octoooo/r6/SurfaceUiTest.kt",
+      "sha256": "5a9eb74fffef9a10b2d8957f69e71c6149bd639c570e3966bd7519caddfdff0a"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/androidTest/java/org/octoooo/r6/ProjectVoiceLiveTest.kt",
+      "sha256": "544019b6004841084296d09395d485a2266198230ed40e9700b4946e2a95519c"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/androidTestDisplay/java/org/octoooo/r6/DisplaySyntheticUiTest.kt",
+      "sha256": "bf2cc245c3d967bdb608872833764c93dc87d3b7191b2d750314bde5021b7e6f"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/display/java/org/octoooo/r6/RecordingPlatform.kt",
+      "sha256": "0565c3510fceb7670b9f7183c399e5a51e055f9d49036a712ccea7d792a76c14"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/display/java/org/octoooo/r6/PushPlatform.kt",
+      "sha256": "cfbc42eb2eb8ece02780f315129af6c42d2f11954b185f516146623d88efa9e2"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/display/java/org/octoooo/r6/DisplayBootReceiver.kt",
+      "sha256": "7f0845731b30bc6867b69274d3755ae2cc50a31556dcd4fe498995ed0f57a0cd"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/MainActivity.kt",
+      "sha256": "2532c270a87a5fcefdc810962b845dec9dbff9c2b693cda6d6664d86a438825b"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/ConsumptionPane.kt",
+      "sha256": "83813901711feb1ede49ad3471c6b7e5d3f7712de540c99c420fc278a4c4c538"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/CompanionVoicePane.kt",
+      "sha256": "c3623c2b1facd8e03f33748172c8bd0ae9b68d7aaa9eb54fd64c96e90ebe3b06"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/DisplayMarks.kt",
+      "sha256": "c12f922a8efa0c1ba46b80fe99da3959ec40b577aad665e7aa5ec0093a2d4842"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/DisplayVoice.kt",
+      "sha256": "57c79df6534d545f21682ebcaaaf4b7d34f0466c0cfbc796da3bf6f12ead7ac9"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/PresentationSpeaker.kt",
+      "sha256": "40b11f3560798451ee0908b6e1d8f85614d1d627e2b177911b5d8b8fd8d1e9a0"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/DisplayLock.kt",
+      "sha256": "2b7d7c3ea06b820663270c79eb6e07e7d1b016bef2b42aba9636555fe6cb23a7"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/DisplayRecorder.kt",
+      "sha256": "ca3ce92c37e208a5cd9adbbed51c4f5fc6183a4c95951c969f64fa98198ea2db"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/PagesConfig.kt",
+      "sha256": "ce5b0e8ca256f4aa2d5fc20298115a2d5acfe727368dd4f3b16b956d2c338d5c"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/DisplayTheme.kt",
+      "sha256": "1ede8739b08dfe168218a7d381433240831891c5742e2a158443a8912598ee0b"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/DisplayApp.kt",
+      "sha256": "8a96b73a7651667ca67a942639bb168a043ce99087b3a15de8974f1f98ab012f"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/DisplayMedia.kt",
+      "sha256": "19404bcc9e9b782d8bb4222d6305de9bd2d4995b398237bc063d0e3d17a10d73"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/ProjectVoicePane.kt",
+      "sha256": "f511897032c1958af0c46deda20df822a50996d33d69459fd48d03f8f4dbf481"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/AudioCapture.kt",
+      "sha256": "5c42bc5324b19201ff3dee6b2ba3445eecdfed57bf6f92fc3dcc951753d21ece"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/companion/java/org/octoooo/r6/FirebasePushService.kt",
+      "sha256": "e9d5622ba68731e3bcbcead17d1679997930a9d926dc13266edfd5419b337a93"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/companion/java/org/octoooo/r6/RecordingPlatform.kt",
+      "sha256": "0565c3510fceb7670b9f7183c399e5a51e055f9d49036a712ccea7d792a76c14"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/companion/java/org/octoooo/r6/PushPlatform.kt",
+      "sha256": "423a2dda09367d08b19c76db1323d02a9d0103549007a4f47a2a2bb8c25deaf3"
+    },
+    {
+      "path": "surfaces/mobile/android/wear/src/androidTest/java/org/octoooo/r6/WearUiTest.kt",
+      "sha256": "5c4ecec9d4e283a63f60f3c10055af310d6e4ad056cae0275f2d10bae3ae2497"
+    },
+    {
+      "path": "surfaces/mobile/android/wear/src/main/java/org/octoooo/r6/WearActivity.kt",
+      "sha256": "21ef404ca2c5bb0b50a29d84b312f140571155ce6af695005194aade2e151754"
+    }
+  ]
+}

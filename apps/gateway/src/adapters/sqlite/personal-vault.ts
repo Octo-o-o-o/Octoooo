@@ -1,3 +1,4 @@
+import {assertArtifactAttachmentUnreferenced} from "./personal-artifacts-erasure.js";
 import {rejectRotatedErasedHumanSource} from "./personal-human-rotation-suppression.js";
 import {eraseMandateActivationMaterial} from "./mandate-activation-cleanup.js";
 import { erasePersonalDataScope } from "./personal-data-cleanup.js";
@@ -304,6 +305,8 @@ export class PersonalVault {
   }
   attachmentErase(id: string): void {
     this.requireUnlocked(); if (!this.db.inTransaction) throw new Error("Attachment deletion requires transaction");
+    assertArtifactAttachmentUnreferenced(this.db,this,id);
+    erasePersonalDataScope(this.db,this,{attachmentIds:[id]},this.timestamp());
     this.db.prepare("UPDATE personal_objects SET envelope='',state='deleted',revision=revision+1 WHERE id=? AND kind='attachment'").run(id);
     this.restrict("attachment.deleted", id); this.audit("attachment.deleted", id, 1);
   }
@@ -638,6 +641,8 @@ export class PersonalVault {
       for (let position = 0; position < pending.length; position++) for (const child of children.get(pending[position]!) ?? []) {
         if (!deleted.has(child)) { deleted.add(child); pending.push(child); }
       }
+      // Snapshot before reference triggers run, so rollback cannot look like a committed deletion.
+      this.attachmentMutationSequence ??= (this.db.prepare("SELECT sequence FROM personal_attachment_state").get() as { sequence: number }).sequence;
       for (const recordId of deleted) {
         this.db.prepare("UPDATE personal_record_versions SET envelope='',erased_at=? WHERE record_id=? AND erased_at IS NULL").run(time, recordId);
         this.db.prepare("UPDATE personal_objects SET envelope='',state='deleted',revision=revision+1,updated_at=? WHERE id=?").run(time, recordId);
@@ -646,7 +651,6 @@ export class PersonalVault {
         const attachments = this.db.prepare("SELECT attachment_id FROM personal_attachment_refs WHERE record_id=?").all(recordId) as Array<{ attachment_id: string }>;
         this.db.prepare("DELETE FROM personal_attachment_refs WHERE record_id=?").run(recordId);
         for (const attachment of attachments) if (!this.db.prepare("SELECT 1 FROM personal_attachment_refs WHERE attachment_id=?").get(attachment.attachment_id)) {
-          this.attachmentMutationSequence ??= (this.db.prepare("SELECT sequence FROM personal_attachment_state").get() as { sequence: number }).sequence;
           this.db.prepare("UPDATE personal_attachments SET state='deleted',revision=revision+1 WHERE id=? AND state!='deleted'").run(attachment.attachment_id);
           this.attachmentErase(attachment.attachment_id);
         }

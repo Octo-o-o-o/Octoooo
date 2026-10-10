@@ -27,7 +27,7 @@
     "test:browser": "vitest run --config vitest.browser.config.ts --project chromium",
     "test:browser:all": "vitest run --config vitest.browser.config.ts",
     "test:contracts": "vitest run tests/contracts.test.ts",
-    "gate": "pnpm build && pnpm lint && pnpm typecheck && pnpm check:web-client && pnpm check:boundaries && pnpm check:upgrade-traceability && pnpm test",
+    "gate": "pnpm check:model-prices && pnpm build && pnpm lint && pnpm typecheck && pnpm check:web-client && pnpm check:boundaries && pnpm check:upgrade-traceability && pnpm test",
     "start": "node dist/index.js",
     "surface:mac": "tsx src/adapters/mac-surface.ts",
     "build:architecture-package": "tsx scripts/build-architecture-package.ts",
@@ -54,7 +54,9 @@
     "test:smoke": "vitest run --project smoke",
     "gate:full": "pnpm gate && pnpm test:tooling && pnpm test:smoke && pnpm test:native && pnpm test:browser && pnpm e2e",
     "test:tooling": "vitest run --project tooling --maxWorkers=2",
-    "check:upgrade-traceability": "node scripts/check-upgrade-traceability.mjs"
+    "check:upgrade-traceability": "node scripts/check-upgrade-traceability.mjs",
+    "check:model-prices": "tsx scripts/model-price-evidence.ts",
+    "refresh:model-prices": "tsx scripts/model-price-evidence.ts --refresh"
   },
   "dependencies": {
     "@anyvia/client": "workspace:*",
@@ -73,6 +75,7 @@
     "@eslint/js": "^10.0.1",
     "@modelcontextprotocol/client": "2.3.1",
     "@modelcontextprotocol/sdk": "1.32.1",
+    "@openclaw/gateway-client": "2026.9.9",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.1",
     "@types/ws": "^8.18.1",
@@ -80,7 +83,7 @@
     "esbuild": "0.28.2",
     "eslint": "^10.9.1",
     "fast-check": "^4.9.0",
-    "playwright": "^1.62.1",
+    "playwright": "1.64.0",
     "tsx": "^4.23.12",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-eslint": "^8.68.0",

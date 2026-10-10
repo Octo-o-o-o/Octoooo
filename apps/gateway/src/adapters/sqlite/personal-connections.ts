@@ -19,6 +19,12 @@ export class PersonalConnections {
  private leases=new Map<string,Set<AbortController>>();private disposed=false;
  constructor(private db:Database.Database,private vault:PersonalVault,private runtime:ConnectionRuntimePort){if(!vault.usesDatabase(db))throw new Error("Connections require the authoritative vault database");this.unsubscribe=vault.onLock(()=>{for(const id of new Set([...this.leases.keys(),...this.liveInstances]))this.invalidate(id);});}
  usesDatabase(db:Database.Database){return db===this.db;}
+ /** 受管只读连接操作共享原生命周期取消；不创建或刷新业务授权。 */
+ acquireScopedLease(spaceId:string,id:string,revision:number,expected:PersonalWriteBoundary){
+  this.vault.withObservedTime(()=>this.db.transaction(()=>{this.boundary(expected);const c=this.get(spaceId,id),row=this.db.prepare('SELECT quarantined FROM personal_connections WHERE id=?').get(id) as {quarantined:number}|undefined;if(!row||row.quarantined||c.revision!==revision||!equal(c.expected,expected)||['paused','removed'].includes(c.state))throw new ClientError('连接原范围已失效',409);}).immediate());
+  const abort=new AbortController(),set=this.leases.get(id)??new Set<AbortController>();set.add(abort);this.leases.set(id,set);let released=false;
+  return {signal:abort.signal,release:()=>{if(released)return;released=true;set.delete(abort);if(!set.size&&this.leases.get(id)===set)this.leases.delete(id);}};
+ }
  private boundary(expected:PersonalWriteBoundary){if(this.disposed)throw new ClientError("连接服务已停止",503);this.vault.assertOwnerWriteBoundary(expected);if(this.vault.status().restoreQuarantined)throw new ClientError("恢复的连接仅为隔离历史，请独立重新登记",409);}
  private audit(op:string,id:string,revision:number,time:number){this.db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES(?,?,?,?)").run(op,id,revision,time);}
  get(spaceId:string,id:string):PersonalConnection{

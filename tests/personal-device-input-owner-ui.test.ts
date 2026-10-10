@@ -30,7 +30,7 @@ it('UPGRADE.T10.373 Owner model consent binds paired device input to real HTTP a
   const grant=panel.getByRole('button',{name:'授予设备文本提交权限',exact:true});expect(await grant.isDisabled()).toBe(true);
   await panel.getByRole('button',{name:'核对模型、接收方和单次预算',exact:true}).click();
   const preview=panel.getByLabel('原设备输入费用预览');await expect.poll(()=>preview.innerText()).toContain('owner-preview-synthetic-recipient');expect(await preview.innerText()).toContain('claude-haiku-4-5-20251001');expect(await preview.innerText()).toContain('USD 0.420480');expect(await grant.isDisabled()).toBe(true);
-  await panel.getByRole('checkbox').check();await grant.click();await panel.getByRole('button',{name:'撤销设备输入',exact:true}).waitFor();
+  await panel.getByRole('checkbox',{name:/^我允许此设备在上述范围提交文本/}).check();await grant.click();await panel.getByRole('button',{name:'撤销设备输入',exact:true}).waitFor();
   const catalog=await(await devicePost({action:'catalog'})).json() as {permissions:Array<{id:string;target:{hostId:string;connectionId:string};perSubmission:{costUnit:string;maxCostMicros:number}}>};expect(catalog.permissions).toHaveLength(1);const permission=catalog.permissions[0]!;expect(permission.perSubmission).toMatchObject({costUnit:'USD-micro',maxCostMicros:420480});
   const input={id:randomUUID(),permissionId:permission.id,requestId:randomUUID(),draftId:randomUUID(),draftRevision:1,text:'question',route:{hostId:permission.target.hostId,connectionId:permission.target.connectionId}},body={action:'submit',input,expected:f.expected};
   const sent=await devicePost(body);expect(sent.status).toBe(200);expect(await sent.json()).toMatchObject({requestId:input.requestId,execution:'not_attested'});await expect.poll(()=>f.writes.filter(v=>v.path.endsWith('/prompt')).length).toBe(1);

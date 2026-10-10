@@ -28,8 +28,10 @@ public struct PersonalInputPermission: Codable, Sendable, Equatable {
     public let id: String; public let revision: Int; public let label: String; public let spaceId: String
     public let expected: PersonalInputBoundary; public let target: Target; public let caseScope: CaseScope
     public let expiresAt: Double; public let maxSubmissions: Int; public let perSubmission: Cost
+    public let allowedParts:[String]?
     public func validate(now: Date = Date()) throws {
         try expected.validate()
+        if let allowedParts {guard !allowedParts.isEmpty,allowedParts.count<=3,Set(allowedParts).count==allowedParts.count,allowedParts.allSatisfy({["text","transcript","image"].contains($0)}) else{throw PersonalSummaryError.invalid}}
         guard UUID(uuidString:id) != nil, revision > 0, !label.isEmpty, label.utf8.count <= 256,
               !spaceId.isEmpty, spaceId.utf8.count <= 128, UUID(uuidString:target.connectionId) != nil,
               !target.hostId.isEmpty, target.hostId.utf8.count <= 200, target.connectionRevision > 0, target.connectionEpoch >= 0,
@@ -47,15 +49,20 @@ public struct PersonalInputPermission: Codable, Sendable, Equatable {
 public struct PersonalInputSubmission: Codable, Sendable, Equatable {
     public struct Route: Codable, Sendable, Equatable { public let hostId: String; public let connectionId: String }
     public let id: String; public let permissionId: String; public let requestId: String; public let draftId: String
-    public let draftRevision: Int; public let text: String; public let route: Route
-    public init(permission: PersonalInputPermission, draftId: UUID, draftRevision: Int, text: String) throws {
+    public struct Media:Codable,Sendable,Equatable {public let contextId:String;public let sessionIds:[String];public init(contextId:String,sessionIds:[String])throws{guard UUID(uuidString:contextId) != nil,(1...8).contains(sessionIds.count),Set(sessionIds).count==sessionIds.count,sessionIds.allSatisfy({UUID(uuidString:$0) != nil}) else{throw PersonalSummaryError.invalid};self.contextId=contextId;self.sessionIds=sessionIds}}
+    public let draftRevision: Int; public let text: String; public let route: Route; public let media:Media?
+    public init(permission: PersonalInputPermission, draftId: UUID, draftRevision: Int, text: String, media:Media? = nil) throws {
         try permission.validate()
+        if media != nil && (permission.allowedParts?.contains("image") != true || permission.target.provider != "opencode"){throw PersonalSummaryError.invalid}
+        self.media=media
         guard draftRevision > 0, !text.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty, text.utf8.count <= 16384 else { throw PersonalSummaryError.invalid }
         id=UUID().uuidString.lowercased(); requestId=UUID().uuidString.lowercased(); permissionId=permission.id
         self.draftId=draftId.uuidString.lowercased(); self.draftRevision=draftRevision; self.text=text
         route=Route(hostId:permission.target.hostId,connectionId:permission.target.connectionId)
     }
 }
+public struct PersonalMediaContextOption:Codable,Sendable,Equatable {public let id:String;public let digest:String;public let expiresAt:Double;public let recipientId:String;public let instanceEpoch:String;public let processingPurpose:String;public let byteLength:Int}
+public struct PersonalMediaContextPage:Decodable,Sendable {public let version:Int;public let permissionId:String;public let draftId:String;public let draftRevision:Int;public let options:[PersonalMediaContextOption];public let nextAfter:String?}
 public struct PersonalInputReceipt: Decodable, Sendable, Equatable {
     public let version: Int; public let requestId: String; public let submissionId: String; public let permissionId: String
     public let state: String; public let dispatchId: String?; public let execution: String
@@ -78,6 +85,14 @@ public struct PersonalInputClient: Sendable {
         guard value.version == 1, value.permissions.count <= 32, Set(value.permissions.map(\.id)).count == value.permissions.count else { throw PersonalSummaryError.invalid }
         for permission in value.permissions { try permission.validate() }
         return value.permissions
+    }
+    public func mediaContexts(credentials:DeviceCredentials,permission:PersonalInputPermission,draftID:UUID,draftRevision:Int,sessionIDs:[String],after:String?=nil)async throws->PersonalMediaContextPage {
+        try permission.validate();guard permission.allowedParts?.contains("image")==true,draftRevision>0,(1...8).contains(sessionIDs.count),Set(sessionIDs).count==sessionIDs.count,sessionIDs.allSatisfy({UUID(uuidString:$0) != nil}),(after?.utf8.count ?? 0)<=128 else{throw PersonalSummaryError.invalid}
+        struct Input:Encodable{let permissionId:String;let draftId:String;let draftRevision:Int;let sessionIds:[String];let after:String?};struct Body:Encodable{let action="mediaContexts";let input:Input;let expected:PersonalInputBoundary}
+        let result=try JSONDecoder().decode(PersonalMediaContextPage.self,from:try await request(credentials,JSONEncoder().encode(Body(input:Input(permissionId:permission.id,draftId:draftID.uuidString.lowercased(),draftRevision:draftRevision,sessionIds:sessionIDs,after:after),expected:permission.expected))))
+        guard result.version==1,result.permissionId==permission.id,result.draftId==draftID.uuidString.lowercased(),result.draftRevision==draftRevision,result.options.count<=16,Set(result.options.map(\.id)).count==result.options.count,(result.nextAfter?.utf8.count ?? 0)<=128 else{throw PersonalSummaryError.invalid}
+        for option in result.options{guard !option.id.isEmpty,option.id.utf8.count<=128,option.digest.count==64,option.digest.allSatisfy({$0.isHexDigit}),option.expiresAt>Date().timeIntervalSince1970*1000,option.expiresAt<=permission.expiresAt,option.recipientId.hasPrefix("provider-media:"),UUID(uuidString:option.instanceEpoch) != nil,option.byteLength>0,option.byteLength<=16777216 else{throw PersonalSummaryError.invalid}}
+        return result
     }
     public func submit(credentials: DeviceCredentials, original: PersonalInputSubmission, permission: PersonalInputPermission) async throws -> PersonalInputReceipt {
         try permission.validate()

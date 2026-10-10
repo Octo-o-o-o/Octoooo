@@ -13,6 +13,7 @@ export function WorkspaceRecords({client,onOpen}:{client:OwnerClient;onOpen:(tar
 
 function summary(event:PersonalWorkspaceEvent):string {
   switch(event.domain){
+    case "saydo":return event.body.observation.effect.payload.summary||"已保存 SayDo 原始来源事件；不是本人确认的事实或事项验收。";
     case "record":return event.body.text;
     case "case":return event.body.latestAmendment?.text??event.body.rawStatement;
     case "obligation":return event.body.statement;
@@ -20,8 +21,9 @@ function summary(event:PersonalWorkspaceEvent):string {
     case "human":return "来自原生 Agent 的本人回应请求；打开原始问题核对内容与目标。";
   }
 }
-const names:Record<PersonalWorkspaceEvent["domain"],string>={record:"个人资料",case:"事项",obligation:"持续责任",mandate:"委托规则",human:"本人回应"};
+const names:Record<PersonalWorkspaceEvent["domain"],string>={saydo:"SayDo 来源事件",record:"个人资料",case:"事项",obligation:"持续责任",mandate:"委托规则",human:"本人回应"};
 const labels:Record<string,string>={
+  "saydo.event_received":"收到 SayDo 来源事件",
   "record.saved":"保存资料","record.owner_confirmed":"本人确认资料",
   "case.created":"记录事项原话","case.amended":"修订事项期待与规则","case.pause":"暂停事项","case.takeover":"本人接管事项","case.resume":"恢复本地事项","case.closed":"本人验收关闭事项","case.reopened":"重新打开事项","case.host_handoff_requested":"请求交接事项","case.host_handoff_completed":"完成已核对的交接",
   "obligation.created":"记录持续责任","obligation.read":"责任提醒标为已读","obligation.later":"责任提醒设为稍后","obligation.resolve":"本人判断责任已解决","obligation.defer":"本人决定延期","obligation.abandon":"本人明确放弃","obligation.dispute":"记录责任争议","obligation.reopen":"重新打开责任",
@@ -61,10 +63,11 @@ function RecordScope({client,status,spaceId,onOpen}:{client:OwnerClient;status:P
       <article><header><h2>{labels[event.operation]??names[event.domain]}</h2><p><time dateTime={new Date(event.observedAt).toISOString()}>{new Date(event.observedAt).toLocaleString()}</time> · 第 {event.revision} 版</p></header>
         <p className="workspace-excerpt">{summary(event)}</p>
         {event.evidence==="migrated_snapshot"&&<p>迁移时可见的快照；更早的原始版本未获验证。</p>}
+        {event.domain==="saydo"&&<p>来源观察，未经本人确认{event.body.quarantined?"；恢复后隔离，只读":""}。原来源版本与提交序号保存在所属事项的来源历史中，不恢复执行。</p>}
         {event.domain==="human"&&<p>{event.body.attention.read?"已读":"未读"}{event.body.attention.later?" · 稍后提醒":""} · 该版本原端状态 {event.body.remoteState.state==="pending"?"等待你的回应":event.body.remoteState.state==="resolved"?"原端已结束此请求":"尚未确认"}；不代表已经回答或执行完成。</p>}
         {event.domain==="case"&&<details><summary>查看这一版保留的原话与规则</summary><h3>原话</h3><p className="workspace-excerpt">{event.body.rawStatement}</p><h3>期待</h3><ul>{event.body.expectations.map((line,index)=><li key={index}>{line}</li>)}</ul><h3>硬规则</h3><ul>{event.body.hardConstraints.map((line,index)=><li key={index}>{line}</li>)}</ul>{event.body.interpretation&&<p>候选解释：{event.body.interpretation.text}（不是行动授权）</p>}<p>这一版的本地状态：{event.body.state}；外部执行仍按原端证据核对。</p></details>}
         {event.domain==="obligation"&&<details><summary>查看这一版责任来源与判断</summary><p>{event.body.source.text}</p><p>本人报告，来源未独立验证；责任方：{event.body.responsible.label}。</p><p>这一版状态：{event.body.state}</p>{event.body.resolution&&<p>本人判断：{event.body.resolution.text}</p>}</details>}
-        <button type="button" onClick={()=>onOpen({domain:event.domain,id:event.objectId,caseId:event.caseId,revision:event.revision})}>{event.domain==="obligation"||event.domain==="mandate"?"打开所属事项，核对当前责任与委托":`打开${names[event.domain]}，核对当前版本`}</button>
+        <button type="button" onClick={()=>onOpen({domain:event.domain,id:event.objectId,caseId:event.caseId,revision:event.revision})}>{event.domain==="obligation"||event.domain==="mandate"||event.domain==="saydo"?"打开所属事项，核对当前责任与委托":`打开${names[event.domain]}，核对当前版本`}</button>
       </article>
     </li>)}</ol>
     {busy&&<p role="status">正在读取节点记录…</p>}{next&&<button type="button" disabled={busy} onClick={()=>void load(next)}>继续查阅更早记录</button>}

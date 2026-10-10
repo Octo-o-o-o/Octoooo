@@ -1,0 +1,368 @@
+[
+  {
+    "path": "apps/gateway/src/adapters/openclaw-approval-snapshot.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "e2163958a63d99c37a19e7d5a36de90f89cd7e703ae4525a0e91115c41908619"
+  },
+  {
+    "path": "apps/gateway/src/adapters/openclaw-guarded-socket.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "1d90bab5dde4831384fce3dbb581c3afe5e0d222369a49f60f7c827a8402ae6c"
+  },
+  {
+    "path": "apps/gateway/src/adapters/openclaw-history.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "21d50765fa811622623c8d0c966dfe4920d0bbd7a79c4cb51360e9ff328ea7f4"
+  },
+  {
+    "path": "apps/gateway/src/adapters/openclaw-human-requests.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "8c8860721e105b5753ae6b110b22e5f132a7fda883a1890fc5f8e0af28119cf6"
+  },
+  {
+    "path": "apps/gateway/src/adapters/openclaw-invocation-runtime.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "a483a4459bc19954003ed319aa997522e7e9a2f9353a3a76267cd154cc7ae1c0"
+  },
+  {
+    "path": "apps/gateway/src/adapters/openclaw-linux-closure.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "0d0e61216e05465df55fbffb4add99209f329cb8b6ccab2a25421c4327e2eb35"
+  },
+  {
+    "path": "apps/gateway/src/adapters/openclaw-linux-process.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "9d19e49318d9c42152e2305aae3a4c7f13d738f7140f52d781dd138b60753495"
+  },
+  {
+    "path": "apps/gateway/src/adapters/openclaw-linux-scope.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "98fffeea9178ed99072b2424933c4f1a230474b9af561712348d7e055901ff85"
+  },
+  {
+    "path": "apps/gateway/src/adapters/openclaw-run-projection.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "18dfe5dbea76020618a3409e306b8de4f29d1ccba6e583ff5fb7751f74b8992a"
+  },
+  {
+    "path": "apps/gateway/src/adapters/openclaw-scope-clock.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "499836206758c6770e03d87093a9cb3a583be3e8ec66ef7aeee3a887820b2716"
+  },
+  {
+    "path": "apps/gateway/src/adapters/openclaw-task-transport.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "92b56d1d40e8daea1753e754ed42c3be1680e5663c48a6962127d3cbca4b5234"
+  },
+  {
+    "path": "apps/gateway/src/adapters/opencode-model-relay.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "8270bd3b2ad71b9f0bb4e942e2b06433357b1a8313b332e083c128f95d3aef83",
+    "mergedSHA256": "ca7726534b237d05223bac4c97e796a0474e0ce1a1fdb26fa45c114a00342699"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "7dc9391576b54a19512a3343a1a56f25d6e481d67efdbf182de9cac8d5e1f8a4",
+    "mergedSHA256": "7a1a846888e9e34627f90251a4ff818790f18d0cb163565f14b7831e966c0d05"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "a14ae921b68cab8374578505dd24ba8ad0777372bca3e1917e6b1d7089e55ab0",
+    "mergedSHA256": "e3530565836bf6e8e6d94081696a8b9b9538d97e9fb1e891c7486cae2df5dd7a"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-human-broker.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "de996f79af5b7c16a892644367acfb387cb5334bed43fa7fd04d2415683c6606",
+    "mergedSHA256": "768d947825d7618e706632bb3b8bf2b9590c535cdc8b547b5525f3145c17c1a2"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "cc129ef3e58e675604b28443b79097c278dd3edac2e1ed8dbb30eb4e27e54fe6",
+    "mergedSHA256": "5ef373488b50a04ed62d48419f485d78306c4b2d6762a8710ee31a11964ba971"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-openclaw-invocations-erasure.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "4389f2c7a9f8ec32d44e588a2064f529b8112a7f9eed4438c4a8de56e0a76538"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-openclaw-invocations-schema.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "44f2ed3a3a52e544a3433ee3fbd9e54f33f2a3619c5c00358aae609103377b9a"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-openclaw-invocations.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "efbecee4bfc2743c45fcbda207c4833cc7586b91e488da6b216241697eb20fe9"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "f718d4b53f85763a8bf41079bb2e276d490091005a02d7aefde8e246d195cc05",
+    "mergedSHA256": "6e3cfa0e5d290c7df3ec99e98ed01993b97883e018051f80b0bc624fecefc651"
+  },
+  {
+    "path": "apps/gateway/src/config.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "f28f58913231953df9691b818d92a50947fa0fb1f37d331219a4ed4fa74b3dcb",
+    "mergedSHA256": "be615fda800d1abc9db1d53cdc061f85fd4c79f8300bea94b2b407f47351d13a"
+  },
+  {
+    "path": "apps/gateway/src/gateway/composition.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "4af80c2c00765939a6fa5b1a1021ccd44d9c1bda8c4dda331a565a9bd4ff4c96",
+    "mergedSHA256": "5fbac11ec8ffc9d4f9bef56189a0fad22268f36be82053360e7c404a863cfaf8"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-http.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "97e6d9e07591069671d2492cfd7bbe2d1512702479d624ca4d12725976e9453d",
+    "mergedSHA256": "1d9cff00cf85dfd9af02aca7c811849ce76ddb03eaa4a93ba98a9e500170700b"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-human-http.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "820664e7db17f35b14e34c23f8f61e40c1f7fd59523cc2e2411b6a0d80541d5b",
+    "mergedSHA256": "4dc51f84b570df9b27f56a9f83c542c219252fa414e060a3e99fcd3f5b633731"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-human-runtime-composite.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "d87198eb1fa59985971170cd817e351e8f318cf1a38f7af813d23648f07f0e6f",
+    "mergedSHA256": "9ededbc2b07d7258abd2454248ac2cba3e7728dfbdc72d247c14207a4f398b76"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-human-runtime.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "2192fed45b6777dc3f885fc47c4499053071c5f23124dda8ccb9a4165f545ba8",
+    "mergedSHA256": "c4c8c6b7136753a81b5bb20786322f076ca8c36d59510222bf0d3752df0e579f"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-openclaw-http.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "22bfc7a4784655d5a65523bb380425cb0971d5f515ea7691c7fb8bd3fb62ca18"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-openclaw-linux.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "19331161cae97fe341181e851db50a0a37093c35e19b05f63a9d242d3cf5d77a"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-openclaw-managed.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "c39b25af54f4d271b0688957ad5642787f138eab69ca1ed1f43e978c6953583f"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-openclaw-runtime.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "b34c7630c98695799841c9feec94572e948669f43003d783ce76a13f13c87fda",
+    "mergedSHA256": "356083dd2f1d8e1548a4f885baf9f514ad777e9c17fb0f30871b7222ee19a621"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-routes.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "de3611918481ff9b73b7b20f9fd4291ce507a4ce127cdaf56820b4a65f966694",
+    "mergedSHA256": "50faa9b83dd17be2d9cf2b70442bad28a9561ad2769c16999e256704a2580c44"
+  },
+  {
+    "path": "apps/gateway/src/gateway.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "d042386685c3e22e472f1c5b6e6da2e5c4b84d65a4ac4757a7c7595fbd193135",
+    "mergedSHA256": "9c63da4bd9000e78502a66c8774efea86859a14901843c82a49c0aa9fd42ad35"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/native-human-identity.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "178d86970737736cfb0ad24322c68854ed8db59dc83d26af3dc9519227f9e8cd",
+    "mergedSHA256": "2b11c41d3c6f2fe2de5f201cabb5654f1bc6bdc0ec91c93faeda6f903efbc214"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/native-human-permissions.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "120ddb8214c40f14a77c14cde1139b1f1f9d1f6523d39929a0e71296930959d7",
+    "mergedSHA256": "c200d9801b6e5a31fb9fcb743feb30edaf15603c2919598ba8a8ac496796b72b"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/openclaw-invocation-types.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "bf793e32ea6bfa2a6492af27bb0f2939ed32e7ebc273b508a1e500d0a7a4607d"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/openclaw-model-target.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "7bacc9d0382312ef1e1391d4715009a927fdacb6efa3feb2c343343c957808d6"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/openclaw-run-types.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "9fc0112a7c6c4c27a5c339d2b1aa8d0aa92cfb0c104b0e85acd473191c967fda"
+  },
+  {
+    "path": "apps/gateway/src/modules/shared/openclaw-sync-authority.ts",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "1127062ff1d8b1e3ee1052722f246966ea3303514a3ee04640978331e32bf874"
+  },
+  {
+    "path": "apps/web/src/owner/personal-connections.tsx",
+    "state": "conflict",
+    "previousSHA256": "3e72c06379a22ff0ed8d32c457780516ca8bbd6e587a6a64e44fd8c0ba0b5eb2",
+    "mergedSHA256": "34f8b48c2f3f8a923bda3859e6ef2b6b1915c636a5bc2e70234494929a84c000"
+  },
+  {
+    "path": "apps/web/src/owner/personal-human.tsx",
+    "state": "base-unchanged",
+    "previousSHA256": "cd73f3d56566769eccbc84b98eb44fdd2982209ed50ea03f9f3defbd286e71ff",
+    "mergedSHA256": "1c659df7826f3c9a88f8b863bb9313da3bd41b4ce1610e1c5240483a5b716a41"
+  },
+  {
+    "path": "apps/web/src/owner/personal-openclaw-invocation.tsx",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "6ae68a9ad9b76c3e0e189ea1e376fed99749e3e1a1d1507f4dc93b4e67cff22f"
+  },
+  {
+    "path": "apps/web/src/owner/responses.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "295167d598bcd296b5b7fa5d0ee3e4ecdc19858d8f4d2a82adc0e2649f33dae7",
+    "mergedSHA256": "69f12d0634552837d35397ae3d482c9c778b5445b0aa3d5ebca1efc61295da5a"
+  },
+  {
+    "path": "docs/api-entrypoints.json",
+    "state": "base-unchanged",
+    "previousSHA256": "66c7da06cb36decb38b2e07119bdbae7b381ccebf0a0292b8dd91050f44f0450",
+    "mergedSHA256": "2ec272d72ac4dd4c4834eee4569fe3dfffa4474741faace3072c5cdfde71c97f"
+  },
+  {
+    "path": "docs/contracts/owner/personal-human-draft.schema.json",
+    "state": "base-unchanged",
+    "previousSHA256": "325b72999be832fcfc1a8e4694f29bed09a3b7d3fd9d3071958748f9a44a55b8",
+    "mergedSHA256": "1982eaf4822d80da0e0de3c8b001c43a53077fe3a26c31779e0cea363e119080"
+  },
+  {
+    "path": "docs/contracts/owner/personal-human-presentation.schema.json",
+    "state": "base-unchanged",
+    "previousSHA256": "6e42fb9c0f5f339d65db24e8104c2a7786b2896156ec50028c674d82ae8c04a1",
+    "mergedSHA256": "32df60ccd2eef0b45b03bb0305114eed08f7816d94103c8aabedd71da5ec56ea"
+  },
+  {
+    "path": "docs/contracts/owner/personal-human-request.schema.json",
+    "state": "base-unchanged",
+    "previousSHA256": "413422b3ecad9eb0a28d3064c27390be3b823753c1867d83d8f2609a18db2c0d",
+    "mergedSHA256": "29c997d9fff73adcc6149bb5daae2886dd5eae266d9f2598dd473e9091819144"
+  },
+  {
+    "path": "docs/contracts/owner/personal-human-sources.schema.json",
+    "state": "base-unchanged",
+    "previousSHA256": "3f7a6ce14d0eb4f28523875c239ee59bf1e0b44df1b7eee38b6b45383e4b77bf",
+    "mergedSHA256": "80ae311aa5b07568e915cd2702a99d491d750c275e3e8e02cb2253505af55d65"
+  },
+  {
+    "path": "docs/contracts/owner/personal-openclaw-invocations.schema.json",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "27d5808e6f427817fff5baf760d1e75a960b6c245beda95aadfe2089d36e704b"
+  },
+  {
+    "path": "docs/implementation/2026-10-09/openclaw-linux-scope.md",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "aa42d76d083cc60ebe78e3d516d675f2ac32cacca2aed7b7d62de796b1b62e7d"
+  },
+  {
+    "path": "packages/connector-api/src/native-human.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "c6e9051ebfe515ef133db7433f7ecca0fabcf19703691c1e9700e7069e0f45e8",
+    "mergedSHA256": "7ebc245345e38a01363060c538d5a700d43c1bc48a64db68f078c52f2b395549"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-human-draft.schema.json",
+    "state": "base-unchanged",
+    "previousSHA256": "325b72999be832fcfc1a8e4694f29bed09a3b7d3fd9d3071958748f9a44a55b8",
+    "mergedSHA256": "1982eaf4822d80da0e0de3c8b001c43a53077fe3a26c31779e0cea363e119080"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-human-presentation.schema.json",
+    "state": "base-unchanged",
+    "previousSHA256": "6e42fb9c0f5f339d65db24e8104c2a7786b2896156ec50028c674d82ae8c04a1",
+    "mergedSHA256": "32df60ccd2eef0b45b03bb0305114eed08f7816d94103c8aabedd71da5ec56ea"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-human-request.schema.json",
+    "state": "base-unchanged",
+    "previousSHA256": "413422b3ecad9eb0a28d3064c27390be3b823753c1867d83d8f2609a18db2c0d",
+    "mergedSHA256": "29c997d9fff73adcc6149bb5daae2886dd5eae266d9f2598dd473e9091819144"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-human-sources.schema.json",
+    "state": "base-unchanged",
+    "previousSHA256": "3f7a6ce14d0eb4f28523875c239ee59bf1e0b44df1b7eee38b6b45383e4b77bf",
+    "mergedSHA256": "80ae311aa5b07568e915cd2702a99d491d750c275e3e8e02cb2253505af55d65"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-openclaw-invocations.schema.json",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "27d5808e6f427817fff5baf760d1e75a960b6c245beda95aadfe2089d36e704b"
+  },
+  {
+    "path": "protocol/src/owner-contracts.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "d766f178b997f4a555bbd74d6c9abfec8dcd67ac14f77a3baf89ee2cef448b33",
+    "mergedSHA256": "1717f4eb61af9b7c59c1f136832137821e0632e5c9797cc7a090c84fe366132a"
+  },
+  {
+    "path": "protocol/src/owner-schema-runtime.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "026226788b801e41d46c0a4ceb9275b4dcf24df3e17783dd4455a9c841debcf5",
+    "mergedSHA256": "b4d7cae3b28956f7ed56295a461626880aaf33d9bb98f70a7f87ce088e1a4800"
+  },
+  {
+    "path": "protocol/src/personal-node.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "81fade3c34338a01fe415223c2e1d95e8388ef4fdcbd43f11dd665d30eda8703",
+    "mergedSHA256": "40d50fafdc53b08910f74d8778260b292695f0aefa2f61f498f10ea8d9421466"
+  },
+  {
+    "path": "scripts/api-index.ts",
+    "state": "base-unchanged",
+    "previousSHA256": "664d43e8e08593c528b5ec104ceca309a7a9e2622a6ae99c1ea16e393e3d7d6b",
+    "mergedSHA256": "ae15d1c0567432e80d0c54f5b20c54636219e9ffa89c1e9c9c2a53a930d53943"
+  },
+  {
+    "path": "scripts/controlled-host/openclaw_cleanup.c",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "def89cbfd62ea864341634597377553c041eec258c25d90b37e9fe1eceb1f317"
+  },
+  {
+    "path": "scripts/controlled-host/openclaw_ingress.c",
+    "state": "add",
+    "previousSHA256": null,
+    "mergedSHA256": "0eea0a1cd311563a63cc91c9884e95c4648b1b5ea5e6a37d75fba4ae03581660"
+  }
+]

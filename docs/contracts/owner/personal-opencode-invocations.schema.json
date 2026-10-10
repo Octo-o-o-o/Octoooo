@@ -432,6 +432,65 @@
         "requestedAt",
         "execution"
       ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "invocations",
+        "nextCursor"
+      ],
+      "properties": {
+        "kind": {
+          "const": "list"
+        },
+        "invocations": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "caseId",
+              "prompt",
+              "state",
+              "quarantined"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-f0-9-]{36}$"
+              },
+              "caseId": {
+                "type": "string",
+                "pattern": "^[a-f0-9-]{36}$"
+              },
+              "prompt": {
+                "type": "string",
+                "maxLength": 16384
+              },
+              "state": {
+                "enum": [
+                  "preview",
+                  "queued"
+                ]
+              },
+              "quarantined": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        }
+      }
     }
   ]
 }

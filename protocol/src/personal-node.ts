@@ -262,12 +262,13 @@ export interface PersonalMandateVersion {historical:true;mandate:PersonalMandate
 
 // Native HumanRequest wire identity and Owner decision snapshots.
 export type CodexNativeHumanMethod = "item/commandExecution/requestApproval"|"item/fileChange/requestApproval"|"item/tool/requestUserInput";
-export type NativeHumanMethod = CodexNativeHumanMethod|"session/request_permission"|"can_use_tool"|"permission.v2.asked"|"question.v2.asked";
+export type NativeHumanMethod = CodexNativeHumanMethod|"session/request_permission"|"can_use_tool"|"permission.v2.asked"|"question.v2.asked"|"exec.approval.requested";
 export interface CodexNativeHumanRef {protocol?:"codex-app-server";instanceEpoch:string;requestId:string|number;threadId:string;turnId:string;itemId:string;revision:number}
 export interface AcpNativeHumanRef {protocol:"acp-v1";instanceEpoch:string;requestId:string|number;sessionId:string;toolCallId:string;revision:number;local:{invocationId:string;requestOrdinal:number}}
 export interface ClaudeNativeHumanRef {protocol:"claude-agent-sdk";instanceEpoch:string;requestId:string;sessionId:string;toolUseId:string;revision:number;local:{invocationId:string}}
 export interface OpenCodeNativeHumanRef {protocol:"opencode-server";instanceEpoch:string;sessionId:string;requestId:string;kind:"permission"|"question";revision:number}
-export type NativeHumanRef = CodexNativeHumanRef|AcpNativeHumanRef|ClaudeNativeHumanRef|OpenCodeNativeHumanRef;
+export interface OpenClawNativeHumanRef {protocol:"openclaw-gateway";instanceEpoch:string;bootId:string;socketConnectionId:string;deviceId:string;sessionKey:string;nativeSessionId:string|null;runId:string;requestId:string;revision:number}
+export type NativeHumanRef = CodexNativeHumanRef|AcpNativeHumanRef|ClaudeNativeHumanRef|OpenCodeNativeHumanRef|OpenClawNativeHumanRef;
 export interface NativeHumanRequest {ref:NativeHumanRef;method:NativeHumanMethod;params:Record<string,unknown>;item:Record<string,unknown>|null;contextComplete:boolean;state:"pending"|"sent"|"cleared"|"unknown";outcome:"unknown"|"completed"|"failed"|"declined";sequence:number;observedAt:number}
 export interface NativeHumanSnapshot {instanceEpoch:string;sequence:number;coverage:"connection_only";requests:NativeHumanRequest[]}
 
@@ -299,7 +300,7 @@ export interface PersonalDecisionAuthenticator {id:string;label:string;deviceTyp
 export type PersonalDecisionAuthStatus={available:false;reason:"node_not_configured"}|{available:true;origin:string;rpId:string;verification:"webauthn_uv";hardwareAttestation:false;credentials:PersonalDecisionAuthenticator[]};
 export interface PersonalHumanResponseDraft {caseId:string;requestId:string;spaceId:string;revision:number;requestRevision:number;nativeRef:PersonalHumanRequest["native"]["ref"];answers:Record<string,string[]>;updatedAt:number}
 export interface PersonalHumanDraftResult {draft:PersonalHumanResponseDraft|null}
-export type PersonalHumanSourceSession = {protocol?:"codex-app-server";threadId:string}|{protocol:"acp-v1";nativeSessionId:string}|{protocol:"claude-agent-sdk";nativeSessionId:string}|{protocol:"opencode-server";nativeSessionId:string};
+export type PersonalHumanSourceSession = {protocol?:"codex-app-server";threadId:string}|{protocol:"acp-v1";nativeSessionId:string}|{protocol:"claude-agent-sdk";nativeSessionId:string}|{protocol:"opencode-server";nativeSessionId:string}|{protocol:"openclaw-gateway";nativeSessionKey:string};
 export interface PersonalHumanSources {targets:Array<{projectId:string;sessionId:string;projectName:string;title:string}&PersonalHumanSourceSession>;targetNextCursor:string|null;bindings:Array<{id:string;projectId:string;active:boolean}&PersonalHumanSourceSession>;bindingsNextCursor:string|null}
 export interface PersonalDecisionSessionResult {expiresAt:number;stepUpAvailable:boolean}
 export interface PersonalDecisionProof {proofRef:string}
@@ -314,7 +315,8 @@ export interface PersonalKeyRotationResponse {rotation:PersonalKeyRotationStatus
 export type PersonalDataField="text"|"kind"|"semanticKey"|"validUntil";
 export type PersonalDataGrantKind="processor_read"|"recipient_disclosure";
 export interface PersonalDataPrincipal {id:string;revision:number;locality:"local"|"remote";providerId:string;installationId:string;hostKeyId:string;hostId:string;connectionId:string;sessionId:string;audience:string}
-export interface PersonalDataGrantInput {caseRequirements?:PersonalDataCaseSubject;clientId:string;kind:PersonalDataGrantKind;spaceId:string;caseId:string|null;principalId:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:PersonalDataField[];expiresAt:number;maxUses:number;maxBytes:number}
+export interface PersonalDataAttachmentSubject {id:string;revision:number;sha256:string;byteLength:number;mimeType:"image/jpeg"|"image/png"|"audio/wav"}
+export interface PersonalDataGrantInput {attachmentSubjects?:PersonalDataAttachmentSubject[];caseRequirements?:PersonalDataCaseSubject;clientId:string;kind:PersonalDataGrantKind;spaceId:string;caseId:string|null;principalId:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:PersonalDataField[];expiresAt:number;maxUses:number;maxBytes:number}
 export interface PersonalDataGrant extends PersonalDataGrantInput {id:string;revision:number;state:"active"|"revoked";ownerId:string;principal:PersonalDataPrincipal;expected:PersonalWriteBoundary;createdAt:number}
 export interface PersonalDataGrantList {spaceId:string;kind:PersonalDataGrantKind;grants:Array<{grant:PersonalDataGrant;availability:"revoked"|"quarantined"|"expired"|"boundary_changed"|"within_saved_boundary"}>;nextCursor:string|null}
 export interface PersonalDataBudget {spaceId:string;id:string;grantRevision:number;maxUses:number;maxBytes:number;uses_reserved:number;bytes_reserved:number;uses_consumed:number;bytes_consumed:number}
@@ -322,7 +324,7 @@ export interface PersonalDataHistory {spaceId:string;id:string;currentRevision:n
 export interface PersonalDataGrantVersion {historical:true;grant:PersonalDataGrant}
 export interface PersonalDataPrincipals {principals:PersonalDataPrincipal[];nextAfter:string|null;otherPrincipals:"requires_trusted_registration";externalDelivery:"not_attested"}
 export interface PersonalDataContextReceipt {id:string;digest:string;byteLength:number;recordCount:number;expiresAt:number;disclosure:"not_sent"|"queued"|"unknown"|"handed_to_host";recipientReports?:Array<{id:string;report:"received"|"used";principalId:string;observedAt:number;evidence:"authenticated_principal_report"}>}
-export type PersonalDataContextView={id:string;spaceId:string;state:"erased";disclosure:PersonalDataContextReceipt["disclosure"]}|{id:string;spaceId:string;state:"retained"|"quarantined";receipt:PersonalDataContextReceipt;scope:{requirementsPresentation?:{id:string;revision:number;controlGeneration:number;hardConstraintsRevision:number;values:Partial<Record<"expectations"|"hardConstraints"|"currentStatement",string|string[]>>};caseRequirements?:PersonalDataCaseSubject;caseId:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:PersonalDataField[];processorGrantId:string;disclosureGrantId:string;recipient:PersonalDataPrincipal}};
+export type PersonalDataContextView={id:string;spaceId:string;state:"erased";disclosure:PersonalDataContextReceipt["disclosure"]}|{id:string;spaceId:string;state:"retained"|"quarantined";receipt:PersonalDataContextReceipt;scope:{attachmentSubjects?:PersonalDataAttachmentSubject[];requirementsPresentation?:{id:string;revision:number;controlGeneration:number;hardConstraintsRevision:number;values:Partial<Record<"expectations"|"hardConstraints"|"currentStatement",string|string[]>>};caseRequirements?:PersonalDataCaseSubject;caseId:string;processingPurpose:string;recordRevisions:Record<string,number>;fields:PersonalDataField[];processorGrantId:string;disclosureGrantId:string;recipient:PersonalDataPrincipal}};
 export interface PersonalDataContextList {spaceId:string;contexts:PersonalDataContextView[];nextCursor:string|null}
 
 export interface PersonalDataRecordOption {id:string;revision:number;kind:PersonalRecord["kind"];semanticKey:string;purposes:string[];caseId:string|null;validUntil:number|null}
@@ -347,7 +349,7 @@ export interface PersonalDataCaseSubject {revision:number;fields:Array<"expectat
 
 export type PersonalClaudeInvocationResult={kind:"prepared";connectionId:string;instanceEpoch:string;nativeSessionId:null;execution:"not_performed"}|{kind:"preview";id:string;caseId:string;connectionId:string;prompt:string;previewDigest:string;expiresAt:number;modelTarget:PersonalOpenCodeModelTarget|null}|{kind:"delivery";id:string;state:"pending"|"admitted"|"unknown"|"cancelled"|"reconciled";execution:"unknown"};
 
-export type PersonalOpenCodeInvocationResult={kind:"prepared";connectionId:string;instanceEpoch:string;nativeSessionId:null;execution:"not_performed"}|{kind:"preview";id:string;caseId:string;connectionId:string;prompt:string;previewDigest:string;expiresAt:number;modelTarget:PersonalOpenCodeModelTarget|null}|{kind:"delivery";id:string;state:"pending"|"admitted"|"unknown"|"cancelled"|"reconciled";execution:"unknown"}|{kind:"detail";id:string;caseId:string;prompt:string;state:"preview"|"queued";quarantined:boolean;observation:{state:"native_admitted"|"unknown";sessionId:string|null;messageId:string|null;admittedSeq:number|null;execution:"unknown"}|null;cancellation:{state:"requested"|"source_accepted"|"unknown";requestedAt:number}|null}|{kind:"history";invocationId:string;highestCursor:number;entries:Array<Record<string,unknown>>;nextCursor:string|null;coverage:"durable_session_only";humanCoverage:"connection_only"}|{kind:"history_refreshed";cursor:number;hasMore:boolean;received:number}|{kind:"cancellation";id:string;state:"requested"|"source_accepted"|"unknown";requestedAt:number;execution:"unknown"};
+export type PersonalOpenCodeInvocationResult=PersonalInvocationList|{kind:"prepared";connectionId:string;instanceEpoch:string;nativeSessionId:null;execution:"not_performed"}|{kind:"preview";id:string;caseId:string;connectionId:string;prompt:string;previewDigest:string;expiresAt:number;modelTarget:PersonalOpenCodeModelTarget|null}|{kind:"delivery";id:string;state:"pending"|"admitted"|"unknown"|"cancelled"|"reconciled";execution:"unknown"}|{kind:"detail";id:string;caseId:string;prompt:string;state:"preview"|"queued";quarantined:boolean;observation:{state:"native_admitted"|"unknown";sessionId:string|null;messageId:string|null;admittedSeq:number|null;execution:"unknown"}|null;cancellation:{state:"requested"|"source_accepted"|"unknown";requestedAt:number}|null}|{kind:"history";invocationId:string;highestCursor:number;entries:Array<Record<string,unknown>>;nextCursor:string|null;coverage:"durable_session_only";humanCoverage:"connection_only"}|{kind:"history_refreshed";cursor:number;hasMore:boolean;received:number}|{kind:"cancellation";id:string;state:"requested"|"source_accepted"|"unknown";requestedAt:number;execution:"unknown"};
 
 export interface PersonalOpenCodeModelTarget {
   kind:'anthropic_messages_v1';
@@ -361,3 +363,20 @@ export interface PersonalOpenCodeModelTarget {
   accountEvidence:'not_verified';
   billing:{kind:'api_usd';priceVersion:string;expiresAt:number;maxRequests:1;maxInputTokens:200000;maxOutputTokens:number;maxCostMicros:number};
 }
+
+export interface PersonalOpenClawModelTarget {provider:string;model:string;runtimeId:string;recipientOrigin:string;requestPath:string;recipientDigest:string;maxCostMicros:number;costUnit:string;expiresAt:number}
+
+/** Native observed pages are partial source facts, never a global replay cursor. */
+export interface PersonalOpenClawHistoryPage {sessionKey:string;sessionId:string;agentId:string;messages:unknown[];hasMore:boolean;nextOffset:number|null;totalMessages:number;headDigest:string;coverage:"observed_page";execution:"unknown"}
+export interface PersonalOpenClawObservation {sessionId:string|null;runId:string|null;admission:"unknown"|"native_started";execution:"unknown"}
+export interface PersonalOpenClawProjection {source:{bootId:string;connectionId:string;deviceId:string;sessionKey:string;sessionId:string;agentId:string;runId:string};lastSequence:number|null;lastDigest:string|null;coverage:"live_only"|"gap";state:"unknown"|"active"|"output_final"|"output_yielded"|"aborted"|"error";execution:"unknown";event:Record<string,unknown>|null}
+export type PersonalOpenClawInvocationResult = PersonalInvocationList
+ | {kind:"prepared";connectionId:string;instanceEpoch:string;nativeSessionId:null;execution:"not_performed"}
+ | {kind:"preview";id:string;caseId:string;connectionId:string;prompt:string;previewDigest:string;expiresAt:number;modelTarget:PersonalOpenClawModelTarget;maxRequests:1}
+ | {kind:"delivery";id:string;state:"pending"|"admitted"|"unknown"|"cancelled"|"acknowledged"|"failed";execution:"unknown"}
+ | {kind:"detail";id:string;caseId:string;prompt:string;state:"preview"|"queued";quarantined:boolean;observation:PersonalOpenClawObservation|null;cancellation:{state:"requested"|"source_accepted"|"not_active"|"unknown";requestedAt:number}|null;projection:PersonalOpenClawProjection|null;dispatch:{id:string;state:"pending"|"admitted"|"unknown"|"cancelled"|"acknowledged"|"failed";revision:number}|null;modelTarget:PersonalOpenClawModelTarget}
+ | {kind:"history";entries:Array<{invocationId:string;caseId:string;spaceId:string;seq:number;offset:number;page:PersonalOpenClawHistoryPage}>;nextCursor:string|null;coverage:"observed_pages_only"}
+ | {kind:"history_refreshed";sequence:number;page:PersonalOpenClawHistoryPage}
+ | {kind:"cancellation";id:string;state:"requested"|"source_accepted"|"not_active"|"unknown";requestedAt:number;execution:"unknown"};
+
+export interface PersonalInvocationList {kind:"list";invocations:Array<{id:string;caseId:string;prompt:string;state:"preview"|"queued";quarantined:boolean}>;nextCursor:string|null}

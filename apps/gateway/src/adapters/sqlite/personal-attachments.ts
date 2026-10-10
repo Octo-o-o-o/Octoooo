@@ -1,3 +1,5 @@
+import type {DataAttachmentSubject} from "../../modules/shared/personal-data-media.js";
+import type {DeviceMediaUploadGuards, DeviceMediaUploadTicket} from "../../modules/shared/personal-device-media-upload.js";
 import { assertNoPersonalRotation } from "./personal-key-rotation-schema.js";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { constants, readSync, readdirSync } from "node:fs";
@@ -84,6 +86,7 @@ export class PersonalAttachments {
     for (const controller of this.active.values()) controller.abort();
     await Promise.all([...this.uploadCompletions, ...[...this.downloadStreams].map(stream => stream.return().catch(() => undefined))]);
   }
+  usesDatabase(db:unknown){return db===this.db;}
   diagnostics() { return { uploads: this.uploads, downloads: this.downloads, reservedBufferBytes: (this.uploads + this.downloads) * 32 * CHUNK, maximumReservedBufferBytes: 128 * CHUNK }; }
   private scope(spaceId: string) {
     if (this.disposed) throw new ClientError("附件服务已关闭", 503);
@@ -153,7 +156,8 @@ export class PersonalAttachments {
     }).immediate());
   }
   private aad(binding: string, index: number, size: number) { return JSON.stringify(["attachment-chunk-v1", binding, index, size, Math.ceil(size / CHUNK), Math.min(CHUNK, Math.max(0, size - index * CHUNK))]); }
-  async upload(spaceId: string, id: string, revision: number, source: AsyncIterable<Uint8Array>, signal?: AbortSignal, expected?: PersonalWriteBoundary): Promise<PersonalAttachment> {
+  async upload(spaceId: string, id: string, revision: number, source: AsyncIterable<Uint8Array>, signal?: AbortSignal, expected?: PersonalWriteBoundary, media?: {guards:DeviceMediaUploadGuards;ticket:DeviceMediaUploadTicket;commit(info:PersonalAttachment):void}): Promise<PersonalAttachment> {
+    media?.guards.assertCurrent(media.ticket);
     const row = this.row(spaceId, id, revision), meta = this.metadata(row), initial = this.scope(spaceId);
     this.checkUploadBoundary(meta.uploadBoundary);
     if (row.state !== "pending" || this.active.has(`upload:${id}`)) throw new ClientError("附件已上传或正在上传", 409);
@@ -167,6 +171,7 @@ export class PersonalAttachments {
     let used = 0, total = 0, committed = false, sourceEnded = false;
     let iterator: AsyncIterator<Uint8Array> | undefined;
     const guard = () => {
+      media?.guards.assertCurrent(media.ticket);
       this.checkUploadBoundary(meta.uploadBoundary);
       const status = this.scope(spaceId);
       const current = this.row(spaceId, id, revision);
@@ -180,12 +185,13 @@ export class PersonalAttachments {
       used = 0; await yieldImmediate(); guard();
     };
     try {
-      this.db.transaction(() => {
+      this.vault.withObservedTime(()=>this.db.transaction(() => {
+        media?.guards.assertCurrent(media.ticket);
         if(expected!==undefined)this.vault.assertOwnerWriteBoundary(expected);
         this.checkUploadBoundary(meta.uploadBoundary);
         if (this.row(spaceId, id, revision).state !== "pending") throw new ClientError("附件已上传", 409);
         this.db.prepare("UPDATE personal_attachments SET blob_id=? WHERE id=?").run(blob, id);
-      }).immediate();
+      }).immediate());
       guard(); ensurePrivateDirectory(this.directory(blob));
       iterator = source[Symbol.asyncIterator]();
       while (true) {
@@ -201,6 +207,7 @@ export class PersonalAttachments {
         if (next.done) { sourceEnded = true; break; } const incoming = next.value;
         guard(); if (!(incoming instanceof Uint8Array) || incoming.byteLength > 2 * CHUNK) throw new ClientError("上传块过大", 413);
         if (total + incoming.byteLength > meta.info.byteLength) throw new ClientError("附件长度不匹配", 413);
+        media?.guards.accept(media.ticket,incoming);
         for (let offset = 0; offset < incoming.byteLength;) {
           const n = Math.min(CHUNK - used, incoming.byteLength - offset), part = incoming.subarray(offset, offset + n);
           buffer.set(part, used); digest.update(part); used += n; total += n; offset += n;
@@ -209,13 +216,16 @@ export class PersonalAttachments {
       }
       if (total !== meta.info.byteLength) throw new ClientError("附件长度不匹配", 400);
       if (used) await flush(); guard();
+      media?.guards.verify(media.ticket);
       const info: PersonalAttachment = { ...meta.info, state: "ready", sha256: digest.digest("hex") };
       this.vault.withObservedTime(time => this.db.transaction(() => {
         if(expected!==undefined)this.vault.assertOwnerWriteBoundary(expected);
         guard();
+        media?.guards.beforeCommit(media.ticket);
         this.db.prepare("UPDATE personal_attachments SET state='ready',blob_id=?,chunk_count=? WHERE id=?").run(blob, files.length, id);
         for (const file of files) this.db.prepare("INSERT INTO personal_attachment_files VALUES(?,?,?,?)").run(blob, file.index, file.bytes, file.hash);
         this.vault.attachmentWrite(id, spaceId, revision, { info, wrappedKey, binding, uploadBoundary: meta.uploadBoundary! } satisfies Metadata);
+        media?.commit(info);
         this.audit("attachment.stored", id, revision, time);
       }).immediate()); committed = true; return info;
     } finally {
@@ -223,6 +233,7 @@ export class PersonalAttachments {
       if (!sourceEnded && iterator?.return) {
         try { void Promise.resolve(iterator.return()).catch(() => undefined); } catch { /* The original operation still fails; transport owns socket cleanup. */ }
       }
+      media?.guards.close(media.ticket);
       buffer.fill(0); this.uploads--; this.active.delete(`upload:${id}`); signal?.removeEventListener("abort", abort);
       try { if (!committed) this.removeBlob(blob); } finally { this.uploadCompletions.delete(completion); complete(); }
     }
@@ -236,6 +247,17 @@ export class PersonalAttachments {
       while (offset < expected) { const n = readSync(fd, bytes, offset, expected - offset, offset); if (!n) throw new ClientError("附件块截断", 422); offset += n; }
       if (fstatSync(fd).size !== expected) throw new ClientError("附件块发生变化", 422); return bytes;
     } finally { closeSync(fd); }
+  }
+  /** Metadata-only exact subject check for the existing dual DataAccess grants. */
+  inspectReady(spaceId:string,id:string,revision:number):PersonalAttachment {
+    const row=this.row(spaceId,id,revision),meta=this.metadata(row);
+    if(row.state!=="ready"||!row.blob_id||!meta.binding||!meta.wrappedKey||!meta.info.sha256)throw new ClientError("附件尚未上传完成",409);
+    return structuredClone(meta.info);
+  }
+  dataSubject(spaceId:string,subject:DataAttachmentSubject){
+    const row=this.row(spaceId,subject.id,subject.revision),meta=this.metadata(row);
+    if(row.state!=="ready"||!row.blob_id||!meta.binding||!meta.wrappedKey||meta.info.sha256!==subject.sha256||meta.info.byteLength!==subject.byteLength||meta.info.mimeType!==subject.mimeType)throw new ClientError("附件资料主体已变化",409);
+    return structuredClone(subject);
   }
   download(spaceId: string, id: string, revision: number): { info: PersonalAttachment; body: AsyncIterable<Buffer>; signal: AbortSignal } {
     const row = this.row(spaceId, id, revision), meta = this.metadata(row), initial = this.scope(spaceId);

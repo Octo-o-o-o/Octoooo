@@ -31,7 +31,7 @@ export async function testLaunchers(root: string, owner: string, source: string)
     const port = (reservation.address() as { port: number }).port;
     await new Promise<void>((done) => reservation.close(() => done()));
     const gateway = await launch(join(root, "gateway/start.mjs"), { OCTO_HOST: "127.0.0.1", OCTO_PORT: String(port), OCTO_OWNER_TOKEN: owner,
-      OCTO_SOURCE_TOKEN: source, OCTO_DB_PATH: join(root, "launcher.sqlite"), OCTO_EVENT_LOG: join(root, "launcher-events.jsonl") });
+      OCTO_SOURCE_TOKEN: source, OCTO_QUOTA_OFFICIAL: "0", OCTO_DB_PATH: join(root, "launcher.sqlite"), OCTO_EVENT_LOG: join(root, "launcher-events.jsonl") });
     const url = gateway.url as string;
     assert.equal((await fetch(url)).status, 404);
     const web = await launch(join(root, "web/serve.mjs"), { PORT: "0", ANYVIA_GATEWAY_ORIGIN: url });

@@ -6081,7 +6081,10 @@
           "personal_native_status_attempts",
           "personal_claude_invocations",
           "personal_opencode_invocations",
-          "personal_opencode_history"
+          "personal_opencode_history",
+          "personal_attention_queue",
+          "personal_attention_decisions",
+          "personal_attention_state"
         ],
         "x-side-effects": [
           "Owner-only encrypted Case; remote execution unknown; control never proves native cancellation",
@@ -6232,7 +6235,10 @@
           "personal_obligation_versions",
           "personal_obligation_state",
           "personal_audit",
-          "personal_auth_gc_sequence"
+          "personal_auth_gc_sequence",
+          "personal_attention_queue",
+          "personal_attention_decisions",
+          "personal_attention_state"
         ],
         "x-side-effects": [
           "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
@@ -6276,7 +6282,10 @@
           "personal_obligation_versions",
           "personal_obligation_state",
           "personal_audit",
-          "personal_auth_gc_sequence"
+          "personal_auth_gc_sequence",
+          "personal_attention_queue",
+          "personal_attention_decisions",
+          "personal_attention_state"
         ],
         "x-side-effects": [
           "Owner-bound obligation facts; read/later change attention only; no native approval or completion"
@@ -6700,7 +6709,10 @@
           "personal_audit",
           "personal_auth_ceremonies",
           "personal_human_drafts",
-          "personal_auth_gc_sequence"
+          "personal_auth_gc_sequence",
+          "personal_attention_queue",
+          "personal_attention_decisions",
+          "personal_attention_state"
         ],
         "x-side-effects": [
           "Explicit Owner native-request binding and bounded encrypted decision workflow; managed native response worker is separate; pipe send never claims source acceptance; high-impact step-up unavailable by default"
@@ -6789,7 +6801,10 @@
           "personal_audit",
           "personal_auth_ceremonies",
           "personal_human_drafts",
-          "personal_auth_gc_sequence"
+          "personal_auth_gc_sequence",
+          "personal_attention_queue",
+          "personal_attention_decisions",
+          "personal_attention_state"
         ],
         "x-side-effects": [
           "Explicit Owner native-request binding and bounded encrypted decision workflow; managed native response worker is separate; pipe send never claims source acceptance; high-impact step-up unavailable by default"
@@ -8529,7 +8544,10 @@
           "personal_search_state",
           "personal_source_key_epochs",
           "personal_vault",
-          "personal_vault_clock"
+          "personal_vault_clock",
+          "personal_attention_queue",
+          "personal_attention_decisions",
+          "personal_attention_state"
         ],
         "x-side-effects": [
           "Explicit Owner recovery phrase and captured boundary/job CAS; bounded re-encryption and managed attachment files, same-transaction audit; invalidates action authority and OS convenience unlock; preserves old copies on verification failure; no external dispatch"
@@ -9263,6 +9281,480 @@
           }
         },
         "security": []
+      }
+    },
+    "/v3/owner/personal/openclaw-invocations": {
+      "post": {
+        "operationId": "personal.openclawInvocations",
+        "summary": "personal.openclawInvocations",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.openclawInvocations",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-openclaw-invocations.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-openclaw-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_dispatch_clock",
+          "personal_objects",
+          "personal_openclaw_invocations",
+          "personal_dispatches",
+          "personal_case_grants",
+          "personal_case_dispatches",
+          "personal_audit",
+          "personal_auth_gc_sequence",
+          "personal_openclaw_history"
+        ],
+        "x-side-effects": [
+          "Explicit Owner preparation, durable single invocation and exact frozen consent use sole Dispatch. Trusted host enforcing scope required; absent scope fails closed. Session and prompt final socket writes revalidate consumed permit. Native input admission and interrupt ACK never prove execution completion. Unknown budgets remain reserved without replay. History is bounded owned-session-only; live Human coverage is separately incomplete."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-openclaw-invocations.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "personal.openclawInvocationsRead",
+        "summary": "personal.openclawInvocationsRead",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.openclawInvocationsRead",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-openclaw-invocations.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-openclaw-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Owner reads authenticated encrypted local invocation or signed-keyset history; no source write or task execution."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-openclaw-invocations.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/saydo-events": {
+      "get": {
+        "operationId": "personal.saydoEventsRead",
+        "summary": "personal.saydoEvents",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.saydoEvents",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-saydo-events.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-saydo-event-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "Owner reads scoped mappings or validated encrypted observed history; no source write."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-saydo-events.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.saydoEventsWrite",
+        "summary": "personal.saydoEvents",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.saydoEvents",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-saydo-events.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-saydo-event-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_audit",
+          "personal_saydo_event_mappings",
+          "personal_saydo_event_receipts",
+          "personal_saydo_event_state"
+        ],
+        "x-side-effects": [
+          "Explicit Owner mapping registration, revocation or one authenticated local SayDo event poll and exact original receipt ACK. Observations do not change Case facts or action authority. Restored state is quarantined; unknown results never replay source content."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-saydo-events.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/device-media": {
+      "post": {
+        "operationId": "NATIVE-MEDIA-manage",
+        "summary": "personal.deviceMedia.manage",
+        "description": "Actor: Owner original boundary. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.deviceMedia.manage",
+        "x-actor": "Owner original boundary",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-device-media.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-device-media-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_device_media_policies",
+          "personal_device_media_policy_versions",
+          "personal_device_media_sessions",
+          "personal_attachments",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Explicit encrypted attachment upload only; no OCR/ASR, provider transmission, historical memory permission or task execution. Unknown upload reservation remains charged."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-device-media.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v3/device/personal/media": {
+      "post": {
+        "operationId": "NATIVE-MEDIA-prepareOrObserve",
+        "summary": "personal.deviceMedia.prepareOrObserve",
+        "description": "Actor: Current paired device plus original exact DeviceInput/media upload allowance and boundary. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.deviceMedia.prepareOrObserve",
+        "x-actor": "Current paired device plus original exact DeviceInput/media upload allowance and boundary",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-device-media.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-device-media-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_device_media_policies",
+          "personal_device_media_policy_versions",
+          "personal_device_media_sessions",
+          "personal_attachments",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Explicit encrypted attachment upload only; no OCR/ASR, provider transmission, historical memory permission or task execution. Unknown upload reservation remains charged."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/personal-device-media.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      },
+      "put": {
+        "operationId": "NATIVE-MEDIA-upload",
+        "summary": "personal.deviceMedia.upload",
+        "description": "Actor: Current paired device plus original exact DeviceInput/media upload allowance and boundary. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.deviceMedia.upload",
+        "x-actor": "Current paired device plus original exact DeviceInput/media upload allowance and boundary",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-device-media.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-device-media-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_device_media_policies",
+          "personal_device_media_policy_versions",
+          "personal_device_media_sessions",
+          "personal_attachments",
+          "personal_audit"
+        ],
+        "x-side-effects": [
+          "Explicit encrypted attachment upload only; no OCR/ASR, provider transmission, historical memory permission or task execution. Unknown upload reservation remains charged."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/personal-device-media.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v3/owner/personal/attention-policy": {
+      "get": {
+        "operationId": "personal.attentionPolicy",
+        "summary": "personal.attentionPolicy",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.attentionPolicy",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-attention.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-attention-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "App-local notification permission and authenticated source reference only; no native action, no external push, no read/answer transition. Source rechecked at read."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-attention-policy.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.saveAttentionPolicy",
+        "summary": "personal.saveAttentionPolicy",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.saveAttentionPolicy",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-attention.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-attention-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_attention_policies",
+          "personal_attention_queue",
+          "personal_attention_state",
+          "personal_audit",
+          "personal_workspace_state"
+        ],
+        "x-side-effects": [
+          "App-local notification permission and authenticated source reference only; no native action, no external push, no read/answer transition. Source rechecked at read."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-attention-policy.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/attention-inbox": {
+      "get": {
+        "operationId": "personal.attentionInbox",
+        "summary": "personal.attentionInbox",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.attentionInbox",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-attention.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-attention-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock"
+        ],
+        "x-side-effects": [
+          "App-local notification permission and authenticated source reference only; no native action, no external push, no read/answer transition. Source rechecked at read."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-attention-inbox.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v3/owner/personal/artifacts": {
+      "get": {
+        "operationId": "personal.artifactsRead",
+        "summary": "personal.artifactsRead",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.artifactsRead",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-artifacts.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-artifacts-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Owner-only encrypted artifact metadata. Each version binds an existing ready attachment and content hash; imported provenance grants no native control."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-artifacts.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "personal.artifactsWrite",
+        "summary": "personal.artifactsWrite",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.artifactsWrite",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-artifacts.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-artifacts-http.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock",
+          "personal_objects",
+          "personal_artifacts",
+          "personal_artifact_versions",
+          "personal_artifact_state",
+          "personal_audit",
+          "personal_workspace_state"
+        ],
+        "x-side-effects": [
+          "Owner-only encrypted artifact metadata. Each version binds an existing ready attachment and content hash; imported provenance grants no native control."
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-artifacts.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
       }
     }
   },

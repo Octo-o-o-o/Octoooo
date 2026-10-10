@@ -1,6 +1,16 @@
+import {PersonalArtifacts} from "../adapters/sqlite/personal-artifacts.js";
+import {PersonalSaydoEvents} from '../adapters/sqlite/personal-saydo-events.js';
+import {PersonalAttention} from "../adapters/sqlite/personal-attention.js";
 import {SaydoConnectionRuntime,type SaydoLocalServices} from "../adapters/saydo/connection-runtime.js";
 import {SaydoKeyCustody} from "../adapters/saydo/key-custody.js";
 import {SaydoPeerRegistry} from "../adapters/saydo/peer-registry.js";
+import {LinuxOpenClawConnections} from './personal-openclaw-linux.js';
+import {ManagedOpenClawInvocations,type OpenClawHostScopePort} from "./personal-openclaw-managed.js";
+import {PersonalOpenClawInvocations} from "../adapters/sqlite/personal-openclaw-invocations.js";
+import {PersonalDeviceInputMedia} from "../adapters/sqlite/personal-device-input-media.js";
+import {PersonalProviderMedia} from "../adapters/sqlite/personal-provider-media.js";
+import {PersonalDeviceMediaBytes} from "../adapters/sqlite/personal-device-media-bytes.js";
+import {PersonalDeviceMedia} from "../adapters/sqlite/personal-device-media.js";
 import {ClientError} from "../modules/shared/client-error.js";
 import {PersonalDeviceInputPermissions} from "../adapters/sqlite/personal-device-input-permissions.js";
 import {PersonalDeviceInputSubmissions} from "../adapters/sqlite/personal-device-input-submissions.js";
@@ -78,7 +88,7 @@ import type { EventJournal } from "../events.js";
 import type { ProviderRegistry } from "../providers.js";
 
 /** One process-local authority; HTTP/WS adapters share these exact services. */
-export function composeServices(config: GatewayConfig, store: Store, journal: EventJournal, providers: ProviderRegistry, restrictedDispatch?: ConstructorParameters<typeof AgentInput>[3], desktopHost: AuthenticatedDesktopHost | null = null,claudeScopes?:ClaudeExecutionScopePort,opencodeScopes?:OpenCodeHostScopePort) {
+export function composeServices(config: GatewayConfig, store: Store, journal: EventJournal, providers: ProviderRegistry, restrictedDispatch?: ConstructorParameters<typeof AgentInput>[3], desktopHost: AuthenticatedDesktopHost | null = null,claudeScopes?:ClaudeExecutionScopePort,opencodeScopes?:OpenCodeHostScopePort,openclawScopes?:OpenClawHostScopePort) {
   const activities = new ActivityService(store, journal, providers);
   const routing = new RoutingService(new SqliteRoutingRepository(store), journal, providers);
   const authorization = new QueryAuthorization(new SqliteAuthorizationRepository(store), routing);
@@ -102,7 +112,8 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   personalControlledCodex=config.personalControlledCodex?new ControlledLinuxConnections(config.personalControlledCodex,undefined,agentInput):null;
   const personalAcpRuntime=config.personalAcpProfiles?.length?new OwnedAcpConnections(config.personalAcpProfiles):null;
   const personalClaudeRuntime=config.personalClaudeProfiles?.length?new OwnedClaudeConnections(config.personalClaudeProfiles):null;
-  const personalOpenClawRuntime=config.personalOpenClaw?new OpenClawConnections(config.personalOpenClaw):null;
+  if(config.personalOpenClaw&&config.personalLinuxOpenClaw)throw Error('Configure one OpenClaw runtime profile per node');
+  const personalOpenClawRuntime=config.personalLinuxOpenClaw?new LinuxOpenClawConnections(config.personalLinuxOpenClaw):config.personalOpenClaw?new OpenClawConnections(config.personalOpenClaw):null;
   if(config.personalOpenCode&&config.personalLinuxOpenCode)throw Error('Configure one owned OpenCode runtime profile per node');
   const personalOpenCodeRuntime=config.personalLinuxOpenCode?new LinuxOpenCodeConnections(config.personalLinuxOpenCode):config.personalOpenCode?new OwnedOpenCodeConnections(config.personalOpenCode):null;
   let personalSaydo:SaydoLocalServices|null=null;
@@ -114,6 +125,7 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   const personalMcpIdentity=config.personalMcp?new PersonalMcpIdentity(store.database,personal,config.personalMcp,()=>createHash("sha256").update(config.ownerToken).digest("hex")):null;
   const personalData = new PersonalDataAccess(store.database,personal,new LocalDataPrincipals(personal,personalMcpIdentity??undefined));
   const personalCases = new PersonalCases(store.database, personal);
+  if(personalSaydo&&personalConnections)personalSaydo.events=new PersonalSaydoEvents(store.database,personal,personalCases,personalConnections,personalSaydo.keys,personalSaydo.peers);
   const personalDeviceAccess = new PersonalDeviceAccess(store.database,personal,new PersonalDeviceIdentity(store,authorization),personalCases);
   const nativeStatusCompiler:PersonalNativeStatusCompiler=new PersonalNativeStatusCompiler(store.database,personal,{statusBinding:(id)=>personalHuman.broker.statusBinding(id)});
   const personalMandates = new PersonalMandates(store.database, personal,nativeStatusCompiler);
@@ -122,9 +134,14 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   let personalOpenCodeInvocations:PersonalOpenCodeInvocations|null=null;
   const personalOpenCodeManaged=personalConnections?new ManagedOpenCodeInvocations(store.database,personal,personalConnections,(space,id,observation)=>{if(!personalOpenCodeInvocations)throw Error("OpenCode observation service not attached");personalOpenCodeInvocations.recordObservation(space,id,observation);},opencodeScopes??(personalOpenCodeRuntime instanceof LinuxOpenCodeConnections?personalOpenCodeRuntime.scopes:undefined)):null;
   if(personalOpenCodeManaged)personalOpenCodeRuntime?.attachManagedLifecycle(id=>personalOpenCodeManaged.stopOwnedConnection(id));
+  let personalOpenClawInvocations:PersonalOpenClawInvocations|null=null;
+  const personalOpenClawManaged=personalConnections?new ManagedOpenClawInvocations(store.database,personal,personalConnections,(space,id,observation)=>{if(!personalOpenClawInvocations)throw Error("OpenClaw observation service not attached");personalOpenClawInvocations.recordObservation(space,id,observation);},(space,id,source,event,gap)=>{if(!personalOpenClawInvocations)throw Error("OpenClaw event service not attached");personalOpenClawInvocations.recordEvent(space,id,source,event,gap);},openclawScopes??(personalOpenClawRuntime instanceof LinuxOpenClawConnections?personalOpenClawRuntime.scopes:undefined)):null;
+  if(personalOpenClawManaged)personalOpenClawRuntime?.attachManagedLifecycle((id,instanceId)=>personalOpenClawManaged.stopOwnedConnection(id,instanceId));
   const claudeHuman=personalClaudeManaged?composeManagedHumanRuntimes(agentInput,personalClaudeManaged):agentInput;
-  const managedHuman=personalOpenCodeManaged?composeManagedHumanRuntimes(claudeHuman,personalOpenCodeManaged,"opencode-server:"):claudeHuman;
+  const openCodeHuman=personalOpenCodeManaged?composeManagedHumanRuntimes(claudeHuman,personalOpenCodeManaged,"opencode-server:"):claudeHuman;
+  const managedHuman=personalOpenClawManaged?composeManagedHumanRuntimes(openCodeHuman,personalOpenClawManaged,"openclaw-gateway:"):openCodeHuman;
   const personalHuman:PersonalHumanRuntime=new PersonalHumanRuntime(store.database,personal,personalCases,managedHuman,()=>createHash("sha256").update(config.ownerToken).digest("hex"),config.personalWebAuthn,mandateOperationTargets(store.database,personalMandates));
+  const personalAttention=new PersonalAttention(store.database,personal,personalHuman.requests,personalCases.obligations());
   attachMandateOperationAuthentication(personalMandates,personalHuman);
   personalConnectionsRuntime?.attachHumanSources(personalHuman.broker);
   const personalDispatch = new PersonalDispatch(store.database, personal, undefined, personalMandates,personalHuman.decisions);
@@ -149,10 +166,19 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   personalHuman.attachNativeStatus(new PersonalNativeStatus(store.database,personal,nativeStatusCompiler,personalMandates,personalDispatch,agentInput));
   const personalImport = new PersonalImport(store.database, personal);
   const personalAttachments = new PersonalAttachments(store.database, personal, `${config.databasePath}.attachments`);
+  const personalArtifacts=new PersonalArtifacts(store.database,personal,personalAttachments,personalCases);
+  personalData.attachAttachmentAuthority({usesDatabase:db=>db===store.database,current:(spaceId,subject)=>personalAttachments.dataSubject(spaceId,subject)});
+  const personalDeviceMedia=new PersonalDeviceMedia(store.database,personal,personalDeviceInputPermissions,personalAttachments);
+  personalDeviceInputSubmissions.attachMedia(new PersonalDeviceInputMedia(store.database,personal,personalDeviceMedia,personalData));
+  const personalProviderMedia=new PersonalProviderMedia(store.database,personal,personalData,new PersonalDeviceMediaBytes(store.database,personal,personalAttachments));
+  personalOpenCodeInvocations?.attachMedia(personalProviderMedia);
+
   const personalLocalUnlock = process.platform === "darwin" ? new OSLocalUnlockService(store.database, personal, new MacDataProtectionProvider(desktopHost, config.personalLocalUnlock === true), config.personalLocalUnlock === true) : new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
   const personalExport = new PersonalExport(store.database, personal);
   const personalProductConnections=personalMcpIdentity?new PersonalProductConnections(store.database,personal,personalMcpIdentity,personalData):null;
-  return { personalSaydo, personalDeviceInput, personalDeviceAccess, personalControlledCodex,personalOpenCodeManaged,personalOpenCodeInvocations,personalClaudeRuntime,personalClaudeManaged,personalClaudeInvocations,personalOpenClawRuntime,personalOpenCodeRuntime,personalOnboarding, personalAcpRuntime,personalWorkspace, personalProductConnections,personalConnectionTrials,personalConnections,personalConnectionsRuntime,personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
+  personalOpenClawInvocations=personalOpenClawManaged?new PersonalOpenClawInvocations(store.database,personal,personalDispatch,personalOpenClawManaged,personalCases):null;
+  if(personalOpenClawInvocations&&personalOpenClawManaged)personalHuman.openclaw={managed:personalOpenClawManaged,invocations:personalOpenClawInvocations};
+  return { personalArtifacts, personalAttention, personalProviderMedia, personalDeviceMedia, personalSaydo, personalDeviceInput, personalDeviceAccess, personalOpenClawManaged,personalOpenClawInvocations,personalControlledCodex,personalOpenCodeManaged,personalOpenCodeInvocations,personalClaudeRuntime,personalClaudeManaged,personalClaudeInvocations,personalOpenClawRuntime,personalOpenCodeRuntime,personalOnboarding, personalAcpRuntime,personalWorkspace, personalProductConnections,personalConnectionTrials,personalConnections,personalConnectionsRuntime,personalRotation, personalMcpHttp,personalMcpIdentity,personalMcpConsumer,personalMcpOAuthHttp, personalData, personalHuman, personalMandates, personalCases, personalExport, personalLocalUnlock, activities, routing, authorization, observations, agentInput, usage, sync, personal, personalDispatch, personalImport, personalAttachments };
 }
 
 export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {

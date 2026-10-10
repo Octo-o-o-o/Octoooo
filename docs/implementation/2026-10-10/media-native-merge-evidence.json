@@ -1,0 +1,98 @@
+[
+  {
+    "path": "surfaces/mobile/apple/App/PersonalImageDraftPane.swift",
+    "pre": null,
+    "post": "c59220c4007d7d55ed3369d1e08d4a292ff1f2317c49bdb1f446a7f8cc8c0100",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/apple/App/SurfaceStore.swift",
+    "pre": "e2c925b338313008508e20152b1187b3f15c94c7869ad7125c3d769dd06a686b",
+    "post": "653232b72984d0af25186abf029be8c3f8a85a26b84493468c317f1777381db0",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/apple/App/PersonalImagePreparation.swift",
+    "pre": null,
+    "post": "3dfec36d18f5899ff00b22d935c35692458e7dff6082cbcd05b18db0dc4c62cf",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/apple/Sources/OctoCore/PersonalMediaOutbox.swift",
+    "pre": null,
+    "post": "79dcdc77fdf6ec7268c2293cb3d2394762c1716958d069eafd4c005b0ea880fe",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/apple/Sources/OctoCore/PersonalInputClient.swift",
+    "pre": "9af176cbe5993de44d19ad3a670bac2c735539aee65045b1aa7083ffae6ec1ed",
+    "post": "1f4de1167b46bf2df4706483521f200e00338be0d7a92c461a318350245a3ff6",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/apple/Sources/OctoCore/PersonalInputOutbox.swift",
+    "pre": "158af28a31827a272f2e2db0b7913f645af8e896bca28dbb7f768404077a90ec",
+    "post": "8bf74c0a7996d5451f4fab363f8b143b72db742de51c124a6a7974056a8a2ec5",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/apple/Sources/OctoCore/PersonalMediaClient.swift",
+    "pre": null,
+    "post": "99db7ec929d0e76a1a18e3c8b733844b75e3dbc685c27f75d1d7193bbed9a3b5",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/apple/Sources/OctoCore/EncryptedInputMediaStore.swift",
+    "pre": "b334ed41c28844f14c72b45b6cdc9670b5bac7d7c27c6b8e6eb15e532478eeaf",
+    "post": "b334ed41c28844f14c72b45b6cdc9670b5bac7d7c27c6b8e6eb15e532478eeaf",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/EncryptedInputMediaStoreTest.kt",
+    "pre": "ef9e73e3f67ab877b323435f096590b14f20fbedd3bf1598ec9113cf558e5264",
+    "post": "ef9e73e3f67ab877b323435f096590b14f20fbedd3bf1598ec9113cf558e5264",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/EncryptedInputDraftStore.kt",
+    "pre": "9a2748fd06b128e0803fff49d867add82d62d2c24d3a2940b9a6d33902730dfa",
+    "post": "9a2748fd06b128e0803fff49d867add82d62d2c24d3a2940b9a6d33902730dfa",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalInputClient.kt",
+    "pre": "626f1c162a1389a744ae4ac9f3aa7c1ce5665473300771084525ec6890c6c86f",
+    "post": "4ef1038a1ee3e446ffc611d320e578cadba99b73638243a0fa60b349521a9cf7",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalMediaOutbox.kt",
+    "pre": null,
+    "post": "b4826b0b7e69cfe3422b0e39b732fe4a5653a2c3be59a739d7a9ee2922c1d3c7",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalImagePreparation.kt",
+    "pre": "2b0d982318f56b8585f137bda4fcb6f05a0ff781657bafe3510cfad8280a2789",
+    "post": "2b0d982318f56b8585f137bda4fcb6f05a0ff781657bafe3510cfad8280a2789",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalInputOutbox.kt",
+    "pre": "f46830e51fb83b121a21b8ac11c034ce2c9855ca01d1d4a4306f47dc974fc8b0",
+    "post": "c3973526efaccabf80bf73eeccab552d17547f4aa035b24631b67cc779055f90",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/EncryptedInputMediaStore.kt",
+    "pre": "97048d93452b0bcedac29bf7e6b4edcdbfb46544c6a35133cced779de3542e2d",
+    "post": "97048d93452b0bcedac29bf7e6b4edcdbfb46544c6a35133cced779de3542e2d",
+    "source": "newer-native-overlay"
+  },
+  {
+    "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalMediaClient.kt",
+    "pre": null,
+    "post": "5f19906b3b5866391f47abe627d04697ae3dddb0b361458a2c7f9e94316bd16c",
+    "source": "newer-native-overlay"
+  }
+]

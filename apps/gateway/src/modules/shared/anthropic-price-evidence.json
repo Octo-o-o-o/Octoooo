@@ -1,0 +1,13 @@
+{
+  "version": "anthropic-haiku-4.5-standard-global-2026-10-10",
+  "modelId": "claude-haiku-4-5-20251001",
+  "sourceUrl": "https://platform.claude.com/docs/en/models/haiku-4-5/overview.md",
+  "sourceSha256": "bec0ed34119af773736e4ee5897e25cf43b1261a5e63b77b0639fb36814f32e7",
+  "checkedAt": 1791643233001,
+  "validFrom": 1791590400000,
+  "expiresAt": 1794182400000,
+  "maxInputTokens": 200000,
+  "maxOutputTokens": 64000,
+  "inputMicrosPerToken": 2,
+  "outputMicrosPerToken": 5
+}

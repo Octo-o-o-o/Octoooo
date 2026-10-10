@@ -1,0 +1,146 @@
+[
+  {
+    "path": "docs/api-entrypoints.json",
+    "state": "resolved-preserve-both",
+    "pre": "7e3e48a5bce068c991482c3453d235d04a74546eaa712b808e185770b8dd4096",
+    "post": "6cd34802eb12c495f5acd451c3e4bcc0a7c367b6bd03e667f18c06374c1943c1"
+  },
+  {
+    "path": "scripts/api-index.ts",
+    "state": "resolved-preserve-both",
+    "pre": "9acf751d02cb2ec21ad57f5ee0ba3baa27ffb68fa60239fcb4b0a12be8a8c392",
+    "post": "e6dde0e116cf769b1418032888486d7f4213139ffcee4963aa582ac2cb49fa22"
+  },
+  {
+    "path": "protocol/src/owner-contracts.ts",
+    "state": "resolved-preserve-both",
+    "pre": "6d08762e28946b5e49c0397bc0145f27f6fff598ba54e5a269eceefac8424e69",
+    "post": "e14bbd148b575bb89be8548ea8dafd2c3e1c7670ef8c0b82ff266285cab6c399"
+  },
+  {
+    "path": "protocol/src/owner-schema-runtime.ts",
+    "state": "resolved-preserve-both",
+    "pre": "0b9e9d57a0dd0fde1b0dfc81dc7fb2391f88cc2b34d4913815c6a1eb5be1b978",
+    "post": "553e7ffb18e47b276e67349d97d72a893a755a6b0d87aec86f77eb8fd8fa2603"
+  },
+  {
+    "path": "protocol/src/personal-attention.ts",
+    "state": "add",
+    "pre": null,
+    "post": "c4ec0aa07f131504a8dca66522579a06a2a64f0333763a12dcb5b994ffc1815c"
+  },
+  {
+    "path": "protocol/src/types.ts",
+    "state": "resolved-preserve-both",
+    "pre": "20ce5c694516560210447a7447f03d74328d1797666643eac971615354368d46",
+    "post": "441f1df1c806c065d69811e20ff682c817846959935056c0cd5166df1d9b302a"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-attention-inbox.schema.json",
+    "state": "add",
+    "pre": null,
+    "post": "b11bca551173b6b3fca4a575c84e47e9915824ed3a0a629d38f0ab0c6d20978d"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-attention-policy.schema.json",
+    "state": "add",
+    "pre": null,
+    "post": "3807b963970cef8a878f8c46b30207ebdeda5d5b808c2dde4392a9ae171a070e"
+  },
+  {
+    "path": "docs/contracts/owner/personal-attention-inbox.schema.json",
+    "state": "add",
+    "pre": null,
+    "post": "b11bca551173b6b3fca4a575c84e47e9915824ed3a0a629d38f0ab0c6d20978d"
+  },
+  {
+    "path": "docs/contracts/owner/personal-attention-policy.schema.json",
+    "state": "add",
+    "pre": null,
+    "post": "3807b963970cef8a878f8c46b30207ebdeda5d5b808c2dde4392a9ae171a070e"
+  },
+  {
+    "path": "apps/web/src/owner/main.tsx",
+    "state": "resolved-preserve-both",
+    "pre": "2e3c37dd82a8b620862038c3049b7daf106ab07e996643cf3325bc3e57b23e82",
+    "post": "013c3c3f629df0b2e8bfa09c44a7c8296d00ef240efc0a743e39e1b2aba470f5"
+  },
+  {
+    "path": "apps/web/src/owner/personal-attention.tsx",
+    "state": "add",
+    "pre": null,
+    "post": "b8f42dd555133048680fd5f7370c9854bf45d228cebe51b8b5b0ea6278a8e6dc"
+  },
+  {
+    "path": "apps/web/src/owner/responses.ts",
+    "state": "resolved-preserve-both",
+    "pre": "4ef740a4304122a7d3e55761a475824f4d2cbb9e9e71d04e40046429a5259c2d",
+    "post": "fa3b28fb3a74989ac511b977cab6347cc18e3f1d49ed771175a86b17eb5a6008"
+  },
+  {
+    "path": "apps/gateway/src/gateway.ts",
+    "state": "clean",
+    "pre": "ca878c94a3ef85d029ec612e508fd218395b933fa946cf94112f628ce93b407f",
+    "post": "e25984f85abc02207aee92985431018e1b03ae7475fbd26d5a6f8f09b447c9c7"
+  },
+  {
+    "path": "apps/gateway/src/gateway/composition.ts",
+    "state": "resolved-preserve-both",
+    "pre": "20d0cda40f0a4719dcb7d87dc12b342c70397aea4248ab42c881313f7ab42627",
+    "post": "3a9e944d21089d93a9f2f77ebcaa520dfcd59ffad0d64aa119f759eb4cf56353"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-attention-http.ts",
+    "state": "add",
+    "pre": null,
+    "post": "a42e05e58ca5f1bb8a87ddba09261b6b6c7d4f06ce4b3d97d38bc6dad59d1f90"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-http.ts",
+    "state": "resolved-preserve-both",
+    "pre": "cb13953fba52df534951ac1e52d01915e5bfaaa7c7db44b5fd579c9193343ac4",
+    "post": "4b0be651fdab5b685d50e9ddc80f374939ba39caab3b6634d20be45017dafae7"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-routes.ts",
+    "state": "resolved-preserve-both",
+    "pre": "8073660dc577a6b8ea49d45b696722258a3c28dc044c33f7415460d739da051b",
+    "post": "67390d4696250fda15214ecadabc9898d931aa611d5117340dc8b3f811d250e8"
+  },
+  {
+    "path": "apps/gateway/src/gateway/protocol-adapter.ts",
+    "state": "clean",
+    "pre": "4f6d6c8651446b51f2d1262e651f8c49836ffe1ca82bc3bf95d8c708b62d3afc",
+    "post": "7b6d478d35c24649457c81cf99c4746aabaf79d0af34ccf7e461fdac0eed813e"
+  },
+  {
+    "path": "apps/gateway/src/modules/personal/domain/attention-policy.ts",
+    "state": "add",
+    "pre": null,
+    "post": "7b669549cb4b5a2ba112e3179a42b4c3b5271d1d37fdf1136208d4cd49cd849c"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-attention-schema.ts",
+    "state": "add",
+    "pre": null,
+    "post": "d509155c26d217ae922608e07f1e393529977a8a70dedb81aa58f883655e3d72"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-attention.ts",
+    "state": "add",
+    "pre": null,
+    "post": "3006e3a2924eddf613c7f78cb88e5969ca6745a5e21ea8972bea08bc2addfdd8"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+    "state": "clean",
+    "pre": "a9a1ee64041d068426964c757981e859cfd4114e4828765322fb2a8abc332d20",
+    "post": "f7dc94d7334043b3b9147479c0f547dc2eab32bfaab9f74bea042560c20cd27e"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+    "state": "resolved-preserve-both",
+    "pre": "7f92c679926ce8372c1e53f85bb6b50a62c5b966ff96160e2dd9bc0d8a5fcddb",
+    "post": "3b197d0449d7b783f205508048b9a7f4b464841ddd4cd73b9d9f480731149cf9"
+  }
+]

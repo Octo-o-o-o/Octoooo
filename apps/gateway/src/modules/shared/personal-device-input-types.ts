@@ -7,7 +7,7 @@ export interface PersonalDeviceInputPermission {
  expected:PersonalWriteBoundary;createdAt:number;expiresAt:number;
  target:{hostId:string;connectionId:string;connectionRevision:number;connectionEpoch:number;provider:"codex"|"claude"|"opencode";modelTarget?:PersonalOpenCodeModelTarget};
  caseScope:{caseId:string;caseRevision:number;controlGeneration:number;hardConstraintsRevision:number};
- allowedParts:readonly ("text"|"transcription")[];
+ allowedParts:readonly ("text"|"transcription"|"image")[];
  maxSubmissions:number;
  /** Cost authority remains solely in each actual Dispatch grant and its reservation. */
  perSubmission:{maxRequests:1;maxCostMicros:number;costUnit:"subscription-request"|"prompt-request"|"USD-micro"};

@@ -8,12 +8,20 @@ interface Entry { id: string; transport: string; method?: string; entry: string;
 type Json = Record<string, unknown>;
 const reference = (name: string) => ({ $ref: `../contracts/${name}.schema.json` });
 const responseContracts: Record<string, string> = {
+ "personal.saydoEvents":"owner/personal-saydo-events",
+ "personal.deviceMedia.manage":"owner/personal-device-media",
+ "personal.deviceMedia.prepareOrObserve":"http/personal-device-media",
+ "personal.deviceMedia.upload":"http/personal-device-media",
+ "personal.artifactsRead":"owner/personal-artifacts", "personal.artifactsWrite":"owner/personal-artifacts",
+ "personal.attentionPolicy":"owner/personal-attention-policy", "personal.saveAttentionPolicy":"owner/personal-attention-policy", "personal.attentionInbox":"owner/personal-attention-inbox",
  "personal.saydoConnection":"owner/personal-saydo-connection",
  "personal.deviceInput.manage":"owner/personal-device-input",
  "personal.deviceInput.submitOrObserve":"http/personal-device-input",
  "personal.deviceAccess.manage":"owner/personal-device-access",
  "personal.deviceAccess.catalog":"http/personal-device-catalog",
  "personal.deviceAccess.summary":"http/personal-device-summary",
+ "personal.openclawInvocationsRead":"owner/personal-openclaw-invocations",
+ "personal.openclawInvocations":"owner/personal-openclaw-invocations",
  "personal.opencodeInvocationsRead":"owner/personal-opencode-invocations",
  "personal.opencodeInvocations":"owner/personal-opencode-invocations",
  "personal.claudeInvocations":"owner/personal-claude-invocations",
@@ -106,6 +114,21 @@ function contractLinks(root: string, path: string): Json {
     consumers = ["apps/gateway/src/gateway/source-delivery-http.ts"];
     tests = ["tests/source-delivery.test.ts"];
     fixtures = ["protocol/docs/contracts/source-delivery/fixtures.json", "protocol/docs/contracts/source-delivery/jcs-vectors.json"];
+  } else if (path === "owner/personal-openclaw-invocations.schema.json") {
+    consumers = ["apps/gateway/src/gateway/personal-openclaw-http.ts", "apps/web/src/owner/personal-openclaw-invocation.tsx"];
+    tests = ["tests/openclaw/domain.test.ts", "tests/openclaw/integration/gateway.test.ts", "tests/openclaw/integration/owner-ui.test.ts"];
+  } else if (path === "owner/personal-saydo-events.schema.json") {
+    consumers = ["apps/gateway/src/gateway/personal-saydo-event-http.ts", "apps/web/src/owner/personal-saydo-events.tsx"];
+    tests = ["tests/saydo-event-history.test.ts"];
+  } else if (path.includes("personal-device-media")) {
+    consumers = ["apps/gateway/src/gateway/personal-device-media-http.ts"];
+    tests = ["tests/media/personal-device-media.test.ts", "tests/media/personal-device-media-ui.test.ts"];
+  } else if (path === "owner/personal-artifacts.schema.json") {
+    consumers = ["apps/gateway/src/gateway/personal-artifacts-http.ts", "apps/web/src/owner/personal-artifacts.tsx"];
+    tests = ["tests/personal-artifacts.test.ts", "tests/personal-artifacts-http.test.ts", "tests/personal-artifact-bytes.test.ts", "tests/personal-artifacts-ui.test.ts"];
+  } else if (path.startsWith("owner/personal-attention-")) {
+    consumers = ["apps/gateway/src/gateway/personal-attention-http.ts", "apps/web/src/owner/personal-attention.tsx"];
+    tests = ["tests/attention/personal-attention.test.ts", "tests/attention/personal-attention-http.test.ts", "tests/attention/attention-ui.test.ts"];
   } else if (path.startsWith("owner/personal-")) {
     consumers = ["apps/gateway/src/gateway/personal-http.ts", "apps/web/src/owner/client.ts", "apps/web/src/owner/responses.ts"];
     tests = path.includes("onboarding") ? ["tests/personal-onboarding.test.ts", "tests/personal-onboarding-source.test.ts", "tests/personal-onboarding-backup.test.ts", "tests/personal-onboarding-http.test.ts", "tests/personal-onboarding-ui.test.ts"] : path.includes("workspace-") ? ["tests/personal-workspace-history.test.ts", "tests/personal-workspace-gateway.test.ts", "tests/personal-workspace-ui.test.ts"] : path.includes("candidate-permission") ? ["tests/personal-controlled-tools.test.ts", "tests/personal-controlled-reports.test.ts", "tests/personal-controlled-tools-ui.test.ts"] : path.includes("key-rotation") ? ["tests/personal-key-rotation-journal.test.ts", "tests/personal-key-rotation-http.test.ts", "tests/personal-key-rotation-owner-ui.test.ts"] : path.includes("personal-mcp") ? ["tests/personal-mcp-identity.test.ts", "tests/personal-mcp-identity-http.test.ts", "tests/personal-mcp-identity-ui.test.ts"]

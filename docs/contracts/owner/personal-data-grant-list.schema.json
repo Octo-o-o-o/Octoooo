@@ -259,6 +259,49 @@
                   "revision",
                   "fields"
                 ]
+              },
+              "attachmentSubjects": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "revision",
+                    "sha256",
+                    "byteLength",
+                    "mimeType"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "byteLength": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 16777216
+                    },
+                    "mimeType": {
+                      "enum": [
+                        "image/png",
+                        "image/jpeg",
+                        "audio/wav"
+                      ]
+                    }
+                  }
+                }
               }
             },
             "required": [
@@ -299,6 +342,56 @@
                   "fields": {
                     "type": "array",
                     "minItems": 1
+                  }
+                }
+              },
+              {
+                "required": [
+                  "attachmentSubjects"
+                ],
+                "properties": {
+                  "attachmentSubjects": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "revision",
+                        "sha256",
+                        "byteLength",
+                        "mimeType"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "byteLength": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 16777216
+                        },
+                        "mimeType": {
+                          "enum": [
+                            "image/png",
+                            "image/jpeg",
+                            "audio/wav"
+                          ]
+                        }
+                      }
+                    }
                   }
                 }
               }

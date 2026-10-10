@@ -3,6 +3,8 @@
 本次唯一实施入口：`docs/plan/2026-10-09-complete-implementation/START-HERE.md`。
 开始日期：2026-10-09。状态：in_progress。尚未形成 RC、未整体验收、未上线。
 
+Mac 接续增量（2026-10-10 16:13）：独立 clone 基于77b88c75，LFS pull/fsck通过，修复固定koffi安装许可、macOS测试规范临时路径、ACP真实Node夹具、便利解锁503/409与轮换测试限流时序。定向64通过/2平台跳过；完整gate构建及静态检查通过，Node2186通过/10失败/57跳过，另1文件加载失败，尚未全绿。剩余Claude Mac profile与OpenCode Windows专用夹具/平台实现缺口；四组候选仍未合入。无commit/push/部署。本机证据与接续：[MAC-BASELINE.md](docs/implementation/2026-10-10/MAC-BASELINE.md)。
+
 最新增量（2026-10-10 12:50）：设备精确输入授权、加密原生草稿、Owner可读模型/接收方/费用预览及生产Dispatch接线77路径已提交e8b4489；37服务与两组各三浏览器验证通过。最新正式完整gate构建、lint、types、合同检查通过，但Node回归为2176通过/1失败/3跳过，失败仍为private-fs缺env启动10秒超时；检查期间源码/产物均稳定，不记整仓通过。W14组合恢复46路径已完成独立终态审计反例修复、51候选服务和types通过，尚待正式合入。原生speech13仅构建/纯测试及独立空白模拟器启动证据，旧首页重叠、完整onboarding/按住说话旅程仍未完成。SayDo安全管道/签名键原语已分别提交，custody13真实38项通过待双review；双产品业务接线仍未完成。W00—W17仍在实施，无RC、统一验收或上线；ChatGPT dot、Grok Bot、Meta Muse分别保留官方能力与账号验收边界。
 
 正式增量（2026-10-10 12:56）：W14候选46路径核对后正式提交1b91b7b（45个实际差异；一条已有测试字节相同），正式51项服务、types/lint/build通过。先前一次未固定PATH导致Node24/SQLite ABI不匹配，保留失败且不归为产品回归。speech13提交778ef89；仅对应冻结原生构建/纯测试与独立空白模拟器启动，无真实语音/权限/设备全旅程验收。SayDo custody独立SQLite反例发现阻塞密钥读取后撤销遗漏，已修复原反例复验；进一步核查单次读取跨到期，未提交该候选。
@@ -317,3 +319,25 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 ## W10 后续检查点（2026-10-10 12:07）
 
 SayDo真实Windows管道与签名加密帧两文件提交eb3f78d、证据0adc394，恢复bundle及精确哈希保存在 evidence/w10-saydo/committed-windows-transport.json。16项原生管道与加密检查通过；同步最终写者阻塞5.2秒漏洞独立红后修复，原oracle复验零commit，主动idle close实际通知通过。尚未daemon/Gateway业务装配。下一19.2.2凭据引用合同已经双路独立审查修订一致，Windows Credential Manager原语实现中，只测试新随机测试前缀；不访问旧凭据，不将平台存储代替当前Anyvia权威。
+
+
+## Mac 隔离副本工程集成完成（2026-10-10 21:54 +08:00）
+
+在 `/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-20261010`（`codex/mac-continuation-20261010`，基线 `b14e5b1`）修复 Claude/OpenCode Mac 启动/协议验证缺口，逐批合入 OpenClaw、SayDo receiver、媒体与 W12 提醒冻结候选，并修复组合门禁发现的契约循环、表单初始化和测试异步时序问题。为解决上游 WebKit 离线模拟错误，开发测试依赖精确固定 Playwright 1.64.0；没有改变产品权限边界。
+
+单次 `pnpm gate:full && pnpm check:api-index` 退出 0：Node 2,290 通过 / 55 跳过，工具 311、冒烟 1、原生 9、Chromium 161 通过 / 4 跳过，E2E 通过。独立整轮三引擎 429 通过 / 26 跳过，退出 0。Apple iOS/Watch Simulator build-only、Android Display/Companion Debug 构建及 4 项加密媒体纯测试通过；不代表真机、真实账号或其他平台已验收。
+
+最终 214 个变更源码/配置摘要与两轮最终门禁输入一致，报告与证据见 [Mac 候选合入与回归](docs/implementation/2026-10-10/MAC-CANDIDATE-INTEGRATION.md)。四组本轮工程集成已完成；完整产品闭环、其他平台/真实源端/设备、最终独立评审和发布验收仍按交接保留。没有新建提交、推送或部署，原工作区改动未覆盖，原 Keychain 事故及异常记录不变。
+
+
+## Mac 复审候选与公证制品（2026-10-11 01:04 +08:00）
+
+四组候选集成之后，新增成果版本/本人验收生产切片、请求本地历史恢复、历史 quota 严格兼容读取、默认官方采样显式选择及价格证据更新。四路独立评审与三轮局部 fresh 复验发现并修复附件引用删除旁路、隐藏状态密文残留、回滚误发观察通知和历史游标问题。原稿与旧失败保留在 MAC-PRE-DEPLOY-REVIEW-2.md。
+
+最新 `combined-full-gate-13` 单次退出 0：主测试 2313 pass / 55 skip，tooling 311，smoke 1，native 9，Chromium 163 pass / 4 skip，Firefox+WebKit 272 pass / 22 skip；E2E、API 索引通过。前一轮 T03.609 失败截图证明空原话触发浏览器 required 校验；补足初始读取等待与输入断言后定向三引擎及整体通过，输入丢失的独立根因未关闭。
+
+Developer ID 签名制品 `architecture-delivery-kX0RsQ` 的 7360 个输入摘要与构建后源码一致；App 和 DMG 均获 Apple Accepted 且 stapler 验证通过。DMG SHA256 为 b8c4a4b742c617591d5163f4dfcd94436cb72ebba10188c1fc9991f448b834c6。先前 WQ_NOTARY 在提交前找不到配置，实际改用已成功读取历史的 OctoDesk-Notary；不是重复提交。此机 Gatekeeper enforcement disabled，不充当默认策略干净机器安装通过。未配置专用 provisioning profiles，未打包本地解锁及 MCP Keychain 专用 helper，不能据公证推断这些能力已完成。
+
+精确制品的嵌入 Node + Gateway 在历史快照私有副本上启动：health 200、未认证 Owner 401、integrity_check ok、foreign_key_check 0。54 个历史表中 50 个原列原行相同；用量状态/健康/观察与 sync_changes 4 表按既有启动维护发生变化，不能称全部数据逐行不变。已显式关闭官方采样与命令，无外部来源/通知配置。该探针不是 GUI 启动器、完整安装升级回退、原生真机或日用切换验收。私有 SQLite/事件不进入证据包或 Git。
+
+证据见 mac-reviewed-candidate-results.json 与 mac-reviewed-candidate-evidence.zip。源码缺项仍包括其他 provider 完整 onboarding/受控执行、Agent 成果文件回流与 Office 预览、完整 W11/W12/SayDo/原生旅程和真实云备份恢复。五人试用与至少七天观察未完成且未豁免。当前只是可保存的工程候选，完整升级未验收、未发布、未切换此 Mac 日用实例。

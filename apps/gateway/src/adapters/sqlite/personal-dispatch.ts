@@ -1,3 +1,4 @@
+import type {PersonalDataDispatchBinding} from '../../modules/shared/provider-media-dispatch.js';
 import type {PersonalDeviceInputBinding} from "../../modules/shared/personal-device-input-types.js";
 import type { MandateBinding } from "./mandate-types.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
@@ -23,11 +24,12 @@ export interface DispatchGrantInput {
   acpInvocationBinding?:{invocationId:string};
   claudeInvocationBinding?:{invocationId:string};
   opencodeInvocationBinding?:{invocationId:string};
+  openclawInvocationBinding?:{invocationId:string};
   connectionTrialBinding?:{trialId:string};
   humanBinding?:HumanDispatchBinding;
   caseBinding?: CaseGrantBinding;
   mandateBinding?: MandateBinding;
-  dataBinding?: {contextId:string};
+  dataBinding?: PersonalDataDispatchBinding;
   hostId: string; connectionId: string; sessionId: string; nativeRequestId: string | null;
   spaceId: string; purpose: string; recordIds: string[];
   parameterDigest: string; expiresAt: number;
@@ -133,7 +135,7 @@ export class PersonalDispatch {
   private acpInvocations:AcpInvocationParticipant|undefined;
   private deviceInputs:AcpInvocationParticipant|null=null;
   attachDeviceInputs(value:AcpInvocationParticipant){if(this.deviceInputs||!value.usesDatabase(this.db))throw new Error("Device input participant database mismatch or already attached");this.deviceInputs=value;}
-  private validateDeviceInput(grant:DispatchGrantInput,time:number,dispatchId?:string){if(grant.deviceInputBinding){if(!this.deviceInputs||!grant.caseBinding||!(grant.claudeInvocationBinding||grant.opencodeInvocationBinding)||grant.humanBinding||grant.mandateBinding||grant.dataBinding||grant.acpInvocationBinding||grant.connectionTrialBinding)throw new ClientError("设备输入原生编译未接通",422);this.deviceInputs.validate(grant,time,dispatchId);}}
+  private validateDeviceInput(grant:DispatchGrantInput,time:number,dispatchId?:string){if(grant.deviceInputBinding){if(!this.deviceInputs||!grant.caseBinding||!(grant.claudeInvocationBinding||grant.opencodeInvocationBinding)||grant.humanBinding||grant.mandateBinding||(grant.dataBinding&&grant.dataBinding.kind!=="provider_media_v1")||grant.acpInvocationBinding||grant.connectionTrialBinding)throw new ClientError("设备输入原生编译未接通",422);this.deviceInputs.validate(grant,time,dispatchId);}}
   attachAcpInvocations(value:AcpInvocationParticipant){if(this.acpInvocations||!value.usesDatabase(this.db))throw new Error("ACP participant database mismatch or already attached");this.acpInvocations=value;}
   private validateAcp(grant:DispatchGrantInput,time:number,dispatchId?:string){if(grant.acpInvocationBinding){if(!keysOnly(grant.acpInvocationBinding,["invocationId"])||!identifier(grant.acpInvocationBinding.invocationId)||!this.acpInvocations)throw new ClientError("ACP invocation authority is not connected",422);this.acpInvocations.validate(grant,time,dispatchId);}}
   private claudeInvocations:AcpInvocationParticipant|undefined;
@@ -142,6 +144,9 @@ export class PersonalDispatch {
   private opencodeInvocations:AcpInvocationParticipant|undefined;
   attachOpenCodeInvocations(value:AcpInvocationParticipant){if(this.opencodeInvocations||!value.usesDatabase(this.db))throw new Error("OpenCode participant database mismatch or already attached");this.opencodeInvocations=value;}
   private validateOpenCode(grant:DispatchGrantInput,time:number,dispatchId?:string){if(grant.opencodeInvocationBinding){if(!keysOnly(grant.opencodeInvocationBinding,["invocationId"])||!identifier(grant.opencodeInvocationBinding.invocationId)||!this.opencodeInvocations)throw new ClientError("OpenCode invocation authority is not connected",422);this.opencodeInvocations.validate(grant,time,dispatchId);}}
+  private openclawInvocations:AcpInvocationParticipant|undefined;
+  attachOpenClawInvocations(value:AcpInvocationParticipant){if(this.openclawInvocations||!value.usesDatabase(this.db))throw new Error("OpenClaw participant database mismatch or already attached");this.openclawInvocations=value;}
+  private validateOpenClaw(grant:DispatchGrantInput,time:number,dispatchId?:string){if(grant.openclawInvocationBinding){if(!keysOnly(grant.openclawInvocationBinding,["invocationId"])||!identifier(grant.openclawInvocationBinding.invocationId)||!this.openclawInvocations)throw new ClientError("OpenClaw invocation authority is not connected",422);this.openclawInvocations.validate(grant,time,dispatchId);}}
   private connectionTrials:ConnectionTrialParticipant|undefined;
   attachConnectionTrials(participant:ConnectionTrialParticipant):void{if(this.connectionTrials||!participant.usesDatabase(this.db))throw new Error("Trial participant must attach once to the authoritative database");this.connectionTrials=participant;}
   private validateConnectionTrial(grant:DispatchGrantInput,time:number){if(grant.connectionTrialBinding){const b=grant.connectionTrialBinding;if(!keysOnly(b,["trialId"])||!identifier(b.trialId)||!this.connectionTrials)throw new ClientError("连接试运行编译未接通",422);this.connectionTrials.validate(grant,time);}}
@@ -151,7 +156,7 @@ export class PersonalDispatch {
   attachDataAccess(data:DataAccessParticipant):void{if(this.dataAccess||!data.usesDatabase(this.db))throw new Error("Data participant may be attached once to the same database");this.dataAccess=data;}
   private validateData(grant:DispatchGrantInput,time:number):void{
     if(grant.recordIds.length&&!grant.dataBinding)throw new ClientError("私人资料必须使用独立读取与接收方披露授权",422);
-    if(grant.dataBinding){if(!keysOnly(grant.dataBinding,["contextId"])||!identifier(grant.dataBinding.contextId)||!this.dataAccess)throw new ClientError("资料披露编译服务未接通",422);this.dataAccess.validate(grant.dataBinding.contextId,grant,time);}
+    if(grant.dataBinding){if(!keysOnly(grant.dataBinding,grant.dataBinding.kind==="provider_media_v1"?["kind","contextId","recipientId","instanceEpoch","nativePayloadDigest","attachmentDigest"]:["contextId"])||!identifier(grant.dataBinding.contextId)||!this.dataAccess)throw new ClientError("资料披露编译服务未接通",422);this.dataAccess.validate(grant.dataBinding.contextId,grant,time);}
   }
 
   constructor(private readonly db: Database.Database, private readonly vault: PersonalDispatchVault, private readonly now: () => number = Date.now, private readonly mandates?:MandateParticipant, private readonly human?:HumanDispatchParticipant) {
@@ -243,7 +248,7 @@ export class PersonalDispatch {
     return this.vault.withObservedTime(() => this.createGrantAt(input), this.now);
   }
   private createGrantAt(input: DispatchGrantInput, expected?: PersonalWriteBoundary, now = this.time()): DispatchGrant {
-    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding","humanBinding","dataBinding","connectionTrialBinding","deviceInputBinding","acpInvocationBinding","claudeInvocationBinding","opencodeInvocationBinding"]) ||
+    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding","humanBinding","dataBinding","connectionTrialBinding","deviceInputBinding","acpInvocationBinding","claudeInvocationBinding","opencodeInvocationBinding","openclawInvocationBinding"]) ||
       ![input.hostId,input.connectionId,input.sessionId,input.spaceId].every(identifier) ||
       (input.nativeRequestId !== null && !identifier(input.nativeRequestId)) ||
       typeof input.purpose !== "string" || !input.purpose || input.purpose.length > 100 ||
@@ -256,7 +261,7 @@ export class PersonalDispatch {
       if(expected!==undefined)this.vault.assertOwnerWriteBoundary(expected);
       this.authority();
       this.validateData(input,now);
-      this.validateDeviceInput(input,now);this.validateAcp(input,now);this.validateClaude(input,now);this.validateOpenCode(input,now);this.validateConnectionTrial(input,now);
+      this.validateDeviceInput(input,now);this.validateAcp(input,now);this.validateClaude(input,now);this.validateOpenCode(input,now);this.validateOpenClaw(input,now);this.validateConnectionTrial(input,now);
       if (input.caseBinding !== undefined) {
         const b = input.caseBinding;
         if (!b || typeof b !== "object" || !keysOnly(b, ["caseId", "spaceId", "controlGeneration", "hardConstraintsRevision"]) || !identifier(b.caseId) || b.spaceId !== input.spaceId || !integer(b.controlGeneration,1) || !integer(b.hardConstraintsRevision,1)) throw new ClientError("事项授权绑定无效");
@@ -330,6 +335,7 @@ export class PersonalDispatch {
       if(grant.acpInvocationBinding)this.acpInvocations!.commitEnqueue(grant,input,now);
       if(grant.claudeInvocationBinding)this.claudeInvocations!.commitEnqueue(grant,input,now);
       if(grant.opencodeInvocationBinding)this.opencodeInvocations!.commitEnqueue(grant,input,now);
+      if(grant.openclawInvocationBinding)this.openclawInvocations!.commitEnqueue(grant,input,now);
       if(grant.deviceInputBinding)this.deviceInputs!.commitEnqueue(grant,input,now);
       if (grant.caseBinding) this.db.prepare("INSERT INTO personal_case_dispatches VALUES(?,?)").run(input.id,grant.caseBinding.caseId);
       this.audit("dispatch.pending", input.id, 1, now);
@@ -352,7 +358,7 @@ export class PersonalDispatch {
     if(grant.mandateBinding){if(!this.mandates)throw new ClientError("有界代表未接通",422);this.mandates.validate(grant.mandateBinding,grant,now);}
     if(grant.humanBinding){if(!this.human)throw new ClientError("本人回应授权服务未接通",422);this.human.validate(grant,now,intent.input.id);}
     this.validateData(grant,now);
-    this.validateAcp(grant,now,intent.input.id);this.validateClaude(grant,now,intent.input.id);this.validateOpenCode(grant,now,intent.input.id);this.validateConnectionTrial(grant,now);
+    this.validateAcp(grant,now,intent.input.id);this.validateClaude(grant,now,intent.input.id);this.validateOpenCode(grant,now,intent.input.id);this.validateOpenClaw(grant,now,intent.input.id);this.validateConnectionTrial(grant,now);
     const boundIds=Object.keys(b.recordRevisions);
     if(boundIds.length!==grant.recordIds.length || grant.recordIds.some(id=>!Object.hasOwn(b.recordRevisions,id))) {
       return fail("出站资料版本集合必须与授权资料范围完整一致");

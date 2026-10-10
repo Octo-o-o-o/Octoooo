@@ -17,8 +17,8 @@ class PersonalInputOutbox(private val storage:EncryptedInputDraftStore){
   require(original.fields().getString("draftId")==id.toString()&&data.getString("endpoint")==credentials.endpoint&&data.getString("deviceId")==credentials.deviceId&&state in setOf("ready","submitting","unknown","observed"))
   return Item(PersonalInputPermission(data.getJSONObject("permission").toString()),original,credentials.endpoint,credentials.deviceId,state)
  }
- fun prepare(id:UUID,permission:PersonalInputPermission,revision:Int,text:String,credentials:DeviceCredentials):Item{
-  val item=Item(permission,PersonalInputOriginal.create(permission,id,revision,text),credentials.endpoint,credentials.deviceId,"ready")
+ fun prepare(id:UUID,permission:PersonalInputPermission,revision:Int,text:String,credentials:DeviceCredentials,media:PersonalInputMedia?=null):Item{
+  val item=Item(permission,PersonalInputOriginal.create(permission,id,revision,text,media),credentials.endpoint,credentials.deviceId,"ready")
   storage.save(id,scope(credentials),item.encode(),null);return item
  }
  fun load(id:UUID,credentials:DeviceCredentials):Item?{

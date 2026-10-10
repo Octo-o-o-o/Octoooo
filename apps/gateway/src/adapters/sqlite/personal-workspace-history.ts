@@ -1,9 +1,10 @@
+import {readSaydoEventObservation} from "./personal-saydo-event-read.js";
 import type Database from "better-sqlite3";
 import type {PersonalVault} from "./personal-vault.js";
 import {PersonalWorkspaceRead, type WorkspaceReadScope} from "./personal-workspace-read.js";
 import {ClientError} from "../../modules/shared/client-error.js";
 
-type Domain = "record" | "case" | "obligation" | "mandate" | "human";
+type Domain = "saydo" | "record" | "case" | "obligation" | "mandate" | "human";
 type Audit = {sequence:number;operation:string;object_id:string;revision:number;created_at:number};
 type Ref = {space_id:string;revision:number;case_id:string|null;object_id:string;hidden:number};
 type HistoricalBody = {id:string;spaceId:string;revision:number;caseId?:string;ownerId?:string;updatedAt:number;[key:string]:unknown};
@@ -16,6 +17,7 @@ export interface WorkspaceHistoryPage {
   coverage:"local_persisted_revisions";
 }
 const operations: Record<Domain,ReadonlySet<string>> = {
+  saydo:new Set(["saydo.event_received"]),
   record:new Set(["record.saved","record.owner_confirmed"]),
   case:new Set(["case.created","case.amended","case.pause","case.takeover","case.resume","case.closed","case.reopened","case.host_handoff_requested","case.host_handoff_completed"]),
   obligation:new Set(["obligation.created","obligation.read","obligation.later","obligation.resolve","obligation.defer","obligation.abandon","obligation.dispute","obligation.reopen"]),
@@ -67,6 +69,17 @@ export class PersonalWorkspaceHistory {
   private event(scope:WorkspaceReadScope,domain:Domain,audit:Audit,budget:{envelopeBytes:number}):WorkspaceHistoryEvent|null {
     if(!Number.isSafeInteger(audit.revision)||audit.revision<1)throw new ClientError("节点记录版本损坏",422);
     let body:unknown,evidence:WorkspaceHistoryEvent["evidence"]="observed_write",caseId:string|null=null;
+    if(domain==="saydo"){
+      const row=this.db.prepare("SELECT space_id,case_id,mapping_id,object_id,erased FROM personal_saydo_event_receipts WHERE id=?").get(audit.object_id) as {space_id:string;case_id:string;mapping_id:string;object_id:string;erased:number}|undefined;
+      if(!row||row.erased||row.space_id!==scope.spaceId)return null;
+      const parent=this.db.prepare("SELECT space_id,state FROM personal_cases WHERE id=?").get(row.case_id) as {space_id:string;state:string}|undefined;
+      if(!parent||parent.state==="deleted")return null;if(parent.space_id!==scope.spaceId)throw new ClientError("来源事件所属事项空间损坏",422);
+      this.envelopeBudget(budget,"SELECT length(envelope) AS n FROM personal_objects WHERE id=?",row.case_id);this.vault.caseDispatchState(scope.spaceId,row.case_id);
+      this.envelopeBudget(budget,"SELECT length(envelope) AS n FROM personal_objects WHERE id=?",row.object_id);
+      this.envelopeBudget(budget,"SELECT length(envelope) AS n FROM personal_objects WHERE id=?",'saydo-event-map:'+row.mapping_id);
+      const body=readSaydoEventObservation(this.db,this.vault,scope.spaceId,audit.object_id);if(audit.revision!==1||body.observation.receivedAt!==audit.created_at)throw new ClientError("来源事件与原审计时间不一致",422);
+      return {id:`local-audit:${audit.sequence}`,domain,objectId:audit.object_id,caseId:row.case_id,revision:1,operation:audit.operation,observedAt:audit.created_at,body,evidence};
+    }
     if(domain==="record"){
       const row=this.db.prepare("SELECT space_id,state FROM personal_objects WHERE id=? AND kind='record'").get(audit.object_id) as {space_id:string;state:string}|undefined;
       if(!row||row.space_id!==scope.spaceId||row.state==="deleted")return null;
@@ -74,7 +87,7 @@ export class PersonalWorkspaceHistory {
       const version=this.vault.recordVersion(scope.spaceId,audit.object_id,audit.revision);
       body=version.record;evidence=version.evidenceKind;
     }else{
-      const queries:Record<Exclude<Domain,"record">,string>={
+      const queries:Record<Exclude<Domain,"record"|"saydo">,string>={
         case:"SELECT space_id,revision,NULL AS case_id,id AS object_id,state='deleted' AS hidden FROM personal_cases WHERE id=?",
         obligation:"SELECT space_id,revision,case_id,object_id,erased AS hidden FROM personal_obligations WHERE id=?",
         mandate:"SELECT space_id,revision,case_id,object_id,erased AS hidden FROM personal_mandates WHERE id=?",

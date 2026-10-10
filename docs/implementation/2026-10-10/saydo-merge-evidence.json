@@ -1,0 +1,200 @@
+[
+  {
+    "path": "apps/gateway/src/adapters/saydo/connection-runtime.ts",
+    "state": "clean",
+    "pre": "811797a9707198bfae690d0515edb7424fec74cad978b97e4bb83ca4ac3b5f77",
+    "post": "31ce37cfec13f6cfd3651affb3c30b6758ee1a982dcf913b92daa5eefaeeaf70"
+  },
+  {
+    "path": "apps/gateway/src/adapters/saydo/event-client.ts",
+    "state": "add",
+    "pre": null,
+    "post": "30608c5b028182e76f0155913c6dc51fa076704d03374fcb679294a312b4f71a"
+  },
+  {
+    "path": "apps/gateway/src/adapters/saydo/event-contracts.ts",
+    "state": "add",
+    "pre": null,
+    "post": "0e692bd7933d90067232af8c10305090619b29084b2dd466bde0e677d3bbd9a3"
+  },
+  {
+    "path": "apps/gateway/src/adapters/saydo/event-types.ts",
+    "state": "add",
+    "pre": null,
+    "post": "4b84a3485763b489f19140c9b12c56ab71903e091a61f72ae326a28289dc0bb9"
+  },
+  {
+    "path": "apps/gateway/src/adapters/saydo/peer-registry.ts",
+    "state": "clean",
+    "pre": "e31a093dd3e542a2db0341a9f9371b25c6c099a081aa7b8636d2192539423d3d",
+    "post": "0ce943c14cd95af965e54aada9e41404dbacff5f697d373d9c43cb2577215236"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+    "state": "resolved-preserve-both",
+    "pre": "7a1a846888e9e34627f90251a4ff818790f18d0cb163565f14b7831e966c0d05",
+    "post": "27946ed14039ab9c42f9af9a3a9050b18ac3819a1aba196257fe78eb83cadfe7"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-connections.ts",
+    "state": "clean",
+    "pre": "8c5cb935ca7ae465bbf0f7b1331d97c7aedb64de85ba7b07e48844e7e3b67494",
+    "post": "531682b01d5ee8463de7fca17b208918a8a011fd42d6e57f6743503985a06612"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-saydo-event-erasure.ts",
+    "state": "add",
+    "pre": null,
+    "post": "90a9bee20b3302db1544faf39b9c79a1b1ffa31f2657ef173aa5f0222fb307a7"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-saydo-event-read.ts",
+    "state": "add",
+    "pre": null,
+    "post": "0948c86e70bebfc765fd99aeb2835874d8f9af3f671f88dada1737cc11f77d66"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-saydo-event-schema.ts",
+    "state": "add",
+    "pre": null,
+    "post": "dda9bc566933edf52fb2bc70be13b0e16bd5a7f11e5e57ed94fa9da5634330b3"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-saydo-events.ts",
+    "state": "add",
+    "pre": null,
+    "post": "65aae2bea9b1914144d9a9c8b2d9cab11c0e27fa87dd30eb94c7866e2ab5f9f5"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+    "state": "resolved-preserve-both",
+    "pre": "6e3cfa0e5d290c7df3ec99e98ed01993b97883e018051f80b0bc624fecefc651",
+    "post": "b2504f1816883417c2ce9663d1919fbe32b3f80e9bfe4c0c986afbd68ae823f4"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-workspace-history.ts",
+    "state": "clean",
+    "pre": "adff7235aeb7566443a944c7741d82fb33047f6ec1dc680df6226fd76b609bc9",
+    "post": "bf3842dc75d2d6f3c7206a9eeabf1729c203fa09ee0a39aada0e64953d80e0f1"
+  },
+  {
+    "path": "apps/gateway/src/adapters/sqlite/personal-workspace-schema.ts",
+    "state": "clean",
+    "pre": "f4fc53477f451c5ecd7aa93997b6f462bc68cdf9e690caee4f9e76ba82b99597",
+    "post": "709a08a40409f5bcba70b0b32ece1615c674cf0a038b906ce00b605114055454"
+  },
+  {
+    "path": "apps/gateway/src/gateway/composition.ts",
+    "state": "clean",
+    "pre": "5fbac11ec8ffc9d4f9bef56189a0fad22268f36be82053360e7c404a863cfaf8",
+    "post": "4e344371944b34ccc6c42821b1532fe70ca8c6bee827aa2c5d43794b9b043582"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-http.ts",
+    "state": "clean",
+    "pre": "1d9cff00cf85dfd9af02aca7c811849ce76ddb03eaa4a93ba98a9e500170700b",
+    "post": "cb13953fba52df534951ac1e52d01915e5bfaaa7c7db44b5fd579c9193343ac4"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-routes.ts",
+    "state": "clean",
+    "pre": "50faa9b83dd17be2d9cf2b70442bad28a9561ad2769c16999e256704a2580c44",
+    "post": "8073660dc577a6b8ea49d45b696722258a3c28dc044c33f7415460d739da051b"
+  },
+  {
+    "path": "apps/gateway/src/gateway/personal-saydo-event-http.ts",
+    "state": "add",
+    "pre": null,
+    "post": "dc73f9c62300bb9b3f859f775cbbb03542223574a2d6e4a43414235bbc942941"
+  },
+  {
+    "path": "apps/gateway/src/gateway.ts",
+    "state": "clean",
+    "pre": "9c63da4bd9000e78502a66c8774efea86859a14901843c82a49c0aa9fd42ad35",
+    "post": "75a98d19964e5837879a866d5a192890fafa97198e9e9845ff6a7096e25b5998"
+  },
+  {
+    "path": "apps/web/src/owner/main.tsx",
+    "state": "clean",
+    "pre": "48dab2627aa514e484df1e569f44e8852d5345535ef264d0003cf73d11d428e4",
+    "post": "2e3c37dd82a8b620862038c3049b7daf106ab07e996643cf3325bc3e57b23e82"
+  },
+  {
+    "path": "apps/web/src/owner/personal-cases.tsx",
+    "state": "clean",
+    "pre": "7c4c6af9acf3a1f6e499e21a909f4735b81f89f609f59fda137ce5abb7e8cef4",
+    "post": "368a8629dbcb9ded19bf347807ff607535d271aa2d55c3d5551b71583c1ac239"
+  },
+  {
+    "path": "apps/web/src/owner/personal-saydo-events.tsx",
+    "state": "add",
+    "pre": null,
+    "post": "4080e6f37d6f81b78719b067549185336db2b906639a965cdb76dbe4ff419276"
+  },
+  {
+    "path": "apps/web/src/owner/responses.ts",
+    "state": "clean",
+    "pre": "69f12d0634552837d35397ae3d482c9c778b5445b0aa3d5ebca1efc61295da5a",
+    "post": "e79384e3bb8630e434686d7e56724f7646365730a343f790dc0ccb3cb10d15ca"
+  },
+  {
+    "path": "apps/web/src/owner/workspace-records.tsx",
+    "state": "clean",
+    "pre": "b93acf81bce475124c7e81dfcacd38315031fc29788eff73487d3e49a2d0ca86",
+    "post": "f7f940f97ef0741295871157533084483da67feb33d0e00a9a25ee254adb1ed7"
+  },
+  {
+    "path": "docs/contracts/owner/personal-saydo-events.schema.json",
+    "state": "add",
+    "pre": null,
+    "post": "84a36bac05aae0dbc6340398c6e06bf2a17a4c1edc47f518c983f69cc872150b"
+  },
+  {
+    "path": "docs/contracts/owner/personal-workspace-history.schema.json",
+    "state": "clean",
+    "pre": "efd347c237876b60ab2f1633a411ce9012f9352652d9b59a115f2c962979c92b",
+    "post": "f62a447eeca1d82f6f5f1f3e70137d92ed52decf08c378ce44288c0c044193b1"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-saydo-events.schema.json",
+    "state": "add",
+    "pre": null,
+    "post": "84a36bac05aae0dbc6340398c6e06bf2a17a4c1edc47f518c983f69cc872150b"
+  },
+  {
+    "path": "protocol/docs/contracts/owner/personal-workspace-history.schema.json",
+    "state": "clean",
+    "pre": "efd347c237876b60ab2f1633a411ce9012f9352652d9b59a115f2c962979c92b",
+    "post": "f62a447eeca1d82f6f5f1f3e70137d92ed52decf08c378ce44288c0c044193b1"
+  },
+  {
+    "path": "protocol/src/owner-contracts.ts",
+    "state": "resolved-preserve-both",
+    "pre": "1717f4eb61af9b7c59c1f136832137821e0632e5c9797cc7a090c84fe366132a",
+    "post": "7c9e3a56ba962e48ae99228016ba761d4cda2ac0bbac87c2163413f4ab353f32"
+  },
+  {
+    "path": "protocol/src/owner-schema-runtime.ts",
+    "state": "resolved-preserve-both",
+    "pre": "b4d7cae3b28956f7ed56295a461626880aaf33d9bb98f70a7f87ce088e1a4800",
+    "post": "72b3fc075b8581dab2d67eaba6bec47a219856489aeb5b08bfc8c6f5b2c42b9d"
+  },
+  {
+    "path": "protocol/src/personal-workspace.ts",
+    "state": "clean",
+    "pre": "75cfb7fa9f1d3dfe8a464d1059bc8993e647f0955d48125305ec96ed7675c588",
+    "post": "7c6d7f6c1779cd4e5560e3a8f15380eaf9709f91f7341fa9dec93000e4335734"
+  },
+  {
+    "path": "protocol/src/types.ts",
+    "state": "clean",
+    "pre": "5d796d32a0922b9a8db0e0266414d98b96b29af12c4095fbca16d48b2bcb9249",
+    "post": "20ce5c694516560210447a7447f03d74328d1797666643eac971615354368d46"
+  },
+  {
+    "path": "scripts/api-index.ts",
+    "state": "clean",
+    "pre": "ae15d1c0567432e80d0c54f5b20c54636219e9ffa89c1e9c9c2a53a930d53943",
+    "post": "97c385e318dc4d6e2a1c3957439fed8c795e54363628df915e035bcc3cba209d"
+  }
+]

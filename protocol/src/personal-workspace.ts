@@ -1,3 +1,4 @@
+import type {PersonalSaydoEventObservation} from "./personal-saydo-events.js";
 import type {PersonalCase,PersonalHumanRequest,PersonalMandate,PersonalObligation,PersonalRecord,PersonalWriteBoundary} from "./personal-node.js";
 
 export interface PersonalWorkspaceScope extends PersonalWriteBoundary {
@@ -10,7 +11,7 @@ interface WorkspaceEventBase {
 export type PersonalWorkspaceEvent=WorkspaceEventBase & (
   {domain:"record";body:PersonalRecord}|{domain:"case";body:PersonalCase}|
   {domain:"obligation";body:PersonalObligation}|{domain:"mandate";body:PersonalMandate}|
-  {domain:"human";body:PersonalHumanRequest}
+  {domain:"human";body:PersonalHumanRequest}|{domain:"saydo";body:{observation:PersonalSaydoEventObservation;quarantined:boolean}}
 );
 export interface PersonalWorkspaceHistoryPage {
   scope:PersonalWorkspaceScope;events:PersonalWorkspaceEvent[];nextCursor:string|null;scanned:number;

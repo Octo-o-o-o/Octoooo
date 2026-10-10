@@ -1,5 +1,11 @@
+import {personalArtifactsHttp} from "./personal-artifacts-http.js";
+import type {PersonalArtifacts} from "../adapters/sqlite/personal-artifacts.js";
+import {personalSaydoEventHttp} from './personal-saydo-event-http.js';
+import type {PersonalAttention} from "../adapters/sqlite/personal-attention.js";
+import {personalAttentionHttp} from "./personal-attention-http.js";
 import type {SaydoLocalServices} from "../adapters/saydo/connection-runtime.js";
 import {personalSaydoHttp} from "./personal-saydo-http.js";
+import {personalOpenClawHttp} from "./personal-openclaw-http.js";
 import {personalOpenCodeHttp} from "./personal-opencode-http.js";
 import {personalClaudeHttp} from "./personal-claude-http.js";
 import {personalOnboardingHttp} from "./personal-onboarding-http.js";
@@ -41,6 +47,8 @@ import { personalHttpRoutes } from "./personal-routes.js";
 
 /** Owner-only entrypoint. Existing device QueryGrants confer no personal-vault access. */
 export async function personalHttp(method: string, url: URL, context: {
+  artifacts?:PersonalArtifacts|null;
+  attention?:PersonalAttention|null;
   productConnections?:PersonalProductConnections|null;
   connectionTrials?:PersonalConnectionTrials|null;
   connections?:PersonalConnections|null;
@@ -62,9 +70,13 @@ export async function personalHttp(method: string, url: URL, context: {
   const vault = context.vault;
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
+  if(path==="artifacts")return personalArtifactsHttp(method,url,{...context,artifacts:context.artifacts??null});
+  if(path==="attention-policy"||path==="attention-inbox")return personalAttentionHttp(method,url,{...context,attention:context.attention??null});
   if(path==="product-connections")return personalProductConnectionsHttp(method,url,{...context,products:context.productConnections??null});
+  if(path==="openclaw-invocations")return personalOpenClawHttp(method,url,{...context,invocations:context.human?.openclaw?.invocations??null,managed:context.human?.openclaw?.managed??null});
   if(path==="opencode-invocations")return personalOpenCodeHttp(method,url,context);
   if(path==="claude-invocations")return personalClaudeHttp(method,url,context);
+  if(path==="saydo-events"){context.response.setHeader("Cache-Control","no-store");if(!context.saydo?.events)throw new HttpError(503,"本节点事件接收未配置");return personalSaydoEventHttp(method,url,{...context,events:context.saydo.events,vault});}
   if(path==="connections/saydo"){context.response.setHeader("Cache-Control","no-store");if(!context.saydo)throw new HttpError(503,"此节点未配置本机SayDo受管接入");return personalSaydoHttp(method,url,{...context,...context.saydo});}
   if(path==="connections"){if(!context.connections)throw new HttpError(503,"本节点未配置受管连接 profile");return personalConnectionsHttp(method,url,{...context,connections:context.connections});}
   if(path==="onboarding"||path==="onboarding-trials")return personalOnboardingHttp(method,url,{...context,onboarding:context.onboarding??null});

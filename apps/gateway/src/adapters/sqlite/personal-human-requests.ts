@@ -7,7 +7,7 @@ import type {PersonalVault} from "./personal-vault.js";
 import type {HumanRequest} from "./human-request-types.js";
 import {ClientError} from "../../modules/shared/client-error.js";
 /** Only an authenticated managed connector broker can create these bindings; HTTP never accepts them. */
-export type HumanSourceBinding = {registrationId:string;spaceId:string;caseId:string;ownerId:string;instanceEpoch:string}&({protocol?:"codex-app-server";threadId:string}|{protocol:"acp-v1";nativeSessionId:string}|{protocol:"claude-agent-sdk";nativeSessionId:string}|{protocol:"opencode-server";nativeSessionId:string});
+export type HumanSourceBinding = {registrationId:string;spaceId:string;caseId:string;ownerId:string;instanceEpoch:string}&({protocol?:"codex-app-server";threadId:string}|{protocol:"acp-v1";nativeSessionId:string}|{protocol:"claude-agent-sdk";nativeSessionId:string}|{protocol:"opencode-server";nativeSessionId:string}|{protocol:"openclaw-gateway";nativeSessionKey:string});
 export class PersonalHumanRequests {
  constructor(private db:Database.Database,private vault:PersonalVault){if(!vault.usesDatabase(db))throw new Error("HumanRequest and vault must share database");}
  usesDatabase(db:Database.Database){return this.db===db;}
@@ -42,7 +42,11 @@ export class PersonalHumanRequests {
  observe(binding:HumanSourceBinding,native:NativeHumanRequest):HumanRequest{
   return this.vault.withObservedTime(time=>this.db.transaction(()=>{
    const status=this.vault.status();this.vault.attachmentScope(binding.spaceId);const c=this.vault.caseDispatchState(binding.spaceId,binding.caseId);
-   if(!c||binding.ownerId!==status.ownerId||binding.instanceEpoch!==native.ref.instanceEpoch||humanBindingSession(binding)!==nativeHumanSession(native.ref)||(binding.protocol??"codex-app-server")!==(native.ref.protocol??"codex-app-server")||(native.method==="session/request_permission")!==(native.ref.protocol==="acp-v1")||(native.method==="can_use_tool")!==(native.ref.protocol==="claude-agent-sdk")||(["permission.v2.asked","question.v2.asked"].includes(native.method))!==(native.ref.protocol==="opencode-server")||!binding.registrationId||binding.registrationId.length>128)throw new ClientError("原生请求登记与事项不一致",409);
+   if(!c||binding.ownerId!==status.ownerId||binding.instanceEpoch!==native.ref.instanceEpoch||humanBindingSession(binding)!==nativeHumanSession(native.ref)||(binding.protocol??"codex-app-server")!==(native.ref.protocol??"codex-app-server")||(native.method==="session/request_permission")!==(native.ref.protocol==="acp-v1")||(native.method==="can_use_tool")!==(native.ref.protocol==="claude-agent-sdk")||(["permission.v2.asked","question.v2.asked"].includes(native.method))!==(native.ref.protocol==="opencode-server")||(native.method==="exec.approval.requested")!==(native.ref.protocol==="openclaw-gateway")||!binding.registrationId||binding.registrationId.length>128)throw new ClientError("原生请求登记与事项不一致",409);
+   const sourceExpiry=native.ref.protocol==="openclaw-gateway"?native.params.expiresAtMs:null;
+   if(native.ref.protocol==="openclaw-gateway"&&(!Number.isSafeInteger(sourceExpiry)||(sourceExpiry as number)<0||native.state==="pending"&&(sourceExpiry as number)<=time))throw new ClientError("OpenClaw原生请求已经过期或期限无效",409);
+   const expiresAt=typeof sourceExpiry==="number"?Math.min(time+600000,sourceExpiry):time+600000;
+   const expiryOrigin=typeof sourceExpiry==="number"&&sourceExpiry<=time+600000?"source" as const:"local_cap" as const;
    const sourceIdentity=JSON.stringify(nativeHumanSourceIdentity(binding.registrationId,native.ref));this.vault.assertHumanSourceNotErased(binding.registrationId,sourceIdentity);
    const sourceKey=this.vault.attachmentCursor(sourceIdentity);
    const row=this.db.prepare("SELECT id,erased FROM personal_human_requests WHERE source_key=?").get(sourceKey) as {id:string;erased:number}|undefined;
@@ -54,11 +58,11 @@ export class PersonalHumanRequests {
     if(native.state!=="pending"||native.ref.revision!==value.native.ref.revision){
      this.db.prepare("UPDATE personal_dispatches SET state=CASE WHEN state='pending' THEN 'cancelled' WHEN state='admitted' THEN 'unknown' ELSE state END,revision=revision+1,updated_at=? WHERE id IN(SELECT dispatch_id FROM personal_human_attempts WHERE request_id=?) AND state IN('pending','admitted')").run(time,value.id);
     }
-    value.native=structuredClone(native);value.revision++;value.updatedAt=time;value.remoteState={state:native.state==="cleared"?"resolved":native.state==="unknown"?"unknown":"pending",origin:"native",result:native.outcome};
+    value.expiresAt=Math.min(value.expiresAt,expiresAt);if(expiryOrigin==="source"&&expiresAt<=value.expiresAt)value.expiryOrigin="source";value.native=structuredClone(native);value.revision++;value.updatedAt=time;value.remoteState={state:native.state==="cleared"?"resolved":native.state==="unknown"?"unknown":"pending",origin:"native",result:native.outcome};
     // Preserve local decision even when another native client wins; cleared alone never confirms consumption.
     this.write(value,"human.source_updated",time);return value;
    }
-   const value:HumanRequest={id:randomUUID(),ownerId:binding.ownerId,sourceRegistrationId:binding.registrationId,caseId:binding.caseId,spaceId:binding.spaceId,revision:1,native:structuredClone(native),localDecision:null,attention:{read:false,later:false},attempts:[],remoteState:{state:native.state==="cleared"?"resolved":native.state==="unknown"?"unknown":"pending",origin:"native",result:native.outcome},createdAt:time,updatedAt:time,expiresAt:time+600000,expiryOrigin:"local_cap"};
+   const value:HumanRequest={id:randomUUID(),ownerId:binding.ownerId,sourceRegistrationId:binding.registrationId,caseId:binding.caseId,spaceId:binding.spaceId,revision:1,native:structuredClone(native),localDecision:null,attention:{read:false,later:false},attempts:[],remoteState:{state:native.state==="cleared"?"resolved":native.state==="unknown"?"unknown":"pending",origin:"native",result:native.outcome},createdAt:time,updatedAt:time,expiresAt,expiryOrigin};
    this.db.prepare("INSERT INTO personal_human_requests(id,case_id,space_id,source_key,source_registration_id,revision,object_id,erased,source_key_id) VALUES(?,?,?,?,?,1,?,0,?)").run(value.id,value.caseId,value.spaceId,sourceKey,binding.registrationId,`human:${value.id}`,this.vault.attachmentKeyGeneration());this.write(value,"human.observed",time);return value;
   }).immediate());
  }

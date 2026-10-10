@@ -1,4 +1,10 @@
+import type {PersonalArtifacts} from "./adapters/sqlite/personal-artifacts.js";
+import type {PersonalAttention} from "./adapters/sqlite/personal-attention.js";
 import type {SaydoLocalServices} from "./adapters/saydo/connection-runtime.js";
+import type {LinuxOpenClawConnections} from './gateway/personal-openclaw-linux.js';
+import type {ManagedOpenClawInvocations,OpenClawHostScopePort} from "./gateway/personal-openclaw-managed.js";
+import type {PersonalProviderMedia} from "./adapters/sqlite/personal-provider-media.js";
+import type {PersonalDeviceMedia} from "./adapters/sqlite/personal-device-media.js";
 import {PersonalDevicePush} from "./gateway/personal-device-push.js";
 import type {PersonalDeviceInput} from "./gateway/personal-device-input.js";
 import type {PersonalDeviceAccess} from "./adapters/sqlite/personal-device-access.js";
@@ -145,7 +151,8 @@ export class Gateway {
   private personalControlledCodex:ControlledLinuxConnections|null=null;
   private personalAcpRuntime:OwnedAcpConnections|null=null;
   private personalOpenCodeRuntime:OwnedOpenCodeConnections|LinuxOpenCodeConnections|null=null;
-  private personalOpenClawRuntime:OpenClawConnections|null=null;
+  private personalOpenClawRuntime:OpenClawConnections|LinuxOpenClawConnections|null=null;
+  private personalOpenClawManaged:ManagedOpenClawInvocations|null=null;
   private personalOpenCodeManaged:ManagedOpenCodeInvocations|null=null;
   private personalClaudeManaged:ManagedClaudeInvocations|null=null;
   private personalClaudeRuntime:OwnedClaudeConnections|null=null;
@@ -154,9 +161,13 @@ export class Gateway {
   private personalMcpOAuthHttp:PersonalMcpOAuthHttp|null=null;
   private personalData: PersonalDataAccess | null = null;
   private personalMandates: PersonalMandates | null = null;
+  private personalArtifacts:PersonalArtifacts|null=null;
+  private personalAttention:PersonalAttention|null=null;
   private personalHuman:PersonalHumanRuntime|null=null;
   private personalCases: PersonalCases | null = null;
   private personalDeviceInput: PersonalDeviceInput | null = null;
+  private personalProviderMedia: PersonalProviderMedia | null = null;
+  private personalDeviceMedia: PersonalDeviceMedia | null = null;
   private personalDeviceAccess: PersonalDeviceAccess | null = null;
   private personalWorkspace: PersonalWorkspace | null = null;
   private personalOnboarding: PersonalOnboarding | null = null;
@@ -257,6 +268,7 @@ export class Gateway {
   ]);
 
   private readonly opencodeScopes:OpenCodeHostScopePort|undefined;
+  private readonly openclawScopes:OpenClawHostScopePort|undefined;
   private readonly claudeScopes:ClaudeExecutionScopePort|undefined;
   private readonly localProtectionHost: AuthenticatedDesktopHost | null;
   constructor(
@@ -264,6 +276,7 @@ export class Gateway {
     dependencies: {
       claudeScopes?:ClaudeExecutionScopePort;
       opencodeScopes?:OpenCodeHostScopePort;
+      openclawScopes?:OpenClawHostScopePort;
       localProtectionHost?: AuthenticatedDesktopHost | null;
       transport?: "node" | "fastify";
       consumptionReader?: ConsumptionReader;
@@ -275,7 +288,7 @@ export class Gateway {
       journalHooks?: EventJournalHooks;
     } = {},
   ) {
-    this.claudeScopes=dependencies.claudeScopes;this.opencodeScopes=dependencies.opencodeScopes;
+    this.claudeScopes=dependencies.claudeScopes;this.opencodeScopes=dependencies.opencodeScopes;this.openclawScopes=dependencies.openclawScopes;
     this.localProtectionHost = dependencies.localProtectionHost ?? null;
     this.feishuFactory = dependencies.feishuFactory;
     this.consumptionReader = dependencies.consumptionReader;
@@ -316,9 +329,12 @@ export class Gateway {
       get personalMcpOAuthHttp(){return runtime().personalMcpOAuthHttp;},
       get personalData() { return runtime().personalData; },
       get personalMandates() { return runtime().personalMandates; },
+      get personalArtifacts(){return runtime().personalArtifacts;},
+      get personalAttention(){return runtime().personalAttention;},
       get personalHuman() {return runtime().personalHuman;},
       get personalCases() { return runtime().personalCases; },
       get personalDeviceInput() { return runtime().personalDeviceInput; },
+      get personalDeviceMedia() { return runtime().personalDeviceMedia; },
       get personalDeviceAccess() { return runtime().personalDeviceAccess; },
       get personalWorkspace() { return runtime().personalWorkspace; },
       get personalOnboarding() { return runtime().personalOnboarding; },
@@ -455,7 +471,7 @@ export class Gateway {
       );
       this.journal = journal;
       journal.reconcileJsonl();
-      const services = composeServices(this.config, store, journal, this.providers, (device, project, request) => this.feishu?.canDispatch(device, project.id, request) ?? false, this.localProtectionHost,this.claudeScopes,this.opencodeScopes);
+      const services = composeServices(this.config, store, journal, this.providers, (device, project, request) => this.feishu?.canDispatch(device, project.id, request) ?? false, this.localProtectionHost,this.claudeScopes,this.opencodeScopes,this.openclawScopes);
       this.activitiesInternal = services.activities;
       this.routingInternal = services.routing;
       this.authorizationInternal = services.authorization;
@@ -470,8 +486,9 @@ export class Gateway {
       this.personalLocalUnlock = services.personalLocalUnlock;
       this.personalAttachments = services.personalAttachments;
       this.personalDispatch = services.personalDispatch;
-      this.personalClaudeRuntime=services.personalClaudeRuntime;this.personalClaudeManaged=services.personalClaudeManaged;this.personalOpenCodeManaged=services.personalOpenCodeManaged;
-      this.personalProductConnections=services.personalProductConnections;this.personalOpenClawRuntime=services.personalOpenClawRuntime;this.personalOpenCodeRuntime=services.personalOpenCodeRuntime;this.personalAcpRuntime=services.personalAcpRuntime;this.personalConnectionTrials=services.personalConnectionTrials;this.personalConnections=services.personalConnections;this.personalSaydo=services.personalSaydo;this.personalConnectionsRuntime=services.personalConnectionsRuntime;this.personalControlledCodex=services.personalControlledCodex;
+      this.personalClaudeRuntime=services.personalClaudeRuntime;this.personalClaudeManaged=services.personalClaudeManaged;this.personalOpenCodeManaged=services.personalOpenCodeManaged;this.personalOpenClawManaged=services.personalOpenClawManaged;
+      this.personalProductConnections=services.personalProductConnections;this.personalOpenClawRuntime=services.personalOpenClawRuntime;this.personalOpenCodeRuntime=services.personalOpenCodeRuntime;this.personalAcpRuntime=services.personalAcpRuntime;this.personalConnectionTrials=services.personalConnectionTrials;this.personalConnections=services.personalConnections;this.personalConnectionsRuntime=services.personalConnectionsRuntime;this.personalControlledCodex=services.personalControlledCodex;
+      this.personalSaydo=services.personalSaydo;
       this.personalMcpHttp=services.personalMcpHttp;this.personalMcpIdentity=services.personalMcpIdentity;this.personalMcpConsumer=services.personalMcpConsumer;this.personalMcpOAuthHttp=services.personalMcpOAuthHttp;
       this.personalData = services.personalData;
     this.personalMandates = services.personalMandates;
@@ -479,7 +496,11 @@ export class Gateway {
       this.personalWorkspace = services.personalWorkspace;
       this.personalDeviceAccess = services.personalDeviceAccess;
       this.personalDeviceInput = services.personalDeviceInput;
+      this.personalProviderMedia = services.personalProviderMedia;
+      this.personalDeviceMedia = services.personalDeviceMedia;
       this.personalOnboarding = services.personalOnboarding;
+      this.personalArtifacts=services.personalArtifacts;
+      this.personalAttention=services.personalAttention;this.personalAttention.start();
       this.personalHuman=services.personalHuman;this.personalHuman.start(services.personalDispatch);
       this.sourceDeliveries = composeSourceDeliveries(this.config, store, this.activities, this.authorization, this.providers, async (activity, event) => {
         await this.activityDelivery().deliver({ changed: true, activity, event });
@@ -770,9 +791,10 @@ export class Gateway {
 
   private async stopServices(errors: unknown[]): Promise<void> {
     const saydo=this.personalSaydo;this.personalSaydo=null;
-    const connections=this.personalConnections,controlledCodex=this.personalControlledCodex,codex=this.personalConnectionsRuntime,acp=this.personalAcpRuntime,opencode=this.personalOpenCodeRuntime,openclaw=this.personalOpenClawRuntime,claude=this.personalClaudeRuntime,claudeManaged=this.personalClaudeManaged,opencodeManaged=this.personalOpenCodeManaged;
-    this.personalControlledCodex=null;this.personalClaudeRuntime=null;this.personalClaudeManaged=null;this.personalOpenCodeManaged=null;this.personalConnections=null;this.personalConnectionsRuntime=null;this.personalAcpRuntime=null;this.personalOpenCodeRuntime=null;this.personalOpenClawRuntime=null;this.personalConnectionTrials=null;this.personalProductConnections=null;
+    const connections=this.personalConnections,controlledCodex=this.personalControlledCodex,codex=this.personalConnectionsRuntime,acp=this.personalAcpRuntime,opencode=this.personalOpenCodeRuntime,openclaw=this.personalOpenClawRuntime,claude=this.personalClaudeRuntime,claudeManaged=this.personalClaudeManaged,opencodeManaged=this.personalOpenCodeManaged,openclawManaged=this.personalOpenClawManaged;
+    this.personalControlledCodex=null;this.personalClaudeRuntime=null;this.personalClaudeManaged=null;this.personalOpenCodeManaged=null;this.personalOpenClawManaged=null;this.personalConnections=null;this.personalConnectionsRuntime=null;this.personalAcpRuntime=null;this.personalOpenCodeRuntime=null;this.personalOpenClawRuntime=null;this.personalConnectionTrials=null;this.personalProductConnections=null;
     await this.cleanupStep(errors,()=>connections?.dispose());
+    await this.cleanupStep(errors,async()=>{await saydo?.events?.dispose();});
     await this.cleanupStep(errors,async()=>{await saydo?.runtime.dispose();});
     await this.cleanupStep(errors,async()=>{await codex?.dispose();});
     await this.cleanupStep(errors,async()=>{await controlledCodex?.dispose();});
@@ -782,14 +804,18 @@ export class Gateway {
     await this.cleanupStep(errors,async()=>{await claude?.dispose();});
     await this.cleanupStep(errors,async()=>{await claudeManaged?.dispose();});
     await this.cleanupStep(errors,async()=>{await opencodeManaged?.dispose();});
+    await this.cleanupStep(errors,async()=>{await openclawManaged?.dispose();});
     await this.cleanupStep(errors,()=>{const http=this.personalMcpHttp;this.personalMcpHttp=null;http?.dispose();const identity=this.personalMcpIdentity;this.personalMcpIdentity=null;this.personalMcpOAuthHttp=null;this.personalMcpConsumer=null;identity?.dispose();});
     await this.cleanupStep(errors, () => { this.personalLocalUnlock?.dispose?.(); });
+    this.personalArtifacts=null;
+    await this.cleanupStep(errors,async()=>{this.personalAttention?.dispose();this.personalAttention=null;});
     await this.cleanupStep(errors,async()=>{const human=this.personalHuman;this.personalHuman=null;await human?.dispose();});
     await this.cleanupStep(errors, () => { const exporter = this.personalExport; this.personalExport = null; exporter?.dispose(); });
     await this.cleanupStep(errors, async () => { const attachments = this.personalAttachments; this.personalAttachments = null; await attachments?.dispose(); });
     await this.cleanupStep(errors, () => {
       const personal = this.personal;
-      this.personalDeviceInput = null; this.personalDeviceAccess = null; this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalWorkspace = null; this.personalOnboarding = null; this.personalData = null;this.personalMandates = null; this.personalImport = null; this.personalRotation = null; this.personalLocalUnlock = null;
+      this.personalProviderMedia?.dispose();this.personalProviderMedia=null;
+      this.personalDeviceMedia?.dispose(); this.personalDeviceMedia = null; this.personalDeviceInput = null; this.personalDeviceAccess = null; this.personal = null; this.personalDispatch = null; this.personalCases = null; this.personalWorkspace = null; this.personalOnboarding = null; this.personalData = null;this.personalMandates = null; this.personalImport = null; this.personalRotation = null; this.personalLocalUnlock = null;
       personal?.dispose();
     });
     errors.push(...await this.workers.stop());
@@ -854,7 +880,9 @@ export class Gateway {
       intervalMs: 300_000,
       timeoutMs: 90_000,
       staleMs: 900_000,
-      official: true,
+      // Embedded/isolated Gateways without a quota config must not discover
+      // host accounts. Normal CLI startup supplies its explicit parsed config.
+      official: false,
       claudeUsageFile: null,
     };
     // 未配置采样命令时也创建 sampler，projection 才能如实报告 configured:false

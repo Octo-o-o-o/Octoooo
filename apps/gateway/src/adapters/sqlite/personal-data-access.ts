@@ -1,3 +1,5 @@
+import {ownedProviderMediaBinding} from '../../modules/shared/owned-provider-media.js';
+import {validateAttachmentSubjects,type DataAttachmentAuthority,type DataAttachmentSubject} from "../../modules/shared/personal-data-media.js";
 import {canonicalMcpUrl} from "../../modules/shared/mcp-oauth-url.js";
 import {PersonalCases} from "./personal-cases.js";
 import type {DataCaseSubject} from "./data-access-types.js";
@@ -24,6 +26,10 @@ type ContextRow = { id: string; space_id: string; case_id: string; object_id: st
 
 /** Personal data permissions, never action authority. All external effects still use PersonalDispatch. */
 export class PersonalDataAccess {
+  private attachmentAuthority:DataAttachmentAuthority|null=null;
+  attachAttachmentAuthority(authority:DataAttachmentAuthority){if(!authority.usesDatabase(this.db)||this.attachmentAuthority&&this.attachmentAuthority!==authority)throw Error("Attachment authority requires fixed same DB");this.attachmentAuthority=authority;}
+  private attachmentSubjects(spaceId:string,value:DataAttachmentSubject[]|undefined){if(value===undefined)return;validateAttachmentSubjects(value);if(!this.attachmentAuthority)throw new ClientError("附件资料权威未装配",422);for(const subject of value){if(!equal(subject,this.attachmentAuthority.current(spaceId,subject)))fail("附件资料身份变化");}}
+
   private candidateIdentity:(McpIdentityPort & {usesDatabase(db:Database.Database):boolean})|null=null;
   attachCandidateIdentity(identity:McpIdentityPort & {usesDatabase(db:Database.Database):boolean}){if(!identity.usesDatabase(this.db)||this.candidateIdentity&&this.candidateIdentity!==identity)throw new Error("Candidate identity must be authoritative and fixed");this.candidateIdentity=identity;}
   candidatePermissions(){if(!this.candidateIdentity)throw new ClientError("真实候选提交连接服务未启用",503);return new PersonalCandidatePermissions(this.db,this.vault,this.candidateIdentity,this.principals,this);}
@@ -95,10 +101,13 @@ export class PersonalDataAccess {
   create(input: DataGrantInput, expected: PersonalWriteBoundary): DataGrant {
     return this.vault.withObservedTime((time, wall) => this.db.transaction(() => {
       this.active(expected); if (wall < time) fail("时钟回拨，拒绝新的资料授权");
-      if (!input || Object.keys(input).some(k => !["clientId","kind","spaceId","caseId","principalId","processingPurpose","recordRevisions","fields","expiresAt","maxUses","maxBytes","caseRequirements"].includes(k)) ||
+      if (!input || Object.keys(input).some(k => !["clientId","kind","spaceId","caseId","principalId","processingPurpose","recordRevisions","fields","expiresAt","maxUses","maxBytes","caseRequirements","attachmentSubjects"].includes(k)) ||
         ![input.clientId, input.spaceId, input.processingPurpose].every(id) || !["processor_read", "recipient_disclosure"].includes(input.kind) ||
         input.caseId !== null && !id(input.caseId) || !integer(input.expiresAt, time + 1) || !integer(input.maxUses, 1) || input.maxUses > 10000 || !integer(input.maxBytes, 1) || input.maxBytes > 16 * 1024 * 1024) throw new ClientError("资料授权范围或预算无效", 400);
-      this.subjectSelection(input.recordRevisions,input.fields,input.caseRequirements);this.casePayload(input.spaceId,input.caseId,input.caseRequirements); this.records(input.spaceId, input.recordRevisions, input.processingPurpose, input.caseId, time);
+      this.attachmentSubjects(input.spaceId,input.attachmentSubjects);
+      if(!(input.attachmentSubjects&&input.recordRevisions&&Object.getPrototypeOf(input.recordRevisions)===Object.prototype&&Object.keys(input.recordRevisions).length===0&&Array.isArray(input.fields)&&input.fields.length===0))this.subjectSelection(input.recordRevisions,input.fields,input.caseRequirements);
+      if(input.attachmentSubjects&&input.attachmentSubjects.reduce((n,s)=>n+s.byteLength,0)>input.maxBytes)throw new ClientError("附件资料超过原授权字节预算",413);
+      this.casePayload(input.spaceId,input.caseId,input.caseRequirements); this.records(input.spaceId, input.recordRevisions, input.processingPurpose, input.caseId, time);
       if (input.caseId) { const c = this.vault.caseDispatchState(input.spaceId, input.caseId); if (!c || !["open", "active", "waiting"].includes(c.state)) fail("事项已停止"); }
       const principal = this.principal(input.principalId), existing = this.db.prepare("SELECT id FROM personal_data_grants WHERE id=?").get(input.clientId);
       if (existing) { const g = this.grant(input.spaceId, input.clientId); const original = { ...g } as Partial<DataGrant>; for (const key of ["id", "revision", "state", "ownerId", "principal", "expected", "createdAt"] as const) delete original[key];
@@ -113,36 +122,38 @@ export class PersonalDataAccess {
       this.audit("data.grant_created", grant.id, 1, time); return grant;
     }).immediate());
   }
-  private valid(spaceId: string, grantId: string, kind: DataGrant["kind"], purpose: string, revisions: Record<string, number>, selected: PersonalDataField[], caseId: string, expiresAt: number, time: number, caseRequirements?:DataCaseSubject): DataGrant {
+  private valid(spaceId: string, grantId: string, kind: DataGrant["kind"], purpose: string, revisions: Record<string, number>, selected: PersonalDataField[], caseId: string, expiresAt: number, time: number, caseRequirements?:DataCaseSubject, attachmentSubjects?:DataAttachmentSubject[]): DataGrant {
     this.tx(); const g = this.grant(spaceId, grantId), row = this.db.prepare("SELECT quarantined FROM personal_data_grants WHERE id=?").get(grantId) as { quarantined: number };
     this.active(g.expected);
     if (g.state !== "active" || row.quarantined || g.kind !== kind || g.processingPurpose !== purpose || g.expiresAt <= time || expiresAt > g.expiresAt || g.caseId !== null && g.caseId !== caseId ||
       !equal(g.principal, this.principal(g.principalId)) || selected.some(f => !g.fields.includes(f)) || Object.entries(revisions).some(([key, version]) => g.recordRevisions[key] !== version)) fail("资料授权主体、字段、用途、版本或期限不匹配");
     if(caseRequirements!==undefined&&(!g.caseRequirements||g.caseRequirements.revision!==caseRequirements.revision||caseRequirements.fields.some(f=>!g.caseRequirements!.fields.includes(f))))fail("事项读取或披露范围不匹配");
+    this.attachmentSubjects(spaceId,attachmentSubjects);
+    if(attachmentSubjects!==undefined&&(!g.attachmentSubjects||attachmentSubjects.some(subject=>!g.attachmentSubjects!.some(allowed=>equal(allowed,subject)))))fail("附件读取或披露范围不匹配");
     this.casePayload(spaceId,caseId,caseRequirements);this.records(spaceId, revisions, purpose, caseId, time); return g;
   }
   compile(input: DataCompileInput, expected: PersonalWriteBoundary): DataContextReceipt {
     return this.vault.withObservedTime((time, wall) => this.db.transaction(() => {
       this.active(expected); if (wall < time) fail("时钟回拨，拒绝新的资料编译");
-      if (!input || Object.keys(input).some(k => !["clientId","spaceId","caseId","processorGrantId","disclosureGrantId","recipientId","processingPurpose","recordRevisions","fields","expiresAt","maxBytes","caseRequirements"].includes(k)) ||
-        ![input.clientId,input.spaceId,input.caseId,input.processorGrantId,input.disclosureGrantId,input.recipientId,input.processingPurpose].every(id) || input.clientId.length>120 || !integer(input.expiresAt,time+1) || !integer(input.maxBytes,1) || input.maxBytes>64*1024) throw new ClientError("资料编译范围无效",400);
-      this.subjectSelection(input.recordRevisions,input.fields,input.caseRequirements);const casePayload=this.casePayload(input.spaceId,input.caseId,input.caseRequirements);
-      const processor=this.valid(input.spaceId,input.processorGrantId,"processor_read",input.processingPurpose,input.recordRevisions,input.fields,input.caseId,input.expiresAt,time,input.caseRequirements);
-      const recipient=this.valid(input.spaceId,input.disclosureGrantId,"recipient_disclosure",input.processingPurpose,input.recordRevisions,input.fields,input.caseId,input.expiresAt,time,input.caseRequirements);
+      if (!input || Object.keys(input).some(k => !["clientId","spaceId","caseId","processorGrantId","disclosureGrantId","recipientId","processingPurpose","recordRevisions","fields","expiresAt","maxBytes","caseRequirements","attachmentSubjects"].includes(k)) ||
+        ![input.clientId,input.spaceId,input.caseId,input.processorGrantId,input.disclosureGrantId,input.recipientId,input.processingPurpose].every(id) || input.clientId.length>120 || !integer(input.expiresAt,time+1) || !integer(input.maxBytes,1) || input.maxBytes>(input.attachmentSubjects?16*1024*1024:64*1024)) throw new ClientError("资料编译范围无效",400);
+      this.attachmentSubjects(input.spaceId,input.attachmentSubjects);if(!(input.attachmentSubjects&&input.recordRevisions&&Object.getPrototypeOf(input.recordRevisions)===Object.prototype&&Object.keys(input.recordRevisions).length===0&&Array.isArray(input.fields)&&input.fields.length===0))this.subjectSelection(input.recordRevisions,input.fields,input.caseRequirements);const casePayload=this.casePayload(input.spaceId,input.caseId,input.caseRequirements);
+      const processor=this.valid(input.spaceId,input.processorGrantId,"processor_read",input.processingPurpose,input.recordRevisions,input.fields,input.caseId,input.expiresAt,time,input.caseRequirements,input.attachmentSubjects);
+      const recipient=this.valid(input.spaceId,input.disclosureGrantId,"recipient_disclosure",input.processingPurpose,input.recordRevisions,input.fields,input.caseId,input.expiresAt,time,input.caseRequirements,input.attachmentSubjects);
       // This compiler runs locally; a remote processor needs its own outbound disclosure and authenticated adapter.
       if(processor.principal.id!=="anyvia.local.compiler"||processor.principal.locality!=="local")throw new ClientError("远程处理方必须另经披露与受信适配器，不能由本地编译冒充",422);
       if(recipient.principalId!==input.recipientId)fail("接收方披露授权不匹配");
       const c=this.vault.caseDispatchState(input.spaceId,input.caseId);if(!c||!["open","active","waiting"].includes(c.state)||c.hardConstraintsCount!==0&&!casePayload)fail("事项停止或硬限制尚未编译，拒绝丢弃规则");
       const records=this.records(input.spaceId,input.recordRevisions,input.processingPurpose,input.caseId,time);
-      const payload:DataCompiledContext["payload"]={version:1,purpose:input.processingPurpose,...(casePayload?{caseRequirements:casePayload,effect:"requirements_transfer_only" as const}:{}),records:records.map(r=>({id:r.id,revision:r.revision,values:Object.fromEntries(sorted(input.fields).map(field=>[field,r[field as PersonalDataField]]))}))};
-      const byteLength=Buffer.byteLength(JSON.stringify(payload));if(byteLength>input.maxBytes||byteLength>processor.maxBytes||byteLength>recipient.maxBytes)throw new ClientError("资料或硬规则无法放入允许预算，未裁剪后发送",413);
+      const payload:DataCompiledContext["payload"]={...(input.attachmentSubjects?{attachments:structuredClone(input.attachmentSubjects)}:{}),version:1,purpose:input.processingPurpose,...(casePayload?{caseRequirements:casePayload,effect:"requirements_transfer_only" as const}:{}),records:records.map(r=>({id:r.id,revision:r.revision,values:Object.fromEntries(sorted(input.fields).map(field=>[field,r[field as PersonalDataField]]))}))};
+      const byteLength=Buffer.byteLength(JSON.stringify(payload))+(input.attachmentSubjects?.reduce((n,s)=>n+s.byteLength,0)??0);if(byteLength>input.maxBytes||byteLength>processor.maxBytes||byteLength>recipient.maxBytes)throw new ClientError("资料或硬规则无法放入允许预算，未裁剪后发送",413);
       const old=this.db.prepare("SELECT id FROM personal_data_contexts WHERE id=?").get(input.clientId);
       if(old){const prior=this.context(input.spaceId,input.clientId);if(!equal(prior.payload,payload)||prior.processorGrantId!==processor.id||prior.disclosureGrantId!==recipient.id||prior.expiresAt!==input.expiresAt||prior.caseId!==input.caseId||prior.controlGeneration!==c.controlGeneration||prior.hardConstraintsRevision!==c.hardConstraintsRevision||!equal(prior.recipient,recipient.principal)||!equal(prior.fields,sorted(input.fields))||!equal(prior.expected,expected))fail("编译提交标识内容变化");return this.receipt(prior);}
-      const context:DataCompiledContext={...(input.caseRequirements?{caseRequirements:structuredClone(input.caseRequirements)}:{}),id:input.clientId,spaceId:input.spaceId,caseId:input.caseId,controlGeneration:c.controlGeneration,hardConstraintsRevision:c.hardConstraintsRevision,processorGrantId:processor.id,disclosureGrantId:recipient.id,processorGrantRevision:processor.revision,disclosureGrantRevision:recipient.revision,recipient:recipient.principal,processingPurpose:input.processingPurpose,recordRevisions:structuredClone(input.recordRevisions),fields:[...input.fields].sort(),expected:structuredClone(expected),expiresAt:input.expiresAt,byteLength,digest:dispatchEffectDigest(payload),payload};
+      const context:DataCompiledContext={...(input.attachmentSubjects?{attachmentSubjects:structuredClone(input.attachmentSubjects)}:{}),...(input.caseRequirements?{caseRequirements:structuredClone(input.caseRequirements)}:{}),id:input.clientId,spaceId:input.spaceId,caseId:input.caseId,controlGeneration:c.controlGeneration,hardConstraintsRevision:c.hardConstraintsRevision,processorGrantId:processor.id,disclosureGrantId:recipient.id,processorGrantRevision:processor.revision,disclosureGrantRevision:recipient.revision,recipient:recipient.principal,processingPurpose:input.processingPurpose,recordRevisions:structuredClone(input.recordRevisions),fields:[...input.fields].sort(),expected:structuredClone(expected),expiresAt:input.expiresAt,byteLength,digest:dispatchEffectDigest(payload),payload};
       this.take(processor,byteLength,false);this.vault.writeCaseObject(input.spaceId,`data-context:${context.id}`,1,context);
       this.db.prepare("INSERT INTO personal_data_contexts(id,space_id,case_id,object_id,processor_grant_id,disclosure_grant_id,state) VALUES(?,?,?,?,?,?,'ready')").run(context.id,context.spaceId,context.caseId,`data-context:${context.id}`,processor.id,recipient.id);
       for(const [key,revision]of Object.entries(context.recordRevisions))this.db.prepare("INSERT INTO personal_data_context_records VALUES(?,?,?)").run(context.id,key,revision);
-      this.audit("data.local_processed",context.id,1,time);return this.receipt(context);
+      this.audit(input.attachmentSubjects?"data.media_scope_compiled":"data.local_processed",context.id,1,time);return this.receipt(context);
     }).immediate());
   }
   private receipt(c:DataCompiledContext):DataContextReceipt{
@@ -188,6 +199,7 @@ export class PersonalDataAccess {
     if(!id(spaceId)||!id(contextId))throw new ClientError("资料包标识无效",400);
     this.active(expected);
     const context=this.context(spaceId,contextId);
+    if(context.attachmentSubjects)throw new ClientError("Media context requires the dedicated provider byte writer",422);
     if(!equal(context.expected,expected)||!equal(context.recipient,principal)||!equal(this.principal(principal.id),principal))fail("此资料包未授权给当前安装会话");
     return {dispatchId:`data:${contextId}`,host:{hostId:principal.hostId,connectionId:principal.connectionId}};
   }
@@ -221,6 +233,7 @@ export class PersonalDataAccess {
     if(!dispatch.usesDatabase(this.db))fail("资料与出站必须共享权威数据库");
     return dispatch.createEnqueueAtomic(()=>{
       this.active(expected);const c=this.context(spaceId,contextId);
+      if(c.attachmentSubjects)throw new ClientError("媒体资料须经精确字节与任务最终写闸，不支持通用描述符派发",422);
       const identity={hostId:c.recipient.hostId,connectionId:c.recipient.connectionId,sessionId:c.recipient.sessionId,nativeRequestId:null};
       return {grant:{...identity,spaceId,purpose:c.processingPurpose,recordIds:Object.keys(c.recordRevisions),parameterDigest:c.digest,expiresAt:c.expiresAt,maxCalls:1,maxCostMicros:0,costUnit:"data-delivery-only",caseBinding:{caseId:c.caseId,spaceId,controlGeneration:c.controlGeneration,hardConstraintsRevision:c.hardConstraintsRevision},dataBinding:{contextId}},
         intent:{id:`data:${contextId}`,...identity,recordRevisions:c.recordRevisions,expiresAt:c.expiresAt,maxCostMicros:0,payload:c.payload}};
@@ -230,12 +243,33 @@ export class PersonalDataAccess {
     const row=this.db.prepare("SELECT * FROM personal_data_contexts WHERE id=? AND space_id=?").get(id,spaceId) as ContextRow|undefined;
     if(!row||row.state!=="ready"||row.quarantined&&!allowQuarantined)fail("资料编译包已删除或隔离");
     const item=this.vault.readCaseObject<DataCompiledContext>(spaceId,row.object_id),c=item?.value;
-    if(!c||item!.revision!==1||c.id!==id||c.spaceId!==spaceId||c.caseId!==row.case_id||c.processorGrantId!==row.processor_grant_id||c.disclosureGrantId!==row.disclosure_grant_id||row.object_id!==`data-context:${id}`||c.digest!==dispatchEffectDigest(c.payload)||c.byteLength!==Buffer.byteLength(JSON.stringify(c.payload)))throw new ClientError("资料编译包身份或正文损坏",422);return c;
+    if(!c||item!.revision!==1||c.id!==id||c.spaceId!==spaceId||c.caseId!==row.case_id||c.processorGrantId!==row.processor_grant_id||c.disclosureGrantId!==row.disclosure_grant_id||row.object_id!==`data-context:${id}`||c.digest!==dispatchEffectDigest(c.payload)||c.byteLength!==Buffer.byteLength(JSON.stringify(c.payload))+(c.attachmentSubjects?.reduce((n,s)=>n+s.byteLength,0)??0)||!equal(c.attachmentSubjects??null,c.payload.attachments??null))throw new ClientError("资料编译包身份或正文损坏",422);return c;
+  }
+  /** Final same-Dispatch media handoff; no second reservation or permit consumption. */
+  mediaContextForCompiler(spaceId:string,id:string,caseId:string,subjects:DataAttachmentSubject[],expected:PersonalWriteBoundary,time:number):DataCompiledContext {
+    this.tx();this.active(expected);const c=this.context(spaceId,id);
+    if(c.caseId!==caseId||!c.attachmentSubjects||!equal(c.expected,expected)||!equal(c.attachmentSubjects,subjects)||c.caseRequirements||Object.keys(c.recordRevisions).length||c.fields.length||c.expiresAt<=time)fail("Original media context changed");
+    const p=this.valid(spaceId,c.processorGrantId,"processor_read",c.processingPurpose,c.recordRevisions,c.fields,caseId,c.expiresAt,time,undefined,c.attachmentSubjects),r=this.valid(spaceId,c.disclosureGrantId,"recipient_disclosure",c.processingPurpose,c.recordRevisions,c.fields,caseId,c.expiresAt,time,undefined,c.attachmentSubjects);
+    if(p.revision!==c.processorGrantRevision||r.revision!==c.disclosureGrantRevision||!equal(r.principal,c.recipient))fail("Original media grants changed");
+    return structuredClone(c);
+  }
+  assertProviderMediaHandoff(contextId:string,grant:DispatchGrantInput,dispatchId:string,time:number):void {
+    this.tx();const c=this.validate(contextId,grant,time);if(grant.dataBinding?.kind!=="provider_media_v1"||grant.opencodeInvocationBinding?.invocationId!==dispatchId)fail("Media handoff identity changed");
+    const row=this.db.prepare("SELECT r.context_id,r.grant_id,r.byte_length,r.consumed,d.state,l.context_id linked_context FROM personal_data_reservations r JOIN personal_dispatches d ON d.id=r.dispatch_id JOIN personal_data_context_dispatches l ON l.dispatch_id=r.dispatch_id WHERE r.dispatch_id=?").get(dispatchId) as {context_id:string;grant_id:string;byte_length:number;consumed:number;state:string;linked_context:string}|undefined;
+    if(!row||row.context_id!==c.id||row.linked_context!==c.id||row.grant_id!==c.disclosureGrantId||row.byte_length!==c.byteLength||row.consumed!==1||!["admitted","unknown"].includes(row.state))fail("Media handoff reservation unavailable");
+  }
+  private validateProviderMedia(c:DataCompiledContext,grant:DispatchGrantInput,time:number):DataCompiledContext {
+    const b=grant.dataBinding;if(!b||b.kind!=="provider_media_v1"||!c.attachmentSubjects||c.caseRequirements||Object.keys(c.recordRevisions).length||c.fields.length||!grant.deviceInputBinding||!grant.opencodeInvocationBinding||grant.claudeInvocationBinding||grant.acpInvocationBinding||grant.mandateBinding||grant.humanBinding||grant.connectionTrialBinding)throw new ClientError("Media context requires the exact owned device/provider compiler",422);
+    const p=this.valid(c.spaceId,c.processorGrantId,"processor_read",c.processingPurpose,c.recordRevisions,c.fields,c.caseId,c.expiresAt,time,undefined,c.attachmentSubjects),r=this.valid(c.spaceId,c.disclosureGrantId,"recipient_disclosure",c.processingPurpose,c.recordRevisions,c.fields,c.caseId,c.expiresAt,time,undefined,c.attachmentSubjects),owned=ownedProviderMediaBinding(c.recipient.id),target=owned.modelTarget;
+    if(!target||p.revision!==c.processorGrantRevision||r.revision!==c.disclosureGrantRevision||!equal(c.recipient,r.principal)||b.contextId!==c.id||b.recipientId!==c.recipient.id||b.instanceEpoch!==owned.instanceEpoch||b.nativePayloadDigest!==grant.parameterDigest||b.attachmentDigest!==dispatchEffectDigest(c.attachmentSubjects)||c.attachmentSubjects.some(v=>v.mimeType!=="image/png"&&v.mimeType!=="image/jpeg")||c.expiresAt<=time||grant.expiresAt>c.expiresAt||grant.expiresAt>owned.policy.expiresAt||grant.hostId!==owned.hostId||grant.connectionId!==owned.instanceEpoch||grant.sessionId!==grant.opencodeInvocationBinding.invocationId||grant.nativeRequestId!==null||grant.purpose!=="opencode_prompt"||grant.recordIds.length||grant.maxCalls!==1||grant.maxCostMicros!==target.billing.maxCostMicros||grant.costUnit!=="USD-micro"||!grant.caseBinding||grant.caseBinding.caseId!==c.caseId||grant.caseBinding.spaceId!==c.spaceId||grant.caseBinding.controlGeneration!==c.controlGeneration||grant.caseBinding.hardConstraintsRevision!==c.hardConstraintsRevision)fail("Media effect, current grants or owned recipient changed");
+    return c;
   }
   validate(contextId:string,grant:DispatchGrantInput,time:number):DataCompiledContext{
     this.tx();const c=this.context(grant.spaceId,contextId);this.active(c.expected);
+    if(c.attachmentSubjects)return this.validateProviderMedia(c,grant,time);
+    if(grant.dataBinding?.kind)throw new ClientError("Non-media context cannot use provider media binding",422);
     const currentCase=this.casePayload(c.spaceId,c.caseId,c.caseRequirements);if((!!c.caseRequirements)!==(c.payload.effect==="requirements_transfer_only")||!equal(currentCase??null,c.payload.caseRequirements??null))fail("事项资料正文已变化");
-    const p=this.valid(c.spaceId,c.processorGrantId,"processor_read",c.processingPurpose,c.recordRevisions,c.fields,c.caseId,c.expiresAt,time,c.caseRequirements),r=this.valid(c.spaceId,c.disclosureGrantId,"recipient_disclosure",c.processingPurpose,c.recordRevisions,c.fields,c.caseId,c.expiresAt,time,c.caseRequirements);
+    const p=this.valid(c.spaceId,c.processorGrantId,"processor_read",c.processingPurpose,c.recordRevisions,c.fields,c.caseId,c.expiresAt,time,c.caseRequirements,c.attachmentSubjects),r=this.valid(c.spaceId,c.disclosureGrantId,"recipient_disclosure",c.processingPurpose,c.recordRevisions,c.fields,c.caseId,c.expiresAt,time,c.caseRequirements,c.attachmentSubjects);
     if(p.revision!==c.processorGrantRevision||r.revision!==c.disclosureGrantRevision||!equal(c.recipient,r.principal)||c.expiresAt<=time||grant.expiresAt>c.expiresAt||grant.purpose!==c.processingPurpose||grant.parameterDigest!==c.digest||!equal(sorted(grant.recordIds),sorted(Object.keys(c.recordRevisions)))||!grant.caseBinding||grant.caseBinding.caseId!==c.caseId||grant.caseBinding.spaceId!==c.spaceId||grant.caseBinding.controlGeneration!==c.controlGeneration||grant.caseBinding.hardConstraintsRevision!==c.hardConstraintsRevision||grant.hostId!==c.recipient.hostId||grant.connectionId!==c.recipient.connectionId||grant.sessionId!==c.recipient.sessionId||grant.nativeRequestId!==null)fail("出站资料包、接收方或实际效果不匹配");return c;
   }
   /** Only fixed requirements disclosure; never approval to execute or proof the rules were obeyed. */

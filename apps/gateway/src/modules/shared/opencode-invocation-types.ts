@@ -1,3 +1,5 @@
+import type {DataAttachmentSubject} from "./personal-data-media.js";
+import type {OpenCodePreparedMedia} from "./opencode-media-runtime.js";
 import type {PersonalDeviceInputBinding} from "./personal-device-input-types.js";
 import type {OpenCodeModelTarget} from './opencode-model-target.js';
 import type {PersonalWriteBoundary} from "@anyvia/contracts/types";
@@ -8,7 +10,7 @@ export interface OpenCodeExecutionBinding {
  modelTarget?:OpenCodeModelTarget|null;
  policy:{evidenceId:string;expiresAt:number;readOnly:true;networkDisabled:boolean;networkRecipientDigest?:string;builtInToolsDisabled:true};
 }
-export interface OpenCodeInvocationPayload {operation:"opencode_prompt_v1";prompt:string;maxRequests:1;requestedSessionId:string;requestedMessageId:string}
+export interface OpenCodeInvocationPayload {media?:{contextId:string;subjects:DataAttachmentSubject[];recipientId:string;instanceEpoch:string};operation:"opencode_prompt_v1";prompt:string;maxRequests:1;requestedSessionId:string;requestedMessageId:string}
 export interface OpenCodeInvocationRecord {
  deviceInputBinding?:PersonalDeviceInputBinding;
  id:string;spaceId:string;caseId:string;caseRevision:number;controlGeneration:number;hardConstraintsRevision:number;
@@ -22,7 +24,7 @@ export interface OpenCodeInvocationRuntime {
  binding(spaceId:string,connectionId:string):OpenCodeExecutionBinding;
  /** New native session and prompt writes must each invoke the same consumed Dispatch final guard.
   * Requested IDs are durable intent fields, never evidence of native acceptance. */
- begin(binding:OpenCodeExecutionBinding,dispatchId:string,payload:OpenCodeInvocationPayload,authorizeWrite:(write:()=>void)=>void):void;
+ begin(binding:OpenCodeExecutionBinding,dispatchId:string,payload:OpenCodeInvocationPayload,authorizeWrite:(write:()=>void)=>void,media?:OpenCodePreparedMedia):void;
  interrupt(binding:OpenCodeExecutionBinding,dispatchId:string,authorizeWrite:(write:()=>void)=>void):Promise<void>;
  history(binding:OpenCodeExecutionBinding,dispatchId:string,after:number,signal:AbortSignal):Promise<unknown>;
  inspect(binding:OpenCodeExecutionBinding,dispatchId:string):OpenCodeInvocationRecord["observation"];

@@ -35,7 +35,8 @@ export class PersonalOnboardingSource implements OnboardingSource {
   if(!this.trials||!this.runtime)return result("unavailable","此节点尚未接通该产品的独立试运行服务。");
   const historic=!!trial?.accepted&&trial.observation?.state==="completed"&&trial.observation.expectedMarker&&!trial.observation.truncated&&!!trial.observation.outputDigest&&trial.accepted.threadId===trial.observation.threadId&&trial.accepted.turnId===trial.observation.turnId;
   if(c.diagnostic?.account.state!=="present")return result("authentication_required","继续官方登录或配对；没有读取登录密码，也未自动发起试运行。",historic);
-  if(c.diagnostic.policy.readOnly!==true||c.diagnostic.policy.toolsDisabled!==true||c.diagnostic.policy.networkDisabled!==true||c.state==="incompatible")return result("tool_isolation_unverified","工具隔离待验证，暂不能开始试运行；可保留设置或选择其他已授权目标。",historic);
+  const scoped=c.profileId==="codex-owned-stdio-scoped-linux"&&c.diagnostic.executionScope==="linux_public_empty_v1"&&c.diagnostic.policy.readOnly===true&&c.diagnostic.policy.toolsDisabled===false&&c.diagnostic.policy.networkDisabled===false;
+  if((!scoped&&(c.diagnostic.policy.readOnly!==true||c.diagnostic.policy.toolsDisabled!==true||c.diagnostic.policy.networkDisabled!==true))||c.state==="incompatible")return result("tool_isolation_unverified","工具隔离待验证，暂不能开始试运行；可保留设置或选择其他已授权目标。",historic);
   let binding:ReturnType<ConnectionTrialRuntime["binding"]>;
   try{binding=this.runtime.binding(c);}catch(error){if(!(error instanceof ClientError))throw error;return result("unavailable","当前受管进程或账户未就绪；历史回复不代表当前仍可执行。",historic);}
   if(!currentBoundary||!historic||!trial?.accepted||c.state!=="available"||dispatchEffectDigest(binding)!==dispatchEffectDigest(trial.accepted.binding))return result("trial_required","明确同意本次可能用量后，通过连接中心完成一次真实测试，并重新读取回复与来源。",historic);
