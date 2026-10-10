@@ -25,7 +25,10 @@ data class PersonalInputPermission(val snapshot:String){
   val b=p.getJSONObject("expected");uuid(b.getString("nodeId"));for(k in listOf("authorityEpoch","vaultGeneration","restrictionSequence"))require(b.getLong(k)>=0)
   val t=p.getJSONObject("target");uuid(t.getString("connectionId"));require(t.getString("hostId").length in 1..200&&t.getString("provider") in setOf("claude","opencode")&&t.getLong("connectionRevision")>0&&t.getLong("connectionEpoch")>=0)
   val c=p.getJSONObject("caseScope");uuid(c.getString("caseId"));require(c.getLong("caseRevision")>0&&c.getLong("controlGeneration")>=0&&c.getLong("hardConstraintsRevision")>=0)
-  val cost=p.getJSONObject("perSubmission");require(cost.getInt("maxRequests")==1&&cost.getLong("maxCostMicros")==1000000L&&cost.getString("costUnit")=="prompt-request")
+  val cost=p.getJSONObject("perSubmission");require(cost.getInt("maxRequests")==1&&cost.getLong("maxCostMicros") in 1L..1000000L)
+  val model=t.optJSONObject("modelTarget")
+  if(model!=null){val billing=model.getJSONObject("billing");require(t.getString("provider")=="opencode"&&model.getString("kind")=="anthropic_messages_v1"&&model.getString("providerId")=="anthropic"&&model.getString("modelId")=="claude-haiku-4-5-20251001"&&model.getString("variant")=="default"&&model.getString("origin")=="https://api.anthropic.com"&&model.getString("path")=="/v1/messages"&&model.getString("recipientId").isNotEmpty()&&model.getString("credentialReferenceDigest").matches(Regex("[a-f0-9]{64}"))&&billing.getString("kind")=="api_usd"&&billing.getLong("expiresAt")>now&&billing.getInt("maxRequests")==1&&billing.getInt("maxInputTokens")==200000&&billing.getInt("maxOutputTokens") in 1..64000&&billing.getLong("maxCostMicros")==400000L+5*billing.getInt("maxOutputTokens")&&cost.getString("costUnit")=="USD-micro"&&cost.getLong("maxCostMicros")==billing.getLong("maxCostMicros"))}
+  else require(cost.getLong("maxCostMicros")==1000000L&&cost.getString("costUnit")=="prompt-request")
  }
  companion object{fun uuid(value:String){require(UUID.fromString(value).toString()==value)}}
 }

@@ -344,6 +344,9 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
                 input.permissions.firstOrNull{it.id==selected}?.let{permission->
                     val body=permission.fields();val target=body.getJSONObject("target")
                     Text("${target.getString("provider")} · 事项 ${body.getJSONObject("caseScope").getString("caseId")} · 连接 ${target.getString("connectionId")}",style=MaterialTheme.typography.bodySmall)
+                    val model=body.getJSONObject("target").optJSONObject("modelTarget")
+                    if(model!=null)Text("模型${model.getString("modelId")}；接收方${model.getString("recipientId")}；每次税前USD ${body.getJSONObject("perSubmission").getLong("maxCostMicros")/1000000.0}上限，最多${body.getInt("maxSubmissions")}次；不保证整个账户账单。",style=MaterialTheme.typography.bodySmall)
+                    else
                     Text("每次1个请求，最多${body.getInt("maxSubmissions")}次。金额未知；次数不是货币上限。仅文字，不含资料读取、批准或媒体权限。",style=MaterialTheme.typography.bodySmall)
                     Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=consent,onCheckedChange={consent=it});Text("已核对本次原目标与费用范围")}
                 }
