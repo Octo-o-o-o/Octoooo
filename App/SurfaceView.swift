@@ -279,6 +279,7 @@ struct SurfaceView: View {
         DisclosureGroup("本机草稿与明确授权的任务输入",isExpanded:$inputExpanded) {
             VStack(alignment:.leading,spacing:8) {
                 Text(store.personalInputStatus).font(.caption)
+                PersonalVoiceDraftPane(store:store,onEdit:{inputConsent=false})
                 TextEditor(text:Binding(get:{store.personalInputText},set:{store.editPersonalInput($0);inputConsent=false}))
                     .frame(minHeight:90,maxHeight:140).accessibilityLabel("本机加密文字草稿")
                     .disabled(store.personalInputBusy || store.personalInputHasRequest)
@@ -302,7 +303,7 @@ struct SurfaceView: View {
                 Button("保存并发送一次原请求") {store.submitPersonalInput(permissionID:inputPermission);inputConsent=false}
                     .disabled(!store.connected || !inputConsent || inputPermission.isEmpty || store.personalInputText.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || store.personalInputBusy || store.personalInputHasRequest)
                 if store.personalInputHasRequest {Button("只读核对原请求") {store.reconcilePersonalInput()}.disabled(!store.connected || store.personalInputBusy)}
-                Text("离线可保留草稿；不会自动发送。图片、语音识别和新建事项尚未在此入口接通。手表不提供任务派发。").font(.caption2).foregroundStyle(.secondary)
+                Text("离线可保留草稿；不会自动发送。图片/音频附件、远端转写和新建事项尚未在此入口接通。手表不提供任务派发。").font(.caption2).foregroundStyle(.secondary)
             }.task {store.openPersonalInput()}
         }.padding(12).accessibilityIdentifier("personal-device-input")
         .onChange(of:scenePhase) {_,phase in
