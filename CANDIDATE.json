@@ -1,0 +1,13 @@
+{
+  "upstreamCommit": "c1064f4b8d958a70239075ea23ce5df14cc934c1",
+  "subset": "surfaces/mobile/apple/",
+  "notFullProductCommit": true,
+  "overlay": {
+    "App/SurfaceStore.swift": "f8ece77937d0fc7f7e31334cec84f619c048ddfa8a286a62cce6aefcfe8370c5",
+    "App/SurfaceView.swift": "a01ab7406fd8cf8b9444d190862bb0165901d559863194afaa9c86d75c5167d0",
+    "Tests/OctoCoreTests/EncryptedInputDraftTests.swift": "8ce56cdfc3ee52b2753814b8cbb50a5797ced7b20831f06d4c56a39614cf11c0",
+    "Tests/OctoCoreTests/PersonalSummaryTests.swift": "dfcb23eb91c00bb304c96f5fbb83f77c1a91b136cdf2c92308d97e53a79a3921",
+    "Sources/OctoCore/EncryptedInputDraftStore.swift": "543257226a9e0e841b4f2c2fa1bd29f291984f8ee9da9bc620523d4dc1fbec67",
+    "Sources/OctoCore/PersonalSummaryClient.swift": "f88cc386d0344bd180cd7ddc25d87850cb7a58c7b57eda30ef4c80fdee1ca0f3"
+  }
+}
