@@ -1,0 +1,13 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-peer.test.ts (3 tests) 19ms
+ ✓ test/personal-context-secure-channel.test.ts (9 tests) 265ms
+ ✓ test/personal-context-registry.test.ts (8 tests) 562ms
+
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
+   Start at  11:17:06
+   Duration  3.12s (transform 712ms, setup 5.22s, collect 511ms, tests 846ms, environment 1ms, prepare 354ms)
+
+{"report": "20261010T031704724666Z-secure-channel-boundaries.json", "exitCode": 0, "sourceChanged": false}

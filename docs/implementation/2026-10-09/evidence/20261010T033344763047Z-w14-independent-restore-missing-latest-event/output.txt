@@ -1,0 +1,21 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w14-audit-root-review/missing-event.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w14-audit-root-review/missing-event.test.ts [ artifacts/w14-audit-root-review/missing-event.test.ts ]
+Error: Cannot find module './private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-restore-audit-integrity-fix-frozen-20261010T033053955215Z/overlay/apps/gateway/src/restore-maintenance-journal.ts
+ ❯ artifacts/w14-restore-audit-integrity-fix-frozen-20261010T033053955215Z/overlay/apps/gateway/src/restore-maintenance-journal.ts:4:1
+
+ ❯ artifacts/w14-audit-root-review/missing-event.test.ts:8:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  11:33:49
+   Duration  330ms (transform 70ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+

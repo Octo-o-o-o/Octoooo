@@ -3,7 +3,7 @@
 本次唯一实施入口：`docs/plan/2026-10-09-complete-implementation/START-HERE.md`。
 开始日期：2026-10-09。状态：in_progress。尚未形成 RC、未整体验收、未上线。
 
-最新增量（2026-10-10 11:10）：W09/W13/W14原正式接线126文件已保存源码提交f58d5bb；整仓gate第二轮2124通过/1失败/3跳过，private-fs缺env启动10秒偶发超时仍未定位，未放宽门禁。W10登记代码207e730/证据9382dd8与基础阶段均已保存可恢复bundle；37联合测试与两路独立原时钟反例1+1复验通过，受保护传输未接通。OpenCode Linux26冻结候选ec5bad…独立复查新增LIFE-01：pending acquire期间dispose过早返回及cleanup错误未传播，原红保留、作者正在独立增量修复，不先合并候选。原生DeviceInput真实HTTP/Dispatch接线与升级组合选择继续开发验证。W00—W17仍未完成，无RC、统一验收或上线；三消费产品真实能力验收各自保留阻塞。
+最新增量（2026-10-10 11:50）：Linux OpenCode模型范围/精确收费接线、生命周期修复与恢复日志完整性共31文件已提交6b18e78；正式types/lint、30服务、6浏览器及11恢复回归通过，整仓gate正在运行。独立恢复反例证明缺失最新事件可错误回落旧terminal，已修复并原反例复验通过。W10传输原语代码e80a12f、证据801b160已分开提交并保存bundle；最终109平台/21联合检查通过，两路独立审查修复握手期限缺陷。受保护传输尚未接入双产品业务。原private-fs缺env启动10秒偶发超时未定位，不由局部绿关闭。移动精确费用授权、OpenClaw任务接线与升级组合配置继续实施。W00—W17仍未完成，无RC、统一验收或上线；三消费产品真实能力验收各自保留阻塞。
 
 ## 恢复与基线
 
@@ -294,3 +294,10 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - W09 OpenCode官方1.18.35（源码tag53d1eabb、真实exe SHA83567c13cc5e361ded7e48351cb024cd4503285960d82c30fc585194da46d757）空私有环境health/schema实际通过，未认证schema401；实际OpenAPI162路径SHA46db986090aae41846cd6dbe16225a1d883f0bbcb4c48814008d3f6ce140aa5c。原生空session探针可创建但权限请求未成pending，内联v1权限与v2实际配置差异仍诊断，禁止因此开放任务；没有账户/推理/工具执行。证据与源码在artifacts/w09-server-connectors-development；OpenClaw官方两包2026.9.9已下载SHA512核验，wire4尚未真实Gateway验收。
 
 - W09后续220426081159Z官方原生探针通过：写入私有实际v2权限文件，并有界等待/api/agent真实策略加载后，合成无执行permission进入pending、reject获204、后续精确request404；未创建模型turn/工具执行。启动health不代表异步plugin/config已就绪，必须等待精确生效策略，不能只sleep或假定inline配置已用。权限事件不在SessionDurableEvent union，后续重连必须独立pending对账，不虚构同一durable序号。
+
+
+## 原生测试范围事故（2026-10-10 11:55，影响核查中）
+
+移动端实施 agent 报告：Apple runner 误将窄过滤测试改为 `swift test -j 2`，全包38项中35通过/3失败。旧 `AssistantClientTests.testSettingsDoNotStoreToken` 调用了 `AssistantSettings` 固定 Keychain service `org.octoooo.r6.assistant-settings` / account `state` 的 Copy/Delete/Add。可能影响实际对应设置；断言失败不证明未发生修改。未宣称无影响，未读取或输出秘密。已要求停止可能触达固定用户存储的测试，保存机器/时间/命令/日志与源码调用顺序，只读核查影响，不查询秘密、不猜测恢复或清理。后续只允许审核过的窄过滤和唯一临时命名空间。用户已明确告知；独立隔离工作继续。本记录待追加 agent 原始事故证据，不能将这次原生测试作为完整通过。
+
+补充事故影响：mbp-lan，2026-10-10 11:47:13.473–.561；可能改动 Siri 锁屏动作偏好、会话ID、标题和10分钟有效期。证据见 `docs/implementation/2026-10-09/evidence/native-scope-incident/record.json` 与归档，未查询用户 Keychain 或尝试恢复。

@@ -1,0 +1,1 @@
+{"stage":"C:\\WorkSpace\\Octoooo\\artifacts\\w14-bootstrap-observation-validation\\native-stage","inputs":1264,"installerSHA256":"d21af5021d45905d698b07e70adbe210ffa7b9246ffdb47248f1b0b791e41c45"}

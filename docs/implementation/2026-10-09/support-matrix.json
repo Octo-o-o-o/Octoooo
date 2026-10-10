@@ -1239,11 +1239,11 @@
         "productionComposition": false,
         "newTests": 34,
         "latestCombinedTests": 37,
-        "reviewScope": "Foundation independent fixes 4+5 pass; registry P-REG01/S02 original regressions independently pass 1+1 after shared durable operation clock fix.",
-        "codeCommit": "207e7305ac9bd40253eda7521488a563ab96e37e",
-        "evidenceCommit": "9382dd80c88060a4dbe8450c8bd3af926aaa70e2",
-        "bundle": "docs/implementation/2026-10-09/evidence/w10-saydo/saydo-registry-9382dd8.bundle",
-        "bundleSHA256": "bfb44a55ffff779a4ee48531de09a73a07fc6d6922bb26ddd04e4773cc35c8ea"
+        "reviewScope": "Transport primitives only: independent protocol counterexample fixed, 2 tests; real Windows lifetime review 3 tests. Two-product business assembly unfinished.",
+        "codeCommit": "e80a12fd6bdd0324cf65a064e671ab74a44f6fbf",
+        "evidenceCommit": "801b1607ce23c66f0932f33db89d9fdfe35b7907",
+        "bundle": "docs/implementation/2026-10-09/evidence/w10-saydo/saydo-transport-801b160.bundle",
+        "bundleSHA256": "98f35037a6de6af2bd4543ba49bb5163b7c33477e7158a769b0b97ee4384ef86"
       },
       "implementationNote": "Saydo Owner registry API, immutable installation/permission ledger and exact signed peer identities are composed locally. Protected peer transport, current Anyvia authority/restore watermarks, original-request proof, retention and two-product execution remain unfinished. Not connected or accepted."
     },

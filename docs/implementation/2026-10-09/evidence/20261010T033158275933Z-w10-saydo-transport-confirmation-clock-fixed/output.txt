@@ -1,0 +1,13 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-peer.test.ts (3 tests) 22ms
+ ✓ test/personal-context-secure-channel.test.ts (10 tests) 285ms
+ ✓ test/personal-context-registry.test.ts (8 tests) 509ms
+
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+   Start at  11:32:03
+   Duration  3.65s (transform 660ms, setup 5.71s, collect 486ms, tests 817ms, environment 0ms, prepare 1.51s)
+
+{"report": "20261010T033200984402Z-transport-confirmation-clock-fixed.json", "exitCode": 0, "sourceChanged": false}

@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w10-saydo-transport-review-protocol/implementation/confirmation-deadline.test.ts (2 tests | 1 failed) 30ms
+   × INDEPENDENT.TRANSPORT.P01 key confirmation cannot extend the original five-second handshake 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w10-saydo-transport-review-protocol/implementation/confirmation-deadline.test.ts > INDEPENDENT.TRANSPORT.P01 key confirmation cannot extend the original five-second handshake
+AssertionError: expected [Function] to throw an error
+ ❯ artifacts/w10-saydo-transport-review-protocol/implementation/confirmation-deadline.test.ts:35:45
+     33| test("INDEPENDENT.TRANSPORT.P01 key confirmation cannot extend the ori…
+     34|  const f=fixture(),pair=f.handshake();f.time(5100);
+     35|  try{expect(()=>pair.anyvia.confirmation()).toThrow();}finally{pair.an…
+       |                                             ^
+     36| });
+     37| test("INDEPENDENT.TRANSPORT.P02 a previously sealed frame is denied af…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  11:30:31
+   Duration  2.55s (transform 299ms, setup 0ms, import 2.28s, tests 30ms, environment 0ms)
+

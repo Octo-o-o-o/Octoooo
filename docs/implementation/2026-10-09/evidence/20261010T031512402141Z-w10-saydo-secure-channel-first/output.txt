@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-secure-channel.test.ts (7 tests) 288ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  11:15:39
+   Duration  4.72s (transform 675ms, setup 3.36s, collect 45ms, tests 288ms, environment 0ms, prepare 599ms)
+
+{"report": "20261010T031515017129Z-secure-channel-first.json", "exitCode": 0, "sourceChanged": false}

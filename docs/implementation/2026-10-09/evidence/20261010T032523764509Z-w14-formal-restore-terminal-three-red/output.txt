@@ -1,0 +1,42 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w14-restore-audit-integrity-fix-development/overlay/tests/restore-maintenance-integrity.test.ts (3 tests | 3 failed) 364ms
+   × UPGRADE.T11.406 damaged verified phase without its matching durable event cannot authorize ordinary restored startup 164ms
+   × UPGRADE.T11.407 restored operation cannot rewind to an old valid event after a newer committed phase 131ms
+   × UPGRADE.T11.408 terminal-row filtering cannot hide an unselected preparation whose terminal event never committed 68ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w14-restore-audit-integrity-fix-development/overlay/tests/restore-maintenance-integrity.test.ts > UPGRADE.T11.406 damaged verified phase without its matching durable event cannot authorize ordinary restored startup
+AssertionError: ordinary selection must reject a fabricated terminal phase: expected [Function] to throw an error
+ ❯ artifacts/w14-restore-audit-integrity-fix-development/overlay/tests/restore-maintenance-integrity.test.ts:16:98
+     14|   operation=journal.prepared(operation.id,operation.revision,"a".repea…
+     15|   direct.prepare("UPDATE restore_operations SET phase='verified' WHERE…
+     16|   expect(()=>journal.selectedEnv(),"ordinary selection must reject a f…
+       |                                                                                                  ^
+     17|  }finally{direct.close();journal.close();rmSync(home,{recursive:true,f…
+     18| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  artifacts/w14-restore-audit-integrity-fix-development/overlay/tests/restore-maintenance-integrity.test.ts > UPGRADE.T11.407 restored operation cannot rewind to an old valid event after a newer committed phase
+AssertionError: expected [Function] to throw an error
+ ❯ artifacts/w14-restore-audit-integrity-fix-development/overlay/tests/restore-maintenance-integrity.test.ts:21:485
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  artifacts/w14-restore-audit-integrity-fix-development/overlay/tests/restore-maintenance-integrity.test.ts > UPGRADE.T11.408 terminal-row filtering cannot hide an unselected preparation whose terminal event never committed
+AssertionError: expected [Function] to throw an error
+ ❯ artifacts/w14-restore-audit-integrity-fix-development/overlay/tests/restore-maintenance-integrity.test.ts:25:148
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  11:25:26
+   Duration  725ms (transform 78ms, setup 0ms, import 164ms, tests 364ms, environment 0ms)
+

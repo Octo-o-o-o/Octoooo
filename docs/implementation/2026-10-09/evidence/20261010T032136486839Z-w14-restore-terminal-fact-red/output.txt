@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/restore-combination-link.test.ts (3 tests | 1 failed | 2 skipped) 175ms
+   × UPGRADE.T11.406 damaged verified phase without its matching durable event cannot authorize ordinary restored startup 173ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w14-upgrade-supervisor-development/tests/restore-combination-link.test.ts > UPGRADE.T11.406 damaged verified phase without its matching durable event cannot authorize ordinary restored startup
+AssertionError: ordinary selection must reject a fabricated terminal phase: expected [Function] to throw an error
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/restore-combination-link.test.ts:32:100
+     30|   let operation=f.journal.select(f.op.id,f.op.revision,{intentId:rando…
+     31|   direct.prepare("UPDATE restore_operations SET phase='verified' WHERE…
+     32|   expect(()=>f.journal.selectedEnv(),"ordinary selection must reject a…
+       |                                                                                                    ^
+     33|  }finally{direct.close();f.journal.close();rmSync(f.home,{recursive:tr…
+     34| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 15 skipped (16)
+      Tests  1 failed | 36 skipped (37)
+   Start at  11:21:39
+   Duration  14.96s (transform 2.81s, setup 0ms, import 11.55s, tests 175ms, environment 2ms)
+

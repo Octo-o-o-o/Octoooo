@@ -1,0 +1,89 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/platform
+
+stdout | test/personal-pipe-invalid-handle.test.ts > UPGRADE.T08.099 缺失pipe的真实INVALID_HANDLE_VALUE按指针宽度解释
+{"diagnostic":"invalid_handle_native_pointer","address":"18446744073709551615","error":2}
+
+ ✓ test/personal-pipe-invalid-handle.test.ts (1 test) 14ms
+ ✓ test/win32-acl-readback.test.ts (13 tests) 28ms
+ ✓ test/personal-pipe-windows.test.ts (5 tests) 148ms
+ ✓ test/win32-native-pipe-completion.test.ts (3 tests) 235ms
+ ✓ test/win32-native-pipe.test.ts (26 tests) 265ms
+ ✓ test/process.test.ts (49 tests) 2239ms
+   ✓ Windows 生产适配层 > LockFileEx 两进程互斥且崩溃后释放  1602ms
+ ❯ test/home-lock.test.ts (9 tests | 3 failed) 15278ms
+   ✓ 跨进程 home owner lock > 同一 home 串行：第二个等待第一个释放 61ms
+   ✓ 跨进程 home owner lock > deadline 内拿不到锁则 fail-closed 29ms
+   ✓ 跨进程 home owner lock > identity 变化时 CAS 保留 successor owner 25ms
+   ✓ 两进程 writer/reaper 窗口 > CAS 在 identity 变化时不得 unlink 15ms
+   ✓ 两进程 writer/reaper 窗口 > async 持锁时 sync 不得 Atomics.wait 堵死事件循环 37ms
+   ✓ 两进程 writer/reaper 窗口 > sync 临界区业务异常不得降级成锁错误 4ms
+   × 两进程 writer/reaper 窗口 > 独立 Node 进程：sync 边界必须走 OS 锁，holder 存活时 waiter 不得 acquired 5040ms
+     → expected false to be true // Object.is equality
+   × 两进程 writer/reaper 窗口 > 独立 Node 进程：持锁时另一进程等待，崩溃后锁自动释放 5029ms
+     → holder failed:{"pid":13608,"exitCode":1,"signalCode":null,"spawnError":null,"output":"node:internal/modules/esm/load:199\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:199:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:146:3)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:831:12)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:609:31)\r\n    at #createModuleJob (node:internal/modules/esm/loader:640:36)\r\n    at #getJobFromResolveResult (node:internal/modules/esm/loader:353:34)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:321:41)\r\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:680:25) {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v22.23.2\r\n"}:no-error-file
+   × 两进程 writer/reaper 窗口 > 本测试子进程与 mkdtemp：先退出再删除，已 signal 退出按双条件收口 5037ms
+     → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/home-lock.test.ts > 两进程 writer/reaper 窗口 > 独立 Node 进程：sync 边界必须走 OS 锁，holder 存活时 waiter 不得 acquired
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/home-lock.test.ts:328:38
+    326|         await new Promise((resolve) => setTimeout(resolve, 20));
+    327|       }
+    328|       expect(existsSync(holdMarker)).toBe(true);
+       |                                      ^
+    329|       const waiter = spawnOwned(process.execPath, ["--import", tsx, wo…
+    330|         env: {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/home-lock.test.ts > 两进程 writer/reaper 窗口 > 独立 Node 进程：持锁时另一进程等待，崩溃后锁自动释放
+Error: holder failed:{"pid":13608,"exitCode":1,"signalCode":null,"spawnError":null,"output":"node:internal/modules/esm/load:199\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:199:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:146:3)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:831:12)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:609:31)\r\n    at #createModuleJob (node:internal/modules/esm/loader:640:36)\r\n    at #getJobFromResolveResult (node:internal/modules/esm/loader:353:34)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:321:41)\r\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:680:25) {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v22.23.2\r\n"}:no-error-file
+ ❯ test/home-lock.test.ts:380:15
+    378|       }
+    379|       if (!existsSync(holdMarker)) {
+    380|         throw new Error(`holder failed:${childFailureDetail(holder)}:$…
+       |               ^
+    381|       }
+    382|       const waiter = spawnOwned(process.execPath, ["--import", tsx, wo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/home-lock.test.ts > 两进程 writer/reaper 窗口 > 本测试子进程与 mkdtemp：先退出再删除，已 signal 退出按双条件收口
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/home-lock.test.ts:425:36
+    423|       await new Promise((resolve) => setTimeout(resolve, 20));
+    424|     }
+    425|     expect(existsSync(holdMarker)).toBe(true);
+       |                                    ^
+    426|     expect(typeof holderPid).toBe("number");
+    427|     await disposeOwned();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  3 failed | 103 passed (106)
+   Start at  11:22:52
+   Duration  16.09s (transform 466ms, setup 0ms, collect 1.45s, tests 18.21s, environment 2ms, prepare 1.60s)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\platform:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/personal-pipe-windows.test.ts test/personal-pipe-invalid-handle.test.ts test/win32-native-pipe.test.ts test/win32-native-pipe-completion.test.ts test/win32-acl-readback.test.ts test/process.test.ts test/home-lock.test.ts
+{"report": "20261010T032251404681Z-private-pipe-native-fixed.json", "exitCode": 1, "sourceChanged": false}

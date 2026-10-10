@@ -1,0 +1,19 @@
+
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon\test\personal-context-secure-channel.test.ts
+  0:0  warning  File ignored because no matching configuration was supplied
+
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\platform\test\home-lock.test.ts
+  0:0  warning  File ignored because no matching configuration was supplied
+
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\platform\test\personal-pipe-child.ts
+  0:0  warning  File ignored because no matching configuration was supplied
+
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\platform\test\personal-pipe-invalid-handle.test.ts
+  0:0  warning  File ignored because no matching configuration was supplied
+
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\platform\test\personal-pipe-windows.test.ts
+  0:0  warning  File ignored because no matching configuration was supplied
+
+✖ 5 problems (0 errors, 5 warnings)
+
+{"report": "20261010T032456461514Z-transport-current-lint.json", "exitCode": 0, "sourceChanged": false}

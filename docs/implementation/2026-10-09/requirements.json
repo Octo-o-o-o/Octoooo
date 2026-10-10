@@ -41127,6 +41127,8 @@
         "apps/gateway/src/adapters/opencode-history.ts",
         "apps/gateway/src/adapters/opencode-human-requests.ts",
         "apps/gateway/src/adapters/opencode-invocation-runtime.ts",
+        "apps/gateway/src/adapters/opencode-linux-scope.ts",
+        "apps/gateway/src/adapters/opencode-model-relay.ts",
         "apps/gateway/src/adapters/opencode-owned-http.ts",
         "apps/gateway/src/adapters/opencode-owned-process.ts",
         "apps/gateway/src/adapters/opencode-sse.ts",
@@ -41142,17 +41144,22 @@
         "apps/gateway/src/gateway/personal-openclaw-runtime.ts",
         "apps/gateway/src/gateway/personal-opencode-config.ts",
         "apps/gateway/src/gateway/personal-opencode-http.ts",
+        "apps/gateway/src/gateway/personal-opencode-linux.ts",
         "apps/gateway/src/gateway/personal-opencode-managed.ts",
         "apps/gateway/src/gateway/personal-opencode-runtime.ts",
         "apps/gateway/src/modules/shared/connection-types.ts",
         "apps/gateway/src/modules/shared/opencode-invocation-types.ts",
+        "apps/gateway/src/modules/shared/opencode-model-target.ts",
         "apps/web/src/owner/personal-connections.tsx",
         "apps/web/src/owner/personal-opencode-invocation.tsx",
         "docs/contracts/owner/personal-connections.schema.json",
         "docs/contracts/owner/personal-opencode-invocations.schema.json",
         "protocol/docs/contracts/owner/personal-connections.schema.json",
         "protocol/docs/contracts/owner/personal-opencode-invocations.schema.json",
-        "protocol/src/types.ts"
+        "protocol/src/personal-node.ts",
+        "protocol/src/types.ts",
+        "scripts/controlled-host/build-opencode.py",
+        "scripts/controlled-host/opencode_ingress.c"
       ],
       "composition": [
         "apps/gateway/src/config.ts",
@@ -41424,7 +41431,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T033753002836Z-w09-linux-formal-services"
           ],
           "observedTestSourceHash": "be3ae969d73df1b587adc78c3a12b887ffd12abc67c02841f702c2e9b58686e6",
           "currentTestSourceMatchesObserved": true,
@@ -41496,7 +41504,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T033753002836Z-w09-linux-formal-services"
           ],
           "observedTestSourceHash": "be3ae969d73df1b587adc78c3a12b887ffd12abc67c02841f702c2e9b58686e6",
           "currentTestSourceMatchesObserved": true,
@@ -41676,7 +41685,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T033753002836Z-w09-linux-formal-services"
           ],
           "observedTestSourceHash": "27ad822b6cf35565fbbe0e09b46c35336caa56ef22bf5ce78f4955dfd748bc14",
           "currentTestSourceMatchesObserved": true,
@@ -41694,7 +41704,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T033753002836Z-w09-linux-formal-services"
           ],
           "observedTestSourceHash": "27ad822b6cf35565fbbe0e09b46c35336caa56ef22bf5ce78f4955dfd748bc14",
           "currentTestSourceMatchesObserved": true,
@@ -41856,7 +41867,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T033753002836Z-w09-linux-formal-services"
           ],
           "observedTestSourceHash": "ff039955a77f1e0c580bb6bff7d1bbcebf0cfddffeb8c34bacc0a26b376cc627",
           "currentTestSourceMatchesObserved": true,
@@ -41874,7 +41886,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T033753002836Z-w09-linux-formal-services"
           ],
           "observedTestSourceHash": "ff039955a77f1e0c580bb6bff7d1bbcebf0cfddffeb8c34bacc0a26b376cc627",
           "currentTestSourceMatchesObserved": true,
@@ -41892,9 +41905,424 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T033753002836Z-w09-linux-formal-services"
           ],
           "observedTestSourceHash": "ff039955a77f1e0c580bb6bff7d1bbcebf0cfddffeb8c34bacc0a26b376cc627",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.944",
+          "path": "tests/opencode-linux-model-dispatch.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "da644f4867c4b55e7207ff14e7c7495a6b8e1e2be1e29247fad282070826a055",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.942",
+          "path": "tests/opencode-linux-model-dispatch.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "da644f4867c4b55e7207ff14e7c7495a6b8e1e2be1e29247fad282070826a055",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.945",
+          "path": "tests/opencode-linux-model-dispatch.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "da644f4867c4b55e7207ff14e7c7495a6b8e1e2be1e29247fad282070826a055",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.943",
+          "path": "tests/opencode-linux-model-dispatch.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "da644f4867c4b55e7207ff14e7c7495a6b8e1e2be1e29247fad282070826a055",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.936",
+          "path": "tests/opencode-linux-model-target.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "74bf29033dc6ce59d977fb60bfe85b9beec1ae81769b13050cecb007cf567f65",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.935",
+          "path": "tests/opencode-linux-model-target.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "74bf29033dc6ce59d977fb60bfe85b9beec1ae81769b13050cecb007cf567f65",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.937",
+          "path": "tests/opencode-linux-model-target.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "74bf29033dc6ce59d977fb60bfe85b9beec1ae81769b13050cecb007cf567f65",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.950",
+          "path": "tests/personal-opencode-linux-lifecycle.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "9f5197e2e9d203e048ca78c43d269432bd65acf024c3ad7c3bc9570d72acc625",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.953",
+          "path": "tests/personal-opencode-linux-lifecycle.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "9f5197e2e9d203e048ca78c43d269432bd65acf024c3ad7c3bc9570d72acc625",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.951",
+          "path": "tests/personal-opencode-linux-lifecycle.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "9f5197e2e9d203e048ca78c43d269432bd65acf024c3ad7c3bc9570d72acc625",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.952",
+          "path": "tests/personal-opencode-linux-lifecycle.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "9f5197e2e9d203e048ca78c43d269432bd65acf024c3ad7c3bc9570d72acc625",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.416",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.196",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.197",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.191",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.193",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.198",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.411",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.195",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.192",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T06.194",
+          "path": "tests/w13-controlled-dispatch-delivery.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T033753002836Z-w09-linux-formal-services"
+          ],
+          "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.948",
+          "path": "tests/opencode-linux-owner-model-ui.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261010T034017137657Z-w09-linux-formal-three-browser"
+          ],
+          "observedTestSourceHash": "e6e6793257a76d070ef9d0db6fa4bc8ca41ff4fbb83ace00a93477a46d1c5908",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T08.924",
+          "path": "tests/opencode-task-owner-protocol-ui.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "browser",
+          "evidence": [
+            "20261010T034017137657Z-w09-linux-formal-three-browser"
+          ],
+          "observedTestSourceHash": "ca10e3ba68080f1e5e368aa9553606603ecb3d8ad615cde959a9dfae4d918062",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
         }
@@ -41907,11 +42335,13 @@
         "20261010T000643249123Z-w09-formal-services-mature-acp",
         "20261010T000748495578Z-w09-formal-real-server-lifecycles",
         "20261010T001158198502Z-w09-onboarding-server-services",
-        "20261010T014907654326Z-w09-w13-w14-formal-services"
+        "20261010T014907654326Z-w09-w13-w14-formal-services",
+        "20261010T033753002836Z-w09-linux-formal-services",
+        "20261010T034017137657Z-w09-linux-formal-three-browser"
       ],
       "blockers": [],
       "serverIntegrationNote": "正式OpenCode/OpenClaw生命周期21接线；真实官方Server6测试通过，但仅诊断/配置/独立连接身份，非任务/账号/Human/历史完整验收。66服务、Server onboarding17与三引擎9通过，types/lint通过；全量当前gate未跑。W13工程与W09完整任务继续，不能以外部账号阻塞替代工程完成。",
-      "integrationCheckpoint": "docs/implementation/2026-10-09/w09-w13-w14-integration.md"
+      "integrationCheckpoint": "docs/implementation/2026-10-09/evidence/w09-w14-linux-audit/checkpoint.json"
     },
     {
       "id": "W10",
@@ -42015,11 +42445,11 @@
         "productionComposition": false,
         "newTests": 34,
         "latestCombinedTests": 37,
-        "reviewScope": "Foundation independent fixes 4+5 pass; registry P-REG01/S02 original regressions independently pass 1+1 after shared durable operation clock fix.",
-        "codeCommit": "207e7305ac9bd40253eda7521488a563ab96e37e",
-        "evidenceCommit": "9382dd80c88060a4dbe8450c8bd3af926aaa70e2",
-        "bundle": "docs/implementation/2026-10-09/evidence/w10-saydo/saydo-registry-9382dd8.bundle",
-        "bundleSHA256": "bfb44a55ffff779a4ee48531de09a73a07fc6d6922bb26ddd04e4773cc35c8ea"
+        "reviewScope": "Transport primitives only: independent protocol counterexample fixed, 2 tests; real Windows lifetime review 3 tests. Two-product business assembly unfinished.",
+        "codeCommit": "e80a12fd6bdd0324cf65a064e671ab74a44f6fbf",
+        "evidenceCommit": "801b1607ce23c66f0932f33db89d9fdfe35b7907",
+        "bundle": "docs/implementation/2026-10-09/evidence/w10-saydo/saydo-transport-801b160.bundle",
+        "bundleSHA256": "98f35037a6de6af2bd4543ba49bb5163b7c33477e7158a769b0b97ee4384ef86"
       },
       "implementationNote": "Saydo Owner registry API, immutable installation/permission ledger and exact signed peer identities are composed locally. Protected peer transport, current Anyvia authority/restore watermarks, original-request proof, retention and two-product execution remain unfinished. Not connected or accepted."
     },
@@ -42941,7 +43371,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T034017154125Z-w14-restore-integrity-formal-regression"
           ],
           "observedTestSourceHash": "4cdb884a4bede04258ba30c058a97b5f2f6d139bdd566ef5306568858c2d5bfc",
           "currentTestSourceMatchesObserved": true,
@@ -42959,7 +43390,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T034017154125Z-w14-restore-integrity-formal-regression"
           ],
           "observedTestSourceHash": "4cdb884a4bede04258ba30c058a97b5f2f6d139bdd566ef5306568858c2d5bfc",
           "currentTestSourceMatchesObserved": true,
@@ -42977,7 +43409,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T034017154125Z-w14-restore-integrity-formal-regression"
           ],
           "observedTestSourceHash": "7fc0aa1b35bc940b850f07057e25b211759990dbaafecf079fa12e3369ba5f37",
           "currentTestSourceMatchesObserved": true,
@@ -42995,7 +43428,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T034017154125Z-w14-restore-integrity-formal-regression"
           ],
           "observedTestSourceHash": "7fc0aa1b35bc940b850f07057e25b211759990dbaafecf079fa12e3369ba5f37",
           "currentTestSourceMatchesObserved": true,
@@ -43013,7 +43447,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T034017154125Z-w14-restore-integrity-formal-regression"
           ],
           "observedTestSourceHash": "7fc0aa1b35bc940b850f07057e25b211759990dbaafecf079fa12e3369ba5f37",
           "currentTestSourceMatchesObserved": true,
@@ -43031,7 +43466,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T034017154125Z-w14-restore-integrity-formal-regression"
           ],
           "observedTestSourceHash": "802cb1d716e1309f5c601de9ea50f20f9f5a3e3d210874a9b0e713f3d239ef7b",
           "currentTestSourceMatchesObserved": true,
@@ -43049,7 +43485,8 @@
           "expectedRemoteEffect": "Only local test transports; no official-account execution claimed",
           "evidenceType": "integration",
           "evidence": [
-            "20261010T014907654326Z-w09-w13-w14-formal-services"
+            "20261010T014907654326Z-w09-w13-w14-formal-services",
+            "20261010T034017154125Z-w14-restore-integrity-formal-regression"
           ],
           "observedTestSourceHash": "bdd6e222dbf8b5b33e64453e0083d907162abeb8aa3bdc7c4050089c268b1d01",
           "currentTestSourceMatchesObserved": true,
@@ -43072,6 +43509,78 @@
           "observedTestSourceHash": "ee97c497a9f13ddc377976f50bb505aacc912b98cc931f633cb091c4eaf8f559",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.408",
+          "path": "tests/restore-maintenance-integrity.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T034017154125Z-w14-restore-integrity-formal-regression"
+          ],
+          "observedTestSourceHash": "88c2e942542ede272ec936ac677e9a71318490dd0a93b21a79c5551f8eba745c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.406",
+          "path": "tests/restore-maintenance-integrity.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T034017154125Z-w14-restore-integrity-formal-regression"
+          ],
+          "observedTestSourceHash": "88c2e942542ede272ec936ac677e9a71318490dd0a93b21a79c5551f8eba745c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.407",
+          "path": "tests/restore-maintenance-integrity.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T034017154125Z-w14-restore-integrity-formal-regression"
+          ],
+          "observedTestSourceHash": "88c2e942542ede272ec936ac677e9a71318490dd0a93b21a79c5551f8eba745c",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.409",
+          "path": "tests/restore-maintenance-missing-event.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real local HTTP/SQLite or three browser engines, public test data",
+          "precondition": "Formal merged source under pinned Windows Node22; no paid model request",
+          "action": "Exercise concrete oracle in referenced test",
+          "faultPoint": "Expiry, lifecycle cleanup, stale authorization, model boundary or restore event continuity as described in test",
+          "expectedLocalState": "Preserve durable outcome and fail closed on stale authority or incomplete audit",
+          "expectedRemoteEffect": "Local test peers only; external account not verified",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T034017154125Z-w14-restore-integrity-formal-regression"
+          ],
+          "observedTestSourceHash": "290b5221881e52be9c9d12b1cd185f27f26ccbc03b9f8abcf973962e7473e07d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -43081,11 +43590,12 @@
       "evidence": [
         "20261009T224531491004Z-w07-products-formal-services",
         "20261010T010606600590Z-w14-delivery-isolated-toolchain-complete",
-        "20261010T014907654326Z-w09-w13-w14-formal-services"
+        "20261010T014907654326Z-w09-w13-w14-formal-services",
+        "20261010T034017154125Z-w14-restore-integrity-formal-regression"
       ],
       "blockers": [],
       "productConnectionIncrementNote": "三产品独立本地OAuth登记与精确family撤销已正式接线；39正式服务及types/lint/boundaries通过。真实dot/Bot/Muse账号/安装/审核/调用仍未验证，不能由SDKfixture替代；W14仅前置恢复增量，不是整个备份工作包完成。",
-      "integrationCheckpoint": "docs/implementation/2026-10-09/w09-w13-w14-integration.md"
+      "integrationCheckpoint": "docs/implementation/2026-10-09/evidence/w09-w14-linux-audit/checkpoint.json"
     },
     {
       "id": "W15",

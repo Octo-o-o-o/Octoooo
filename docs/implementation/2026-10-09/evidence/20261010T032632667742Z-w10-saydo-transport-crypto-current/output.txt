@@ -1,0 +1,13 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-peer.test.ts (3 tests) 19ms
+ ✓ test/personal-context-secure-channel.test.ts (9 tests) 305ms
+ ✓ test/personal-context-registry.test.ts (8 tests) 521ms
+
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
+   Start at  11:26:37
+   Duration  3.73s (transform 837ms, setup 6.27s, collect 513ms, tests 846ms, environment 1ms, prepare 548ms)
+
+{"report": "20261010T032635621103Z-transport-crypto-current.json", "exitCode": 0, "sourceChanged": false}

@@ -1,0 +1,8 @@
+{
+  "codeCommit": "6b18e786cb04bf84eb922b868916aed7ce776cca",
+  "archive": "docs/implementation/2026-10-09/evidence/w09-w14-linux-audit/integration-6b18e78.zip",
+  "sha256": "344df7b1e26db8eff2faaf9b488a321ab674bf5dd3dd25389625e707cec69f5b",
+  "state": "in_progress",
+  "fullGate": "running",
+  "acceptance": false
+}

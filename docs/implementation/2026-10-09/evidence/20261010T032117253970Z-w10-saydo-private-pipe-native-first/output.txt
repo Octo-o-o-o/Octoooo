@@ -1,0 +1,42 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/platform
+
+ ✓ test/win32-acl-readback.test.ts (13 tests) 22ms
+ ❯ test/personal-pipe-windows.test.ts (5 tests | 1 failed) 135ms
+   ✓ UPGRADE.T08.094 私有管道真实owner/DACL/两端PID与创建身份后双向读写 55ms
+   × UPGRADE.T08.095 停止真实pending accept必须等待CancelIoEx完成且旧管道不可再开 32ms
+     → expected [Function] to throw error including 'open failed' but got 'personal pipe ACL rejected'
+   ✓ UPGRADE.T08.096 停止真实pending read取消缓冲区并使新写入拒绝 30ms
+   ✓ UPGRADE.T08.097 最终writer不准入零写入且保存closure不可晚调用 17ms
+   ✓ UPGRADE.T08.098 非产品/远程pipe名字不会进入CreateFile 1ms
+ ✓ test/win32-native-pipe-completion.test.ts (3 tests) 227ms
+ ✓ test/win32-native-pipe.test.ts (26 tests) 257ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/personal-pipe-windows.test.ts > UPGRADE.T08.095 停止真实pending accept必须等待CancelIoEx完成且旧管道不可再开
+AssertionError: expected [Function] to throw error including 'open failed' but got 'personal pipe ACL rejected'
+
+Expected: "open failed"
+Received: "personal pipe ACL rejected"
+
+ ❯ test/personal-pipe-windows.test.ts:21:3
+     19|   const server = createWin32PersonalPipe(); const accepted = server.ac…
+     20|   await server.close(); expect(await accepted).toBe("rejected"); await…
+     21|   await expect(openWin32PersonalPipe(server.name)).rejects.toThrow("op…
+       |   ^
+     22| }, 15000);
+     23| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 46 passed (47)
+   Start at  11:21:21
+   Duration  938ms (transform 247ms, setup 0ms, collect 783ms, tests 641ms, environment 1ms, prepare 794ms)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\platform:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/personal-pipe-windows.test.ts test/win32-native-pipe.test.ts test/win32-native-pipe-completion.test.ts test/win32-acl-readback.test.ts
+{"report": "20261010T032120054503Z-private-pipe-native-first.json", "exitCode": 1, "sourceChanged": false}

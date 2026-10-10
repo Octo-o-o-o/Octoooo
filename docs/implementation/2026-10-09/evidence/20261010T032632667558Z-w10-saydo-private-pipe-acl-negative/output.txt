@@ -1,0 +1,53 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/platform
+
+stdout | test/personal-pipe-invalid-handle.test.ts > UPGRADE.T08.099 缺失pipe的真实INVALID_HANDLE_VALUE按指针宽度解释
+{"diagnostic":"invalid_handle_native_pointer","address":"18446744073709551615","error":2}
+
+ ✓ test/personal-pipe-invalid-handle.test.ts (1 test) 15ms
+ ✓ test/win32-acl-readback.test.ts (13 tests) 35ms
+ ✓ test/win32-native-pipe-completion.test.ts (3 tests) 237ms
+ ✓ test/win32-native-pipe.test.ts (26 tests) 267ms
+ ❯ test/personal-pipe-windows.test.ts (7 tests | 1 failed) 481ms
+   ✓ UPGRADE.T08.094 私有管道真实owner/DACL/两端PID与创建身份后双向读写 66ms
+   ✓ UPGRADE.T08.095 停止真实pending accept必须等待CancelIoEx完成且旧管道不可再开 28ms
+   ✓ UPGRADE.T08.096 停止真实pending read取消缓冲区并使新写入拒绝 34ms
+   ✓ UPGRADE.T08.097 最终writer不准入零写入且保存closure不可晚调用 18ms
+   ✓ UPGRADE.T08.098 非产品/远程pipe名字不会进入CreateFile 1ms
+   ✓ UPGRADE.T08.100 独立真实Node子进程双向核对PID和创建身份再往返  324ms
+   × UPGRADE.T08.101 同用户同前缀但默认宽DACL的真实管道在正文前拒绝 10ms
+     → expected [Function] to throw error including 'ACL rejected' but got 'ACL readback failed:87'
+ ✓ test/home-lock.test.ts (9 tests) 1408ms
+   ✓ 两进程 writer/reaper 窗口 > 独立 Node 进程：sync 边界必须走 OS 锁，holder 存活时 waiter 不得 acquired  519ms
+   ✓ 两进程 writer/reaper 窗口 > 独立 Node 进程：持锁时另一进程等待，崩溃后锁自动释放  476ms
+ ✓ test/process.test.ts (49 tests) 1933ms
+   ✓ Windows 生产适配层 > LockFileEx 两进程互斥且崩溃后释放  1269ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/personal-pipe-windows.test.ts > UPGRADE.T08.101 同用户同前缀但默认宽DACL的真实管道在正文前拒绝
+AssertionError: expected [Function] to throw error including 'ACL rejected' but got 'ACL readback failed:87'
+
+Expected: "ACL rejected"
+Received: "ACL readback failed:87"
+
+ ❯ test/personal-pipe-windows.test.ts:77:9
+     75|   const server = createServer(socket => { sockets.add(socket); socket.…
+     76|   const listening = once(server, "listening"); server.listen(name); aw…
+     77|   try { await expect(openWin32PersonalPipe(name)).rejects.toThrow("ACL…
+       |         ^
+     78|   finally { for (const socket of sockets) socket.destroy(); await new …
+     79| }, 15000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 107 passed (108)
+   Start at  11:26:37
+   Duration  2.92s (transform 740ms, setup 0ms, collect 1.98s, tests 4.37s, environment 2ms, prepare 1.90s)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\platform:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/personal-pipe-windows.test.ts test/personal-pipe-invalid-handle.test.ts test/win32-native-pipe.test.ts test/win32-native-pipe-completion.test.ts test/win32-acl-readback.test.ts test/process.test.ts test/home-lock.test.ts
+{"report": "20261010T032635609499Z-private-pipe-acl-negative.json", "exitCode": 1, "sourceChanged": false}

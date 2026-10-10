@@ -1,0 +1,47 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/runtime-combination-configuration.test.ts (2 tests | 2 failed) 236ms
+   × UPGRADE.T11.412 configuration source publication then combination audit failure resumes exactly after cold reopen 133ms
+   × UPGRADE.T11.413 settings cannot replace Owner credentials or update a stale combination expectation 101ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w14-upgrade-supervisor-development/tests/runtime-combination-configuration.test.ts > UPGRADE.T11.412 configuration source publication then combination audit failure resumes exactly after cold reopen
+Error: OCTO_SOURCE_TOKEN 必须设置为至少 24 字符的非示例值
+ ❯ assertStrongSecret apps/gateway/src/security.ts:35:11
+     33|     weakSecretPatterns.some((pattern) => pattern.test(value))
+     34|   ) {
+     35|     throw new Error(`${name} 必须设置为至少 24 字符的非示例值`);
+       |           ^
+     36|   }
+     37|   return value;
+ ❯ loadConfig artifacts/w14-upgrade-supervisor-development/apps/gateway/src/config.ts:313:23
+ ❯ importLegacyRuntimeCombination artifacts/w14-upgrade-supervisor-development/apps/gateway/src/runtime-combination-legacy.ts:24:35
+ ❯ fixture artifacts/w14-upgrade-supervisor-development/tests/runtime-combination-configuration.test.ts:14:1081
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/runtime-combination-configuration.test.ts:16:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  artifacts/w14-upgrade-supervisor-development/tests/runtime-combination-configuration.test.ts > UPGRADE.T11.413 settings cannot replace Owner credentials or update a stale combination expectation
+Error: OCTO_SOURCE_TOKEN 必须设置为至少 24 字符的非示例值
+ ❯ assertStrongSecret apps/gateway/src/security.ts:35:11
+     33|     weakSecretPatterns.some((pattern) => pattern.test(value))
+     34|   ) {
+     35|     throw new Error(`${name} 必须设置为至少 24 字符的非示例值`);
+       |           ^
+     36|   }
+     37|   return value;
+ ❯ loadConfig artifacts/w14-upgrade-supervisor-development/apps/gateway/src/config.ts:313:23
+ ❯ importLegacyRuntimeCombination artifacts/w14-upgrade-supervisor-development/apps/gateway/src/runtime-combination-legacy.ts:24:35
+ ❯ fixture artifacts/w14-upgrade-supervisor-development/tests/runtime-combination-configuration.test.ts:14:1081
+ ❯ artifacts/w14-upgrade-supervisor-development/tests/runtime-combination-configuration.test.ts:28:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed | 16 skipped (18)
+      Tests  2 failed | 2 passed | 37 skipped (41)
+   Start at  11:45:10
+   Duration  17.64s (transform 3.38s, setup 0ms, import 13.31s, tests 687ms, environment 2ms)
+

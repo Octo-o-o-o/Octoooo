@@ -1,0 +1,86 @@
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m30[0m:[93m97[0m - [91merror[0m[90m TS7053: [0mElement implicitly has an 'any' type because expression of type 'CodexNativeHumanMethod' can't be used to index type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+
+[7m30[0m    const method=frame.method as CodexNativeHumanMethod,params=frame.params,validator=validators[names[method]+"Params"]!;
+[7m  [0m [91m                                                                                                ~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m31[0m:[93m54[0m - [91merror[0m[90m TS7053: [0mElement implicitly has an 'any' type because expression of type 'CodexNativeHumanMethod' can't be used to index type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+
+[7m31[0m    if(this.stableUserInput)validateCodexStableSchema(names[method]+"Params",params);else if(!validator(params))throw new ClientError("原生请求不匹配锁定schema",422);
+[7m  [0m [91m                                                     ~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m57[0m:[93m53[0m - [91merror[0m[90m TS7053: [0mElement implicitly has an 'any' type because expression of type 'CodexNativeHumanMethod' can't be used to index type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+
+[7m57[0m   if(this.stableUserInput)validateCodexStableSchema(names[r.method]+"Response",result);else if(!validators[names[r.method]+"Response"]!(result))throw new ClientError("原生回应结构无效",422);
+[7m  [0m [91m                                                    ~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/codex-human-requests.ts[0m:[93m57[0m:[93m108[0m - [91merror[0m[90m TS7053: [0mElement implicitly has an 'any' type because expression of type 'CodexNativeHumanMethod' can't be used to index type '{ readonly "item/commandExecution/requestApproval": "CommandExecutionRequestApproval"; readonly "item/fileChange/requestApproval": "FileChangeRequestApproval"; readonly "item/tool/requestUserInput": "ToolRequestUserInput"; }'.
+
+[7m57[0m   if(this.stableUserInput)validateCodexStableSchema(names[r.method]+"Response",result);else if(!validators[names[r.method]+"Response"]!(result))throw new ClientError("原生回应结构无效",422);
+[7m  [0m [91m                                                                                                           ~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/opencode-invocation-runtime.ts[0m:[93m24[0m:[93m181[0m - [91merror[0m[90m TS18048: [0m'model' is possibly 'undefined'.
+
+[7m24[0m    if(binding.modelTarget){const model=(created.value as {data?:{model?:{id?:string;providerID?:string;variant?:string}}})?.data?.model;if(model?.id!==binding.modelTarget.modelId||model.providerID!==binding.modelTarget.providerId||model.variant!==binding.modelTarget.variant)throw Error("Native model selection differs from frozen target");}
+[7m  [0m [91m                                                                                                                                                                                    ~~~~~[0m
+[96mapps/gateway/src/adapters/opencode-invocation-runtime.ts[0m:[93m24[0m:[93m232[0m - [91merror[0m[90m TS18048: [0m'model' is possibly 'undefined'.
+
+[7m24[0m    if(binding.modelTarget){const model=(created.value as {data?:{model?:{id?:string;providerID?:string;variant?:string}}})?.data?.model;if(model?.id!==binding.modelTarget.modelId||model.providerID!==binding.modelTarget.providerId||model.variant!==binding.modelTarget.variant)throw Error("Native model selection differs from frozen target");}
+[7m  [0m [91m                                                                                                                                                                                                                                       ~~~~~[0m
+[96mapps/gateway/src/adapters/source-delivery/config.ts[0m:[93m4[0m:[93m55[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/source-delivery' or its corresponding type declarations.
+
+[7m4[0m import { strictSourceJson, SourceDeliveryError } from "@anyvia/contracts/source-delivery";
+[7m [0m [91m                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/personal-human-decisions.ts[0m:[93m25[0m:[93m140[0m - [91merror[0m[90m TS7006: [0mParameter 'r' implicitly has an 'any' type.
+
+[7m25[0m   const channel=this.channels.channel(request.sourceRegistrationId,request.native.ref.instanceEpoch),live=channel.snapshot().requests.find(r=>JSON.stringify(r.ref)===JSON.stringify(request.native.ref));
+[7m  [0m [91m                                                                                                                                           ~[0m
+[96mapps/gateway/src/adapters/sqlite/source-delivery.ts[0m:[93m3[0m:[93m80[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/source-delivery' or its corresponding type declarations.
+
+[7m3[0m import { DELIVERY_UUID, SourceDeliveryError, type SourceDeliveryReceipt } from "@anyvia/contracts/source-delivery";
+[7m [0m [91m                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/adapters/sqlite/sync.ts[0m:[93m2[0m:[93m43[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/sync-types' or its corresponding type declarations.
+
+[7m2[0m import type { SyncKind, SyncChange } from "@anyvia/contracts/sync-types";
+[7m [0m [91m                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/contracts-r6.ts[0m:[93m1[0m:[93m15[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/r6' or its corresponding type declarations.
+
+[7m1[0m export * from "@anyvia/contracts/r6";
+[7m [0m [91m              ~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/gateway/personal-claude-managed.ts[0m:[93m29[0m:[93m308[0m - [91merror[0m[90m TS7006: [0mParameter 'p' implicitly has an 'any' type.
+
+[7m29[0m  nativeHumanChannel(projectId:string,nativeSessionId:string){const id=projectId.startsWith("claude-sdk:")?projectId.slice(11):"",live=this.live.get(id);if(!live)throw new ClientError("Claude managed source unavailable",409);this.binding(live.connection.spaceId,id);if(!live.channel.snapshot().requests.some(p=>p.ref.protocol==="claude-agent-sdk"&&p.ref.sessionId===nativeSessionId))throw new ClientError("Claude native session not observed",409);return live.channel;}
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                   ~[0m
+[96mapps/gateway/src/gateway/source-delivery-http.ts[0m:[93m2[0m:[93m120[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/source-delivery' or its corresponding type declarations.
+
+[7m2[0m import { DELIVERY_UUID, SourceDeliveryError, SOURCE_DELIVERY_PROTOCOL, strictSourceJson, validateSourceDelivery } from "@anyvia/contracts/source-delivery";
+[7m [0m [91m                                                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/shared/opencode-model-target.ts[0m:[93m11[0m:[93m14[0m - [91merror[0m[90m TS2305: [0mModule '"@anyvia/contracts/types"' has no exported member 'PersonalOpenCodeModelTarget'.
+
+[7m11[0m export type {PersonalOpenCodeModelTarget as OpenCodeModelTarget} from '@anyvia/contracts/types';
+[7m  [0m [91m             ~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/shared/opencode-model-target.ts[0m:[93m12[0m:[93m14[0m - [91merror[0m[90m TS2305: [0mModule '"@anyvia/contracts/types"' has no exported member 'PersonalOpenCodeModelTarget'.
+
+[7m12[0m import type {PersonalOpenCodeModelTarget as OpenCodeModelTarget} from '@anyvia/contracts/types';
+[7m  [0m [91m             ~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/source-delivery/application/service.ts[0m:[93m1[0m:[93m138[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/source-delivery' or its corresponding type declarations.
+
+[7m1[0m import { SOURCE_DELIVERY_PROTOCOL, SourceDeliveryError, sourceDeliveryJcs, type SourceDeliveryRequest, type SourceDeliveryReceipt } from "@anyvia/contracts/source-delivery";
+[7m [0m [91m                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/source-delivery/ports/repository.ts[0m:[93m1[0m:[93m44[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/source-delivery' or its corresponding type declarations.
+
+[7m1[0m import type { SourceDeliveryReceipt } from "@anyvia/contracts/source-delivery";
+[7m [0m [91m                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/sources/domain/observation.ts[0m:[93m1[0m:[93m33[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/r6' or its corresponding type declarations.
+
+[7m1[0m import { validR6Contract } from "@anyvia/contracts/r6";
+[7m [0m [91m                                ~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/sync/application/service.ts[0m:[93m6[0m:[93m68[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/sync-types' or its corresponding type declarations.
+
+[7m6[0m import type { SyncItem, SyncChange, SnapshotPage, DeltaPage } from "@anyvia/contracts/sync-types";
+[7m [0m [91m                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/modules/sync/ports/repository.ts[0m:[93m3[0m:[93m43[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/sync-types' or its corresponding type declarations.
+
+[7m3[0m import type { SyncKind, SyncChange } from "@anyvia/contracts/sync-types";
+[7m [0m [91m                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mapps/gateway/src/sync.ts[0m:[93m5[0m:[93m78[0m - [91merror[0m[90m TS2307: [0mCannot find module '@anyvia/contracts/sync-types' or its corresponding type declarations.
+
+[7m5[0m export type { SyncKind, SyncItem, SyncChange, SnapshotPage, DeltaPage } from "@anyvia/contracts/sync-types";
+[7m [0m [91m                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+{"overlayFiles":1,"diagnostics":21,"formalEmit":false}

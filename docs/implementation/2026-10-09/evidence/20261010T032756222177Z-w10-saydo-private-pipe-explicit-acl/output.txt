@@ -1,0 +1,23 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/platform
+
+stdout | test/personal-pipe-invalid-handle.test.ts > UPGRADE.T08.099 缺失pipe的真实INVALID_HANDLE_VALUE按指针宽度解释
+{"diagnostic":"invalid_handle_native_pointer","address":"18446744073709551615","error":2}
+
+ ✓ test/personal-pipe-invalid-handle.test.ts (1 test) 16ms
+ ✓ test/win32-acl-readback.test.ts (13 tests) 33ms
+ ✓ test/win32-native-pipe-completion.test.ts (3 tests) 225ms
+ ✓ test/win32-native-pipe.test.ts (26 tests) 270ms
+ ✓ test/personal-pipe-windows.test.ts (8 tests) 435ms
+ ✓ test/home-lock.test.ts (9 tests) 1391ms
+   ✓ 两进程 writer/reaper 窗口 > 独立 Node 进程：sync 边界必须走 OS 锁，holder 存活时 waiter 不得 acquired  534ms
+   ✓ 两进程 writer/reaper 窗口 > 独立 Node 进程：持锁时另一进程等待，崩溃后锁自动释放  445ms
+ ✓ test/process.test.ts (49 tests) 1858ms
+   ✓ Windows 生产适配层 > LockFileEx 两进程互斥且崩溃后释放  1241ms
+
+ Test Files  7 passed (7)
+      Tests  109 passed (109)
+   Start at  11:28:00
+   Duration  2.77s (transform 763ms, setup 0ms, collect 1.84s, tests 4.23s, environment 2ms, prepare 1.68s)
+
+{"report": "20261010T032759214390Z-private-pipe-explicit-acl.json", "exitCode": 0, "sourceChanged": false}
