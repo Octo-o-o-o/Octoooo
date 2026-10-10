@@ -53,6 +53,17 @@ class PersonalNativeInputController(context:Context,private val readonly:Boolean
  }
  fun select(id:UUID){if(!mutable.value.busy&&id in history()){check(settings.edit().putString("active",id.toString()).commit());open()}}
  fun newDraft(){if(mutable.value.busy)return;if(history().size>=32){mutable.value=mutable.value.copy(status="本机草稿容量已满；旧稿保留");return};check(settings.edit().putString("active",UUID.randomUUID().toString()).commit());open()}
+ /** Explicit system-share confirmation stores a new local text draft only; no permission fetch or network call. */
+ fun importSharedText(text:String){
+  if(readonly||mutable.value.busy||text.isBlank()||text.toByteArray(Charsets.UTF_8).size>16384)return
+  if(history().size>=32){mutable.value=mutable.value.copy(status="本机草稿容量已满；未接收共享内容");return}
+  val id=UUID.randomUUID();clear();val current=serial;mutable.value=mutable.value.copy(id=id,busy=true,status="正在加密保存共享文字；不会发送")
+  operation=jobs.launch{try{writer?.join();withContext(Dispatchers.IO){mutex.withLock{
+   val ids=history().map{it.toString()}.toMutableSet();check(ids.size<32);ids.add(id.toString());check(settings.edit().putStringSet("history",ids).putString("active",id.toString()).commit())
+   val(store,_)=stores();revisions[id]=store.save(id,"unbound-local-text/1",text.toByteArray(Charsets.UTF_8),null)
+  }};ensureActive();if(current==serial)mutable.value=mutable.value.copy(text=text,busy=false,history=history(),status="已保存共享文字；请打开共享摘要页核对目标并手动发送")}
+  catch(e:CancellationException){throw e}catch(_:Exception){if(current==serial)mutable.value=mutable.value.copy(busy=false,status="共享文字尚未保存；请解锁本机后从原应用重新明确共享，不会发送")}}
+ }
  fun refreshPermissions(){
   val binding=credentials()?:return;if(readonly||!connected())return;val current=serial;val originalEpoch=epoch();operation?.cancel()
   operation=jobs.launch{try{val result=PersonalInputClient().use{it.catalog(binding)};ensureActive();if(current==serial&&originalEpoch==epoch()&&credentials()==binding)mutable.value=mutable.value.copy(permissions=result,status=if(result.isEmpty())"本人尚未授予此设备输入范围" else "请选择原授权目标")}

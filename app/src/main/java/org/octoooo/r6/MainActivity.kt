@@ -1,4 +1,5 @@
 package org.octoooo.r6
+import android.content.Intent
 import android.graphics.Bitmap
 import android.app.KeyguardManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -64,6 +65,15 @@ enum class SurfacePage(val id:String,val title:String,val glyph:String,val tabIn
 }
 class MainActivity:ComponentActivity(){
     private lateinit var client:SurfaceClient
+    private var sharedInput by mutableStateOf<String?>(null)
+    private fun captureSharedText(source:Intent?){
+        if(BuildConfig.SMART_DISPLAY||source?.action!=Intent.ACTION_SEND||source.type!="text/plain")return
+        val text=PersonalSharedText.parse(source.action,source.type,runCatching{source.getCharSequenceExtra(Intent.EXTRA_TEXT)}.getOrNull(),BuildConfig.SMART_DISPLAY)
+        // Never dereference EXTRA_STREAM, ClipData, URI grants or endpoint/token extras.
+        sharedInput=text
+        source.removeExtra(Intent.EXTRA_TEXT);source.action=null
+    }
+    override fun onNewIntent(intent:Intent){super.onNewIntent(intent);captureSharedText(intent)}
     private var pushIntent=0
     private var permissionIntent=-1
     private var micCallback:((Boolean)->Unit)?=null
@@ -100,7 +110,7 @@ class MainActivity:ComponentActivity(){
         return super.onKeyDown(keyCode,event)
     }
     override fun onStart(){super.onStart();if(::client.isInitialized && !client.state.value.mock && !client.state.value.connected)client.restoreIfPaired()}
-    override fun onStop(){if(::client.isInitialized && !isChangingConfigurations && !BuildConfig.SMART_DISPLAY)client.stop();super.onStop()}
+    override fun onStop(){sharedInput=null;if(::client.isInitialized && !isChangingConfigurations && !BuildConfig.SMART_DISPLAY)client.stop();super.onStop()}
 
     override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);enableEdgeToEdge()
         val display=BuildConfig.SMART_DISPLAY
@@ -112,10 +122,12 @@ class MainActivity:ComponentActivity(){
             ) as T
         })[SurfaceModel::class.java]
         client=model.client
+        captureSharedText(intent)
         if(savedInstanceState==null)client.restoreIfPaired()
         if(!display && getSharedPreferences("octoooo-push",MODE_PRIVATE).getBoolean("enabled",false) && PushPlatform.configured)enableFirebase()
         if(display)requestDisplayStorage()
         setContent{
+            sharedInput?.let{text->AlertDialog(onDismissRequest={sharedInput=null},title={Text("保存外部共享文字为本机草稿")},text={Text("仅保存到本机加密草稿，不会发送、创建事项或授予资料权限。解锁本机后可在共享摘要页核对。\n"+text.take(500))},confirmButton={TextButton(onClick={client.personalInput.importSharedText(text);sharedInput=null}){Text("仅保存草稿")}},dismissButton={TextButton(onClick={sharedInput=null}){Text("取消")}})}
             if(display) DisplayApp(model.client,onClearPairing={disablePush(true)},onRequestMic={callback->
                 if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)callback(true)
                 else{micCallback=callback;micPermission.launch(Manifest.permission.RECORD_AUDIO)}
