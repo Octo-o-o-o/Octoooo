@@ -1,0 +1,5 @@
+wire 0
+domain 0
+types 0
+official 0
+artifacts\w09-openclaw-task-development\validation\20261010T040003Z

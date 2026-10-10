@@ -1,0 +1,19 @@
+node:internal/modules/cjs/loader:1992
+    throw new ERR_INVALID_ARG_VALUE('filename', filenameOrURL, createRequireError);
+    ^
+
+TypeError [ERR_INVALID_ARG_VALUE]: The argument 'filename' must be a file URL object, file URL string, or absolute path string. Received undefined
+    at createRequire (node:internal/modules/cjs/loader:1992:11)
+    at binding (C:\WorkSpace\Octoooo\artifacts\w14-combination-root-integration\terminal-audit-oracle.cjs:42:59)
+    at mkdtempSync2 (C:\WorkSpace\Octoooo\artifacts\w14-combination-root-integration\terminal-audit-oracle.cjs:78:3)
+    at Object.<anonymous> (C:\WorkSpace\Octoooo\artifacts\w14-combination-root-integration\terminal-audit-oracle.cjs:738:12)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5) {
+  code: 'ERR_INVALID_ARG_VALUE'
+}
+
+Node.js v22.23.2

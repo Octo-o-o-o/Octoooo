@@ -1,0 +1,29 @@
+{
+  "state": "in_progress",
+  "formalApplied": true,
+  "sourceArchiveSHA256": "3c3a892010f186d5ba845da6ae664631ea32ace16581ca9b57a4432746c27737",
+  "reviewArchiveSHA256": "fc71832b93287f7f70bdf5900a8bab718968f822f968b21d9def3cdba9d55a7f",
+  "candidateFiles": 46,
+  "checks": {
+    "originalTerminalIndexRed": "20261010T043238118913Z-w14-root-terminal-audit-esm",
+    "sameOracleFixed": "20261010T043352128003Z-w14-root-terminal-audit-fixed",
+    "candidate51Pass": "20261010T043548892209Z-w14-root-combination-windows-resolver-fixed",
+    "combinedVirtualTypes": "20261010T043620728232Z-w14-root-combined-virtual-types"
+  },
+  "limits": [
+    "10k per-table head validation is bounded; orphan history scan performance not verified",
+    "Original software/native bundle evidence does not validate root audit fix in signed installer",
+    "No W15 release trust root; new target execution denied",
+    "No complete GUI/target Linux/platform/upgrade acceptance"
+  ],
+  "deployed": false,
+  "codeCommit": "1b91b7b271f51af606f87993add55950f0686786",
+  "formalChecks": {
+    "services51": "20261010T045235017627Z-w14-formal-all-services-node22",
+    "types": "20261010T045159039852Z-w14-formal-combined-types",
+    "lint": "20261010T045234966559Z-w14-formal-combined-lint",
+    "build": "20261010T045346344366Z-w14-formal-combined-build",
+    "toolchainFailurePreserved": "20261010T045148890532Z-w14-formal-all-services",
+    "combinedGate": "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+  }
+}

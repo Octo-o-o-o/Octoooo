@@ -1,0 +1,114 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+[fail] active 项目恢复角色数量非法:prj_01M4J20TK7FA6GD682KC6YRH0J
+ ✓ test/backup.test.ts (15 tests) 3600ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > 生产源同时恢复 SQLite、全局 session JSONL 与 active 项目 foundation/knowledge  2281ms
+[fail] 未声明基础必需角色:sqlite
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: C:\Users\satan\AppData\Roaming\fnm\node-versions\v22.23.2\installation\node.exe C:\WorkSpace\Saydo-anyvia-w10-20261010\scripts\verify-snapshot.mjs C:\Users\satan\AppData\Local\Temp\saydo-t-SE2SXM\saydo-key-restore-LCf2TZ\backups\20261010T044432Z
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at file:///C:/WorkSpace/Saydo-anyvia-w10-20261010/scripts/dry-run-restore-snapshot.mjs:20:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 1224,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v22.23.2
+ ❯ test/personal-context-key-custody.test.ts (14 tests | 1 failed) 1619ms
+   ✓ UPGRADE.T10.114 v39严格准备与真实同库审计，软件仓不代表系统能力 53ms
+   ✓ UPGRADE.T10.115 intent审计失败时软件仓写入为零且不留下意图 36ms
+   ✓ UPGRADE.T10.116 OS类写入已发生而stored审计失败，结果unknown且重复不重写 30ms
+   ✓ UPGRADE.T10.117 撤销穿越软件仓写入，晚到成功不改回stored且重复返回当前revoked 30ms
+   ✓ UPGRADE.T10.118 pending冷重开只隔离unknown，不调用软件仓创建 212ms
+   ✓ UPGRADE.T10.119 生产备份副本隔离registered与stored，原软件私钥仍在也不能启用 269ms
+   ✓ UPGRADE.T10.120 备份隔离审计故障回滚副本全部状态 28ms
+   ✓ UPGRADE.T10.121 真实Owner HTTP严格输入、身份与幂等准备，响应不泄漏凭据引用 106ms
+   ✓ UPGRADE.T10.122 真实慢正文中Owner撤销或登记版本改变都不得写系统仓 73ms
+   ✓ UPGRADE.T10.123 私钥缺失与撤销清理审计失败均不恢复登记授权 29ms
+   ✓ UPGRADE.T10.124 实际v38库迁移v39保留登记，旧登记无私钥不能启用  374ms
+   ✓ UPGRADE.T10.125 生产备份隔离无密钥registered以及pending，不创建或删除系统凭据 86ms
+   ✓ UPGRADE.T10.126 真实新随机test凭据连接托管与enable，撤销后保留事实且只清理本次精确目标 48ms
+   × UPGRADE.T10.127 实际备份再运行恢复演练，旧私钥仍在但新目录无旧启用权，原库和快照不变 242ms
+     → Command failed: C:\Users\satan\AppData\Roaming\fnm\node-versions\v22.23.2\installation\node.exe C:\WorkSpace\Saydo-anyvia-w10-20261010\scripts\dry-run-restore-snapshot.mjs C:\Users\satan\AppData\Local\Temp\saydo-t-SE2SXM\saydo-key-restore-LCf2TZ\backups\20261010T044432Z
+[fail] 未声明基础必需角色:sqlite
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: C:\Users\satan\AppData\Roaming\fnm\node-versions\v22.23.2\installation\node.exe C:\WorkSpace\Saydo-anyvia-w10-20261010\scripts\verify-snapshot.mjs C:\Users\satan\AppData\Local\Temp\saydo-t-SE2SXM\saydo-key-restore-LCf2TZ\backups\20261010T044432Z
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at file:///C:/WorkSpace/Saydo-anyvia-w10-20261010/scripts/dry-run-restore-snapshot.mjs:20:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 1224,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v22.23.2
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/personal-context-key-custody.test.ts > UPGRADE.T10.127 实际备份再运行恢复演练，旧私钥仍在但新目录无旧启用权，原库和快照不变
+Error: Command failed: C:\Users\satan\AppData\Roaming\fnm\node-versions\v22.23.2\installation\node.exe C:\WorkSpace\Saydo-anyvia-w10-20261010\scripts\dry-run-restore-snapshot.mjs C:\Users\satan\AppData\Local\Temp\saydo-t-SE2SXM\saydo-key-restore-LCf2TZ\backups\20261010T044432Z
+[fail] 未声明基础必需角色:sqlite
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: C:\Users\satan\AppData\Roaming\fnm\node-versions\v22.23.2\installation\node.exe C:\WorkSpace\Saydo-anyvia-w10-20261010\scripts\verify-snapshot.mjs C:\Users\satan\AppData\Local\Temp\saydo-t-SE2SXM\saydo-key-restore-LCf2TZ\backups\20261010T044432Z
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at file:///C:/WorkSpace/Saydo-anyvia-w10-20261010/scripts/dry-run-restore-snapshot.mjs:20:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 1224,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v22.23.2
+
+ ❯ ../../scripts/dry-run-restore-snapshot.mjs:20:1
+ ❯ test/personal-context-key-custody.test.ts:220:18
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 28 passed (29)
+   Start at  12:44:24
+   Duration  8.40s (transform 687ms, setup 2.03s, collect 512ms, tests 5.22s, environment 0ms, prepare 203ms)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/personal-context-key-custody.test.ts test/backup.test.ts --maxWorkers=1 --minWorkers=1
+{"report": "20261010T044422528585Z-custody-restore-tool.json", "exitCode": 1, "sourceChanged": false}

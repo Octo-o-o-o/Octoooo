@@ -1,0 +1,4 @@
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+tests/personal-device-input.test.ts(55,222): error TS7034: Variable 'requests' implicitly has type 'any[]' in some locations where its type cannot be determined.
+tests/personal-device-input.test.ts(55,575): error TS7005: Variable 'requests' implicitly has an 'any[]' type.
+[ELIFECYCLE] Command failed with exit code 1.

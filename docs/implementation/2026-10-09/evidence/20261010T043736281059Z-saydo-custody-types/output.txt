@@ -1,0 +1,11 @@
+
+> @saydo/daemon@0.0.1 typecheck C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon
+> tsc --noEmit
+
+src/personalContext/keyBackupIsolation.ts(22,26): error TS2322: Type '"system"' is not assignable to type 'AuditActor'.
+src/personalContext/keyBackupIsolation.ts(26,24): error TS2322: Type '"system"' is not assignable to type 'AuditActor'.
+src/personalContext/keyBackupIsolation.ts(33,22): error TS2322: Type '"system"' is not assignable to type 'AuditActor'.
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @saydo/daemon@0.0.1 typecheck: `tsc --noEmit`
+Exit status 2
+{"report": "20261010T043740413328Z-custody-types.json", "exitCode": 2, "sourceChanged": false}

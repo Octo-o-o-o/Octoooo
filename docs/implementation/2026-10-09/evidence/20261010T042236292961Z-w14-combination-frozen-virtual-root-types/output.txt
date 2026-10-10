@@ -1,0 +1,22 @@
+[96mtests/runtime-combination-restore.test.ts[0m:[93m92[0m:[93m148[0m - [91merror[0m[90m TS7034: [0mVariable 'operation' implicitly has type 'any' in some locations where its type cannot be determined.
+
+[7m92[0m   const controller=new PreparedRestoreController(home,loadConfig(env,home,{envFile:envPath}),createHash("sha256").update(owner).digest("hex"));let operation;
+[7m  [0m [91m                                                                                                                                                   ~~~~~~~~~[0m
+[96mtests/runtime-combination-restore.test.ts[0m:[93m101[0m:[93m55[0m - [91merror[0m[90m TS7005: [0mVariable 'operation' implicitly has an 'any' type.
+
+[7m101[0m    expect(()=>rollbackRestoredRuntimeCombination(home,operation.id,operation.revision,source)).toThrow("phase changed");
+[7m   [0m [91m                                                      ~~~~~~~~~[0m
+[96mtests/runtime-combination-restore.test.ts[0m:[93m101[0m:[93m68[0m - [91merror[0m[90m TS7005: [0mVariable 'operation' implicitly has an 'any' type.
+
+[7m101[0m    expect(()=>rollbackRestoredRuntimeCombination(home,operation.id,operation.revision,source)).toThrow("phase changed");
+[7m   [0m [91m                                                                   ~~~~~~~~~[0m
+[96mtests/runtime-combination-restore.test.ts[0m:[93m107[0m:[93m55[0m - [91merror[0m[90m TS7005: [0mVariable 'operation' implicitly has an 'any' type.
+
+[7m107[0m    expect(()=>rollbackRestoredRuntimeCombination(home,operation.id,operation.revision,source)).toThrow("PUBLIC rollback publication failure");
+[7m   [0m [91m                                                      ~~~~~~~~~[0m
+[96mtests/runtime-combination-restore.test.ts[0m:[93m107[0m:[93m68[0m - [91merror[0m[90m TS7005: [0mVariable 'operation' implicitly has an 'any' type.
+
+[7m107[0m    expect(()=>rollbackRestoredRuntimeCombination(home,operation.id,operation.revision,source)).toThrow("PUBLIC rollback publication failure");
+[7m   [0m [91m                                                                   ~~~~~~~~~[0m
+
+{"overlayFiles":45,"diagnostics":5,"formalEmit":false}

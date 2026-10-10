@@ -1,0 +1,639 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/runtime-combination-restore.test.ts (6 tests | 6 failed) 275ms
+   × UPGRADE.T11.405 real restored copy remains blocked across failed combination commit and resumes original linked intent 64ms
+   × UPGRADE.T11.414 installer restore orchestration keeps the complete selection after immutable settings and shared-lease preparation 43ms
+   × UPGRADE.T11.415 explicit rollback preserves old data and resumes only its durable intent (pending) 45ms
+   × UPGRADE.T11.416 explicit rollback preserves old data and resumes only its durable intent (committed) 40ms
+   × UPGRADE.T11.417 explicit rollback preserves old data and resumes only its durable intent (started) 43ms
+   × UPGRADE.T11.418 installer pre-start rollback publishes the original complete combination without discarding prepared data 40ms
+ ❯ |node| tests/upgrade-rollback-controller.test.ts (8 tests | 8 failed) 125ms
+   × UPGRADE.T11.374 actual unchanged migrated database permits stopped rollback; dirty database persists read-only refusal across restart 26ms
+   × UPGRADE.T11.375 actual incomplete migration is never clean; pre-migration rollback retains original 13ms
+   × UPGRADE.T11.376 independent journal audit rejection rolls back phase and revision atomically 12ms
+   × UPGRADE.T11.378 target schema worker performs real Store migrations without opening Gateway or unlocking vault 12ms
+   × UPGRADE.T11.379 persisted upgrade maintenance guard rejects missing/wrong bindings and dirty read-only startup 14ms
+   × UPGRADE.T11.382 damaged journal checkpoint or missing audit head cannot authorize runtime startup 12ms
+   × UPGRADE.T11.388 a modified prepared candidate is rejected before migrations or journal transition 15ms
+   × UPGRADE.T11.391 a committed WAL cannot hide new rows behind an unchanged prepared main-file hash 20ms
+ ❯ |node| tests/runtime-combination-legacy.test.ts (4 tests | 4 failed) 237ms
+   × UPGRADE.T11.397 legacy selection import preserves the original restoration journal bytes and configuration 68ms
+   × UPGRADE.T11.398 unfinished original restore cannot be relabeled as a committed legacy selection 41ms
+   × UPGRADE.T11.399 resolver rechecks original bytes and refuses release execution even with a committed metadata pointer 47ms
+   × UPGRADE.T11.402 external original-image receipt survives journal reopening and requires its captured exact path 81ms
+ ❯ |node| tests/restore-configuration-link.test.ts (3 tests | 3 failed) 69ms
+   × UPGRADE.T11.410 default configuration linkage is immutable, durable and CAS-bound without inventing a restore operation 32ms
+   × UPGRADE.T11.411 configuration source fact failure rolls back its pointer and preserves the original verified restore event 18ms
+   × UPGRADE.T11.419 rollback source link and pointer remain transactional with the original operation audit 18ms
+ ❯ |node| tests/runtime-combination-configuration.test.ts (2 tests | 2 failed) 48ms
+   × UPGRADE.T11.412 configuration source publication then combination audit failure resumes exactly after cold reopen 27ms
+   × UPGRADE.T11.413 settings cannot replace Owner credentials or update a stale combination expectation 19ms
+ ❯ |node| tests/upgrade-copy.test.ts (2 tests | 2 failed) 29ms
+   × UPGRADE.T11.383 actual upgrade copy keeps exact encrypted database and independent attachment frames, without recovery quarantine 20ms
+   × UPGRADE.T11.386 real backup restoration detaches copied upgrade runtime marker inside domain quarantine 8ms
+ ❯ |node| tests/restore-combination-link.test.ts (3 tests | 3 failed) 68ms
+   × UPGRADE.T11.403 original restore selection link and actual audit commit in one transaction, surviving cold reopen 30ms
+   × UPGRADE.T11.404 a missing original selection event or prestart rollback invalidates linkage without inventing completion 19ms
+   × UPGRADE.T11.406 damaged verified phase without its matching durable event cannot authorize ordinary restored startup 18ms
+ ❯ |node| tests/upgrade-preparation-controller.test.ts (1 test | 1 failed) 179ms
+   × UPGRADE.T11.390 captured stopped preparation makes a real independent backup and candidate without authorizing target execution 178ms
+ ❯ |node| tests/upgrade-preparation-journal.test.ts (2 tests | 2 failed) 36ms
+   × UPGRADE.T11.387 journal records reservation before copy and uses bounded fresh attempt paths with exact CAS 23ms
+   × UPGRADE.T11.389 adopted preparation cannot redirect its operation to another candidate 11ms
+ ❯ |node| tests/upgrade-gateway-guard.test.ts (2 tests | 2 failed) 257ms
+   × UPGRADE.T11.380 actual malformed business database startup releases never-opened Store lease 228ms
+   × UPGRADE.T11.381 actual Gateway refuses pending candidate before domain startup; exact live binding can serve real HTTP 27ms
+ ❯ |node| tests/upgrade-read-only-records.test.ts (2 tests | 2 failed) 61ms
+   × UPGRADE.T11.384 stopped read-only recovery exports real new records from private copy without mutating preserved candidate 36ms
+   × UPGRADE.T11.385 changed read-only decision aborts export without EOF or continued authority 24ms
+ ❯ |node| tests/runtime-combination-journal.test.ts (2 tests | 2 failed) 33ms
+   × UPGRADE.T11.395 complete env-runtime-data selection and audit commit atomically or retain the original combination 20ms
+   × UPGRADE.T11.396 pending, stale linkage and read-only combinations never yield an ordinary startup candidate 11ms
+ ❯ |node| tests/upgrade-terminal-audit.test.ts (4 tests | 4 failed) 60ms
+   × UPGRADE.T11.420 corrupted terminal preparation index cannot hide pending maintenance 23ms
+   × UPGRADE.T11.421 corrupted terminal operation index cannot hide pending maintenance or admit a new operation 12ms
+   × UPGRADE.T11.422 previous valid row and matching old event cannot roll back the current audit head 11ms
+   × UPGRADE.T11.423 missing terminal fact does not turn orphaned audit history into idle 14ms
+ ❯ |node| tests/upgrade-write-watermark.test.ts (3 tests | 3 failed) 24ms
+   × UPGRADE.T11.370 durable actual SQLite writes survive reopen and cannot enter clean rollback branch 13ms
+   × UPGRADE.T11.371 rolled back business transaction rolls back its watermark; missing state prevents new writes 5ms
+   × UPGRADE.T11.372 exact trigger restoration after uncovered mutation still invalidates captured schema generation 5ms
+ ❯ |node| tests/home-maintenance-lease.test.ts (2 tests | 2 failed) 48ms
+   × UPGRADE.T11.392 restore selection cannot enter while the independent upgrade home lease is held 30ms
+   × UPGRADE.T11.393 cold durable upgrade reservation blocks restoration even after the preparer exits 17ms
+ ❯ |node| tests/upgrade-maintenance-status.test.ts (1 test | 1 failed) 26ms
+   × UPGRADE.T11.394 native upgrade status returns only durable phase metadata and never treats corrupted history as no task 25ms
+ ❯ |node| tests/upgrade-write-watermark-gateway.test.ts (1 test | 1 failed) 22ms
+   × UPGRADE.T11.373 real fully migrated Gateway store and Vault writes invalidate original upgrade rollback checkpoint 21ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 48 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/home-maintenance-lease.test.ts > UPGRADE.T11.392 restore selection cannot enter while the independent upgrade home lease is held
+ FAIL  |node| tests/runtime-combination-legacy.test.ts > UPGRADE.T11.399 resolver rechecks original bytes and refuses release execution even with a committed metadata pointer
+ FAIL  |node| tests/runtime-combination-legacy.test.ts > UPGRADE.T11.402 external original-image receipt survives journal reopening and requires its captured exact path
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ RuntimeWriterLease.acquire apps/gateway/src/runtime-writer-lease.ts:14:142
+
+ ❯ acquireHomeMaintenanceLease apps/gateway/src/home-maintenance-lease.ts:13:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/48]⎯
+
+ FAIL  |node| tests/home-maintenance-lease.test.ts > UPGRADE.T11.393 cold durable upgrade reservation blocks restoration even after the preparer exits
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new UpgradeMaintenanceJournal apps/gateway/src/upgrade-maintenance-journal.ts:42:13
+
+ ❯ tests/home-maintenance-lease.test.ts:17:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/48]⎯
+
+ FAIL  |node| tests/restore-combination-link.test.ts > UPGRADE.T11.403 original restore selection link and actual audit commit in one transaction, surviving cold reopen
+ FAIL  |node| tests/restore-combination-link.test.ts > UPGRADE.T11.404 a missing original selection event or prestart rollback invalidates linkage without inventing completion
+ FAIL  |node| tests/restore-combination-link.test.ts > UPGRADE.T11.406 damaged verified phase without its matching durable event cannot authorize ordinary restored startup
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new RestoreMaintenanceJournal apps/gateway/src/restore-maintenance-journal.ts:20:264
+
+ ❯ fixture tests/restore-combination-link.test.ts:10:261
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/48]⎯
+
+ FAIL  |node| tests/restore-configuration-link.test.ts > UPGRADE.T11.410 default configuration linkage is immutable, durable and CAS-bound without inventing a restore operation
+ FAIL  |node| tests/restore-configuration-link.test.ts > UPGRADE.T11.411 configuration source fact failure rolls back its pointer and preserves the original verified restore event
+ FAIL  |node| tests/restore-configuration-link.test.ts > UPGRADE.T11.419 rollback source link and pointer remain transactional with the original operation audit
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new RestoreMaintenanceJournal apps/gateway/src/restore-maintenance-journal.ts:20:264
+
+ ❯ fixture tests/restore-configuration-link.test.ts:11:290
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/48]⎯
+
+ FAIL  |node| tests/runtime-combination-configuration.test.ts > UPGRADE.T11.412 configuration source publication then combination audit failure resumes exactly after cold reopen
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/runtime-combination-configuration.test.ts:14:346
+
+ ❯ tests/runtime-combination-configuration.test.ts:16:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/48]⎯
+
+ FAIL  |node| tests/runtime-combination-configuration.test.ts > UPGRADE.T11.413 settings cannot replace Owner credentials or update a stale combination expectation
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/runtime-combination-configuration.test.ts:14:346
+
+ ❯ tests/runtime-combination-configuration.test.ts:28:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/48]⎯
+
+ FAIL  |node| tests/runtime-combination-journal.test.ts > UPGRADE.T11.395 complete env-runtime-data selection and audit commit atomically or retain the original combination
+ FAIL  |node| tests/runtime-combination-journal.test.ts > UPGRADE.T11.396 pending, stale linkage and read-only combinations never yield an ordinary startup candidate
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new RuntimeCombinationJournal apps/gateway/src/runtime-combination-journal.ts:40:151
+     38|  constructor(home:string){
+     39|   const root=resolve(home);ensurePrivateDirectory(root);this.path=join…
+     40|   const existed=inspectPersistentPath(this.path).exists;ensurePrivateS…
+       |                                                                                                                                                       ^
+     41|   try{
+     42|    if(existed&&this.db.pragma("user_version",{simple:true})!==1)throw …
+ ❯ fixture tests/runtime-combination-journal.test.ts:10:201
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/48]⎯
+
+ FAIL  |node| tests/runtime-combination-legacy.test.ts > UPGRADE.T11.397 legacy selection import preserves the original restoration journal bytes and configuration
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new RestoreMaintenanceJournal apps/gateway/src/restore-maintenance-journal.ts:20:264
+
+ ❯ tests/runtime-combination-legacy.test.ts:21:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/48]⎯
+
+ FAIL  |node| tests/runtime-combination-legacy.test.ts > UPGRADE.T11.398 unfinished original restore cannot be relabeled as a committed legacy selection
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new RestoreMaintenanceJournal apps/gateway/src/restore-maintenance-journal.ts:20:264
+
+ ❯ tests/runtime-combination-legacy.test.ts:31:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/48]⎯
+
+ FAIL  |node| tests/runtime-combination-restore.test.ts > UPGRADE.T11.405 real restored copy remains blocked across failed combination commit and resumes original linked intent
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new Store apps/gateway/src/store.ts:233:30
+    231|     let previousJournalMode: string | null = null;
+    232|     try {
+    233|       const openedDatabase = new Database(databasePath);
+       |                              ^
+    234|       database = openedDatabase;
+    235|       this.database = openedDatabase;
+ ❯ tests/runtime-combination-restore.test.ts:28:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/48]⎯
+
+ FAIL  |node| tests/runtime-combination-restore.test.ts > UPGRADE.T11.414 installer restore orchestration keeps the complete selection after immutable settings and shared-lease preparation
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new Store apps/gateway/src/store.ts:233:30
+    231|     let previousJournalMode: string | null = null;
+    232|     try {
+    233|       const openedDatabase = new Database(databasePath);
+       |                              ^
+    234|       database = openedDatabase;
+    235|       this.database = openedDatabase;
+ ❯ tests/runtime-combination-restore.test.ts:62:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/48]⎯
+
+ FAIL  |node| tests/runtime-combination-restore.test.ts > UPGRADE.T11.415 explicit rollback preserves old data and resumes only its durable intent (pending)
+ FAIL  |node| tests/runtime-combination-restore.test.ts > UPGRADE.T11.416 explicit rollback preserves old data and resumes only its durable intent (committed)
+ FAIL  |node| tests/runtime-combination-restore.test.ts > UPGRADE.T11.417 explicit rollback preserves old data and resumes only its durable intent (started)
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new Store apps/gateway/src/store.ts:233:30
+    231|     let previousJournalMode: string | null = null;
+    232|     try {
+    233|       const openedDatabase = new Database(databasePath);
+       |                              ^
+    234|       database = openedDatabase;
+    235|       this.database = openedDatabase;
+ ❯ tests/runtime-combination-restore.test.ts:87:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/48]⎯
+
+ FAIL  |node| tests/runtime-combination-restore.test.ts > UPGRADE.T11.418 installer pre-start rollback publishes the original complete combination without discarding prepared data
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new Store apps/gateway/src/store.ts:233:30
+    231|     let previousJournalMode: string | null = null;
+    232|     try {
+    233|       const openedDatabase = new Database(databasePath);
+       |                              ^
+    234|       database = openedDatabase;
+    235|       this.database = openedDatabase;
+ ❯ tests/runtime-combination-restore.test.ts:126:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/48]⎯
+
+ FAIL  |node| tests/upgrade-copy.test.ts > UPGRADE.T11.383 actual upgrade copy keeps exact encrypted database and independent attachment frames, without recovery quarantine
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new Store apps/gateway/src/store.ts:233:30
+    231|     let previousJournalMode: string | null = null;
+    232|     try {
+    233|       const openedDatabase = new Database(databasePath);
+       |                              ^
+    234|       database = openedDatabase;
+    235|       this.database = openedDatabase;
+ ❯ tests/upgrade-copy.test.ts:16:46
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/48]⎯
+
+ FAIL  |node| tests/upgrade-copy.test.ts > UPGRADE.T11.386 real backup restoration detaches copied upgrade runtime marker inside domain quarantine
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new Store apps/gateway/src/store.ts:233:30
+    231|     let previousJournalMode: string | null = null;
+    232|     try {
+    233|       const openedDatabase = new Database(databasePath);
+       |                              ^
+    234|       database = openedDatabase;
+    235|       this.database = openedDatabase;
+ ❯ tests/upgrade-copy.test.ts:33:46
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/48]⎯
+
+ FAIL  |node| tests/upgrade-gateway-guard.test.ts > UPGRADE.T11.380 actual malformed business database startup releases never-opened Store lease
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ RuntimeWriterLease.acquire apps/gateway/src/runtime-writer-lease.ts:14:142
+
+ ❯ tests/upgrade-gateway-guard.test.ts:15:79
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/48]⎯
+
+ FAIL  |node| tests/upgrade-gateway-guard.test.ts > UPGRADE.T11.381 actual Gateway refuses pending candidate before domain startup; exact live binding can serve real HTTP
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new UpgradeMaintenanceJournal apps/gateway/src/upgrade-maintenance-journal.ts:42:13
+
+ ❯ tests/upgrade-gateway-guard.test.ts:21:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/48]⎯
+
+ FAIL  |node| tests/upgrade-maintenance-status.test.ts > UPGRADE.T11.394 native upgrade status returns only durable phase metadata and never treats corrupted history as no task
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new UpgradeMaintenanceJournal apps/gateway/src/upgrade-maintenance-journal.ts:42:13
+
+ ❯ tests/upgrade-maintenance-status.test.ts:13:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/48]⎯
+
+ FAIL  |node| tests/upgrade-preparation-controller.test.ts > UPGRADE.T11.390 captured stopped preparation makes a real independent backup and candidate without authorizing target execution
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new Store apps/gateway/src/store.ts:233:30
+    231|     let previousJournalMode: string | null = null;
+    232|     try {
+    233|       const openedDatabase = new Database(databasePath);
+       |                              ^
+    234|       database = openedDatabase;
+    235|       this.database = openedDatabase;
+ ❯ tests/upgrade-preparation-controller.test.ts:26:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/48]⎯
+
+ FAIL  |node| tests/upgrade-preparation-journal.test.ts > UPGRADE.T11.387 journal records reservation before copy and uses bounded fresh attempt paths with exact CAS
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new UpgradeMaintenanceJournal apps/gateway/src/upgrade-maintenance-journal.ts:42:13
+
+ ❯ tests/upgrade-preparation-journal.test.ts:9:176
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/48]⎯
+
+ FAIL  |node| tests/upgrade-preparation-journal.test.ts > UPGRADE.T11.389 adopted preparation cannot redirect its operation to another candidate
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new UpgradeMaintenanceJournal apps/gateway/src/upgrade-maintenance-journal.ts:42:13
+
+ ❯ tests/upgrade-preparation-journal.test.ts:23:180
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/48]⎯
+
+ FAIL  |node| tests/upgrade-read-only-records.test.ts > UPGRADE.T11.384 stopped read-only recovery exports real new records from private copy without mutating preserved candidate
+ FAIL  |node| tests/upgrade-read-only-records.test.ts > UPGRADE.T11.385 changed read-only decision aborts export without EOF or continued authority
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new UpgradeMaintenanceJournal apps/gateway/src/upgrade-maintenance-journal.ts:42:13
+
+ ❯ fixture tests/upgrade-read-only-records.test.ts:17:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/48]⎯
+
+ FAIL  |node| tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.374 actual unchanged migrated database permits stopped rollback; dirty database persists read-only refusal across restart
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/upgrade-rollback-controller.test.ts:15:75
+
+ ❯ tests/upgrade-rollback-controller.test.ts:20:43
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/48]⎯
+
+ FAIL  |node| tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.375 actual incomplete migration is never clean; pre-migration rollback retains original
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/upgrade-rollback-controller.test.ts:15:75
+
+ ❯ tests/upgrade-rollback-controller.test.ts:29:43
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/48]⎯
+
+ FAIL  |node| tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.376 independent journal audit rejection rolls back phase and revision atomically
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/upgrade-rollback-controller.test.ts:15:75
+
+ ❯ tests/upgrade-rollback-controller.test.ts:34:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/48]⎯
+
+ FAIL  |node| tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.378 target schema worker performs real Store migrations without opening Gateway or unlocking vault
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/upgrade-rollback-controller.test.ts:15:75
+
+ ❯ tests/upgrade-rollback-controller.test.ts:39:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/48]⎯
+
+ FAIL  |node| tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.379 persisted upgrade maintenance guard rejects missing/wrong bindings and dirty read-only startup
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/upgrade-rollback-controller.test.ts:15:75
+
+ ❯ tests/upgrade-rollback-controller.test.ts:46:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/48]⎯
+
+ FAIL  |node| tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.382 damaged journal checkpoint or missing audit head cannot authorize runtime startup
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/upgrade-rollback-controller.test.ts:15:75
+
+ ❯ tests/upgrade-rollback-controller.test.ts:57:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/48]⎯
+
+ FAIL  |node| tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.388 a modified prepared candidate is rejected before migrations or journal transition
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/upgrade-rollback-controller.test.ts:15:75
+
+ ❯ tests/upgrade-rollback-controller.test.ts:68:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/48]⎯
+
+ FAIL  |node| tests/upgrade-rollback-controller.test.ts > UPGRADE.T11.391 a committed WAL cannot hide new rows behind an unchanged prepared main-file hash
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ tests/upgrade-rollback-controller.test.ts:79:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/48]⎯
+
+ FAIL  |node| tests/upgrade-terminal-audit.test.ts > UPGRADE.T11.420 corrupted terminal preparation index cannot hide pending maintenance
+ FAIL  |node| tests/upgrade-terminal-audit.test.ts > UPGRADE.T11.421 corrupted terminal operation index cannot hide pending maintenance or admit a new operation
+ FAIL  |node| tests/upgrade-terminal-audit.test.ts > UPGRADE.T11.422 previous valid row and matching old event cannot roll back the current audit head
+ FAIL  |node| tests/upgrade-terminal-audit.test.ts > UPGRADE.T11.423 missing terminal fact does not turn orphaned audit history into idle
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new UpgradeMaintenanceJournal apps/gateway/src/upgrade-maintenance-journal.ts:42:13
+
+ ❯ fixture tests/upgrade-terminal-audit.test.ts:11:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/48]⎯
+
+ FAIL  |node| tests/upgrade-write-watermark-gateway.test.ts > UPGRADE.T11.373 real fully migrated Gateway store and Vault writes invalidate original upgrade rollback checkpoint
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ new Store apps/gateway/src/store.ts:233:30
+    231|     let previousJournalMode: string | null = null;
+    232|     try {
+    233|       const openedDatabase = new Database(databasePath);
+       |                              ^
+    234|       database = openedDatabase;
+    235|       this.database = openedDatabase;
+ ❯ tests/upgrade-write-watermark-gateway.test.ts:13:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/48]⎯
+
+ FAIL  |node| tests/upgrade-write-watermark.test.ts > UPGRADE.T11.370 durable actual SQLite writes survive reopen and cannot enter clean rollback branch
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/upgrade-write-watermark.test.ts:11:44
+      9|   const root=mkdtempSync(join(tmpdir(),"anyvia-upgrade-watermark-"));
+     10|   if(!resolve(root).startsWith(resolve(tmpdir())+sep))throw Error("Inv…
+     11|   const path=join(root,"public.sqlite"),db=new Database(path);
+       |                                            ^
+     12|   db.exec("CREATE TABLE records(value TEXT); CREATE TABLE sqlitex_user…
+     13|   return {root,path,db,cleanup:()=>{if(db.open)db.close();rmSync(root,…
+ ❯ tests/upgrade-write-watermark.test.ts:16:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/48]⎯
+
+ FAIL  |node| tests/upgrade-write-watermark.test.ts > UPGRADE.T11.371 rolled back business transaction rolls back its watermark; missing state prevents new writes
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/upgrade-write-watermark.test.ts:11:44
+      9|   const root=mkdtempSync(join(tmpdir(),"anyvia-upgrade-watermark-"));
+     10|   if(!resolve(root).startsWith(resolve(tmpdir())+sep))throw Error("Inv…
+     11|   const path=join(root,"public.sqlite"),db=new Database(path);
+       |                                            ^
+     12|   db.exec("CREATE TABLE records(value TEXT); CREATE TABLE sqlitex_user…
+     13|   return {root,path,db,cleanup:()=>{if(db.open)db.close();rmSync(root,…
+ ❯ tests/upgrade-write-watermark.test.ts:23:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/48]⎯
+
+ FAIL  |node| tests/upgrade-write-watermark.test.ts > UPGRADE.T11.372 exact trigger restoration after uncovered mutation still invalidates captured schema generation
+Error: The module '\\?\C:\WorkSpace\Octoooo\node_modules\.pnpm\better-sqlite3@12.11.1\node_modules\better-sqlite3\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ bindings node_modules/.pnpm/bindings@1.5.0/node_modules/bindings/bindings.js:112:48
+ ❯ new Database node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/database.js:48:64
+ ❯ fixture tests/upgrade-write-watermark.test.ts:11:44
+      9|   const root=mkdtempSync(join(tmpdir(),"anyvia-upgrade-watermark-"));
+     10|   if(!resolve(root).startsWith(resolve(tmpdir())+sep))throw Error("Inv…
+     11|   const path=join(root,"public.sqlite"),db=new Database(path);
+       |                                            ^
+     12|   db.exec("CREATE TABLE records(value TEXT); CREATE TABLE sqlitex_user…
+     13|   return {root,path,db,cleanup:()=>{if(db.open)db.close();rmSync(root,…
+ ❯ tests/upgrade-write-watermark.test.ts:30:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/48]⎯
+
+
+ Test Files  17 failed | 2 passed (19)
+      Tests  48 failed | 3 passed (51)
+   Start at  12:51:52
+   Duration  16.37s (transform 2.83s, setup 395ms, import 11.14s, tests 1.78s, environment 2ms)
+

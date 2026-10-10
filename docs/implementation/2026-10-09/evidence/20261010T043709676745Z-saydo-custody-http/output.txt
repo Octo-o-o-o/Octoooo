@@ -1,0 +1,12 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-key-custody.test.ts (10 tests) 1084ms
+ ✓ test/personal-context-registry.test.ts (8 tests) 580ms
+
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  12:37:39
+   Duration  7.52s (transform 825ms, setup 3.89s, collect 518ms, tests 1.66s, environment 1ms, prepare 786ms)
+
+{"report": "20261010T043713257724Z-custody-http.json", "exitCode": 0, "sourceChanged": false}

@@ -1,0 +1,50 @@
+[96mapps/gateway/src/gateway.ts[0m:[93m293[0m:[93m48[0m - [91merror[0m[90m TS2345: [0mArgument of type '{ readonly personal: PersonalVault | null; readonly personalRotation: PersonalKeyRotationJournal | null; readonly personalLocalUnlock: LocalUnlockService | null; ... 39 more ...; channelOwnsPairing: (code: string) => boolean; }' is not assignable to parameter of type 'GatewayProtocolContext'.
+  Type '{ readonly personal: PersonalVault | null; readonly personalRotation: PersonalKeyRotationJournal | null; readonly personalLocalUnlock: LocalUnlockService | null; ... 39 more ...; channelOwnsPairing: (code: string) => boolean; }' is missing the following properties from type 'GatewayProtocolContext': personalDeviceInput, personalDeviceAccess
+
+[7m293[0m     this.protocol = new GatewayProtocolAdapter({
+[7m   [0m [91m                                               ~[0m
+[7m294[0m       get personal() { return runtime().personal; },
+[7m   [0m [91m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[7m...[0m 
+[7m336[0m       channelOwnsPairing: code => ChannelStore.ownsPairing(this.store.database, code),
+[7m   [0m [91m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[7m337[0m     });
+[7m   [0m [91m~~~~~[0m
+[96mapps/web/src/owner/responses.ts[0m:[93m4[0m:[93m64[0m - [91merror[0m[90m TS2322: [0mType '"personal-device-input"' is not assignable to type '"context" | "devices" | "pairings" | "approval" | "revoke" | "granted" | "updated" | "authorization" | "profiles" | "consumption" | "feishu" | "rotate" | "preferences" | "hitl" | ... 87 more ... | null'.
+
+[7m4[0m   if(method==="POST"&&path==="/v3/owner/personal/device-input")return "personal-device-input";
+[7m [0m [91m                                                               ~~~~~~[0m
+[96mapps/web/src/owner/responses.ts[0m:[93m5[0m:[93m65[0m - [91merror[0m[90m TS2322: [0mType '"personal-device-access"' is not assignable to type '"context" | "devices" | "pairings" | "approval" | "revoke" | "granted" | "updated" | "authorization" | "profiles" | "consumption" | "feishu" | "rotate" | "preferences" | "hitl" | ... 87 more ... | null'.
+
+[7m5[0m   if(method==="POST"&&path==="/v3/owner/personal/device-access")return "personal-device-access";
+[7m [0m [91m                                                                ~~~~~~[0m
+[96mtests/personal-device-input.test.ts[0m:[93m55[0m:[93m222[0m - [91merror[0m[90m TS7034: [0mVariable 'requests' implicitly has type 'any[]' in some locations where its type cannot be determined.
+
+[7m55[0m it('UPGRADE.T10.360 prepared inputs are bounded per permission without consuming or refunding provider budget',async()=>{const f=await fixture(),p=pipeline(f);try{const g=f.permissions.grant(f.input(),f.boundary());const requests=[];for(let i=0;i<17;i++){const input={id:randomUUID(),permissionId:g.id,requestId:randomUUID(),draftId:randomUUID(),draftRevision:1,text:'public bounded draft',route:{hostId:f.target.hostId,connectionId:f.target.connectionId}};requests.push(input);p.submissions.prepare('phone',input,f.boundary());}expect(()=>p.submissions.prepare('phone',{...requests[0]!,id:randomUUID(),requestId:randomUUID()},f.boundary())).toThrow('历史容量');expect(p.submissions.prepare('phone',requests[0]!,f.boundary()).value.id).toBe(requests[0]!.id);expect(f.db.prepare('SELECT count(*) n FROM personal_dispatches').get()).toEqual({n:0});expect(f.db.prepare('SELECT count(*) n FROM personal_device_input_submissions').get()).toEqual({n:17});}finally{p.close();f.close();}});
+[7m  [0m [91m                                                                                                                                                                                                                             ~~~~~~~~[0m
+[96mtests/personal-device-input.test.ts[0m:[93m55[0m:[93m575[0m - [91merror[0m[90m TS7005: [0mVariable 'requests' implicitly has an 'any[]' type.
+
+[7m55[0m it('UPGRADE.T10.360 prepared inputs are bounded per permission without consuming or refunding provider budget',async()=>{const f=await fixture(),p=pipeline(f);try{const g=f.permissions.grant(f.input(),f.boundary());const requests=[];for(let i=0;i<17;i++){const input={id:randomUUID(),permissionId:g.id,requestId:randomUUID(),draftId:randomUUID(),draftRevision:1,text:'public bounded draft',route:{hostId:f.target.hostId,connectionId:f.target.connectionId}};requests.push(input);p.submissions.prepare('phone',input,f.boundary());}expect(()=>p.submissions.prepare('phone',{...requests[0]!,id:randomUUID(),requestId:randomUUID()},f.boundary())).toThrow('历史容量');expect(p.submissions.prepare('phone',requests[0]!,f.boundary()).value.id).toBe(requests[0]!.id);expect(f.db.prepare('SELECT count(*) n FROM personal_dispatches').get()).toEqual({n:0});expect(f.db.prepare('SELECT count(*) n FROM personal_device_input_submissions').get()).toEqual({n:17});}finally{p.close();f.close();}});
+[7m  [0m [91m                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ~~~~~~~~[0m
+[96mtests/runtime-combination-restore.test.ts[0m:[93m92[0m:[93m148[0m - [91merror[0m[90m TS7034: [0mVariable 'operation' implicitly has type 'any' in some locations where its type cannot be determined.
+
+[7m92[0m   const controller=new PreparedRestoreController(home,loadConfig(env,home,{envFile:envPath}),createHash("sha256").update(owner).digest("hex"));let operation;
+[7m  [0m [91m                                                                                                                                                   ~~~~~~~~~[0m
+[96mtests/runtime-combination-restore.test.ts[0m:[93m101[0m:[93m55[0m - [91merror[0m[90m TS7005: [0mVariable 'operation' implicitly has an 'any' type.
+
+[7m101[0m    expect(()=>rollbackRestoredRuntimeCombination(home,operation.id,operation.revision,source)).toThrow("phase changed");
+[7m   [0m [91m                                                      ~~~~~~~~~[0m
+[96mtests/runtime-combination-restore.test.ts[0m:[93m101[0m:[93m68[0m - [91merror[0m[90m TS7005: [0mVariable 'operation' implicitly has an 'any' type.
+
+[7m101[0m    expect(()=>rollbackRestoredRuntimeCombination(home,operation.id,operation.revision,source)).toThrow("phase changed");
+[7m   [0m [91m                                                                   ~~~~~~~~~[0m
+[96mtests/runtime-combination-restore.test.ts[0m:[93m107[0m:[93m55[0m - [91merror[0m[90m TS7005: [0mVariable 'operation' implicitly has an 'any' type.
+
+[7m107[0m    expect(()=>rollbackRestoredRuntimeCombination(home,operation.id,operation.revision,source)).toThrow("PUBLIC rollback publication failure");
+[7m   [0m [91m                                                      ~~~~~~~~~[0m
+[96mtests/runtime-combination-restore.test.ts[0m:[93m107[0m:[93m68[0m - [91merror[0m[90m TS7005: [0mVariable 'operation' implicitly has an 'any' type.
+
+[7m107[0m    expect(()=>rollbackRestoredRuntimeCombination(home,operation.id,operation.revision,source)).toThrow("PUBLIC rollback publication failure");
+[7m   [0m [91m                                                                   ~~~~~~~~~[0m
+
+{"overlayFiles":45,"diagnostics":10,"formalEmit":false}

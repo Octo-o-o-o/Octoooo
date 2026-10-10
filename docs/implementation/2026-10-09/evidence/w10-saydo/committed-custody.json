@@ -1,0 +1,18 @@
+{
+  "codeCommit": "0d658656cb5a740a0c4dc3176d9b6c43985b1462",
+  "evidenceCommit": "90b8a95075015080d036bd927d9e70762899d3e7",
+  "bundleBase": "3b471815812830f89784ee6d222173f2258691fe",
+  "files": {
+    "custody-20261010T044759Z.zip": "ca45643c4417f21543e94f8e6d15619ec529bd52cd253c0cd65047e185742b00",
+    "custody-20261010T045329Z.zip": "f6167bd653fdd2034f7026989af7e25fcdb415aabd6366e88bdbc8fd5375e6d6",
+    "custody-20261010T050531Z.zip": "f6b0be7ba20758ab131a28df861ef45584387ea8e7f4f5f9aaf4e2d58dce89ce",
+    "custody-reviewed-20261010.bundle": "06abf8d158e2f046ba1fd869d0e5adb5965b22ab02db37ca3dafa1adb2ec2dea"
+  },
+  "state": "in_progress",
+  "checks": "62 author tests; fixed S01/S02 original independent oracles both passed; final types/lint/emoji/privacy passed",
+  "limits": [
+    "No cross-product business acceptance",
+    "Manual old database restores/independent non-backup restriction watermark remain open",
+    "Failed clock commit floor is process-local; new process has no restored live peer session"
+  ]
+}

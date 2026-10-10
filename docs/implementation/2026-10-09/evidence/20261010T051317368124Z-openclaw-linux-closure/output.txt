@@ -1,0 +1,4 @@
+{"tests":6,"status":"pass","root":"/var/tmp/anyvia-openclaw-closure-test-uigNjH","evidence":"actual Linux fs; no provider or account success assertion"}
+{"actualClosure":{"root":"/var/tmp/anyvia-openclaw-linux-99mlged6/runtime-retry","manifestSha256":"90212b3362f3bf3fcf8addc48e4cc751a8ff53fde4c3db2c331c6899ba32249c","files":44257,"bytes":595606961},"elapsedMs":28460}
+
+

@@ -1,0 +1,18 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-key-custody.test.ts (18 tests) 4436ms
+   ✓ UPGRADE.T10.119 生产备份副本隔离registered与stored，原软件私钥仍在也不能启用  300ms
+   ✓ UPGRADE.T10.124 实际v38库迁移v39保留登记，旧登记无私钥不能启用  400ms
+   ✓ UPGRADE.T10.127 实际备份再运行恢复演练，旧私钥仍在但新目录无旧启用权，原库和快照不变  1951ms
+   ✓ UPGRADE.T10.128 阻塞系统读取期间第二SQLite连接撤销登记或密钥意图，旧currentPeer都拒绝  499ms
+ ✓ test/personal-context-events.test.ts (13 tests) 2782ms
+ ✓ test/personal-context-registry.test.ts (8 tests) 655ms
+ ✓ test/personal-context-journal.test.ts (4 tests) 369ms
+
+ Test Files  4 passed (4)
+      Tests  43 passed (43)
+   Start at  12:59:33
+   Duration  14.95s (transform 796ms, setup 4.38s, collect 690ms, tests 8.24s, environment 1ms, prepare 780ms)
+
+{"report": "20261010T045930929218Z-custody-clock-final.json", "exitCode": 0, "sourceChanged": false}

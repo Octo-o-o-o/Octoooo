@@ -1,0 +1,56 @@
+{"kind": "diagnostic_only", "preloadSHA256": "e164fdd6cc53b6b0a0b0c152bc351e5b20bd5b29cdef20dcb4af0b9582de8e6b", "traceDirectory": "C:\\WorkSpace\\Octoooo\\artifacts\\w14-startup-diagnostics\\20261010T043857Z", "note": "Explicit fixed test-only preload; not normal gate acceptance. No timeout or production behavior change."}
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-audit"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-sqlite-audit"}
+{"level":"error","event":"gateway.internal","message":"injected-sqlite-audit"}
+
+ Test Files  2 passed (2)
+      Tests  226 passed | 1 skipped (227)
+   Start at  12:38:59
+   Duration  44.73s (transform 5.31s, setup 420ms, import 16.35s, tests 60.16s, environment 0ms)
+
+{"trace": "14464.jsonl", "sha256": "9123c98bf3de94f7159241d50fcfe4071e7132f0afe87d33ecfa71ad070cbcc3", "bytes": 268}
+{"event":"preload","pid":14464,"elapsedMs":0,"cpu":{"user":31000,"system":46000}}
+{"event":"heartbeat","pid":14464,"elapsedMs":2611,"cpu":{"user":2765000,"system":1171000}}
+{"event":"exit","pid":14464,"elapsedMs":2620,"cpu":{"user":2781000,"system":1187000},"code":1}
+
+{"trace": "16760.jsonl", "sha256": "717531d03b90ea3732118f6f2d753ed0eeca42208ede3063ff8de89cd234b651", "bytes": 179}
+{"event":"preload","pid":16760,"elapsedMs":0,"cpu":{"user":15000,"system":31000}}
+{"event":"gateway.started","pid":16760,"elapsedMs":7777,"cpu":{"user":3359000,"system":1031000}}
+
+{"trace": "18148.jsonl", "sha256": "ed950376130436dbf3bc6ba7eb207b88e44498d23760b47922f169d8a57537e5", "bytes": 268}
+{"event":"preload","pid":18148,"elapsedMs":0,"cpu":{"user":31000,"system":62000}}
+{"event":"heartbeat","pid":18148,"elapsedMs":2563,"cpu":{"user":2859000,"system":1109000}}
+{"event":"exit","pid":18148,"elapsedMs":2573,"cpu":{"user":2875000,"system":1109000},"code":1}
+
+{"trace": "20932.jsonl", "sha256": "9f78419dd479370e66e599516ae988632a68a4847d5f8f7409212a27e6b09b79", "bytes": 266}
+{"event":"preload","pid":20932,"elapsedMs":0,"cpu":{"user":15000,"system":62000}}
+{"event":"heartbeat","pid":20932,"elapsedMs":2588,"cpu":{"user":2890000,"system":937000}}
+{"event":"exit","pid":20932,"elapsedMs":2595,"cpu":{"user":2890000,"system":937000},"code":1}
+
+{"trace": "35864.jsonl", "sha256": "722bc61bed14048db25ab96316853ede042045527e1878890fc06078e0119856", "bytes": 262}
+{"event":"preload","pid":35864,"elapsedMs":0,"cpu":{"user":0,"system":62000}}
+{"event":"heartbeat","pid":35864,"elapsedMs":2741,"cpu":{"user":3156000,"system":906000}}
+{"event":"exit","pid":35864,"elapsedMs":2747,"cpu":{"user":3156000,"system":906000},"code":1}
+
+{"trace": "4008.jsonl", "sha256": "c283c06762e98fd7fdcd7f3727d5207aaa0762019ab1a5b3e098ca8011f780bf", "bytes": 265}
+{"event":"preload","pid":4008,"elapsedMs":0,"cpu":{"user":62000,"system":31000}}
+{"event":"heartbeat","pid":4008,"elapsedMs":2604,"cpu":{"user":2828000,"system":1078000}}
+{"event":"exit","pid":4008,"elapsedMs":2615,"cpu":{"user":2828000,"system":1078000},"code":1}
+
+{"trace": "756.jsonl", "sha256": "368d4991f5b1930467ec6e4c4161e65a20f5354c074cd77e6d7ceee3badabec7", "bytes": 256}
+{"event":"preload","pid":756,"elapsedMs":0,"cpu":{"user":31000,"system":0}}
+{"event":"heartbeat","pid":756,"elapsedMs":2360,"cpu":{"user":2593000,"system":875000}}
+{"event":"exit","pid":756,"elapsedMs":2372,"cpu":{"user":2593000,"system":875000},"code":1}
+

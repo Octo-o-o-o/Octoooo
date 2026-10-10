@@ -1,0 +1,4 @@
+  File "C:\WorkSpace\Octoooo\artifacts\w09-openclaw-linux-development\validate-native.py", line 9
+    lines=[line for line in r.stdout.splitlines() if line.startswith("{"root"")]
+                                                                        ^^^^
+SyntaxError: invalid syntax. Is this intended to be part of the string?

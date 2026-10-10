@@ -1,0 +1,56 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-device-input-owner-ui.test.ts (1 test | 1 failed) 7087ms
+   × UPGRADE.T10.373 Owner model consent binds paired device input to real HTTP and sole Dispatch 7085ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-device-input-owner-ui.test.ts > UPGRADE.T10.373 Owner model consent binds paired device input to real HTTP and sole Dispatch
+AssertionError: expected '{\n  "hostId": "opencode-software-hos…' to contain 'USD 1.000000'
+
+- Expected
++ Received
+
+- USD 1.000000
++ {
++   "hostId": "opencode-software-host",
++   "connectionId": "8fe72d27-9d00-42e7-afec-9eea5e10ebea",
++   "connectionRevision": 2,
++   "connectionEpoch": 1,
++   "provider": "opencode",
++   "modelTarget": {
++     "kind": "anthropic_messages_v1",
++     "providerId": "anthropic",
++     "modelId": "claude-haiku-4-5-20251001",
++     "variant": "default",
++     "origin": "https://api.anthropic.com",
++     "path": "/v1/messages",
++     "recipientId": "owner-preview-synthetic-recipient",
++     "credentialReferenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++     "accountEvidence": "not_verified",
++     "billing": {
++       "kind": "api_usd",
++       "priceVersion": "anthropic-haiku-4.5-standard-global-2026-10-10",
++       "expiresAt": 1791676800000,
++       "maxRequests": 1,
++       "maxInputTokens": 200000,
++       "maxOutputTokens": 4096,
++       "maxCostMicros": 420480
++     }
++   }
++ }
++
++ 每次最多 USD 0.420480，税前模型请求费用；不承诺整个账户账单上限。
+
+ ❯ tests/personal-device-input-owner-ui.test.ts:32:244
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  12:29:17
+   Duration  14.98s (transform 2.44s, setup 160ms, import 7.54s, tests 7.09s, environment 0ms)
+

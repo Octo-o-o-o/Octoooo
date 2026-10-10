@@ -1,0 +1,12 @@
+$ eslint .
+
+C:\WorkSpace\Octoooo\apps\gateway\src\adapters\sqlite\personal-device-access.ts
+  22:564  error  Unexpected control character(s) in regular expression: \x00, \x1f  no-control-regex
+  26:437  error  Empty block statement                                              no-empty
+
+C:\WorkSpace\Octoooo\apps\gateway\src\adapters\sqlite\personal-device-input-permissions.ts
+  33:258  error  Unexpected control character(s) in regular expression: \x00, \x1f  no-control-regex
+
+✖ 3 problems (3 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

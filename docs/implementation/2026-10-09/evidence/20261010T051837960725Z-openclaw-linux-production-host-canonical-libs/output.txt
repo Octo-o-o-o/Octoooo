@@ -1,0 +1,10 @@
+
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+    shutil.copyfile(src,r/name);(r/name).chmod(0o500 if name=='cleanup' else 0o600)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/lib/python3.14/shutil.py", line 315, in copyfile
+    with open(dst, 'wb') as fdst:
+         ~~~~^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/var/tmp/anyvia-openclaw-linux-99mlged6/cleanup'
+

@@ -1,0 +1,2 @@
+[ok] emoji gate: clean
+{"report": "20261010T044653907654Z-custody-emoji-final.json", "exitCode": 0, "sourceChanged": false}

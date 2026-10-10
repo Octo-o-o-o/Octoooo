@@ -1,0 +1,37 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |node| tests/source-delivery.test.ts (55 tests | 1 failed | 54 skipped) 518ms
+     × refuses a device credential at startup, including revoked devices 516ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/source-delivery.test.ts > B1 receiver > refuses a device credential at startup, including revoked devices
+AssertionError: expected Error: source-delivery credentials must b… to match object { Object (cause) }
+
+- Expected
++ Received
+
+- {
+-   "cause": {
++ Error {
+    "message": "source-delivery credentials must be dedicated",
+-   },
+  }
+
+ ❯ tests/source-delivery.test.ts:93:40
+     91|     const f=await fixture(),device=pairFixtureDevice(f.gateway.store,h…
+     92|     f.gateway.store.revokeDevice(device,new Date().toISOString());awai…
+     93|     await expect(fixture("node",f.dir)).rejects.toMatchObject({cause:{…
+       |                                        ^
+     94|   });
+     95|   it("blocks runtime device credential collisions without changing rec…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 54 skipped (55)
+   Start at  13:01:02
+   Duration  9.34s (transform 2.58s, setup 172ms, import 8.44s, tests 518ms, environment 0ms)
+

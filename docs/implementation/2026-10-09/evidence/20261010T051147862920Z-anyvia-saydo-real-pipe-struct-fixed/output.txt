@@ -1,0 +1,1 @@
+{"id":"UPGRADE.T08.805","result":"pass","actualWindowsPipe":true,"independentProcesses":true,"actualAclAndPidBirth":true,"peerExited":{"code":0,"signal":null},"scope":"Anyvia extracted native client versus existing SayDo native server; public ephemeral test keys; no credential store, registry/business or account acceptance"}

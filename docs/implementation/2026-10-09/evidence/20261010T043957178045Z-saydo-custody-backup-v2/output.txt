@@ -1,0 +1,57 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ❯ test/backup.test.ts (15 tests | 1 failed) 1570ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > 复制存在的源、跳过缺失的源、同名源不互相覆盖 35ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > SQLite 走在线备份:含 WAL 未 checkpoint 的行,备份可打开(评审 A1) 221ms
+   × snapshot backup (0.1 快照 + 保留期) > 生产源同时恢复 SQLite、全局 session JSONL 与 active 项目 foundation/knowledge 241ms
+     → SayDo 状态根不是实体目录或 owner 不匹配
+   ✓ snapshot backup (0.1 快照 + 保留期) > knowledge generation 指向快照外时拒绝发布 261ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > 保留期外的旧快照整份删除(09 §4 备份例外:到期整份消失) 11ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > 必需生产源缺失时不发布半成品快照 3ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > active 非本地 workspace 不得被静默漏备份 162ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > 非法保留期 -1 在创建或清理任何快照前拒绝 8ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > 非法保留期 0 在创建或清理任何快照前拒绝 4ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > 本轮复制失败仍治理过期完整快照和 stale partial 4ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > workspace 源从 SQLite 副本解析，不受在线备份后的 live DB 变更影响 288ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > 启动补跑只认摘要和基础角色完整的 completed v2 最终快照 238ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > 独立保留期治理按时间戳清理，不把 fresh partial 当完成快照 4ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > 缺失配置使用默认保留期，已存在但非法的配置拒绝而非静默回退 20ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > 备份 manifest 的转写策略来自全局隐私配置 9ms
+ ✓ test/personal-context-key-custody.test.ts (12 tests) 1498ms
+   ✓ UPGRADE.T10.124 实际v38库迁移v39保留登记，旧登记无私钥不能启用  403ms
+ ✓ test/ddl-v32-v33-backup.test.ts (1 test) 168ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/backup.test.ts > snapshot backup (0.1 快照 + 保留期) > 生产源同时恢复 SQLite、全局 session JSONL 与 active 项目 foundation/knowledge
+WorkspacePolicyError: SayDo 状态根不是实体目录或 owner 不匹配
+ ❯ validateStateRoot src/projects/workspace.ts:123:11
+    121|   } catch (err) {
+    122|     if (err instanceof WorkspacePolicyError) throw err;
+    123|     throw new WorkspacePolicyError("workspace_state_overlap", "SayDo 状…
+       |           ^
+    124|   }
+    125| }
+ ❯ assertAllowedWorkspacePath src/projects/workspace.ts:202:18
+ ❯ canonicalizeWorkspace src/projects/workspace.ts:239:3
+ ❯ revalidateWorkspaceIdentity src/projects/workspace.ts:267:19
+ ❯ verifiedProjectWorkspace src/storage/dao/projects.ts:102:19
+ ❯ activeWorkspaceSources src/backup/snapshot.ts:463:22
+ ❯ productionWorkspaceSourcesFromSnapshot src/backup/snapshot.ts:508:12
+ ❯ Object.resolveSources test/backup.test.ts:232:41
+ ❯ runSnapshotBackup src/backup/snapshot.ts:335:34
+ ❯ withSaydoHome test/backup.test.ts:47:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 27 passed (28)
+   Start at  12:40:27
+   Duration  10.14s (transform 1.08s, setup 4.37s, collect 748ms, tests 3.24s, environment 1ms, prepare 976ms)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/personal-context-key-custody.test.ts test/backup.test.ts test/ddl-v32-v33-backup.test.ts --maxWorkers=1 --minWorkers=1
+{"report": "20261010T044002351750Z-custody-backup-v2.json", "exitCode": 1, "sourceChanged": false}

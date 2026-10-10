@@ -1,0 +1,1 @@
+terminal audit oracle passed

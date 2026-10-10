@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/platform
+
+ ✓ test/personal-signing-key-windows.test.ts (3 tests) 94ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  12:07:04
+   Duration  1.13s (transform 53ms, setup 0ms, collect 72ms, tests 94ms, environment 0ms, prepare 548ms)
+
+{"report": "20261010T040700779235Z-signing-key-real-windows.json", "exitCode": 0, "sourceChanged": false}

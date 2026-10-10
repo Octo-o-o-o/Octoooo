@@ -1,0 +1,10 @@
+
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon\src\personalContext\clock.ts
+  38:31  error  Unsafe usage of ThrowStatement  no-unsafe-finally
+  41:36  error  Unsafe usage of ThrowStatement  no-unsafe-finally
+  44:21  error  Unsafe usage of ThrowStatement  no-unsafe-finally
+  45:9   error  Unsafe usage of ThrowStatement  no-unsafe-finally
+
+✖ 4 problems (4 errors, 0 warnings)
+
+{"report": "20261010T045839907394Z-custody-clock-lint.json", "exitCode": 1, "sourceChanged": false}

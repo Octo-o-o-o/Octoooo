@@ -1223,7 +1223,10 @@
         "20261010T025504167430Z-w10-saydo-registry-shared-clock-fixed",
         "20261010T025809696671Z-w10-saydo-registry-final-lint",
         "20261010T025809698589Z-w10-saydo-registry-final-privacy",
-        "20261010T030139998119Z-w10-saydo-registry-evidence-privacy"
+        "20261010T030139998119Z-w10-saydo-registry-evidence-privacy",
+        "20261010T050416254323Z-saydo-custody-complete-fixed",
+        "20261010T050438599522Z-saydo-custody-complete-lint",
+        "20261010T050438600054Z-saydo-custody-complete-types"
       ],
       "blockers": [],
       "externalImplementationCheckpoint": {
@@ -1238,14 +1241,15 @@
         "currentAnyviaAuthorityComposed": false,
         "productionComposition": false,
         "newTests": 34,
-        "latestCombinedTests": 37,
-        "reviewScope": "Transport primitives only: independent protocol counterexample fixed, 2 tests; real Windows lifetime review 3 tests. Two-product business assembly unfinished.",
-        "codeCommit": "e80a12fd6bdd0324cf65a064e671ab74a44f6fbf",
-        "evidenceCommit": "801b1607ce23c66f0932f33db89d9fdfe35b7907",
-        "bundle": "docs/implementation/2026-10-09/evidence/w10-saydo/saydo-transport-801b160.bundle",
-        "bundleSHA256": "98f35037a6de6af2bd4543ba49bb5163b7c33477e7158a769b0b97ee4384ef86"
+        "latestCombinedTests": 62,
+        "reviewScope": "Committed protected-key custody and independent original revocation/expiry race fixes; 62 service tests. Actual two-process bridge transport is an isolated candidate, not cross-product business acceptance.",
+        "codeCommit": "0d658656cb5a740a0c4dc3176d9b6c43985b1462",
+        "evidenceCommit": "90b8a95075015080d036bd927d9e70762899d3e7",
+        "bundle": "docs/implementation/2026-10-09/evidence/w10-saydo/custody-reviewed-20261010.bundle",
+        "bundleSHA256": "06abf8d158e2f046ba1fd869d0e5adb5965b22ab02db37ca3dafa1adb2ec2dea",
+        "custodyCheckpoint": "docs/implementation/2026-10-09/evidence/w10-saydo/committed-custody.json"
       },
-      "implementationNote": "Saydo Owner registry API, immutable installation/permission ledger and exact signed peer identities are composed locally. Protected peer transport, current Anyvia authority/restore watermarks, original-request proof, retention and two-product execution remain unfinished. Not connected or accepted."
+      "implementationNote": "Owner registry, protected-key provisioning and backup-copy quarantine are composed in SayDo. Supervised business sessions, current Anyvia authority/restore watermarks, original-request proof, retention and two-product effects remain unfinished."
     },
     {
       "profileId": "DATA-MCP-M",

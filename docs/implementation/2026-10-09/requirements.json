@@ -26222,7 +26222,7 @@
       "id": "R16",
       "title": "多设备与远程触达",
       "required": true,
-      "state": "not_started",
+      "state": "in_progress",
       "source": [
         {
           "path": "docs/plan/2026-10-09-complete-implementation/baseline/00-总方案与完成定义.md",
@@ -26240,15 +26240,674 @@
         "T10"
       ],
       "dependsOn": [],
-      "code": [],
-      "composition": [],
-      "tests": [],
+      "code": [
+        "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "apps/gateway/src/adapters/sqlite/personal-claude-invocations.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-access.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-erasure.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-input-permissions.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-input-schema.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-input-submissions.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-schema.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/gateway/src/adapters/sqlite/personal-opencode-invocations.ts",
+        "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+        "apps/gateway/src/device-ingress.ts",
+        "apps/gateway/src/gateway.ts",
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/http-routes.ts",
+        "apps/gateway/src/gateway/personal-device-http.ts",
+        "apps/gateway/src/gateway/personal-device-identity.ts",
+        "apps/gateway/src/gateway/personal-device-input-http.ts",
+        "apps/gateway/src/gateway/personal-device-input.ts",
+        "apps/gateway/src/gateway/personal-device-push.ts",
+        "apps/gateway/src/gateway/protocol-adapter.ts",
+        "apps/gateway/src/modules/push/application/service.ts",
+        "apps/gateway/src/modules/shared/claude-invocation-types.ts",
+        "apps/gateway/src/modules/shared/opencode-invocation-types.ts",
+        "apps/gateway/src/modules/shared/personal-device-input-types.ts",
+        "apps/gateway/src/modules/shared/personal-device-types.ts",
+        "apps/web/src/owner/main.tsx",
+        "apps/web/src/owner/personal-device-access.tsx",
+        "apps/web/src/owner/personal-device-input.tsx",
+        "apps/web/src/owner/responses.ts",
+        "protocol/src/owner-contracts.ts",
+        "protocol/src/owner-schema-runtime.ts",
+        "protocol/src/personal-input-draft-state.ts",
+        "protocol/src/personal-input-draft.ts",
+        "surfaces/mobile/android/app/src/main/AndroidManifest.xml",
+        "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/MainActivity.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/EncryptedInputDraftStore.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalInputClient.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalInputOutbox.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalNativeInputController.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalSharedText.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalSummaryClient.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/SurfaceClient.kt",
+        "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/PersonalSharedTextTest.kt",
+        "surfaces/mobile/apple/App/SurfaceStore.swift",
+        "surfaces/mobile/apple/App/SurfaceView.swift",
+        "surfaces/mobile/apple/Sources/OctoCore/EncryptedInputDraftStore.swift",
+        "surfaces/mobile/apple/Sources/OctoCore/PersonalInputClient.swift",
+        "surfaces/mobile/apple/Sources/OctoCore/PersonalInputOutbox.swift",
+        "surfaces/mobile/apple/Sources/OctoCore/PersonalSummaryClient.swift",
+        "surfaces/mobile/apple/Tests/OctoCoreTests/EncryptedInputDraftTests.swift",
+        "surfaces/mobile/apple/Tests/OctoCoreTests/PersonalInputTests.swift",
+        "surfaces/mobile/apple/Tests/OctoCoreTests/PersonalSummaryTests.swift"
+      ],
+      "composition": [
+        "apps/gateway/src/gateway.ts",
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/web/src/owner/main.tsx"
+      ],
+      "tests": [
+        {
+          "id": "UPGRADE.T10.300",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.301",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.302",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.303",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.304",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.305",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.306",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.367",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.368",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.369",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.372",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.310",
+          "path": "tests/personal-device-http.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "5407b82eb230dbb62ac0010a2c0ceb319a925dbdcc7a81314e3c7a260e1438a3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.311",
+          "path": "tests/personal-device-http.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "5407b82eb230dbb62ac0010a2c0ceb319a925dbdcc7a81314e3c7a260e1438a3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.359",
+          "path": "tests/personal-device-http.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "5407b82eb230dbb62ac0010a2c0ceb319a925dbdcc7a81314e3c7a260e1438a3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.350",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.351",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.352",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.353",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.354",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.355",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.356",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.357",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.358",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.360",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.363",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.364",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.366",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.332",
+          "path": "tests/personal-input-draft.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "f78d85301a1223f19bb933d6ed6c6f9af84c9a97410cd6d52836e1fafe12de51",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.333",
+          "path": "tests/personal-input-draft.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "f78d85301a1223f19bb933d6ed6c6f9af84c9a97410cd6d52836e1fafe12de51",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.334",
+          "path": "tests/personal-input-draft.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "f78d85301a1223f19bb933d6ed6c6f9af84c9a97410cd6d52836e1fafe12de51",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.335",
+          "path": "tests/personal-input-draft.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "f78d85301a1223f19bb933d6ed6c6f9af84c9a97410cd6d52836e1fafe12de51",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.320",
+          "path": "tests/personal-device-ui.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T042436814514Z-native-formal-owner-browsers"
+          ],
+          "observedTestSourceHash": "f2f87781b5745b4ac651332c8d21fec0fcb906a9f2ffa46ab060b84183fa5313",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T10.373",
+          "path": "tests/personal-device-input-owner-ui.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043052707913Z-native-owner-model-input-final-wire"
+          ],
+          "observedTestSourceHash": "6a0811778fb8591e682718de9adc036f29b6daa3818277e19e6cb5a3f42cb882",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        }
+      ],
       "candidate": null,
       "configVersion": null,
       "artifactHash": null,
       "platform": [],
-      "evidence": [],
-      "blockers": []
+      "evidence": [
+        "20261010T042436814514Z-native-formal-owner-browsers",
+        "20261010T043052707913Z-native-owner-model-input-final-wire",
+        "20261010T043558993675Z-native-device-complete-gate-generated-client"
+      ],
+      "blockers": [],
+      "implementationCheckpoint": "docs/implementation/2026-10-09/evidence/w13-native-input/checkpoint.json",
+      "implementationLimits": "Native full onboarding/press-release journey, real APNs/FCM and physical device acceptance remain open; latest whole source gate failed private-fs startup deadline."
     },
     {
       "id": "R17",
@@ -42429,7 +43088,10 @@
         "20261010T025504167430Z-w10-saydo-registry-shared-clock-fixed",
         "20261010T025809696671Z-w10-saydo-registry-final-lint",
         "20261010T025809698589Z-w10-saydo-registry-final-privacy",
-        "20261010T030139998119Z-w10-saydo-registry-evidence-privacy"
+        "20261010T030139998119Z-w10-saydo-registry-evidence-privacy",
+        "20261010T050416254323Z-saydo-custody-complete-fixed",
+        "20261010T050438599522Z-saydo-custody-complete-lint",
+        "20261010T050438600054Z-saydo-custody-complete-types"
       ],
       "blockers": [],
       "externalImplementationCheckpoint": {
@@ -42444,14 +43106,15 @@
         "currentAnyviaAuthorityComposed": false,
         "productionComposition": false,
         "newTests": 34,
-        "latestCombinedTests": 37,
-        "reviewScope": "Transport primitives only: independent protocol counterexample fixed, 2 tests; real Windows lifetime review 3 tests. Two-product business assembly unfinished.",
-        "codeCommit": "e80a12fd6bdd0324cf65a064e671ab74a44f6fbf",
-        "evidenceCommit": "801b1607ce23c66f0932f33db89d9fdfe35b7907",
-        "bundle": "docs/implementation/2026-10-09/evidence/w10-saydo/saydo-transport-801b160.bundle",
-        "bundleSHA256": "98f35037a6de6af2bd4543ba49bb5163b7c33477e7158a769b0b97ee4384ef86"
+        "latestCombinedTests": 62,
+        "reviewScope": "Committed protected-key custody and independent original revocation/expiry race fixes; 62 service tests. Actual two-process bridge transport is an isolated candidate, not cross-product business acceptance.",
+        "codeCommit": "0d658656cb5a740a0c4dc3176d9b6c43985b1462",
+        "evidenceCommit": "90b8a95075015080d036bd927d9e70762899d3e7",
+        "bundle": "docs/implementation/2026-10-09/evidence/w10-saydo/custody-reviewed-20261010.bundle",
+        "bundleSHA256": "06abf8d158e2f046ba1fd869d0e5adb5965b22ab02db37ca3dafa1adb2ec2dea",
+        "custodyCheckpoint": "docs/implementation/2026-10-09/evidence/w10-saydo/committed-custody.json"
       },
-      "implementationNote": "Saydo Owner registry API, immutable installation/permission ledger and exact signed peer identities are composed locally. Protected peer transport, current Anyvia authority/restore watermarks, original-request proof, retention and two-product execution remain unfinished. Not connected or accepted."
+      "implementationNote": "Owner registry, protected-key provisioning and backup-copy quarantine are composed in SayDo. Supervised business sessions, current Anyvia authority/restore watermarks, original-request proof, retention and two-product effects remain unfinished."
     },
     {
       "id": "W11",
@@ -42583,11 +43246,65 @@
         "apps/gateway/src/gateway/controlled-host/controlled-trial-command-gate.ts",
         "apps/gateway/src/gateway/controlled-host/controlled-trial-runtime.ts",
         "scripts/controlled-host/namespace-bridge.c",
-        "scripts/controlled-host/owned-cleanup.c"
+        "scripts/controlled-host/owned-cleanup.c",
+        "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "apps/gateway/src/adapters/sqlite/personal-claude-invocations.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-access.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-erasure.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-input-permissions.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-input-schema.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-input-submissions.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-schema.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/gateway/src/adapters/sqlite/personal-opencode-invocations.ts",
+        "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+        "apps/gateway/src/device-ingress.ts",
+        "apps/gateway/src/gateway.ts",
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/http-routes.ts",
+        "apps/gateway/src/gateway/personal-device-http.ts",
+        "apps/gateway/src/gateway/personal-device-identity.ts",
+        "apps/gateway/src/gateway/personal-device-input-http.ts",
+        "apps/gateway/src/gateway/personal-device-input.ts",
+        "apps/gateway/src/gateway/personal-device-push.ts",
+        "apps/gateway/src/gateway/protocol-adapter.ts",
+        "apps/gateway/src/modules/push/application/service.ts",
+        "apps/gateway/src/modules/shared/claude-invocation-types.ts",
+        "apps/gateway/src/modules/shared/opencode-invocation-types.ts",
+        "apps/gateway/src/modules/shared/personal-device-input-types.ts",
+        "apps/gateway/src/modules/shared/personal-device-types.ts",
+        "apps/web/src/owner/main.tsx",
+        "apps/web/src/owner/personal-device-access.tsx",
+        "apps/web/src/owner/personal-device-input.tsx",
+        "apps/web/src/owner/responses.ts",
+        "protocol/src/owner-contracts.ts",
+        "protocol/src/owner-schema-runtime.ts",
+        "protocol/src/personal-input-draft-state.ts",
+        "protocol/src/personal-input-draft.ts",
+        "surfaces/mobile/android/app/src/main/AndroidManifest.xml",
+        "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/MainActivity.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/EncryptedInputDraftStore.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalInputClient.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalInputOutbox.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalNativeInputController.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalSharedText.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalSummaryClient.kt",
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/SurfaceClient.kt",
+        "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/PersonalSharedTextTest.kt",
+        "surfaces/mobile/apple/App/SurfaceStore.swift",
+        "surfaces/mobile/apple/App/SurfaceView.swift",
+        "surfaces/mobile/apple/Sources/OctoCore/EncryptedInputDraftStore.swift",
+        "surfaces/mobile/apple/Sources/OctoCore/PersonalInputClient.swift",
+        "surfaces/mobile/apple/Sources/OctoCore/PersonalInputOutbox.swift",
+        "surfaces/mobile/apple/Sources/OctoCore/PersonalSummaryClient.swift",
+        "surfaces/mobile/apple/Tests/OctoCoreTests/EncryptedInputDraftTests.swift",
+        "surfaces/mobile/apple/Tests/OctoCoreTests/PersonalInputTests.swift",
+        "surfaces/mobile/apple/Tests/OctoCoreTests/PersonalSummaryTests.swift"
       ],
       "composition": [
         "apps/gateway/src/gateway.ts",
-        "apps/gateway/src/gateway/composition.ts"
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/web/src/owner/main.tsx"
       ],
       "tests": [
         {
@@ -43039,6 +43756,600 @@
           "observedTestSourceHash": "f7aecee4398b01701435d2227a73b903500e868ba674020e09e85918dcc69c67",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T10.300",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.301",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.302",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.303",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.304",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.305",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.306",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.367",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.368",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.369",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.372",
+          "path": "tests/personal-device-access.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "1532e2b7c47905e8a5c2a7cdc1d7fdf1e9896ba73788d6eda6359f0b058e4181",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.310",
+          "path": "tests/personal-device-http.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "5407b82eb230dbb62ac0010a2c0ceb319a925dbdcc7a81314e3c7a260e1438a3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.311",
+          "path": "tests/personal-device-http.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "5407b82eb230dbb62ac0010a2c0ceb319a925dbdcc7a81314e3c7a260e1438a3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.359",
+          "path": "tests/personal-device-http.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "5407b82eb230dbb62ac0010a2c0ceb319a925dbdcc7a81314e3c7a260e1438a3",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.350",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.351",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.352",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.353",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.354",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.355",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.356",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.357",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.358",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.360",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.363",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.364",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.366",
+          "path": "tests/personal-device-input.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "b14452f6a7cc53b1441a52400e4fdd7c3fe0ecc1a657bb55a5de146536cf6da8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.332",
+          "path": "tests/personal-input-draft.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "f78d85301a1223f19bb933d6ed6c6f9af84c9a97410cd6d52836e1fafe12de51",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.333",
+          "path": "tests/personal-input-draft.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "f78d85301a1223f19bb933d6ed6c6f9af84c9a97410cd6d52836e1fafe12de51",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.334",
+          "path": "tests/personal-input-draft.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "f78d85301a1223f19bb933d6ed6c6f9af84c9a97410cd6d52836e1fafe12de51",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.335",
+          "path": "tests/personal-input-draft.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043558993675Z-native-device-complete-gate-generated-client"
+          ],
+          "observedTestSourceHash": "f78d85301a1223f19bb933d6ed6c6f9af84c9a97410cd6d52836e1fafe12de51",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "passing_tests_only_whole_gate_failed"
+        },
+        {
+          "id": "UPGRADE.T10.320",
+          "path": "tests/personal-device-ui.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T042436814514Z-native-formal-owner-browsers"
+          ],
+          "observedTestSourceHash": "f2f87781b5745b4ac651332c8d21fec0fcb906a9f2ffa46ab060b84183fa5313",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T10.373",
+          "path": "tests/personal-device-input-owner-ui.test.ts",
+          "result": "pass",
+          "fixture": "Actual SQLite/HTTP and software OpenCode peer; browser tests use three actual browser engines",
+          "precondition": "Explicit device input grant and exact compiled route; no real provider account",
+          "action": "Exercise production device authority, input idempotency, draft state or Owner consent workflow as named by test",
+          "faultPoint": "Revocation, epoch drift, lock, replay, encrypted state corruption and exact final writer checks",
+          "expectedLocalState": "Deny stale authority; persist original submission identity and unknown budget",
+          "expectedRemoteEffect": "Only explicitly authorized software-peer task; no account execution claimed",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T043052707913Z-native-owner-model-input-final-wire"
+          ],
+          "observedTestSourceHash": "6a0811778fb8591e682718de9adc036f29b6daa3818277e19e6cb5a3f42cb882",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -43046,10 +44357,15 @@
       "artifactHash": null,
       "platform": [],
       "evidence": [
-        "20261010T014907654326Z-w09-w13-w14-formal-services"
+        "20261010T014907654326Z-w09-w13-w14-formal-services",
+        "20261010T042436814514Z-native-formal-owner-browsers",
+        "20261010T043052707913Z-native-owner-model-input-final-wire",
+        "20261010T043558993675Z-native-device-complete-gate-generated-client"
       ],
       "blockers": [],
-      "integrationCheckpoint": "docs/implementation/2026-10-09/w09-w13-w14-integration.md"
+      "integrationCheckpoint": "docs/implementation/2026-10-09/w09-w13-w14-integration.md",
+      "implementationCheckpoint": "docs/implementation/2026-10-09/evidence/w13-native-input/checkpoint.json",
+      "implementationLimits": "Native full onboarding/press-release journey, real APNs/FCM and physical device acceptance remain open; latest whole source gate failed private-fs startup deadline."
     },
     {
       "id": "W14",
@@ -43088,7 +44404,31 @@
         "apps/gateway/src/restore-maintenance-journal.ts",
         "apps/gateway/src/restore-runtime-selection.ts",
         "apps/gateway/src/runtime-writer-lease.ts",
-        "apps/gateway/src/verify-restored-gateway.ts"
+        "apps/gateway/src/verify-restored-gateway.ts",
+        "apps/gateway/src/backup.ts",
+        "apps/gateway/src/config.ts",
+        "apps/gateway/src/gateway.ts",
+        "apps/gateway/src/home-maintenance-lease.ts",
+        "apps/gateway/src/installer.ts",
+        "apps/gateway/src/native-bootstrap-observation.ts",
+        "apps/gateway/src/native-runtime-combination.ts",
+        "apps/gateway/src/runtime-combination-configuration.ts",
+        "apps/gateway/src/runtime-combination-journal.ts",
+        "apps/gateway/src/runtime-combination-legacy.ts",
+        "apps/gateway/src/runtime-combination-resolver.ts",
+        "apps/gateway/src/runtime-combination-restore.ts",
+        "apps/gateway/src/store.ts",
+        "apps/gateway/src/upgrade-maintenance-journal.ts",
+        "apps/gateway/src/upgrade-maintenance-status.ts",
+        "apps/gateway/src/upgrade-migration-worker.ts",
+        "apps/gateway/src/upgrade-preparation-controller.ts",
+        "apps/gateway/src/upgrade-read-only-records.ts",
+        "apps/gateway/src/upgrade-rollback-controller.ts",
+        "apps/gateway/src/upgrade-runtime-manifest.ts",
+        "apps/gateway/src/upgrade-source-observation.ts",
+        "apps/gateway/src/upgrade-start-guard.ts",
+        "apps/gateway/src/upgrade-write-watermark.ts",
+        "apps/gateway/src/adapters/sqlite/personal-schema.ts"
       ],
       "composition": [
         "apps/gateway/src/gateway.ts",
@@ -43581,6 +44921,834 @@
           "observedTestSourceHash": "290b5221881e52be9c9d12b1cd185f27f26ccbc03b9f8abcf973962e7473e07d",
           "currentTestSourceMatchesObserved": true,
           "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.392",
+          "path": "tests/home-maintenance-lease.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "38c759d79664f45abc77463d6947a8b54832b218f8fd533fc122e7329333096a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.393",
+          "path": "tests/home-maintenance-lease.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "38c759d79664f45abc77463d6947a8b54832b218f8fd533fc122e7329333096a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.403",
+          "path": "tests/restore-combination-link.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "76b2df18fc11d1e0df75a4e54133b58a7236bfaddd642a3a319201441292b974",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.404",
+          "path": "tests/restore-combination-link.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "76b2df18fc11d1e0df75a4e54133b58a7236bfaddd642a3a319201441292b974",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.410",
+          "path": "tests/restore-configuration-link.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "f2cba3ef3b861fe03c44c59fc10279f06039fdd11b91216be1a79676c7e675e8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.411",
+          "path": "tests/restore-configuration-link.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "f2cba3ef3b861fe03c44c59fc10279f06039fdd11b91216be1a79676c7e675e8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.419",
+          "path": "tests/restore-configuration-link.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "f2cba3ef3b861fe03c44c59fc10279f06039fdd11b91216be1a79676c7e675e8",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.412",
+          "path": "tests/runtime-combination-configuration.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "a4110b95c930d50bace8081e8f7d0cf2b3781d606b573a4194a805e1f1a97a03",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.413",
+          "path": "tests/runtime-combination-configuration.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "a4110b95c930d50bace8081e8f7d0cf2b3781d606b573a4194a805e1f1a97a03",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.395",
+          "path": "tests/runtime-combination-journal.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "875e50ec1b43392bca2c58842c7692b45c01e8dcd7adf7dba09fab98394f5825",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.396",
+          "path": "tests/runtime-combination-journal.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "875e50ec1b43392bca2c58842c7692b45c01e8dcd7adf7dba09fab98394f5825",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.397",
+          "path": "tests/runtime-combination-legacy.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "e4090bb2ef7e10de0d7543b0d6e8f40e90bfa7074c204d3d2ec0c0de415adc7d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.398",
+          "path": "tests/runtime-combination-legacy.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "e4090bb2ef7e10de0d7543b0d6e8f40e90bfa7074c204d3d2ec0c0de415adc7d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.399",
+          "path": "tests/runtime-combination-legacy.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "e4090bb2ef7e10de0d7543b0d6e8f40e90bfa7074c204d3d2ec0c0de415adc7d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.402",
+          "path": "tests/runtime-combination-legacy.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "e4090bb2ef7e10de0d7543b0d6e8f40e90bfa7074c204d3d2ec0c0de415adc7d",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.405",
+          "path": "tests/runtime-combination-restore.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "bede5ae3137d9d35dfa296e99d5630c9c92b2c8bff44d8449a11522de4e41f78",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.414",
+          "path": "tests/runtime-combination-restore.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "bede5ae3137d9d35dfa296e99d5630c9c92b2c8bff44d8449a11522de4e41f78",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.418",
+          "path": "tests/runtime-combination-restore.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "bede5ae3137d9d35dfa296e99d5630c9c92b2c8bff44d8449a11522de4e41f78",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.383",
+          "path": "tests/upgrade-copy.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "8fb84959a934123b171589b139c051b290aca206b1a09d19d41dc2dd3de5edde",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.386",
+          "path": "tests/upgrade-copy.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "8fb84959a934123b171589b139c051b290aca206b1a09d19d41dc2dd3de5edde",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.381",
+          "path": "tests/upgrade-gateway-guard.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "1d92874bffedd26c3e7275ca68718729ca912e78ca6167fee715d1fcbd9dd28a",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.394",
+          "path": "tests/upgrade-maintenance-status.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "5261aac789ce5c216ab8f68d3a659aceafef189a982d61a25e1b87d73577c068",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.390",
+          "path": "tests/upgrade-preparation-controller.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "97bbb80315ccd38f663c04f407f28d37654fb2061952db706ec028b287172dc4",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.387",
+          "path": "tests/upgrade-preparation-journal.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "14a81087037f0e3fb77fb56b3fa66e767b249c28c32717db5dc7d86d02f1c5f7",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.389",
+          "path": "tests/upgrade-preparation-journal.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "14a81087037f0e3fb77fb56b3fa66e767b249c28c32717db5dc7d86d02f1c5f7",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.384",
+          "path": "tests/upgrade-read-only-records.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "c6097ca038b4430625827d3525ef5fb285a1eef50929892a733959761cef88b2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.385",
+          "path": "tests/upgrade-read-only-records.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "c6097ca038b4430625827d3525ef5fb285a1eef50929892a733959761cef88b2",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.374",
+          "path": "tests/upgrade-rollback-controller.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "4c8d6a048ea33fd8db292c9911ad5bbd02da8bf071c3ba299a50181aed99482b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.375",
+          "path": "tests/upgrade-rollback-controller.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "4c8d6a048ea33fd8db292c9911ad5bbd02da8bf071c3ba299a50181aed99482b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.376",
+          "path": "tests/upgrade-rollback-controller.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "4c8d6a048ea33fd8db292c9911ad5bbd02da8bf071c3ba299a50181aed99482b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.378",
+          "path": "tests/upgrade-rollback-controller.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "4c8d6a048ea33fd8db292c9911ad5bbd02da8bf071c3ba299a50181aed99482b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.379",
+          "path": "tests/upgrade-rollback-controller.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "4c8d6a048ea33fd8db292c9911ad5bbd02da8bf071c3ba299a50181aed99482b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.382",
+          "path": "tests/upgrade-rollback-controller.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "4c8d6a048ea33fd8db292c9911ad5bbd02da8bf071c3ba299a50181aed99482b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.388",
+          "path": "tests/upgrade-rollback-controller.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "4c8d6a048ea33fd8db292c9911ad5bbd02da8bf071c3ba299a50181aed99482b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.391",
+          "path": "tests/upgrade-rollback-controller.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "4c8d6a048ea33fd8db292c9911ad5bbd02da8bf071c3ba299a50181aed99482b",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.377",
+          "path": "tests/upgrade-runtime-manifest.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "41a3cbfab57d512ddb4253b69258fcc09016e7361231db0e56e3e09b4c9bb9f7",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.400",
+          "path": "tests/upgrade-source-observation.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "c08b2fd8c058fdf3b03dc9f1a881bcad37472bd31b030283a2f0f565f48198ed",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.401",
+          "path": "tests/upgrade-source-observation.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "c08b2fd8c058fdf3b03dc9f1a881bcad37472bd31b030283a2f0f565f48198ed",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.373",
+          "path": "tests/upgrade-write-watermark-gateway.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "60c0cdb53edb1244ac489b08adf08755fd6e3c48caad96cf4a024e76a85f87f7",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.370",
+          "path": "tests/upgrade-write-watermark.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "292ee137f303c03c0e0d5c5877da78f24c088183c8bb82a0a6e8f6c542124ecb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.371",
+          "path": "tests/upgrade-write-watermark.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "292ee137f303c03c0e0d5c5877da78f24c088183c8bb82a0a6e8f6c542124ecb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.372",
+          "path": "tests/upgrade-write-watermark.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "292ee137f303c03c0e0d5c5877da78f24c088183c8bb82a0a6e8f6c542124ecb",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.420",
+          "path": "tests/upgrade-terminal-audit.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "78ce7d5d8aa2ea268a7d645b7ca50a2694fe08980a1d3e89943c4a58118bc219",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.421",
+          "path": "tests/upgrade-terminal-audit.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "78ce7d5d8aa2ea268a7d645b7ca50a2694fe08980a1d3e89943c4a58118bc219",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.422",
+          "path": "tests/upgrade-terminal-audit.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "78ce7d5d8aa2ea268a7d645b7ca50a2694fe08980a1d3e89943c4a58118bc219",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
+        },
+        {
+          "id": "UPGRADE.T11.423",
+          "path": "tests/upgrade-terminal-audit.test.ts",
+          "result": "pass",
+          "fixture": "Isolated real Windows HTTP/SQLite and owned source bundle; public test data",
+          "precondition": "Pinned Node22 formal integrated source; no daily home or provider account",
+          "action": "Exercise concrete backup, restore, adoption or audit oracle named by test",
+          "faultPoint": "Restore boundary, missing audit, unknown operation, version or configuration mismatch",
+          "expectedLocalState": "Fail closed and preserve original audit/unknown outcome",
+          "expectedRemoteEffect": "No provider account effect",
+          "evidenceType": "integration",
+          "evidence": [
+            "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate"
+          ],
+          "observedTestSourceHash": "78ce7d5d8aa2ea268a7d645b7ca50a2694fe08980a1d3e89943c4a58118bc219",
+          "currentTestSourceMatchesObserved": true,
+          "scope": "completed_snapshot_only"
         }
       ],
       "candidate": null,
@@ -43591,11 +45759,14 @@
         "20261009T224531491004Z-w07-products-formal-services",
         "20261010T010606600590Z-w14-delivery-isolated-toolchain-complete",
         "20261010T014907654326Z-w09-w13-w14-formal-services",
-        "20261010T034017154125Z-w14-restore-integrity-formal-regression"
+        "20261010T034017154125Z-w14-restore-integrity-formal-regression",
+        "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate",
+        "20261010T045235017627Z-w14-formal-all-services-node22"
       ],
       "blockers": [],
       "productConnectionIncrementNote": "三产品独立本地OAuth登记与精确family撤销已正式接线；39正式服务及types/lint/boundaries通过。真实dot/Bot/Muse账号/安装/审核/调用仍未验证，不能由SDKfixture替代；W14仅前置恢复增量，不是整个备份工作包完成。",
-      "integrationCheckpoint": "docs/implementation/2026-10-09/evidence/w09-w14-linux-audit/checkpoint.json"
+      "integrationCheckpoint": "docs/implementation/2026-10-09/evidence/w09-w14-linux-audit/checkpoint.json",
+      "implementationCheckpoint": "docs/implementation/2026-10-09/evidence/w14-combination/checkpoint.json"
     },
     {
       "id": "W15",

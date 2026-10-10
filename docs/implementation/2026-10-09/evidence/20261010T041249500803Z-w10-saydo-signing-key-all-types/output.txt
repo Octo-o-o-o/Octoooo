@@ -1,0 +1,17 @@
+
+> saydo@0.0.1 typecheck C:\WorkSpace\Saydo-anyvia-w10-20261010
+> pnpm -r --if-present typecheck
+
+packages/cli                             |  WARN  Unsupported engine: wanted: {"node":">=22 <23"} (current: {"node":"v24.21.0","pnpm":"10.33.1"})
+Scope: 7 of 8 workspace projects
+packages/platform typecheck$ tsc --noEmit
+packages/contracts typecheck$ tsc --noEmit
+packages/platform typecheck: Done
+packages/contracts typecheck: Done
+packages/daemon typecheck$ tsc --noEmit
+packages/cli typecheck$ tsc --noEmit
+packages/console typecheck$ tsc --noEmit
+packages/cli typecheck: Done
+packages/console typecheck: Done
+packages/daemon typecheck: Done
+{"report": "20261010T041252506375Z-signing-key-all-types.json", "exitCode": 0, "sourceChanged": false}

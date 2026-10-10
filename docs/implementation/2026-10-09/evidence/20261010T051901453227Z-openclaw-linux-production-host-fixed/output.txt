@@ -1,0 +1,3 @@
+{"status":"pass","host":"real candidate process and guarded transport","native":"2026.9.9","closed":1,"cleanup":"confirmed private session removed","account":"not tested","modelRequests":0}
+
+

@@ -1,0 +1,6 @@
+{"mode":"current","round":0,"exit":0,"result":"{\"elapsedMs\":854.8884,\"cpu\":{\"user\":985000,\"system\":281000}}","error":""}
+{"mode":"lazy","round":0,"exit":0,"result":"{\"elapsedMs\":89.3456,\"cpu\":{\"user\":78000,\"system\":31000}}","error":""}
+{"mode":"current","round":1,"exit":0,"result":"{\"elapsedMs\":808.6251,\"cpu\":{\"user\":1031000,\"system\":125000}}","error":""}
+{"mode":"lazy","round":1,"exit":0,"result":"{\"elapsedMs\":87.1849,\"cpu\":{\"user\":62000,\"system\":31000}}","error":""}
+{"mode":"current","round":2,"exit":0,"result":"{\"elapsedMs\":808.2597,\"cpu\":{\"user\":953000,\"system\":203000}}","error":""}
+{"mode":"lazy","round":2,"exit":0,"result":"{\"elapsedMs\":91.2509,\"cpu\":{\"user\":62000,\"system\":63000}}","error":""}

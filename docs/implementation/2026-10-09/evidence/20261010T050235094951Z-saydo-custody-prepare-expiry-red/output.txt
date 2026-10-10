@@ -1,0 +1,50 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ❯ test/personal-context-key-custody.test.ts (20 tests | 1 failed | 19 skipped) 211ms
+   ↓ UPGRADE.T10.114 v39严格准备与真实同库审计，软件仓不代表系统能力
+   ↓ UPGRADE.T10.115 intent审计失败时软件仓写入为零且不留下意图
+   ↓ UPGRADE.T10.116 OS类写入已发生而stored审计失败，结果unknown且重复不重写
+   ↓ UPGRADE.T10.117 撤销穿越软件仓写入，晚到成功不改回stored且重复返回当前revoked
+   ↓ UPGRADE.T10.118 pending冷重开只隔离unknown，不调用软件仓创建
+   ↓ UPGRADE.T10.119 生产备份副本隔离registered与stored，原软件私钥仍在也不能启用
+   ↓ UPGRADE.T10.120 备份隔离审计故障回滚副本全部状态
+   ↓ UPGRADE.T10.121 真实Owner HTTP严格输入、身份与幂等准备，响应不泄漏凭据引用
+   ↓ UPGRADE.T10.122 真实慢正文中Owner撤销或登记版本改变都不得写系统仓
+   ↓ UPGRADE.T10.123 私钥缺失与撤销清理审计失败均不恢复登记授权
+   ↓ UPGRADE.T10.124 实际v38库迁移v39保留登记，旧登记无私钥不能启用
+   ↓ UPGRADE.T10.125 生产备份隔离无密钥registered以及pending，不创建或删除系统凭据
+   ↓ UPGRADE.T10.126 真实新随机test凭据连接托管与enable，撤销后保留事实且只清理本次精确目标
+   ↓ UPGRADE.T10.127 实际备份再运行恢复演练，旧私钥仍在但新目录无旧启用权，原库和快照不变
+   ↓ UPGRADE.T10.128 阻塞系统读取期间第二SQLite连接撤销登记或密钥意图，旧currentPeer都拒绝
+   ↓ UPGRADE.T10.129 同步系统读取跨原登记期限，单次墙钟观察不因timer未运行而放行
+   ↓ UPGRADE.T10.130 enable内系统读取跨期，业务回滚后独立水位仍阻止回拨复活
+   ↓ UPGRADE.T10.131 过期与独立水位提交双失败均保留，未提交最低水位阻止本进程继续授权
+   ↓ UPGRADE.T10.132 失败的阻塞OS读取仍保留到期水位，水位提交失败不覆盖原OS错误
+   × UPGRADE.T10.133 系统准备跨原期限且墙钟回拨，不能把旧登记意图提交stored 208ms
+     → expected [Function] to throw an error
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/personal-context-key-custody.test.ts > UPGRADE.T10.133 系统准备跨原期限且墙钟回拨，不能把旧登记意图提交stored
+AssertionError: expected [Function] to throw an error
+ ❯ test/personal-context-key-custody.test.ts:324:39
+    322|   const input = { operationId: randomUUID(), registrationId: registrat…
+    323|   software.afterWrite(() => { Atomics.wait(new Int32Array(new SharedAr…
+    324|   expect(() => keys.provision(input)).toThrow();
+       |                                       ^
+    325|   expect(keys.provision(input).state).toBe("unknown"); expect(software…
+    326|   expect(() => registry.change({ registrationId: registration.registra…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  13:02:51
+   Duration  4.86s (transform 798ms, setup 3.19s, collect 449ms, tests 211ms, environment 0ms, prepare 567ms)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/personal-context-key-custody.test.ts -t UPGRADE.T10.133 --maxWorkers=1 --minWorkers=1
+{"report": "20261010T050239642702Z-custody-prepare-expiry-red.json", "exitCode": 1, "sourceChanged": false}

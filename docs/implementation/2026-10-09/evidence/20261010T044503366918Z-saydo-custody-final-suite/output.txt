@@ -1,0 +1,51 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ❯ test/personal-context-key-custody.test.ts (14 tests | 1 failed) 1512ms
+   ✓ UPGRADE.T10.114 v39严格准备与真实同库审计，软件仓不代表系统能力 51ms
+   ✓ UPGRADE.T10.115 intent审计失败时软件仓写入为零且不留下意图 28ms
+   ✓ UPGRADE.T10.116 OS类写入已发生而stored审计失败，结果unknown且重复不重写 31ms
+   ✓ UPGRADE.T10.117 撤销穿越软件仓写入，晚到成功不改回stored且重复返回当前revoked 29ms
+   ✓ UPGRADE.T10.118 pending冷重开只隔离unknown，不调用软件仓创建 212ms
+   ✓ UPGRADE.T10.119 生产备份副本隔离registered与stored，原软件私钥仍在也不能启用 266ms
+   ✓ UPGRADE.T10.120 备份隔离审计故障回滚副本全部状态 38ms
+   ✓ UPGRADE.T10.121 真实Owner HTTP严格输入、身份与幂等准备，响应不泄漏凭据引用 113ms
+   ✓ UPGRADE.T10.122 真实慢正文中Owner撤销或登记版本改变都不得写系统仓 87ms
+   ✓ UPGRADE.T10.123 私钥缺失与撤销清理审计失败均不恢复登记授权 38ms
+   ✓ UPGRADE.T10.124 实际v38库迁移v39保留登记，旧登记无私钥不能启用  357ms
+   ✓ UPGRADE.T10.125 生产备份隔离无密钥registered以及pending，不创建或删除系统凭据 98ms
+   ✓ UPGRADE.T10.126 真实新随机test凭据连接托管与enable，撤销后保留事实且只清理本次精确目标 71ms
+   × UPGRADE.T10.127 实际备份再运行恢复演练，旧私钥仍在但新目录无旧启用权，原库和快照不变 90ms
+     → 全局 JSONL 存在无 SQLite session 对应的文件
+[fail] active 项目恢复角色数量非法:prj_01M4J227FTZMVQGPWSDWFW9YJ1
+ ✓ test/backup.test.ts (15 tests) 3637ms
+   ✓ snapshot backup (0.1 快照 + 保留期) > 生产源同时恢复 SQLite、全局 session JSONL 与 active 项目 foundation/knowledge  2358ms
+ ✓ test/personal-context-registry.test.ts (8 tests) 579ms
+ ✓ test/ddl-v32-v33-backup.test.ts (1 test) 197ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/personal-context-key-custody.test.ts > UPGRADE.T10.127 实际备份再运行恢复演练，旧私钥仍在但新目录无旧启用权，原库和快照不变
+Error: 全局 JSONL 存在无 SQLite session 对应的文件
+ ❯ validateProductionSnapshot src/backup/snapshot.ts:200:11
+    198|   const actualTranscriptFiles = new Set(sessionChildren);
+    199|   if ([...actualTranscriptFiles].some((name) => !transcriptFiles.has(n…
+    200|     throw new Error("全局 JSONL 存在无 SQLite session 对应的文件");
+       |           ^
+    201|   }
+    202|   if (
+ ❯ runSnapshotBackup src/backup/snapshot.ts:379:7
+ ❯ test/personal-context-key-custody.test.ts:218:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 37 passed (38)
+   Start at  12:45:07
+   Duration  10.65s (transform 753ms, setup 2.80s, collect 667ms, tests 5.93s, environment 1ms, prepare 449ms)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/personal-context-key-custody.test.ts test/backup.test.ts test/ddl-v32-v33-backup.test.ts test/personal-context-registry.test.ts --maxWorkers=1 --minWorkers=1
+{"report": "20261010T044506238773Z-custody-final-suite.json", "exitCode": 1, "sourceChanged": false}

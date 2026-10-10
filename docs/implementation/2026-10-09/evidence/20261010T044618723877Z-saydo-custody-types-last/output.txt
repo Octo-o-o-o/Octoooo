@@ -1,0 +1,5 @@
+
+> @saydo/daemon@0.0.1 typecheck C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon
+> tsc --noEmit
+
+{"report": "20261010T044622542130Z-custody-types-last.json", "exitCode": 0, "sourceChanged": false}

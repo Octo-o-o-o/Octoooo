@@ -1,0 +1,242 @@
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-restore.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-rollback-controller.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-legacy.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/restore-configuration-link.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-configuration.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-copy.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/restore-combination-link.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-preparation-controller.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-preparation-journal.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-gateway-guard.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-read-only-records.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-journal.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-terminal-audit.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-source-observation.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/home-maintenance-lease.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-maintenance-status.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-runtime-manifest.test.ts (0 test)
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-write-watermark-gateway.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 18 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/home-maintenance-lease.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/home-maintenance-lease.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/home-maintenance-lease.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/home-maintenance-lease.test.ts:5:1
+      3| import {join,resolve,sep} from "node:path";
+      4| import {expect,it} from "vitest";
+      5| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      6| import {acquireHomeMaintenanceLease} from "../apps/gateway/src/home-ma…
+      7| import {UpgradeMaintenanceJournal} from "../apps/gateway/src/upgrade-m…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/restore-combination-link.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/restore-combination-link.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/restore-combination-link.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/restore-combination-link.test.ts:7:1
+      5| import Database from "better-sqlite3";
+      6| import {expect,it} from "vitest";
+      7| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      8| import {ensurePrivateDirectory,writePrivateFileExclusive} from "../app…
+      9| import {RestoreMaintenanceJournal} from "../apps/gateway/src/restore-m…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/restore-configuration-link.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/restore-configuration-link.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/restore-configuration-link.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/restore-configuration-link.test.ts:7:1
+      5| import Database from "better-sqlite3";
+      6| import {expect,it} from "vitest";
+      7| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      8| import {ensurePrivateDirectory,writePrivateFileExclusive,readPrivateFi…
+      9| import {RestoreMaintenanceJournal} from "../apps/gateway/src/restore-m…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-configuration.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-configuration.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-configuration.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-configuration.test.ts:6:1
+      4| import Database from "better-sqlite3";
+      5| import {expect,it} from "vitest";
+      6| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      7| import {ensurePrivateDirectory,ensurePrivateSqlite,writePrivateFileExc…
+      8| import {RestoreMaintenanceJournal} from "../apps/gateway/src/restore-m…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-journal.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-journal.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-journal.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-journal.test.ts:7:1
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-legacy.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-legacy.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-legacy.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-legacy.test.ts:5:1
+      3| import {join,resolve,sep} from "node:path";
+      4| import {expect,it} from "vitest";
+      5| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      6| import {ensurePrivateDirectory,writePrivateFileExclusive,hashRegularFi…
+      7| import {RestoreMaintenanceJournal} from "../apps/gateway/src/restore-m…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-restore.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-restore.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-restore.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/runtime-combination-restore.test.ts:7:1
+      5| import Database from "better-sqlite3";
+      6| import {expect,it} from "vitest";
+      7| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      8| import {ensurePrivateDirectory,writePrivateFileExclusive,hashRegularFi…
+      9| import {Store} from "../apps/gateway/src/store.js";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/upgrade-copy.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/upgrade-copy.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/upgrade-copy.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-copy.test.ts:6:1
+      4| import {join,resolve,sep} from "node:path";
+      5| import {expect,it} from "vitest";
+      6| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      7| import {writePrivateFileExclusive,hashRegularFileNoFollow} from "../ap…
+      8| import {Store} from "../apps/gateway/src/store.js";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/upgrade-gateway-guard.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/upgrade-gateway-guard.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/upgrade-gateway-guard.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-gateway-guard.test.ts:5:1
+      3| import {join,resolve,sep} from "node:path";
+      4| import {expect,it} from "vitest";
+      5| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      6| import {ensurePrivateSqlite,hashRegularFileNoFollow} from "../apps/gat…
+      7| import {Gateway} from "../apps/gateway/src/gateway.js";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/upgrade-maintenance-status.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/upgrade-maintenance-status.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/upgrade-maintenance-status.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-maintenance-status.test.ts:6:1
+      4| import Database from "better-sqlite3";
+      5| import {expect,it} from "vitest";
+      6| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      7| import {UpgradeMaintenanceJournal} from "../apps/gateway/src/upgrade-m…
+      8| import {pendingManagedUpgrade} from "../apps/gateway/src/upgrade-maint…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/upgrade-preparation-controller.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/upgrade-preparation-controller.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/upgrade-preparation-controller.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-preparation-controller.test.ts:6:1
+      4| import {dirname,join,resolve,sep} from "node:path";
+      5| import {expect,it} from "vitest";
+      6| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      7| import {ensurePrivateDirectory,writePrivateFileExclusive,hashRegularFi…
+      8| import {Store} from "../apps/gateway/src/store.js";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/upgrade-preparation-journal.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/upgrade-preparation-journal.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/upgrade-preparation-journal.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-preparation-journal.test.ts:6:1
+      4| import {expect,it} from "vitest";
+      5| import Database from "better-sqlite3";
+      6| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      7| import {UpgradeMaintenanceJournal} from "../apps/gateway/src/upgrade-m…
+      8| it("UPGRADE.T11.387 journal records reservation before copy and uses b…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/upgrade-read-only-records.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/upgrade-read-only-records.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/upgrade-read-only-records.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-read-only-records.test.ts:5:1
+      3| import {join,resolve,sep} from "node:path";
+      4| import {expect,it} from "vitest";
+      5| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      6| import {ensurePrivateSqlite,hashRegularFileNoFollow} from "../apps/gat…
+      7| import {Store} from "../apps/gateway/src/store.js";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/upgrade-rollback-controller.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/upgrade-rollback-controller.test.ts ]
+Error: Cannot find module '../apps/gateway/src/private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/upgrade-rollback-controller.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-rollback-controller.test.ts:6:1
+      4| import Database from "better-sqlite3";
+      5| import {expect,it} from "vitest";
+      6| import {ensurePrivateDirectory,ensurePrivateSqlite,hashRegularFileNoFo…
+       | ^
+      7| import {UpgradeMaintenanceJournal} from "../apps/gateway/src/upgrade-m…
+      8| import {installUpgradeWriteWatermark} from "../apps/gateway/src/upgrad…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/upgrade-runtime-manifest.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/upgrade-runtime-manifest.test.ts ]
+Error: Cannot find module './private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/apps/gateway/src/upgrade-runtime-manifest.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/apps/gateway/src/upgrade-runtime-manifest.ts:3:1
+      1| import {readFileSync,readdirSync,lstatSync,realpathSync} from "node:fs…
+      2| import {join,resolve,sep} from "node:path";
+      3| import {hashRegularFileNoFollow} from "./private-fs.js";
+       | ^
+      4|
+      5| export interface UpgradeRuntimeTuple {node:string;platform:string;arch…
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-runtime-manifest.test.ts:6:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/upgrade-source-observation.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/upgrade-source-observation.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/upgrade-source-observation.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-source-observation.test.ts:5:1
+      3| import {join,resolve,sep} from "node:path";
+      4| import {expect,it} from "vitest";
+      5| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      6| import {ensurePrivateDirectory,writePrivateFileExclusive} from "../app…
+      7| import {captureOriginalRuntimeObservation} from "../apps/gateway/src/u…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/upgrade-terminal-audit.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/upgrade-terminal-audit.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/upgrade-terminal-audit.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-terminal-audit.test.ts:6:1
+      4| import Database from 'better-sqlite3';
+      5| import {it,expect} from 'vitest';
+      6| import {mkdtempSync} from '../apps/gateway/src/windows-private-fs.js';
+       | ^
+      7| import {UpgradeMaintenanceJournal} from '../apps/gateway/src/upgrade-m…
+      8| import {pendingManagedUpgrade} from '../apps/gateway/src/upgrade-maint…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/18]⎯
+
+ FAIL  artifacts/w14-combination-root-integration/candidate/tests/upgrade-write-watermark-gateway.test.ts [ artifacts/w14-combination-root-integration/candidate/tests/upgrade-write-watermark-gateway.test.ts ]
+Error: Cannot find module '../apps/gateway/src/windows-private-fs.js' imported from C:/WorkSpace/Octoooo/artifacts/w14-combination-root-integration/candidate/tests/upgrade-write-watermark-gateway.test.ts
+ ❯ artifacts/w14-combination-root-integration/candidate/tests/upgrade-write-watermark-gateway.test.ts:6:1
+      4| import {randomUUID} from "node:crypto";
+      5| import {expect,it} from "vitest";
+      6| import {mkdtempSync} from "../apps/gateway/src/windows-private-fs.js";
+       | ^
+      7| import {Store} from "../apps/gateway/src/store.js";
+      8| import {PersonalVault} from "../apps/gateway/src/adapters/sqlite/perso…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/18]⎯
+
+
+ Test Files  18 failed | 1 passed (19)
+      Tests  3 passed (3)
+   Start at  12:34:58
+   Duration  4.90s (transform 227ms, setup 435ms, import 53ms, tests 174ms, environment 2ms)
+

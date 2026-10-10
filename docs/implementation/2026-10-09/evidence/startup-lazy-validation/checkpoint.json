@@ -1,0 +1,19 @@
+{
+  "codeCommit": "820b1cbcd4e20d253f9d07d33098e19f33dd6922",
+  "state": "in_progress",
+  "gate": "20261010T050747537236Z-native-upgrade-lazy-validator-source-gate",
+  "tests": {
+    "passed": 2227,
+    "skipped": 3,
+    "failed": 0
+  },
+  "sourceStable": true,
+  "buildArtifactsChanged": true,
+  "limits": [
+    "Not final product acceptance",
+    "Earlier intermittent startup timeout remains recorded; no timeout increased"
+  ],
+  "targeted": "20261010T050648167612Z-startup-lazy-formal-contract-and-source-regression",
+  "independentReview": "artifacts/w14-startup-lazy-review-provider/REVIEW.md",
+  "reviewArchiveSHA256": "d4996af0b95eb3b6bb8c6e4c2f819a2e37f9edcde750cf23927416362987c86e"
+}

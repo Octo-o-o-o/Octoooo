@@ -3,6 +3,27 @@
   "archive": "docs/implementation/2026-10-09/evidence/w09-w14-linux-audit/integration-6b18e78.zip",
   "sha256": "344df7b1e26db8eff2faaf9b488a321ab674bf5dd3dd25389625e707cec69f5b",
   "state": "in_progress",
-  "fullGate": "running",
+  "fullGate": {
+    "id": "20261010T034609401778Z-complete-source-gate-linux-restore",
+    "result": "pass",
+    "testsPassed": 2140,
+    "testsSkipped": 3,
+    "filesPassed": 267,
+    "filesSkipped": 1,
+    "sourceChangedDuringCheck": true,
+    "sourceChangePaths": [
+      "IMPLEMENTATION-STATUS.md"
+    ],
+    "productionSourceChanged": false,
+    "artifactChangedDuringCheck": true,
+    "artifactChangePaths": [
+      "apps/gateway/dist/restore-maintenance-journal.js",
+      "apps/gateway/dist/restore-maintenance-journal.js.map",
+      "apps/web/dist/owner-inputs.json",
+      "dist/restore-maintenance-journal.js.map"
+    ],
+    "artifactReason": "gate rebuild includes newly merged restore-integrity implementation",
+    "oldStartupTimeout": "not_reproduced_root_cause_unresolved"
+  },
   "acceptance": false
 }

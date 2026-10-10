@@ -1,0 +1,13 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-secure-channel.test.ts (10 tests) 270ms
+ ✓ test/personal-context-windows-transport.test.ts (4 tests) 5404ms
+   ✓ UPGRADE.T08.106 无后续调用时闲置截止仍关闭实际管道  5249ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  11:51:06
+   Duration  9.66s (transform 628ms, setup 6.40s, collect 85ms, tests 5.67s, environment 0ms, prepare 1.20s)
+
+{"report": "20261010T035045945120Z-secured-pipe.json", "exitCode": 0, "sourceChanged": false}

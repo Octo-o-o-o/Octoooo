@@ -1,0 +1,17 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ✓ test/personal-context-key-custody.test.ts (21 tests) 5841ms
+   ✓ UPGRADE.T10.124 实际v38库迁移v39保留登记，旧登记无私钥不能启用  387ms
+   ✓ UPGRADE.T10.127 实际备份再运行恢复演练，旧私钥仍在但新目录无旧启用权，原库和快照不变  2138ms
+   ✓ UPGRADE.T10.128 阻塞系统读取期间第二SQLite连接撤销登记或密钥意图，旧currentPeer都拒绝  470ms
+   ✓ UPGRADE.T10.132 失败的阻塞OS读取仍保留到期水位，水位提交失败不覆盖原OS错误  379ms
+   ✓ UPGRADE.T10.134 准备前过期零写入，创建或回读失败跨期保unknown与独立水位  524ms
+ ✓ test/personal-context-sessions.test.ts (3 tests) 157ms
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  13:17:46
+   Duration  12.39s (transform 864ms, setup 4.29s, collect 647ms, tests 6.00s, environment 0ms, prepare 804ms)
+
+{"report": "20261010T051719075948Z-session-journal-v2.json", "exitCode": 0, "sourceChanged": false}

@@ -1,0 +1,1 @@
+{"schemaDigest":"sha256:bb3a98e4051698353e5edbf923549a31f99ceefce74e8d2f952f7651a7f02e89","schemas":["personalContextEndpointSchema","personalContextTransportAssertionSchema","personalContextTransportBindingSchema","personalContextTransportHelloSchema","personalContextTransportRoleSchema","personalContextPeerIdentitySchema"]}

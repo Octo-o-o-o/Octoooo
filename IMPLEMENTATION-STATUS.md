@@ -3,7 +3,13 @@
 本次唯一实施入口：`docs/plan/2026-10-09-complete-implementation/START-HERE.md`。
 开始日期：2026-10-09。状态：in_progress。尚未形成 RC、未整体验收、未上线。
 
-最新增量（2026-10-10 11:50）：Linux OpenCode模型范围/精确收费接线、生命周期修复与恢复日志完整性共31文件已提交6b18e78；正式types/lint、30服务、6浏览器及11恢复回归通过，整仓gate正在运行。独立恢复反例证明缺失最新事件可错误回落旧terminal，已修复并原反例复验通过。W10传输原语代码e80a12f、证据801b160已分开提交并保存bundle；最终109平台/21联合检查通过，两路独立审查修复握手期限缺陷。受保护传输尚未接入双产品业务。原private-fs缺env启动10秒偶发超时未定位，不由局部绿关闭。移动精确费用授权、OpenClaw任务接线与升级组合配置继续实施。W00—W17仍未完成，无RC、统一验收或上线；三消费产品真实能力验收各自保留阻塞。
+最新增量（2026-10-10 12:50）：设备精确输入授权、加密原生草稿、Owner可读模型/接收方/费用预览及生产Dispatch接线77路径已提交e8b4489；37服务与两组各三浏览器验证通过。最新正式完整gate构建、lint、types、合同检查通过，但Node回归为2176通过/1失败/3跳过，失败仍为private-fs缺env启动10秒超时；检查期间源码/产物均稳定，不记整仓通过。W14组合恢复46路径已完成独立终态审计反例修复、51候选服务和types通过，尚待正式合入。原生speech13仅构建/纯测试及独立空白模拟器启动证据，旧首页重叠、完整onboarding/按住说话旅程仍未完成。SayDo安全管道/签名键原语已分别提交，custody13真实38项通过待双review；双产品业务接线仍未完成。W00—W17仍在实施，无RC、统一验收或上线；ChatGPT dot、Grok Bot、Meta Muse分别保留官方能力与账号验收边界。
+
+正式增量（2026-10-10 12:56）：W14候选46路径核对后正式提交1b91b7b（45个实际差异；一条已有测试字节相同），正式51项服务、types/lint/build通过。先前一次未固定PATH导致Node24/SQLite ABI不匹配，保留失败且不归为产品回归。speech13提交778ef89；仅对应冻结原生构建/纯测试与独立空白模拟器启动，无真实语音/权限/设备全旅程验收。SayDo custody独立SQLite反例发现阻塞密钥读取后撤销遗漏，已修复原反例复验；进一步核查单次读取跨到期，未提交该候选。
+
+回归增量（2026-10-10 13:07）：合并恢复与原生输入后的整仓gate为2226通过/1失败/3跳过，源码/产物稳定；唯一失败是source-delivery测试错误固定要求cause包装，实际仍以专用凭据冲突拒绝，独立原例复现相同错误。已调整为验证完整错误链精确拒绝原因，不放宽认证；private-fs本轮通过但原偶发超时仍未关闭。针对实测启动开销，固定Codex schemas改按方法首次同步编译缓存（未知方法保持旧语义，严格校验不变），候选30原协议测试和types通过，3次模块import耗时约808—855ms降至87—91ms；未将此认定为已定位超时根因，正式复验继续。
+
+回归增量（2026-10-10 13:19）：固定schema惰性编译及专用凭据拒绝断言修复已提交820b1cb。正式完整gate为2227通过/3跳过，构建、lint、types及合同检查通过；源码稳定，构建产物发生更新。旧超时失败证据保留，本次通过不证明偶发根因已消除。SayDo custody14已提交0d65865/90b8a95，62服务测试及两个原始独立竞态反例修复通过；真实Windows双进程加密管道互通通过，但当前Anyvia业务授权、Focus和四效果仍未完成。W00—W17仍在实施，未RC、统一验收或上线。
 
 ## 恢复与基线
 
@@ -296,8 +302,13 @@ dot、Grok Bot、Muse 的官方资料方向已分别调查；真实账号/审核
 - W09后续220426081159Z官方原生探针通过：写入私有实际v2权限文件，并有界等待/api/agent真实策略加载后，合成无执行permission进入pending、reject获204、后续精确request404；未创建模型turn/工具执行。启动health不代表异步plugin/config已就绪，必须等待精确生效策略，不能只sleep或假定inline配置已用。权限事件不在SessionDurableEvent union，后续重连必须独立pending对账，不虚构同一durable序号。
 
 
-## 原生测试范围事故（2026-10-10 11:55，影响核查中）
+## 原生测试范围事故（2026-10-10 11:50，影响核查中）
 
 移动端实施 agent 报告：Apple runner 误将窄过滤测试改为 `swift test -j 2`，全包38项中35通过/3失败。旧 `AssistantClientTests.testSettingsDoNotStoreToken` 调用了 `AssistantSettings` 固定 Keychain service `org.octoooo.r6.assistant-settings` / account `state` 的 Copy/Delete/Add。可能影响实际对应设置；断言失败不证明未发生修改。未宣称无影响，未读取或输出秘密。已要求停止可能触达固定用户存储的测试，保存机器/时间/命令/日志与源码调用顺序，只读核查影响，不查询秘密、不猜测恢复或清理。后续只允许审核过的窄过滤和唯一临时命名空间。用户已明确告知；独立隔离工作继续。本记录待追加 agent 原始事故证据，不能将这次原生测试作为完整通过。
 
 补充事故影响：mbp-lan，2026-10-10 11:47:13.473–.561；可能改动 Siri 锁屏动作偏好、会话ID、标题和10分钟有效期。证据见 `docs/implementation/2026-10-09/evidence/native-scope-incident/record.json` 与归档，未查询用户 Keychain 或尝试恢复。
+
+
+## W10 后续检查点（2026-10-10 12:07）
+
+SayDo真实Windows管道与签名加密帧两文件提交eb3f78d、证据0adc394，恢复bundle及精确哈希保存在 evidence/w10-saydo/committed-windows-transport.json。16项原生管道与加密检查通过；同步最终写者阻塞5.2秒漏洞独立红后修复，原oracle复验零commit，主动idle close实际通知通过。尚未daemon/Gateway业务装配。下一19.2.2凭据引用合同已经双路独立审查修订一致，Windows Credential Manager原语实现中，只测试新随机测试前缀；不访问旧凭据，不将平台存储代替当前Anyvia权威。

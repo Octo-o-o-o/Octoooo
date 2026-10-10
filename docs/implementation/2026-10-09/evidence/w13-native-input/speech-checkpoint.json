@@ -1,0 +1,76 @@
+{
+  "base": "e8b44898d8d47aa62c8ee156555da8ed816513c4",
+  "files": [
+    {
+      "path": "surfaces/mobile/android/app/src/companion/AndroidManifest.xml",
+      "before": "8bbcc9803fc37d6e6428b79d9d01121ab545947f39a519652d6fc6d296c50b10",
+      "sha256": "ac19824f064a20fa425f7489f46c2edbd84cad5127d7cbc8b895c8a3598e0c5f"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/companion/res/values/personal_shortcuts.xml",
+      "before": null,
+      "sha256": "19fc0a997c26a754fc9aaaad671854bf067822c031526c416288dc1dc7a5e0dc"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/companion/res/xml/personal_shortcuts.xml",
+      "before": null,
+      "sha256": "848d8c9adc7c3a408c9caa6f65061ab391a1c0472bf8c9bfc36171bbec640e73"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/AndroidManifest.xml",
+      "before": "677d69652c998b38d17db30473a9f98aa2b5e91ddd13d98b28ffe4faf66ca6f9",
+      "sha256": "929abb6a57520668debb3d49a8b43f6ada11e01e4b52638d6f50df616e61fd6a"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/MainActivity.kt",
+      "before": "8574cc28ad1b6abe1411f0950f834ef96af0a32caa175bb7dfc01741273aca2b",
+      "sha256": "2532c270a87a5fcefdc810962b845dec9dbff9c2b693cda6d6664d86a438825b"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalOnDeviceSpeech.kt",
+      "before": null,
+      "sha256": "cd1a4f96c73b137b2034200e5df897f3372e09ccc3d68e08ebd4c3e5ba43e68a"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalSpeechFence.kt",
+      "before": null,
+      "sha256": "2fee00aae95136264012ae617d97925120785ad4164a864332c052624681dcc0"
+    },
+    {
+      "path": "surfaces/mobile/android/core/src/test/java/org/octoooo/r6/PersonalSpeechFenceTest.kt",
+      "before": null,
+      "sha256": "f6b8e10f8f4085488fa9a8bd930dc802f9a3e40888d2745ea5b686f6ab817c87"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/PersonalDraftEntry.swift",
+      "before": null,
+      "sha256": "1f196a6d4942d536c018d47fd742009a7536ea65fb4108f76c5252e9f7156268"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/PersonalVoiceDraftPane.swift",
+      "before": null,
+      "sha256": "d3da65b19e7440086375de2a6d0ff5dd0960182a9501cd373b9c36eb69bd41a8"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/SurfaceView.swift",
+      "before": "2078e3df5063c190bc0d957b5e9b66ce94bd927a27b606171d8cd7417c509287",
+      "sha256": "1d82c4822b97269c586927fde68c0203f40e5473f664b256616f5f9cc766a405"
+    },
+    {
+      "path": "surfaces/mobile/apple/App/VoiceSheet.swift",
+      "before": "310b11ab2c23d68c07ac6f813998dde76c9fa6fd866cbf668df84c42962a6d90",
+      "sha256": "8d00b502ab5d48e33a66e51718f21f214fb6751df2cefd0beec50a7b60431a43"
+    },
+    {
+      "path": "surfaces/mobile/apple/Intents/AnyviaShortcuts.swift",
+      "before": "2dc4091f09b5b577502b7b7b623abeaf0e4442d88f3bb879d759b6d56c783d22",
+      "sha256": "61e2e8604191fbcb69dd4074ce5b8b0a2a9fc6d2dcf0334b9f36f810af582a37"
+    }
+  ],
+  "state": "applied_uncommitted",
+  "codeCommit": "778ef89878d2944f2ab9e39826d97911fdae0faf",
+  "limits": [
+    "Builds and pure state tests only; task-owned unpaired simulator startup is not speech/permission/device/onboarding acceptance",
+    "Old native home layout and full press-release external-agent journey remain unfinished"
+  ]
+}

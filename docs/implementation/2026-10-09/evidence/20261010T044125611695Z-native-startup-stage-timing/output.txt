@@ -1,0 +1,14 @@
+{"stage":"imports","elapsedMs":5016.9271,"cpu":{"user":3265000,"system":953000}}
+file:///C:/WorkSpace/Octoooo/apps/gateway/src/platform/endpoint.mjs:109
+    throw new Error(`${label} 必须是 1-65535 的无前导零十进制整数`);
+          ^
+
+Error: OCTO_PORT 必须是 1-65535 的无前导零十进制整数
+    at parsePersistentPort (file:///C:/WorkSpace/Octoooo/apps/gateway/src/platform/endpoint.mjs:109:11)
+    at effectiveListenPort (file:///C:/WorkSpace/Octoooo/apps/gateway/src/platform/endpoint.mjs:135:10)
+    at gatewayOrigin (file:///C:/WorkSpace/Octoooo/apps/gateway/src/platform/endpoint.mjs:140:23)
+    at assertPersistentRuntimeEnv (C:\WorkSpace\Octoooo\apps\gateway\src\config.ts:294:3)
+    at loadConfig (C:\WorkSpace\Octoooo\apps\gateway\src\config.ts:310:3)
+    at <anonymous> (C:\WorkSpace\Octoooo\artifacts\w14-startup-diagnostics\stage-timing.mts:18:78)
+
+Node.js v22.23.2

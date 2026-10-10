@@ -1,0 +1,123 @@
+
+> saydo@0.0.1 test:tools C:\WorkSpace\Saydo-anyvia-w10-20261010
+> node scripts/test-emoji-gate.mjs && node scripts/test-color-gate.mjs && node scripts/test-dev-lifecycle.mjs && node scripts/test-public-tree-privacy.mjs
+
+[ok] true emoji: caught as expected
+[ok] check/cross/warning marks: caught as expected
+[ok] variation selector: caught as expected
+[ok] text arrows: passed as expected
+[ok] text lockfile: caught as expected
+[ok] missing rg: Node fallback still clean for arrows
+[ok] encoded HTML entity: caught as expected
+[ok] encoded HTML script escape: caught as expected
+[ok] missing file: failed closed as expected
+[skip] unreadable file: not exercised on win32 (injected branch, not a real-machine claim)
+[ok] unstaged deletion: default worktree scan stays clean
+[ok] modified tracked file: actual emoji detected
+[ok] untracked default scan: actual emoji detected
+emoji-gate self-test: pass=12 fail=0
+[ok] hex #rrggbb: caught as expected
+[ok] hex #rgb: caught as expected
+[ok] rgba(): caught as expected
+[ok] rgb() space syntax: caught as expected
+[ok] hsl(): caught as expected
+[ok] oklch(): caught as expected
+[ok] CSS named color: caught as expected
+[ok] CSS named color in border: caught as expected
+[ok] hex in inline style: caught as expected
+[ok] tailwind arbitrary value: caught as expected
+[ok] rgba in boxShadow: caught as expected
+[ok] var() token: passed as expected
+[ok] color-mix over token: passed as expected
+[ok] transparent / currentColor: passed as expected
+[ok] radius / opacity numbers: passed as expected
+[ok] ball color enum keys in tsx: passed as expected
+[ok] ball color map to tokens: passed as expected
+[ok] token name containing color word: passed as expected
+[ok] hash route / jsx sequence: passed as expected
+[ok] tokens.css whitelist: passed as expected
+[ok] missing file: exits 2
+---
+[summary] pass=21 fail=0
+[ok] startup cancel: only daemon spawned
+[ok] startup cancel: owned daemon killed
+[ok] startup cancel: first signal is SIGTERM
+[ok] startup cancel: completion settled
+[ok] startup cancel: no later spawn
+[ok] startup cancel: did not run full 60s
+[ok] startup cancel: user cancel exit 0
+[ok] early exit: no later spawn after daemon crash
+[ok] early exit: daemon completion registered
+[ok] early exit: fail exit 1
+[ok] spawn error: no later children
+[ok] spawn error: error terminal recorded
+[ok] spawn error: fail exit 1
+[ok] unresponsive health: only daemon
+[ok] unresponsive health: owned daemon cleaned
+[ok] unresponsive health: settled
+[ok] unresponsive health: bounded by injected deadline
+[ok] unresponsive health: timeout exit 1
+[ok] normal exit: three owned children
+[ok] normal exit: daemon/pipeline/console
+[ok] normal exit: all settled 0
+[ok] normal exit: exit 0
+[ok] ignored term: only daemon
+[ok] ignored term: escalate still-held child
+[ok] ignored term: settled after escalate
+[ok] ignored term: bounded cleanup
+[ok] ignored term: user cancel cleanup ok exit 0
+[ok] ignore all: only daemon
+[ok] ignore all: kill(SIGTERM) returned true
+[ok] ignore all: child still not exited
+[ok] ignore all: do not fake-settle
+[ok] ignore all: bounded deadline
+[ok] ignore all: cleanup failure is non-zero
+[ok] signal early: no later spawn after SIGKILL
+[ok] signal early: null code + signal recorded
+[ok] signal early: daemon settled
+[ok] signal early: fail exit 1
+[ok] normal early: three owned children
+[ok] normal early: daemon/pipeline/console
+[ok] normal early: pipeline exited 0
+[ok] normal early: remaining owned children signaled
+[ok] normal early: no orphan residents
+[ok] normal early: all settled after bounded cleanup
+[ok] normal early: run returned
+[ok] sync fetch throw: only daemon
+[ok] sync fetch throw: timeout and cancelPoll released
+[ok] sync fetch throw: single total deadline
+[ok] sync fetch throw: timeout exit 1
+dev-lifecycle: pass=48 fail=0
+[ok] exact-set reads publish script
+[ok] exact-set does not prefix-match similar paths
+[ok] hit run non-zero
+[ok] hit run: no secret echo
+[ok] mac category
+[ok] linux category
+[ok] windows category
+[ok] rfc1918 category
+[ok] private probe case-insensitive
+[ok] excluded exact-set not reported
+[ok] similar path not excluded
+[ok] binary not treated as zero via decode
+[ok] clean ref zero hits
+[ok] clean run: no secret echo
+[ok] space filename scanned
+[ok] binary counted
+[ok] fs clean
+[ok] fs clean: no secret echo
+[ok] space filename hit
+[ok] space filename: no secret echo
+[ok] unstaged deletion scans clean worktree
+[ok] old ref retains deleted file privacy violation
+[ok] deleted file old ref: no secret echo
+[ok] untracked file privacy violation
+[ok] untracked file: no secret echo
+[ok] git failure non-zero
+[ok] git failure: no secret echo
+[ok] scanner copies do not self-hit
+[ok] scanner source static-clean
+[ok] helper source static-clean
+[ok] self-test source static-clean
+public-tree-privacy self-test: pass=31 fail=0
+{"report": "20261010T044643616228Z-custody-tools.json", "exitCode": 0, "sourceChanged": false}

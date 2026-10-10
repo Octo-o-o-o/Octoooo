@@ -1,0 +1,18 @@
+
+node:internal/fs/promises:1345
+  return new FileHandle(await PromisePrototypeThen(
+                        ^
+
+Error: ELOOP: too many symbolic links encountered, open '/usr/lib/x86_64-linux-gnu/libstdc++.so.6'
+    at async open (node:internal/fs/promises:1345:25)
+    at async verifiedCopy (file:///var/tmp/anyvia-openclaw-linux-99mlged6/runtime-retry/process.mjs:127:14)
+    at async _LinuxOpenClawProcess.acquire (file:///var/tmp/anyvia-openclaw-linux-99mlged6/runtime-retry/process.mjs:209:61)
+    at async file:///var/tmp/anyvia-openclaw-linux-99mlged6/runtime-retry/process-test.mjs:9:12 {
+  errno: -40,
+  code: 'ELOOP',
+  syscall: 'open',
+  path: '/usr/lib/x86_64-linux-gnu/libstdc++.so.6'
+}
+
+Node.js v24.21.0
+

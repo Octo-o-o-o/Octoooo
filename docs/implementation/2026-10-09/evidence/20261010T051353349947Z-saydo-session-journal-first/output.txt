@@ -1,0 +1,56 @@
+
+ RUN  v3.2.7 C:/WorkSpace/Saydo-anyvia-w10-20261010/packages/daemon
+
+ ❯ test/personal-context-key-custody.test.ts (21 tests | 1 failed) 6867ms
+   ✓ UPGRADE.T10.114 v39严格准备与真实同库审计，软件仓不代表系统能力 69ms
+   ✓ UPGRADE.T10.115 intent审计失败时软件仓写入为零且不留下意图 32ms
+   ✓ UPGRADE.T10.116 OS类写入已发生而stored审计失败，结果unknown且重复不重写 33ms
+   ✓ UPGRADE.T10.117 撤销穿越软件仓写入，晚到成功不改回stored且重复返回当前revoked 31ms
+   ✓ UPGRADE.T10.118 pending冷重开只隔离unknown，不调用软件仓创建 220ms
+   ✓ UPGRADE.T10.119 生产备份副本隔离registered与stored，原软件私钥仍在也不能启用 294ms
+   ✓ UPGRADE.T10.120 备份隔离审计故障回滚副本全部状态 39ms
+   ✓ UPGRADE.T10.121 真实Owner HTTP严格输入、身份与幂等准备，响应不泄漏凭据引用 125ms
+   ✓ UPGRADE.T10.122 真实慢正文中Owner撤销或登记版本改变都不得写系统仓 107ms
+   ✓ UPGRADE.T10.123 私钥缺失与撤销清理审计失败均不恢复登记授权 51ms
+   × UPGRADE.T10.124 实际v38库迁移v39保留登记，旧登记无私钥不能启用 419ms
+     → expected { v: 40 } to deeply equal { v: 39 }
+   ✓ UPGRADE.T10.125 生产备份隔离无密钥registered以及pending，不创建或删除系统凭据 109ms
+   ✓ UPGRADE.T10.126 真实新随机test凭据连接托管与enable，撤销后保留事实且只清理本次精确目标 85ms
+   ✓ UPGRADE.T10.127 实际备份再运行恢复演练，旧私钥仍在但新目录无旧启用权，原库和快照不变  3186ms
+   ✓ UPGRADE.T10.128 阻塞系统读取期间第二SQLite连接撤销登记或密钥意图，旧currentPeer都拒绝  486ms
+   ✓ UPGRADE.T10.129 同步系统读取跨原登记期限，单次墙钟观察不因timer未运行而放行 170ms
+   ✓ UPGRADE.T10.130 enable内系统读取跨期，业务回滚后独立水位仍阻止回拨复活 161ms
+   ✓ UPGRADE.T10.131 过期与独立水位提交双失败均保留，未提交最低水位阻止本进程继续授权 168ms
+   ✓ UPGRADE.T10.132 失败的阻塞OS读取仍保留到期水位，水位提交失败不覆盖原OS错误  347ms
+   ✓ UPGRADE.T10.133 系统准备跨原期限且墙钟回拨，不能把旧登记意图提交stored 174ms
+   ✓ UPGRADE.T10.134 准备前过期零写入，创建或回读失败跨期保unknown与独立水位  541ms
+ ✓ test/personal-context-sessions.test.ts (3 tests) 111ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/personal-context-key-custody.test.ts > UPGRADE.T10.124 实际v38库迁移v39保留登记，旧登记无私钥不能启用
+AssertionError: expected { v: 40 } to deeply equal { v: 39 }
+
+- Expected
++ Received
+
+  {
+-   "v": 39,
++   "v": 40,
+  }
+
+ ❯ test/personal-context-key-custody.test.ts:174:76
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 23 passed (24)
+   Start at  13:14:19
+   Duration  13.04s (transform 877ms, setup 4.02s, collect 489ms, tests 6.98s, environment 0ms, prepare 802ms)
+
+undefined
+C:\WorkSpace\Saydo-anyvia-w10-20261010\packages\daemon:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/personal-context-sessions.test.ts test/personal-context-key-custody.test.ts --maxWorkers=1
+{"report": "20261010T051356224552Z-session-journal-first.json", "exitCode": 1, "sourceChanged": false}
