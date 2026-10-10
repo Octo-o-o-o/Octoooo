@@ -33,6 +33,119 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
             }
         }
     }
+    @Published var personalInputPermissions: [PersonalInputPermission] = []
+    @Published var personalInputText = ""
+    @Published var personalInputStatus = "草稿仅保存在本机；发送须另有本人授权"
+    @Published var personalInputBusy = false
+    @Published var personalInputHasRequest = false
+    @Published var personalInputDraftID = UUID()
+    private var personalInputRevision: Int?
+    private var personalDraftRevisions: [UUID:Int] = [:]
+    private var personalInputSerial = 0
+    private var personalInputTask: Task<Void,Never>?
+    private var personalDraftWrite: Task<Void,Never>?
+    private var personalDraftStore: EncryptedInputDraftStore?
+    private var personalOutbox: PersonalInputOutbox?
+    private func inputStorage() throws -> (EncryptedInputDraftStore,PersonalInputOutbox) {
+        if let draft=personalDraftStore,let outbox=personalOutbox { return (draft,outbox) }
+        let key="anyvia.native.input.installation"
+        let install=UserDefaults.standard.string(forKey:key).flatMap(UUID.init(uuidString:)) ?? UUID()
+        UserDefaults.standard.set(install.uuidString,forKey:key)
+        let base=try FileManager.default.url(for:.applicationSupportDirectory,in:.userDomainMask,appropriateFor:nil,create:true).appendingPathComponent("AnyviaInput",isDirectory:true)
+        let draft=try EncryptedInputDraftStore(directory:base.appendingPathComponent("drafts"),installationID:install)
+        let outbox=PersonalInputOutbox(storage:try EncryptedInputDraftStore(directory:base.appendingPathComponent("outbox"),installationID:install))
+        personalDraftStore=draft;personalOutbox=outbox;return(draft,outbox)
+    }
+    func clearPersonalInput() {
+        personalInputSerial += 1;personalInputTask?.cancel();personalInputTask=nil;personalInputBusy=false
+        personalInputText="";personalInputPermissions=[];personalInputHasRequest=false;personalInputRevision=nil
+        personalInputStatus="请解锁本机并重新核对原草稿；不会自动发送"
+    }
+    func openPersonalInput() {
+        guard !readonly,!isMock else{return};clearPersonalInput()
+        let serial=personalInputSerial,epoch=session
+        let id=UserDefaults.standard.string(forKey:"anyvia.native.input.active").flatMap(UUID.init(uuidString:)) ?? UUID()
+        UserDefaults.standard.set(id.uuidString,forKey:"anyvia.native.input.active");personalInputDraftID=id
+        var history=UserDefaults.standard.stringArray(forKey:"anyvia.native.input.history") ?? [];if !history.contains(id.uuidString){history.append(id.uuidString);UserDefaults.standard.set(history,forKey:"anyvia.native.input.history")}
+        personalInputTask=Task { [weak self] in
+            guard let self else{return}
+            do {
+                let (storage,outbox)=try self.inputStorage()
+                await self.personalDraftWrite?.value
+                let saved=try await storage.load(id:id,originalScope:"unbound-local-text/1")
+                var request:PersonalInputOutbox.Item?
+                if let credential=self.credentials { request=try await outbox.load(id:id,credentials:credential) }
+                guard !Task.isCancelled,self.personalInputSerial==serial,self.session==epoch else{return}
+                self.personalDraftRevisions[id]=saved?.revision;self.personalInputRevision=saved?.revision;self.personalInputText=saved.map{String(decoding:$0.payload,as:UTF8.self)} ?? ""
+                self.personalInputHasRequest=request != nil
+                self.personalInputStatus=request == nil ? "本机加密草稿；尚未发送" : "已有原请求记录；只能核对原请求，不会自动重发"
+            } catch {
+                guard self.personalInputSerial==serial else{return};self.personalInputStatus="草稿不可读取（本机锁定或记录异常）；原文件保留，未发送"
+            }
+        }
+    }
+    func editPersonalInput(_ text:String) {
+        guard !readonly,!personalInputHasRequest,!personalInputBusy,text.utf8.count<=16384 else{return}
+        personalInputText=text;personalInputStatus="正在加密保存本机草稿…"
+        let previous=personalDraftWrite,id=personalInputDraftID,serial=personalInputSerial
+        personalDraftWrite=Task { [weak self] in
+            await previous?.value;guard let self else{return}
+            do {
+                let (storage,_)=try self.inputStorage()
+                let revision=try await storage.save(id:id,originalScope:"unbound-local-text/1",payload:Data(text.utf8),expectedRevision:self.personalDraftRevisions[id])
+                self.personalDraftRevisions[id]=revision
+                guard self.personalInputSerial==serial,self.personalInputDraftID==id else{return}
+                self.personalInputRevision=revision;self.personalInputStatus="已加密保存到本机；尚未发送"
+            } catch { if self.personalInputSerial==serial { self.personalInputStatus="本次修改未能保存；请保持页面并解锁本机后重试，不会发送" } }
+        }
+    }
+    var personalInputDraftIDs: [UUID] { (UserDefaults.standard.stringArray(forKey:"anyvia.native.input.history") ?? []).compactMap(UUID.init(uuidString:)) }
+    func selectPersonalInputDraft(_ id:UUID) { guard !personalInputBusy,personalInputDraftIDs.contains(id) else{return};UserDefaults.standard.set(id.uuidString,forKey:"anyvia.native.input.active");openPersonalInput() }
+    func newPersonalInputDraft() { guard !personalInputBusy else{return};guard personalInputDraftIDs.count<64 else{personalInputStatus="本机草稿容量已满；原稿保留，不能静默覆盖";return};UserDefaults.standard.set(UUID().uuidString,forKey:"anyvia.native.input.active");openPersonalInput() }
+    func refreshPersonalInputPermissions() {
+        guard !readonly,!isMock,connected,let binding=credentials else{return}
+        let serial=personalInputSerial,epoch=session
+        personalInputTask?.cancel();personalInputTask=Task { [weak self] in
+            do { let permissions=try await PersonalInputClient().catalog(credentials:binding)
+                guard let self,!Task.isCancelled,self.personalInputSerial==serial,self.session==epoch,self.connected else{return}
+                self.personalInputPermissions=permissions;self.personalInputStatus=permissions.isEmpty ? "本人尚未向此设备授予任务输入；请在 Owner 页面设置精确范围" : "请选择原授权目标并核对一次请求的费用范围"
+            } catch { guard let self,self.personalInputSerial==serial else{return};self.personalInputPermissions=[];self.personalInputStatus="授权不可用或节点已锁定；未发送" }
+        }
+    }
+    func submitPersonalInput(permissionID:String) {
+        guard !readonly,!isMock,connected,!personalInputBusy,!personalInputHasRequest,let binding=credentials,
+              let permission=personalInputPermissions.first(where:{$0.id==permissionID}) else{return}
+        let serial=personalInputSerial,epoch=session,id=personalInputDraftID,text=personalInputText
+        personalInputBusy=true;personalInputTask?.cancel()
+        personalInputTask=Task { [weak self] in
+            guard let self else{return}
+            do {
+                await self.personalDraftWrite?.value;try Task.checkCancellation()
+                let (storage,outbox)=try self.inputStorage()
+                guard let saved=try await storage.load(id:id,originalScope:"unbound-local-text/1"),saved.payload==Data(text.utf8) else{throw InputDraftStorageError.stale}
+                guard self.personalInputSerial==serial,self.session==epoch,self.connected else{throw InputDraftStorageError.stale}
+                _ = try await outbox.prepare(id:id,permission:permission,draftRevision:saved.revision,text:text,credentials:binding)
+                try Task.checkCancellation()
+                guard self.personalInputSerial==serial,self.session==epoch,self.connected else{throw InputDraftStorageError.stale}
+                self.personalInputHasRequest=true
+                let receipt=try await outbox.sendOnce(id:id,credentials:binding)
+                guard !Task.isCancelled,self.personalInputSerial==serial,self.session==epoch else{return}
+                self.personalInputStatus="原请求：\(receipt.state)。不代表原生任务成功或本人验收。"
+            } catch { if self.personalInputSerial==serial { self.personalInputStatus="未取得可确认结果；保留原请求并只读核对，不能自动重发" } }
+            if self.personalInputSerial==serial {self.personalInputBusy=false}
+        }
+    }
+    func reconcilePersonalInput() {
+        guard !readonly,!isMock,connected,!personalInputBusy,let binding=credentials else{return}
+        let serial=personalInputSerial,epoch=session,id=personalInputDraftID;personalInputBusy=true
+        personalInputTask?.cancel();personalInputTask=Task { [weak self] in
+            guard let self else{return}
+            do {let (_,outbox)=try self.inputStorage();let receipt=try await outbox.reconcile(id:id,credentials:binding)
+                guard !Task.isCancelled,self.personalInputSerial==serial,self.session==epoch else{return};self.personalInputStatus="原请求：\(receipt.state)。未证明业务完成。"
+            }catch{if self.personalInputSerial==serial{self.personalInputStatus="原请求仍不可核对；未创建新请求或重新发送"}}
+            if self.personalInputSerial==serial{self.personalInputBusy=false}
+        }
+    }
     @Published var voiceTaskKey: String?
     @Published var agentConversationID: String?
     @Published var items: [SyncItem] = []
@@ -66,7 +179,7 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
     @Published var status = "尚未配对"
     @Published var pairingCode: String?
     @Published var scopes: Set<String> = []
-    @Published var connected = false { didSet { if !connected { clearPersonalSummaries() } } }
+    @Published var connected = false { didSet { if !connected { clearPersonalSummaries(); clearPersonalInput() } } }
     @Published var isMock = true
     @Published var attentionNotice = false
     private var attentionSeen: Set<String> = []

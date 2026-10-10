@@ -17,6 +17,9 @@ struct SurfaceView: View {
     @State private var address = ""
     @State private var inboxMode = InboxMode.tasks
     @State private var voice = false
+    @State private var inputExpanded = false
+    @State private var inputPermission = ""
+    @State private var inputConsent = false
     @State private var idleTick = 0
     #else
     @State private var settings = false
@@ -265,9 +268,44 @@ struct SurfaceView: View {
                 .accessibilityIdentifier("conversation-detail")
             } else {
                 VStack(spacing: 8) { personalSummaryPane
+                personalInputPane
                 InboxPane(store: store, selectedActivity: $selectedActivity, mode: $inboxMode, onVoice: { voice = true })
                 }
             }
+        }
+    }
+
+    private var personalInputPane: some View {
+        DisclosureGroup("本机草稿与明确授权的任务输入",isExpanded:$inputExpanded) {
+            VStack(alignment:.leading,spacing:8) {
+                Text(store.personalInputStatus).font(.caption)
+                TextEditor(text:Binding(get:{store.personalInputText},set:{store.editPersonalInput($0);inputConsent=false}))
+                    .frame(minHeight:90,maxHeight:140).accessibilityLabel("本机加密文字草稿")
+                    .disabled(store.personalInputBusy || store.personalInputHasRequest)
+                HStack {
+                    Button("新建本机草稿") {store.newPersonalInputDraft();inputPermission="";inputConsent=false}.disabled(store.personalInputBusy)
+                    Menu("恢复旧稿") {ForEach(store.personalInputDraftIDs,id:\.self){id in Button(String(id.uuidString.prefix(8))){store.selectPersonalInputDraft(id);inputPermission="";inputConsent=false}}}
+                }
+                Button("读取本人授予此设备的输入范围") {store.refreshPersonalInputPermissions();inputPermission="";inputConsent=false}.disabled(!store.connected || store.personalInputBusy)
+                Picker("原授权目标",selection:$inputPermission) {
+                    Text("请选择").tag("")
+                    ForEach(store.personalInputPermissions,id:\.id) {permission in Text(permission.label).tag(permission.id)}
+                }.onChange(of:inputPermission){_,_ in inputConsent=false}
+                if let permission=store.personalInputPermissions.first(where:{$0.id==inputPermission}) {
+                    Text("\(permission.target.provider) · 事项 \(permission.caseScope.caseId) · 连接 \(permission.target.connectionId)").font(.caption2)
+                    Text("每次 1 个请求，最多 \(permission.maxSubmissions) 次。金额未知；请求次数不是货币上限。仅文字，不含资料读取、批准或媒体上传权限。").font(.caption)
+                    Toggle("我已核对这次原目标与请求费用范围",isOn:$inputConsent)
+                }
+                Button("保存并发送一次原请求") {store.submitPersonalInput(permissionID:inputPermission);inputConsent=false}
+                    .disabled(!store.connected || !inputConsent || inputPermission.isEmpty || store.personalInputText.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || store.personalInputBusy || store.personalInputHasRequest)
+                if store.personalInputHasRequest {Button("只读核对原请求") {store.reconcilePersonalInput()}.disabled(!store.connected || store.personalInputBusy)}
+                Text("离线可保留草稿；不会自动发送。图片、语音识别和新建事项尚未在此入口接通。手表不提供任务派发。").font(.caption2).foregroundStyle(.secondary)
+            }.task {store.openPersonalInput()}
+        }.padding(12).accessibilityIdentifier("personal-device-input")
+        .onChange(of:scenePhase) {_,phase in
+            inputConsent=false
+            if phase == .active {if inputExpanded {store.openPersonalInput()}}
+            else {store.clearPersonalInput();inputPermission=""}
         }
     }
 

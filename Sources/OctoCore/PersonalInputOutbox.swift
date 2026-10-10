@@ -29,6 +29,7 @@ public actor PersonalInputOutbox {
         return value
     }
     public func sendOnce(id: UUID, credentials: DeviceCredentials) async throws -> PersonalInputReceipt {
+        try Task.checkCancellation()
         let originalScope=try scope(credentials)
         guard let stored=try await storage.load(id:id,originalScope:originalScope) else { throw PersonalSummaryError.invalid }
         var value=try JSONDecoder().decode(Item.self,from:stored.payload)
@@ -38,6 +39,7 @@ public actor PersonalInputOutbox {
         // CAS commits before any request bytes. Concurrent scenes cannot both claim a ready draft.
         let revision=try await storage.save(id:id,originalScope:originalScope,payload:JSONEncoder().encode(value),expectedRevision:stored.revision)
         do {
+            try Task.checkCancellation()
             let receipt=try await PersonalInputClient().submit(credentials:credentials,original:value.original,permission:value.permission)
             value.state="observed"
             _ = try await storage.save(id:id,originalScope:originalScope,payload:JSONEncoder().encode(value),expectedRevision:revision)

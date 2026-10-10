@@ -84,6 +84,7 @@ public struct PersonalInputClient: Sendable {
         try result.validate(original:original); return result
     }
     private func request(_ credentials: DeviceCredentials,_ body: Data) async throws -> Data {
+        try Task.checkCancellation()
         guard body.count <= 32768 else { throw PersonalSummaryError.oversized }
         let endpoint=try DeviceEndpoint(credentials.endpoint),configuration=URLSessionConfiguration.ephemeral
         configuration.urlCache=nil; configuration.httpCookieStorage=nil; configuration.httpShouldSetCookies=false
