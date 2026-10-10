@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import AVFoundation
 import OctoCore
 
 /// On-device transcript stays in review memory until explicit insertion into the original encrypted draft.
@@ -48,7 +49,9 @@ struct PersonalVoiceDraftPane: View {
     }.disabled(store.personalInputBusy)
     Button("丢弃本次转写",action:cancel)
    }
-  }.onChange(of:speech.recognitionFinal){_,final in if final && recording{finish()}}.onChange(of:speech.recognitionFailed){_,failed in if failed && recording{cancel();status="本机识别失败；未修改草稿"}}.onChange(of:scenePhase){_,phase in if phase != .active{cancel()}}.onChange(of:store.personalInputDraftID){_,_ in cancel()}.onDisappear{cancel()}
+  }.onReceive(NotificationCenter.default.publisher(for:AVAudioSession.interruptionNotification)){_ in cancel();status="音频被系统中断；未修改草稿，不自动继续"}.onReceive(NotificationCenter.default.publisher(for:AVAudioSession.routeChangeNotification)){notification in
+    if let raw=notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,AVAudioSession.RouteChangeReason(rawValue:raw) == .oldDeviceUnavailable{cancel();status="原音频设备已断开；请重新开始"}
+   }.onChange(of:speech.recognitionFinal){_,final in if final && recording{finish()}}.onChange(of:speech.recognitionFailed){_,failed in if failed && recording{cancel();status="本机识别失败；未修改草稿"}}.onChange(of:scenePhase){_,phase in if phase != .active{cancel()}}.onChange(of:store.personalInputDraftID){_,_ in cancel()}.onDisappear{cancel()}
  }
 }
 #endif

@@ -950,6 +950,8 @@ private final class SpeechAudioInput: @unchecked Sendable {
 
 @MainActor
 final class SpeechCapture: ObservableObject {
+    private static var activeCapture: UUID?
+    private var captureToken: UUID?
     @Published private(set) var liveTranscript = ""
     /// 识别以错误收尾（非取消）时置位；自动提交路径据此丢弃结果。
     @Published private(set) var recognitionFailed = false
@@ -967,6 +969,10 @@ final class SpeechCapture: ObservableObject {
 
     func start(onDeviceOnly: Bool = false) async throws {
         if onDeviceOnly && recognizer?.supportsOnDeviceRecognition != true { throw URLError(.unsupportedURL) }
+        guard Self.activeCapture == nil else { throw URLError(.resourceUnavailable) }
+        let token=UUID();Self.activeCapture=token;captureToken=token
+        var completedStart=false
+        defer { if !completedStart && captureToken == token { _ = stop() } }
         captureGeneration += 1
         let generation = captureGeneration
         let granted = await withCheckedContinuation { continuation in
@@ -1018,6 +1024,7 @@ final class SpeechCapture: ObservableObject {
             }
         }
         started = true
+        completedStart = true
     }
 
     func finish() async -> String {
@@ -1032,6 +1039,7 @@ final class SpeechCapture: ObservableObject {
         }
     }
     func stop() -> String {
+        if let token=captureToken,Self.activeCapture==token{Self.activeCapture=nil};captureToken=nil
         captureGeneration += 1
         finishTimeout?.cancel(); finishTimeout = nil
         let waiter = finalText; finalText = nil
