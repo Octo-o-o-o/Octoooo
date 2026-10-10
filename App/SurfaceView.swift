@@ -20,6 +20,8 @@ struct SurfaceView: View {
     @State private var inputExpanded = false
     @State private var inputPermission = ""
     @State private var inputConsent = false
+    @ObservedObject private var personalEntry=PersonalDraftEntry.shared
+    @State private var entryInboxVisible=false
     @State private var idleTick = 0
     #else
     @State private var settings = false
@@ -91,6 +93,9 @@ struct SurfaceView: View {
             }
             if store.connected { stage.armHitl(store); Task { await stage.reloadAvatar() } }
         }
+        .onChange(of:personalEntry.pending,initial:true){_,_ in openPersonalEntry()}
+        .onChange(of:scenePhase){_,phase in if phase == .active{openPersonalEntry()}}
+        .onChange(of:tab){_,value in if value != .inbox{entryInboxVisible=false}}
         .onChange(of: store.connected) { _, connected in
             if connected { stage.armHitl(store); Task { await stage.reloadAvatar() } }
             else { stage.resetLink() }
@@ -158,7 +163,7 @@ struct SurfaceView: View {
         }
     }
 
-    private var visibleTabs: [SurfaceTab] { pages.visible }
+    private var visibleTabs: [SurfaceTab] { entryInboxVisible && !pages.visible.contains(.inbox) ? pages.visible+[.inbox] : pages.visible }
 
     // 目标页被反选时回落到第一个可见页；设置页恒可见兜底。
     private func coerceTab(_ wanted: SurfaceTab) -> SurfaceTab {
@@ -273,6 +278,13 @@ struct SurfaceView: View {
                 }
             }
         }
+    }
+
+    private func openPersonalEntry(){
+        guard scenePhase == .active,let request=personalEntry.pending else{return}
+        voice=false;store.agentConversationID=nil;entryInboxVisible=true;tab = .inbox
+        inputExpanded=true;inputConsent=false;inputPermission="";idleTick=0
+        personalEntry.consume(request)
     }
 
     private var personalInputPane: some View {
