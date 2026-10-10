@@ -40,6 +40,10 @@ public struct PersonalMediaClient:Sendable {
   try originalBoundary.validate();guard UUID(uuidString:sessionId) != nil else{throw PersonalSummaryError.invalid};struct Body:Encodable{let action="status";let id:String;let expected:PersonalInputBoundary}
   let result=try statusValue(await request(credentials,body:JSONEncoder().encode(Body(id:sessionId,expected:originalBoundary))));guard result.id==sessionId else{throw PersonalSummaryError.invalid};return result
  }
+ public func statusByRequest(credentials:DeviceCredentials,original:PersonalMediaUpload,originalBoundary:PersonalInputBoundary)async throws->PersonalMediaUploadStatus{
+  try originalBoundary.validate();guard UUID(uuidString:original.requestId) != nil else{throw PersonalSummaryError.invalid};struct Body:Encodable{let action="status";let requestId:String;let expected:PersonalInputBoundary}
+  return try statusValue(await request(credentials,body:JSONEncoder().encode(Body(requestId:original.requestId,expected:originalBoundary))))
+ }
  public func upload(credentials:DeviceCredentials,session:PersonalMediaUploadStatus,original:PersonalMediaUpload,policy:PersonalMediaPolicy,permission:PersonalInputPermission,bytes:Data)async throws->PersonalMediaUploadStatus{
   try policy.validate(permission:permission,deviceId:credentials.deviceID);guard session.state=="pending",original.policyId==policy.id,original.manifest.parts.count==1,let part=original.manifest.parts.first,bytes.count==part.byteLength,bytes.count<=policy.upload.maxItemBytes,SHA256.hash(data:bytes).map({String(format:"%02x",$0)}).joined()==part.sha256 else{throw PersonalSummaryError.invalid}
   let result=try statusValue(await request(credentials,body:bytes,session:session,boundary:permission.expected));guard result.id==session.id,result.attachmentId==session.attachmentId else{throw PersonalSummaryError.invalid};return result
