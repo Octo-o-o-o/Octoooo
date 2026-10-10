@@ -32,4 +32,17 @@ final class PersonalInputTests: XCTestCase {
         do { _ = try await outbox.sendOnce(id:id,credentials:credentials);XCTFail("must reject before network") } catch InputDraftStorageError.stale {} catch { XCTFail("wrong failure \(error)") }
         do { _ = try await outbox.load(id:id,credentials:DeviceCredentials(endpoint:"https://another.invalid",deviceID:credentials.deviceID,token:credentials.token));XCTFail("cannot rebind saved original") } catch {}
     }
+    func testT10365MonetaryPermissionRequiresMatchingModelBudget() throws {
+        var fields=try JSONSerialization.jsonObject(with:JSONEncoder().encode(permission())) as! [String:Any]
+        var target=fields["target"] as! [String:Any]
+        target["modelTarget"]=["kind":"anthropic_messages_v1","providerId":"anthropic","modelId":"claude-haiku-4-5-20251001","variant":"default","origin":"https://api.anthropic.com","path":"/v1/messages","recipientId":"public-recipient","credentialReferenceDigest":String(repeating:"a",count:64),"accountEvidence":"not_verified","billing":["kind":"api_usd","priceVersion":"public-test","expiresAt":Date().timeIntervalSince1970*1000+60000,"maxRequests":1,"maxInputTokens":200000,"maxOutputTokens":100,"maxCostMicros":400500]]
+        fields["target"]=target
+        let decode={try JSONDecoder().decode(PersonalInputPermission.self,from:JSONSerialization.data(withJSONObject:fields))}
+        XCTAssertThrowsError(try decode().validate())
+        fields["perSubmission"]=["maxRequests":1,"maxCostMicros":400500,"costUnit":"USD-micro"]
+        try decode().validate()
+        fields["perSubmission"]=["maxRequests":1,"maxCostMicros":1,"costUnit":"USD-micro"]
+        XCTAssertThrowsError(try decode().validate())
+    }
+
 }

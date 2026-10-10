@@ -7,10 +7,16 @@ public struct PersonalInputBoundary: Codable, Sendable, Equatable {
     public let restrictionSequence: Int
     public func validate() throws {
         guard UUID(uuidString: nodeId) != nil, authorityEpoch >= 0, vaultGeneration >= 0, restrictionSequence >= 0 else { throw PersonalSummaryError.invalid }
+
     }
 }
 public struct PersonalInputPermission: Codable, Sendable, Equatable {
+    public struct ModelTarget: Codable, Sendable, Equatable {
+        public struct Billing: Codable, Sendable, Equatable {public let kind:String; public let priceVersion:String; public let expiresAt:Double; public let maxRequests:Int; public let maxInputTokens:Int; public let maxOutputTokens:Int; public let maxCostMicros:Int}
+        public let kind:String; public let providerId:String; public let modelId:String; public let variant:String; public let origin:String; public let path:String; public let recipientId:String; public let credentialReferenceDigest:String; public let accountEvidence:String; public let billing:Billing
+    }
     public struct Target: Codable, Sendable, Equatable {
+        public let modelTarget:ModelTarget?
         public let hostId: String; public let connectionId: String; public let connectionRevision: Int; public let connectionEpoch: Int; public let provider: String
     }
     public struct CaseScope: Codable, Sendable, Equatable {
@@ -30,8 +36,11 @@ public struct PersonalInputPermission: Codable, Sendable, Equatable {
               ["claude","opencode"].contains(target.provider), UUID(uuidString:caseScope.caseId) != nil,
               caseScope.caseRevision > 0, caseScope.controlGeneration >= 0, caseScope.hardConstraintsRevision >= 0,
               expiresAt.isFinite, expiresAt > now.timeIntervalSince1970 * 1000, (1...32).contains(maxSubmissions),
-              perSubmission.maxRequests == 1, perSubmission.maxCostMicros == 1_000_000, perSubmission.costUnit == "prompt-request"
+              perSubmission.maxRequests == 1, (1...1_000_000).contains(perSubmission.maxCostMicros)
         else { throw PersonalSummaryError.invalid }
+        if let model=target.modelTarget {
+            guard target.provider == "opencode", model.kind == "anthropic_messages_v1", model.providerId == "anthropic", model.modelId == "claude-haiku-4-5-20251001", model.variant == "default", model.origin == "https://api.anthropic.com", model.path == "/v1/messages", !model.recipientId.isEmpty, model.credentialReferenceDigest.count == 64, model.billing.kind == "api_usd", model.billing.expiresAt > now.timeIntervalSince1970*1000, model.billing.maxRequests == 1, model.billing.maxInputTokens == 200000, (1...64000).contains(model.billing.maxOutputTokens), model.billing.maxCostMicros == 400000+5*model.billing.maxOutputTokens, perSubmission.costUnit == "USD-micro", perSubmission.maxCostMicros == model.billing.maxCostMicros else {throw PersonalSummaryError.invalid}
+        } else if perSubmission.costUnit != "prompt-request" || perSubmission.maxCostMicros != 1_000_000 {throw PersonalSummaryError.invalid}
     }
 }
 /** Persist this exact identity before sending. A lost response permits status only, never a new request ID. */

@@ -293,7 +293,10 @@ struct SurfaceView: View {
                 }.onChange(of:inputPermission){_,_ in inputConsent=false}
                 if let permission=store.personalInputPermissions.first(where:{$0.id==inputPermission}) {
                     Text("\(permission.target.provider) · 事项 \(permission.caseScope.caseId) · 连接 \(permission.target.connectionId)").font(.caption2)
+                    if let model=permission.target.modelTarget {Text("模型 \(model.modelId)；接收方 \(model.recipientId)；每次税前 USD \(String(format: "%.6f", Double(permission.perSubmission.maxCostMicros)/1_000_000)) 上限，最多 \(permission.maxSubmissions) 次；账户整体账单不在此保证内。").font(.caption)}
+                    else {
                     Text("每次 1 个请求，最多 \(permission.maxSubmissions) 次。金额未知；请求次数不是货币上限。仅文字，不含资料读取、批准或媒体上传权限。").font(.caption)
+                    }
                     Toggle("我已核对这次原目标与请求费用范围",isOn:$inputConsent)
                 }
                 Button("保存并发送一次原请求") {store.submitPersonalInput(permissionID:inputPermission);inputConsent=false}
