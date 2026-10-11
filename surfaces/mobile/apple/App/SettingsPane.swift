@@ -15,36 +15,22 @@ struct SettingsPane: View {
     @State private var importMusic = false
     @State private var importAlbum = false
     @State private var allowLockScreenActions = AssistantSettings.allowLockScreenActions
+    @AppStorage("anyvia.reply.autoSpeak") private var autoSpeakReplies = false
+    @AppStorage(AnyviaTheme.defaultsKey) private var appearance = "light"
     @AppStorage(FontStep.defaultsKey) private var fontStepRaw = 0
 
     var body: some View {
         Form {
-            Section("语音与形象") {
-                Text("默认关闭。Siri 和快捷指令继续用系统声音，应用不会再云合成一遍。形象没有嘴图时保持静止，不是 Live2D。")
-                    .font(.footnote)
-            }
-            Section("字体大小") {
-                Picker("档位", selection: $fontStepRaw) {
-                    ForEach(FontStep.allCases, id: \.rawValue) { step in
-                        Text(step.label).tag(step.rawValue)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("settings-fontstep")
-                Text("0 为默认；-1 更紧凑能看到更多内容，+1~+3 逐级放大适合远距离观看。")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            Section("页面") {
-                ForEach(Array(pages.effectiveOrder.enumerated()), id: \.element) { index, tab in
-                    pageRow(index: index, last: pages.effectiveOrder.count - 1, tab: tab)
-                }
-                Text("勾选展示；上下箭头调整顺序，滑动与底栏按此顺序切换。新页面自动列入。")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
+            Section("外观") {
+                Picker("主题", selection: $appearance) {
+                    Text("Light · 浅色").tag("light")
+                    Text("Dark · 深色").tag("dark")
+                }.pickerStyle(.segmented).accessibilityIdentifier("theme-picker")
+                Text("沿用 Anyvia 官网配色，切换后自动保存。").font(.footnote).foregroundStyle(AnyviaTheme.muted)
+            }.listRowBackground(AnyviaTheme.card)
+
             Section("设备配对") {
-                Text("连接受控网关后，在主人端核对配对码并批准来源和用量范围。iPad 使用独立设备身份。").font(.footnote)
+                Text("连接自己的网关，在管理页核对配对码，并选择这台设备可以查看的内容。每台设备独立授权。").font(.footnote)
                 TextField("https://网关地址", text: $address)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -58,20 +44,46 @@ struct SettingsPane: View {
                 Button("清除本机配对", role: .destructive) { Task { await store.clearPairing() } }
                 ConnectionStatus(store: store)
             }
-            Section("待机") {
+            Section("语音与形象") {
+                Toggle("默认语音回复", isOn: $autoSpeakReplies)
+                    .accessibilityIdentifier("settings-auto-speak")
+                Text("开启后，应用内新收到的回复会用系统声音朗读；关闭时可点播放图标手动朗读。Siri 和快捷指令不会重复播报。形象设置由网关管理。")
+                    .font(.footnote)
+            }
+            Section("字体大小") {
+                Picker("档位", selection: $fontStepRaw) {
+                    ForEach(FontStep.allCases, id: \.rawValue) { step in
+                        Text(step.label).tag(step.rawValue)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("settings-fontstep")
+                Text("0 为默认；-1 更紧凑能看到更多内容，+1~+3 逐级放大适合远距离观看。")
+                    .font(.footnote)
+                    .foregroundStyle(AnyviaTheme.muted)
+            }
+            Section("页面") {
+                ForEach(Array(pages.effectiveOrder.enumerated()), id: \.element) { index, tab in
+                    pageRow(index: index, last: pages.effectiveOrder.count - 1, tab: tab)
+                }
+                Text("勾选展示；上下箭头调整顺序，滑动与底栏按此顺序切换。新页面自动列入。")
+                    .font(.footnote)
+                    .foregroundStyle(AnyviaTheme.muted)
+            }
+            Section("首页") {
                 Button("休眠时间 · \(DisplayAmbient.idleLabel(media.idleSec))") { media.cycleIdle() }
                     .accessibilityIdentifier("settings-idle")
-                Toggle("待机照片", isOn: Binding(get: { media.photosOn && !media.photos.isEmpty }, set: { _ in media.togglePhotos() }))
+                Toggle("首页照片", isOn: Binding(get: { media.photosOn && !media.photos.isEmpty }, set: { _ in media.togglePhotos() }))
                     .disabled(media.photos.isEmpty)
                     .accessibilityIdentifier("settings-photos")
                 Text(media.photos.isEmpty ? "还没有导入照片" : "已导入 \(media.photos.count) 张")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AnyviaTheme.muted)
                 PhotosPicker(selection: $photoItems, maxSelectionCount: DisplayAmbient.photoMax, matching: .images) {
                     Label("从照片图库导入", systemImage: "photo.on.rectangle")
                 }
                 if !media.photos.isEmpty {
-                    Button("清空待机照片", role: .destructive, action: media.clearPhotos)
+                    Button("清空首页照片", role: .destructive, action: media.clearPhotos)
                 }
                 Toggle("唤醒提示音", isOn: Binding(get: { media.wakeChime }, set: { _ in media.toggleWake() }))
                     .accessibilityIdentifier("settings-wake")
@@ -82,7 +94,7 @@ struct SettingsPane: View {
                 if !media.available {
                     Text("从文件导入，或用 Finder 把专辑放到本 App 的文件 octoooo/music。")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AnyviaTheme.muted)
                         .accessibilityIdentifier("music-empty")
                 }
                 HStack {
@@ -92,7 +104,7 @@ struct SettingsPane: View {
                         .accessibilityIdentifier("music-folder")
                     Button(">") { media.nextFolder() }.accessibilityIdentifier("music-next")
                     Text(DisplayAmbient.trackTitle(media.track).ifEmpty(media.status))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AnyviaTheme.muted)
                         .lineLimit(1)
                         .accessibilityIdentifier("music-track")
                 }
@@ -134,14 +146,16 @@ struct SettingsPane: View {
                 Section { Text("此表使用独立设备身份。请在主人端绑定父设备并授予只读范围；翻页不改变读态。") }
             }
             Section("关于") {
-                Text("Anyvia iPad · companion / tablet / strong")
+                Text(UIDevice.current.userInterfaceIdiom == .pad ? "Anyvia · iPad" : "Anyvia · iPhone")
                 Text("用量、任务与语音共用同一套设备授权，不复制其他设备的 grant。")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AnyviaTheme.muted)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(AnyviaTheme.canvas)
         .navigationTitle("设置")
-        .toolbar { ToolbarItem(placement: .primaryAction) { VoiceToolbarButton(action: onVoice) } }
+        .buttonStyle(.borderless)
         .onChange(of: photoItems) { _, items in
             Task {
                 for item in items {
@@ -164,17 +178,17 @@ struct SettingsPane: View {
 
 private extension SettingsPane {
     func pageRow(index: Int, last: Int, tab: SurfaceTab) -> some View {
-        HStack(spacing: 14) {
-            Text("\(index + 1)").font(.subheadline).foregroundStyle(.secondary).frame(width: 22)
+        HStack(spacing: 6) {
+            Text("\(index + 1)").font(.subheadline).foregroundStyle(AnyviaTheme.muted).frame(width: 22)
             Text(tab.title)
             Spacer()
             Button(action: { $pages.wrappedValue.move(tab, by: -1) }) {
-                Image(systemName: "chevron.up")
+                Image(systemName: "chevron.up").frame(width: 44, height: 44)
             }
             .disabled(index == 0)
             .accessibilityIdentifier("page-up-\(tab.rawValue)")
             Button(action: { $pages.wrappedValue.move(tab, by: 1) }) {
-                Image(systemName: "chevron.down")
+                Image(systemName: "chevron.down").frame(width: 44, height: 44)
             }
             .disabled(index == last)
             .accessibilityIdentifier("page-down-\(tab.rawValue)")
@@ -184,7 +198,7 @@ private extension SettingsPane {
                     .labelsHidden()
                     .accessibilityIdentifier("page-toggle-\(tab.rawValue)")
             } else {
-                Text("常驻").font(.footnote).foregroundStyle(.secondary)
+                Text("常驻").font(.footnote).foregroundStyle(AnyviaTheme.muted)
             }
         }
     }

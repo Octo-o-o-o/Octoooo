@@ -2,11 +2,13 @@
 import SwiftUI
 import OctoCore
 
-struct InboxPane: View {
+struct InboxPane<Accessories: View>: View {
     @ObservedObject var store: SurfaceStore
     @Binding var selectedActivity: String
     @Binding var mode: InboxMode
     var onVoice: () -> Void
+    @ViewBuilder var accessories: () -> Accessories
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var expanded: Set<String> = []
     @State private var conversations: [JSONValue] = []
 
@@ -23,7 +25,7 @@ struct InboxPane: View {
 
     var body: some View {
         GeometryReader { geometry in
-            if geometry.size.width >= 700 {
+            if geometry.size.width >= 700 && !typeSize.isAccessibilitySize && store.presentationReady && mode != .tasks && mode != .running && mode != .attention {
                 HStack(spacing: 0) {
                     list.frame(width: min(420, geometry.size.width * 0.4))
                     Divider()
@@ -44,7 +46,7 @@ struct InboxPane: View {
                 }
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(AnyviaTheme.canvas)
         .navigationTitle("事项")
         .task(id: store.connected) {
             guard store.connected else { conversations = []; return }
@@ -56,11 +58,20 @@ struct InboxPane: View {
                 do { try await Task.sleep(for: .seconds(15)) } catch { return }
             }
         }
-        .toolbar { ToolbarItem(placement: .primaryAction) { VoiceToolbarButton(action: onVoice) } }
+
     }
 
     private var list: some View {
         List {
+            if !store.presentationReady {
+                Section {
+                    SurfaceConnectionPanel(store: store)
+                }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+            } else if !store.scopes.contains("activity:view") {
+                Section {
+                    SurfacePermissionPanel(subject: "事项")
+                }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+            } else {
             Section { ConnectionStatus(store: store) }
             if !conversations.isEmpty {
                 Section("项目会话") {
@@ -87,7 +98,8 @@ struct InboxPane: View {
             }
             if showsTasks {
                 if visibleGroups.isEmpty {
-                    EmptyHint(title: emptyCopy, detail: "来源任务来自已授权观测")
+                    SurfaceStateCard(symbol: "checklist", title: emptyCopy, detail: "这里显示你已授权来源的任务。新的任务出现后会同步到这里。")
+                        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 } else {
                     ForEach(visibleGroups) { group in
                         taskRow(group.parent, childCount: group.children.count, expanded: expanded.contains(group.parent.id), observedAt: group.observedAt) {
@@ -99,7 +111,8 @@ struct InboxPane: View {
                     }
                 }
             } else if visibleActivities.isEmpty {
-                EmptyHint(title: emptyCopy, detail: "已读不会改变来源任务状态")
+                SurfaceStateCard(symbol: "tray", title: emptyCopy, detail: "有新事项时会显示在这里。查看与标记已读不会执行来源任务。")
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             } else {
                 ForEach(visibleActivities) { item in
                     Button { selectedActivity = item.id } label: {
@@ -109,7 +122,10 @@ struct InboxPane: View {
                     .accessibilityIdentifier("activity-\(item.id)")
                 }
             }
+            }
+            accessories()
         }
+        .listStyle(.insetGrouped)
         .refreshable { await store.refresh() }
     }
 
@@ -133,8 +149,8 @@ struct InboxPane: View {
             .font(.subheadline)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .anyviaGlass(cornerRadius: 16, interactive: true)
-            .opacity(selected ? 1 : 0.72)
+            .foregroundStyle(selected ? Color.white : Color.primary)
+            .background(selected ? Color.accentColor : Color(uiColor: .tertiarySystemFill), in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier ?? "inbox-\(title)")
@@ -143,7 +159,7 @@ struct InboxPane: View {
     private func activityRow(_ item: SyncItem) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(item.value.text("title", default: "有事项待查看")).font(.headline).foregroundStyle(.primary)
-            Text(item.value.missing("read_at") ? "待查看" : "已读").font(.caption).foregroundStyle(.secondary)
+            Text(item.value.missing("read_at") ? "待查看" : "已读").font(.caption).foregroundStyle(AnyviaTheme.muted)
         }
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -153,29 +169,37 @@ struct InboxPane: View {
     private func taskRow(_ item: SyncItem, childCount: Int = 0, expanded: Bool = false, indent: Bool = false, observedAt: String? = nil, onToggle: (() -> Void)? = nil) -> some View {
         let title = DisplayAmbient.lockTaskTitle(item.value.text("title", default: "来源任务"))
         let observed = observedAt ?? DisplayAmbient.observedAt(of: item)
-        return HStack(spacing: 12) {
-            ProviderMark(id: item.value.text("source_id").ifEmpty(item.value.text("source")), name: title.0, size: indent ? 22 : 28)
-            if childCount > 0 {
-                Text(expanded ? "▾" : "▸ \(childCount)").foregroundStyle(.secondary)
-                    .onTapGesture { onToggle?() }
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                ProviderMark(id: item.value.text("source_id").ifEmpty(item.value.text("source")), name: title.0, size: indent ? 22 : 28)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(title.0).font(indent ? .body : .headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("source-\(item.id)")
+                    if !title.1.isEmpty { Text(title.1).font(.caption).foregroundStyle(AnyviaTheme.muted) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title.0).font(indent ? .body : .headline).lineLimit(1)
-                    .accessibilityIdentifier("source-\(item.id)")
-                if !title.1.isEmpty { Text(title.1).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
-            }
-            .onTapGesture { onToggle?() }
-            Spacer()
-            Button("继续提问") { store.voiceTaskKey = item.id; onVoice() }
-                .font(.caption)
-                .buttonStyle(.bordered)
-                .accessibilityIdentifier("task-continue")
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(DisplayTime.relative(observed)).font(.caption).foregroundStyle(.secondary)
-                Text(DisplayAmbient.sourceLabel(item.value.text("status"))).font(.caption2).foregroundStyle(.secondary)
+            Text("\(DisplayAmbient.sourceLabel(item.value.text("status"))) · \(DisplayTime.relative(observed))")
+                .font(.caption).foregroundStyle(AnyviaTheme.muted)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { taskActions(item, childCount: childCount, expanded: expanded, onToggle: onToggle) }
+                VStack(alignment: .leading, spacing: 8) { taskActions(item, childCount: childCount, expanded: expanded, onToggle: onToggle) }
             }
         }
+        .padding(.vertical, 10)
         .padding(.leading, indent ? 20 : 0)
+    }
+
+    @ViewBuilder private func taskActions(_ item: SyncItem, childCount: Int, expanded: Bool, onToggle: (() -> Void)?) -> some View {
+        Button("继续提问") { store.voiceTaskKey = item.id; onVoice() }
+            .font(.subheadline).buttonStyle(.bordered)
+            .accessibilityIdentifier("task-continue")
+        if childCount > 0 {
+            Button(expanded ? "收起子任务" : "查看 \(childCount) 个子任务") { onToggle?() }
+                .font(.subheadline).buttonStyle(.borderless)
+        }
     }
 }
 
@@ -188,7 +212,7 @@ struct ActivityDetailView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     Text(item.value.text("title", default: "有事项待查看")).font(.largeTitle.weight(.semibold))
                     Text(item.value.text("body", default: "请在受信设备查看")).font(.body)
-                    Text("查看页面不会自动标为已读，也不会执行来源任务。").font(.footnote).foregroundStyle(.secondary)
+                    Text("查看页面不会自动标为已读，也不会执行来源任务。").font(.footnote).foregroundStyle(AnyviaTheme.muted)
                     if !store.readonly && store.scopes.contains("activity:read") {
                         Button(item.value.missing("read_at") ? "标为已读" : "已读") { Task { await store.markRead(item) } }
                             .buttonStyle(.borderedProminent)
@@ -200,7 +224,7 @@ struct ActivityDetailView: View {
                     }
                 }.padding(24).frame(maxWidth: 850, alignment: .leading)
             } else {
-                VStack(spacing: 12) { Text("内容已移除").font(.headline); Text("当前授权范围内不可见").font(.footnote).foregroundStyle(.secondary) }.padding(24)
+                VStack(spacing: 12) { Text("内容已移除").font(.headline); Text("当前授权范围内不可见").font(.footnote).foregroundStyle(AnyviaTheme.muted) }.padding(24)
             }
         }.navigationTitle("详情")
     }

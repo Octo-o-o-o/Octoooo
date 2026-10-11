@@ -115,7 +115,11 @@ try:
    if found:break
    rootbounds=list(map(int,re.findall(r'\d+',nodes[0]['bounds'])))
    w,h=rootbounds[2],rootbounds[3]
-   record([hdc,'-t',target,'shell','uitest','uiInput','swipe',str(w//2),str(h*3//4),str(w//2),str(h//3),'800'],'settings-scroll-'+str(counter[0]))
+   order=['unpaired','verifying','pairing','offline','revoked','empty','no-permission','long-content','calm','running','attention','stale','unknown']
+   seen=[order.index(n['id'][5:]) for n in nodes if n.get('id','').startswith('mock-') and n['id'][5:] in order and n.get('visible')=='true']
+   earlier=bool(seen) and min(seen)>order.index(value)
+   start,end=(h//3,h*3//4) if earlier else (h*3//4,h//3)
+   record([hdc,'-t',target,'shell','uitest','uiInput','swipe',str(w//2),str(start),str(w//2),str(end),'800'],'settings-scroll-'+str(counter[0]))
   click('id','mock-'+value)
  def screen(label):
   record([hdc,'-t',target,'shell','snapshot_display','-f','/data/local/tmp/octoooo-test.jpeg'],label+'-capture')
@@ -147,7 +151,7 @@ try:
   while any(n.get('id')=='mark-read' or n.get('text')=='原生合成事项 1' for n in layout()):
    if time.monotonic()>deadline:raise AssertionError('Revoked detail retained')
    time.sleep(1)
-  click('id','tab-0');node('id','empty-usage');screen('network-revoked')
+  click('id','tab-usage');node('text','还没有用量采样');screen('network-revoked')
   (out/'network-verdict.json').write_text(json.dumps({'status':'PASS','evidence':evidence,'checks':['pair','pagination-51','explicit-read','source-unchanged','grant-removal']}))
   scenario('calm')
  node('id','usage-value');scenario('attention');node('text','已用 42%')
@@ -155,9 +159,22 @@ try:
  activity=next(n for n in layout() if n.get('id','').startswith('activity-'))
  click('id',activity['id']);click('id','mark-read');node('text','已读');screen('read')
  if any(n.get('text')=='待查看' for n in layout()):raise AssertionError('List retained stale unread state')
- click('id','tab-0');node('text','已用 42%')
+ click('id','tab-usage');node('text','已用 42%')
  scenario('unknown');node('text','未知');screen('unknown')
  scenario('stale');node('text','旧采样 · 非实时');screen('stale')
+ if '--layout' in sys.argv:
+  for state in ['unpaired','verifying','pairing','offline','revoked','empty','no-permission','long-content']:
+   scenario(state)
+   for page in ['standby','usage','inbox','consumption','settings']:
+    click('id','tab-'+page)
+    voice=node('id','voice-fab')
+    bounds=list(map(int,re.findall(r'\d+',voice['bounds'])))
+    if len(bounds)!=4 or bounds[2]<=bounds[0] or bounds[3]<=bounds[1]:raise AssertionError('Voice button has no hit area')
+    if page != 'settings' and state in ['unpaired','verifying','pairing','offline','revoked']:
+     node('text',{'unpaired':'连接后，让事情来到手边','verifying':'正在验证设备授权','pairing':'等待你确认配对','offline':'正在恢复同步','revoked':'设备授权已失效'}[state])
+    screen('layout-'+state+'-'+page)
+   click('id','tab-usage')
+  click('id','voice-fab');node('id','voice-mic');screen('layout-voice')
  (out/'ui-verdict.json').write_text(json.dumps({'status':'PASS','device':name,'checks':['native-page','explicit-read','usage-return','unknown','stale']}))
 finally:
  record([exe,'-stop',name,'-instancePath',str(parent)],'stop',30)

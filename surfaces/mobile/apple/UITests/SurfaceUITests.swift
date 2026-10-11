@@ -1,9 +1,21 @@
 import XCTest
 final class SurfaceUITests: XCTestCase {
+    override func setUp() { continueAfterFailure = false }
+    @MainActor private func navigate(_ title: String, in app: XCUIApplication) {
+        let menu = app.buttons["page-menu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 10)); menu.tap()
+        let item = app.collectionViews.buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 5)); item.tap()
+    }
+    @MainActor private func expandVoice(in app: XCUIApplication) {
+        let expand = app.buttons["voice-expand"]
+        if expand.waitForExistence(timeout: 2) { expand.tap() }
+    }
     @MainActor func testProjectVoiceUnavailableDoesNotOfferSending() {
         let app = XCUIApplication(); app.launchArguments = ["--scenario", "attention"]; app.launch()
         let voice = app.buttons["voice-fab"].firstMatch
         XCTAssertTrue(voice.waitForExistence(timeout: 10)); voice.tap()
+        expandVoice(in: app)
         app.buttons["voice-target"].tap()
         XCTAssertTrue(app.staticTexts["项目列表不可用，请检查连接与控制授权。"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["project-choice"].exists)
@@ -17,6 +29,7 @@ final class SurfaceUITests: XCTestCase {
     @MainActor func testProjectVoiceAuthorizedCreateQueueAndPromote() {
         let app = XCUIApplication(); app.launchArguments = ["--scenario", "project-voice"]; app.launch()
         XCTAssertTrue(app.buttons["voice-fab"].waitForExistence(timeout: 10)); app.buttons["voice-fab"].tap()
+        expandVoice(in: app)
         app.buttons["voice-target"].tap()
         XCTAssertTrue(app.buttons["project-choice"].waitForExistence(timeout: 10))
         app.buttons["project-choice"].tap()
@@ -44,7 +57,7 @@ final class SurfaceUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts.matching(identifier: "原生已接收，等待执行结果").count, 2)
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); shot.name = "project-input-authorized-queue"; shot.lifetime = .keepAlways; add(shot)
         app.buttons["voice-cancel"].tap()
-        app.buttons["事项"].firstMatch.tap()
+        navigate("事项", in: app)
         XCTAssertTrue(app.buttons["conversation-open"].firstMatch.waitForExistence(timeout: 10))
         app.buttons["conversation-open"].firstMatch.tap()
         XCTAssertTrue(app.buttons["conversation-back"].waitForExistence(timeout: 10), app.debugDescription)
@@ -72,8 +85,7 @@ final class SurfaceUITests: XCTestCase {
 
     @MainActor func testProjectVoiceBoundTaskContinuesExactSession() {
         let app = XCUIApplication(); app.launchArguments = ["--scenario", "project-voice-bound"]; app.launch()
-        XCTAssertTrue(app.tabBars.buttons["事项"].waitForExistence(timeout: 10) || app.buttons["事项"].waitForExistence(timeout: 10))
-        if app.tabBars.buttons["事项"].exists { app.tabBars.buttons["事项"].tap() } else { app.buttons["事项"].tap() }
+        navigate("事项", in: app)
         app.buttons["inbox-任务"].tap()
         XCTAssertTrue(app.buttons["task-continue"].waitForExistence(timeout: 10) || app.buttons["继续提问"].waitForExistence(timeout: 10))
         if app.buttons["task-continue"].exists { app.buttons["task-continue"].tap() } else { app.buttons["继续提问"].tap() }
@@ -88,8 +100,7 @@ final class SurfaceUITests: XCTestCase {
 
     @MainActor func testProjectVoiceUnboundTaskDoesNotOfferSending() {
         let app = XCUIApplication(); app.launchArguments = ["--scenario", "project-voice-unbound"]; app.launch()
-        XCTAssertTrue(app.tabBars.buttons["事项"].waitForExistence(timeout: 10) || app.buttons["事项"].waitForExistence(timeout: 10))
-        if app.tabBars.buttons["事项"].exists { app.tabBars.buttons["事项"].tap() } else { app.buttons["事项"].tap() }
+        navigate("事项", in: app)
         app.buttons["inbox-任务"].tap()
         XCTAssertTrue(app.buttons["task-continue"].waitForExistence(timeout: 10) || app.buttons["继续提问"].waitForExistence(timeout: 10))
         if app.buttons["task-continue"].exists { app.buttons["task-continue"].tap() } else { app.buttons["继续提问"].tap() }
@@ -107,7 +118,7 @@ final class SurfaceUITests: XCTestCase {
         app.buttons["activity-00000000-0000-4000-8000-000000000001"].tap()
         XCTAssertTrue(app.buttons["mark-read"].exists); XCTAssertTrue(app.buttons["mark-read"].isEnabled)
         app.buttons["mark-read"].tap(); XCTAssertFalse(app.buttons["mark-read"].isEnabled)
-        app.buttons["用量"].firstMatch.tap(); XCTAssertTrue(app.staticTexts["已用 42%"].exists)
+        navigate("用量", in: app); XCTAssertTrue(app.staticTexts["已用 42%"].exists)
         let attachment = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); attachment.lifetime = .keepAlways; add(attachment)
     }
     @MainActor func testRotationAndLargeTextPreserveSelectionWithoutRead() {
@@ -148,17 +159,16 @@ final class SurfaceUITests: XCTestCase {
     }
     @MainActor func testConsumptionNavigationAndRevocation() async throws {
         let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
-        XCTAssertTrue(app.buttons["消耗"].firstMatch.waitForExistence(timeout:20))
-        app.buttons["消耗"].firstMatch.tap()
+        navigate("消耗", in: app)
         XCTAssertTrue(app.staticTexts["$0.12"].firstMatch.waitForExistence(timeout:20), app.debugDescription)
         let shot = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); shot.name = "consumption-native"; shot.lifetime = .keepAlways; add(shot)
         app.buttons["consumption-source-codex"].tap()
         XCTAssertEqual(app.staticTexts["consumption-today-money"].label, "$0.12")
         app.buttons["consumption-source-all"].tap()
         XCTAssertEqual(app.staticTexts["consumption-today-money"].label, "$0.24")
-        app.buttons["用量"].firstMatch.tap()
+        navigate("用量", in: app)
         XCTAssertFalse(app.staticTexts["$0.12"].firstMatch.exists)
-        app.buttons["消耗"].firstMatch.tap()
+        navigate("消耗", in: app)
         XCTAssertTrue(app.staticTexts["$0.12"].firstMatch.waitForExistence(timeout:10))
         var request = URLRequest(url:URL(string:"http://127.0.0.1:19342/revoke")!);request.httpMethod = "POST"
         _ = try await URLSession.shared.data(for:request)
@@ -166,8 +176,7 @@ final class SurfaceUITests: XCTestCase {
     }
     @MainActor func testSyntheticGatewayDisconnectReconnectKeepsBinding() async throws {
         let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
-        XCTAssertTrue(app.buttons["用量"].firstMatch.waitForExistence(timeout:10))
-        app.buttons["用量"].firstMatch.tap()
+        navigate("用量", in: app)
         XCTAssertTrue(app.staticTexts["已用 42%"].waitForExistence(timeout:30))
         let (beforeData, _) = try await URLSession.shared.data(from:URL(string:"http://127.0.0.1:19342/evidence")!)
         let before = try XCTUnwrap(JSONSerialization.jsonObject(with:beforeData) as? [String:Any])
@@ -190,7 +199,7 @@ final class SurfaceUITests: XCTestCase {
     @MainActor func testRealSyntheticGatewayPairingPaginationReadAndGrantRemoval() async throws {
         let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
         let usage = app.staticTexts["已用 42%"]; let deadline = Date().addingTimeInterval(30)
-        while !usage.exists && Date() < deadline { app.buttons["用量"].firstMatch.tap(); _ = usage.waitForExistence(timeout:3) }
+        while !usage.exists && Date() < deadline { navigate("用量", in: app); _ = usage.waitForExistence(timeout:3) }
         XCTAssertTrue(usage.exists)
         app.buttons["attention-banner"].tap()
         let item = app.buttons["activity-00000000-0000-4000-8000-000000000001"]
@@ -210,8 +219,8 @@ final class SurfaceUITests: XCTestCase {
         _ = try await URLSession.shared.data(for:request)
         await fulfillment(of:[expectation(for:NSPredicate(format:"exists == false"),evaluatedWith:app.buttons["mark-read"])], timeout:20)
         XCTAssertFalse(app.staticTexts["原生合成事项 1"].exists)
-        app.buttons["用量"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["暂无已授权用量"].waitForExistence(timeout:15))
+        navigate("用量", in: app)
+        XCTAssertTrue(app.staticTexts["还没有用量采样"].waitForExistence(timeout:15))
         XCTAssertFalse(app.staticTexts["已用 42%"].exists)
     }
 

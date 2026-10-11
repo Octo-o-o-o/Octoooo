@@ -40,12 +40,14 @@ internal static class Walkthrough
                 await Check("repeat-start-one-owned-process",async()=>{int? pid=host.OwnedPid;await host.Start();Require(pid==host.OwnedPid,"Duplicate owned process");});
                 await Check("fixed-runtime-owner-panel",async()=>{
                     panel=new OwnerPanel(host);panel.Show();
-                    for(int i=0;i<120;i++){await Task.Delay(250);if(panel.Loaded && (await Eval("String(!!document.querySelector('#desktop-connect'))")).Contains("true"))break;}
-                    Require(panel.Loaded,"Panel did not load");
+                    for(int i=0;i<120;i++){await Task.Delay(250);if(panel.Loaded && (await Eval("String(!!document.querySelector('[data-nav=device]'))")).Contains("true"))break;}
+                    Require(panel.Loaded,"Panel did not load: "+(panel.LoadError ?? "navigation incomplete"));
                     await Task.Delay(1500);
                     Require((await Eval("String(window.__ANYVIA_DESKTOP__===true && sessionStorage.getItem('octoooo.ownerToken')===null && localStorage.getItem('octoooo.ownerToken')===null && window.__ANYVIA_DESKTOP_BRIDGE__.takeOwnerToken()==='')")).Contains("true"),"Owner bootstrap missing");
                 });
                 await Check("programmatic-first-connect",async()=>{
+                    await Eval("document.querySelector('[data-nav=device]').click()");
+                    await WaitFor("document.querySelector('#desktop-connect') && !document.querySelector('#desktop-connect').disabled");
                     string response=await Eval("JSON.stringify([...document.querySelectorAll('button')].map(b=>({id:b.id,text:b.textContent})))");
                     File.WriteAllText(Path.Combine(output,"panel-buttons.json"),response);
                     string clicked=await Eval("(()=>{const b=document.querySelector('#desktop-connect');if(!b||b.disabled)return false;b.click();return true;})()");
@@ -67,6 +69,19 @@ internal static class Walkthrough
                     Require(host.State.preferences.GetValueOrDefault("octoooo.fontStep")=="1","Preference not saved");
                     await Eval("location.reload()");await Task.Delay(1500);
                     Require(await Eval("localStorage.getItem('octoooo.fontStep')")=="\"1\"","Preference lost on reload");
+                });
+                await Check("website-light-dark-and-reload",async()=>{
+                    foreach(string skin in new[]{"dark","light"}){
+                        await Eval("document.querySelector('[data-nav=devices]').click()");
+                        await WaitFor("[...document.querySelectorAll('select')].some(s=>[...s.options].some(o=>o.value==='dark'))");
+                        await Eval("(()=>{const s=[...document.querySelectorAll('select')].find(s=>[...s.options].some(o=>o.value==='dark'));s.value="+JsonSerializer.Serialize(skin)+";s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+                        await WaitFor("document.documentElement.dataset.skin==="+JsonSerializer.Serialize(skin));
+                        for(int i=0;i<40 && host.State.preferences.GetValueOrDefault("octoooo.skin")!=skin;i++)await Task.Delay(100);
+                        Require(host.State.preferences.GetValueOrDefault("octoooo.skin")==skin,"Theme not persisted");
+                        await panel!.CapturePanel(Path.Combine(output,"theme-"+skin+".png"));
+                        await Eval("location.reload()");
+                        await WaitFor("document.documentElement.dataset.skin==="+JsonSerializer.Serialize(skin));
+                    }
                 });
                 await Check("popup-iframe-navigation-blocked",async()=>{
                     int before=panel!.BlockedNavigations;
@@ -123,7 +138,7 @@ internal static class Walkthrough
                 });
                 await Check("unexpected-owned-child-exit-is-fault-and-retryable",async()=>{
                     await host.Start();using(var child=System.Diagnostics.Process.GetProcessById(host.OwnedPid!.Value)){child.Kill();await child.WaitForExitAsync();}
-                    host.CheckChild();Require(!host.Ready && host.Status.StartsWith("故障"),"Child failure not reflected");await host.Stop();await host.Start();Require(await host.Probe(),"Retry failed");await host.Stop();
+                    for(int i=0;i<40 && host.Ready;i++){host.CheckChild();await Task.Delay(100);}Require(!host.Ready && host.Status.StartsWith("故障"),"Child failure not reflected: "+host.Status);await host.Stop();await host.Start();Require(await host.Probe(),"Retry failed");await host.Stop();
                 });
             }catch(Exception e){exit=1;results.Add(new{name="walkthrough-aborted",passed=false,error=e.ToString()});}
             finally{

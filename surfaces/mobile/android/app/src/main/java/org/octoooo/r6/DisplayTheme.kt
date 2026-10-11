@@ -28,6 +28,47 @@ data class DisplayPalette(
 private fun hex(value: Long) = Color(value or 0xFF000000)
 
 fun displayPalette(skin: DisplaySkin): DisplayPalette = when (skin) {
+
+    DisplaySkin.Light -> DisplayPalette(
+        bg = hex(0xF7F5F0),
+        card = hex(0xFFFEF9),
+        line = hex(0xD3D1C9),
+        ink = hex(0x202320),
+        secondary = hex(0x444C42),
+        meta = hex(0x666D61),
+        quiet = hex(0x777E72),
+        accent = hex(0xB76546),
+        onAccent = hex(0xFFFEF9),
+        buttonFill = hex(0xECE9E1),
+        buttonText = hex(0x9E4F33),
+        amber = hex(0xD9A441),
+        danger = hex(0xE2708F),
+        track = hex(0xECE9E1),
+        staleBar = hex(0x9A9488),
+        staleText = hex(0x666D61),
+        wave = hex(0xB76546),
+        radius = 20,
+    )
+    DisplaySkin.Dark -> DisplayPalette(
+        bg = hex(0x171C18),
+        card = hex(0x202821),
+        line = hex(0x41483F),
+        ink = hex(0xEDEEE6),
+        secondary = hex(0xCED3C7),
+        meta = hex(0xA5AFA1),
+        quiet = hex(0xA5AFA1),
+        accent = hex(0xD99270),
+        onAccent = hex(0x171C18),
+        buttonFill = hex(0x252E27),
+        buttonText = hex(0xEAA686),
+        amber = hex(0xFFCB70),
+        danger = hex(0xFF84B5),
+        track = hex(0x252D26),
+        staleBar = hex(0x6A7F8C),
+        staleText = hex(0xA5AFA1),
+        wave = hex(0xD99270),
+        radius = 18,
+    )
     DisplaySkin.Night -> DisplayPalette(
         bg = hex(0x070B12),
         card = hex(0x0D1520),
@@ -90,14 +131,14 @@ fun displayPalette(skin: DisplaySkin): DisplayPalette = when (skin) {
     )
 }
 
-val LocalDisplayPalette = staticCompositionLocalOf { displayPalette(DisplaySkin.Night) }
+val LocalDisplayPalette = staticCompositionLocalOf { displayPalette(DisplaySkin.Light) }
 
 object DisplaySkinStore {
     private const val PREFS = "octoooo-display"
     private const val KEY = "ui_skin"
 
     fun load(context: Context): DisplaySkin =
-        DisplaySkin.fromId(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, DisplaySkin.Night.id))
+        DisplaySkin.fromId(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, DisplaySkin.Light.id))
 
     fun save(context: Context, skin: DisplaySkin) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, skin.id).apply()

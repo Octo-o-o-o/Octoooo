@@ -1,12 +1,34 @@
 #if os(iOS)
 import SwiftUI
 import OctoCore
+import UIKit
+
+
+// Tokens shared with the public Anyvia website. Dynamic colors follow the
+// explicitly selected SwiftUI color scheme, including presented sheets.
+enum AnyviaTheme {
+    static let defaultsKey = "anyvia.appearance"
+    static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(uiColor: UIColor { traits in
+            let value = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((value >> 16) & 255) / 255,
+                           green: CGFloat((value >> 8) & 255) / 255,
+                           blue: CGFloat(value & 255) / 255, alpha: 1)
+        })
+    }
+    static let canvas = adaptive(0xF7F5F0, 0x171C18)
+    static let card = adaptive(0xFFFEF9, 0x202821)
+    static let ink = adaptive(0x202320, 0xEDEEE6)
+    static let muted = adaptive(0x666D61, 0xA5AFA1)
+    static let accent = adaptive(0xB76546, 0xD99270)
+    static let onAccent = adaptive(0xFFFEF9, 0x171C18)
+}
 
 enum SurfaceTab: String, Hashable, CaseIterable {
     case standby, usage, inbox, consumption, settings
     var title: String {
         switch self {
-        case .standby: return "待机"
+        case .standby: return "首页"
         case .usage: return "用量"
         case .inbox: return "事项"
         case .consumption: return "消耗"
@@ -107,12 +129,13 @@ extension View {
 struct ConnectionStatus: View {
     @ObservedObject var store: SurfaceStore
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(store.status).font(.caption).foregroundStyle(store.connected ? Color.secondary : Color.orange)
-            if let sync = store.lastSync {
-                Text("同步于 \(sync.formatted(date: .omitted, time: .standard))").font(.caption2).foregroundStyle(.secondary)
-            }
-        }.accessibilityIdentifier("connection-status")
+        HStack(spacing: 8) {
+            Image(systemName: store.connected ? "checkmark.shield" : "network")
+                .foregroundStyle(store.connected ? Color.green : Color.secondary)
+            Text(store.status).font(.footnote).foregroundStyle(AnyviaTheme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }.accessibilityElement(children: .combine).accessibilityIdentifier("connection-status")
     }
 }
 
@@ -148,7 +171,7 @@ struct EmptyHint: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.headline)
-            Text(detail).font(.footnote).foregroundStyle(.secondary)
+            Text(detail).font(.footnote).foregroundStyle(AnyviaTheme.muted)
         }.padding(.vertical, 24)
     }
 }

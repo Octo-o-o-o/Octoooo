@@ -14,7 +14,7 @@ $stage = (Resolve-Path artifacts/windows-stage).Path
 if (!(Test-Path "$stage/WebView2")) { Copy-Item -Recurse -LiteralPath "$tools/webview/Microsoft.WebView2.FixedVersionRuntime.154.0.4258.37.x64" -Destination "$stage/WebView2" }
 $eula = Join-Path $tools 'webview-eula.json'
 if (!(Test-Path $eula)) { Invoke-WebRequest 'https://developer.microsoft.com/microsoft-edge/api/eula/webview2?locale=en-us&fixed=true' -OutFile $eula }
-$fixedHtml = (Get-Content -Raw $eula | ConvertFrom-Json).fixedHtml
+$fixedHtml = (Get-Content -Raw -Encoding UTF8 $eula | ConvertFrom-Json).fixedHtml
 [System.IO.File]::WriteAllText("$stage/WEBVIEW2-FIXED-LICENSE.html", $fixedHtml, [System.Text.UTF8Encoding]::new($false))
 if ((Get-FileHash "$stage/WEBVIEW2-FIXED-LICENSE.html").Hash.ToLowerInvariant() -ne '13abe52770be9206cd86a6f4564c2923813d4fbaef8913d6a8704e4ec5c51b03') { throw 'WebView2 license changed; review terms before updating the pinned license' }
 $nugetRoot = if($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget/packages' }

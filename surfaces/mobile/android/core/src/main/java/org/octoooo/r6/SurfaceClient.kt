@@ -11,7 +11,9 @@ import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
-data class SurfaceState(val personalSummaries:List<PersonalDeviceSummary> = emptyList(), val personalSummaryStatus:String = "仅显示本人明确共享的摘要",val attentionNotice: Boolean = false, val consumption: List<JSONObject> = emptyList(), val consumptionStatus: String = "连接后可查看 AI 消耗", val items: List<SyncItem> = emptyList(), val status: String = "尚未配对", val pairingCode: String? = null, val scopes: Set<String> = emptySet(), val connected: Boolean = false, val mock: Boolean = true, val lastSync: Instant? = null, val error: String? = null, val pushStatus: String = "后台提醒尚未启用")
+enum class SurfaceLinkPhase { UNPAIRED, VERIFYING, PAIRING, RECONNECTING, READY, FAILED, REVOKED }
+
+data class SurfaceState(val linkPhase: SurfaceLinkPhase = SurfaceLinkPhase.UNPAIRED, val personalSummaries:List<PersonalDeviceSummary> = emptyList(), val personalSummaryStatus:String = "仅显示本人明确共享的摘要",val attentionNotice: Boolean = false, val consumption: List<JSONObject> = emptyList(), val consumptionStatus: String = "连接后可查看 AI 消耗", val items: List<SyncItem> = emptyList(), val status: String = "尚未配对", val pairingCode: String? = null, val scopes: Set<String> = emptySet(), val connected: Boolean = false, val mock: Boolean = true, val lastSync: Instant? = null, val error: String? = null, val pushStatus: String = "后台提醒尚未启用")
 class SurfaceClient(context: Context, val readonly: Boolean = false, private val formFactor: String = "mobile", private val allowEmulator: Boolean = false, identity: SurfaceIdentity? = null) {
     private val identity = identity ?: if (readonly) SurfaceIdentity.wear() else SurfaceIdentity.companion(formFactor)
     private val appContext = context.applicationContext
@@ -32,6 +34,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     fun clearConsumption() { consumptionSerial++; mutable.value = mutable.value.copy(consumption=emptyList(),consumptionStatus="连接后可查看 AI 消耗") }
     suspend fun refreshConsumption(days: Int) {
         clearConsumption()
+        if (mutable.value.mock) { mutable.value=mutable.value.copy(consumptionStatus="演示中没有消耗记录"); return }
         val unavailable = when {
             !consumptionEligible -> "请在受信任的手机或电脑查看 AI 消耗"
             !mutable.value.connected -> "连接后可查看 AI 消耗"
@@ -115,11 +118,16 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         val items=mutableListOf(SyncItem("usage","fixture-usage",JSONObject().put("provider","Codex").put("account","演示账号").put("window","5 小时").put("value",if(scenario=="unknown")JSONObject.NULL else 42).put("observed_at",stamp.toString()).put("stale",scenario=="stale")))
         if(scenario in listOf("running","attention"))items.add(SyncItem("source","fixture-source",JSONObject().put("title","合成任务").put("status",if(scenario=="attention")"needs_attention" else "running")))
         if(scenario=="attention")items.add(SyncItem("activity","00000000-0000-4000-8000-000000000001",JSONObject().put("title",if(readonly)"有事项待查看"else "设计方案等待查看").put("body",if(readonly)"请在手机查看"else "合成来源已完成整理，查看后可显式标为已读。").put("read_at",JSONObject.NULL).put("status","unread")))
-        mutable.value=SurfaceState(items=items,status="合成演示 · 未连接真实来源",scopes=if(readonly)setOf("activity:view","quota:view")else setOf("activity:view","activity:read","quota:view"),connected=true,mock=true,lastSync=now)
+        mutable.value=SurfaceState(items=items,status="合成演示 · 未连接真实来源",scopes=if(readonly)setOf("activity:view","quota:view")else setOf("activity:view","activity:read","quota:view","consumption:view"),connected=true,mock=true,lastSync=now,linkPhase=SurfaceLinkPhase.READY)
+        val phase = mapOf("unpaired" to SurfaceLinkPhase.UNPAIRED, "verifying" to SurfaceLinkPhase.VERIFYING, "pairing" to SurfaceLinkPhase.PAIRING, "offline" to SurfaceLinkPhase.RECONNECTING, "revoked" to SurfaceLinkPhase.REVOKED)[scenario]
+        if (phase != null) mutable.value = mutable.value.copy(items=emptyList(),scopes=emptySet(),connected=false,linkPhase=phase,pairingCode=if(scenario=="pairing") "482 719" else null,lastSync=null)
+        else if (scenario == "empty") mutable.value=mutable.value.copy(items=emptyList())
+        else if (scenario == "no-permission") mutable.value=mutable.value.copy(items=emptyList(),scopes=emptySet())
+        else if (scenario == "long-content") mutable.value=mutable.value.copy(items=items + (1..8).map { SyncItem("activity","visual-$it",JSONObject().put("title","跨设备界面适配与一段很长的项目任务标题，检查窄屏换行和状态完整展示 $it").put("body","这是一段合成详情，用于检查阅读与操作布局。").put("status","unread").put("read_at",JSONObject.NULL)) })
     }
     fun connect(text: String, existing: DeviceCredentials? = null) {
         reconnectJob?.cancel()
-        stop();credentials=null;mutable.value=SurfaceState(status="正在连接",mock=false)
+        stop();credentials=null;mutable.value=SurfaceState(status=if(existing==null) "正在连接" else "正在验证设备授权",mock=false,linkPhase=SurfaceLinkPhase.VERIFYING)
         val remote=try{DeviceEndpoint(text,allowEmulator,identity.allowLanHttp)}catch(_:Exception){mutable.value=SurfaceState(status=if(identity.allowLanHttp)"地址无效，请输入网关根地址"else"地址无效，请输入 HTTPS 根地址",mock=false);return}
         endpoint=remote;credentials=existing;pendingId=existing?.deviceId?:"${identity.devicePrefix}-${UUID.randomUUID()}"
         val g=generation
@@ -143,7 +151,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         assistant.reset()
         cache.invalidate();poller?.cancel()
         val bound = vault.load() != null
-        mutable.value=mutable.value.copy(items=emptyList(),scopes=emptySet(),connected=false,pairingCode=null,status=if(bound)"连接中断 · 正在重连" else "连接中断 · 内容已清除",lastSync=null)
+        mutable.value=mutable.value.copy(items=emptyList(),scopes=emptySet(),connected=false,linkPhase=if(bound)SurfaceLinkPhase.RECONNECTING else SurfaceLinkPhase.FAILED,pairingCode=null,status=if(bound)"连接中断 · 正在重连" else "连接中断 · 内容已清除",lastSync=null)
         if(bound) scheduleRestore()
     }
     private fun scheduleRestore() {
@@ -169,7 +177,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
                 val binding=credentials
                 if(binding!=null)auth(ws,binding)else ws.send(JSONObject().put("type","pair.request").put("device_id",pendingId).put("label",identity.label).put("protocol_version","1.1.0").put("capabilities",JSONArray(negotiatedCapabilities)).put("profile",JSONObject().put("form_factor",identity.formFactor).put("occasion",identity.occasion).put("mobility",identity.mobility).put("presentation_cap",identity.presentationCap).put("auth_class",identity.authClass)).toString())
             }
-            "pairing.required"->mutable.value=mutable.value.copy(pairingCode=v.getString("code"),status="请在主人端核对配对码")
+            "pairing.required"->mutable.value=mutable.value.copy(linkPhase=SurfaceLinkPhase.PAIRING,pairingCode=v.getString("code"),status="请在主人端核对配对码")
             "pairing.approved"->{
                 if(v.getString("device_id")!=pendingId)return
                 val binding=DeviceCredentials(endpointText,pendingId,v.getString("token"))
@@ -179,7 +187,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
             "auth.ok"->{
                 reconnectAttempt=0;reconnectJob?.cancel()
                 val values=v.getJSONObject("device").getJSONArray("scopes");val scopes=(0 until values.length()).map{values.getString(it)}.toSet()
-                mutable.value=mutable.value.copy(scopes=scopes,connected=true,status="已连接 · 设备授权范围")
+                mutable.value=mutable.value.copy(scopes=scopes,connected=true,linkPhase=SurfaceLinkPhase.READY,status="已连接 · 设备授权范围")
                 if(identity.enablePush){
                     if(!readonly && !appContext.getSharedPreferences("octoooo-push",Context.MODE_PRIVATE).getBoolean("enabled",false))scope.launch{disablePush()}
                     else pushToken?.let { registerPushToken("fcm",it) }
@@ -190,7 +198,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
                 assistant.offer(v)
                 when(v.optString("code")){
                     "authorization_changed"->{val saved=credentials;stop();if(saved!=null)connect(saved.endpoint,saved)}
-                    "auth_failed","device_revoked"->{stop();credentials=null;vault.clear();mutable.value=SurfaceState(status="授权失效，请重新配对",mock=false)}
+                    "auth_failed","device_revoked"->{stop();credentials=null;vault.clear();mutable.value=SurfaceState(status="授权失效，请重新配对",mock=false,linkPhase=SurfaceLinkPhase.REVOKED)}
                     else->mutable.value=mutable.value.copy(error="请求未完成，请检查设备授权")
                 }
             }
@@ -358,11 +366,11 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
                     check(cache.delta(page,epoch,cursor));more=page.getBoolean("has_more")
                 }while(more)
             }
-            if(g==generation)mutable.value=mutable.value.copy(items=cache.items(),status="已同步 · 设备授权范围",lastSync=Instant.now())
+            if(g==generation)mutable.value=mutable.value.copy(items=cache.items(),linkPhase=SurfaceLinkPhase.READY,status="已同步 · 设备授权范围",lastSync=Instant.now())
         }catch(e:Exception){
             if(g!=generation || e is CancellationException)return
-            cache.invalidate();mutable.value=mutable.value.copy(items=emptyList(),lastSync=null,status="同步未完成 · 内容已清除")
-            if(e is HttpFailure && e.status!=409){stop();credentials=null;vault.clear();mutable.value=SurfaceState(status="授权失效，请重新配对",mock=false)}
+            cache.invalidate();mutable.value=mutable.value.copy(items=emptyList(),lastSync=null,linkPhase=SurfaceLinkPhase.RECONNECTING,status="同步未完成 · 内容已清除")
+            if(e is HttpFailure && e.status!=409){stop();credentials=null;vault.clear();mutable.value=SurfaceState(status="授权失效，请重新配对",mock=false,linkPhase=SurfaceLinkPhase.REVOKED)}
         }finally{if(g==generation)refreshing=false}
     }
     fun markRead(id:String)=updateReadState(id,false)

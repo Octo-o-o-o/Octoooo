@@ -572,7 +572,7 @@ private fun DisplayHeader(state: SurfaceState, clock: String, date: String, skin
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Image(
-                painter = painterResource(if (skin == DisplaySkin.Mist) org.octoooo.r6.app.R.drawable.ic_anyvia else org.octoooo.r6.app.R.drawable.ic_anyvia_dark),
+                painter = painterResource(if ((skin == DisplaySkin.Mist || skin == DisplaySkin.Light)) org.octoooo.r6.app.R.drawable.ic_anyvia else org.octoooo.r6.app.R.drawable.ic_anyvia_dark),
                 contentDescription = "Anyvia",
                 modifier = Modifier.height(30.dp).width(42.dp).testTag("anyvia-mark"),
             )

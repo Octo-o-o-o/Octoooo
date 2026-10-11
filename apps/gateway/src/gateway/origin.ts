@@ -7,6 +7,26 @@ export function originAllowed(request: IncomingMessage, allowed: readonly string
   return origin === `${scheme}://${request.headers.host}` || allowed.includes(origin);
 }
 
+/** Old HarmonyOS SDKs omit the port from their generated WebSocket Origin.
+ * Browsers cannot add this custom handshake header. It is deliberately not a
+ * CORS header, and this check never substitutes for device authentication.
+ */
+export function webSocketOriginAllowed(request: IncomingMessage, allowed: readonly string[]): boolean {
+  if (originAllowed(request, allowed)) return true;
+  const declared = request.headers["x-anyvia-harmony-origin"];
+  const scheme = (request.socket as { encrypted?: boolean }).encrypted ? "https" : "http";
+  const expected = `${scheme}://${request.headers.host}`;
+  if (typeof declared !== "string" || (declared !== expected && !allowed.includes(declared)) || request.method !== "GET" ||
+    request.headers.upgrade?.toLowerCase() !== "websocket" || request.url?.split("?")[0] !== "/ws" ||
+    request.headers["sec-fetch-mode"] !== undefined || request.headers["sec-fetch-site"] !== undefined) return false;
+  try {
+    const target = new URL(declared);
+    if (target.origin !== declared || target.username || target.password || !target.port) return false;
+    target.port = "";
+    return request.headers.origin === target.origin;
+  } catch { return false; }
+}
+
 export function applyCors(request: IncomingMessage, response: ServerResponse, allowed: readonly string[]): boolean {
   const origin = request.headers.origin;
   if (!originAllowed(request, allowed)) {

@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths: &inputs
       - 'surfaces/linux/display/**'
+      - 'scripts/docker/**'
       - 'docs/contracts/**'
       - 'protocol/docs/contracts/**'
       - '.github/workflows/native-linux.yml'
@@ -21,5 +22,5 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: docker build -t anyvia-linux-display-tests surfaces/linux/display/tests
+      - run: python3 scripts/docker/build.py linux-display-tests --tag anyvia-linux-display-tests:latest
       - run: docker run --rm --mount type=bind,src="$GITHUB_WORKSPACE",dst=/repo,readonly anyvia-linux-display-tests

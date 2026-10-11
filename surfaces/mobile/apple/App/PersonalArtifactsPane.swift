@@ -6,13 +6,16 @@ import OctoCore
 struct PersonalArtifactsPane:View {
  @ObservedObject var store:SurfaceStore
  @Environment(\.scenePhase) private var phase
- @State private var expanded=false
+ @State private var expanded=true
  @State private var feedback=""
  @State private var page=0
  @State private var systemPreview=false
  var body:some View {
   DisclosureGroup("本人共享的成果版本",isExpanded:$expanded){
    VStack(alignment:.leading,spacing:12){
+    if store.personalArtifacts.isEmpty {
+     SurfaceStateCard(symbol: "doc.richtext", title: "还没有共享的成果", detail: "你明确共享给此设备的成果版本会显示在这里。")
+    }
     Text(store.personalArtifactStatus).font(.caption)
     Button("重新读取精确成果授权"){feedback="";page=0;store.refreshPersonalArtifacts()}.disabled(!store.connected)
     ForEach(store.personalArtifacts){artifact in

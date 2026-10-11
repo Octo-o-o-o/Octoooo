@@ -13,6 +13,7 @@ public sealed class OwnerPanel : Form
     private Task persistence = Task.CompletedTask;
     private bool failed;
     public int BlockedNavigations { get; private set; }
+    public string? LoadError { get; private set; }
     public Task<string> Evaluate(string script) => view.CoreWebView2.ExecuteScriptAsync(script);
     public bool Loaded => view.CoreWebView2 is not null && Trusted(view.CoreWebView2.Source);
     internal async Task ProbeNavigationIsolation(string remoteOrigin)
@@ -44,7 +45,7 @@ public sealed class OwnerPanel : Form
         var sample = new Button { Text = "发送测试消息", AutoSize = true };
         sample.Click += async (_,_) => { try { await host.Tool("cli", null, "send", "欢迎使用 Anyvia：这是一条本机测试消息。", "--title", "本机连接已就绪"); } catch(Exception ex) { MessageBox.Show(this, ex.Message); } };
         toolbar.Controls.Add(sample); Controls.Add(view); Controls.Add(toolbar);
-        Shown += async (_,_) => { try { await LoadPanel(); } catch(Exception ex) { MessageBox.Show(this,ex.Message,"面板未打开"); Close(); } };
+        Shown += async (_,_) => { try { await LoadPanel(); } catch(Exception ex) { LoadError = ex.GetType().Name+": "+ex.Message; MessageBox.Show(this,ex.Message,"面板未打开"); Close(); } };
         FormClosed += (_,_) => view.Dispose();
     }
     public bool Trusted(string? value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) &&

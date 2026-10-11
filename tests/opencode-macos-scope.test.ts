@@ -7,7 +7,7 @@ import type {PersonalConnection} from '@anyvia/contracts/types';
 import {openCodeTestBinary} from './helpers/native-provider-binaries.js';
 import {MacControlledProcess} from '../apps/gateway/src/adapters/macos-controlled-process.js';
 import {MacOpenCodeScope} from '../apps/gateway/src/adapters/opencode-macos-scope.js';
-test('UPGRADE.T11.991 Mac official OpenCode server verifies native deny policy with OS egress isolation',async()=>{
+test.skipIf(process.platform !== 'darwin' || process.arch !== 'arm64')('UPGRADE.T11.991 Mac official OpenCode server verifies native deny policy with OS egress isolation',async()=>{
  let stderr='';const spawn=MacControlledProcess.prototype.spawn;const spy=vi.spyOn(MacControlledProcess.prototype,'spawn').mockImplementation(function(this:MacControlledProcess,args,env){const child=spawn.call(this,args,env);child.stdout.on('data',chunk=>{stderr+=String(chunk).slice(0,8000);});child.stderr.on('data',chunk=>{stderr+=String(chunk).slice(0,8000);});return child;});
  const root=realpathSync(mkdtempSync(join(tmpdir(),'anyvia-opencode-mac-'))),id=randomUUID();
  const c={id,revision:1,connectionEpoch:1,hostId:'test-mac',profileId:'mac-offline',provider:'opencode-server'} as PersonalConnection;

@@ -144,6 +144,51 @@ html[data-skin="daylight"] {
   --radius-l: 20px;
 }
 
+/* Anyvia website palette, shared by the desktop owner and browser clients. */
+html[data-skin="light"] {
+  color-scheme: light;
+  --bg: #f7f5f0;
+  --panel: #fffef9;
+  --panel-2: #f0ede5;
+  --border: #d3d1c9;
+  --border-strong: #b8b9ae;
+  --text: #202320;
+  --muted: #666d61;
+  --faint: #666d61;
+  --accent: #b76546;
+  --accent-contrast: #fffef9;
+  --accent-soft: #b765461a;
+  --bg-grad: none;
+  --font-display: var(--font-ui);
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 22px;
+  --shadow: 0 2px 12px #00000008;
+  --glow: none;
+}
+
+html[data-skin="dark"] {
+  color-scheme: dark;
+  --bg: #171c18;
+  --panel: #202821;
+  --panel-2: #252e27;
+  --border: #41483f;
+  --border-strong: #5d6859;
+  --text: #edeee6;
+  --muted: #a5afa1;
+  --faint: #a5afa1;
+  --accent: #d99270;
+  --accent-contrast: #171c18;
+  --accent-soft: #d9927022;
+  --bg-grad: none;
+  --font-display: var(--font-ui);
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 22px;
+  --shadow: 0 2px 12px #00000008;
+  --glow: none;
+}
+
 /* ---------- e-ink / 低功耗叠加层（最高优先级） ---------- */
 html[data-eink="true"] {
   color-scheme: light;

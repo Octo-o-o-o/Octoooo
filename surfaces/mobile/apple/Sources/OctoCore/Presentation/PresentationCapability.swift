@@ -31,6 +31,15 @@ public enum SpeechCue: Equatable, Sendable {
     case auto(turn: String, resultKind: String, opaqueRef: String, generation: Int)
     case hitl(jobID: String, clientGeneration: Int, generation: Int)
 
+    /// Local reply speech and gateway auto cues share one device preference.
+    /// Human approval cues keep their separate admission checks.
+    public func admittedForDevice(autoReplies: Bool, localReplyPlayback: Bool) -> Bool {
+        switch self {
+        case .auto: return autoReplies && !localReplyPlayback
+        case .hitl: return true
+        }
+    }
+
     public static func decode(_ value: JSONValue) -> SpeechCue? {
         guard value["type"].string == "presentation.speech" else { return nil }
         let generation = Int(value["generation"].number ?? -1)
