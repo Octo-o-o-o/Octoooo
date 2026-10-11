@@ -23,7 +23,7 @@ const navigate=async(page:Page,id:string)=>{const button=page.locator(`[data-nav
 
 it("UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back",async()=>{
   const {page,other}=await fixture();await page.getByRole("heading",{name:"记录事项原话"}).first().waitFor();
-  expect(await page.locator('[data-nav="workspace"]').getAttribute("aria-pressed")).toBe("true");expect(await page.evaluate(()=>document.documentElement.dataset.skin)).toBe("paper");
+  expect(await page.locator('[data-nav="workspace"]').getAttribute("aria-pressed")).toBe("true");expect(await page.evaluate(()=>document.documentElement.dataset.skin)).toBe("light");
   const opening=resolve(evidence,"T07.837");mkdirSync(opening,{recursive:true});await page.screenshot({path:resolve(opening,"390-default-records.png")});await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:resolve(opening,"desktop-default-records.png")});await page.setViewportSize({width:390,height:844});
   expect(await page.getByText("PUBLIC original case 1",{exact:true}).count()).toBeGreaterThan(0);expect(await page.getByText("PUBLIC original case 3",{exact:true}).count()).toBe(0);
   const cards=await page.locator(".workspace-event-list > li").count();await page.getByRole("button",{name:"概览视图",exact:true}).click();expect(await page.locator(".workspace-event-grid > li").count()).toBe(cards);

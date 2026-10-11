@@ -1,3 +1,4 @@
+import { nativeOpenCodeSupported } from "./helpers/native-provider-binaries.js";
 import { expect, test } from "vitest";
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -5,7 +6,7 @@ import { join } from "node:path";
 import { OwnedOpenCodeProcesses, pinnedOpenCodeForHost } from "../apps/gateway/src/adapters/opencode-owned-process.js";
 import { openCodeTestBinary } from "./helpers/native-provider-binaries.js";
 
-test("official OpenCode diagnostic verifies the host binary and schema, then retires its child", async () => {
+test.skipIf(!nativeOpenCodeSupported)("official OpenCode diagnostic verifies the host binary and schema, then retires its child", async () => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "anyvia-opencode-diagnostic-")));
   const runtime = new OwnedOpenCodeProcesses({ root, executable: openCodeTestBinary() });
   const identity = { nodeId: "test-node", connectionId: "test-connection", instanceId: "test-instance", accountBindingId: "test-account", hostId: "test-host", profileId: "test-profile" };
