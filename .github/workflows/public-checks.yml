@@ -62,6 +62,7 @@ jobs:
           tests/opencode-task-native-admission.test.ts tests/opencode-task-opencode-invocations.test.ts
           tests/opencode-task-owner-protocol-http.test.ts tests/opencode-task-owner-http.test.ts
           tests/opencode-macos-scope.test.ts tests/opencode-macos-model.test.ts tests/personal-macos-native-config.test.ts
+          tests/claude-macos-scope.test.ts tests/claude-macos-model.test.ts
       - run: >-
           python3 scripts/r6-isolated.py pnpm exec vitest run --project native --maxWorkers=1
           tests/opencode-owned-process-native.test.ts tests/claude-sdk-claude-connections-http.test.ts

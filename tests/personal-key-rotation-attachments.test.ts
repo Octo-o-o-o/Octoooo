@@ -34,7 +34,8 @@ it("UPGRADE.T02.661 complete attachment rotation activates actual new blob and d
  }finally{await service.dispose();vault.dispose();db.close();rmSync(directory,{recursive:true,force:true});}
 });
 it("UPGRADE.T02.671 partial real attachment cancellation preserves original blob and resumes bounded cleanup without early success",async()=>{
- const directory=mkdtempSync(join(tmpdir(),"anyvia-rotation-cancel-")),root=join(directory,"attachments"),db=new Database(":memory:"),vault=new PersonalVault(db),service=new PersonalAttachments(db,vault,root);
+ let now=Date.now();
+ const directory=mkdtempSync(join(tmpdir(),"anyvia-rotation-cancel-")),root=join(directory,"attachments"),db=new Database(":memory:"),vault=new PersonalVault(db,()=>now),service=new PersonalAttachments(db,vault,root);
  try{
   const original="PUBLIC cancellation original phrase",next="PUBLIC cancellation replacement phrase",content=Buffer.alloc(1024*1024+29,65);
   await vault.initialize(original);const pending=service.prepareUpload({spaceId:"unified",fileName:"PUBLIC cancellation.txt",mimeType:"text/plain",byteLength:content.length,uploadId:"rotation-cancel"});async function* source(){yield content;}await service.upload("unified",pending.id,1,source());
@@ -47,9 +48,10 @@ it("UPGRADE.T02.671 partial real attachment cancellation preserves original blob
   p=await journal.abortBeforeActivation(p.jobId,p.revision,next,undefined,root);expect(p.cancelRequested).toBe(true);expect(p.phase).not.toBe('aborted');expect(p.maintenance).toBe(true);
   await expect(journal.rewrapBatch(p.jobId,p.revision,next,32)).rejects.toThrow();let steps=0;
   while(p.phase!=='aborted'){p=await journal.abortBeforeActivation(p.jobId,p.revision,next,undefined,root);expect(++steps).toBeLessThan(20);}
-  expect(readFileSync(join(root,oldBlob,'0.chunk'))).toEqual(oldFrame);expect(db.prepare('SELECT state FROM personal_key_rotation_blob_outcomes WHERE blob_id=?').get(oldBlob)).toEqual({state:'active'});
+  expect(readFileSync(join(root,oldBlob,'0.chunk')).equals(oldFrame)).toBe(true);expect(db.prepare('SELECT state FROM personal_key_rotation_blob_outcomes WHERE blob_id=?').get(oldBlob)).toEqual({state:'active'});
   expect(db.prepare('SELECT state FROM personal_key_rotation_blob_outcomes WHERE blob_id=?').get(newBlob)).toEqual({state:process.platform==='win32'?'removed':'retained_for_safety'});
   expect(db.prepare('SELECT count(*) AS n FROM personal_key_rotation_blob_pins').get()).toEqual({n:0});expect(journal.row()?.key_ring_envelope).toBe('');
-  await vault.unlock(original);const received:Buffer[]=[];for await(const part of service.download('unified',pending.id,1).body)received.push(part);expect(Buffer.concat(received)).toEqual(content);
+  // Advance the injected clock past the real unlock throttle; byte comparison no longer supplies an accidental delay.
+  now+=1100;await vault.unlock(original);const received:Buffer[]=[];for await(const part of service.download('unified',pending.id,1).body)received.push(part);expect(Buffer.concat(received).equals(content)).toBe(true);
  }finally{await service.dispose();vault.dispose();db.close();rmSync(directory,{recursive:true,force:true});}
 });

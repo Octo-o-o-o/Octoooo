@@ -7,7 +7,7 @@ import type {PersonalConnection} from '@anyvia/contracts/types';
 import {claudeTestBinary} from './helpers/native-provider-binaries.js';
 import {MacControlledProcess} from '../apps/gateway/src/adapters/macos-controlled-process.js';
 import {MacClaudeScope} from '../apps/gateway/src/adapters/claude-macos-scope.js';
-test('UPGRADE.T11.990 Mac official Claude SDK owned process initializes with OS deny-all network and no account',async()=>{
+test.skipIf(process.platform !== 'darwin' || process.arch !== 'arm64')('UPGRADE.T11.990 Mac official Claude SDK owned process initializes with OS deny-all network and no account',async()=>{
  let stderr='';const spawn=MacControlledProcess.prototype.spawn;const spy=vi.spyOn(MacControlledProcess.prototype,'spawn').mockImplementation(function(this:MacControlledProcess,args,env){const child=spawn.call(this,args,env);child.stderr.on('data',chunk=>{stderr+=String(chunk).slice(0,8000);});return child;});
  const root=realpathSync(mkdtempSync(join(tmpdir(),'anyvia-claude-mac-'))),id=randomUUID();
  const c={id,revision:1,connectionEpoch:1,hostId:'test-mac',profileId:'mac-offline',provider:'claude-agent-sdk'} as PersonalConnection;
