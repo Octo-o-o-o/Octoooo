@@ -58,7 +58,7 @@ try {
   cpSync(join(root,"protocol/generated/manifest.json"),join(evidence,"manifest.json"));
   writeFileSync(join(evidence,"package-files.json"),JSON.stringify(packResult[0]!.files,null,2));
   writeFileSync(join(evidence,"package.sha256"),`${createHash("sha256").update(readFileSync(archive)).digest("hex")}  ${packResult[0]!.filename}\n`);
-  const deps = { "@anyvia/contracts": `file:./${packResult[0]!.filename}`, playwright: "1.62.1" };
+  const deps = { "@anyvia/contracts": `file:./${packResult[0]!.filename}`, playwright: "1.64.0" };
   writeFileSync(join(consumer,"package.json"),JSON.stringify({ private:true,type:"module",dependencies:deps },null,2));
   const dependencyLock = JSON.parse(readFileSync(join(root,"examples/architecture/dependencies-lock.json"),"utf8")) as {
     packages: Record<string, { integrity?: string; resolved?: string }>;
