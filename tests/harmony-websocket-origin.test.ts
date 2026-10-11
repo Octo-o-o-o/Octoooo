@@ -1,12 +1,17 @@
-import type { IncomingMessage } from "node:http";
+import { IncomingMessage, type IncomingHttpHeaders } from "node:http";
+import { Socket } from "node:net";
 import { describe, expect, it } from "vitest";
 import { originAllowed, webSocketOriginAllowed } from "../apps/gateway/src/gateway/origin.js";
 
-function request(headers: Record<string, string | string[]> = {}, encrypted = false): IncomingMessage {
-  return { method: "GET", url: "/ws?consumption=1", socket: { encrypted }, headers: {
+function request(headers: IncomingHttpHeaders = {}, encrypted = false): IncomingMessage {
+  const message = new IncomingMessage(Object.assign(new Socket(), { encrypted }));
+  message.method = "GET";
+  message.url = "/ws?consumption=1";
+  message.headers = {
     host: "127.0.0.1:19341", origin: "http://127.0.0.1", upgrade: "websocket",
     "x-anyvia-harmony-origin": "http://127.0.0.1:19341", ...headers,
-  } } as IncomingMessage;
+  };
+  return message;
 }
 
 describe("Harmony native WebSocket origin compatibility", () => {
@@ -22,7 +27,7 @@ describe("Harmony native WebSocket origin compatibility", () => {
     expect(webSocketOriginAllowed(proxied, ["https://home.example:10000"])).toBe(true);
     expect(originAllowed(proxied, ["https://home.example:10000"])).toBe(false);
     expect(webSocketOriginAllowed(proxied, ["https://home.example:10001"])).toBe(false);
-    expect(webSocketOriginAllowed(request({...proxied.headers,"sec-fetch-site":"same-origin"} as Record<string,string>), ["https://home.example:10000"])).toBe(false);
+    expect(webSocketOriginAllowed(request({...proxied.headers,"sec-fetch-site":"same-origin"}), ["https://home.example:10000"])).toBe(false);
   });
   it.each([
     { "x-anyvia-harmony-origin": "" },
