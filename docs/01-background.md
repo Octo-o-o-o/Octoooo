@@ -1,5 +1,7 @@
 # 01 · 背景与动机
 
+2026-10-11 名称补充：本轮 SayDo 来源端已在独立的 Anyvia Assistant 仓库延续；旧 SayDo 仓库保留。当前归属见[项目关系](project-relationship.md)，下文保留历史背景。
+
 > 记录本项目为什么存在、从哪里来、边界在哪。评估与分歧见 [03-assessment.md](03-assessment.md)。
 > 建档：2026-08-28。
 

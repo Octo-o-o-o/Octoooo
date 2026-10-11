@@ -14,6 +14,12 @@ Tab5 和 Passport 已有各自历史实机记录；本轮构建与软件测试�
 
 `pnpm gate` 是日常 Node 门禁；`pnpm gate:full` 包含 Chromium 和原生 C 检查，`pnpm test:browser:all` 包含 Chromium、Firefox 和 WebKit。WebKit 兼容测试不是 Safari/iPad 真机验收。真实配置与凭据保留在 gitignored 的私有层。
 
+## 关联项目与当前交付
+
+可选助手组件为 [Anyvia Assistant](https://github.com/Octo-o-o-o/Anyvia-Assistant)，基于 SayDo 延续开发，独立持有任务与审批状态。历史 Source/SayDo 名称、双仓职责与源码/Release 边界见[项目关系](docs/project-relationship.md)。Windows 拉取两仓测试见[交接 prompt](docs/windows-two-repositories-test-prompt.md)。
+
+当前 Mac 候选验收与日常切换见[2026-10-11 收口记录](docs/implementation/2026-10-11/final-acceptance/README.md)；下述带日期材料保留其历史范围。
+
 ## v1 已具备的链路
 
 - 鉴权 webhook/CLI → Node/TypeScript gateway → SQLite Activity 与 append-only JSONL；

@@ -1,5 +1,7 @@
 # Anyvia 文档入口
 
+当前关联项目：[Anyvia 与 Anyvia Assistant](project-relationship.md)；[Windows 双仓测试 prompt](windows-two-repositories-test-prompt.md)。
+
 > 2026-09-16 显示名由 Octoooo 改为 Anyvia。CLI、环境变量、协议头、bundle id 与目录名未改；历史文档中的 Octoooo 指同一项目。
 
 现行实现与运维从本页进入。带日期的评审、交接和原始输入保留其历史语义，不把旧状态当成当前状态，也不把方案当成已实现功能。
