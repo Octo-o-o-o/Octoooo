@@ -4,7 +4,7 @@ import { createServer as createTlsServer } from "node:https";
 import type { WebSocket, WebSocketServer } from "ws";
 import type { GatewayConfig } from "../config.js";
 import { deviceTlsOptions } from "../device-ingress.js";
-import { originAllowed } from "./origin.js";
+import { webSocketOriginAllowed } from "./origin.js";
 
 export function createTransport(config: GatewayConfig, sockets: WebSocketServer, callbacks: {
   http: (request: IncomingMessage, response: ServerResponse) => void;
@@ -19,7 +19,7 @@ export function createTransport(config: GatewayConfig, sockets: WebSocketServer,
   const deviceServer = deviceFramework?.server ?? (tls ? createTlsServer(tls, callbacks.deviceHttp) : null);
   for (const listener of [server, deviceServer]) {
     listener?.on("upgrade", (request, socket, head) => {
-      if (!callbacks.ready() || !originAllowed(request, config.allowedOrigins ?? []) ||
+      if (!callbacks.ready() || !webSocketOriginAllowed(request, config.allowedOrigins ?? []) ||
         request.url?.split("?")[0] !== "/ws") { socket.destroy(); return; }
       sockets.handleUpgrade(request, socket, head, (webSocket) => {
         if (listener === deviceServer) callbacks.deviceSocket(webSocket);

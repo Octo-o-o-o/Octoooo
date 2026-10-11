@@ -34,11 +34,14 @@ class AssistantMessagesTest {
         assertEquals("只有点按确认才会修改事项。", copy.note)
     }
 
-    @Test fun displaySkinFallsBackToNight() {
-        assertEquals(DisplaySkin.Night, DisplaySkin.fromId(null))
+    @Test fun displaySkinPreservesLegacyAndDefaultsToWebsiteLight() {
+        assertEquals(DisplaySkin.Light, DisplaySkin.fromId(null))
         assertEquals(DisplaySkin.Mist, DisplaySkin.fromId("mist"))
         assertEquals(DisplaySkin.Matrix, DisplaySkin.fromId("matrix"))
-        assertEquals(DisplaySkin.Night, DisplaySkin.fromId("unknown"))
+        assertEquals(DisplaySkin.Light, DisplaySkin.fromId("unknown"))
+        assertEquals(DisplaySkin.Light, DisplaySkin.fromId("light"))
+        assertEquals(DisplaySkin.Dark, DisplaySkin.fromId("dark"))
+        assertEquals(DisplaySkin.Night, DisplaySkin.fromId("night"))
     }
 
     @Test fun recordingBlocksSpeechAndMusicResumesOnlyWhenWanted() {

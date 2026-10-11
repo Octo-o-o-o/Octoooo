@@ -14,12 +14,17 @@ private final class PlayGate: @unchecked Sendable {
 }
 
 @MainActor
-final class PresentationRuntime: NSObject, ObservableObject, AVAudioPlayerDelegate {
+final class PresentationRuntime: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDelegate {
     @Published var frame: UIImage?
     @Published var pose: SpritePose = .idle
     @Published var avatarDesired = false
     @Published var avatarConfigurable = false
     @Published var avatarNote = "形象默认关闭"
+    @Published private(set) var speakingReplyID: String?
+    @Published private(set) var replyPlaybackMessage = ""
+    private let replySynthesizer = AVSpeechSynthesizer()
+    private var replyUtterance: AVSpeechUtterance?
+    private var replyStartWatch: Task<Void, Never>?
     private var player: AVAudioPlayer?
     private var leaseTask: Task<Void, Never>?
     private var renewTask: Task<Void, Never>?
@@ -46,7 +51,76 @@ final class PresentationRuntime: NSObject, ObservableObject, AVAudioPlayerDelega
     private var hitlCues: [String: SpeechCue] = [:]
     private weak var store: SurfaceStore?
 
-    var isPlaying: Bool { player?.isPlaying == true }
+    var isPlaying: Bool { player?.isPlaying == true || replySynthesizer.isSpeaking }
+
+    override init() {
+        super.init()
+        replySynthesizer.delegate = self
+    }
+
+    /// Read the reply the user selected. It does not create a cloud synthesis job.
+    func speakReply(turnID: String, text: String) {
+        stop()
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            replyPlaybackMessage = "这条回复没有可朗读的内容"; return
+        }
+        guard AudioCoordinator.shared.claim(.speech) else {
+            replyPlaybackMessage = "请先结束录音，再播放回复"; return
+        }
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            try session.setActive(true)
+        } catch {
+            AudioCoordinator.shared.release(.speech)
+            replyPlaybackMessage = "无法打开声音，请检查音频输出后重试"; return
+        }
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+        replyUtterance = utterance
+        speakingReplyID = turnID
+        replyPlaybackMessage = "正在准备朗读"
+        replySynthesizer.speak(utterance)
+        replyStartWatch = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled, let self, self.replyUtterance === utterance,
+                  !self.replySynthesizer.isSpeaking else { return }
+            self.stop()
+            self.replyPlaybackMessage = "系统朗读未启动，请检查声音设置后重试"
+        }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
+        let identity = ObjectIdentifier(utterance)
+        Task { @MainActor [weak self] in
+            guard let self, let current = self.replyUtterance, ObjectIdentifier(current) == identity else { return }
+            self.replyStartWatch?.cancel()
+            self.replyPlaybackMessage = "正在朗读"
+        }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        completeReplySpeech(ObjectIdentifier(utterance))
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        completeReplySpeech(ObjectIdentifier(utterance))
+    }
+
+    nonisolated private func completeReplySpeech(_ identity: ObjectIdentifier) {
+        Task { @MainActor [weak self] in
+            guard let self, let current = self.replyUtterance, ObjectIdentifier(current) == identity else { return }
+            self.replyStartWatch?.cancel()
+            self.replyUtterance = nil
+            if AudioCoordinator.shared.occupant == .speech {
+                AudioCoordinator.shared.release(.speech)
+                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            }
+            self.speakingReplyID = nil
+            self.replyPlaybackMessage = "朗读已结束"
+        }
+    }
 
     func bind(_ store: SurfaceStore) {
         self.store = store
@@ -74,6 +148,15 @@ final class PresentationRuntime: NSObject, ObservableObject, AVAudioPlayerDelega
     }
 
     func stop(discardQueue: Bool = true) {
+        replyStartWatch?.cancel()
+        let hadReply = replyUtterance != nil
+        replyUtterance = nil
+        replySynthesizer.stopSpeaking(at: .immediate)
+        if hadReply && AudioCoordinator.shared.occupant == .speech {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+        speakingReplyID = nil
+        replyPlaybackMessage = ""
         if discardQueue {
             queueID = UUID()
             queueTask?.cancel()

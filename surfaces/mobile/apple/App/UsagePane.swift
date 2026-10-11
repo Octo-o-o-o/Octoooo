@@ -12,6 +12,7 @@ struct UsagePane: View {
         UIDevice.current.userInterfaceIdiom == .pad && UIScreen.main.bounds.width > UIScreen.main.bounds.height
     }
     private var packedRows: [[UsageBoard.Card]] {
+        if UIDevice.current.userInterfaceIdiom == .phone { return cards.map { [$0] } }
         if !shortWide { return UsageBoard.pack(cards) }
         return stride(from: 0, to: cards.count, by: 3).map { Array(cards[$0 ..< min($0 + 3, cards.count)]) }
     }
@@ -20,14 +21,11 @@ struct UsagePane: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: shortWide ? 14 : 20) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("ANYVIA").font(.caption.weight(.semibold)).tracking(3).foregroundStyle(.secondary)
-                        Text("用量总览").font(shortWide ? .title.weight(.semibold) : .largeTitle.weight(.semibold))
-                    }
-                    Spacer()
-                    VoiceToolbarButton(action: onVoice)
-                }
+                if !store.presentationReady {
+                    SurfaceConnectionPanel(store: store)
+                } else if !store.scopes.contains("quota:view") {
+                    SurfacePermissionPanel(subject: "用量")
+                } else {
                 ConnectionStatus(store: store)
                 if !unread.isEmpty {
                     Button(action: onOpenInbox) {
@@ -40,28 +38,27 @@ struct UsagePane: View {
                     .accessibilityIdentifier("attention-banner")
                 }
                 if store.usage.isEmpty {
-                    EmptyHint(
-                        title: store.scopes.contains("quota:view") || store.isMock ? "暂无已授权用量" : "未授予用量查看权限",
-                        detail: "账号未授权、未配置或暂时不可用"
-                    )
+                    SurfaceStateCard(symbol: "chart.bar", title: "还没有用量采样",
+                                     detail: "当前查看权限已就绪。来源产生有效采样后会显示在这里，也可以下拉刷新。")
                 } else {
                     ForEach(Array(packedRows.enumerated()), id: \.offset) { _, row in
                         HStack(alignment: .top, spacing: 12) {
                             ForEach(row) { card in providerCard(card, featured: row.count <= 2 && !shortWide) }
-                            if row.count < (shortWide ? 3 : 2) { Spacer(minLength: 0) }
+                            if UIDevice.current.userInterfaceIdiom == .pad && row.count < (shortWide ? 3 : 2) { Spacer(minLength: 0) }
                         }
                     }
                     Text("已用比例按账号与窗口分别显示。重置时间到达后等待新采样，不自动归零。")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AnyviaTheme.muted)
+                }
                 }
             }
-            .padding(shortWide ? 18 : 24)
+            .padding(shortWide ? 20 : 20)
             .frame(maxWidth: shortWide ? .infinity : 1100)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(.systemGroupedBackground))
-        .navigationBarHiddenCompat()
+        .background(AnyviaTheme.canvas)
+        .navigationTitle("用量")
         .refreshable { await store.refresh() }
     }
 
@@ -71,7 +68,7 @@ struct UsagePane: View {
                 ProviderMark(id: card.id, name: card.name, size: featured ? 32 : 22)
                 Text(card.name).font(featured ? .title3.weight(.semibold) : .headline).lineLimit(1)
                 if !card.account.isEmpty {
-                    Text(card.account).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    Text(card.account).font(.subheadline).foregroundStyle(AnyviaTheme.muted).lineLimit(1)
                 }
                 Spacer()
             }
@@ -81,7 +78,7 @@ struct UsagePane: View {
         }
         .padding(featured ? 22 : 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .anyviaGlass(cornerRadius: 22)
+        .background(AnyviaTheme.card, in: RoundedRectangle(cornerRadius: 22))
     }
 
     private func quotaRow(_ item: SyncItem, label: String, compact: Bool) -> some View {
@@ -111,7 +108,7 @@ struct UsagePane: View {
                 Text(stale ? "旧采样 · 非实时" : "采样有效")
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(AnyviaTheme.muted)
         }
     }
 }

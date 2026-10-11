@@ -16,7 +16,7 @@ private enum VoiceTarget: Hashable {
 }
 
 private enum PrimaryState: Equatable {
-    case holdTalk, releaseSend, releaseCancel, endTalk, recognizing
+    case startTalk, preparing, endTalk, recognizing
     case send, sendQueue, waiting, blocked, retryPending, deliveryUnknown, noTarget
 }
 
@@ -34,6 +34,14 @@ struct VoiceSheet: View {
     @ObservedObject var media: DisplayMedia
     @ObservedObject var stage: PresentationRuntime
     var origin = "原页面"
+    var startsWithKeyboard = false
+    @AppStorage("anyvia.reply.autoSpeak") private var autoSpeakReplies = false
+    @State private var volumeToastID: UUID?
+    @State private var copiedTurnID: String?
+    @State private var replyActionTurnID: String?
+    @State private var expanded = false
+    @State private var sheetHeight: PresentationDetent = .height(390)
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
@@ -63,6 +71,7 @@ struct VoiceSheet: View {
     @State private var steerExpected = ""
     @State private var sending = false
 
+    @State private var preparingCapture = false
     @State private var listening = false
     @State private var recognizing = false
     @State private var attempt = UUID()
@@ -70,8 +79,6 @@ struct VoiceSheet: View {
     @State private var attemptCancelled = false
     @State private var captureTask: Task<Void, Never>?
     @State private var startedAt = Date()
-    @State private var holding = false
-    @State private var swipeCancel = false
 
     @State private var pinned = true
     @State private var freshContent = false
@@ -79,9 +86,8 @@ struct VoiceSheet: View {
     @FocusState private var editing: Bool
     @StateObject private var recognizer = SpeechCapture()
 
-    private var accent: Color { colorScheme == .dark ? Color(red: 0.26, green: 0.49, blue: 1.0) : Color(red: 0.22, green: 0.44, blue: 0.92) }
+    private var accent: Color { AnyviaTheme.accent }
     private var recordRed: Color { Color(red: 0.71, green: 0.29, blue: 0.30) }
-    private var cancelRed: Color { Color(red: 0.52, green: 0.20, blue: 0.24) }
     private var disabledTone: Color { Color(uiColor: .tertiarySystemFill) }
     private var projectMode: Bool { target != .general }
     private var draftText: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -116,7 +122,8 @@ struct VoiceSheet: View {
     }
 
     private var primaryState: PrimaryState {
-        if listening { return swipeCancel ? .releaseCancel : (holding ? .releaseSend : .endTalk) }
+        if preparingCapture { return .preparing }
+        if listening { return .endTalk }
         if recognizing { return .recognizing }
         if pending != nil { return .blocked }
         if target == .unavailable { return .noTarget }
@@ -124,7 +131,7 @@ struct VoiceSheet: View {
         if projectMode && hasUnknownDelivery { return .deliveryUnknown }
         if asking { return .waiting }
         if !draftText.isEmpty { return projectMode && sessionBusy ? .sendQueue : .send }
-        return .holdTalk
+        return .startTalk
     }
 
     private var transcriptStamp: String {
@@ -134,11 +141,17 @@ struct VoiceSheet: View {
     var body: some View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
-                targetBar
-                transcript
+                if expanded {
+                    targetBar
+                    transcript
+                } else {
+                    compactVoice
+                }
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) { composer }
-            .background(Color(uiColor: .systemBackground))
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if expanded { composer } else { compactCaptureAction }
+            }
+            .background(AnyviaTheme.canvas)
             .navigationTitle("问 Anyvia")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -159,12 +172,33 @@ struct VoiceSheet: View {
                         Text(stage.avatarNote).foregroundStyle(.secondary)
                     }
                     Section("朗读") {
-                        Text("朗读与形象独立。回复后可手动朗读，云端合成可能计费。")
+                        Toggle("默认语音回复", isOn: $autoSpeakReplies)
+                            .accessibilityIdentifier("voice-auto-speak")
+                        Text("使用本机系统声音。关闭自动朗读后，仍可用回复下方的播放按钮。")
                     }
                 }.navigationTitle("呈现选项")
             }
         }
-        .tint(colorScheme == .dark ? Color(red: 0.53, green: 0.68, blue: 1) : accent)
+        .tint(accent)
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(390), .large], selection: $sheetHeight)
+        .presentationDragIndicator(.visible)
+        .presentationCornerRadius(28)
+        .overlay(alignment: .top) {
+            if volumeToastID != nil {
+                Text("媒体音量为 0，请调大音量")
+                    .font(.subheadline.weight(.medium))
+                    .padding(.horizontal, 18).padding(.vertical, 12)
+                    .background(.regularMaterial, in: Capsule())
+                    .padding(.top, 12)
+                    .accessibilityIdentifier("reply-volume-toast")
+                    .allowsHitTesting(false)
+            }
+        }
+        .task(id: volumeToastID) {
+            guard volumeToastID != nil else { return }
+            do { try await Task.sleep(for: .seconds(3)) } catch { return }
+            volumeToastID = nil
+        }
         .interactiveDismissDisabled()
         .sheet(isPresented: $picking) { targetPicker }
         .alert("离开语音界面？", isPresented: $closing) {
@@ -174,7 +208,39 @@ struct VoiceSheet: View {
         .confirmationDialog("将这条问题补充到当前轮？", isPresented: Binding(get: { steer != nil }, set: { if !$0 { steer = nil } })) {
             Button("确认补充") { if let m = steer { let expected = steerExpected; steer = nil; Task { await action(m, "steer", expected: expected) } } }
         }
-        .onAppear { boundKey = store.voiceTaskKey }
+        .onAppear {
+            boundKey = store.voiceTaskKey
+            if startsWithKeyboard || boundKey != nil || typeSize.isAccessibilitySize { expandVoice(keyboard: startsWithKeyboard) }
+            #if DEBUG
+            if store.isMock && ProcessInfo.processInfo.arguments.contains("--voice-preview-replies") {
+                let fixtures = [("reply-one", "第一条回复的复制验证。"), ("reply-two", "第二条回复用于验证播放目标。" )]
+                turns = fixtures.compactMap { id, text in
+                    let json: [String: Any] = ["type":"assistant.reply", "conversation_id":"preview", "turn_id":id, "status":"completed", "text":text]
+                    guard let data = try? JSONSerialization.data(withJSONObject: json), let reply = try? JSONDecoder().decode(AssistantReply.self, from: data) else { return nil }
+                    return VoiceTurn(question: "演示问题", reply: reply)
+                }
+                expandVoice()
+            }
+            // Layout-only recording fixture; never used by a paired device or an audio acceptance test.
+            if store.isMock && ProcessInfo.processInfo.arguments.contains("--voice-preview-recording") {
+                listening = true
+                startedAt = Date()
+                if ProcessInfo.processInfo.arguments.contains("--voice-preview-expanded") { expandVoice() }
+            }
+            #endif
+        }
+        .onChange(of: turns.count) { _, _ in expandVoice() }
+        .onChange(of: autoSpeakReplies) { _, enabled in if !enabled { stage.stop() } }
+        .onChange(of: stage.speakingReplyID) { _, id in media.setReplySpeaking(id != nil) }
+        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { _ in stage.stop() }
+        .task(id: copiedTurnID) {
+            guard copiedTurnID != nil else { return }
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { copiedTurnID = nil }
+        }
+        .onChange(of: projectMode) { _, value in if value { expandVoice() } }
+        .onChange(of: pendingRequest != nil) { _, value in if value { expandVoice() } }
+        .onChange(of: sheetHeight) { _, value in if value == .large { expanded = true } }
         .task(id: store.connected) { await loadCatalog() }
         .task(id: session) { await pollQueue() }
         .onChange(of: scenePhase) { _, phase in
@@ -188,11 +254,67 @@ struct VoiceSheet: View {
         }
     }
 
+    private func expandVoice(keyboard: Bool = false) {
+        expanded = true
+        sheetHeight = .large
+        if keyboard { editing = true }
+    }
+
+    private var compactVoice: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("当前页面 · " + origin).font(.caption).foregroundStyle(AnyviaTheme.muted)
+                Text(preparingCapture ? "正在准备麦克风" : listening ? "正在聆听" : recognizing ? "正在识别" : asking ? "等待回复" : "想了解什么？")
+                    .font(.system(.title, design: .serif)).accessibilityIdentifier("voice-state-title")
+                if preparingCapture || listening || recognizing {
+                    recordPanel
+                } else {
+                    Text(status == "待命" ? "点击麦克风开始，说完后点击停止并发送。" : status)
+                        .font(.callout).foregroundStyle(AnyviaTheme.muted)
+                }
+                HStack {
+                    Button {
+                        if preparingCapture || listening || recognizing { cancelCapture() }
+                        expandVoice(keyboard: true)
+                    } label: { Image(systemName: "keyboard").font(.title3).frame(width: 48, height: 48) }
+                        .accessibilityLabel("文字输入").accessibilityIdentifier("voice-keyboard")
+                    Spacer()
+                    Button { expandVoice() } label: {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right").font(.title3).frame(width: 48, height: 48)
+                    }.accessibilityLabel("展开完整对话").accessibilityIdentifier("voice-expand")
+                }.font(.callout).buttonStyle(.plain)
+
+            }.padding(.horizontal, 24).padding(.vertical, 12)
+        }
+    }
+
+    private var compactCaptureAction: some View {
+        HStack {
+            Spacer()
+            Button {
+                if listening { endCapture() } else { beginCapture() }
+            } label: {
+                Image(systemName: preparingCapture || recognizing ? "ellipsis" : listening ? "stop.fill" : "mic")
+                    .font(.system(size: 23, weight: .medium)).frame(width: 56, height: 56)
+                    .foregroundStyle(AnyviaTheme.onAccent)
+                    .background(listening ? recordRed : accent, in: Circle())
+            }
+            .disabled(preparingCapture || recognizing || asking || !canRecord)
+            .accessibilityLabel(preparingCapture ? "正在准备麦克风" : listening ? "停止并发送" : recognizing ? "正在识别" : "开始说话")
+            .accessibilityIdentifier("voice-capture-toggle")
+            Spacer()
+        }
+        .padding(.horizontal, 24).padding(.vertical, 12)
+        .frame(maxWidth: .infinity)
+        .background(AnyviaTheme.canvas)
+    }
+
+
     private var closeButton: some View {
         Button {
             if !draft.isEmpty || listening { closing = true } else { dismiss() }
-        } label: { HStack(spacing: 6) { Image(systemName: "xmark"); Text("返回" + origin) } }
-            .accessibilityIdentifier("voice-cancel")
+        } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
+            .accessibilityLabel("返回" + origin).accessibilityIdentifier("voice-cancel")
     }
 
     // MARK: - 目标栏
@@ -469,17 +591,44 @@ struct VoiceSheet: View {
                 Text(turn.confirmResult).textSelection(.enabled)
             }
             if reply.status != "needs_confirmation" {
-                HStack(spacing: 16) {
-                    Button { Task { await stage.speakManual(store) } } label: {
-                        Label("朗读", systemImage: "speaker.wave.2")
+                HStack(spacing: 8) {
+                    Button {
+                        replyActionTurnID = reply.turn_id
+                        if stage.speakingReplyID == reply.turn_id { stage.stop() }
+                        else {
+                            stage.speakReply(turnID: reply.turn_id, text: reply.text)
+                            var muted = AVAudioSession.sharedInstance().outputVolume <= 0.001
+                            #if DEBUG
+                            if store.isMock && ProcessInfo.processInfo.arguments.contains("--voice-preview-muted") { muted = true }
+                            #endif
+                            if muted, stage.speakingReplyID != nil {
+                                volumeToastID = UUID()
+                                UIAccessibility.post(notification: .announcement, argument: "媒体音量为 0，请调大音量")
+                            }
+                        }
+                    } label: {
+                        Image(systemName: stage.speakingReplyID == reply.turn_id ? "stop.fill" : "speaker.wave.2")
+                            .frame(width: 48, height: 48)
                     }
-                    if stage.isPlaying {
-                        Button { stage.stop() } label: { Label("停止朗读", systemImage: "stop.circle") }
+                    .accessibilityLabel(stage.speakingReplyID == reply.turn_id ? "停止朗读" : "朗读这条回复")
+                    .accessibilityIdentifier("reply-play-" + reply.turn_id)
+                    Button {
+                        UIPasteboard.general.string = reply.text
+                        copiedTurnID = reply.turn_id
+                        UIAccessibility.post(notification: .announcement, argument: "已复制")
+                    } label: {
+                        Image(systemName: copiedTurnID == reply.turn_id ? "checkmark" : "doc.on.doc")
+                            .frame(width: 48, height: 48)
                     }
-                    Button { UIPasteboard.general.string = reply.text } label: { Label("复制", systemImage: "doc.on.doc") }
+                    .accessibilityLabel(copiedTurnID == reply.turn_id ? "已复制" : "复制这条回复")
+                    .accessibilityIdentifier("reply-copy-" + reply.turn_id)
                 }
-                .font(.callout).foregroundStyle(accent)
-                .disabled(asking || listening || recognizing)
+                .buttonStyle(.plain).font(.system(size: 19)).foregroundStyle(accent)
+                .disabled(asking || preparingCapture || listening || recognizing)
+                if replyActionTurnID == reply.turn_id && !stage.replyPlaybackMessage.isEmpty {
+                    Text(stage.replyPlaybackMessage).font(.caption).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("reply-playback-status")
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -561,20 +710,15 @@ struct VoiceSheet: View {
 
     private var composer: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if listening || recognizing {
+            if preparingCapture || listening || recognizing {
                 recordPanel
+                HStack { Spacer(minLength: 0); primaryAction }
+            } else if typeSize.isAccessibilitySize {
+                textInput
+                HStack { Spacer(minLength: 0); primaryAction }
             } else {
                 HStack(alignment: .bottom, spacing: 12) {
-                    TextField(projectMode ? "输入问题或语音补充" : "输入问题，或用语音继续…", text: $draft, axis: .vertical)
-                        .lineLimit(1...5).focused($editing)
-                        .padding(14).background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
-                        .disabled(inputDisabled)
-                        .accessibilityIdentifier(projectMode ? "project-question" : "voice-text")
-                        .onKeyPress(phases: .down) { press in
-                            guard press.key == .return, press.modifiers.contains(.command) else { return .ignored }
-                            tapPrimary()
-                            return .handled
-                        }
+                    textInput
                     primaryAction
                 }
             }
@@ -586,41 +730,57 @@ struct VoiceSheet: View {
         .background(.bar)
     }
 
+    private var textInput: some View {
+        TextField(projectMode ? "输入问题或语音补充" : "输入问题，或用语音继续…", text: $draft, axis: .vertical)
+            .lineLimit(1...5).focused($editing)
+            .padding(14).background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+            .disabled(inputDisabled)
+            .accessibilityIdentifier(projectMode ? "project-question" : "voice-text")
+            .onKeyPress(phases: .down) { press in
+                guard press.key == .return, press.modifiers.contains(.command) else { return .ignored }
+                tapPrimary()
+                return .handled
+            }
+    }
+
     private var footnote: String {
-        if listening { return "松开后识别并自动发送；上滑或点取消不发送" }
+        if preparingCapture { return "正在准备麦克风；可点取消退出" }
+        if listening { return "点击停止并发送；点击取消则丢弃这段录音，不发送" }
         if recognizing { return "正在识别，请稍候" }
         if pending != nil { return "回复需要你确认；业务确认不会自动批准" }
         if pendingRequest != nil { return "提交结果尚未确认；重试复用原请求" }
         if hasUnknownDelivery && projectMode { return "有消息送达状态未知；请先在队列中核对" }
         if target == .unavailable { return "此任务仅能查看，尚未连接原会话控制通道" }
         if !draftText.isEmpty { return "文字内容需点击发送，不会自动提交" }
-        return "按住说话，松开后识别并自动发送；上滑取消"
+        return "点击开始说话，再点停止并发送；录音时可随时取消"
     }
 
     private var recordPanel: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Circle().fill(recordRed).frame(width: 10, height: 10)
-                Text(recognizing ? "正在识别" : "正在聆听").font(.callout.weight(.semibold))
-                TimelineView(.periodic(from: startedAt, by: 1)) { context in
-                    let elapsed = max(0, Int(context.date.timeIntervalSince(startedAt)))
-                    Text(String(format: "%02d:%02d", elapsed / 60, elapsed % 60))
-                        .monospacedDigit().font(.callout).foregroundStyle(.secondary)
-                }
-                if listening {
-                    HStack(spacing: 3) {
-                        ForEach(0..<7, id: \.self) { i in
-                            Capsule().fill(recordRed.opacity(0.7)).frame(width: 3, height: CGFloat(6 + (i * 7 + Int(Date().timeIntervalSince(startedAt) * 4) % 3) * 4))
-                        }
+                Text(preparingCapture ? "正在准备麦克风" : recognizing ? "正在识别" : "正在聆听").font(.callout.weight(.semibold))
+                if listening && !typeSize.isAccessibilitySize {
+                    TimelineView(.periodic(from: startedAt, by: 1)) { context in
+                        let elapsed = max(0, Int(context.date.timeIntervalSince(startedAt)))
+                        Text(String(format: "%02d:%02d", elapsed / 60, elapsed % 60))
+                            .monospacedDigit().font(.callout).foregroundStyle(.secondary)
                     }
-                    .accessibilityHidden(true)
+                }
+                if listening && !typeSize.isAccessibilitySize {
+                    Image(systemName: "waveform")
+                        .font(.system(size: 20)).foregroundStyle(recordRed)
+                        .frame(width: 32, height: 24).accessibilityHidden(true)
                 }
                 Spacer()
-                Button("取消") { cancelCapture() }
+                Button(action: cancelCapture) {
+                    Image(systemName: "xmark").font(.system(size: 17, weight: .medium)).frame(width: 44, height: 44)
+                }.buttonStyle(.plain).accessibilityLabel("取消录音，不发送")
                     .accessibilityIdentifier("voice-record-cancel")
             }
             Text(recognizer.liveTranscript.isEmpty ? "请说出你的问题…" : recognizer.liveTranscript)
                 .font(.body).foregroundStyle(recognizer.liveTranscript.isEmpty ? .secondary : .primary)
+                .lineLimit(3).truncationMode(.head)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier(projectMode ? "project-transcript" : "voice-transcript")
         }
@@ -629,10 +789,9 @@ struct VoiceSheet: View {
 
     private var primaryPresentation: (label: String, icon: String, tone: Color, enabled: Bool) {
         switch primaryState {
-        case .holdTalk: return ("按住说话", "mic.fill", accent, canRecord)
-        case .releaseSend: return ("松开发送", "mic.fill", recordRed, true)
-        case .releaseCancel: return ("松开取消", "xmark", cancelRed, true)
-        case .endTalk: return ("结束说话", "stop.fill", recordRed, true)
+        case .startTalk: return ("开始说话", "mic.fill", accent, canRecord)
+        case .preparing: return ("正在准备", "mic", disabledTone, false)
+        case .endTalk: return ("停止并发送", "stop.fill", recordRed, true)
         case .recognizing: return ("正在识别", "text.bubble", disabledTone, false)
         case .send: return ("发送", "arrow.up", accent, true)
         case .sendQueue: return ("发送并排队", "arrow.up", accent, true)
@@ -654,50 +813,25 @@ struct VoiceSheet: View {
 
     private var primaryLabel: some View {
         let p = primaryPresentation
-        return Label(p.label, systemImage: p.icon)
-            .font(.body.weight(.semibold))
-            .padding(.horizontal, 20).frame(minWidth: 150, minHeight: 54)
-            .foregroundStyle(p.enabled ? Color.white : Color.secondary)
-            .background(p.tone, in: Capsule())
-            .contentShape(Capsule())
+        return Image(systemName: p.icon)
+            .font(.system(size: 22, weight: .semibold)).frame(width: 54, height: 54)
+            .foregroundStyle(p.enabled ? AnyviaTheme.onAccent : Color.secondary)
+            .background(p.tone, in: Circle())
+            .contentShape(Circle())
     }
 
     private var primaryAction: some View {
-        let state = primaryState
-        return Group {
-            switch state {
-            case .holdTalk, .releaseSend, .releaseCancel, .endTalk:
-                primaryLabel
-                    .gesture(
-                        DragGesture(minimumDistance: 0)
-                            .onChanged { value in
-                                guard canRecord || listening else { return }
-                                if !holding { holding = true; beginCapture() }
-                                swipeCancel = value.translation.height < -65
-                            }
-                            .onEnded { _ in
-                                let wasHolding = holding
-                                let cancel = swipeCancel
-                                holding = false; swipeCancel = false
-                                guard wasHolding else { return }
-                                if cancel { cancelCapture() } else { endCapture() }
-                            }
-                    )
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction(named: listening ? "结束说话" : "开始说话") {
-                        if listening { endCapture() } else if canRecord { beginCapture() }
-                    }
-            default:
-                Button { tapPrimary() } label: { primaryLabel }
-                    .disabled(!primaryPresentation.enabled)
-            }
-        }
-        .accessibilityIdentifier(primaryIdentifier)
-        .accessibilityLabel(primaryPresentation.label)
+        Button { tapPrimary() } label: { primaryLabel }
+            .disabled(!primaryPresentation.enabled)
+            .accessibilityIdentifier(primaryIdentifier)
+            .accessibilityLabel(primaryPresentation.label)
     }
 
     private func tapPrimary() {
         switch primaryState {
+        case .startTalk:
+            editing = false
+            beginCapture()
         case .send, .sendQueue:
             editing = false
             let text = draft
@@ -715,11 +849,13 @@ struct VoiceSheet: View {
     // MARK: - 录音协调（只提交一次）
 
     private func beginCapture() {
-        guard canRecord, !listening, !recognizing else { return }
+        guard canRecord, !preparingCapture, !listening, !recognizing else { return }
+        preparingCapture = true
         attempt = UUID()
         attemptTarget = target
         attemptCancelled = false
         captureTask = Task {
+            defer { preparingCapture = false }
             status = "正在准备麦克风"
             stage.stop()
             do {
@@ -766,8 +902,6 @@ struct VoiceSheet: View {
         listening = false
         recognizing = false
         media.setRecording(false)
-        holding = false
-        swipeCancel = false
         status = "已取消，没有发送"
     }
 
@@ -794,6 +928,10 @@ struct VoiceSheet: View {
             turn.reply = reply
             turns.append(turn)
             draft = ""
+            if autoSpeakReplies && scenePhase == .active && reply.status != "needs_confirmation" {
+                replyActionTurnID = reply.turn_id
+                stage.speakReply(turnID: reply.turn_id, text: reply.text)
+            }
             if reply.status == "needs_confirmation" {
                 pending = reply
                 status = "需要你确认"

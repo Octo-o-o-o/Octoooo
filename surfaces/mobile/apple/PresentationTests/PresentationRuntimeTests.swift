@@ -44,6 +44,18 @@ private final class PresentationProtocol: URLProtocol, @unchecked Sendable {
 
 @MainActor
 final class PresentationRuntimeTests: XCTestCase {
+    func testReplyPlaybackDoesNotStealRecordingOrInterruption() {
+        let runtime = PresentationRuntime()
+        for owner in [AudioOccupant.recording, .interruption] {
+            XCTAssertTrue(AudioCoordinator.shared.claim(owner))
+            runtime.speakReply(turnID: "synthetic", text: "测试")
+            XCTAssertNil(runtime.speakingReplyID)
+            XCTAssertTrue(AudioCoordinator.shared.occupant == owner)
+            XCTAssertFalse(runtime.replyPlaybackMessage.isEmpty)
+            AudioCoordinator.shared.release(owner)
+        }
+    }
+
     func testIdleCaptureCleanupDoesNotReleaseAnotherAudioOwner() {
         let capture = SpeechCapture()
         for owner in [AudioOccupant.speech, .music, .recording] {

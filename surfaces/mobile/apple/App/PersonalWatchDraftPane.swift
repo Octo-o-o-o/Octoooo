@@ -27,7 +27,8 @@ struct PersonalWatchInboxPane:View {
  @ObservedObject var store:SurfaceStore
  @ObservedObject private var relay=PersonalWatchHandoff.shared
  @State private var busy=false
- var body:some View {DisclosureGroup("来自配对手表的草稿接续"){
+ var body:some View {VStack(alignment:.leading,spacing:16){
+  if relay.records.filter({$0.phase != "opened"}).isEmpty { SurfaceStateCard(symbol:"applewatch",title:"还没有手表草稿",detail:"在配对手表上保存并接续的草稿会来到这里。你核对后，可以另存为手机草稿。") }
   VStack(alignment:.leading,spacing:12){
    Text(relay.status).font(.caption)
    Button("读取本机接续记录"){relay.reload()}.disabled(relay.busy||busy)

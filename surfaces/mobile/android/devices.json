@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "build": {
+    "compileSdk": 37,
+    "buildTools": "36.0.0",
+    "java_minimum": 17
+  },
+  "devices": {
+    "phone": {
+      "avd": "OctooooR6Phone01a095b3",
+      "profile": "pixel_9",
+      "image": "system-images/android-36/google_apis_playstore/arm64-v8a",
+      "image_revision": 7,
+      "ram_mb": 2048
+    },
+    "pad": {
+      "avd": "OctooooR6Pad01a095b3",
+      "profile": "pixel_tablet",
+      "image": "system-images/android-36/google_apis_playstore/arm64-v8a",
+      "image_revision": 7,
+      "ram_mb": 2048
+    },
+    "pad12": {
+      "avd": "OctooooR6Pad12_01a095b3",
+      "profile": "pixel_tablet",
+      "image": "system-images/android-31/google_apis/arm64-v8a",
+      "image_revision": 11,
+      "ram_mb": 2048
+    },
+    "wear": {
+      "avd": "OctooooR6Wear01a095b3",
+      "profile": "wearos_large_round",
+      "image": "system-images/android-36/android-wear-signed/arm64-v8a",
+      "image_revision": 1,
+      "ram_mb": 512
+    }
+  },
+  "observed_tools": {
+    "emulator": "36.5.11",
+    "platform-tools": "37.0.0",
+    "cmdline-tools": "20.0"
+  },
+  "emulator_minimum_from_phone_image": "35.4.9"
+}

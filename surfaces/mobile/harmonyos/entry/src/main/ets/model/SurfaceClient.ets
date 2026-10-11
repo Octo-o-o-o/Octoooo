@@ -6,6 +6,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { SyncCache, SyncItem, SnapshotPage, DeltaPage } from './SyncCache';
 import { CredentialVault, DeviceCredentials } from './CredentialVault';
 export class SurfaceState {
+  linkPhase: string = 'unpaired';
   consumption: ConsumptionFact[] = [];
   consumptionStatus: string = '连接后可查看 AI 消耗';
   items: SyncItem[] = [];
@@ -67,6 +68,7 @@ export class SurfaceClient {
     this.clearConsumption();
     if (this.readOnly) { this.state.consumptionStatus = '请在受信任的手机或电脑查看 AI 消耗'; this.emit(); return; }
     if (!this.state.connected) return;
+    if (this.state.mock) { this.state.consumptionStatus = '演示中没有消耗记录'; this.emit(); return; }
     if (!this.consumptionSupported) { this.state.consumptionStatus = '当前网关尚不支持 AI 消耗，请更新网关'; this.emit(); return; }
     if (!this.state.scopes.includes('consumption:view')) { this.state.consumptionStatus = '尚未授权消耗，请由主人配置工作场景权限与来源'; this.emit(); return; }
     const g = this.generation; const serial = this.consumptionSerial;
@@ -123,15 +125,25 @@ export class SurfaceClient {
     catch (_) { this.state.status = '设备凭据不可用，请重新配对'; this.emit(); }
   }
   mock(scenario: string = 'calm'): void {
-    this.stop(); this.state.mock = true; this.state.connected = true; this.state.status = '合成演示 · 未连接真实来源';
-    this.state.scopes = this.readOnly ? ['activity:view', 'quota:view'] : ['activity:view', 'activity:read', 'quota:view'];
+    this.stop(); this.state.mock = true; this.state.connected = true; this.state.linkPhase = 'ready'; this.state.status = '合成演示 · 未连接真实来源';
+    this.state.scopes = this.readOnly ? ['activity:view', 'quota:view'] : ['activity:view', 'activity:read', 'quota:view', 'consumption:view'];
     const stamp = new Date(Date.now() - (scenario === 'stale' ? 600000 : 0)).toISOString();
     const usage: SyncItem = { kind: 'usage', id: 'fixture-usage', value: { provider: 'Codex', account: '演示账号', window: '5 小时', value: scenario === 'unknown' ? null : 42, observed_at: stamp, stale: scenario === 'stale' } };
     const weekly: SyncItem = { kind: 'usage', id: 'fixture-usage-7d', value: { provider: 'Codex', account: '演示账号', window: 'token:7d', window_minutes: 10080, value: scenario === 'unknown' ? null : 42, observed_at: stamp, stale: scenario === 'stale' } };
     this.state.items = [usage, weekly];
     if (scenario === 'running' || scenario === 'attention') this.state.items.push({ kind: 'source', id: 'fixture-source', value: { title: '合成任务', status: scenario === 'attention' ? 'needs_attention' : 'running' } });
     if (scenario === 'attention') this.state.items.push({ kind: 'activity', id: '00000000-0000-4000-8000-000000000001', value: { title: '设计方案等待查看', body: '合成来源已完成整理，查看后可显式标为已读。', read_at: null, status: 'unread' } });
-    this.state.lastSync = new Date().toISOString(); this.emit();
+    if (['unpaired', 'verifying', 'pairing', 'offline', 'revoked'].includes(scenario)) {
+      this.state.items = []; this.state.scopes = []; this.state.connected = false;
+      this.state.linkPhase = scenario === 'offline' ? 'reconnecting' : scenario;
+      this.state.pairingCode = scenario === 'pairing' ? '482719' : '';
+      this.state.status = scenario === 'verifying' ? '正在验证设备授权' : '演示连接状态';
+    } else if (scenario === 'empty') this.state.items = [];
+    else if (scenario === 'no-permission') { this.state.items = []; this.state.scopes = []; }
+    else if (scenario === 'long-content') {
+      for (let index = 0; index < 8; index++) this.state.items.push({ kind: 'activity', id: `visual-${index}`, value: { title: `跨设备界面适配与一段很长的项目任务标题，检查窄屏换行和状态完整展示 ${index + 1}`, body: '合成详情，用于检查阅读与操作布局。', read_at: null, status: 'unread' } });
+    }
+    this.state.lastSync = this.state.connected ? new Date().toISOString() : ''; this.emit();
   }
   connect(text: string, existing: DeviceCredentials | null = null): void {
     this.stop(); this.credentials = null;
@@ -145,17 +157,17 @@ export class SurfaceClient {
     this.credentials = existing; this.pendingId = existing === null ? `harmony-${util.generateRandomUUID(true)}` : existing.deviceId;
     this.helloReceived = false;
     const g = this.generation; const socket = webSocket.createWebSocket(); this.socket = socket;
-    this.state.status = existing === null ? '等待主人批准配对' : '正在验证设备授权'; this.emit();
+    this.state.linkPhase = 'verifying'; this.state.status = existing === null ? '等待主人批准配对' : '正在验证设备授权'; this.emit();
     socket.on('message', (_: BusinessError, data: string | ArrayBuffer): void => {
       if (g !== this.generation) return;
       try { const text = typeof data === 'string' ? data : new util.TextDecoder('utf-8').decodeToString(new Uint8Array(data)); this.handle(JSON.parse(text) as SocketMessage, g, socket); }
       catch (_) { this.cache.invalidate(); this.state.items = []; this.state.status = '消息无效 · 内容已清除'; this.emit(); }
     });
-    socket.on('close', (): void => this.lost(g)); socket.on('error', (): void => this.lost(g));
-    socket.connect(this.endpoint.replace('https:', 'wss:').replace('http:', 'ws:') + (this.readOnly || this.legacySocketEndpoints.includes(this.endpoint) ? '/ws' : '/ws?consumption=1')).catch(() => this.lost(g));
+    socket.on('close', (): void => this.lost(g)); socket.on('error', (error: BusinessError): void => { console.warn(`AnyviaTransport websocket error ${error.code}`); this.lost(g); });
+    socket.connect(this.endpoint.replace('https:', 'wss:').replace('http:', 'ws:') + (this.readOnly || this.legacySocketEndpoints.includes(this.endpoint) ? '/ws' : '/ws?consumption=1'), { header: { 'X-Anyvia-Harmony-Origin': this.endpoint } }).catch((error: BusinessError): void => { console.warn(`AnyviaTransport connect error ${error.code}`); this.lost(g); });
   }
   private lost(g: number): void { if (g !== this.generation) return;
-    if (!this.helloReceived && !this.readOnly && !this.legacySocketEndpoints.includes(this.endpoint)) { this.legacySocketEndpoints.push(this.endpoint); this.connect(this.endpoint, this.credentials); return; } this.generation++; this.state.consumption = []; this.consumptionSerial++; this.speechReady = false; this.speechPending = []; this.speechSeen = []; clearInterval(this.timer); this.cache.invalidate(); this.state.items = []; this.state.scopes = []; this.state.connected = false; this.state.status = '连接中断 · 内容已清除'; this.emit(); }
+    if (!this.helloReceived && !this.readOnly && !this.legacySocketEndpoints.includes(this.endpoint)) { this.legacySocketEndpoints.push(this.endpoint); this.connect(this.endpoint, this.credentials); return; } this.generation++; this.state.consumption = []; this.consumptionSerial++; this.speechReady = false; this.speechPending = []; this.speechSeen = []; clearInterval(this.timer); this.cache.invalidate(); this.state.items = []; this.state.scopes = []; this.state.connected = false; this.state.linkPhase = 'failed'; this.state.status = '连接中断 · 内容已清除'; this.emit(); }
   private auth(socket: webSocket.WebSocket, binding: DeviceCredentials): void {
     const request: AuthRequest = { type: 'auth', device_id: binding.deviceId, token: binding.token, protocol_version: '1.1.0', capabilities: this.negotiatedCapabilities };
     socket.send(JSON.stringify(request)).catch(() => {});
@@ -175,7 +187,7 @@ export class SurfaceClient {
         }
         break;
       }
-      case 'pairing.required': this.state.pairingCode = message.code ?? ''; this.emit(); break;
+      case 'pairing.required': this.state.linkPhase = 'pairing'; this.state.pairingCode = message.code ?? ''; this.emit(); break;
       case 'pairing.approved': {
         if (message.device_id !== this.pendingId || message.token === undefined) return;
         const binding: DeviceCredentials = { endpoint: this.endpoint, deviceId: this.pendingId, token: message.token };
@@ -183,14 +195,14 @@ export class SurfaceClient {
         this.credentials = binding; this.state.pairingCode = ''; this.auth(socket, binding); break;
       }
       case 'auth.ok':
-        this.state.scopes = message.device?.scopes ?? []; this.state.connected = true; this.state.status = '已连接 · 设备授权范围'; this.emit();
+        this.state.scopes = message.device?.scopes ?? []; this.state.connected = true; this.state.linkPhase = 'ready'; this.state.status = '已连接 · 设备授权范围'; this.emit();
         if (!this.readOnly && !this.pushEnabled) this.disablePush();
         else if (this.pushToken.length > 0) this.registerPush(this.pushToken);
         this.armSpeech(g); clearInterval(this.timer); this.refresh(); this.timer = setInterval(() => { if (g === this.generation) this.refresh(); }, 15000); break;
       case 'error':
         if (this.voiceRound !== null) { const pending = this.voiceRound; this.voiceRound = null; pending.reject(new Error(message.code ?? 'request_failed')); }
         if (message.code === 'authorization_changed') { const saved = this.credentials; this.stop(); if (saved !== null) this.connect(saved.endpoint, saved); }
-        else if (message.code === 'auth_failed' || message.code === 'device_revoked') { this.disconnect(); this.state.status = '授权失效，请重新配对'; this.emit(); }
+        else if (message.code === 'auth_failed' || message.code === 'device_revoked') { this.disconnect(); this.state.linkPhase = 'revoked'; this.state.status = '授权失效，请重新配对'; this.emit(); }
         else { this.state.error = '请求未完成，请检查设备授权'; this.emit(); } break;
       case 'sync': case 'activity.created': case 'activity.updated': case 'quota.updated': this.refresh(); break;
       case 'presentation.speech':
@@ -292,10 +304,10 @@ export class SurfaceClient {
           if (g !== this.generation) return; if (!this.cache.delta(page, epoch, cursor)) throw new Error('Invalid delta'); more = page.has_more;
         } while (more);
       }
-      if (g !== this.generation) return; this.state.items = this.cache.items(); this.state.lastSync = new Date().toISOString(); this.state.status = '已同步 · 设备授权范围'; this.emit();
+      if (g !== this.generation) return; this.state.items = this.cache.items(); this.state.lastSync = new Date().toISOString(); this.state.linkPhase = 'ready'; this.state.status = '已同步 · 设备授权范围'; this.emit();
     } catch (error) {
-      if (g !== this.generation) return; this.cache.invalidate(); this.state.items = []; this.state.lastSync = ''; this.state.status = '同步未完成 · 内容已清除';
-      if (error instanceof HttpFailure && error.status !== 409) { this.disconnect(); this.state.status = '授权失效，请重新配对'; }
+      if (g !== this.generation) return; this.cache.invalidate(); this.state.items = []; this.state.lastSync = ''; this.state.linkPhase = 'reconnecting'; this.state.status = '同步未完成 · 内容已清除';
+      if (error instanceof HttpFailure && error.status !== 409) { this.disconnect(); this.state.linkPhase = 'revoked'; this.state.status = '授权失效，请重新配对'; }
       this.emit();
     } finally { if (g === this.generation) this.refreshing = false; }
   }

@@ -7,6 +7,8 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) { completionHandler(nil) }
 }
 
+enum SurfaceLinkPhase: String { case unpaired, connecting, verifying, pairing, reconnecting, ready, failed, revoked }
+
 @MainActor final class SurfaceStore: ObservableObject {
     @Published var personalArtifacts:[PersonalDeviceArtifact]=[]
     @Published var personalArtifactStatus="仅展示本人明确授予此设备的精确成果版本"
@@ -291,6 +293,7 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
     @Published var consumptionStatus = "连接后可查看 AI 消耗"
     private var consumptionRequest = 0
     private var consumptionSupported = false
+    private var mockConsumptionAvailable = false
     private var helloReceived = false
     private var legacySocketEndpoints: Set<String> = []
     private var negotiatedCapabilities = ["device_profile", "presentation_tiers"]
@@ -299,6 +302,19 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
         clearConsumption()
         guard !readonly else { consumptionStatus = "请在受信任的手机或电脑查看 AI 消耗"; return }
         guard connected else { return }
+        if isMock {
+            consumptionStatus = mockConsumptionAvailable ? "合成演示数据" : "演示中没有消耗记录"
+            if mockConsumptionAvailable {
+                let formatter = ISO8601DateFormatter()
+                func day(_ offset: Int) -> String { String(formatter.string(from: Date().addingTimeInterval(Double(offset) * 86400)).prefix(10)) }
+                consumption = ["codex", "claude", "cursor"].enumerated().map { index, tool in
+                    .object(["tool": .string(tool), "to": .string(day(1)), "days": .array((-29...0).map { offset in
+                        .object(["day": .string(day(offset)), "total_tokens": .number(Double((offset + 30) * (index + 1) * 1234)), "reference_cost_microusd": .string(String((offset + 30) * 32000))])
+                    })])
+                }
+            }
+            return
+        }
         guard consumptionSupported else { consumptionStatus = "当前网关尚不支持 AI 消耗，请更新网关"; return }
         guard scopes.contains("consumption:view") else { consumptionStatus = "尚未授权消耗，请由主人配置工作场景权限与来源"; return }
         let epoch = session, serial = consumptionRequest
@@ -314,6 +330,8 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
             consumption = []; consumptionStatus = "消耗暂不可用，请检查连接与来源授权"
         }
     }
+    var presentationReady: Bool { connected && linkPhase == .ready }
+    @Published var linkPhase: SurfaceLinkPhase = .unpaired
     @Published var status = "尚未配对"
     @Published var pairingCode: String?
     @Published var scopes: Set<String> = []
@@ -323,6 +341,7 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
     private var attentionSeen: Set<String> = []
     @Published var error: String?
     @Published var lastSync: Date?
+    @Published private(set) var lastVerifiedAt: Date?
     @Published var pushStatus = "后台提醒尚未启用"
     @Published var lastEndpoint = UserDefaults.standard.string(forKey: "octoooo.endpoint") ?? ""
     var lastAssistantTurn = ""
@@ -349,6 +368,7 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
     private var poller: Task<Void, Never>?
     private var reconnect: Task<Void, Never>?
     private var reconnectAttempt = 0
+    private var connectionDeadline: Task<Void, Never>?
     private var syncing = false
     private var session = 0
     private var credentials: DeviceCredentials?
@@ -370,8 +390,9 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
     var sources: [SyncItem] { items.filter { $0.kind == "source" } }
     var usage: [SyncItem] { items.filter { $0.kind == "usage" } }
     func mock(state: String = "calm") {
-        stop(); isMock = true; status = "合成演示 · 未连接真实来源"; connected = true
-        scopes = readonly ? ["activity:view", "quota:view"] : ["activity:view", "activity:read", "quota:view"]
+        stop(); isMock = true; status = "合成演示 · 未连接真实来源"; connected = true; linkPhase = .ready
+        scopes = readonly ? ["activity:view", "quota:view"] : ["activity:view", "activity:read", "quota:view", "consumption:view"]
+        mockConsumptionAvailable = state == "long-content" || state == "attention"
         let stamp = ISO8601DateFormatter().string(from: state == "stale" ? Date().addingTimeInterval(-600) : Date())
         items = [SyncItem(kind:"usage", id:"fixture-usage", value:.object(["provider":.string("Codex"), "account":.string("演示账号"), "window":.string("5 小时"), "value":state == "unknown" ? .null : .number(42), "observed_at":.string(stamp), "stale":.bool(state == "stale")]))]
         if state == "running" || state == "attention" {
@@ -387,7 +408,19 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
                 items.append(SyncItem(kind:"source", id:"bound-source-key", value:.object(["status":.string("running"), "title":.string("已绑定任务"), "source_observed_at":.string(stamp)])))
             }
         }
-        lastSync = Date()
+        if ["unpaired", "verifying", "pairing", "offline", "revoked"].contains(state) {
+            items = []; scopes = []; connected = false
+            linkPhase = ["unpaired":.unpaired, "verifying":.verifying, "pairing":.pairing, "offline":.reconnecting, "revoked":.revoked][state] ?? .unpaired
+            status = ["unpaired":"尚未配对", "verifying":"正在验证设备授权", "pairing":"等待主人批准配对", "offline":"连接中断 · 正在重连", "revoked":"授权已失效，请重新配对"][state] ?? "尚未配对"
+            if state == "pairing" { pairingCode = "482 719" }
+        } else if state == "empty" { items = [] }
+        else if state == "no-permission" { items = []; scopes = [] }
+        else if state == "long-content" {
+            for index in 0..<8 {
+                items.append(SyncItem(kind:"source", id:"visual-task-\(index)", value:.object(["status":.string(index % 2 == 0 ? "running" : "needs_attention"), "title":.string("跨设备界面适配与一段很长的项目任务标题，检查窄屏换行和状态完整展示 \(index + 1)"), "source_observed_at":.string(stamp)])))
+            }
+        }
+        lastSync = connected ? Date() : nil
         #if os(iOS)
         agentFixture = AgentVoiceFixture.make(state)
         if let key = agentPendingKey(scope: "global") {
@@ -405,14 +438,16 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
         #endif
     }
     func stop() {
+        lastVerifiedAt = nil
         clearPersonalSummaries();
         attentionNotice = false; attentionSeen.removeAll()
-        clearConsumption(); consumptionSupported = false
+        clearConsumption(); consumptionSupported = false; mockConsumptionAvailable = false
         _ = speechInbox.drain()
         speechCue = nil
+        connectionDeadline?.cancel(); connectionDeadline = nil
         reconnect?.cancel(); reconnect = nil
         session += 1; transport.invalidateAndCancel(); transport = URLSession(configuration: .ephemeral, delegate: NoRedirectDelegate(), delegateQueue: nil); receiver?.cancel(); poller?.cancel(); socket?.cancel(with:.goingAway, reason:nil)
-        receiver = nil; poller = nil; socket = nil; syncing = false; connected = false
+        receiver = nil; poller = nil; socket = nil; syncing = false; connected = false; linkPhase = .unpaired
         cache.invalidate(); items = []; scopes = []; pairingCode = nil; lastSync = nil
         #if os(iOS)
         agentFixture = nil
@@ -421,6 +456,7 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
     func clearPairing() async { await disablePush(clearPairing: true) }
     func disconnect() { agentConversationID = nil; pushToken = nil; stop(); credentials = nil; endpoint = nil; CredentialVault.clear(); status = "已清除本机配对" }
     func restoreIfPaired() {
+        guard socket == nil, reconnect == nil else { return }
         if CredentialVault.load() != nil { restore() }
         else { stop(); isMock = false; status = "尚未配对" }
     }
@@ -663,6 +699,10 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
             return "网关没有及时响应，请稍后再试"
         }
     }
+    func retryConnection() {
+        if let saved = credentials ?? CredentialVault.load() { connect(saved.endpoint, existing: saved) }
+        else if !lastEndpoint.isEmpty { connect(lastEndpoint) }
+    }
     func restore() {
         guard let saved = CredentialVault.load() else { stop(); isMock = false; status = "尚未配对"; return }
         connect(saved.endpoint, existing: saved)
@@ -675,16 +715,19 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
         let allowLoopback = false
         #endif
         do { endpoint = try DeviceEndpoint(text, allowLoopback: allowLoopback) }
-        catch { status = "地址无效"; self.error = "请输入 HTTPS 网关根地址"; return }
+        catch { linkPhase = .failed; status = "地址无效"; self.error = "请输入 HTTPS 网关根地址"; return }
         rememberEndpoint(text)
         credentials = existing
+        lastVerifiedAt = existing.flatMap { UserDefaults.standard.object(forKey: connectionHistoryKey($0)) as? Date }
         pendingID = existing?.deviceID ?? "apple-\(UUID().uuidString.lowercased())"
         let generation = session
         var socketURL = URLComponents(url: endpoint!.socket, resolvingAgainstBaseURL: false)!
         helloReceived = false
         if !readonly && !legacySocketEndpoints.contains(text) { socketURL.queryItems = [URLQueryItem(name: "consumption", value: "1")] }
         let task = transport.webSocketTask(with: socketURL.url!); socket = task; task.resume()
-        status = existing == nil ? "等待主人批准配对" : "正在验证设备授权"
+        linkPhase = .connecting
+        status = "正在连接网关"
+        armConnectionDeadline(generation: generation, task: task)
         receiver = Task { [weak self] in
             guard let self else { return }
             do {
@@ -703,8 +746,10 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
                     self.connect(text, existing: self.credentials)
                     return
                 }
+                self.connectionDeadline?.cancel(); self.connectionDeadline = nil
                 self.clearConsumption()
                 self.cache.invalidate(); self.items = []; self.scopes = []; self.connected = false
+                self.linkPhase = self.credentials == nil ? .failed : .reconnecting
                 self.status = "连接中断 · 正在重连"; self.poller?.cancel()
                 if self.credentials != nil {
                     let wait = min(1 << min(self.reconnectAttempt, 4), 15)
@@ -718,6 +763,30 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
             }
         }
     }
+    private func connectionHistoryKey(_ binding: DeviceCredentials) -> String {
+        "anyvia.connection.lastVerified." + binding.endpoint + "." + binding.deviceID
+    }
+
+    private func armConnectionDeadline(generation: Int, task: URLSessionWebSocketTask) {
+        connectionDeadline?.cancel()
+        connectionDeadline = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(10)) } catch { return }
+            guard let self, generation == self.session, !self.connected else { return }
+            self.receiver?.cancel(); self.receiver = nil
+            task.cancel(with: .goingAway, reason: nil); self.socket = nil
+            self.connectionDeadline = nil
+            self.linkPhase = self.credentials == nil ? .failed : .reconnecting
+            self.status = "网关暂未响应，请检查网络后重试"
+            if let saved = self.credentials {
+                self.reconnect = Task { [weak self] in
+                    do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                    guard let self, generation == self.session else { return }
+                    self.connect(saved.endpoint, existing: saved)
+                }
+            }
+        }
+    }
+
     private func send(_ object: [String:Any], task: URLSessionWebSocketTask) async throws {
         let data = try JSONSerialization.data(withJSONObject:object)
         try await task.send(.data(data))
@@ -726,6 +795,9 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
         switch value["type"].string {
         case "hello":
             helloReceived = true
+            linkPhase = credentials == nil ? .pairing : .verifying
+            status = credentials == nil ? "等待主人批准配对" : "正在验证设备授权"
+            if credentials == nil { connectionDeadline?.cancel(); connectionDeadline = nil }
             let advertised: [String]
             if case .array(let values) = value["capabilities"] { advertised = values.compactMap(\.string) } else { advertised = [] }
             consumptionSupported = !readonly && advertised.contains("consumption_v1")
@@ -734,20 +806,26 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
             do {
                 if let credentials { try await send(["type":"auth", "device_id":credentials.deviceID, "token":credentials.token, "protocol_version":"1.1.0", "capabilities":negotiatedCapabilities], task:task) }
                 else { try await send(["type":"pair.request", "device_id":pendingID, "label":readonly ? "Anyvia Apple Watch" : "Anyvia Apple", "protocol_version":"1.1.0", "capabilities":negotiatedCapabilities, "profile":["form_factor":formFactor, "occasion":"mixed", "mobility":"mobile", "presentation_cap":readonly ? "summary" : "full", "auth_class":readonly ? "weak" : "strong"]], task:task) }
-            } catch { stop(); status = "连接失败，请重试" }
+            } catch { stop(); linkPhase = .failed; status = "连接失败，请重试" }
         case "pairing.required": pairingCode = value["code"].string
         case "pairing.approved":
             guard let token = value["token"].string, let id = value["device_id"].string, id == pendingID else { return }
             let saved = DeviceCredentials(endpoint:endpointText, deviceID:id, token:token)
             do { try CredentialVault.save(saved) }
-            catch { stop(); status = "设备凭据存储不可用（\((error as NSError).code)）"; return }
-            credentials = saved; pairingCode = nil
+            catch { stop(); linkPhase = .failed; status = "设备凭据存储不可用（\((error as NSError).code)）"; return }
+            credentials = saved; pairingCode = nil; linkPhase = .verifying
+            armConnectionDeadline(generation: generation, task: task)
             do { try await send(["type":"auth", "device_id":id, "token":token, "protocol_version":"1.1.0", "capabilities":negotiatedCapabilities], task:task) }
-            catch { stop(); status = "配对已保存，请恢复本机连接" }
+            catch { stop(); linkPhase = .failed; status = "配对已保存，请恢复本机连接" }
         case "auth.ok":
+            connectionDeadline?.cancel(); connectionDeadline = nil
+            if let credentials {
+                lastVerifiedAt = Date()
+                UserDefaults.standard.set(lastVerifiedAt, forKey: connectionHistoryKey(credentials))
+            }
             reconnectAttempt = 0
             if case .array(let values) = value["device"]["scopes"] { scopes = Set(values.compactMap(\.string)) }
-            connected = true; status = "已连接 · 仅设备授权范围"
+            connected = true; linkPhase = .ready; status = "已连接 · 仅设备授权范围"
             if !readonly, !UserDefaults.standard.bool(forKey:"octoooo.push.enabled") { Task { await disablePush() } }
             else if let pushToken { Task { await registerPush(pushToken) } }
             poller?.cancel()
@@ -763,7 +841,7 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
             if ["authorization_changed", "auth_failed", "device_revoked", "scope_denied"].contains(code ?? "") {
                 let saved = credentials; stop()
                 if code == "authorization_changed", let saved { connect(saved.endpoint, existing:saved) }
-                else { agentConversationID = nil; credentials = nil; CredentialVault.clear(); status = "授权已失效，请重新配对" }
+                else { agentConversationID = nil; credentials = nil; CredentialVault.clear(); linkPhase = .revoked; status = "授权已失效，请重新配对" }
             } else { error = "请求未完成，请检查授权或重试" }
         case "activity.created":
             let activity = value["activity"]
@@ -882,13 +960,13 @@ private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unche
                 } while more
             }
             guard generation == session else { return }
-            items = cache.items; lastSync = Date(); status = "已同步 · 设备授权范围"
+            items = cache.items; lastSync = Date(); linkPhase = .ready; status = "已同步 · 设备授权范围"
         } catch {
             guard generation == session else { return }
             cache.invalidate(); items = []; lastSync = nil
             if let failure = error as? HTTPFailure, failure.status != 409 {
-                stop(); credentials = nil; CredentialVault.clear(); status = "授权失效，请重新配对"
-            } else { status = "同步未完成 · 内容已清除，请重试" }
+                stop(); credentials = nil; CredentialVault.clear(); linkPhase = .revoked; status = "授权失效，请重新配对"
+            } else { linkPhase = .reconnecting; status = "同步未完成 · 内容已清除，请重试" }
         }
     }
     func markRead(_ item: SyncItem) async { await updateReadState(item, dismiss:false) }

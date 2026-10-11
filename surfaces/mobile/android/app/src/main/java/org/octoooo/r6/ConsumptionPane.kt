@@ -1,6 +1,7 @@
 package org.octoooo.r6
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -222,19 +223,19 @@ internal fun ConsumptionPane(client: SurfaceClient, state: SurfaceState, active:
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(if (display) 56.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             if (!display) Text("消耗", style = MaterialTheme.typography.headlineLarge)
             if (state.consumption.isEmpty()) {
-                Text(state.consumptionStatus, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SurfaceStateCard(if(state.consumptionStatus.contains("读取")) "正在读取消耗" else if(state.consumptionStatus.contains("不可用")) "暂时无法读取消耗" else "还没有消耗记录",state.consumptionStatus,busy=state.consumptionStatus.contains("读取"))
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SourceChip("全部", selected == "all", "consumption-source-all") { source = "all" }
                     tools.forEach { tool -> SourceChip(toolName(tool), selected == tool, "consumption-source-$tool") { source = tool } }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Today · Token", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("今日 Token", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(tokenText(today.tokens), style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("consumption-today-token"))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Today · 金额", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("今日参考金额", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(costText(today.micro), style = MaterialTheme.typography.displaySmall, modifier = Modifier.testTag("consumption-today-money"))
                     }
                 }

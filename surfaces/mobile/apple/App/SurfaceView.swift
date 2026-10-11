@@ -11,6 +11,8 @@ struct SurfaceView: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var media = DisplayMedia()
     @StateObject private var stage = PresentationRuntime()
+    @AppStorage("anyvia.reply.autoSpeak") private var autoSpeakReplies = false
+    @AppStorage(AnyviaTheme.defaultsKey) private var appearance = "light"
     @State private var tab = SurfaceView.initialTab
     @State private var pages = SurfacePageConfig.load()
     @State private var selectedActivity = ""
@@ -18,19 +20,33 @@ struct SurfaceView: View {
     @State private var inboxMode = InboxMode.tasks
     @State private var voice = false
     @State private var inputExpanded = false
+    @State private var draftNavigation = false
+    @State private var personalPage = ""
     @State private var inputPermission = ""
     @State private var inputConsent = false
     @ObservedObject private var personalEntry=PersonalDraftEntry.shared
     @State private var entryInboxVisible=false
     @State private var idleTick = 0
+    @State private var voiceKeyboard = false
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var colorContrast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var systemTypeSize
     #else
     @State private var settings = false
     @AppStorage("presentation.watch.avatar") private var watchAvatarOn = false
     @State private var watchPoster: UIImage?
     #endif
     @AppStorage(FontStep.defaultsKey) private var fontStepRaw = 0
-    private let blue = Color(red: 0.39, green: 0.56, blue: 1)
+    private var blue: Color {
+        #if os(iOS)
+        AnyviaTheme.accent
+        #else
+        Color(red: 0.85, green: 0.57, blue: 0.44)
+        #endif
+    }
 
     private var fontStep: FontStep { FontStep(rawValue: fontStepRaw) ?? .base }
 
@@ -62,9 +78,20 @@ struct SurfaceView: View {
         }
         .tint(blue)
         .environment(\.fontStep, fontStep)
-        .dynamicTypeSize(fontStep.dynamicTypeSize)
         #if os(iOS)
-        .fullScreenCover(isPresented: $voice) { VoiceSheet(store: store, media: media, stage: stage, origin: tab.title) }
+        .dynamicTypeSize(fontStepRaw == 0 || systemTypeSize.isAccessibilitySize ? systemTypeSize : fontStep.dynamicTypeSize)
+        .environment(\.openSurfaceSettings, { tab = .settings; idleTick = 0 })
+        .preferredColorScheme(store.isMock && ProcessInfo.processInfo.arguments.contains("--ui-dark") ? .dark : (appearance == "dark" ? .dark : .light))
+        .foregroundStyle(AnyviaTheme.ink)
+        .background(AnyviaTheme.canvas)
+        #else
+        .dynamicTypeSize(fontStep.dynamicTypeSize)
+        #endif
+        #if os(iOS)
+        .sheet(isPresented: $voice) {
+            VoiceSheet(store: store, media: media, stage: stage, origin: tab.title, startsWithKeyboard: voiceKeyboard)
+        }
+        .onChange(of: voice) { _, shown in if !shown { voiceKeyboard = false } }
         .overlay(alignment: .topLeading) {
             if let frame = stage.frame, !voice {
                 Image(uiImage: frame)
@@ -109,26 +136,27 @@ struct SurfaceView: View {
         }
         .onChange(of: store.speechSerial) { _, _ in
             let batch = store.drainSpeech()
-            stage.enqueue(batch, store: store)
+            let admitted = batch.filter { $0.admittedForDevice(autoReplies: autoSpeakReplies, localReplyPlayback: voice) }
+            stage.enqueue(admitted, store: store)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             stage.stop()
         }
         .onChange(of: store.pairingCode) { _, code in
-            if code != nil { tab = .settings }
+            if code != nil && !store.isMock { tab = .settings }
         }
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
-            guard idleEnabled, media.idleSec > 0, tab != .standby, !voice, store.agentConversationID == nil else { return }
+            guard idleEnabled, media.idleSec > 0, tab != .standby, !voice, !draftNavigation, personalPage.isEmpty, store.agentConversationID == nil else { return }
             idleTick += 1
             if idleTick >= media.idleSec {
                 if visibleTabs.contains(.standby) { tab = .standby }
                 idleTick = 0
             }
         }
-        .simultaneousGesture(TapGesture().onEnded { idleTick = 0 })
+        .onChange(of: tab) { _, _ in resetNavigationIdle() }
+        .background { SurfaceInteractionObserver { resetNavigationIdle() } }
         .statusBarHidden(isPad)
         .persistentSystemOverlays(isPad ? .hidden : .automatic)
-        .defersSystemGestures(on: isPad ? .bottom : [])
         .background { if isPad { ImmersiveChrome() } }
         #endif
     }
@@ -137,6 +165,7 @@ struct SurfaceView: View {
     private static var initialTab: SurfaceTab {
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
+        if let index = args.firstIndex(of: "--tab"), args.count > index + 1, let tab = SurfaceTab(rawValue: args[index + 1]) { return tab }
         if args.contains("--scenario") || args.contains("--mock-gateway") { return .usage }
         if args.contains("--endpoint") { return .settings }
         #endif
@@ -153,14 +182,94 @@ struct SurfaceView: View {
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
-    @ViewBuilder
+    private func resetNavigationIdle() { idleTick = 0 }
+
     private var padContent: some View {
-        if isPad && horizontalSizeClass == .regular {
-            padPager
-        } else if #available(iOS 18.0, *) {
-            modernTabs
-        } else {
-            legacyTabs
+        TabView(selection: $tab) {
+            ForEach(visibleTabs, id: \.self) { item in
+                NavigationStack { tabPage(item) }
+                    .tag(item)
+                    .toolbar(.hidden, for: .tabBar)
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            bottomNavigation
+        }
+    }
+
+    private var dockPhotographic: Bool { tab == .standby }
+    private var dockStrongContrast: Bool { reduceTransparency || colorContrast == .increased }
+    private var dockInk: Color { dockPhotographic ? .white : AnyviaTheme.ink }
+    private var dockFill: Color {
+        if dockStrongContrast { return dockPhotographic ? Color.black.opacity(0.8) : AnyviaTheme.card }
+        return dockPhotographic ? Color.black.opacity(0.12) : AnyviaTheme.accent.opacity(0.035)
+    }
+    private var dockStroke: Color {
+        dockPhotographic ? Color.white.opacity(dockStrongContrast ? 0.85 : 0.60) : AnyviaTheme.muted.opacity(dockStrongContrast ? 0.8 : 0.28)
+    }
+
+    private var bottomNavigation: some View {
+        HStack(spacing: 12) {
+            Menu {
+                Section("切换页面") {
+                    ForEach(visibleTabs.filter { $0 != .settings }, id: \.self) { item in
+                        Button { leaveStandby(item) } label: {
+                            Label(item.title, systemImage: tab == item ? "checkmark" : item.symbol)
+                        }.accessibilityIdentifier("navigate-" + item.rawValue)
+                    }
+                }
+                Button { leaveStandby(.settings) } label: {
+                    Label("设置", systemImage: tab == .settings ? "checkmark" : "gearshape")
+                }.accessibilityIdentifier("navigate-settings")
+                Divider()
+                Button { voiceKeyboard = true; voice = true } label: {
+                    Label("文字输入", systemImage: "keyboard")
+                }.accessibilityIdentifier("navigation-text-input")
+            } label: {
+                HStack(spacing: 6) {
+                    Text(tab.title).lineLimit(1)
+                    Image(systemName: "chevron.up").font(.caption.weight(.semibold))
+                }
+                .font(.body.weight(.medium))
+                .padding(.horizontal, 12).frame(minWidth: 80, minHeight: 48)
+                .background(dockStrongContrast ? dockFill : .clear, in: Capsule())
+                .shadow(color: dockPhotographic ? .black.opacity(0.4) : .clear, radius: 4, y: 1)
+            }
+            .menuOrder(.fixed)
+            .accessibilityLabel("切换页面，当前" + tab.title)
+            .accessibilityHint("展开用量、事项、首页和设置等页面")
+            .accessibilityIdentifier("page-menu")
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button { voiceKeyboard = false; voice = true } label: {
+                Image(systemName: "mic")
+                    .font(.system(size: 25, weight: .regular))
+                    .frame(width: 60, height: 60)
+                    .background(dockFill, in: Circle())
+                    .overlay(Circle().strokeBorder(dockStroke, lineWidth: 1))
+            }.accessibilityLabel("问 Anyvia").accessibilityIdentifier("voice-fab")
+
+            HStack {
+                Spacer(minLength: 0)
+                if media.playing {
+                    Button(action: media.toggle) {
+                        Image(systemName: "pause.fill").frame(width: 48, height: 48)
+                            .background(dockFill, in: Circle())
+                            .overlay(Circle().strokeBorder(dockStroke, lineWidth: 1))
+                    }.accessibilityLabel("暂停背景音乐").accessibilityIdentifier("dock-pause-music")
+                }
+            }.frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.plain).foregroundStyle(dockInk)
+        .frame(maxWidth: 640)
+        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 6)
+        .frame(maxWidth: .infinity)
+        .background {
+            if dockPhotographic {
+                LinearGradient(colors: [.clear, .black.opacity(0.20), .black.opacity(0.38)], startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea(edges: .bottom)
+                    .allowsHitTesting(false)
+            }
         }
     }
 
@@ -195,59 +304,6 @@ struct SurfaceView: View {
         }
     }
 
-    private var padPager: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                TabView(selection: $tab) {
-                    ForEach(visibleTabs, id: \.self) { item in
-                        tabPage(item).tag(item)
-                    }
-                }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .ignoresSafeArea(edges: tab == .standby ? .all : [])
-                if tab != .standby {
-                    HStack(spacing: 0) {
-                        ForEach(visibleTabs.filter { $0 != .standby }, id: \.self) { item in
-                            Button(item.title) { leaveStandby(item) }
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
-                                .foregroundStyle(tab == item ? Color(red: 0.39, green: 0.56, blue: 1) : Color.secondary)
-                        }
-                    }
-                    .background(.bar)
-                }
-            }
-        }
-    }
-
-    @available(iOS 18.0, *)
-    private var modernTabs: some View {
-        TabView(selection: $tab) {
-            ForEach(visibleTabs, id: \.self) { item in
-                Tab(item.title, systemImage: item.symbol, value: item) {
-                    if item == .standby { tabPage(item) }
-                    else { NavigationStack { tabPage(item) } }
-                }
-            }
-        }
-        .tabViewStyle(.sidebarAdaptable)
-        .defaultAdaptableTabBarPlacement(.sidebar)
-        .modifier(LiquidTabChrome(media: media))
-    }
-
-    private var legacyTabs: some View {
-        TabView(selection: $tab) {
-            ForEach(visibleTabs, id: \.self) { item in
-                Group {
-                    if item == .standby { tabPage(item) }
-                    else { NavigationStack { tabPage(item) } }
-                }
-                .tabItem { Label(item.title, systemImage: item.symbol) }
-                .tag(item)
-            }
-        }
-    }
-
     private var consumptionPane: some View {
         ConsumptionPane(store: store, active: tab == .consumption && scenePhase == .active)
     }
@@ -273,20 +329,49 @@ struct SurfaceView: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("conversation-detail")
             } else {
-                VStack(spacing: 8) { personalSummaryPane
-                PersonalArtifactsPane(store:store)
-                PersonalWatchInboxPane(store:store)
-                personalInputPane
-                InboxPane(store: store, selectedActivity: $selectedActivity, mode: $inboxMode, onVoice: { voice = true })
+                InboxPane(store: store, selectedActivity: $selectedActivity, mode: $inboxMode, onVoice: { voice = true }) {
+                    Section("我的空间") {
+                        Button { personalPage = "shared" } label: { personalRow("本人共享的事项", symbol: "square.stack.3d.up") }
+                        Button { personalPage = "artifacts" } label: { personalRow("成果版本", symbol: "doc.richtext") }
+                        Button { personalPage = "watch" } label: { personalRow("手表草稿接续", symbol: "applewatch") }
+                        Button { inputExpanded = true; draftNavigation = true } label: {
+                            Label("本机草稿与任务输入", systemImage: "square.and.pencil")
+                        }.accessibilityIdentifier("personal-draft-navigation")
+                    }
+                }
+                .navigationDestination(isPresented: Binding(get: { !personalPage.isEmpty }, set: { if !$0 { personalPage = "" } })) {
+                    switch personalPage {
+                    case "shared": detailPage("共享事项", requiresConnection: true) { personalSummaryPane }
+                    case "artifacts": detailPage("成果版本", requiresConnection: true) { PersonalArtifactsPane(store: store) }
+                    default: detailPage("手表接续") { PersonalWatchInboxPane(store: store) }
+                    }
+                }
+                .navigationDestination(isPresented: $draftNavigation) {
+                    detailPage("本机草稿") { personalInputPane }
                 }
             }
         }
     }
 
+    private func personalRow(_ title: String, symbol: String) -> some View {
+        HStack { Label(title, systemImage: symbol); Spacer(); Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary) }
+            .foregroundStyle(.primary).contentShape(Rectangle())
+    }
+
+    private func detailPage<Content: View>(_ title: String, requiresConnection: Bool = false, @ViewBuilder content: () -> Content) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if requiresConnection && !store.presentationReady { SurfaceConnectionPanel(store: store) }
+                else { content().frame(maxWidth: .infinity, alignment: .leading).padding(20)
+                    .background(AnyviaTheme.card, in: RoundedRectangle(cornerRadius: 22)) }
+            }.padding(20).frame(maxWidth: 800).frame(maxWidth: .infinity)
+        }.background(AnyviaTheme.canvas).navigationTitle(title)
+    }
+
     private func openPersonalEntry(){
         guard scenePhase == .active,let request=personalEntry.pending else{return}
         voice=false;store.agentConversationID=nil;entryInboxVisible=true;tab = .inbox
-        inputExpanded=personalEntry.opensDraft;inputConsent=false;inputPermission="";idleTick=0
+        inputExpanded=personalEntry.opensDraft;draftNavigation=personalEntry.opensDraft;inputConsent=false;inputPermission="";idleTick=0
         store.refreshPersonalSummaries()
         personalEntry.consume(request)
     }
@@ -452,23 +537,7 @@ private final class ImmersiveController: UIViewController {
     }
 }
 
-private struct LiquidTabChrome: ViewModifier {
-    @ObservedObject var media: DisplayMedia
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            if media.hasNowPlaying {
-                content
-                    .tabBarMinimizeBehavior(.onScrollDown)
-                    .tabViewBottomAccessory { MusicAccessory(media: media) }
-            } else {
-                content.tabBarMinimizeBehavior(.onScrollDown)
-            }
-        } else {
-            content
-        }
-    }
-}
+
 #endif
 
 #if os(iOS)
@@ -666,22 +735,30 @@ private struct ConsumptionPane: View {
         let today = series.last ?? ConsumptionDay(day: "", tokens: nil, micro: nil)
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text("消耗").font(.largeTitle.weight(.semibold))
-                if store.consumption.isEmpty {
-                    Text(store.consumptionStatus).font(.body).foregroundStyle(.secondary)
+                if !store.presentationReady {
+                    SurfaceConnectionPanel(store: store)
+                } else if !store.scopes.contains("consumption:view") {
+                    SurfacePermissionPanel(subject: "消耗")
+                } else if store.consumption.isEmpty {
+                    SurfaceStateCard(symbol: "chart.xyaxis.line", title: store.consumptionStatus.contains("读取") ? "正在读取消耗" : (store.consumptionStatus.contains("不可用") ? "暂时无法读取消耗" : "还没有消耗记录"), detail: store.consumptionStatus, busy: store.consumptionStatus.contains("读取"))
                 } else {
-                    HStack(spacing: 8) {
-                        sourceChip("全部", "all", selected)
-                        ForEach(tools, id: \.self) { tool in sourceChip(name(tool), tool, selected) }
+                    ConnectionStatus(store: store)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            sourceChip("全部", "all", selected)
+                            ForEach(tools, id: \.self) { tool in sourceChip(name(tool), tool, selected) }
+                        }
                     }
                     HStack(alignment: .top, spacing: 28) {
-                        figure("Today · Token", count(today.tokens), "consumption-today-token")
-                        figure("Today · 金额", money(today.micro), "consumption-today-money")
+                        figure("今日 Token", count(today.tokens), "consumption-today-token")
+                        figure("今日参考金额", money(today.micro), "consumption-today-money")
                     }
                     ConsumptionPlot(series: series)
                 }
             }.padding(24).frame(maxWidth: 980, alignment: .leading).frame(maxWidth: .infinity)
         }
+        .background(AnyviaTheme.canvas)
+        .navigationTitle("消耗")
         .accessibilityIdentifier("consumption-page")
         .task(id: "\(active):\(store.connected)") {
             guard active else { store.clearConsumption(); return }

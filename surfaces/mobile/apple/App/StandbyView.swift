@@ -31,15 +31,41 @@ struct StandbyView: View {
             let canvas = StandbyCanvas(size: geo.size, cutout: cutout)
             let usage = DisplayAmbient.saverRows(UsageBoard.cards(store.usage), limit: fontStep.rowLimit(canvas.usageLimit))
             let tasks = DisplayAmbient.lockTasks(store.sources, limit: fontStep.rowLimit(canvas.taskLimit))
-            ZStack {
-                background
-                VStack(spacing: 0) {
+            Group {
+                if UIDevice.current.userInterfaceIdiom == .phone {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 24) {
+                            timepiece(canvas)
+                            if !store.presentationReady {
+                                SurfaceConnectionPanel(store: store).environment(\.colorScheme, .dark)
+                            } else if !minimalOn {
+                                usagePanel(canvas, usage: usage)
+                                taskPanel(tasks, compact: true, hug: true)
+                            }
+                        }
+                        .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } else if !store.presentationReady {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 28) {
+                            timepiece(canvas)
+                            SurfaceConnectionPanel(store: store).environment(\.colorScheme, .dark)
+                                .frame(maxWidth: 560, alignment: .leading)
+                        }.padding(32).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } else {
                     lockBoard(canvas: canvas, usage: usage, tasks: tasks)
-                    dock(canvas)
                 }
             }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .background {
+                GeometryReader { backdrop in
+                    background.frame(width: backdrop.size.width, height: backdrop.size.height).clipped()
+                }.ignoresSafeArea()
+            }
         }
-        .ignoresSafeArea()
+        .navigationBarHiddenCompat()
         .task(id: media.photos.count) {
             guard photographic, media.photos.count > 1 else { return }
             while !Task.isCancelled {
@@ -106,7 +132,7 @@ struct StandbyView: View {
                         .frame(maxHeight: .infinity, alignment: .topLeading)
                     Spacer(minLength: canvas.artGap)
                     if showTasks {
-                        taskPanel(tasks, compact: canvas.wide)
+                        taskPanel(tasks, compact: canvas.wide, hug: true)
                             .frame(width: canvas.taskWidth)
                             .frame(maxHeight: .infinity, alignment: .topLeading)
                     }
@@ -139,7 +165,7 @@ struct StandbyView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     timepiece(canvas)
                     if !minimalOn { usagePanel(canvas, usage: usage) }
-                    if showTasks { taskPanel(tasks, compact: true) }
+                    if showTasks { taskPanel(tasks, compact: true, hug: true) }
                     Spacer(minLength: 0)
                 }
             }
@@ -211,18 +237,7 @@ struct StandbyView: View {
                         .foregroundStyle(photographic ? Color.white.opacity(0.84) : Color.white.opacity(0.72))
                         .accessibilityIdentifier("lock-meta")
                 }
-                if !store.connected && !store.isMock {
-                    Button(action: onOpenSettings) {
-                        Text(store.pairingCode.map { "配对码 \($0)" } ?? store.status)
-                            .font(.subheadline)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                    }
-                    .buttonStyle(.plain)
-                    .anyviaGlass(cornerRadius: 16, interactive: true)
-                    .padding(.top, 8)
-                    .accessibilityIdentifier("lock-pair")
-                }
+
             }
         }
         .onTapGesture(perform: onOpenUsage)
@@ -290,7 +305,7 @@ struct StandbyView: View {
                 .foregroundStyle(meta)
                 .padding(.bottom, 4)
             if tasks.isEmpty {
-                Text("暂无进行中事项").font(.subheadline).foregroundStyle(meta)
+                Text(store.connected ? "暂无进行中事项" : "连接后显示已授权事项").font(.subheadline).foregroundStyle(meta)
             } else {
                 ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
                     if index > 0 { Divider().opacity(0.22) }
@@ -302,7 +317,7 @@ struct StandbyView: View {
         .padding(compact ? 16 : 20)
         .frame(maxWidth: .infinity, maxHeight: hug ? nil : .infinity, alignment: .topLeading)
         .fixedSize(horizontal: false, vertical: hug)
-        .anyviaGlass(cornerRadius: 22, interactive: true)
+        .background(Color.black.opacity(0.24), in: RoundedRectangle(cornerRadius: 22))
         .onTapGesture(perform: onOpenTasks)
         .accessibilityIdentifier("lock-tasks")
     }

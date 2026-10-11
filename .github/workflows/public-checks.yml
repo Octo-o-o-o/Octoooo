@@ -27,7 +27,7 @@ jobs:
           version: 11.20.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: docker build -t "$ANYVIA_AVATAR_DECODER_IMAGE" tools/avatar-decoder
+      - run: python3 scripts/docker/build.py avatar-decoder --tag "$ANYVIA_AVATAR_DECODER_IMAGE"
       - run: python3 scripts/r6-isolated.py pnpm gate:full
       - run: python3 scripts/r6-isolated.py pnpm test:architecture-package
       - run: python3 scripts/r6-isolated.py pnpm test:delivery

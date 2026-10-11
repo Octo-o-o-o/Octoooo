@@ -292,6 +292,11 @@ final class DisplayMedia: ObservableObject {
         persist()
     }
 
+    func setReplySpeaking(_ speaking: Bool) {
+        if speaking { pause() }
+        else if wantPlay && AudioCoordinator.shared.shouldResumeMusic { play() }
+    }
+
     func setRecording(_ recording: Bool) {
         if recording {
             AudioCoordinator.shared.claim(.recording)
