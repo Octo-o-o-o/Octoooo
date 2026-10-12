@@ -1,0 +1,13 @@
+diff --git a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/WebPageProxy.cpp
+--- a/Source/WebKit/UIProcess/WebPageProxy.cpp
++++ b/Source/WebKit/UIProcess/WebPageProxy.cpp
+@@ -3227,7 +3227,9 @@ void WebPageProxy::setOrientationOverride(std::optional<int>&& angle)
+     auto deviceOrientation = toScreenOrientationType(m_deviceOrientationOverride.value_or(0));
+     if (m_screenOrientationManager)
+         m_screenOrientationManager->setCurrentOrientation(deviceOrientation);
++#if ENABLE(ORIENTATION_EVENTS)
+     m_legacyMainFrameProcess->send(Messages::WebPage::SetDeviceOrientation(m_deviceOrientationOverride.value_or(0)), webPageIDInMainFrameProcess());
++#endif
+ }
+ 
+ std::optional<bool> WebPageProxy::permissionForAutomation(const String& origin, const String& permission) const
