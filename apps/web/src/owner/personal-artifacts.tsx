@@ -1,4 +1,4 @@
-import {useEffect,useId,useRef,useState} from "react";
+import {useEffect,useId,useLayoutEffect,useRef,useState} from "react";
 import type {PersonalArtifact,PersonalArtifactVersion,PersonalAttachment,PersonalVaultStatus,PersonalWriteBoundary} from "@anyvia/contracts/types";
 import type {OwnerClient} from "./client.js";
 import {usePersonalWorkspace,workspaceLifetime} from "./personal-workspace.js";
@@ -25,7 +25,8 @@ function ArtifactScope({client,status,spaceId,onOpenCase,onOpenAttachments}:{cli
   const [deleting,setDeleting]=useState(false),[sourceCase,setSourceCase]=useState(""),[outputs,setOutputs]=useState<AgentOutput[]>([]),[instruction,setInstruction]=useState(""),[revisionPending,setRevisionPending]=useState(false);
   const [revisionDraft,setRevisionDraft]=useState<RevisionResult|null>(null),[usageConsent,setUsageConsent]=useState(false),[revisionSent,setRevisionSent]=useState(false);
   const revisionRequest=useRef(crypto.randomUUID());
-  useEffect(()=>{revisionRequest.current=crypto.randomUUID();setRevisionPending(false);setRevisionDraft(null);setUsageConsent(false);setRevisionSent(false);setInstruction("");},[selected?.id]);
+  // 在绘制前重置版本绑定状态，避免迟到的被动 effect 清空新输入或短暂保留旧版本授权。
+  useLayoutEffect(()=>{revisionRequest.current=crypto.randomUUID();setRevisionPending(false);setRevisionDraft(null);setUsageConsent(false);setRevisionSent(false);setInstruction("");},[selected?.id]);
   const appliedFilter=useRef<Record<string,string>>({});
   const versionSelect=useId();
   const generation=useRef(0),controller=useRef<AbortController|null>(null),urls=useRef(new Set<string>()),input=useRef<HTMLInputElement>(null);
