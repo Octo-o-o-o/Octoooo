@@ -1,20 +1,38 @@
 import type {BackupHttp} from '../apps/gateway/src/backup-cloud/http.js';
 import type {BackupOAuth} from '../apps/gateway/src/backup-cloud/oauth.js';
 import type {BackupUploadCheckpoint} from '../apps/gateway/src/backup-cloud/types.js';
-import {rmSync,readFileSync,writeFileSync} from 'node:fs';
+import {rmSync,readFileSync,writeFileSync,existsSync,readdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {expect,it} from 'vitest';
 import {mkdtempSync} from '../apps/gateway/src/windows-private-fs.js';
-import {writePrivateFileExclusive} from '../apps/gateway/src/private-fs.js';
+import {writePrivateFileExclusive,assertSafeWritableFile} from '../apps/gateway/src/private-fs.js';
 import {Store} from '../apps/gateway/src/store.js';
 import {PersonalVault} from '../apps/gateway/src/adapters/sqlite/personal-vault.js';
-import {createBackup,verifyBackup} from '../apps/gateway/src/backup.js';
+import {createBackup,verifyBackup,prepareRestore} from '../apps/gateway/src/backup.js';
 import {sealBackup,openBackup} from '../apps/gateway/src/backup-cloud/envelope.js';
 import {PersonalCloudBackup} from '../apps/gateway/src/backup-cloud/service.js';
 import {BackupJournal} from '../apps/gateway/src/backup-cloud/journal.js';
 import {checkedBackupUrl,isPublicBackupAddress} from '../apps/gateway/src/backup-cloud/http.js';
 const phrase='public fixture recovery phrase unrelated to credentials';
+it('限制水位不匹配拒绝恢复，保留私有隔离副本且不向原 WAL 快照写入 sidecar',async()=>{
+ const f=await fixture();
+ try {
+  const source=await f.snapshot(join(f.dir,'snapshot')), output=join(f.dir,'rejected-restore');
+  const before=readdirSync(source.directory).sort();
+  const bytes=readFileSync(join(source.directory,'octoooo.sqlite'));
+  let failure:unknown;try{prepareRestore(source.directory,output,1);}catch(error){failure=error;}
+  expect(failure).toBeInstanceOf(AggregateError);
+  expect(String((failure as AggregateError).cause)).toContain('外部限制水位不匹配');
+  // canonical 清理采用 fail-closed 留存：未准备成功的副本不能成为恢复入口。
+  expect(existsSync(output)).toBe(true);
+  expect(existsSync(join(output,'restore.json'))).toBe(false);
+  expect(assertSafeWritableFile(join(output,'octoooo.sqlite')).isFile()).toBe(true);
+  expect(readdirSync(source.directory).sort()).toEqual(before);
+  expect(readFileSync(join(source.directory,'octoooo.sqlite'))).toEqual(bytes);
+  expect(verifyBackup(source.directory).status).toBe('verified');
+ } finally { f.close(); }
+},60000);
 async function fixture(){const dir=mkdtempSync(join(tmpdir(),'anyvia-cloud-backup-')),db=join(dir,'state.sqlite'),store=new Store(db),vault=new PersonalVault(store.database);writePrivateFileExclusive(join(dir,'.env'),'\n');writePrivateFileExclusive(join(dir,'events.jsonl'),'');await vault.initialize(phrase);const env={DOTENV_CONFIG_PATH:join(dir,'.env'),OCTO_DB_PATH:db,OCTO_EVENT_LOG:join(dir,'events.jsonl')};return {dir,store,vault,async snapshot(root:string){const value=await createBackup({...env,OCTO_BACKUP_DIR:root},process.cwd());return {directory:value.backup,dataSnapshotAt:value.dataSnapshotAt};},close(){vault.dispose();store.close();rmSync(dir,{recursive:true,force:true});}};}
 it('UPGRADE.T07.901 cloud envelope authenticates before extraction and rejects wrong phrase or modified ciphertext',async()=>{const f=await fixture();try{const source=await f.snapshot(join(f.dir,'snapshot')),archive=join(f.dir,'sealed.avb'),signal=new AbortController().signal;const sealed=await sealBackup(source.directory,archive,phrase,16*1024*1024,signal,()=>{});expect(sealed.bytes).toBeGreaterThan(64);expect(readFileSync(archive).includes(Buffer.from('octoooo.sqlite'))).toBe(false);await expect(openBackup(archive,join(f.dir,'wrong'),'wrong but long enough',16*1024*1024,signal,()=>{})).rejects.toThrow(/口令|损坏/);await openBackup(archive,join(f.dir,'opened'),phrase,16*1024*1024,signal,()=>{});expect(verifyBackup(join(f.dir,'opened')).status).toBe('verified');const bytes=readFileSync(archive);bytes[bytes.length-20]=bytes[bytes.length-20]!^1;writeFileSync(archive,bytes);await expect(openBackup(archive,join(f.dir,'changed'),phrase,16*1024*1024,signal,()=>{})).rejects.toThrow(/口令|损坏/);}finally{f.close();}},60000);
 it('UPGRADE.T07.902 directory cloud-backup service performs encrypted closed snapshot, full reread verification and quarantined restore',async()=>{const f=await fixture();let service:PersonalCloudBackup|undefined;try{service=new PersonalCloudBackup({root:join(f.dir,'control'),profiles:[{id:'local',label:'fixture export',provider:'directory',directory:join(f.dir,'export'),maxBytes:16*1024*1024,maxTotalBytes:64*1024*1024,retentionCount:1}]},{boundary:()=>({nodeId:'fixture',epoch:'1',restrictionSequence:0,restrictionObservedAt:123456}),snapshot:f.snapshot});const job=await service.start('local',phrase),done=await service.settled(job.id);expect(done.phase).toBe('available');const catalog=await service.catalog('local');expect(catalog).toHaveLength(1);expect(catalog[0]!.dataSnapshotAt).toBeGreaterThan(0);const restore=await service.start('local',phrase,catalog[0]!.id),restored=await service.settled(restore.id);expect(restored.phase).toBe('prepared');const copy=new Store(join(restored.preparedDirectory!,'octoooo.sqlite')),rv=new PersonalVault(copy.database);try{expect(rv.status().restoreQuarantined).toBe(true);expect(rv.status().state).toBe('locked');}finally{rv.dispose();copy.close();}expect(f.vault.status().restoreQuarantined).toBe(false);}finally{await service?.close();f.close();}},60000);
