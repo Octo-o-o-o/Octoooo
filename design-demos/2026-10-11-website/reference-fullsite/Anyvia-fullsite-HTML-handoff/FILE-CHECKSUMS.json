@@ -11,8 +11,8 @@
   },
   {
     "file": "app.js",
-    "bytes": 4641,
-    "sha256": "9d84fd540c49d476da0383de8b4f7893af3598ffdafe98fcb5fe5785b8e6d42f"
+    "bytes": 4653,
+    "sha256": "9fc8bb9a20ef0932a23fdff24335228b4aa160a4251f64e08460fdd50eb76c03"
   },
   {
     "file": "assets/art/01-hero.png",
@@ -156,8 +156,8 @@
   },
   {
     "file": "index.html",
-    "bytes": 4366088,
-    "sha256": "97dd346c9a24713203bbadd66238c359e602dadf560bf03a2987905ca15ced50"
+    "bytes": 4366150,
+    "sha256": "e84055792f8a607f68686d8e134f72c54ff20b7d3f375b5e79a2734cd1d23a83"
   },
   {
     "file": "qa/font-report.json",
@@ -231,8 +231,8 @@
   },
   {
     "file": "scripts/qa-interactions.cjs",
-    "bytes": 9397,
-    "sha256": "7b7aa4842149e1471cba1ebb874c339d77ad93c7d5002faa431f4a272d651495"
+    "bytes": 9757,
+    "sha256": "8257317b212f9dd6995133b95885c70f0e0cb5652bfeb55ee0cfa2caa15c807e"
   },
   {
     "file": "scripts/subset_fonts.py",

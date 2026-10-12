@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /* No browser or third-party packages. This is a focused DOM-stub logic test,
  * not a layout, native dialog, screen-reader, or real-browser certification. */
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const assert = require('node:assert/strict');
+async function main() {
+const fs = (await import('node:fs')).default;
+const path = (await import('node:path')).default;
+const vm = (await import('node:vm')).default;
+const assert = (await import('node:assert/strict')).default;
 const root = path.resolve(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'editable.html'), 'utf8');
@@ -58,8 +59,8 @@ function harness(nativeDialog = true) {
   for (const m of html.matchAll(/<button[^>]*data-event="(\d+)"[^>]*aria-pressed="(true|false)"[^>]*>/g)) {
     events.push(new Element({dataset:{event:m[1]},attrs:{'aria-pressed':m[2]}}));
   }
-  for (const m of html.matchAll(/<[^>]+\bdata-review(?:\s|>)/g)) triggers.push(new Element());
-  for (const m of html.matchAll(/<a[^>]+href="#connection-details"[^>]*>/g)) links.push(new Element());
+  Array.from(html.matchAll(/<[^>]+\bdata-review(?:\s|>)/g)).forEach(() => triggers.push(new Element()));
+  Array.from(html.matchAll(/<a[^>]+href="#connection-details"[^>]*>/g)).forEach(() => links.push(new Element()));
   assert.equal(events.length,4); assert.equal(triggers.length,1); assert(links.length);
   ids['record-actions'].hidden = true;
   if (nativeDialog) {
@@ -175,3 +176,6 @@ check('fallback dialog open/close attributes and focus restoration',()=>{
 });
 check('no network, message transmission, or real authorization invoked',()=>assert.equal(h.networkCalls(),0));
 console.log(`\n${tests} focused interaction checks passed. Native browser behavior and rendering remain untested.`);
+
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });
