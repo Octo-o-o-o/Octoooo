@@ -24,7 +24,7 @@ Windows 目标用全套 Source、Tools、WebKitLibraries。若使用稀疏检出
 
 Blob 数据仅由当前页面媒体资源加载器读取，保留 CSP、origin 和分区检查。内存流有 64 MiB 上限，不缓存，不落明文临时文件。MF 使用真正的内存 ByteStream；每代会话独立，取消后拒绝旧回调，启动截止时间一直保留至成功的真实 MESessionStarted。真实失败状态进入错误和释放流程。
 
-固定 Playwright bootstrap 在 Windows 桌面目标上无条件发送移动端方向事件 IPC，而接收端和生成消息均由 `ENABLE(ORIENTATION_EVENTS)` 控制。应用 `webkit-win-orientation-ipc-capability.patch`，让发送端遵循同一现有能力开关；仍保留屏幕方向管理器更新，不启用桌面原本禁用的移动事件，也不涉及媒体或安全断言。
+固定 Playwright bootstrap 在 Windows 桌面目标上无条件发送移动端方向事件 IPC，并在新页面初始化时调用该移动功能，而接收端、生成消息和 WebCore API 均由 `ENABLE(ORIENTATION_EVENTS)` 控制。应用 `webkit-win-orientation-ipc-capability.patch`，让发送端和初始化调用遵循同一现有能力开关；仍保留屏幕方向管理器更新，不启用桌面原本禁用的移动事件，也不涉及媒体或安全断言。
 
 Windows 构建使用原生 MSWin32 Perl 5.42.2，并通过 `PERL_EXECUTABLE` 显式选择；MSYS Perl 会保留 CRLF 中的回车，造成 IDL 路径无效。设置 `WK_USE_CCACHE=NO`，清空 C/C++ compiler launcher；本机便携工具附带的 ccache 曾返回成功却未生成 Skia 对象。序列化生成器的完整命令在此绝对路径下超过 Windows 32767 字符限制；保存原始 argv 和全部 307 个输入哈希，由同一 Python 解释器读取参数清单、设置相同工作目录和脚本搜索路径，再运行未修改的生成器。仅缩短隔离构建目录内的生成命令，所有输入、输出位置及失败退出码必须保留。
 

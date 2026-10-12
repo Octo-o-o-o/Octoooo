@@ -11,3 +11,17 @@ diff --git a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/
  }
  
  std::optional<bool> WebPageProxy::permissionForAutomation(const String& origin, const String& permission) const
+diff --git a/Source/WebKit/WebProcess/WebPage/WebPage.cpp b/Source/WebKit/WebProcess/WebPage/WebPage.cpp
+--- a/Source/WebKit/WebProcess/WebPage/WebPage.cpp
++++ b/Source/WebKit/WebProcess/WebPage/WebPage.cpp
+@@ -1276,8 +1276,10 @@ WebPage::WebPage(PageIdentifier pageID, WebPageCreationParameters&& parameters)
+     setLinkDecorationFilteringData(WTF::move(parameters.linkDecorationFilteringData));
+     setAllowedQueryParametersForAdvancedPrivacyProtections(WTF::move(parameters.allowedQueryParametersForAdvancedPrivacyProtections));
+ #endif
++#if ENABLE(ORIENTATION_EVENTS)
+     if (parameters.deviceOrientationOverride)
+         page->setOverrideOrientation(parameters.deviceOrientationOverride);
++#endif
+     // For popup windows WebPage::Show() maybe called in the next lines from the constructor,
+     // at which point the page is not in the WebProcess's map yet and it is not safe to
+     // dispatch nested message loop and receive IPC messages. To mitigate that, the actual
