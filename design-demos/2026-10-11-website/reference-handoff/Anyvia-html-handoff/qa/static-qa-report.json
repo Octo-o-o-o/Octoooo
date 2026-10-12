@@ -1,0 +1,26 @@
+{
+  "type": "Static artifact checks only; browser render blocked by environment",
+  "desktop_canvas_css_pixels": [
+    1440,
+    2000
+  ],
+  "unique_ids": true,
+  "all_anchor_targets_exist": true,
+  "anchors": [
+    "#main-content",
+    "#main-content",
+    "#familiar-agents",
+    "#avatar-day",
+    "#connect-anywhere",
+    "#avatar-day"
+  ],
+  "all_images_embedded": true,
+  "all_images_have_alt": true,
+  "font_faces_embedded": true,
+  "external_urls": [],
+  "missing_visible_font_characters": [],
+  "script_external_requests": false,
+  "duplicate_ids": 0,
+  "browser_verification": "NOT COMPLETED: both normal and approved escalated Chromium launch failed with OS socket permission error. Cloud browser cannot open file URLs, and its host cannot reach the local HTTP preview. No HTML-render screenshot is included or claimed.",
+  "hash_sha256": "f04d22770e37d0d3673be76a3aaa28bde23724479aa71dfbab49805954c550fa"
+}

@@ -1,0 +1,11 @@
+{
+  "first_section_html_sha256": "99bc2cd460dccc04148b6df0f8fc36854b92dea37b4bfaac071909a4970152b5",
+  "first_css_sha256": "3ecdd8711d6f539a92c16c47fc886ead38faf4634bcc29c3dce761d67da772d7",
+  "first_mobile_css_sha256": "c722220fa7a2eccd4cc6eeb6bc0b601ca6be746556c89ed68be9ef7d93a27f94",
+  "font_sha256": {
+    "AnyviaCN-Regular.woff": "a3b493ad2a76a3132486ce13154f1193509ac0fb94c8800fb87cc08cbf2d2f2c",
+    "AnyviaLatin-Bold.woff": "d0358cc70be3f29cfb14587b623a5ba428c90a177fdef6a7f35d740ec92e0e13",
+    "AnyviaCN-Bold.woff": "dc073600ed1d6108076687afe9bce885732bb1de86f9e171ba91ec8bc8e57cdb",
+    "AnyviaLatin-Regular.woff": "2567ec2312314296c5e1ee5d0811656bbda76a9a679b793f59e795b646875fd6"
+  }
+}

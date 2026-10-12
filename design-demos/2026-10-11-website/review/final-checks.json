@@ -1,0 +1,161 @@
+{
+  "checks": [
+    {
+      "check": "HTTP ready",
+      "passed": true
+    },
+    {
+      "check": "no overflow 1440",
+      "passed": true
+    },
+    {
+      "check": "two connection and execution explanations 1440",
+      "passed": true
+    },
+    {
+      "check": "no overflow 1024",
+      "passed": true
+    },
+    {
+      "check": "two connection and execution explanations 1024",
+      "passed": true
+    },
+    {
+      "check": "no overflow 768",
+      "passed": true
+    },
+    {
+      "check": "two connection and execution explanations 768",
+      "passed": true
+    },
+    {
+      "check": "no overflow 390",
+      "passed": true
+    },
+    {
+      "check": "two connection and execution explanations 390",
+      "passed": true
+    },
+    {
+      "check": "no overflow 320",
+      "passed": true
+    },
+    {
+      "check": "two connection and execution explanations 320",
+      "passed": true
+    },
+    {
+      "check": "all four agents and icons",
+      "passed": true
+    },
+    {
+      "check": "broader ecosystem",
+      "passed": true
+    },
+    {
+      "check": "whole story initially visible",
+      "passed": true
+    },
+    {
+      "check": "record 0",
+      "passed": true
+    },
+    {
+      "check": "record 1",
+      "passed": true
+    },
+    {
+      "check": "record 2",
+      "passed": true
+    },
+    {
+      "check": "record 3",
+      "passed": true
+    },
+    {
+      "check": "decision agree",
+      "passed": true
+    },
+    {
+      "check": "decision reject",
+      "passed": true
+    },
+    {
+      "check": "decision modify",
+      "passed": true
+    },
+    {
+      "check": "decision actions disappear for nondecision",
+      "passed": true
+    },
+    {
+      "check": "connection link reveals conditions",
+      "passed": true
+    },
+    {
+      "check": "review dialog opens",
+      "passed": true
+    },
+    {
+      "check": "escape closes dialog",
+      "passed": true
+    },
+    {
+      "check": "anchor targets",
+      "passed": true
+    },
+    {
+      "check": "200% zoom no overflow",
+      "passed": true
+    },
+    {
+      "check": "no autoplay animation",
+      "passed": true
+    },
+    {
+      "check": "offline icons",
+      "passed": true
+    },
+    {
+      "check": "no JS still has core story and remote relation",
+      "passed": true
+    },
+    {
+      "check": "five device classes",
+      "passed": true
+    },
+    {
+      "check": "connected devices path",
+      "passed": true
+    },
+    {
+      "check": "privacy expands",
+      "passed": true
+    },
+    {
+      "check": "FAQ expanded",
+      "passed": true
+    },
+    {
+      "check": "FAQ expanded",
+      "passed": true
+    },
+    {
+      "check": "FAQ expanded",
+      "passed": true
+    },
+    {
+      "check": "FAQ expanded",
+      "passed": true
+    },
+    {
+      "check": "FAQ expanded",
+      "passed": true
+    },
+    {
+      "check": "browser errors",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

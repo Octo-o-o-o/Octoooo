@@ -1,0 +1,153 @@
+{
+  "coordinate_system": "Pixel coordinates on the named source; rectangles [left, top, right, bottom]. All rendered text is HTML.",
+  "assets": [
+    {
+      "file": "assets/art/01-hero.png",
+      "source": "html-handoff/assets/folio-clean.png",
+      "operation": "copied text-free artwork unchanged",
+      "text_in_image": false
+    },
+    {
+      "file": "assets/art/agent-and-scene-icons.png",
+      "source": "html-handoff/assets/agent-and-scene-icons.png",
+      "operation": "copied text-free artwork unchanged",
+      "text_in_image": false
+    },
+    {
+      "file": "assets/art/paper-grain.png",
+      "source": "html-handoff/assets/paper-texture-hero.png",
+      "operation": "copied text-free artwork unchanged",
+      "text_in_image": false
+    },
+    {
+      "file": "assets/art/05-reach.png",
+      "source": "fullsite-imagegen/05-reach-art-clean.png",
+      "operation": "copied text-free artwork unchanged",
+      "text_in_image": false
+    },
+    {
+      "file": "assets/art/06-privacy.png",
+      "source": "fullsite-imagegen/06-privacy-art-clean.png",
+      "operation": "copied text-free artwork unchanged",
+      "text_in_image": false
+    },
+    {
+      "file": "assets/art/04-memory.png",
+      "source": "region-designs/Anyvia-region-04-memory-clean.png",
+      "bounds": [
+        80,
+        145,
+        830,
+        815
+      ],
+      "operation": "crop only",
+      "text_in_image": false
+    },
+    {
+      "file": "assets/art/03-story-paper.png",
+      "source": "region-designs/Anyvia-region-03-story-clean.png",
+      "bounds": [
+        824,
+        313,
+        1439,
+        909
+      ],
+      "operation": "crop only; archived art source",
+      "text_in_image": false
+    },
+    {
+      "file": "assets/art/story-paper-grain.png",
+      "source": "region-designs/Anyvia-region-03-story-clean.png",
+      "bounds": [
+        935,
+        420,
+        1105,
+        555
+      ],
+      "operation": "crop only; texture for live responsive record",
+      "text_in_image": false
+    },
+    {
+      "file": "assets/art/story-paper-corner.png",
+      "source": "region-designs/Anyvia-region-03-story-clean.png",
+      "bounds": [
+        1120,
+        787,
+        1439,
+        909
+      ],
+      "operation": "crop only; decorative curled paper corner",
+      "text_in_image": false
+    },
+    {
+      "file": "assets/art/02-agents.svg",
+      "source": "uploaded-v6/dist/v6.html .paper-flow",
+      "operation": "native vector copied; no rasterized logos or text"
+    }
+  ],
+  "references": [
+    {
+      "file": "references/01-opening.png",
+      "size": [
+        1440,
+        1000
+      ],
+      "library_id": "libfile_2a4f34e773a48191b02db6c9ab9fbd5a",
+      "type": "imagegen visual reference; not a browser screenshot"
+    },
+    {
+      "file": "references/02-agents.png",
+      "size": [
+        1440,
+        1000
+      ],
+      "library_id": "libfile_84f4649e4ecc8191af7e85c04ba7bddf",
+      "type": "imagegen visual reference; not a browser screenshot"
+    },
+    {
+      "file": "references/03-story.png",
+      "size": [
+        1440,
+        1000
+      ],
+      "library_id": "libfile_8ca8e6cd64708191afcc4fae180f489c",
+      "type": "imagegen visual reference; not a browser screenshot"
+    },
+    {
+      "file": "references/04-memory.png",
+      "size": [
+        1440,
+        1000
+      ],
+      "library_id": "libfile_2c723c8110008191a2733fa8495a25da",
+      "type": "imagegen visual reference; not a browser screenshot"
+    },
+    {
+      "file": "references/05-reach.png",
+      "size": [
+        1440,
+        1000
+      ],
+      "library_id": "libfile_c395ab619e64819192ef841bfb621120",
+      "type": "imagegen visual reference; not a browser screenshot"
+    },
+    {
+      "file": "references/06-privacy.png",
+      "size": [
+        1440,
+        1000
+      ],
+      "library_id": "libfile_7ec10d950aac8191a3c2db50de1d812f",
+      "type": "imagegen visual reference; not a browser screenshot"
+    },
+    {
+      "file": "references/07-ending.png",
+      "size": [
+        1440,
+        1000
+      ],
+      "library_id": "libfile_24e3bb4a1b0881918f0fcbe9b9ac0bcc",
+      "type": "imagegen visual reference; not a browser screenshot"
+    }
+  ]
+}
