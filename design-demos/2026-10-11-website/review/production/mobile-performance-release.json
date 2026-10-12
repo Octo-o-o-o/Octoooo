@@ -1,0 +1,39 @@
+{
+  "date": "2026-10-12",
+  "url": "https://anyvia.octoooo.com/",
+  "version": "0bd906c2-fd87-48a6-a084-aa0d2982ca8c",
+  "previousVersion": "38ba6d13-e3f1-4860-8693-c3f3ea53d3ab",
+  "checks": {
+    "interaction": 39,
+    "responsiveCombinations": 20,
+    "browserErrors": 0,
+    "missingImages": 0,
+    "robots": 200,
+    "sitemap": 200,
+    "guide": 200,
+    "missingPage": 404
+  },
+  "before": {
+    "performance": 0.99,
+    "accessibility": 0.97,
+    "best-practices": 1,
+    "seo": 1,
+    "agentic-browsing": 1
+  },
+  "after": {
+    "performance": 0.99,
+    "accessibility": 1,
+    "best-practices": 1,
+    "seo": 1,
+    "agentic-browsing": 1
+  },
+  "transferBytes": {
+    "before": 669437,
+    "after": 140031
+  },
+  "note": "Lighthouse mobile lab snapshots, not field Core Web Vitals or a search-ranking guarantee.",
+  "references": [
+    "https://web.dev/learn/design/responsive-images",
+    "https://developers.google.com/search/docs/fundamentals/get-started-developers"
+  ]
+}

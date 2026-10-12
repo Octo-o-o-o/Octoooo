@@ -9,3 +9,31 @@ html[data-theme=dark]{color-scheme:dark;--paper:#1b211e;--paper-light:#f2efe6;--
 [data-theme=dark] .story-region{color:#efeee5} html[data-lang=en] em{margin-left:.18em} .hero-diagram,.hero-copy{min-width:0}
 body{overflow-x:clip}
 [data-lang=en] .agent-end .tiny-index,[data-lang=en] .agent-end strong{white-space:normal;overflow-wrap:normal;line-height:1.4}[data-lang=en] .agent-end .tiny-index{font-size:inherit}
+
+/* Mobile chapters: a consistent boundary, reading space and restrained tonal rhythm. */
+@media(max-width:680px){
+ .region:not(.hero-region){padding-block:48px 56px;border-top:1px solid var(--rule)}
+ .region:not(.hero-region) .chapter{padding-top:0;border-top:0;min-height:28px;align-items:baseline;gap:18px}
+ .region:not(.hero-region) .chapter>:first-child{font-size:10px;letter-spacing:.08em;visibility:visible}
+ .region:not(.hero-region) .chapter>:last-child{font-size:11px;line-height:1.7}
+ .region .section-heading{margin-top:28px}
+ .agents-region,.reach-region{background:#f4f1e9}
+ [data-theme=dark] .agents-region,[data-theme=dark] .reach-region{background:#202823}
+ .memory-region .chapter{justify-content:space-between}
+ .memory-region .chapter:before{display:none}
+ .memory-region .chapter>:first-child{display:block}
+ .memory-region .chapter>:last-child{max-width:48%;font-size:11px;color:var(--muted)}
+ .memory-layout{margin-top:28px}
+ .privacy-region{margin-top:0}
+ .reach-explained{gap:36px}
+ .ending-region{padding-top:48px}
+}
+/* Monochrome line artwork follows the theme; product brand colours stay intact. */
+[data-theme=dark] .access-devices img{background:transparent;padding:0;border-radius:0;filter:grayscale(1) invert(1);mix-blend-mode:screen}
+[data-theme=dark] .agent-end{background-image:none}
+[data-theme=dark] .agent-end:before{content:"";position:absolute;left:0;top:0;bottom:0;width:41%;background:url('assets/art/agent-and-scene-icons.webp') center / 100% auto no-repeat;filter:grayscale(1) invert(1);mix-blend-mode:screen;pointer-events:none}
+[data-theme=dark] .explain-art svg g[fill="#fcfaf5"]{fill:#252e27;stroke:#c4c9bf}
+[data-theme=dark] .local-illustration svg rect[fill="#faf8f3"],[data-theme=dark] .local-illustration svg rect[fill="#fcfaf5"]{fill:#252e27;stroke:#c4c9bf}
+
+html[data-theme=light]{--muted:#5e6870}.access-devices img{width:auto}.memory-art{height:auto}
+[data-theme=dark] .access-devices figure,[data-theme=dark] .agent-end{background-color:var(--paper)}
