@@ -1,0 +1,125 @@
+{
+  "canvas": {
+    "width": 1440,
+    "sectionHeight": 1000,
+    "totalHeight": 2000,
+    "count": 2
+  },
+  "colors": {
+    "ink": "#091019",
+    "headlineInk": "#080c0d",
+    "copper": "#ba522f",
+    "muted": "#586170",
+    "mutedBlue": "#495a79",
+    "paper": "#fbf9f5",
+    "rule": "#d6d3cd"
+  },
+  "typography": {
+    "chinese": "Noto Sans CJK SC, subset embedded as AnyviaCN",
+    "latin": "Liberation Sans, subset embedded as AnyviaLatin",
+    "hero": {
+      "fontSize": 96,
+      "lineHeight": 118,
+      "letterSpacing": -4.5
+    },
+    "secondHeading": {
+      "fontSize": 76,
+      "lineHeight": 92,
+      "letterSpacing": -1.8
+    },
+    "body": {
+      "fontSize": 26,
+      "lineHeight": 42
+    },
+    "sourceFontCertainty": "Visually matched substitutes; reference does not supply original font metadata"
+  },
+  "layout": {
+    "header": {
+      "x": 59,
+      "y": 48,
+      "right": 57,
+      "height": 71
+    },
+    "heroTitle": {
+      "x": 70,
+      "y": 193
+    },
+    "heroBody": {
+      "x": 72,
+      "y": 464
+    },
+    "cta": {
+      "x": 73,
+      "y": 594,
+      "width": 382,
+      "height": 66
+    },
+    "folioScene": {
+      "x": 759,
+      "y": 191,
+      "width": 637,
+      "height": 659
+    },
+    "deviceRow": {
+      "x": 79,
+      "y": 774
+    },
+    "secondHeadline": {
+      "x": 96,
+      "y": 80
+    },
+    "secondIntro": {
+      "x": 97,
+      "y": 282,
+      "placement": "Below heading"
+    },
+    "secondWave": {
+      "x": 0,
+      "y": 230,
+      "width": 1440,
+      "height": 390
+    },
+    "mainAgentGrid": {
+      "x": 174,
+      "y": 415,
+      "columns": [
+        671,
+        "remaining"
+      ],
+      "rows": [
+        98,
+        98
+      ],
+      "nameFontSize": 48
+    },
+    "moreAgentGrid": {
+      "x": 98,
+      "y": 631,
+      "columns": [
+        272,
+        270,
+        260,
+        258,
+        "remaining"
+      ],
+      "rows": [
+        56,
+        56
+      ],
+      "nameFontSize": 24
+    }
+  },
+  "responsive": {
+    "mobileMaxWidth": 760,
+    "tabletMaxWidth": 1439,
+    "mobile": "Reflow, not a reduced desktop screenshot",
+    "tablet": "Uniform scaling of 1440px design canvas",
+    "desktop": "Centered 1440px canvas"
+  },
+  "fidelity": "Close composition reconstruction. Browser render and pixel comparison still pending due environment restrictions.",
+  "secondReference": {
+    "file": "Anyvia-screen-02-grid.png",
+    "libraryId": "libfile_4dbfff1923d88191bab98c79ccd23500",
+    "version": 1
+  }
+}

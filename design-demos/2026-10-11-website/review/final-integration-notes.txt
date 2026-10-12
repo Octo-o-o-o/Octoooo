@@ -1,0 +1,21 @@
+Final demo — full-site handoff integration
+
+Entry: dist/final.html (also dist/index.html).
+Portable editable copy: dist/final/index.html with local styles, scripts, assets, and font license files.
+Only demo files changed. No production implementation audit, deployment, messaging, or live service connection.
+
+Reference: user-provided Anyvia-fullsite-HTML-handoff.zip; preserved in reference-fullsite/.
+Integrated all seven sections: opening, agents, story, memory, reach, privacy, and start/FAQ.
+Retained full four-event evidence and simulated decisions, five FAQs, privacy boundaries, and review dialog.
+
+Deliberate integration differences:
+- Preserve prior explicit user requirements: all five device classes; actual two-way lines attached to the same folio; all four Agent logos and short use examples. The package's icon/name-only instruction was treated as reference guidance rather than overriding the user's earlier request for uses.
+- Reuse responsive native SVG hero folio to avoid raster seams and clipped arrows. Connect device paths using live element geometry across viewport sizes.
+- Use handoff memory/remote/privacy art, dark story section and warm paper treatment throughout. Actual copy remains HTML.
+- Allow natural section heights. Fix 320px privacy overflow and switch mobile privacy labels to normal flow instead of shrinking onto artwork.
+- Use a complete local sans-serif font stack to avoid mixed glyph styles from subset fonts when adding copy.
+- Remove visibly rectangular paper-corner overlay; retain paper texture and restrained folded edge styling.
+
+Checks: check-final.mjs — 39/39 passed at final revision. Widths 1440, 1024, 768, 390, 320; 200% zoom; offline images; no-JS content; four records; three decisions; FAQ and privacy disclosure; dialog; anchors; five device names; device-link path; no browser script errors. Screenshots review/final-*.png are actual browser captures, distinct from supplied visual references.
+
+Preview: node serve-final.mjs. Final directory can also be opened directly offline.

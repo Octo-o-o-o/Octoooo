@@ -4,6 +4,8 @@ Windows 11 x64, per-user installation, .NET 10 self-contained WinForms + Microso
 
 Data defaults to `%LOCALAPPDATA%\Anyvia`; explicit `ANYVIA_HOME` or `--home` selects another instance. Install/uninstall never removes it. Login startup is explicit and removable. Source/owner secrets are separate. Only the app's suspended-then-job-assigned gateway is stopped. Matching external gateways remain externally owned. No agent hooks, scans, external listening or paid models are enabled by setup.
 
+The native gateway window uses the Owner panel's paper theme (paper/ink/copper), rounded cards and 44px actions. Window, taskbar, tray and installer icons share the approved Anyvia mark. `scripts/build-windows-brand.ps1` derives the multi-resolution `.ico` from `docs/brand/export/anyvia-favicon-512.png`; the host embeds it and sets it as its executable icon. Recovery continuation actions appear when a pending recovery exists. Layout follows Windows DPI scaling and wraps at narrow widths.
+
 The native N-API permission module opens all ancestors without delete-sharing and rejects reparse points, hardlinks, alternate streams, non-owner or broad ACLs. New directories/files receive protected owner-only DACLs at creation. SQLite's owner-only inherited sidecars are protected through their actual open handle before acceptance. POSIX code uses the original Node filesystem APIs. Do not use `chmod` emulation or skip this module on Windows.
 
 Native modules, decoder, Anyvia host and installer require publisher Authenticode signing before public release. This build does not create a self-signed certificate. Microsoft and Node signatures remain intact. See the return package's actual validation report; build success alone is not acceptance.

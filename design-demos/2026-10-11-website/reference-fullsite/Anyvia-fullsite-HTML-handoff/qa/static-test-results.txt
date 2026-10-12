@@ -1,0 +1,39 @@
+PASS Chinese document language
+PASS one main landmark and one H1
+PASS seven named content sections
+PASS four event labels, times and statuses preserved: 4 item(s)
+PASS initial full record preserved: 1 item(s)
+PASS memory headings, dossier and management promise preserved: 1 item(s)
+PASS memory end statement preserved: 1 item(s)
+PASS reach introduction preserved: 1 item(s)
+PASS remote reach conditions preserved: 1 item(s)
+PASS all privacy content including target-design qualification preserved: 1 item(s)
+PASS three complete start steps preserved: 3 item(s)
+PASS five full FAQ questions and answers preserved: 5 item(s)
+PASS exactly five FAQ entries
+PASS privacy disclosure and target-design caveat both present
+PASS four principal Agents have only icon and name
+PASS old Agent purpose/descriptions removed
+PASS ecosystem names retained: 1 item(s)
+PASS account, history and records caveats retained: 1 item(s)
+PASS footer signature and proposal date present
+PASS design explanation modal and trigger present
+PASS design modal retains simulation, provenance and verification scope
+PASS all IDs unique: 24 IDs
+PASS fragment links resolve
+PASS ARIA ID references resolve
+PASS all image elements declare alt text: 16 images
+PASS external new-tab link has noopener and noreferrer
+PASS record updates are announced politely
+PASS modal has accessible label and close button label
+PASS keyboard focus-visible styles present
+PASS reduced motion preference handled
+PASS hidden controls are force-hidden
+PASS mobile breakpoint reflows major content
+PASS all local linked assets exist: 23 references
+PASS standalone body content matches editable version
+PASS standalone embeds current tested app.js
+PASS standalone has no linked runtime asset dependencies: 23 embedded assets
+PASS all standalone embedded asset payloads decode
+
+37/37 static checks passed. Browser rendering remains untested.
