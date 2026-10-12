@@ -40,12 +40,15 @@ internal static class Walkthrough
                 await Check("repeat-start-one-owned-process",async()=>{int? pid=host.OwnedPid;await host.Start();Require(pid==host.OwnedPid,"Duplicate owned process");});
                 await Check("fixed-runtime-owner-panel",async()=>{
                     panel=new OwnerPanel(host);panel.Show();
-                    for(int i=0;i<120;i++){await Task.Delay(250);if(panel.Loaded && (await Eval("String(!!document.querySelector('#desktop-connect'))")).Contains("true"))break;}
+                    for(int i=0;i<120&&!panel.Loaded;i++)await Task.Delay(250);
                     Require(panel.Loaded,"Panel did not load");
-                    await Task.Delay(1500);
+                    await WaitFor("document.body.innerText.includes('开始使用 Anyvia')");
                     Require((await Eval("String(window.__ANYVIA_DESKTOP__===true && sessionStorage.getItem('octoooo.ownerToken')===null && localStorage.getItem('octoooo.ownerToken')===null && window.__ANYVIA_DESKTOP_BRIDGE__.takeOwnerToken()==='')")).Contains("true"),"Owner bootstrap missing");
                 });
                 await Check("programmatic-first-connect",async()=>{
+                    // 当前 Owner 首次显示设置引导；生产 #d- 导航进入设备配对页。
+                    await Eval("location.hash='#d-inbox'");
+                    await WaitFor("document.querySelector('#desktop-connect') && !document.querySelector('#desktop-connect').disabled");
                     string response=await Eval("JSON.stringify([...document.querySelectorAll('button')].map(b=>({id:b.id,text:b.textContent})))");
                     File.WriteAllText(Path.Combine(output,"panel-buttons.json"),response);
                     string clicked=await Eval("(()=>{const b=document.querySelector('#desktop-connect');if(!b||b.disabled)return false;b.click();return true;})()");
@@ -55,9 +58,7 @@ internal static class Walkthrough
                 });
                 await Check("synthetic-message-rendered",async()=>{
                     await host.Tool("cli",null,"send","Windows 安装验收合成消息","--title","本机连接已就绪");
-                    await Eval("[...document.querySelectorAll('button')].find(b=>b.textContent==='打开 Owner Console').click()");
-                    await WaitFor("document.querySelector('[data-nav=studio]')");
-                    await Eval("document.querySelector('[data-nav=history]').click()");
+                    await Eval("location.hash='#o-history'");
                     for(int i=0;i<60;i++){await Task.Delay(250);if((await Eval("document.body.innerText")).Contains("本机连接已就绪")){await panel!.CapturePanel(Path.Combine(output,"installed-panel-message.png"));return;}}
                     File.WriteAllText(Path.Combine(output,"panel-text-failure.json"),await Eval("document.body.innerText"));
                     throw new InvalidOperationException("Synthetic message not rendered");
@@ -123,7 +124,11 @@ internal static class Walkthrough
                 });
                 await Check("unexpected-owned-child-exit-is-fault-and-retryable",async()=>{
                     await host.Start();using(var child=System.Diagnostics.Process.GetProcessById(host.OwnedPid!.Value)){child.Kill();await child.WaitForExitAsync();}
-                    host.CheckChild();Require(!host.Ready && host.Status.StartsWith("故障"),"Child failure not reflected");await host.Stop();await host.Start();Require(await host.Probe(),"Retry failed");await host.Stop();
+                    // CLR 的等待返回与本机原始句柄变为 signaled 之间可有短暂间隔。
+                    // 保持桌面一秒轮询的上限，再核对故障与重试，不修改产品退出判定。
+                    var deadline=System.Diagnostics.Stopwatch.StartNew();
+                    while(host.Ready && deadline.ElapsedMilliseconds<1000){host.CheckChild();if(host.Ready)await Task.Delay(25);}
+                    Require(!host.Ready && host.Status.StartsWith("故障"),"Child failure not reflected within one polling interval");await host.Stop();await host.Start();Require(await host.Probe(),"Retry failed");await host.Stop();
                 });
             }catch(Exception e){exit=1;results.Add(new{name="walkthrough-aborted",passed=false,error=e.ToString()});}
             finally{
