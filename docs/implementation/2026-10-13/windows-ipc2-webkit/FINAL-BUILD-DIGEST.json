@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "codeSHA": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+  "declaredBuildInputs": [
+    "packages/cli",
+    "packages/console",
+    "packages/contracts",
+    "packages/daemon",
+    "packages/platform",
+    "scripts/runtime",
+    ".gitattributes",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "tsconfig.base.json",
+    "eslint.config.mjs"
+  ],
+  "originalCalculatorSHA256": "c7a726abea84d477e84835acba7c2916541a61697ef2490299245cf4c1eca967",
+  "sourceRevision": "c94049a0857da32d2369e01146f88ca9c9e98d635c2beb4836a098fe3861230c",
+  "files": 892,
+  "docsExcludedByOriginalInputDeclaration": true,
+  "packageBytes": 37777936,
+  "packageSHA256": "2ce421681b3820664486f56a32d193b4d65c493862947c66bd61d8d9103bd06d",
+  "originalCalculatorFunctionsExecutedWithoutBuild": true
+}

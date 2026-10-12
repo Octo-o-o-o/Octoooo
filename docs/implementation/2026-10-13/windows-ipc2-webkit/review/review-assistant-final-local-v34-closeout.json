@@ -1,0 +1,99 @@
+{
+  "sealed": true,
+  "candidate": {
+    "Anyvia": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+    "Assistant": "454430f083485f8ff274ac7e0bde3a63a9bd86ea"
+  },
+  "before_after": {
+    "physical_inputs": 185,
+    "fixed_copies": 163,
+    "explicit_blob_copies": 21,
+    "explicit_blobs": 21,
+    "emoji_tool_blobs": 2,
+    "addendum_physical_inputs": 8,
+    "drift": 0
+  },
+  "P1": [],
+  "P2": [],
+  "conclusion": "Limited local Assistant acceptance PASS; Windows release raw FAIL and platform BLOCKED retained; hosted CI, push, merge, manual and target-device acceptance NOT_RUN",
+  "source_scope": "Immutable copies and explicit commit:path blobs only; no live HEAD/status/source/artifact reads, product writes or tests",
+  "windows": {
+    "passed": 4098,
+    "skipped_original": 46
+  },
+  "linux_native_wsl": {
+    "passed": 4086,
+    "skipped_original": 58
+  },
+  "installed_ipc": {
+    "original": 68,
+    "reviewed_atomic_marker": 16,
+    "qualified_total": 84,
+    "old_raw_FAIL_retained": true
+  },
+  "docs_log_bindings": 57,
+  "owned_artifacts": [
+    {
+      "path": "${TEST_ROOT}\\evidence\\review-assistant-final-local-v34.md",
+      "bytes": 15518,
+      "sha256": "313076d2c8ba0ee7356bb028909e4b8c367502165f10e3efd92975e4024f7020"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\review-assistant-final-local-v34-check.py",
+      "bytes": 19246,
+      "sha256": "4e2568aff7d86b0a543f81e1cac6628f71783f301813e4fca22255dc8dad820d"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\review-assistant-final-local-v34-freeze.json",
+      "bytes": 55653,
+      "sha256": "57612d22d0549ab39c5b85fbd2fd2b61c1aa5a03a4350597909889249fe1f3f3"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\review-assistant-final-local-v34-journal.json",
+      "bytes": 66848,
+      "sha256": "b26118d84c6c2d0764ad6a486a43eb072201b0160f6837b5aec2e22b165c17d8"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\review-assistant-final-local-v34-addendum-freeze.json",
+      "bytes": 2372,
+      "sha256": "cb06254eef6d234dc621b830733c106ea6f50e6bfa91255b4ef05bbe9707664e"
+    }
+  ],
+  "original_emoji_tools": [
+    {
+      "repo": "Assistant",
+      "commit": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+      "path": "scripts/check-emoji.sh",
+      "copy": "${TEST_ROOT}\\evidence\\review-assistant-final-local-v34-tools\\scripts\\check-emoji.sh",
+      "bytes": 76,
+      "sha256": "c79d1d0b0a6a39316393ead9d36a2d10fd8a737caf7d3dc2ff2b8703ab2472f3"
+    },
+    {
+      "repo": "Assistant",
+      "commit": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+      "path": "scripts/check-emoji.mjs",
+      "copy": "${TEST_ROOT}\\evidence\\review-assistant-final-local-v34-tools\\scripts\\check-emoji.mjs",
+      "bytes": 5055,
+      "sha256": "dc6843517c0423657d4c8d0deeb59584293f15631b300c576faca38a5bbd40cb"
+    }
+  ],
+  "emoji": {
+    "original_gate": "PASS",
+    "exit_code": 0,
+    "log": {
+      "path": "${TEST_ROOT}\\logs\\review-assistant-final-local-v34-emoji.log",
+      "bytes": 23,
+      "sha256": "e97ffbbcc1ec2da64acb2b45cd94178bfa0703a13878c9345ab3f93ff96d7da3"
+    }
+  },
+  "self_closeout_emoji": "Separate final gate log is created after this immutable closeout; it cannot be included in its own hash",
+  "remaining": [
+    "Hosted CI for both actual repositories",
+    "Push/main merge/publication",
+    "Manual installer confirmation and clean machine",
+    "macOS/real mobile and biometric/target Linux acceptance",
+    "Anyvia full product acceptance is the other reviewer scope",
+    "Linux hosted workflow currently uses stock Node22; local patched ELF is not equivalent",
+    "44 portable doc privacy is a fixed execution record, doc bytes were not supplied here"
+  ]
+}

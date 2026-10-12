@@ -1,0 +1,87 @@
+{
+  "candidate": {
+    "Anyvia": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+    "Assistant": "454430f083485f8ff274ac7e0bde3a63a9bd86ea"
+  },
+  "windows": {
+    "passed": 4098,
+    "failed": 0,
+    "skipped": 46,
+    "packages": {
+      "contracts": {
+        "passed": 162
+      },
+      "platform": {
+        "passed": 149
+      },
+      "cli": {
+        "passed": 77,
+        "skipped": 1
+      },
+      "console": {
+        "passed": 658
+      },
+      "daemon": {
+        "passed": 3052,
+        "skipped": 45
+      }
+    }
+  },
+  "linux_native_wsl": {
+    "passed": 4086,
+    "failed": 0,
+    "skipped": 58,
+    "packages": {
+      "platform": {
+        "passed": 121,
+        "skipped": 28
+      },
+      "contracts": {
+        "passed": 162
+      },
+      "cli": {
+        "passed": 76,
+        "skipped": 2
+      },
+      "console": {
+        "passed": 658
+      },
+      "daemon": {
+        "passed": 3069,
+        "skipped": 28
+      }
+    }
+  },
+  "installed_assistant_ipc": [
+    {
+      "name": "ipc-unacked-socket-eof",
+      "count": 4,
+      "qualification": "original"
+    },
+    {
+      "name": "ipc-unacked-queue-ownership",
+      "count": 16,
+      "qualification": "atomic control-marker publication only"
+    },
+    {
+      "name": "ipc-matrix",
+      "count": 24,
+      "qualification": "original"
+    },
+    {
+      "name": "ipc-matrix-v5",
+      "count": 24,
+      "qualification": "original"
+    },
+    {
+      "name": "ipc-receiver-boundary-v3",
+      "count": 16,
+      "qualification": "original"
+    }
+  ],
+  "applicable_local_scope": "PASS with recorded platform limits",
+  "github_ci": "NOT_RUN",
+  "push": "NOT_RUN",
+  "main_merge": "NOT_RUN",
+  "physical_manual_acceptance": "NOT_RUN"
+}

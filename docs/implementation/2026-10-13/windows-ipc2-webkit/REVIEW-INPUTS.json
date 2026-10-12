@@ -1,0 +1,34 @@
+[
+  {
+    "source": "evidence/review-assistant-final-local-v34.md",
+    "path": "review/review-assistant-final-local-v34.md",
+    "source_bytes": 15518,
+    "source_sha256": "313076d2c8ba0ee7356bb028909e4b8c367502165f10e3efd92975e4024f7020",
+    "portable_bytes": 15518,
+    "portable_sha256": "313076d2c8ba0ee7356bb028909e4b8c367502165f10e3efd92975e4024f7020"
+  },
+  {
+    "source": "evidence/review-assistant-final-local-v34-closeout.json",
+    "path": "review/review-assistant-final-local-v34-closeout.json",
+    "source_bytes": 3930,
+    "source_sha256": "3e49346560b6515d663d6e350e8784d7fcad5bcbc1c0f3bf921b2e7ac6f5ddf0",
+    "portable_bytes": 3681,
+    "portable_sha256": "8fc6d73a57f0139d968095c60758e9e00970a24fa2fcf5dca49492b944957c38"
+  },
+  {
+    "source": "evidence/review-anyvia-final-local-v34.md",
+    "path": "review/review-anyvia-final-local-v34.md",
+    "source_bytes": 23052,
+    "source_sha256": "cda1d616b6cc9e4b420f9bf854f287bea32358e8af4afcae817d130f578bc2f0",
+    "portable_bytes": 23052,
+    "portable_sha256": "cda1d616b6cc9e4b420f9bf854f287bea32358e8af4afcae817d130f578bc2f0"
+  },
+  {
+    "source": "evidence/review-anyvia-final-local-v34-closeout.json",
+    "path": "review/review-anyvia-final-local-v34-closeout.json",
+    "source_bytes": 11018,
+    "source_sha256": "86a952228b2252a3ca2d55f28e301854a3b681910c59c6e44aca88241e472f6c",
+    "portable_bytes": 9838,
+    "portable_sha256": "c86e7b35f7ed49119e19739b279dd071fc6e0c644bba3a00a55d4d67eb2c31db"
+  }
+]
