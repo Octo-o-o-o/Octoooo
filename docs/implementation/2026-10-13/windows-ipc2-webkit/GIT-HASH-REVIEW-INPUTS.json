@@ -1,0 +1,20 @@
+[
+  {
+    "source": "evidence/review-portable-git-hashes-v34.md",
+    "path": "review/review-portable-git-hashes-v34.md",
+    "source_bytes": 2304,
+    "source_sha256": "4674aeb5a698eba52c9c88f13f722a4e84ef195d56ba68a0b71991b87307e40b",
+    "portable_bytes": 2304,
+    "portable_sha256": "4674aeb5a698eba52c9c88f13f722a4e84ef195d56ba68a0b71991b87307e40b",
+    "transport_normalization": "canonical LF for the committed portable file; original source bytes preserved"
+  },
+  {
+    "source": "evidence/review-portable-git-hashes-v34-closeout.json",
+    "path": "review/review-portable-git-hashes-v34-closeout.json",
+    "source_bytes": 4284,
+    "source_sha256": "a211f4d8e5b394e253ee139a70bc0954f3d6134010db75e3c8477c36053a7c10",
+    "portable_bytes": 4097,
+    "portable_sha256": "b014d9a31f6965be0518a87e04661bec610ee93496faa154fb1255584f4d7cc1",
+    "transport_normalization": "canonical LF for the committed portable file; original source bytes preserved"
+  }
+]

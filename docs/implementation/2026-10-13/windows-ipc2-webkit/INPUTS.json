@@ -10,18 +10,24 @@
       "path": "RESULT.md",
       "source_bytes": 19083,
       "source_sha256": "68d3dcb5f75b0f02fbbfb86959df643663cf511d04a9859074c793887960c06c",
-      "portable_bytes": 19024,
-      "portable_sha256": "c40a57029a1e52c185d151ffb5892a552a4b28f32212a4626a05d1ec29ba2291",
-      "sanitization": "path/account/isolated credential SID and private address placeholders; result/count/digest unchanged"
+      "portable_bytes": 18905,
+      "portable_sha256": "1359bae68717e8716fa1976fb8ac10f743168ce571179e0cf99cdafc58b3e1bd",
+      "sanitization": "path/account/isolated credential SID and private address placeholders; result/count/digest unchanged",
+      "worktree_before_git_normalization_bytes": 19024,
+      "worktree_before_git_normalization_sha256": "c40a57029a1e52c185d151ffb5892a552a4b28f32212a4626a05d1ec29ba2291",
+      "transport_normalization": "Git declared LF line endings; published portable digest describes exact Git blob. Original raw execution source bytes/hash retained."
     },
     {
       "source": "REPRODUCTION-IPC2-WEBKIT.md",
       "path": "REPRODUCTION.md",
       "source_bytes": 11039,
       "source_sha256": "1a48bad1a8dc973a5cc36c9f0ad83f5e62ca39a9e68028bff8dab7f32f41cf7d",
-      "portable_bytes": 10997,
-      "portable_sha256": "6e99e0d3b609ce9fdc76926a4c5912b0a3c64d9c7a3ef129678bc4d2f4eeac72",
-      "sanitization": "path/account/isolated credential SID and private address placeholders; result/count/digest unchanged"
+      "portable_bytes": 10921,
+      "portable_sha256": "f0977f1b605cee7b14de042e41c2f4a9520913a651d1a1e6da7afd51ef90ad72",
+      "sanitization": "path/account/isolated credential SID and private address placeholders; result/count/digest unchanged",
+      "worktree_before_git_normalization_bytes": 10997,
+      "worktree_before_git_normalization_sha256": "6e99e0d3b609ce9fdc76926a4c5912b0a3c64d9c7a3ef129678bc4d2f4eeac72",
+      "transport_normalization": "Git declared LF line endings; published portable digest describes exact Git blob. Original raw execution source bytes/hash retained."
     },
     {
       "source": "COMMANDS-IPC2-WEBKIT.json",

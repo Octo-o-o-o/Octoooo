@@ -1,0 +1,102 @@
+{
+  "sealed": true,
+  "before_after": {
+    "physical_inputs": 9,
+    "explicit_git_blobs": 6,
+    "additional_emoji_tool_blobs": 2,
+    "drift": 0
+  },
+  "P1": [],
+  "P2": [],
+  "conclusion": "PASS for this mechanical evidence index repair; source SHA, execution conclusions and Markdown Git blob contents unchanged",
+  "corrected_commit_verification": "NOT_RUN; this review binds after index copies, not an as-yet unspecified corrected evidence commit",
+  "scope": "Fixed copies and named evidence commits only; no live source/HEAD/status/test",
+  "changes": [
+    {
+      "repo": "Anyvia",
+      "path": "RESULT.md",
+      "old_crlf_bytes": 19024,
+      "old_crlf_sha256": "c40a57029a1e52c185d151ffb5892a552a4b28f32212a4626a05d1ec29ba2291",
+      "git_lf_bytes": 18905,
+      "git_lf_sha256": "1359bae68717e8716fa1976fb8ac10f743168ce571179e0cf99cdafc58b3e1bd",
+      "source_bytes": 19083,
+      "source_sha256": "68d3dcb5f75b0f02fbbfb86959df643663cf511d04a9859074c793887960c06c",
+      "only_line_endings_changed_in_hash_identity": true
+    },
+    {
+      "repo": "Anyvia",
+      "path": "REPRODUCTION.md",
+      "old_crlf_bytes": 10997,
+      "old_crlf_sha256": "6e99e0d3b609ce9fdc76926a4c5912b0a3c64d9c7a3ef129678bc4d2f4eeac72",
+      "git_lf_bytes": 10921,
+      "git_lf_sha256": "f0977f1b605cee7b14de042e41c2f4a9520913a651d1a1e6da7afd51ef90ad72",
+      "source_bytes": 11039,
+      "source_sha256": "1a48bad1a8dc973a5cc36c9f0ad83f5e62ca39a9e68028bff8dab7f32f41cf7d",
+      "only_line_endings_changed_in_hash_identity": true
+    },
+    {
+      "repo": "Assistant",
+      "path": "RESULT.md",
+      "old_crlf_bytes": 19024,
+      "old_crlf_sha256": "c40a57029a1e52c185d151ffb5892a552a4b28f32212a4626a05d1ec29ba2291",
+      "git_lf_bytes": 18905,
+      "git_lf_sha256": "1359bae68717e8716fa1976fb8ac10f743168ce571179e0cf99cdafc58b3e1bd",
+      "source_bytes": 19083,
+      "source_sha256": "68d3dcb5f75b0f02fbbfb86959df643663cf511d04a9859074c793887960c06c",
+      "only_line_endings_changed_in_hash_identity": true
+    },
+    {
+      "repo": "Assistant",
+      "path": "REPRODUCTION.md",
+      "old_crlf_bytes": 10997,
+      "old_crlf_sha256": "6e99e0d3b609ce9fdc76926a4c5912b0a3c64d9c7a3ef129678bc4d2f4eeac72",
+      "git_lf_bytes": 10921,
+      "git_lf_sha256": "f0977f1b605cee7b14de042e41c2f4a9520913a651d1a1e6da7afd51ef90ad72",
+      "source_bytes": 11039,
+      "source_sha256": "1a48bad1a8dc973a5cc36c9f0ad83f5e62ca39a9e68028bff8dab7f32f41cf7d",
+      "only_line_endings_changed_in_hash_identity": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "${TEST_ROOT}\\evidence\\review-portable-git-hashes-v34.md",
+      "bytes": 2304,
+      "sha256": "4674aeb5a698eba52c9c88f13f722a4e84ef195d56ba68a0b71991b87307e40b"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\review-portable-git-hashes-v34-check.py",
+      "bytes": 6145,
+      "sha256": "e92bc1b9ea4c9b4050e97f6542feb0a92bd9ed475e6ae0b2ae290c460796ba8a"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\review-portable-git-hashes-v34-freeze.json",
+      "bytes": 6153,
+      "sha256": "284b6d89613d887c1b403352ac5c8c4e2e2083469e28c342ea7711844f9dfae4"
+    }
+  ],
+  "emoji": {
+    "status": "PASS",
+    "exit_code": 0,
+    "log": {
+      "path": "${TEST_ROOT}\\logs\\review-portable-git-hashes-v34-emoji.log",
+      "bytes": 23,
+      "sha256": "e97ffbbcc1ec2da64acb2b45cd94178bfa0703a13878c9345ab3f93ff96d7da3"
+    },
+    "tools": [
+      {
+        "path": "${TEST_ROOT}\\evidence\\review-assistant-final-local-v34-tools\\scripts\\check-emoji.sh",
+        "bytes": 76,
+        "sha256": "c79d1d0b0a6a39316393ead9d36a2d10fd8a737caf7d3dc2ff2b8703ab2472f3",
+        "commit": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "git_path": "scripts/check-emoji.sh"
+      },
+      {
+        "path": "${TEST_ROOT}\\evidence\\review-assistant-final-local-v34-tools\\scripts\\check-emoji.mjs",
+        "bytes": 5055,
+        "sha256": "dc6843517c0423657d4c8d0deeb59584293f15631b300c576faca38a5bbd40cb",
+        "commit": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "git_path": "scripts/check-emoji.mjs"
+      }
+    ]
+  }
+}
