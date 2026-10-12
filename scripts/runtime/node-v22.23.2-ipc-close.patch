@@ -1,0 +1,39 @@
+--- a/lib/internal/child_process.js
++++ b/lib/internal/child_process.js
+@@ -581,6 +581,16 @@
+ let serialization;
+ function setupChannel(target, channel, serializationMode) {
+   const control = new Control(channel);
++  // EOF 与主动断开共用原生关闭回调，确保 IPC 槽位只在句柄关闭后计数一次。
++  let closeRequested = false;
++  function closeChannel() {
++    if (closeRequested) return;
++    closeRequested = true;
++    channel.close(() => {
++      if (target instanceof ChildProcess)
++        maybeClose(target);
++    });
++  }
+   target.channel = control;
+   target[kChannelHandle] = channel;
+ 
+@@ -639,9 +649,8 @@
+       this.buffering = false;
+       target.disconnect();
+       channel.onread = nop;
+-      channel.close();
++      closeChannel();
+       target.channel = null;
+-      maybeClose(target);
+     }
+   };
+ 
+@@ -929,7 +938,7 @@
+       if (fired) return;
+       fired = true;
+ 
+-      channel.close();
++      closeChannel();
+       target.emit('disconnect');
+     }
+ 
