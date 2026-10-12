@@ -18,7 +18,7 @@
 
 `windows-x64-node22-ipc2.zip` 为固定 Git 资产，36,896,129 字节，SHA256 `a48f154ccd1c4be750b79b95737b3e65884833bf84b8e79bcaeaea1ce900844b`。它包含真实修复版 Node（SHA256 `fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1`）、固定官方 22.23.2 ZIP 内完整 npm 树及许可证，共 1,970 个文件。官方 ZIP 摘要为 `1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97`；npm 字节保持原样。它提供 npm，不再假定 `nonpm` 编译产物邻近机器已有 npm。
 
-`runtime-sources.json` 的 delivery 字段绑定归档、策略和二进制摘要；`install-windows-runtime.ps1` 在执行前验证该链、完整归档、全部文件及版本/ABI。归档原读句柄在解包期间拒绝修改与替换；拒绝重解析路径、ZIP 路径逃逸、重复成员、非普通文件、未知或缺失文件。已有目标只校验，不覆盖；新目标先完整验明，再同卷 rename。任何来源升级都必须更新真实来源和制品证据，重跑原 IPC 负例，不添加未修复 Node 回退。
+`runtime-sources.json` 的 delivery 字段绑定归档、策略和二进制摘要；`install-windows-runtime.ps1` 在执行前验证该链、完整归档、全部文件及版本/ABI。归档原读句柄在解包期间拒绝修改与替换；拒绝重解析路径、ZIP 路径逃逸、重复成员、非普通文件、未知或缺失文件。已有目标只校验，不覆盖；拒绝不由当前用户拥有、未保护 DACL 或允许其他身份访问的缓存。新目标以当前用户和 SYSTEM 的私有 DACL 创建，先完整验明，再同卷 rename。执行版本/ABI/execPath/nlink 探针期间重新校验并保持 exe 读锁；探针不继承 NODE_OPTIONS/NODE_PATH，退出后恢复调用环境。任何来源升级都必须更新真实来源和制品证据，重跑原 IPC 负例，不添加未修复 Node 回退。
 
 Windows 开发入口先准备专属目录（下列命令不修改用户 PATH）：
 
