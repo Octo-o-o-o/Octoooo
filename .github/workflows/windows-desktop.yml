@@ -51,6 +51,15 @@ jobs:
         with:
           version: 11.20.0
       - run: pnpm install --frozen-lockfile
+
+      - name: Select verified project Windows runtime
+        shell: pwsh
+        run: |
+          $runtimeDir = Join-Path $env:RUNNER_TEMP 'anyvia-node22-ipc2'
+          & ./scripts/runtime/install-windows-runtime.ps1 -Destination $runtimeDir | Out-Null
+          $runtimeDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & "$runtimeDir/node.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw 'Project Node identity failed' }
       - run: python scripts/prepare-opencode-tests.py
       - id: windows-build
         run: pwsh -File scripts/build-windows.ps1

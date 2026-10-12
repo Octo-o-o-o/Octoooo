@@ -12,20 +12,41 @@
 2. 仅在该隔离源目录将 `lib/internal/child_process.js` 换行规范为 LF，再执行 `git apply <本目录绝对路径>/node-v22.23.2-ipc-close.patch`。校验补丁后文件的 LF 字节 SHA256 与清单一致；不要编辑构建过程中输入。
 3. 准备独立的 Python 3.13.16、NASM 2.16.03 和 VS2022 BuildTools。进入源目录，在该构建子进程设置清单中的四个环境变量，然后执行清单中的完整 vcbuild 命令，检查真实退出码。保留 cctest 编译，使用完整 LTCG 链接。
 4. 固定 `Release/node.exe` 副本并记录 SHA256、版本及 Authenticode 状态。版本必须如实含 `anyvia-ipc2`。执行上游 child-process 套件，以及仓库原始进程所有权测试。补充未 ACK Socket EOF、队列回调恰一次、调用方 Socket 真实双向传输、主动断开后 EOF、JSON/advanced 与 ignore/pipe 组合，沿用原五秒关闭截止时间。
-5. 仅在测试子进程显式选择这个运行时。依赖补丁仅把编译目标和特性比较转换为基础数值版本，不修改 process.version 或隐藏运行时来源。
+5. 依赖补丁仅把编译目标和特性比较转换为基础数值版本，不修改 process.version 或隐藏运行时来源。当前项目候选固定携带下述已验二进制，源码、CI 与产品各自使用实际运行时，不以宿主 PATH 的通过代替产品验收。
 
-此候选是本机构建，未经供应商签名。现有 Windows 安装工具的供应商签名及版本校验继续保留；未验证的分发路径必须单独记录，不能宣称正式发布或用去除校验的方式替换官方工具。
+此候选是本机构建，未经供应商签名。用户已选择需要一次用户确认的未签名 Windows 候选安装方式。现有官方 Windows 构建工具的供应商签名及精确版本校验继续保留；产品自带的是具有独立来源和摘要链的项目构建运行时，不冒充官方签名版，也不修改系统 Node。
+
+`windows-x64-node22-ipc2.zip` 为固定 Git 资产，36,896,129 字节，SHA256 `a48f154ccd1c4be750b79b95737b3e65884833bf84b8e79bcaeaea1ce900844b`。它包含真实修复版 Node（SHA256 `fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1`）、固定官方 22.23.2 ZIP 内完整 npm 树及许可证，共 1,970 个文件。官方 ZIP 摘要为 `1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97`；npm 字节保持原样。它提供 npm，不再假定 `nonpm` 编译产物邻近机器已有 npm。
+
+`runtime-sources.json` 的 delivery 字段绑定归档、策略和二进制摘要；`install-windows-runtime.ps1` 在执行前验证该链、完整归档、全部文件及版本/ABI。归档原读句柄在解包期间拒绝修改与替换；拒绝重解析路径、ZIP 路径逃逸、重复成员、非普通文件、未知或缺失文件。已有目标只校验，不覆盖；新目标先完整验明，再同卷 rename。任何来源升级都必须更新真实来源和制品证据，重跑原 IPC 负例，不添加未修复 Node 回退。
+
+Windows 开发入口先准备专属目录（下列命令不修改用户 PATH）：
+
+```powershell
+& ./scripts/runtime/install-windows-runtime.ps1 -Destination "$PWD/artifacts/windows-project-runtime"
+$env:PATH = "$PWD/artifacts/windows-project-runtime;" + $env:PATH
+node --version
+```
+
+以上 PATH 只作用于当前终端；应显示真实版本 `v22.23.2-anyvia-ipc2`。托管 CI 配置选择同一固定资产，但本地通过不冒称远端 job 已跑。源码 main 与未签名候选都不代表正式 Release；本轮没有部署安装网站或发布 npm。
 
 ## WebKit Windows Blob 音频
 
 按清单固定 WebKit、Playwright、vcpkg 和 Windows Requirements 注册表提交。应用固定 Playwright 源码下 `browser_patches/webkit/patches/bootstrap.diff` 的完整内容，并复制该版本嵌入器 `browser_patches/webkit/embedder` 至 WebKit `Tools/Playwright`，再应用本目录 Blob 补丁。
 
-Windows 目标用全套 Source、Tools、WebKitLibraries。若使用稀疏检出，Playwright 完整补丁涉及的 XCWorkspace 文件也必须存在，不能过滤补丁来绕过应用失败。固定源码要求 clang-cl，不能以 MSVC cl 替代。使用隔离 LLVM 20.1.8 的 clang-cl、lld-link、llvm-lib，结合 VS2022 SDK、Ruby、Python、Perl、gperf、CMake 和 Ninja，在独立 WebKitBuild 目录配置 `PORT=Win`、`CMAKE_BUILD_TYPE=Release`、`DEVELOPER_MODE=ON`、`ENABLE_EXPERIMENTAL_FEATURES=ON`、`USE_SKIA=ON`，固定 `x64-windows-webkit` triplet 和 `web;jpeg-xl;lcms;skia;woff2` 特性。显式指定 CMAKE_C_COMPILER、CMAKE_CXX_COMPILER、CMAKE_LINKER、CMAKE_AR 为该 LLVM 的绝对路径。Windows 构建生成头文件符号链接需要现有管理员执行设施，不修改系统安全策略。构建 `Playwright` 目标，保留依赖的锁定摘要与 TLS 验证，记录 exe、DLL 和资源的完整哈希清单，再建立专属浏览器缓存。
+Windows 目标用全套 Source、Tools、WebKitLibraries。若使用稀疏检出，Playwright 完整补丁涉及的 XCWorkspace 文件也必须存在，不能过滤补丁来绕过应用失败。固定源码要求 clang-cl，不能以 MSVC cl 替代。使用隔离 LLVM 20.1.8 的 clang-cl、lld-link、llvm-lib，结合 VS2022 SDK、Ruby、Python、Perl、gperf、CMake 和 Ninja，在独立 WebKitBuild 目录配置 `PORT=Win`、`CMAKE_BUILD_TYPE=Release`、`DEVELOPER_MODE=ON`、`ENABLE_EXPERIMENTAL_FEATURES=ON`、`ENABLE_ORIENTATION_EVENTS=ON`、`USE_SKIA=ON`，固定 `x64-windows-webkit` triplet 和 `web;jpeg-xl;lcms;skia;woff2` 特性。显式指定 CMAKE_C_COMPILER、CMAKE_CXX_COMPILER、CMAKE_LINKER、CMAKE_AR 为该 LLVM 的绝对路径。Windows 构建生成头文件符号链接需要现有管理员执行设施，不修改系统安全策略。构建 `Playwright` 目标，保留依赖的锁定摘要与 TLS 验证，记录 exe、DLL 和资源的完整哈希清单，再建立专属浏览器缓存。
 
 Blob 数据仅由当前页面媒体资源加载器读取，保留 CSP、origin 和分区检查。内存流有 64 MiB 上限，不缓存，不落明文临时文件。MF 使用真正的内存 ByteStream；每代会话独立，取消后拒绝旧回调，启动截止时间一直保留至成功的真实 MESessionStarted。真实失败状态进入错误和释放流程。
 
-固定 Playwright bootstrap 在 Windows 桌面目标上无条件发送移动端方向事件 IPC，并在新页面初始化时调用该移动功能，而接收端、生成消息和 WebCore API 均由 `ENABLE(ORIENTATION_EVENTS)` 控制。应用 `webkit-win-orientation-ipc-capability.patch`，让发送端和初始化调用遵循同一现有能力开关；仍保留屏幕方向管理器更新，不启用桌面原本禁用的移动事件，也不涉及媒体或安全断言。
+固定 Playwright bootstrap 在 Windows 桌面目标上无条件发送移动端方向事件 IPC，并在新页面初始化时调用该移动功能，而接收端、生成消息和 WebCore API 均由 `ENABLE(ORIENTATION_EVENTS)` 控制。应用 `webkit-win-orientation-ipc-capability.patch`，让发送端和初始化调用遵循同一现有能力开关；仍保留屏幕方向管理器更新。Playwright 原始移动页面需要方向事件仿真，测试构建必须显式设置 `ENABLE_ORIENTATION_EVENTS=ON`；仅加宏保护只能修复默认 OFF 编译，不能让原移动用例通过。该开关不修改媒体、CSP 或所有权安全断言。
 
 Windows 构建使用原生 MSWin32 Perl 5.42.2，并通过 `PERL_EXECUTABLE` 显式选择；MSYS Perl 会保留 CRLF 中的回车，造成 IDL 路径无效。设置 `WK_USE_CCACHE=NO`，清空 C/C++ compiler launcher；本机便携工具附带的 ccache 曾返回成功却未生成 Skia 对象。序列化生成器的完整命令在此绝对路径下超过 Windows 32767 字符限制；保存原始 argv 和全部 307 个输入哈希，由同一 Python 解释器读取参数清单、设置相同工作目录和脚本搜索路径，再运行未修改的生成器。仅缩短隔离构建目录内的生成命令，所有输入、输出位置及失败退出码必须保留。
 
 源码复审不等于编译或实播通过。验收必须包含原始认证 Blob 音频测试、真实时钟与自然 ended，以及撤销、CSP 拒绝、错误格式、超限、取消重载和销毁测试；不能伪造媒体事件、改用公开 HTTP URL 或跳过原始用例。
+
+
+## Anyvia 产品接线
+
+`r6-isolated.py` 在 Windows 子环境选择已验证项目运行时；`build-windows.ps1` 仍用通过供应商签名验证的官方 Node 作为构建宿主，并先准备独立产品运行时。`build-windows.ts` 校验其精确二进制与真实版本后，把它复制为安装根的 `node.exe`，再校验暂存字节并保存项目运行时策略。GatewayHost 使用该安装根的实际 exe。安装后的原 IPC、父子清理及无开发 PATH 验收均必须针对该制品；仅安装成功不能认定 IPC 修复带入。
+
+Windows 持久 WebKit profile 的 CacheStorage 记录名包含多层摘要与 UUID。测试根较长时会超过未扩展 Windows 文件 API 的 259 字符路径边界，出现真实 `Failed writing data to the file system`。使用本次拥有的短私有 profile 目录，并在执行前核对 DACL；设置原测试已支持的 `ANYVIA_DRAFT_PROFILE_ROOT`，保留相同冷启动、离线、密文与无 API 请求断言。此环境修复不修改 LongPathsEnabled、浏览器模拟或测试期限。

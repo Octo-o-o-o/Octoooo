@@ -10,3 +10,6 @@ docs/implementation/2026-10-09/evidence/** -text whitespace=-blank-at-eol,-blank
 design-demos/** -text whitespace=-blank-at-eol,-blank-at-eof
 scripts/runtime/*.patch -text whitespace=-blank-at-eol,-blank-at-eof
 docs/implementation/2026-10-09/evidence/w08-acp/w08-acp-production48-review.zip filter=lfs diff=lfs merge=lfs -text
+
+# 固定项目构建运行时字节，不做换行转换。
+scripts/runtime/*.zip -text
