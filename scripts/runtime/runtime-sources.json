@@ -5,9 +5,9 @@
     "source_url": "https://nodejs.org/dist/v22.23.2/node-v22.23.2.tar.xz",
     "source_sha256": "bbe768df8d5815d7fa76124052985332452e0a4742d39f32027550d1aab8f6fb",
     "patch": "node-v22.23.2-ipc-close.patch",
-    "patch_sha256": "7d08895973bc105da42ebf233f2a0bcae9ed47e6797eaaa624900ed625a17a3c",
-    "patched_child_process_sha256": "38d052f5b303f7876836c3d709a5bc947383adb7568f88dc60296cbaae32cdcd",
-    "version": "v22.23.2-anyvia-ipc1",
+    "patch_sha256": "bc26c36029d929564b7545074bcdf85d23fd74678a8177b4ca5f205d2fa19033",
+    "patched_child_process_sha256": "dc3c74b9ab1569a7248d4a0fb96ffb91ce9885c4a83c3d8a2430530f6e2ffd4d",
+    "version": "v22.23.2-anyvia-ipc2",
     "signature": "local build, no vendor Authenticode signature",
     "build": {
       "python": "3.13.16",
@@ -23,7 +23,7 @@
       ],
       "environment": {
         "DISTTYPE": "custom",
-        "CUSTOMTAG": "anyvia-ipc1",
+        "CUSTOMTAG": "anyvia-ipc2",
         "CL": "/utf-8",
         "_LINK_": "/LTCG"
       }
@@ -40,6 +40,12 @@
     "vcpkg": "36fb57eb3878cc3422351a91d3e87c328388dabd",
     "requirements_registry": "0895db3bb0f653fab1ef3d377d2c231c971063df",
     "native_target": "Playwright",
-    "status": "SOURCE_CANDIDATE_NOT_YET_COMPILED"
+    "status": "SOURCE_CANDIDATE_NOT_YET_COMPILED",
+    "compiler": {
+      "name": "clang-cl",
+      "version": "20.1.8",
+      "llvm_archive_sha256": "3197846a2b19063687dd56e93e34cd941e3548d907f23a6131571321bdf9fe7b",
+      "clang_cl_sha256": "57e32b1ea2456f12f97bf802453171bbff12d56b2c486b4eca0c75343c0cda2c"
+    }
   }
 }

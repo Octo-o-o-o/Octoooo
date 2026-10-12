@@ -1,6 +1,7 @@
+diff --git a/lib/internal/child_process.js b/lib/internal/child_process.js
 --- a/lib/internal/child_process.js
 +++ b/lib/internal/child_process.js
-@@ -581,6 +581,16 @@
+@@ -581,6 +581,26 @@
  let serialization;
  function setupChannel(target, channel, serializationMode) {
    const control = new Control(channel);
@@ -14,26 +15,104 @@
 +        maybeClose(target);
 +    });
 +  }
++  let eofReached = false;
++  let disconnectFinished = false;
++  function finishDisconnect() {
++    if (disconnectFinished) return;
++    disconnectFinished = true;
++    target.removeListener('message', finishDisconnect);
++    target.removeListener('internalMessage', finishDisconnect);
++    closeChannel();
++    target.emit('disconnect');
++  }
    target.channel = control;
    target[kChannelHandle] = channel;
  
-@@ -639,9 +649,8 @@
+@@ -636,12 +656,36 @@
+         }
+       }
+     } else {
++      eofReached = true;
        this.buffering = false;
-       target.disconnect();
+-      target.disconnect();
        channel.onread = nop;
 -      channel.close();
-+      closeChannel();
-       target.channel = null;
+-      target.channel = null;
 -      maybeClose(target);
++      // EOF 不再等待对端 ACK；部分接收与已转交句柄必须真正释放。
++      if (recvHandle) recvHandle.close();
++      if (pendingHandle && pendingHandle !== recvHandle) pendingHandle.close();
++      pendingHandle = null;
++      const queue = target._handleQueue;
++      target._handleQueue = null;
++      target.connected = false;
++      if (queue) {
++        for (let i = 0; i < queue.length; i++) {
++          const args = queue[i];
++          // 队列尚未转换的 Socket 仍归调用方所有，只完成发送失败回调。
++          if (!args.options?.swallowErrors) {
++            const ex = new ERR_IPC_CHANNEL_CLOSED();
++            if (typeof args.callback === 'function') {
++              process.nextTick(args.callback, ex);
++            } else {
++              process.nextTick(() => target.emit('error', ex));
++            }
++          }
++        }
++      }
++      if (target.channel) {
++        target._disconnect();
++      } else {
++        // 主动断开可能正在等待半帧消息，EOF 共用同一个终态完成器。
++        process.nextTick(finishDisconnect);
++      }
      }
    };
  
-@@ -929,7 +938,7 @@
-       if (fired) return;
-       fired = true;
+@@ -653,6 +697,7 @@
+     // Once acknowledged - continue sending handles.
+     if (message.cmd === 'NODE_HANDLE_ACK' ||
+         message.cmd === 'NODE_HANDLE_NACK') {
++      if (eofReached) return;
  
--      channel.close();
-+      closeChannel();
-       target.emit('disconnect');
+       if (target._pendingMessage) {
+         if (message.cmd === 'NODE_HANDLE_ACK') {
+@@ -689,6 +734,10 @@
      }
  
+     if (message.cmd !== 'NODE_HANDLE') return;
++    if (eofReached) {
++      if (handle) handle.close();
++      return;
++    }
+ 
+     // It is possible that the handle is not received because of some error on
+     // ancillary data reception such as MSG_CTRUNC. In this case, report the
+@@ -924,24 +973,15 @@
+     if (this._pendingMessage)
+       closePendingHandle(this);
+ 
+-    let fired = false;
+-    function finish() {
+-      if (fired) return;
+-      fired = true;
+-
+-      channel.close();
+-      target.emit('disconnect');
+-    }
+-
+     // If a message is being read, then wait for it to complete.
+     if (channel.buffering) {
+-      this.once('message', finish);
+-      this.once('internalMessage', finish);
++      this.once('message', finishDisconnect);
++      this.once('internalMessage', finishDisconnect);
+ 
+       return;
+     }
+ 
+-    process.nextTick(finish);
++    process.nextTick(finishDisconnect);
+   };
+ 
+   function emit(event, message, handle) {
