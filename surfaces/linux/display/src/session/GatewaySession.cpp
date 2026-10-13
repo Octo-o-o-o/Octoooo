@@ -18,6 +18,7 @@
 #include <QSaveFile>
 #include <memory>
 #include <QMap>
+#include <cstring>
 #include <QFileInfo>
 #include <QCryptographicHash>
 #include <QSslCertificate>
@@ -31,6 +32,29 @@ namespace anyvia::display {
 namespace {
 
 const char* kProtocol = "1.1.0";
+
+// QNetworkAccessManager can replay a QByteArray POST when the peer closes before
+// response headers. Personal dispatch is explicitly single-attempt; only status
+// may follow an ambiguous response. A sequential, non-resettable body prevents
+// the HTTP backend from silently rewinding and retransmitting it.
+class OnceUploadBody final : public QIODevice {
+public:
+    explicit OnceUploadBody(QByteArray bytes, QObject* parent):QIODevice(parent),bytes_(std::move(bytes)) { open(QIODevice::ReadOnly); }
+    bool isSequential() const override { return true; }
+    bool reset() override { return false; }
+    bool atEnd() const override { return offset_==bytes_.size(); }
+    qint64 bytesAvailable() const override { return bytes_.size()-offset_+QIODevice::bytesAvailable(); }
+protected:
+    qint64 readData(char* data,qint64 maximum) override {
+        const auto count=qMin(maximum,static_cast<qint64>(bytes_.size())-offset_);
+        if (count>0) { std::memcpy(data,bytes_.constData()+offset_,static_cast<size_t>(count)); offset_+=count; }
+        return count;
+    }
+    qint64 writeData(const char*,qint64) override { return -1; }
+private:
+    QByteArray bytes_;
+    qint64 offset_=0;
+};
 
 QString json_text(const QJsonObject& object, const char* key) {
     return object.value(QLatin1String(key)).toString();
@@ -1007,7 +1031,12 @@ void GatewaySession::personal_request(const QJsonObject& body, bool catalog) {
     req.setSslConfiguration(project_ssl());
     personal_busy_=true;
     personal_notice_=catalog ? QStringLiteral("正在读取明确授予本机的事项许可…") : QStringLiteral("正在核对原请求；不代表 Agent 已完成。"); emit changed();
-    auto* reply=http_.post(req,QJsonDocument(body).toJson(QJsonDocument::Compact)); personal_http_=reply; reply->setReadBufferSize(65537); trust_pinned(reply);
+    const auto payload=QJsonDocument(body).toJson(QJsonDocument::Compact);
+    req.setAttribute(QNetworkRequest::DoNotBufferUploadDataAttribute,true);
+    req.setHeader(QNetworkRequest::ContentLengthHeader,payload.size());
+    auto* upload=new OnceUploadBody(payload,this);
+    auto* reply=http_.post(req,upload); upload->setParent(reply);
+    personal_http_=reply; reply->setReadBufferSize(65537); trust_pinned(reply);
     const auto generation=personal_view_generation_; const int epoch=epoch_;
     const auto original=personal_original_;
     auto bytes=std::make_shared<QByteArray>();
