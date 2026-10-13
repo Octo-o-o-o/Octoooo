@@ -35,9 +35,9 @@ class CompanionTests(unittest.TestCase):
 
     def test_frame_crc_and_geometry(self):
         image = module.Image.new("RGB", (466, 466), module.INK)
-        frame = module.frame(image, 42)
-        header = struct.unpack("<4sBBHIHHI", frame[:20])
-        self.assertEqual(header, (b"OX1F", 1, 0, 0, 42, 466, 466, 434312))
+        frame = module.frame(image, 42, 7, 123456)
+        header = struct.unpack("<4sBBHIHHIIQ", frame[:32])
+        self.assertEqual(header, (b"OX2F", 2, 0, 0, 42, 466, 466, 434312, 7, 123456))
         self.assertEqual(struct.unpack("<I", frame[-4:])[0], zlib.crc32(frame[:-4]) & 0xffffffff)
 
     def test_full_label_pagination_and_render(self):

@@ -20,6 +20,7 @@ static lv_image_dsc_t descriptor;
 static SemaphoreHandle_t tx;
 static atomic_bool private_mode = false;
 static bool long_press;
+static atomic_uint privacy_epoch = 1;
 
 static void emit(const char *line) {
     if (xSemaphoreTake(tx, pdMS_TO_TICKS(100)) == pdTRUE) {
@@ -39,12 +40,13 @@ static void touch(lv_event_t *event) {
     lv_event_code_t code = lv_event_get_code(event);
     if (code == LV_EVENT_PRESSED) long_press = false;
     if (code == LV_EVENT_LONG_PRESSED) {
-        long_press = true; atomic_store(&private_mode, true);
+        long_press = true; atomic_store(&private_mode, true); atomic_fetch_add(&privacy_epoch, 1);
         clear_screen("ANYVIA\n\nPrivate\nTap to continue");
         emit("ANYVIA {\"type\":\"privacy\"}\n");
     }
     if (code != LV_EVENT_CLICKED || long_press) return;
     if (atomic_exchange(&private_mode, false)) {
+        atomic_fetch_add(&privacy_epoch, 1);
         clear_screen("ANYVIA\n\nConnecting...");
         emit("ANYVIA {\"type\":\"resume\"}\n"); return;
     }
@@ -76,11 +78,14 @@ void app_main(void) {
     clear_screen("ANYVIA\n\nConnect your companion\nHold to hide");
     mini_display_brightness_set(25); bsp_display_unlock();
     mini_parser_t parser; mini_parser_init(&parser, incoming, MINI_PAYLOAD_BYTES);
-    uint8_t buffer[4096]; int64_t last_frame = 0, last_ready = 0; uint32_t last_sequence = 0; bool have_frame = false;
+    uint8_t buffer[4096]; int64_t frame_deadline = 0, last_ready = 0; uint32_t last_sequence = 0; bool have_frame = false;
     while (true) {
         int64_t now = esp_timer_get_time();
-        if (now - last_ready > 5000000) { emit("ANYVIA {\"type\":\"ready\",\"firmware\":\"anyvia-round-175c-v1\",\"width\":466,\"height\":466}\n"); last_ready = now; }
-        if (have_frame && now - last_frame > FRAME_LEASE_US) {
+        if (now - last_ready > 1000000) {
+            char ready[200]; snprintf(ready, sizeof(ready), "ANYVIA {\"type\":\"ready\",\"firmware\":\"anyvia-round-175c-v2\",\"width\":466,\"height\":466,\"epoch\":%u,\"uptime_ms\":%lld}\n", atomic_load(&privacy_epoch), (long long)(now / 1000));
+            emit(ready); last_ready = now;
+        }
+        if (have_frame && now >= frame_deadline) {
             bsp_display_lock(-1); clear_screen("ANYVIA\n\nConnection lost\nContent cleared"); bsp_display_unlock();
             have_frame = false; last_sequence = 0; memset(incoming, 0, MINI_PAYLOAD_BYTES);
         }
@@ -92,16 +97,19 @@ void app_main(void) {
             offset += consumed; if (!consumed) break;
             if (result != MINI_FEED_FRAME) continue;
             uint32_t seq = parser.header.seq;
-            bool accepted = !atomic_load(&private_mode) && (!have_frame || (int32_t)(seq - last_sequence) > 0);
+            bool accepted = mini_frame_authorized(&parser.header, atomic_load(&private_mode), atomic_load(&privacy_epoch), esp_timer_get_time() / 1000) && (!have_frame || (int32_t)(seq - last_sequence) > 0);
             if (accepted) {
                 bsp_display_lock(-1);
                 // Recheck under the UI lock: a long press may have arrived while waiting.
-                accepted = !atomic_load(&private_mode);
+                accepted = mini_frame_authorized(&parser.header, atomic_load(&private_mode), atomic_load(&privacy_epoch), esp_timer_get_time() / 1000);
                 if (accepted) {
                     memcpy(pixels, incoming, MINI_PAYLOAD_BYTES); lv_image_cache_drop(&descriptor);
                     lv_image_set_src(picture, &descriptor); lv_obj_remove_flag(picture, LV_OBJ_FLAG_HIDDEN);
                     lv_obj_add_flag(notice, LV_OBJ_FLAG_HIDDEN); lv_obj_invalidate(picture);
-                    last_sequence = seq; last_frame = esp_timer_get_time(); have_frame = true;
+                    last_sequence = seq;
+                    const int64_t limit = esp_timer_get_time() + FRAME_LEASE_US;
+                    frame_deadline = parser.header.deadline_ms < (uint64_t)(limit / 1000) ? (int64_t)parser.header.deadline_ms * 1000 : limit;
+                    have_frame = true;
                 }
                 bsp_display_unlock();
             }

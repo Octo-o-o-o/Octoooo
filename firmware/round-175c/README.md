@@ -19,3 +19,5 @@ IDF 5.5.5、ESP32-S3、32MB flash / 8MB octal PSRAM，`idf.py build`。分区表
 ## 继承代码
 
 用户从 MacBook Pro 提供的 round-A 显示驱动及 USB 帧解析器按 Apache-2.0 保留，见 LICENSE / THIRD_PARTY.md。历史圆屏 UI、语音服务和云代理没有直接作为新版交付。
+
+USB v2 帧为 32 字节头，附 privacy_epoch 和板端单调时钟 deadline_ms。ready 每秒提供时钟/代次，主机用早于授权核对的板端时刻加剩余许可时间，传输不会延长授权。渲染后再次核对过期；固件拒收过期/旧代次帧，期限届满清屏，最长 15 秒。此协议与旧 v1 不兼容。

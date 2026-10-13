@@ -11,14 +11,14 @@ extern "C" {
 
 #define MINI_MAGIC0 0x4Fu
 #define MINI_MAGIC1 0x58u
-#define MINI_MAGIC2 0x31u
+#define MINI_MAGIC2 0x32u
 #define MINI_MAGIC3 0x46u
-#define MINI_VERSION 1u
+#define MINI_VERSION 2u
 #define MINI_WIDTH 466u
 #define MINI_HEIGHT 466u
 #define MINI_BPP 2u
 #define MINI_PAYLOAD_BYTES (MINI_WIDTH * MINI_HEIGHT * MINI_BPP)
-#define MINI_HEADER_BYTES 20u
+#define MINI_HEADER_BYTES 32u
 #define MINI_CRC_BYTES 4u
 #define MINI_PAGE_QUOTA 0u
 #define MINI_PAGE_TASKS 1u
@@ -67,9 +67,11 @@ typedef struct __attribute__((packed)) {
     uint16_t width;
     uint16_t height;
     uint32_t payload_len;
+    uint32_t privacy_epoch;
+    uint64_t deadline_ms;
 } mini_frame_header_t;
 
-_Static_assert(sizeof(mini_frame_header_t) == MINI_HEADER_BYTES, "mini header must be 20 bytes");
+_Static_assert(sizeof(mini_frame_header_t) == MINI_HEADER_BYTES, "mini header must be 32 bytes");
 
 typedef enum {
     MINI_PARSE_MAGIC = 0,
@@ -111,6 +113,9 @@ uint32_t mini_crc32_final(uint32_t crc);
 void mini_parser_init(mini_parser_t *p, uint8_t *payload, size_t payload_cap);
 void mini_parser_reset(mini_parser_t *p, bool timeout);
 bool mini_header_valid(const mini_frame_header_t *hdr);
+static inline bool mini_frame_authorized(const mini_frame_header_t *hdr, bool hidden, uint32_t epoch, uint64_t now_ms) {
+    return !hidden && hdr->privacy_epoch == epoch && hdr->deadline_ms > now_ms && hdr->deadline_ms - now_ms <= 15000;
+}
 mini_feed_result_t mini_parser_feed(mini_parser_t *p, const uint8_t *data, size_t len, size_t *consumed, int64_t now_us);
 int mini_overlay_mode(bool have_valid, int64_t boot_us, int64_t last_valid_us, int64_t now_us);
 

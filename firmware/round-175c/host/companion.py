@@ -124,11 +124,11 @@ def render(font_path, page=None, position=0, count=0, status="等待授权", det
     return image
 
 
-def frame(image, sequence):
+def frame(image, sequence, privacy_epoch=1, deadline_ms=0):
     pixels = bytearray(SIZE * SIZE * 2)
     for offset, (red, green, blue) in enumerate(image.convert("RGB").get_flattened_data()):
         struct.pack_into("<H", pixels, offset * 2, ((red >> 3) << 11) | ((green >> 2) << 5) | (blue >> 3))
-    header = struct.pack("<4sBBHIHHI", b"OX1F", 1, 0, 0, sequence & 0xffffffff, SIZE, SIZE, len(pixels))
+    header = struct.pack("<4sBBHIHHIIQ", b"OX2F", 2, 0, 0, sequence & 0xffffffff, SIZE, SIZE, len(pixels), privacy_epoch, deadline_ms)
     body = header + pixels
     return body + struct.pack("<I", zlib.crc32(body) & 0xffffffff)
 
@@ -147,6 +147,7 @@ def main():
     with serial.Serial(args.port, 115200, timeout=.1, write_timeout=3, exclusive=True) as port:
         pages, index, sequence, next_poll, last_frame = [], 0, int(time.time()) & 0xffffffff, 0., 0.
         hidden, dirty, line, ready = False, True, bytearray(), False
+        device_epoch, device_uptime = 0, 0
         while True:
             incoming = port.read(2048)
             for byte in incoming:
@@ -155,9 +156,11 @@ def main():
                         raw = bytes(line).decode("utf-8")
                         event = json.loads(raw[7:]) if raw.startswith("ANYVIA ") else {}
                         kind = event.get("type")
-                        if kind == "ready" and event.get("firmware") == "anyvia-round-175c-v1": ready = True
-                        elif kind == "privacy": hidden = True; pages = []; dirty = False
-                        elif kind == "resume": hidden = False; next_poll = 0; dirty = True
+                        if kind == "ready" and event.get("firmware") == "anyvia-round-175c-v2" and isinstance(event.get("epoch"), int) and isinstance(event.get("uptime_ms"), int):
+                            device_epoch, device_uptime = event["epoch"], event["uptime_ms"]
+                            ready = device_epoch > 0 and device_uptime >= 0
+                        elif kind == "privacy": hidden = True; pages = []; dirty = False; ready = False
+                        elif kind == "resume": hidden = False; next_poll = 0; dirty = True; ready = False
                         elif kind in ("next", "previous") and pages and not hidden:
                             index = (index + (1 if kind == "next" else -1)) % len(pages); dirty = True
                     except (ValueError, UnicodeError): pass
@@ -181,7 +184,15 @@ def main():
             if dirty or time.monotonic() - last_frame > 5:
                 image = render(args.font, pages[index] if pages else None, index, len(pages), status, detail)
                 sequence = (sequence + 1) & 0xffffffff
-                port.write(frame(image, sequence)); dirty = False; last_frame = time.monotonic()
+                # Deadline is based on a device timestamp issued BEFORE this host check.
+                # Transport/render delay therefore consumes authorization, never extends it.
+                remaining = min(15000, int(pages[index]["expiresAt"] - time.time() * 1000)) if pages else 15000
+                if remaining <= 0:
+                    pages = []; dirty = True; status, detail = "读取许可已到期", "请回可信设备继续"; continue
+                packet = frame(image, sequence, device_epoch, device_uptime + remaining)
+                if pages and pages[index]["expiresAt"] <= time.time() * 1000:
+                    pages = []; dirty = True; status, detail = "读取许可已到期", "请回可信设备继续"; continue
+                port.write(packet); dirty = False; last_frame = time.monotonic()
 
 
 if __name__ == "__main__":
