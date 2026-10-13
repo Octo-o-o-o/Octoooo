@@ -671,7 +671,8 @@ private:
         const int left = qMax(48, w * 18 / 100);
         const int content_w = w - left - 80;
         focus_target_btn_ = QRect(left, 124, content_w, 70);
-        text(QRect(left, 108, content_w, 32), session_->personal_selected() ? QStringLiteral("当前事项 · 精确个人许可 v3") : QStringLiteral("当前接收方 · 已授权原生会话 v2"), 16, copper);
+        text(QRect(left, 108, content_w, 32), session_->personal_selected() ? QStringLiteral("当前事项 · 精确个人许可 v3")
+            : focus_target_label_.isEmpty() ? QStringLiteral("当前事项 · 先选择接收方") : QStringLiteral("当前接收方 · 已授权原生会话 v2"), 16, copper);
         const auto target_label=session_->personal_selected() ? session_->personal_label() : focus_target_label_;
         text(focus_target_btn_, target_label.isEmpty() ? QStringLiteral("选择要继续的事项  ›") : target_label + QStringLiteral("  ›"), 24, paper);
         focus_permission_btn_=QRect();
@@ -701,7 +702,8 @@ private:
         }
         text(QRect(left, h - 220, content_w, 48), recording_
             ? QStringLiteral("%1 秒 / %2 秒 · 点击结束").arg(capture_.elapsed_ms() / 1000).arg(anyvia::display::kMaxVoiceMs / 1000)
-            : busy ? session_->voice_support() : focus_response_pages_.size() > 1 ? QString() : session_->project_notice(), 18, copper);
+            : busy ? session_->voice_support() : focus_response_pages_.size() > 1 || session_->personal_selected() ? QString()
+            : focus_target_label_.isEmpty() ? QStringLiteral("只列出明确授予本机的事项；选择后再输入。") : session_->project_notice(), 18, copper);
         p->fillRect(48, h - 152, w - 96, 1, QColor("#4D504B"));
         focus_talk_btn_ = QRect((w - 388) / 2, h - 116, 388, 72);
         fill_round(p, focus_talk_btn_, copper, 36);

@@ -1,6 +1,7 @@
 import { createServer } from "node:https";
 import { request as httpRequest } from "node:http";
 import { readFileSync } from "node:fs";
+import { lanDeviceAllowed } from "./lan-device-policy.mjs";
 
 const port = Number(process.env.OCTO_LAN_TLS_PORT ?? 9443);
 const host = process.env.OCTO_LAN_TLS_HOST ?? "192.168.31.132";
@@ -11,15 +12,10 @@ if (!certFile || !keyFile || !Number.isInteger(port)) {
   process.stderr.write("需要 OCTO_LAN_TLS_CERT 与 OCTO_LAN_TLS_KEY\n");
   process.exit(2);
 }
-const allowed = (method, target) => {
-  const path = (target ?? "/").split("?")[0];
-  if (method === "GET" && ["/v2/agent-input/catalog", "/v2/agent-input/queue", "/v2/agent-input/request"].includes(path)) return true;
-  return method === "POST" && ["/v2/agent-input/requests", "/v2/agent-input/actions"].includes(path);
-};
 const server = createServer({ cert: readFileSync(certFile), key: readFileSync(keyFile), minVersion: "TLSv1.2" }, (request, response) => {
   const method = request.method ?? "GET";
   const target = request.url ?? "/";
-  if (!allowed(method, target)) {
+  if (!lanDeviceAllowed(method, target)) {
     request.resume();
     response.writeHead(404, { "Content-Type": "application/json; charset=utf-8" }).end('{"error":"设备入口不支持此请求"}');
     return;
