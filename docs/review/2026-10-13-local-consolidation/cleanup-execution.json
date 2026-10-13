@@ -1530,6 +1530,8 @@
   ],
   "managed_cloud_worktree": "ARCHIVED_AND_REMOVED: tool attachment confirms archived_worktree; source commits remain main ancestors",
   "ai_native_worktree": "REMOVED after ancestry and source checks; LAN TLS script path migrated to main",
-  "cleanup_workspace": "Will be removed after compact receipts have been committed",
-  "available_bytes_after_worktree_cleanup": 283474874368
+  "cleanup_workspace": "REMOVED: compact receipts committed; obsolete dependency copy and runner scratch deleted",
+  "available_bytes_after_worktree_cleanup": 283474874368,
+  "available_bytes_final_observed": 283438845952,
+  "final_available_gib": 263.973
 }

@@ -1,0 +1,13 @@
+{
+  "git_fsck_full_exit_code": 0,
+  "errors": 0,
+  "dangling_objects_retained_for_recovery": 34,
+  "local_branches": [
+    "main"
+  ],
+  "worktrees": "worktree /Users/wangyixiao/WorkSpace/Octoooo\nHEAD 02fccf0f29015c343e44e4d102f3ef51f8e586f7\nbranch refs/heads/main\n\n",
+  "private_recovery_verified": true,
+  "canonical_source_clean_before_temp_removal": true,
+  "cleanup_workspace_removed": true,
+  "available_gib": 263.973
+}
