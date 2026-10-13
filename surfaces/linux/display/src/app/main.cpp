@@ -746,7 +746,8 @@ private:
             fill_round(p,row,QColor("#30342F"),12);
             const bool compare=previews.size()==1 && previews[0].ref["artifactId"]==ref["artifactId"] && previews[0].ref["versionId"]!=ref["versionId"];
             p->setFont(face(20));const auto title=QFontMetrics(p->font()).elidedText(ref["title"].toString(),Qt::ElideRight,268);
-            label(row.adjusted(16,8,-16,-8),title+QStringLiteral("\n版本 ")+ref["versionId"].toString().left(8)+(compare?QStringLiteral(" · 对比此版本"):QStringLiteral(" · 查看")),18,copper);
+            const auto version=ref["versionId"].toString();
+            label(row.adjusted(16,8,-16,-8),title+QStringLiteral("\n版本 ")+version.left(8)+QStringLiteral("…")+version.right(4)+(compare?QStringLiteral(" · 对比"):QStringLiteral(" · 查看")),18,copper);
             artifact_hits_.append(row);artifact_hit_refs_.append(ref);
         }
         artifact_list_prev_=QRect(48,h-192,140,64);artifact_list_next_=QRect(204,h-192,144,64);
@@ -768,7 +769,8 @@ private:
         int text_pages=1;
         for(int i=0;i<count;++i){
             const auto& preview=previews[i];const int x=400+i*column;
-            label(QRect(x,112,column-24,56),QStringLiteral("固定版本 ")+preview.ref["versionId"].toString().left(8),22,copper);
+            const auto version=preview.ref["versionId"].toString();
+            label(QRect(x,112,column-24,56),QStringLiteral("固定版本 ")+version.left(8)+QStringLiteral("…")+version.right(4),22,copper);
             label(QRect(x,164,column-24,56),(preview.ref["sourceKind"].toString()=="agent_output"?QStringLiteral("Agent 产物"):QStringLiteral("本人导入"))+
                 (preview.ref["sourceControl"].toString()=="verified"?QStringLiteral(" · 来源控制已核实"):QStringLiteral(" · 来源控制未核实")),16,paper);
             const QRect content(x,232,column-24,h-384);
@@ -777,7 +779,8 @@ private:
             } else {
                 text_pages=qMax(text_pages,artifact_text_pages_[i].size());
                 const int page=qMin(artifact_text_page_,artifact_text_pages_[i].size()-1);
-                label(content,artifact_text_pages_[i].value(page),count==2?20:28,paper);
+                p->setPen(paper);p->setFont(face(count==2?20:28));
+                p->drawText(content,Qt::AlignLeft|Qt::AlignTop|Qt::TextWordWrap,artifact_text_pages_[i].value(page));
             }
         }
         artifact_text_prev_=QRect(w-440,h-132,168,64);artifact_text_next_=QRect(w-256,h-132,208,64);
