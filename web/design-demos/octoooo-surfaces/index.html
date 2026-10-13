@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Octoooo · 多端概念 Demo 总览</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+  body {
+    background:
+      radial-gradient(1100px 600px at 15% -10%, rgba(110, 168, 254, 0.08), transparent 60%),
+      radial-gradient(900px 600px at 88% 110%, rgba(164, 140, 255, 0.07), transparent 60%),
+      var(--stage-bg);
+    min-height: 100vh;
+    padding: 64px 40px 90px;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 65% at 50% 30%, #000 25%, transparent 78%);
+  }
+  .hero { text-align: center; margin-bottom: 14px; position: relative; }
+  .hero .brand { font-size: 13px; letter-spacing: 0.4em; color: var(--faint); font-weight: 600; }
+  .hero h1 {
+    font-size: 44px; font-weight: 750; letter-spacing: 0.01em; margin-top: 10px;
+    background: linear-gradient(120deg, #fff 30%, #9db7e8 70%, #6ea8fe);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero .sub { color: var(--muted); font-size: 14px; margin-top: 12px; line-height: 1.8; }
+  .hero .meta {
+    display: inline-flex; gap: 18px; margin-top: 18px;
+    font-size: 11.5px; color: var(--faint); font-family: var(--mono);
+    border: 1px solid var(--hairline); border-radius: 999px; padding: 7px 18px;
+    background: rgba(255,255,255,0.02);
+  }
+  .legend {
+    display: flex; justify-content: center; gap: 22px; margin: 26px 0 8px;
+    font-size: 11.5px; color: var(--muted); flex-wrap: wrap;
+  }
+  .legend i {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    margin-right: 6px; vertical-align: 0;
+  }
+  .group { margin-top: 54px; position: relative; }
+  .group > h2 {
+    font-size: 13px; font-weight: 650; color: var(--muted);
+    letter-spacing: 0.22em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .group > h2::after { content: ""; flex: 1; border-top: 1px solid var(--hairline); }
+  .group .note { font-size: 12px; color: var(--faint); margin-top: 8px; }
+  .wall {
+    display: flex; flex-wrap: wrap; gap: 30px; margin-top: 26px;
+    align-items: flex-end;
+  }
+  .card {
+    position: relative; border-radius: 18px;
+    background: rgba(255,255,255,0.018);
+    border: 1px solid var(--hairline);
+    padding: 18px 18px 14px;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    cursor: pointer;
+    text-decoration: none; color: inherit;
+    display: block;
+  }
+  .card:hover {
+    border-color: rgba(110, 168, 254, 0.45);
+    transform: translateY(-4px);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 30px rgba(110,168,254,0.08);
+  }
+  .card .vp { overflow: hidden; border-radius: 8px; position: relative; background: var(--stage-bg); }
+  .card .vp img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .card .lb { margin-top: 13px; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+  .card .lb .nm { font-size: 14px; font-weight: 650; }
+  .card .lb .tp { font-size: 11px; color: var(--faint); font-family: var(--mono); }
+  .card .cap { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .foot {
+    margin-top: 70px; text-align: center; color: var(--faint); font-size: 12px; line-height: 2;
+  }
+  .foot code { font-family: var(--mono); color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="brand">O C T O O O O</div>
+  <h1>一面墙,看见所有设备</h1>
+  <div class="sub">
+    15 种终端形态 · 同一套任务与用量语义 · 点击任意设备进入可点击流程 Demo<br>
+    配对 → 总览 → 详情 → 显式已读 → 提醒共存 → 离线撤销,以及用量常驻的平静 / 运行 / 需关注 / 过期
+  </div>
+  <div class="meta">
+    <span>合成数据</span><span>概念 DEMO · 待对齐</span><span>界面元素可直接点击走流程</span><span>← → 切场景 · ▶ 自动巡展</span>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--attention)"></i>未读 · 等你</span>
+    <span><i style="background:var(--accent)"></i>进行中 · 选中</span>
+    <span><i style="background:var(--success)"></i>已同步 · 完成</span>
+    <span><i style="background:var(--error)"></i>离线 · 撤销</span>
+    <span><i style="background:var(--violet)"></i>用量常驻</span>
+  </div>
+</header>
+
+<section class="group">
+  <h2>随身 · 手机与小平板</h2>
+  <div class="note">一级入口:今日 / 事项 / 用量 / 本机。通知为最小投影,批准与回复永远在来源设备完成。</div>
+  <div class="wall">
+    <a class="card" href="iphone.html">
+      <div class="vp" style="width:190px;height:370px;"><img src="assets/previews/iphone.png" alt="iPhone Air"></div>
+      <div class="lb"><span class="nm">iPhone Air</span><span class="tp">iOS</span></div>
+      <div class="cap">随身端 · 锁屏最小提醒 · 10 场景</div>
+    </a>
+    <a class="card" href="galaxy.html">
+      <div class="vp" style="width:190px;height:370px;"><img src="assets/previews/galaxy.png" alt="Galaxy S25"></div>
+      <div class="lb"><span class="nm">Galaxy S25</span><span class="tp">Android</span></div>
+      <div class="cap">随身端 · 通知权限与手表伴连 · 8 场景</div>
+    </a>
+    <a class="card" href="matepad.html">
+      <div class="vp" style="width:294px;height:210px;"><img src="assets/previews/matepad.png" alt="MatePad Mini"></div>
+      <div class="lb"><span class="nm">MatePad Mini</span><span class="tp">HarmonyOS</span></div>
+      <div class="cap">8.8″ 手持平板 · GT3 Bridge · 8 场景</div>
+    </a>
+  </div>
+</section>
+
+<section class="group">
+  <h2>桌面与平板</h2>
+  <div class="note">宽屏多栏,窄窗降级保留选择;用量可作为桌面常驻看板。</div>
+  <div class="wall">
+    <a class="card" href="desktop.html">
+      <div class="vp" style="width:420px;height:266px;"><img src="assets/previews/desktop.png" alt="桌面 Web"></div>
+      <div class="lb"><span class="nm">桌面 Web</span><span class="tp">MacBook Pro 14</span></div>
+      <div class="cap">三栏收件箱 · 时间线 · 设备与连接 · 10 场景</div>
+    </a>
+    <a class="card" href="ipad.html">
+      <div class="vp" style="width:329px;height:238px;"><img src="assets/previews/ipad.png" alt="iPad Pro 11"></div>
+      <div class="lb"><span class="nm">iPad Pro 11 · M1</span><span class="tp">iPadOS</span></div>
+      <div class="cap">侧栏 + 列表 + 详情 · Split View · 8 场景</div>
+    </a>
+    <a class="card" href="android-pad.html">
+      <div class="vp" style="width:322px;height:224px;"><img src="assets/previews/android-pad.png" alt="Android 12 平板"></div>
+      <div class="lb"><span class="nm">Android 12 平板</span><span class="tp">Android</span></div>
+      <div class="cap">远距大字桌面 · 双栏手持 · 8 场景</div>
+    </a>
+  </div>
+</section>
+
+<section class="group">
+  <h2>腕上 · 三块手表</h2>
+  <div class="note">全部只读。「有一项需要查看」的最小投影;打开卡片不等于已读;表盘入口是快照。</div>
+  <div class="wall">
+    <a class="card" href="watch-s9.html">
+      <div class="vp" style="width:160px;height:192px;"><img src="assets/previews/watch-s9.png" alt="Apple Watch S9"></div>
+      <div class="lb"><span class="nm">Apple Watch S9</span><span class="tp">watchOS</span></div>
+      <div class="cap">一眼 · 表盘组件 · 断连快照 · 8 场景</div>
+    </a>
+    <a class="card" href="watch8.html">
+      <div class="vp" style="width:160px;height:160px;"><img src="assets/previews/watch8.png" alt="Galaxy Watch8"></div>
+      <div class="lb"><span class="nm">Galaxy Watch8</span><span class="tp">Wear OS</span></div>
+      <div class="cap">44mm · Tile · 滑动翻页 · 7 场景</div>
+    </a>
+    <a class="card" href="gt3.html">
+      <div class="vp" style="width:160px;height:160px;"><img src="assets/previews/gt3.png" alt="HUAWEI GT3"></div>
+      <div class="lb"><span class="nm">HUAWEI GT3</span><span class="tp">Lite · Bridge</span></div>
+      <div class="cap">MatePad 桥接 · 收包/采集分离 · 8 场景</div>
+    </a>
+  </div>
+</section>
+
+<section class="group">
+  <h2>嵌入式 · 桌面屏与圆屏</h2>
+  <div class="note">常驻是最主要价值:Tab5 分页与撤销,圆屏一屏一事、订阅同心环。</div>
+  <div class="wall">
+    <a class="card" href="tab5.html">
+      <div class="vp" style="width:357px;height:231px;"><img src="assets/previews/tab5.png" alt="M5Stack Tab5"></div>
+      <div class="lb"><span class="nm">M5Stack Tab5</span><span class="tp">ESP32</span></div>
+      <div class="cap">桌面大屏 · 分页 16 条/页 · 8 场景</div>
+    </a>
+    <a class="card" href="round.html">
+      <div class="vp" style="width:200px;height:200px;"><img src="assets/previews/round.png" alt="Waveshare 1.75C"></div>
+      <div class="lb"><span class="nm">Waveshare 1.75C</span><span class="tp">ESP32-S3 · 圆</span></div>
+      <div class="cap">AMOLED 圆屏 · 同心环用量 · 7 场景</div>
+    </a>
+  </div>
+</section>
+
+<section class="group">
+  <h2>墨水屏 · 黑白三态</h2>
+  <div class="note">纯黑白、无动画、不依赖颜色。Oasis 是静态锁屏 PNG(生成时间 + 有效至),Scribe 仅前台浏览器。</div>
+  <div class="wall">
+    <a class="card" href="boox.html">
+      <div class="vp" style="width:196px;height:261px;"><img src="assets/previews/boox.png" alt="BOOX Go 7"></div>
+      <div class="lb"><span class="nm">BOOX Go 7</span><span class="tp">Android 墨水</span></div>
+      <div class="cap">侧键翻页 · 阅读共存 · 7 场景</div>
+    </a>
+    <a class="card" href="oasis.html">
+      <div class="vp" style="width:180px;height:252px;"><img src="assets/previews/oasis.png" alt="Kindle Oasis 1"></div>
+      <div class="lb"><span class="nm">Kindle Oasis 1</span><span class="tp">锁屏 PNG</span></div>
+      <div class="cap">大时钟 + 两个计数 · 有效至 21:18 · 7 场景</div>
+    </a>
+    <a class="card" href="scribe.html">
+      <div class="vp" style="width:240px;height:321px;"><img src="assets/previews/scribe.png" alt="Kindle Scribe 2"></div>
+      <div class="lb"><span class="nm">Kindle Scribe 2</span><span class="tp">浏览器前台</span></div>
+      <div class="cap">大字概览 · 手动刷新 · 退出回图书 · 7 场景</div>
+    </a>
+  </div>
+</section>
+
+<section class="group">
+  <h2>终端 · 既有兼容端</h2>
+  <div class="note">沿用 Term49 路线:1/2/3 物理键切 用量 / 任务 / 待查看,不新建原生端。</div>
+  <div class="wall">
+    <a class="card" href="q10.html">
+      <div class="vp" style="width:300px;height:330px;"><img src="assets/previews/q10.png" alt="BlackBerry Q10"></div>
+      <div class="lb"><span class="nm">BlackBerry Q10</span><span class="tp">Term49</span></div>
+      <div class="cap">磷光终端 · 键盘分页 · 5 场景</div>
+    </a>
+  </div>
+</section>
+
+<footer class="foot">
+  状态文案以 <code>docs/image2code/20260909-2202-octoooo-first-wave/03-screen-specs.md</code> 与 <code>usage-ambient.md</code> 为合同;<br>
+  图中计数、图标、日期不凌驾文字合同。已用 42% 是「已用」,不是剩余;未知显示 —,不画 0%。<br>
+  预览图为静态截图(<code>node gen-previews.mjs</code> 可重新生成);点击卡片进入实时可切换的完整 Demo。
+</footer>
+
+</body>
+</html>

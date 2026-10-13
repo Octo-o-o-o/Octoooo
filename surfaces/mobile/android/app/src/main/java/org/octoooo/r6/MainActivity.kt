@@ -1,0 +1,218 @@
+package org.octoooo.r6
+import android.os.Bundle
+import android.os.Build
+import android.Manifest
+import android.content.pm.PackageManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.view.WindowManager
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseOptions
+import com.google.firebase.messaging.FirebaseMessaging
+import com.google.android.gms.common.GoogleApiAvailabilityLight
+import com.google.android.gms.common.ConnectionResult
+import kotlinx.coroutines.launch
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.octoooo.r6.app.BuildConfig
+import kotlinx.coroutines.delay
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
+class SurfaceModel(val client:SurfaceClient):ViewModel(){override fun onCleared(){client.close()}}
+class MainActivity:ComponentActivity(){
+    private lateinit var client:SurfaceClient
+    private var pushIntent=0
+    private var permissionIntent=-1
+    private var micCallback:((Boolean)->Unit)?=null
+    private val notificationPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){allowed->if(permissionIntent==pushIntent){if(allowed)enableFirebase(pushIntent)else client.pushStatus("系统通知权限未允许")}}
+    private val micPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){allowed->micCallback?.invoke(allowed);micCallback=null}
+    private val storagePermission=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){}
+    private fun requestDisplayStorage(){
+        if(Build.VERSION.SDK_INT>=33)storagePermission.launch(arrayOf(Manifest.permission.READ_MEDIA_IMAGES,Manifest.permission.READ_MEDIA_AUDIO))
+        else storagePermission.launch(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE,Manifest.permission.WRITE_EXTERNAL_STORAGE))
+    }
+    private fun enableFirebase(expected:Int=pushIntent){
+        if(expected!=pushIntent)return
+        if(GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(this)!=ConnectionResult.SUCCESS){client.pushStatus("没有可用 Google Play 服务 · 后台提醒未支持");return}
+        try{
+            val options=FirebaseOptions.Builder().setApplicationId(BuildConfig.FIREBASE_APP_ID).setProjectId(BuildConfig.FIREBASE_PROJECT_ID).setApiKey(BuildConfig.FIREBASE_API_KEY).setGcmSenderId(BuildConfig.FIREBASE_SENDER_ID).build()
+            if(FirebaseApp.getApps(this).isEmpty())FirebaseApp.initializeApp(this,options)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("octoooo_updates","Anyvia 更新",NotificationManager.IMPORTANCE_DEFAULT))
+            getSharedPreferences("octoooo-push",MODE_PRIVATE).edit().putBoolean("enabled",true).apply()
+            FirebaseMessaging.getInstance().isAutoInitEnabled=true
+            FirebaseMessaging.getInstance().token.addOnSuccessListener{token->if(expected==pushIntent)client.registerPushToken("fcm",token)}.addOnFailureListener{if(expected==pushIntent)client.pushStatus("FCM 不可用，请核对应用配置和网络")}
+        }catch(_:Exception){client.pushStatus("FCM 应用配置不可用")}
+    }
+    private fun enablePush(){
+        pushIntent++;val expected=pushIntent
+        if(listOf(BuildConfig.FIREBASE_APP_ID,BuildConfig.FIREBASE_PROJECT_ID,BuildConfig.FIREBASE_API_KEY,BuildConfig.FIREBASE_SENDER_ID).any{it.isEmpty()}){client.pushStatus("此制品尚未配置 FCM 项目");return}
+        lifecycleScope.launch{if(client.pushAvailable("fcm") && expected==pushIntent){
+            if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){permissionIntent=expected;notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)}else enableFirebase(expected)
+        }}
+    }
+    private fun disablePush(clearPairing:Boolean=false){
+        pushIntent++
+        getSharedPreferences("octoooo-push",MODE_PRIVATE).edit().putBoolean("enabled",false).apply()
+        if(FirebaseApp.getApps(this).isNotEmpty()){FirebaseMessaging.getInstance().isAutoInitEnabled=false;FirebaseMessaging.getInstance().deleteToken()}
+        getSystemService(NotificationManager::class.java).cancelAll()
+        lifecycleScope.launch{client.disablePush(clearPairing)}
+    }
+    override fun onStart(){super.onStart();if(::client.isInitialized && !client.state.value.mock && !client.state.value.connected)client.restoreIfPaired()}
+    override fun onStop(){if(::client.isInitialized && !isChangingConfigurations && !BuildConfig.SMART_DISPLAY)client.stop();super.onStop()}
+
+    override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);enableEdgeToEdge()
+        val display=BuildConfig.SMART_DISPLAY
+        if(display)window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val model=ViewModelProvider(this,object:ViewModelProvider.Factory{
+            @Suppress("UNCHECKED_CAST") override fun <T:ViewModel> create(modelClass:Class<T>):T=SurfaceModel(
+                if(display) SurfaceClient(applicationContext,allowEmulator=BuildConfig.DEBUG,identity=SurfaceIdentity.display())
+                else SurfaceClient(applicationContext,formFactor=if(resources.configuration.smallestScreenWidthDp>=600)"tablet"else"mobile",allowEmulator=BuildConfig.DEBUG)
+            ) as T
+        })[SurfaceModel::class.java]
+        client=model.client
+        if(savedInstanceState==null)client.restoreIfPaired()
+        if(!display && getSharedPreferences("octoooo-push",MODE_PRIVATE).getBoolean("enabled",false) && BuildConfig.FIREBASE_APP_ID.isNotEmpty())enableFirebase()
+        if(display)requestDisplayStorage()
+        setContent{
+            if(display) DisplayApp(model.client,onClearPairing={disablePush(true)},onRequestMic={callback->
+                if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)callback(true)
+                else{micCallback=callback;micPermission.launch(Manifest.permission.RECORD_AUDIO)}
+            })
+            else SurfaceApp(model.client,onEnablePush={enablePush()},onDisablePush={disablePush()},onClearPairing={disablePush(true)})
+        }
+        if(display) WindowInsetsControllerCompat(window,window.decorView).apply{
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior=WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+}
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable fun SurfaceApp(client:SurfaceClient,onEnablePush:()->Unit={},onDisablePush:()->Unit={},onClearPairing:()->Unit={}){
+    val state by client.state.collectAsStateWithLifecycle()
+    var tab by rememberSaveable{mutableIntStateOf(0)}
+    var selected by rememberSaveable{mutableStateOf<String?>(null)}
+    var settings by rememberSaveable{mutableStateOf(false)}
+    var endpoint by rememberSaveable{mutableStateOf("")}
+    var eink by rememberSaveable{mutableStateOf(false)}
+    val ink=Color(0xFF0C111C);val blue=Color(0xFF779FFF)
+    val colors=if(eink)lightColorScheme(primary=Color.Black,background=Color.White,surface=Color.White,onBackground=Color.Black,onSurface=Color.Black,surfaceContainer=Color.White,surfaceContainerHigh=Color(0xFFF0F0F0),surfaceContainerHighest=Color(0xFFF0F0F0),secondaryContainer=Color(0xFFE0E0E0),onSecondaryContainer=Color.Black,onSurfaceVariant=Color.DarkGray,secondary=Color.DarkGray)else darkColorScheme(primary=blue,background=ink,surface=Color(0xFF181E29),surfaceContainer=Color(0xFF141B28),surfaceContainerHigh=Color(0xFF181E29),surfaceContainerHighest=Color(0xFF202A3C),secondaryContainer=Color(0xFF283A5C),onSecondaryContainer=Color.White)
+    val view=LocalView.current
+    SideEffect { generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()?.window?.let{window->WindowCompat.getInsetsController(window,window.decorView).apply{isAppearanceLightStatusBars=eink;isAppearanceLightNavigationBars=eink}} }
+    LaunchedEffect(eink){client.setManualRefresh(eink)}
+    MaterialTheme(colorScheme=colors){
+        Scaffold(bottomBar={NavigationBar{listOf("用量","事项","来源").forEachIndexed{i,label->NavigationBarItem(selected=tab==i,onClick={tab=i;selected=null},icon={Text(listOf("◴","≡","◉")[i])},label={Text(label)},modifier=Modifier.testTag("tab-$i"))}}}){padding->
+            Column(Modifier.padding(padding).fillMaxSize().background(colors.background)){
+                Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text("OCTOOOO",color=colors.primary,letterSpacing=3.sp);TextButton(onClick={settings=true},modifier=Modifier.testTag("settings")){Text("连接设置")}}
+                when(tab){
+                    0->UsageScreen(state,eink){tab=1}
+                    1->BoxWithConstraints(Modifier.fillMaxSize()){
+                        val activities=state.items.filter{it.kind=="activity"}
+                        if(maxWidth>=700.dp){Row{
+                            ActivityList(activities,{selected=it},Modifier.weight(0.45f))
+                            DetailScreen(state,selected,client,Modifier.weight(0.55f))
+                        }}else if(selected!=null){Column{TextButton(onClick={selected=null}){Text("返回事项")};DetailScreen(state,selected,client,Modifier.weight(1f))}}
+                        else ActivityList(activities,{selected=it},Modifier.fillMaxSize())
+                    }
+                    2->LazyColumn(contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)){
+                        item{Text("来源",style=MaterialTheme.typography.headlineLarge);Text("读态不改变来源任务状态",color=colors.onSurfaceVariant)}
+                        val sources=state.items.filter{it.kind=="source"}
+                        if(sources.isEmpty())item{Text("暂无已授权来源")}
+                        items(sources,key={it.key}){item->Card{Column(Modifier.padding(20.dp)){Text(item.value.optString("title","受限来源"));Text(sourceLabel(item.value.optString("status")));Text(item.value.optString("availability","合成观测"),style=MaterialTheme.typography.labelSmall)}}}
+                    }
+                }
+            }
+        }
+        if(settings){ModalBottomSheet(sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),onDismissRequest={settings=false}){Column(Modifier.fillMaxWidth().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
+            Text("设备配对",style=MaterialTheme.typography.headlineSmall)
+            Text("在主人端核对配对码并批准来源和用量范围。",style=MaterialTheme.typography.bodySmall)
+            OutlinedTextField(value=endpoint,onValueChange={endpoint=it},label={Text("HTTPS 网关地址")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("endpoint"))
+            Button(onClick={client.connect(endpoint)},modifier=Modifier.testTag("pair")){Text("请求配对")}
+            state.pairingCode?.let{Text(it,fontSize=32.sp,modifier=Modifier.testTag("pairing-code"))}
+            Text(state.status,modifier=Modifier.testTag("connection-status"))
+            Row{TextButton(onClick={client.restore()}){Text("恢复配对")};TextButton(onClick=onClearPairing){Text("清除配对")}}
+            Text(state.pushStatus,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("push-status"))
+            Row{TextButton(onClick=onEnablePush,enabled=!state.mock && state.connected){Text("启用系统提醒")};TextButton(onClick=onDisablePush){Text("停用系统提醒")}}
+            Text("提醒仅显示有更新；打开后重新取数，不自动已读。手表使用手机通知镜像。",style=MaterialTheme.typography.bodySmall)
+            Row{Switch(checked=eink,onCheckedChange={eink=it},modifier=Modifier.testTag("eink"));Text("BOOX 黑白 / 手动刷新")}
+            TextButton(onClick={client.refresh();settings=false}){Text("刷新并返回")}
+            Text("合成演示 · 无真实来源",style=MaterialTheme.typography.titleMedium)
+            listOf("calm" to "平静用量","running" to "任务运行","attention" to "需要查看","stale" to "过期采样","unknown" to "未知用量").forEach{(id,label)->TextButton(onClick={client.mock(id);settings=false},modifier=Modifier.testTag("mock-$id")){Text(label)}}
+            Spacer(Modifier.height(24.dp))
+        }}}
+        state.error?.let{message->AlertDialog(onDismissRequest={client.clearError()},title={Text("请求未完成")},text={Text(message)},confirmButton={TextButton(onClick={client.clearError()}){Text("知道了")}})}
+    }
+}
+@Composable private fun UsageScreen(state:SurfaceState,eink:Boolean,attention:()->Unit){
+    var clock by remember{mutableStateOf(LocalTime.now())}
+    LaunchedEffect(eink){while(!eink){clock=LocalTime.now();delay(60000)}}
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(22.dp)){
+        Text("此刻，留给自己",style=MaterialTheme.typography.headlineLarge)
+        Text(clock.format(DateTimeFormatter.ofPattern("HH:mm")),fontSize=60.sp)
+        Text(if(eink)"页面时间 · 手动刷新"else state.status,style=MaterialTheme.typography.bodySmall)
+        if(state.items.any{it.kind=="activity" && it.value.isNull("read_at")})OutlinedButton(onClick=attention,modifier=Modifier.fillMaxWidth().testTag("attention-banner")){Text("有事项待查看")}
+        val running=state.items.count{it.kind=="source" && it.value.optString("status")=="running"}
+        if(running>0)Text("$running 个来源任务运行中")
+        Text("订阅窗口",style=MaterialTheme.typography.titleLarge)
+        val usage=state.items.filter{it.kind=="usage"}
+        if(usage.isEmpty())Text("暂无已授权用量",modifier=Modifier.testTag("empty-usage"))
+        usage.forEach{item->Card(Modifier.fillMaxWidth()){
+            Column(Modifier.padding(22.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(item.value.optString("provider","订阅"));Text(item.value.optString("window","窗口未知"))}
+                Text(UsageText.label(item),fontSize=36.sp,modifier=Modifier.testTag("usage-value"))
+                val value=item.value.optDouble("value",Double.NaN)
+                if(value.isFinite())LinearProgressIndicator(progress={value.coerceIn(0.0,100.0).toFloat()/100},modifier=Modifier.fillMaxWidth())
+                Text(if(UsageText.stale(item))"旧采样 · 非实时"else "采样有效",style=MaterialTheme.typography.labelMedium)
+                Text(item.value.optString("account","受限账号"),style=MaterialTheme.typography.labelSmall)
+            }
+        }}
+        Text("账号与窗口分别显示。重置后等待新采样，不自动归零。",style=MaterialTheme.typography.bodySmall)
+    }
+}
+@Composable private fun ActivityList(items:List<SyncItem>,select:(String)->Unit,modifier:Modifier){
+    LazyColumn(modifier,contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+        item{Text("事项",style=MaterialTheme.typography.headlineLarge);Text("${items.size} 项授权事项")}
+        if(items.isEmpty())item{Text("暂时没有待查看事项")}
+        items(items,key={it.key}){item->OutlinedCard(onClick={select(item.id)},modifier=Modifier.fillMaxWidth().testTag("activity-${item.id}")){
+            Column(Modifier.padding(20.dp)){Text(item.value.optString("title","有事项待查看"));Text(if(item.value.isNull("read_at"))"待查看"else "已读",style=MaterialTheme.typography.labelSmall)}
+        }}
+    }
+}
+@Composable private fun DetailScreen(state:SurfaceState,id:String?,client:SurfaceClient,modifier:Modifier){
+    val item=state.items.firstOrNull{it.kind=="activity" && it.id==id}
+    Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(24.dp)){
+        if(item==null){Text(if(id==null)"选择一个事项"else "内容已移除",style=MaterialTheme.typography.headlineSmall)}else{
+            Text(item.value.optString("title","有事项待查看"),style=MaterialTheme.typography.headlineLarge)
+            Text(item.value.optString("body","请在受信设备查看"))
+            Text("打开页面不会自动已读，也不会执行来源任务。",style=MaterialTheme.typography.bodySmall)
+            if(!client.readonly && "activity:read" in state.scopes)Button(onClick={client.markRead(item.id)},enabled=item.value.isNull("read_at"),modifier=Modifier.testTag("mark-read")){Text(if(item.value.isNull("read_at"))"标为已读"else "已读")}
+            if(!client.readonly && "activity:read" in state.scopes)TextButton(onClick={client.dismiss(item.id)},enabled=item.value.optString("status")!="dismissed",modifier=Modifier.testTag("dismiss")){Text(if(item.value.optString("status")=="dismissed")"已忽略"else "忽略此提醒")}
+        }
+    }
+}
+internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attention" to "需要查看","idle" to "空闲","completed" to "已完成","failed" to "来源任务失败")[s]?:"未知"

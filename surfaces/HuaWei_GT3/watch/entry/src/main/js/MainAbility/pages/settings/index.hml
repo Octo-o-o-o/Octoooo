@@ -1,0 +1,16 @@
+<div class="screen">
+  <div class="safe">
+    <text class="back" onclick="goBack">返回</text>
+    <text class="kicker">电脑地址</text>
+    <text class="title">{{url}}</text>
+    <text class="meta">HTTP 演示；原生桥接单独配置</text>
+    <text class="cell-title" onclick="goBridge">GT3 只读桥接</text>
+    <text class="meta">{{status}}</text>
+    <div class="cell" onclick="useLocal">
+      <text class="cell-title">127.0.0.1:8791</text>
+    </div>
+    <div class="cell" onclick="retry">
+      <text class="cell-title">重新连接</text>
+    </div>
+  </div>
+</div>

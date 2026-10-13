@@ -1,0 +1,13 @@
+import { readFileSync } from "node:fs";
+import { codexThreadObservation } from "../src/adapters/codex-observer.js";
+import { ClaudeExportAdapter, claudeHookObservation } from "../src/adapters/claude-observer.js";
+import type { SourceIdentity } from "../src/source-observations.js";
+const path = process.argv[2];
+if (path === undefined) throw new Error("需要合成 fixture 路径");
+const input = JSON.parse(readFileSync(path, "utf8")) as { adapter: string; identity: SourceIdentity; payload: unknown; observed_at: string; event_id: string };
+let observation;
+if (input.adapter === "codex-thread-read") observation = codexThreadObservation(input.identity, input.payload, input.observed_at);
+else if (input.adapter === "claude-hook") observation = claudeHookObservation(input.identity, input.payload, input.observed_at, input.event_id);
+else if (input.adapter === "claude-export" && typeof input.payload === "string") observation = new ClaudeExportAdapter().read(input.payload, input.identity, input.observed_at, input.event_id);
+else throw new Error("不支持的 fixture adapter");
+process.stdout.write(JSON.stringify(observation) + "\n");
