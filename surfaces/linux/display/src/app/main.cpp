@@ -336,6 +336,7 @@ public:
         page_ = coerce_page(Page::Standby);
         focus_experience_ = qEnvironmentVariable("ANYVIA_FOCUS_EXPERIENCE") == QStringLiteral("1");
         public_standby_ = focus_experience_;
+        session_->set_voice_review_required(focus_experience_);
         music_.set_blanked(public_standby_);
         rescan_photos();
         music_.load(QString::fromStdString(prefs_.folder), prefs_.volume, prefs_.shuffle, prefs_.want_play);
@@ -554,6 +555,7 @@ private:
     void return_to_public() {
         if (!focus_experience_) return;
         public_standby_ = true;
+        reviewed_draft_.clear(); review_page_ = 0;
         privacy_idle_ms_ = 0;
         capture_.cancel(); recording_ = false; level_ = 0;
         music_.set_blanked(true);
@@ -648,7 +650,8 @@ private:
         session_->refresh_projects();
         if (recording_) finish_talk();
         else if (ui == anyvia::display::VoiceUi::Uploading || ui == anyvia::display::VoiceUi::Recognizing ||
-                 ui == anyvia::display::VoiceUi::Processing || ui == anyvia::display::VoiceUi::Confirm) {
+                 ui == anyvia::display::VoiceUi::Processing || ui == anyvia::display::VoiceUi::Confirm ||
+                 ui == anyvia::display::VoiceUi::Draft) {
             update();
             return;
         } else {
@@ -2653,6 +2656,30 @@ private:
     void draw_voice(QPainter* p, const QRect& full) {
         p->fillRect(full, kBg);
         const auto ui = session_->voice_ui();
+        if (ui == anyvia::display::VoiceUi::Draft) {
+            if (reviewed_draft_ != session_->transcript()) {
+                reviewed_draft_ = session_->transcript();
+                review_page_ = 0;
+            }
+            const int pages = qMax(1, (reviewed_draft_.size() + 159) / 160);
+            review_page_ = qBound(0, review_page_, pages - 1);
+            p->setPen(kInk); p->setFont(face(30));
+            p->drawText(QRect(64, 40, full.width() - 128, 60), Qt::AlignLeft,
+                        QStringLiteral("核对后发送 · %1 / %2").arg(review_page_ + 1).arg(pages));
+            p->setFont(face(24));
+            p->drawText(QRect(64, 136, full.width() - 128, full.height() - 320),
+                        Qt::AlignTop | Qt::TextWordWrap, reviewed_draft_.mid(review_page_ * 160, 160));
+            p->setFont(face(18)); p->setPen(kMeta);
+            p->drawText(QRect(64, full.height() - 180, full.width() - 128, 36), Qt::AlignLeft,
+                        QStringLiteral("尚未发送。接收方保持为录音时所选目标。"));
+            close_btn_ = QRect(64, full.height() - 116, 180, 72);
+            cancel_btn_ = QRect(268, full.height() - 116, 180, 72);
+            talk_btn_ = QRect(full.width() - 304, full.height() - 116, 240, 72);
+            draw_pill(p, close_btn_, QStringLiteral("取消草稿"), false, false);
+            draw_pill(p, cancel_btn_, QStringLiteral("上一页"), false, false);
+            draw_pill(p, talk_btn_, review_page_ + 1 < pages ? QStringLiteral("下一页") : QStringLiteral("确认发送"), true, false);
+            return;
+        }
         const QString phase = recording_ ? QStringLiteral("正在聆听") : session_->voice_phase_label();
         p->setFont(face(38, QFont::DemiBold));
         p->setPen(kInk);
@@ -2760,7 +2787,9 @@ private:
             p->setFont(face(20));
             p->setPen(ui == anyvia::display::VoiceUi::Failed ? kDanger : kMeta);
             p->drawText(QRect(stage.left(), stage.top() + 88, stage.width(), 36), Qt::AlignHCenter,
-                        recording_ ? QStringLiteral("说完后点「结束说话」，识别后自动处理。") : session_->voice_support());
+                        recording_ ? (focus_experience_ && ask_project_
+                            ? QStringLiteral("结束后先核对文字，确认才发送。")
+                            : QStringLiteral("说完后点「结束说话」，识别后自动处理。")) : session_->voice_support());
             if (recording_ || busy) {
                 draw_voice_wave(p, QRect(stage.center().x() - 210, stage.top() + 140, 420, 88), recording_,
                                 recording_ ? level_ : 0);
@@ -2833,6 +2862,7 @@ private:
 
     void hit_voice(const QPoint& pt) {
         if (close_btn_.contains(pt)) {
+            reviewed_draft_.clear(); review_page_ = 0;
             if (recording_) capture_.cancel();
             recording_ = false;
             music_.set_recording(false);
@@ -2841,6 +2871,15 @@ private:
             return;
         }
         const auto ui = session_->voice_ui();
+        if (ui == anyvia::display::VoiceUi::Draft) {
+            if (cancel_btn_.contains(pt)) review_page_ = qMax(0, review_page_ - 1);
+            else if (talk_btn_.contains(pt)) {
+                const int pages = qMax(1, (session_->transcript().size() + 159) / 160);
+                if (review_page_ + 1 < pages) ++review_page_;
+                else session_->send_voice_draft();
+            }
+            return;
+        }
         const bool target_locked = recording_ || ui == anyvia::display::VoiceUi::Uploading ||
                                    ui == anyvia::display::VoiceUi::Recognizing ||
                                    ui == anyvia::display::VoiceUi::Processing;
@@ -3027,6 +3066,8 @@ private:
     bool dragging_ = false;
     bool screen_off_ = false;
     bool focus_experience_ = false;
+    QString reviewed_draft_;
+    int review_page_ = 0;
     bool public_standby_ = false;
     bool was_authenticated_ = false;
     int privacy_idle_ms_ = 0;

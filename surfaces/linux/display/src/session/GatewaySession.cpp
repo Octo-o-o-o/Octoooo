@@ -421,7 +421,7 @@ void GatewaySession::handle(const QJsonObject& object) {
 }
 
 void GatewaySession::handle_audio_result(const QJsonObject& object) {
-    if (json_text(object, "audio_id") != audio_id_) return;
+    if (audio_id_.isEmpty() || json_text(object, "audio_id") != audio_id_) return;
     const auto status = json_text(object, "status");
     if (status == QLatin1String("recognized")) {
         transcript_ = json_text(object, "text");
@@ -429,6 +429,14 @@ void GatewaySession::handle_audio_result(const QJsonObject& object) {
         if (project_voice_) {
             if (transcript_.trimmed().isEmpty()) {
                 fail_voice(QStringLiteral("没有听到有效内容，请再说一次。"));
+                return;
+            }
+            if (voice_review_required_) {
+                audio_id_.clear(); // A duplicate recognition result cannot create another draft/send.
+                voice_ui_ = VoiceUi::Draft;
+                voice_headline_ = QStringLiteral("核对你要发送的话");
+                voice_support_ = QStringLiteral("尚未发送；确认后才交给原接收方。");
+                emit changed();
                 return;
             }
             voice_ui_ = VoiceUi::Processing;
@@ -697,7 +705,9 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, cons
     confirmation_id_.clear();
     voice_ui_ = VoiceUi::Uploading;
     voice_headline_ = QStringLiteral("正在发送");
-    voice_support_ = QStringLiteral("识别后自动提交，可以取消本轮。");
+    voice_support_ = voice_review_required_ && project
+        ? QStringLiteral("只生成文字草稿，核对后再发送。")
+        : QStringLiteral("识别后自动提交，可以取消本轮。");
     emit changed();
     send_json({
         {QStringLiteral("type"), project ? QStringLiteral("agent-input.audio.begin") : QStringLiteral("audio.begin")},
@@ -725,6 +735,16 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, cons
         {QStringLiteral("audio_id"), audio_id_},
     });
     voice_timer_.start(45000);
+}
+
+void GatewaySession::send_voice_draft() {
+    if (!authenticated_ || voice_ui_ != VoiceUi::Draft || !project_voice_ || transcript_.trimmed().isEmpty()) return;
+    // Retain the target captured with this recording, not the current catalog selection.
+    voice_ui_ = VoiceUi::Processing;
+    voice_headline_ = QStringLiteral("正在提交");
+    voice_support_ = QStringLiteral("正在等待原接收方的回执。");
+    emit changed();
+    submit_project(transcript_, pending_project_id_, pending_project_revision_, pending_project_session_);
 }
 
 void GatewaySession::clear_personal_view() {
@@ -785,6 +805,7 @@ void GatewaySession::confirm_voice(const QString& option) {
 }
 
 QString GatewaySession::voice_phase_label() const {
+    if (voice_ui_ == VoiceUi::Draft) return QStringLiteral("待核对 · 未发送");
     if (voice_ui_ == VoiceUi::Failed) return QStringLiteral("没有完成");
     if (voice_ui_ == VoiceUi::Uploading) return QStringLiteral("正在发送");
     if (voice_ui_ == VoiceUi::Recognizing) return QStringLiteral("正在识别");

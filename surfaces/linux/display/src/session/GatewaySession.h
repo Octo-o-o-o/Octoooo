@@ -52,7 +52,7 @@ struct ActivityRow {
     QString read_at;
 };
 
-enum class VoiceUi { Idle, Uploading, Recognizing, Processing, Reply, Confirm, Failed };
+enum class VoiceUi { Idle, Uploading, Recognizing, Processing, Reply, Confirm, Failed, Draft };
 
 class GatewaySession : public QObject {
     Q_OBJECT
@@ -78,6 +78,8 @@ public:
     const QString& project_queue_text() const { return project_queue_text_; }
     QString active_project_session() const { return active_project_session_; }
     void cancel_voice();
+    void set_voice_review_required(bool required) { voice_review_required_ = required; }
+    void send_voice_draft();
     void clear_personal_view();
     void confirm_voice(const QString& option);
     void show_voice_error(const QString& text);
@@ -190,6 +192,7 @@ private:
     std::uint64_t voice_generation_ = 0;
     std::uint64_t personal_view_generation_ = 0;
     bool project_voice_ = false;
+    bool voice_review_required_ = false;
     QString pending_project_id_;
     QString pending_project_revision_;
     QString pending_project_session_;

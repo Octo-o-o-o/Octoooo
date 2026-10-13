@@ -19,6 +19,30 @@ class SpeechOutputTest : public QObject {
         session.endpoint_ = root(); session.token_ = QStringLiteral("synthetic-token"); session.authenticated_ = true;
     }
 private slots:
+    void explicit_voice_draft_does_not_send_on_recognition() {
+        QTemporaryDir dir;
+        GatewaySession session({QStringLiteral("draft-test"), QStringLiteral("test"), {}, {}, {}, {}, {}}, dir.filePath("credentials"));
+        bind(session);
+        session.set_voice_review_required(true);
+        session.project_voice_ = true;
+        session.audio_id_ = QStringLiteral("draft-audio");
+        session.pending_project_session_ = QStringLiteral("00000000-0000-4000-8000-000000000001");
+        const int before = paths.size();
+        const QJsonObject result{{"audio_id", "draft-audio"}, {"status", "recognized"}, {"text", "请整理当前事项"}};
+        session.handle_audio_result(result);
+        QCOMPARE(session.voice_ui(), VoiceUi::Draft);
+        QTest::qWait(30);
+        QCOMPARE(paths.size(), before);
+        session.handle_audio_result(result);
+        QCOMPARE(session.voice_ui(), VoiceUi::Draft);
+        QCOMPARE(session.transcript(), QStringLiteral("请整理当前事项"));
+        session.cancel_voice();
+        session.send_voice_draft();
+        QTest::qWait(30);
+        QCOMPARE(paths.size(), before);
+        session.handle_audio_result(result);
+        QCOMPARE(session.voice_ui(), VoiceUi::Idle);
+    }
     void initTestCase() {
         qputenv("ANYVIA_SPEECH_SOURCE", "gateway");
         QImage img(2, 2, QImage::Format_ARGB32); img.fill(Qt::red);
