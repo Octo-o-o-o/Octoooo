@@ -1,0 +1,18 @@
+[
+  {
+    "synthetic": true,
+    "notInSnapshotV2": true,
+    "kind": "quota",
+    "forSourceId": "sub-src-claude-home",
+    "sampledAt": "2026-09-05T06:00:00.000Z",
+    "direction": "used",
+    "windowDurationMs": 18000000,
+    "windowKey": "5h"
+  },
+  {
+    "synthetic": true,
+    "notInSnapshotV2": true,
+    "kind": "task-source",
+    "sampledAt": "2026-09-05T06:00:00.000Z"
+  }
+]

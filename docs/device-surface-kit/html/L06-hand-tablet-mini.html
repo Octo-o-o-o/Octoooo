@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L06 · 手持小平板</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L06</p>
+    <h1>手持小平板</h1>
+    <p class="why">8–9″，比 Desk 近、比口袋手机宽。单手热区只放在下半。MatePad Mini 8.8 16:10、iPad mini。</p>
+    <div class="kit-meta">
+      <span>8–9″ 16:10 / 3:2</span><span>mini-p 420×630 · mini-l 640×400</span><span>voice+key / none</span><span>MatePad Mini / iPad mini</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="mini-p" class="on">mini-p</button>
+        <button data-set="variant" data-value="mini-l">mini-l</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="voice-keyboard">voice+key</button>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel tablet mini-p" data-variant-host data-variant="mini-p" data-variants="mini-p mini-l">
+      <div class="screen" id="screen" data-role="MAI" data-input="voice-keyboard" data-state="unread">
+        <div class="top"><span class="brand">OCTOOOO</span><span><i class="dot"></i> mini 8.8</span></div>
+        <main class="pad fill col">
+          <div class="block-st block-st-pairing">
+            <div class="h">配对小平板</div>
+            <p class="muted">码：<b>184 293</b></p>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="big">21:26</div>
+            <p class="muted">没有未读 · 3 hosts</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="card">Claude · 进行中<br><span class="tiny">fresh 4s</span></div>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="card hot"><b>2 未读</b><p class="muted">额度 81% · 一条失败</p></div>
+            <div class="card">Codex 等你看 diff</div>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="card attn"><b>需要拍板</b><p>是否允许改 docs/02？</p></div>
+          </div>
+          <div class="block-st block-st-composing">
+            <p class="muted">热区里 PTT / 短句</p>
+          </div>
+          <div class="block-st block-st-stale">
+            <div class="card"><span class="chip">旧</span> 16 分钟前</div>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="card">OFFLINE · 上帧 · 禁动作</div>
+          </div>
+          <p class="tiny" style="margin-top:auto">上半只读 · 下半单手热区</p>
+        </main>
+        <div style="border-top:1px dashed #388bfd55;padding:8px">
+          <p class="tiny">单手热区（下半）</p>
+          <div class="block-st block-st-approval">
+            <div class="btns need-A">
+              <button class="btn pri">draft 批准</button>
+              <button class="btn">拒绝</button>
+            </div>
+            <p class="tiny">弱 token 仍 draft</p>
+          </div>
+          <div class="composer need-I" style="border:0;padding:6px 0">
+            <div class="ptt need-voice" style="width:40px;height:40px;margin:0">PTT</div>
+            <input class="need-keys" placeholder="短句…" />
+            <button class="btn pri">回发</button>
+          </div>
+          <div data-show-variant="mini-p">
+            <nav class="nav-bot">
+              <button class="on">收件箱</button>
+              <button>看</button>
+              <button>历史</button>
+              <button>我</button>
+            </nav>
+          </div>
+          <div data-show-variant="mini-l" hidden>
+            <nav class="nav-side" style="width:auto;border:0;flex-direction:row">
+              <button class="on">收件箱</button>
+              <button>看</button>
+              <button>历史</button>
+              <button>我</button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>不复用 L05：那是远距支架大字，不是单手握持。</li>
+        <li>不复用 L08：比口袋宽，可多看一行，但热区仍在下半。</li>
+        <li>MatePad Mini 8.8 16:10 与 iPad mini 同一文件切横竖。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

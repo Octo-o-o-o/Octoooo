@@ -1,0 +1,77 @@
+{
+  "schema": "octoooo.watch-lite.projection.v1",
+  "demo": true,
+  "clockMode": "demo",
+  "evaluatedAt": "2026-09-05T12:00:00.000Z",
+  "availability": "online",
+  "input": {
+    "accepted": true,
+    "version": "aindle.snapshot.v2",
+    "error": null,
+    "usedPrevious": false
+  },
+  "freshness": {
+    "kind": "fresh",
+    "sourceSampledAt": "2026-09-05T11:58:00.000Z",
+    "taskSourceSampledAt": "2026-09-05T11:58:00.000Z",
+    "generatedAt": "2026-09-05T12:00:00.000Z",
+    "hostSeenAt": "2026-09-05T11:59:50.000Z",
+    "lastValidAt": "2026-09-05T11:58:00.000Z",
+    "generatedAtIsNotSourceFresh": true,
+    "hostSeenIsNotSourceFresh": true
+  },
+  "quota": {
+    "opaqueId": "wl-sub-15a8cbde4def8e26",
+    "publicAlias": "demo-quota-a",
+    "pct": 62,
+    "direction": "used",
+    "windowLabel": "5h",
+    "windowMs": 18000000,
+    "resetsAt": "2026-09-05T14:00:00.000Z",
+    "confidence": "live",
+    "lastValidPct": 62,
+    "lastValidAt": "2026-09-05T11:58:00.000Z",
+    "lastValidConfidence": "live",
+    "lastValidDirection": "used",
+    "lastValidWindowLabel": "5h",
+    "lastValidWindowMs": 18000000,
+    "evidenceMissing": false
+  },
+  "tasks": [
+    {
+      "opaqueId": "wl-run-5f3868731fc7133a",
+      "publicAlias": "demo-task-active",
+      "state": "active",
+      "stateConfidence": "derived",
+      "waitReason": null,
+      "waitIsPermissionApproval": false,
+      "idleIsSuccess": false,
+      "lastActivityAt": "2026-09-05T11:57:00.000Z"
+    },
+    {
+      "opaqueId": "wl-run-5050031a460651f9",
+      "publicAlias": "demo-task-wait",
+      "state": "wait",
+      "stateConfidence": "direct",
+      "waitReason": "needs_input",
+      "waitIsPermissionApproval": false,
+      "idleIsSuccess": false,
+      "lastActivityAt": "2026-09-05T11:55:00.000Z"
+    },
+    {
+      "opaqueId": "wl-run-fcaf12ebdc95463b",
+      "publicAlias": "demo-task-idle",
+      "state": "idle",
+      "stateConfidence": "derived",
+      "waitReason": null,
+      "waitIsPermissionApproval": false,
+      "idleIsSuccess": false,
+      "lastActivityAt": "2026-09-05T10:00:00.000Z"
+    }
+  ],
+  "counts": {
+    "active": 1,
+    "waitingInput": 1,
+    "countsAre": "current"
+  }
+}

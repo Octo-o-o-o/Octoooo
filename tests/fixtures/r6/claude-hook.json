@@ -1,0 +1,14 @@
+{
+  "adapter": "claude-hook",
+  "identity": { "source_id": "claude-code", "instance_id": "synthetic-install-2", "host_id": "synthetic-host-1" },
+  "observed_at": "2026-09-12T00:00:00.000Z",
+  "event_id": "synthetic-hook-event-1",
+  "payload": {
+    "session_id": "019a0000-0000-7000-8000-000000000002",
+    "hook_event_name": "Notification",
+    "notification_type": "permission_prompt",
+    "transcript_path": "/synthetic/DO-NOT-OPEN.jsonl",
+    "cwd": "/synthetic/project",
+    "message": "SYNTHETIC_SECRET_HOOK_MESSAGE"
+  }
+}

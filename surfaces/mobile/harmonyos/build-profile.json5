@@ -1,0 +1,56 @@
+{
+  "app": {
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "6.1.1(24)",
+        "compatibleSdkVersion": "6.1.1(24)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "/Users/wangyixiao/.ohos/config/default_harmonyos_FX131fQK1AcPHEwDWF_cIFVgfYbkvdFQ1rGydeyN700=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001BA9F68393DA009ABAD2EDF4AFA495BC772F6106A842D156728EAF4A020A90B963A5F8D9C49586C4",
+          "profile": "/Users/wangyixiao/.ohos/config/default_harmonyos_FX131fQK1AcPHEwDWF_cIFVgfYbkvdFQ1rGydeyN700=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "/Users/wangyixiao/.ohos/config/default_harmonyos_FX131fQK1AcPHEwDWF_cIFVgfYbkvdFQ1rGydeyN700=.p12",
+          "storePassword": "0000001B80C0C06E6D3F017BC6842B69C216EA9064331E325C15A6B07A0F76FA22E049CFA03CDF5A5919B1"
+        }
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}
