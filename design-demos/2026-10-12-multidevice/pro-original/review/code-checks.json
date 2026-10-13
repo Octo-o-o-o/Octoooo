@@ -1,0 +1,698 @@
+{
+  "title": "Anyvia 三方案离线原型 · 代码与模拟事件检查",
+  "generatedAt": "2026-10-12T15:48:24.062Z",
+  "method": "Node.js VM + 受控计时器 + 轻量 DOM stub + HTML/source assertions",
+  "realBrowserTested": false,
+  "realDeviceTested": false,
+  "networkUsed": false,
+  "summary": {
+    "total": 54,
+    "passed": 54,
+    "failed": 0
+  },
+  "results": [
+    {
+      "id": "SRC-01",
+      "name": "全部脚本存在且独立语法解析通过",
+      "status": "passed",
+      "details": [
+        "assets.js",
+        "core.js",
+        "large.js",
+        "weak.js",
+        "dialogs.js",
+        "shell.js"
+      ]
+    },
+    {
+      "id": "SRC-02",
+      "name": "没有网络请求／CDN／分析调用",
+      "status": "passed",
+      "details": {
+        "note": "源码扫描；SVG xmlns 等标准命名空间不属于网络请求。"
+      }
+    },
+    {
+      "id": "RENDER-27",
+      "name": "A/B/C × 九设备首屏可执行 render，且同设备内容有差异",
+      "status": "passed",
+      "details": {
+        "combinations": 27,
+        "note": "仅验证 render 输出，不验证实际浏览器布局或视觉差异质量。"
+      }
+    },
+    {
+      "id": "RENDER-PAGES",
+      "name": "各大屏主要页面可生成并包含操作元素",
+      "status": "passed",
+      "details": {
+        "pageRenders": 126
+      }
+    },
+    {
+      "id": "RENDER-VARIANTS",
+      "name": "手机三宽、桌面双形态、平板四姿态、Web窄窗与圆形手表可生成",
+      "status": "passed",
+      "details": {
+        "variantRenders": 39,
+        "note": "可生成性检查；320/390/430等尺寸下的实际排版仍待浏览器验证。"
+      }
+    },
+    {
+      "id": "DIALOGS-01",
+      "name": "草稿、路由、问题、授权、成果、回执与空间弹层可生成",
+      "status": "passed",
+      "details": {
+        "dialogRenders": 21
+      }
+    },
+    {
+      "id": "ROUTE-01",
+      "name": "路由标签支持四个结束层级及离线设备",
+      "status": "passed",
+      "details": {
+        "labels": [
+          "个人空间 / 不指定（使用已设默认去向）",
+          "个人空间 / 工作电脑 / 不指定 Agent",
+          "个人空间 / 工作电脑 / Codex",
+          "个人空间 / 工作电脑 / Codex / Anyvia"
+        ]
+      }
+    },
+    {
+      "id": "ROUTE-02",
+      "name": "四级路由选择可以逐层结束，关闭不改原选择",
+      "status": "passed",
+      "details": {
+        "levels": 4
+      }
+    },
+    {
+      "id": "ROUTE-03",
+      "name": "原事项接续保持原会话和去向，不能套用新问题快捷项目",
+      "status": "passed",
+      "details": {
+        "caseId": "study",
+        "sourceSession": "room-204"
+      }
+    },
+    {
+      "id": "DRAFT-01",
+      "name": "新问题和原事项草稿独立，切换后保留",
+      "status": "passed",
+      "details": {
+        "scopes": [
+          "new",
+          "case:study"
+        ]
+      }
+    },
+    {
+      "id": "DRAFT-02",
+      "name": "切换阅读事项不篡改已绑定的输入事项标签与原会话",
+      "status": "passed",
+      "details": {
+        "reading": "bookshop",
+        "input": "study"
+      }
+    },
+    {
+      "id": "VOICE-01",
+      "name": "快捷语音不附带旧文字或照片，不覆盖旧草稿",
+      "status": "passed",
+      "details": {
+        "receiptStatus": "sent",
+        "photos": 0
+      }
+    },
+    {
+      "id": "VOICE-02",
+      "name": "取消录音不产生提交",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "VOICE-CLOSE",
+      "name": "关闭免按住弹层会结束并取消录音，不在后台残留",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "VOICE-03",
+      "name": "短触不产生提交",
+      "status": "passed",
+      "details": {
+        "holdMs": 200
+      }
+    },
+    {
+      "id": "VOICE-04",
+      "name": "失焦取消处理和事件绑定存在",
+      "status": "passed",
+      "details": {
+        "note": "取消方法与绑定源码检查；真实窗口失焦由宿主浏览器补测。"
+      }
+    },
+    {
+      "id": "OFFLINE-01",
+      "name": "指定离线设备保存于原去向，不切换工作方",
+      "status": "passed",
+      "details": {
+        "route": {
+          "device": "offline",
+          "agent": "claude",
+          "workspace": "书房"
+        },
+        "status": "local"
+      }
+    },
+    {
+      "id": "OFFLINE-02",
+      "name": "恢复连接不自动发送；显式重试同一编号和原去向",
+      "status": "passed",
+      "details": {
+        "receiptId": "submit-mv5ffcoy-3"
+      }
+    },
+    {
+      "id": "RECEIPT-01",
+      "name": "发送、受理、完成使用独立状态",
+      "status": "passed",
+      "details": {
+        "statuses": [
+          "local",
+          "sent",
+          "accepted",
+          "completed",
+          "unknown"
+        ],
+        "labels": [
+          "已保存于本页 · 未发送",
+          "已发送 · 等待受理",
+          "工作方已受理",
+          "本次沟通已完成",
+          "送达结果未知"
+        ]
+      }
+    },
+    {
+      "id": "REQUEST-01",
+      "name": "已读不会改变待回应状态或数量",
+      "status": "passed",
+      "details": {
+        "requestId": "desk"
+      }
+    },
+    {
+      "id": "REQUEST-02",
+      "name": "普通问题可以作答，已作答不能重复产生结果",
+      "status": "passed",
+      "details": {
+        "requestId": "desk",
+        "status": "answered"
+      }
+    },
+    {
+      "id": "REQUEST-03",
+      "name": "过期请求禁止提交",
+      "status": "passed",
+      "details": {
+        "status": "expired"
+      }
+    },
+    {
+      "id": "REQUEST-04",
+      "name": "稍后保持待回应；授权同意和拒绝进入不同结果",
+      "status": "passed",
+      "details": {
+        "approved": "photo",
+        "rejected": "photo"
+      }
+    },
+    {
+      "id": "RECORD-01",
+      "name": "搜索与角色筛选可组合",
+      "status": "passed",
+      "details": {
+        "matches": 1
+      }
+    },
+    {
+      "id": "ARTIFACT-01",
+      "name": "成果下载生成实际本地 Blob 内容",
+      "status": "passed",
+      "details": {
+        "artifactId": "study-v2",
+        "bytes": 559,
+        "filename": "room-plan-v2.md"
+      }
+    },
+    {
+      "id": "ARTIFACT-02",
+      "name": "成果反馈绑定原事项与精确版本",
+      "status": "passed",
+      "details": {
+        "artifactId": "study-v2",
+        "version": 2
+      }
+    },
+    {
+      "id": "ARTIFACT-03",
+      "name": "反馈草稿再次接续及发送后，范围标签与草稿版本保持一致",
+      "status": "passed",
+      "details": {
+        "receiptVersion": 2,
+        "nextDraftVersion": null
+      }
+    },
+    {
+      "id": "ARTIFACT-04",
+      "name": "弱屏语音反馈保留版本，明确新问题不携带旧版本",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "UNKNOWN-01",
+      "name": "未知结果核对不产生重复提交",
+      "status": "passed",
+      "details": {
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "HANDOFF-01",
+      "name": "无冲突接续跳到目标设备同一事项与原会话",
+      "status": "passed",
+      "details": {
+        "device": "tablet",
+        "session": "room-204"
+      }
+    },
+    {
+      "id": "HANDOFF-02",
+      "name": "目标已有独立新问题，选择接入后两份内容均保留",
+      "status": "passed",
+      "details": {
+        "retainedScopes": [
+          "new",
+          "case:study"
+        ]
+      }
+    },
+    {
+      "id": "HANDOFF-03",
+      "name": "同事项草稿冲突选择接入后，旧内容可从归档恢复",
+      "status": "passed",
+      "details": {
+        "archiveCount": 2
+      }
+    },
+    {
+      "id": "HANDOFF-04",
+      "name": "冲突选择保留本机草稿，接入内容仍可恢复",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "STATE-01",
+      "name": "切设备和方案不清空演示数据",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "EVENT-CLICK",
+      "name": "真实委托处理器不会把产品按钮误判为方案控制",
+      "status": "passed",
+      "details": {
+        "note": "使用带data-concept祖先的DOM stub运行实际click委托函数。"
+      }
+    },
+    {
+      "id": "EVENT-INPUT",
+      "name": "文字输入、搜索与角色／事项筛选通过实际input/change处理器",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "EVENT-PREF",
+      "name": "字体、明暗、减少动态与过期用量通过实际change处理器生效",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "EVENT-INTERRUPT",
+      "name": "Escape、blur、visibilitychange和resize绑定会实际取消录音",
+      "status": "passed",
+      "details": {
+        "events": [
+          "Escape",
+          "blur",
+          "visibilitychange",
+          "resize"
+        ]
+      }
+    },
+    {
+      "id": "EVENT-HOLD-01",
+      "name": "Pointer委托默认按住松手仅提交独立语音",
+      "status": "passed",
+      "details": {
+        "holdMs": 620,
+        "geometry": "injected 390×844 zone rectangles; not CSS layout validation"
+      }
+    },
+    {
+      "id": "EVENT-HOLD-02",
+      "name": "Pointer上滑固定项目并停稳后按所见去向提交",
+      "status": "passed",
+      "details": {
+        "settleMs": 300,
+        "target": "书房项目"
+      }
+    },
+    {
+      "id": "EVENT-HOLD-03",
+      "name": "短触、未停稳、取消区与有效区外均不提交",
+      "status": "passed",
+      "details": {
+        "cancelModes": 4
+      }
+    },
+    {
+      "id": "EVENT-SPACE",
+      "name": "空格键按住与松开走相同语音提交路径",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "EVENT-PASSPORT",
+      "name": "实际键盘与可见实体按钮委托均驱动相同Passport状态机",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "EVENT-PASSPORT-MODAL",
+      "name": "弹层长按确定关闭后的重复keydown和keyup不会穿透或锁死",
+      "status": "passed",
+      "details": {
+        "successiveModalClosures": 2
+      }
+    },
+    {
+      "id": "EVENT-PASSPORT-CAPTURE",
+      "name": "实体键失去Pointer捕获后取消录音，迟到松开不提交",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "PASSPORT-01",
+      "name": "仅用三键完成新语音页、目标选择与按住提交",
+      "status": "passed",
+      "details": {
+        "keys": "确定短按 → 下 → 确定按住620ms松开"
+      }
+    },
+    {
+      "id": "PASSPORT-02",
+      "name": "语音短触、长按上退出与普通页长按确定返回",
+      "status": "passed",
+      "details": {
+        "shortHoldMs": 210,
+        "longReturnMs": 720
+      }
+    },
+    {
+      "id": "PASSPORT-03",
+      "name": "起录等待期间切设备会取消，旧释放不能提交",
+      "status": "passed",
+      "details": {
+        "switchAfterMs": 70
+      }
+    },
+    {
+      "id": "WEAK-RESET",
+      "name": "重置演示同时清除弱屏二级页面与按键状态",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "WEAK-HANDOFF",
+      "name": "弱屏授权接手机保留冲突，解决后才打开原请求",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "WEAK-IMAGE",
+      "name": "弱屏图片成果显示可读摘要，不显示 SVG 源码",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "SAFE-01",
+      "name": "HTML 转义覆盖标签、引号与属性边界",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "SAFE-02",
+      "name": "注入用户内容不会生成活动标签",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "id": "A11Y-01",
+      "name": "基础焦点样式、Escape 和弹层语义在源码中存在",
+      "status": "passed",
+      "details": {
+        "note": "语义与源码存在性；实际焦点行为／读屏待宿主补测。"
+      }
+    }
+  ],
+  "renderMatrix": [
+    {
+      "concept": "A",
+      "device": "web",
+      "variant": "default",
+      "page": "home",
+      "length": 11706,
+      "sha256": "feafd606a8781f21e21f205da1313d6d92780f78dea97fff150c71b2d91a1e12"
+    },
+    {
+      "concept": "A",
+      "device": "desktop",
+      "variant": "default",
+      "page": "home",
+      "length": 12049,
+      "sha256": "af599f897e1bbbbb88c913420d982e4ba7b1d64f96ac9c36d4cf99f8646b5795"
+    },
+    {
+      "concept": "A",
+      "device": "phone",
+      "variant": "default",
+      "page": "home",
+      "length": 10643,
+      "sha256": "3b10ded799c271349de1818aaf51308a3c65236e99a93eacd149783cb9fe6099"
+    },
+    {
+      "concept": "A",
+      "device": "tablet",
+      "variant": "default",
+      "page": "home",
+      "length": 8839,
+      "sha256": "c1289b8d51d50ab1352f57884e1353baa2ccf594050c2dae6ebd4a7b97e7de6c"
+    },
+    {
+      "concept": "A",
+      "device": "watch",
+      "variant": "default",
+      "page": "home",
+      "length": 3059,
+      "sha256": "89ef0adde7a11730dcb104473e8a18b9336b0949305fdd6cdbe7c1fd42fa280e"
+    },
+    {
+      "concept": "A",
+      "device": "tab5",
+      "variant": "default",
+      "page": "home",
+      "length": 8858,
+      "sha256": "df36a2adc4c024b1c584414c8404ee9deff87ba3076776ec78dfcbd0f629846b"
+    },
+    {
+      "concept": "A",
+      "device": "round",
+      "variant": "default",
+      "page": "home",
+      "length": 3305,
+      "sha256": "2af7477a36b7644c3afca4e3ffddaf2faaa8d205f45df66675ae76f243724b38"
+    },
+    {
+      "concept": "A",
+      "device": "passport",
+      "variant": "default",
+      "page": "home",
+      "length": 1338,
+      "sha256": "7eca2059c7da40191f44c336d6b7897277ddea0ec7448929c547f4bd36ee05eb"
+    },
+    {
+      "concept": "A",
+      "device": "linux",
+      "variant": "default",
+      "page": "home",
+      "length": 2648,
+      "sha256": "58b21430f1ae5d0d58a0d0dd70d9307727064a2e6cc28014c04ed8e8674e52f4"
+    },
+    {
+      "concept": "B",
+      "device": "web",
+      "variant": "default",
+      "page": "home",
+      "length": 13646,
+      "sha256": "7d0df76e2a5ef12b523bcea21ca0c511020748f6fbfe8490043f929b08f2b8b1"
+    },
+    {
+      "concept": "B",
+      "device": "desktop",
+      "variant": "default",
+      "page": "home",
+      "length": 13989,
+      "sha256": "b6826ba97194cb37d40c016af11607e2a6926f274b7ce3f3040f772e0484c16b"
+    },
+    {
+      "concept": "B",
+      "device": "phone",
+      "variant": "default",
+      "page": "home",
+      "length": 13395,
+      "sha256": "7203f36f910cd6d7b02c8b3ad267051d9cd72ea8072cf2a613cc01afc4b7b47c"
+    },
+    {
+      "concept": "B",
+      "device": "tablet",
+      "variant": "default",
+      "page": "home",
+      "length": 10779,
+      "sha256": "8f108d1a32c49828b4d824bf7dcadef08befd33bf593e8093a47321a3e77038e"
+    },
+    {
+      "concept": "B",
+      "device": "watch",
+      "variant": "default",
+      "page": "home",
+      "length": 2870,
+      "sha256": "f5dda3b483dd5931b3f03cddf4d9c9cf694bd47e68358e548f177ebcd1beba13"
+    },
+    {
+      "concept": "B",
+      "device": "tab5",
+      "variant": "default",
+      "page": "home",
+      "length": 10798,
+      "sha256": "d2c4d46275f5624e2b9363f1b15ca7a033d01e2bfe2cb9435c26a4c40513b947"
+    },
+    {
+      "concept": "B",
+      "device": "round",
+      "variant": "default",
+      "page": "home",
+      "length": 3239,
+      "sha256": "32f5d3e79e557820804cf1ab089bf7bd448159f2fbeb3ce5c57c2b0dbaf9be9b"
+    },
+    {
+      "concept": "B",
+      "device": "passport",
+      "variant": "default",
+      "page": "home",
+      "length": 1331,
+      "sha256": "00124f6386f4e225dc9e9e0b6990013170476a3709aea2ef8e11ef5093d6662b"
+    },
+    {
+      "concept": "B",
+      "device": "linux",
+      "variant": "default",
+      "page": "home",
+      "length": 2708,
+      "sha256": "f04c067e57c7a3cf87d00b0ce6c2bc6b0a62f30b21cba12c5e1b990ff8630189"
+    },
+    {
+      "concept": "C",
+      "device": "web",
+      "variant": "default",
+      "page": "records",
+      "length": 14553,
+      "sha256": "8e7b0674e75c2f2c78568b808f6d16aa9a0356f4b334929cfe2fea8e26b00457"
+    },
+    {
+      "concept": "C",
+      "device": "desktop",
+      "variant": "default",
+      "page": "records",
+      "length": 14896,
+      "sha256": "2074c1055b7e94ec40aeb147c03dac4c6be354ed7d9380267dd2b46f179c4976"
+    },
+    {
+      "concept": "C",
+      "device": "phone",
+      "variant": "default",
+      "page": "records",
+      "length": 11113,
+      "sha256": "4391292450809df852545699baa24e1b5598604f431e4ea5c131c610566892fe"
+    },
+    {
+      "concept": "C",
+      "device": "tablet",
+      "variant": "default",
+      "page": "records",
+      "length": 11686,
+      "sha256": "dd424d85b4fb03e041d6160da36fe8aad0303427397e2bdfd7455c5dd8d6eb40"
+    },
+    {
+      "concept": "C",
+      "device": "watch",
+      "variant": "default",
+      "page": "records",
+      "length": 3479,
+      "sha256": "8fc15b84a237060c68e48ecb01a9d2c0abf4e677982a423f88d57b069d3cdec8"
+    },
+    {
+      "concept": "C",
+      "device": "tab5",
+      "variant": "default",
+      "page": "records",
+      "length": 11705,
+      "sha256": "55cac432ff1e46946e2e60d4d5bce28cd687de1c491d36cc7954bec6f4e30fc1"
+    },
+    {
+      "concept": "C",
+      "device": "round",
+      "variant": "default",
+      "page": "records",
+      "length": 3577,
+      "sha256": "0d59bff0bcad0e6feef42407cb356fabe1ef50190edc3c0c7466f2f848f924b8"
+    },
+    {
+      "concept": "C",
+      "device": "passport",
+      "variant": "default",
+      "page": "records",
+      "length": 1347,
+      "sha256": "e82938c51cef0baa243bc117b9aea11c9a58931abd991b849279cbed02ff3fc4"
+    },
+    {
+      "concept": "C",
+      "device": "linux",
+      "variant": "default",
+      "page": "records",
+      "length": 2476,
+      "sha256": "0d5173010f1edcae5ff2e3f9601ee9c3d081d93126528bc6aa40dbc9248193c4"
+    }
+  ],
+  "untested": [
+    "真实浏览器 file:// 打开、视觉截图、中文裁切及横向溢出",
+    "真实 Pointer Events 滑选、取消区、失焦和姿态变化",
+    "手机 320/390/430 宽、各变体实际布局与圆屏安全区",
+    "系统键盘、读屏、焦点捕获及焦点恢复实际行为",
+    "本地选图与实际下载文件打开",
+    "手表／Tab5／圆屏／Passport／Linux 原生或实体硬件能力",
+    "真实麦克风、ASR、推送、系统快捷入口、真实 Agent 与授权执行"
+  ]
+}
