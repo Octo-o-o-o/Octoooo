@@ -14,12 +14,15 @@ final class MobileLayoutUITests: XCTestCase {
   let app=XCUIApplication()
   app.launchArguments=["--scenario","empty","--tab","standby"]
   app.launch()
+  if app.buttons["其他功能"].exists && !app.buttons["page-menu"].exists {
+   app.buttons["其他功能"].tap();app.buttons["返回原首页"].tap()
+  }
   XCTAssertTrue(app.buttons["page-menu"].waitForExistence(timeout:10))
   app.buttons["page-menu"].tap()
   app.buttons["体验当前意图首页"].tap()
   XCTAssertTrue(app.descendants(matching:.any)["focus-home"].waitForExistence(timeout:10))
   XCTAssertFalse(app.buttons["page-menu"].exists)
-  let microphone=app.buttons["personal-voice-start"]
+  let microphone=app.buttons.matching(NSPredicate(format:"label == %@","开始本机语音草稿")).firstMatch
   XCTAssertTrue(microphone.waitForExistence(timeout:5))
   XCTAssertTrue(microphone.isHittable)
   XCTAssertGreaterThanOrEqual(microphone.frame.height,64)
