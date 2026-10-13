@@ -21,3 +21,5 @@ void octo_speech_on_reply(void);
 void octo_speech_schedule(const char *turn, const char *token, const char *result_kind);
 
 void octo_speech_assigned(const char *job, const char *token, int device_generation);
+
+void octo_speech_result(const char *message, int revision, const char *token);

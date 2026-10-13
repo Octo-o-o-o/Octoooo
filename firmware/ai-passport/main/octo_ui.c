@@ -1258,7 +1258,7 @@ static void voice_render(void)
     else if (voice_phase == V_DRAFT) lv_label_set_text(voice_footer, voice_page + 1 < voice_page_count
         ? "上下翻页 · 确定看下一页\n尚未发送 · 长按上取消"
         : "短按确定发送 · 长按下编辑\n尚未发送 · 长按上取消");
-    else if (voice_phase == V_PROJECT_REPLY) lv_label_set_text_fmt(voice_footer,"%s\n上下翻页 · 按住确定继续",voice_result_truncated ? "全文超出容量，请在电脑查看" : agent_queue_label);
+    else if (voice_phase == V_PROJECT_REPLY) lv_label_set_text_fmt(voice_footer,"%s\n确定听 · 长按下停 · 按住确定说",voice_result_truncated ? "全文请在电脑查看 · 上下翻页" : "当前结果 · 上下翻页");
     else if (voice_phase == V_CHOICE) lv_label_set_text(voice_footer,"上下选择 · 确定提交\n长按确定重说 · 长按上返回");
     else if (voice_phase == V_REPLY) lv_label_set_text(voice_footer,voice_auto ? "自动翻页 · 上下手动翻\n按住确定继续 · 长按上返回" : "已暂停自动 · 长按下恢复\n按住确定继续 · 长按上返回");
     else if (voice_phase == V_LISTEN) lv_label_set_text(voice_footer,"松开后核对文字\n长按上键取消并返回");
@@ -1277,6 +1277,7 @@ static void voice_fail(const char *text)
 
 static void voice_begin(void)
 {
+    passport_speech_cancel();
     if (voice_phase == V_DRAFT || voice_phase == V_EDIT || voice_waiting() || agent_pending_live) return;
     wake_sound_pending=false;music_idle_armed=false;octo_sound_stop();
     voice_volume=0;voice_auto=true;voice_started=lv_tick_get();
@@ -1313,6 +1314,7 @@ static void voice_finish(void)
 
 static void voice_exit(void)
 {
+    passport_speech_cancel();
     octo_voice_cancel();
     if (voice_phase == V_DRAFT || voice_phase == V_EDIT) { voice_reply[0] = '\0'; voice_transcript[0] = '\0'; }
     voice_phase=agent_pending_live ? V_FAILED : V_READY;voice_new_conversation=true;page=page_coerce(voice_return_page);render_pending=true;
@@ -1359,6 +1361,12 @@ static void voice_key(passport_key_t key)
             voice_render();
         }
         return;
+    }
+    if (voice_phase == V_PROJECT_REPLY && key.event == BSP_BTN_CLICK && key.button == BSP_BTN_OK) {
+        (void)octo_voice_agent_listen(); return;
+    }
+    if (voice_phase == V_PROJECT_REPLY && key.event == BSP_BTN_LONG && key.button == BSP_BTN_DOWN) {
+        passport_speech_cancel(); return;
     }
     if (key.button==BSP_BTN_OK) {
         if (key.event == BSP_BTN_CLICK && voice_phase == V_READY && authenticated && voice_target_chosen && voice_target >= 0 && !agent_pending_live) {

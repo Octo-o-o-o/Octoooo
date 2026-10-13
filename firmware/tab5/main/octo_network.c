@@ -139,6 +139,7 @@ static bool s_agent_pending_valid;
 static bool s_agent_retry_allowed;
 static atomic_uint s_agent_epoch;
 static int s_agent_msg_revision;
+static bool s_agent_result_ready;
 
 static void assistant_disconnected(void);
 static void assistant_request_status(void);
@@ -739,6 +740,7 @@ static void clear_projection_locked(bool disconnected)
 {
     if (disconnected) octo_glance_bind(NULL, NULL, NULL);
     atomic_fetch_add(&s_agent_epoch, 1);
+    s_agent_result_ready = false; octo_speech_cancel();
     ++s_projection_epoch;
     s_projection_has_lease = false;
     if (disconnected) s_authenticated = false;
@@ -1725,13 +1727,18 @@ static void agent_queue_poll(void)
             octo_assistant_ui_project_done(json_string(json, "session_id"));
         }
         const cJSON *revision = cJSON_GetObjectItemCaseSensitive(json, "revision");
-        if (cJSON_IsNumber(revision)) s_agent_msg_revision = (int)revision->valuedouble;
+        const int next_revision = cJSON_IsNumber(revision) ? (int)revision->valuedouble : 0;
+        const char *state = json_string(json, "state"), *result = json_string(json, "result");
+        const bool ready = state && !strcmp(state, "completed") && result && result[0] && next_revision > 0;
+        if (!ready || next_revision != s_agent_msg_revision) octo_speech_cancel();
+        s_agent_msg_revision = next_revision; s_agent_result_ready = ready;
         octo_assistant_ui_queue_state(json_string(json, "state"), json_string(json, "reason"),
                                       json_string(json, "result"));
     } else if (s_agent_pending_valid) {
         s_agent_retry_allowed = status == 404;
         octo_assistant_ui_project_failed(s_agent_retry_allowed ? "原请求不存在。再次确认可重试同一请求。" : "回执仍未知。保留原请求，不会自动重发。");
     } else if (status == 403 || status == 404) {
+        s_agent_result_ready = false; octo_speech_cancel();
         octo_assistant_ui_queue_state("failed", "请求不可见或授权已失效", NULL);
     }
     /* 其余失败保持上次状态，下一轮轮询再试。 */
@@ -1883,6 +1890,7 @@ void octo_network_agent_submit(const char *project_id, const char *revision, con
         octo_assistant_ui_project_failed("提问目标无效");
         return;
     }
+    s_agent_result_ready = false; octo_speech_cancel();
     strlcpy(s_agent_project, has_project ? project_id : "", sizeof(s_agent_project));
     strlcpy(s_agent_revision, revision != NULL ? revision : "", sizeof(s_agent_revision));
     strlcpy(s_agent_session, has_session ? session_id : "", sizeof(s_agent_session));
@@ -2197,4 +2205,13 @@ esp_err_t octo_network_start(void)
         return ESP_ERR_NO_MEM;
     }
     return ESP_OK;
+}
+
+bool octo_network_agent_listen(void) {
+    /* UI holds LVGL; never wait for the opposite projection->LVGL lock order. */
+    if (!s_projection_mutex || xSemaphoreTake(s_projection_mutex, 0) != pdTRUE) return false;
+    const bool ready = s_authenticated && s_agent_result_ready && !s_agent_pending_valid;
+    if (ready) octo_speech_result(s_agent_request_id, s_agent_msg_revision, s_device_token);
+    xSemaphoreGive(s_projection_mutex);
+    return ready;
 }

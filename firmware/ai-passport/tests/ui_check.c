@@ -41,6 +41,7 @@ static bool agent_pending;
 static char submitted_draft[OAC_TEXT_MAX], submitted_session[40];
 void octo_voice_agent_catalog(void) {}
 void octo_voice_agent_queue(void) {}
+bool octo_voice_agent_listen(void) { return false; }
 void octo_voice_agent_retry(void) { ++agent_retries; }
 bool octo_voice_agent_pending(void) { return agent_pending; }
 void octo_voice_agent_submit(const char *project, const char *revision, const char *session, const char *text) {

@@ -66,7 +66,8 @@ static bool s_catalog_loaded;
 static bool s_target_chosen;
 static lv_obj_t *s_target_btn, *s_picker, *s_picker_list, *s_withdraw;
 static char s_project_session[40];
-static bool s_project_has_result;
+static bool s_project_has_result, s_result_completed;
+static lv_obj_t *s_listen, *s_stop_listen;
 static void set_phase(assistant_phase_t phase, const char *detail);
 static void stop_queue_poll(void);
 static bool s_pending_live;
@@ -273,6 +274,7 @@ static void picker_row_event(lv_event_t *event)
 
 static void show_picker(void)
 {
+    octo_speech_cancel();
     if (!s_picker_open) {
         lv_obj_clean(s_picker_list);
         const int total = (int)target_total();
@@ -402,7 +404,9 @@ static void apply_layout(void)
     hidden(s_confirm_no, !confirm);
     hidden(s_mic, !mic);
     hidden(s_cancel, !cancel);
-    hidden(s_withdraw, !project_done);
+    hidden(s_withdraw, !project_done || s_result_completed);
+    hidden(s_listen, !project_done || !s_result_completed);
+    hidden(s_stop_listen, !project_done || !s_result_completed);
     hidden(s_target_btn, !idle || s_picker_open);
     if (!idle) { s_picker_open = false; hidden(s_picker, true); }
     if (!reply) hidden(s_scroll_cue, true);
@@ -524,7 +528,7 @@ static void apply_confirm_text(const char *text)
 
 static void set_phase(assistant_phase_t phase, const char *detail)
 {
-    if (phase != A_PROJECT_DONE) s_project_has_result = false;
+    if (phase != A_PROJECT_DONE) { s_project_has_result = false; s_result_completed = false; }
     s_phase_id = phase;
     s_phase_tick = lv_tick_get();
     lv_label_set_text(s_phase_label, PHASE_TEXT[phase]);
@@ -586,6 +590,7 @@ static void close_panel(bool restore_host)
     stop_queue_poll();
     s_picker_open = false;
     s_open = false;
+    octo_speech_cancel();
     octo_speech_set_ui_muted(false);
     hidden(s_panel, true);
     if (restore_host) octo_ui_assistant_closed();
@@ -631,6 +636,13 @@ static void back_event(lv_event_t *event)
     close_panel(true);
 }
 
+static void listen_event(lv_event_t *event) {
+    (void)event;
+    lv_label_set_text(s_support, octo_network_agent_listen() ? "已请求授权音频；未获许可时保留文字。" : "当前结果暂不可收听，请核对连接和许可。");
+}
+static void stop_listen_event(lv_event_t *event) {
+    (void)event; octo_speech_cancel(); lv_label_set_text(s_support, "已停止收听；不会停止 Agent。");
+}
 static void withdraw_event(lv_event_t *event)
 {
     (void)event;
@@ -640,6 +652,7 @@ static void withdraw_event(lv_event_t *event)
 
 static void mic_event(lv_event_t *event)
 {
+    octo_speech_cancel();
     (void)event;
     if (!s_target_chosen && !s_pending_live) { show_picker(); return; }
     if (s_phase_id == A_DRAFT) {
@@ -771,6 +784,7 @@ void octo_assistant_ui_invalidate(void)
 void octo_assistant_ui_queue_state(const char *state, const char *reason, const char *result)
 {
     if (!s_open || s_phase_id != A_PROJECT_DONE || !bsp_display_lock(1000)) return;
+    s_result_completed = state && !strcmp(state, "completed") && result && result[0];
     lv_label_set_text(s_support, queue_label(state, reason));
     lv_label_set_text(s_phase_label, queue_label(state, NULL));
     if (result != NULL && result[0]) {
@@ -1087,6 +1101,10 @@ void octo_assistant_ui_create(lv_obj_t *screen)
     s_mic = button(s_panel, "开始说话", 476, 600, 328, 72, mic_event, NULL);
     s_cancel = button(s_panel, "取消", 552, 600, 176, 72, cancel_event, NULL);
     s_withdraw = button(s_panel, "撤回提问", 828, 600, 176, 72, withdraw_event, NULL);
+    s_listen = button(s_panel, "听当前结果", 828, 600, 176, 72, listen_event, NULL);
+    s_stop_listen = button(s_panel, "停止收听", 272, 600, 176, 72, stop_listen_event, NULL);
+    style_secondary(s_listen); style_secondary(s_stop_listen);
+    hidden(s_listen, true); hidden(s_stop_listen, true);
     style_secondary(s_withdraw);
     hidden(s_withdraw, true);
 
