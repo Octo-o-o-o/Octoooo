@@ -962,7 +962,7 @@ bool GatewaySession::select_personal_input(const QString& id) {
         const auto p=v.toObject();
         if (p["id"].toString()!=id || !personal_input::permission(p)) continue;
         cancel_voice(); clear_project_result(); personal_permission_=p;
-        personal_notice_=personal_description()+QStringLiteral("\n尚未发送。草稿仅留当前个人页面；离开清除。"); emit changed(); return true;
+        personal_notice_=QStringLiteral("接着说。\n这次想推进什么？"); emit changed(); return true;
     }
     return false;
 }
