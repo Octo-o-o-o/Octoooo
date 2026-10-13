@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:provider-inventory:1.1.0",
+  "title": "Octoooo Provider Inventory",
+  "description": "单人织网中的 Provider 机读清单。未明确 allowlisted 的 Provider 必须拒绝接入。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "providers"],
+  "properties": {
+    "schema_version": { "const": "1.1.0" },
+    "providers": {
+      "type": "array",
+      "$comment": "Provider.id 的唯一性由 docs/contracts/README.md 定义的 validator profile 强制。",
+      "items": { "$ref": "#/$defs/provider" }
+    }
+  },
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "owner",
+        "kind",
+        "always_on",
+        "input",
+        "output",
+        "compute",
+        "integration_mode",
+        "integration_reliability",
+        "allowlisted"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/provider_id" },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "kind": {
+          "enum": [
+            "computer",
+            "mobile",
+            "tablet",
+            "wearable",
+            "ambient",
+            "iot",
+            "cloud",
+            "ai-service",
+            "human"
+          ]
+        },
+        "always_on": { "enum": ["yes", "no", "mostly", "planned", "TBD"] },
+        "input": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "output": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "compute": { "enum": ["full", "limited", "none", "TBD"] },
+        "integration_mode": {
+          "enum": [
+            "native",
+            "official-api",
+            "bridge",
+            "automation",
+            "receiver-only",
+            "hack",
+            "TBD"
+          ]
+        },
+        "integration_reliability": {
+          "enum": ["high", "medium", "low", "unverified", "TBD"]
+        },
+        "allowlisted": {
+          "type": "boolean",
+          "description": "必须显式为 true 才允许 adapter 接入。"
+        }
+      }
+    },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aimonitor.v1.envelope",
+  "title": "AI Monitor envelope",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["protocol_version", "message_id", "session_id", "type", "sent_at", "payload"],
+  "properties": {
+    "protocol_version": { "type": "integer", "minimum": 1 },
+    "message_id": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "session_id": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "type": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "sent_at": { "type": "string", "minLength": 8 },
+    "payload": { "type": "object" }
+  }
+}

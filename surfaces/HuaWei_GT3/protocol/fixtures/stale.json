@@ -1,0 +1,275 @@
+{
+  "home": {
+    "protocol_version": 1,
+    "message_id": "msg_1e6c154659e6450a",
+    "session_id": "m1-local",
+    "type": "home.summary",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "connection": {
+        "desktop": "online",
+        "phone": "not_in_path",
+        "source": "online",
+        "desktop_label": "已连接",
+        "phone_label": "本路未用手机",
+        "source_label": "已连接"
+      },
+      "freshness": {
+        "observed_at": "2026-09-09T11:58:30Z",
+        "generated_at": "2026-09-09T11:59:58Z",
+        "age_ms": 90000,
+        "age_label": "1分钟前",
+        "stale": true,
+        "status": "stale",
+        "sla_ms": 60000,
+        "cache_note": "采集时间，不是界面生成时间"
+      },
+      "pending_count": 2,
+      "task_count": 3,
+      "headline": {
+        "kind": "question",
+        "title": "是否在 HuaWei_GT3 仓库执行数据库迁移 scripts/mi…",
+        "project_label": "HuaWei_GT3 · studio",
+        "ref": "claude:studio:ask-migrate:r2"
+      },
+      "quota_hint": {
+        "account_label": "Claude · work",
+        "window_id": "5h",
+        "used_pct": 64,
+        "status": "fresh",
+        "status_label": "新鲜"
+      },
+      "note": "采集已过期，不冒充实时",
+      "scenario": "stale",
+      "nav": [
+        "inbox",
+        "tasks",
+        "quota",
+        "history"
+      ],
+      "can_reply": false
+    }
+  },
+  "inbox": {
+    "protocol_version": 1,
+    "message_id": "msg_aa4be60bf50f414e",
+    "session_id": "m1-local",
+    "type": "inbox.page",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "items": [
+        {
+          "id": "claude:studio:ask-migrate:r2",
+          "question_id": "claude:studio:ask-migrate:r2",
+          "revision": 2,
+          "identity_kind": "stable",
+          "title": "是否在 HuaWei_GT3 仓库执行数据库迁移 scripts/mi…",
+          "project_label": "HuaWei_GT3 · studio",
+          "source_label": "Claude",
+          "state": "OPEN",
+          "computer_only": true,
+          "reason": "M1 只读，请回电脑处理",
+          "option_count": 3,
+          "age_label": "刚刚"
+        },
+        {
+          "id": "claude:studio:ask-channel:r1",
+          "question_id": "claude:studio:ask-channel:r1",
+          "revision": 1,
+          "identity_kind": "stable",
+          "title": "下一封说明发给谁？",
+          "project_label": "HuaWei_GT3 · studio",
+          "source_label": "Claude",
+          "state": "OPEN",
+          "computer_only": true,
+          "reason": "M1 只读，请回电脑处理",
+          "option_count": 2,
+          "age_label": "刚刚"
+        }
+      ],
+      "next_cursor": null,
+      "total": 2,
+      "empty": false,
+      "can_reply": false
+    }
+  },
+  "tasks": {
+    "protocol_version": 1,
+    "message_id": "msg_aa57a1bcce834c94",
+    "session_id": "m1-local",
+    "type": "tasks.page",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "items": [
+        {
+          "id": "claude:studio:task-migrate",
+          "task_id": "claude:studio:task-migrate",
+          "identity_kind": "stable",
+          "title": "等待确认数据库迁移",
+          "project_label": "HuaWei_GT3 · Mac Studio",
+          "source_label": "Claude",
+          "state": "waiting_user",
+          "state_label": "等待用户",
+          "note": "采集已过期，不冒充实时",
+          "age_label": "1分钟前",
+          "can_target": true
+        },
+        {
+          "id": "cursor:studio:task-compile",
+          "task_id": "cursor:studio:task-compile",
+          "identity_kind": "stable",
+          "title": "正在编译手表工程",
+          "project_label": "HuaWei_GT3 · Mac Studio",
+          "source_label": "Cursor",
+          "state": "running",
+          "state_label": "运行中",
+          "note": "采集已过期，不冒充实时",
+          "age_label": "1分钟前",
+          "can_target": true
+        },
+        {
+          "id": "claude:studio:task-docs",
+          "task_id": "claude:studio:task-docs",
+          "identity_kind": "stable",
+          "title": "需求文档已写完",
+          "project_label": "HuaWei_GT3 · Mac Studio",
+          "source_label": "Claude",
+          "state": "completed",
+          "state_label": "已完成",
+          "note": "采集已过期，不冒充实时",
+          "age_label": "1分钟前",
+          "can_target": true
+        }
+      ],
+      "next_cursor": null,
+      "total": 3,
+      "empty": false
+    }
+  },
+  "quotas": {
+    "protocol_version": 1,
+    "message_id": "msg_a2bdf1c414aa410a",
+    "session_id": "m1-local",
+    "type": "quotas.page",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "items": [
+        {
+          "id": "acct-claude-work|5h",
+          "account_id": "acct-claude-work",
+          "window_id": "5h",
+          "account_label": "Claude · work",
+          "used_pct": 64,
+          "used_label": "已用 64%",
+          "pct_text": "64%",
+          "reset_label": "周四 00:00",
+          "status": "fresh",
+          "status_label": "新鲜",
+          "note": "",
+          "age_label": "刚刚",
+          "metric": "used_pct"
+        },
+        {
+          "id": "acct-claude-work|7d",
+          "account_id": "acct-claude-work",
+          "window_id": "7d",
+          "account_label": "Claude · work",
+          "used_pct": 22,
+          "used_label": "已用 22%",
+          "pct_text": "22%",
+          "reset_label": "周五 21:00",
+          "status": "fresh",
+          "status_label": "新鲜",
+          "note": "",
+          "age_label": "刚刚",
+          "metric": "used_pct"
+        },
+        {
+          "id": "acct-cursor-personal|month",
+          "account_id": "acct-cursor-personal",
+          "window_id": "month",
+          "account_label": "Cursor · personal",
+          "used_pct": 100,
+          "used_label": "已用 100%",
+          "pct_text": "100%",
+          "reset_label": "周六 10:00",
+          "status": "cached",
+          "status_label": "缓存",
+          "note": "缓存窗口，不是合计",
+          "age_label": "刚刚",
+          "metric": "used_pct"
+        }
+      ],
+      "next_cursor": null,
+      "total": 3,
+      "empty": false,
+      "selected": {
+        "id": "acct-claude-work|5h",
+        "account_id": "acct-claude-work",
+        "window_id": "5h",
+        "account_label": "Claude · work",
+        "used_pct": 64,
+        "used_label": "已用 64%",
+        "pct_text": "64%",
+        "reset_label": "周四 00:00",
+        "status": "fresh",
+        "status_label": "新鲜",
+        "note": "",
+        "age_label": "刚刚",
+        "metric": "used_pct"
+      },
+      "summed": false,
+      "can_total": false
+    }
+  },
+  "history": {
+    "protocol_version": 1,
+    "message_id": "msg_99b8ddfb1b9c48eb",
+    "session_id": "m1-local",
+    "type": "history.page",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "items": [
+        {
+          "id": "evt-1",
+          "question_id": "claude:studio:ask-old:r1",
+          "title": "是否继续生成测试",
+          "project_label": "HuaWei_GT3",
+          "source_label": "Claude",
+          "state": "source_received",
+          "state_label": "原任务已接收",
+          "occurred_at": "2026-09-09T10:00:00Z",
+          "can_act": false
+        },
+        {
+          "id": "evt-2",
+          "question_id": "claude:studio:ask-lost:r1",
+          "title": "选择发布渠道",
+          "project_label": "HuaWei_GT3",
+          "source_label": "Claude",
+          "state": "unknown",
+          "state_label": "结果未知",
+          "occurred_at": "2026-09-09T07:00:00Z",
+          "can_act": false
+        },
+        {
+          "id": "evt-3",
+          "question_id": "claude:studio:ask-exp:r2",
+          "title": "旧题已过期",
+          "project_label": "other-app",
+          "source_label": "Claude",
+          "state": "expired",
+          "state_label": "过期",
+          "occurred_at": "2026-09-08T12:00:00Z",
+          "can_act": false
+        }
+      ],
+      "next_cursor": null,
+      "total": 3,
+      "empty": false,
+      "readonly": true,
+      "can_act": false
+    }
+  },
+  "exported_at": "2026-09-09T12:00:00Z"
+}

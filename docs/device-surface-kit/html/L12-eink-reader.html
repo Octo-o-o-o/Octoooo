@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L12 · 墨水阅读器</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L12</p>
+    <h1>墨水阅读器</h1>
+    <p class="why">一臂距离、6/7″ 3:4 电泳。纸色黑字，状态只用线框和字重，不铺彩色点。主路径是 M：时钟 + 1 条任务 + 新鲜度 + 分页 hint。A 不在屏上真批，只「去电脑」或物理键；Kindle 浏览器不当 I。</p>
+    <div class="kit-meta">
+      <span>3:4 竖 / 7″ 横</span><span>r6 6″ · r7 7″ · r7l 横 7″</span><span>主 M · A=去电脑/键</span><span>Kindle PW / 开放 6–7″</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="r6" class="on">r6</button>
+        <button data-set="variant" data-value="r7">r7</button>
+        <button data-set="variant" data-value="r7l">r7l</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+        <button data-set="input" data-value="keys">keys</button>
+        <button data-set="input" data-value="keyboard">keyboard</button>
+        <button data-set="input" data-value="voice">voice</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel eink r6" data-variant-host data-variant="r6" data-variants="r6 r7 r7l">
+      <div class="screen eink-skin" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="top"><span class="brand">OCTOOOO</span><span>墨水 · 一臂</span></div>
+        <div class="app fill">
+          <main class="pad fill">
+            <div class="block-st block-st-pairing">
+              <div class="h">配对这台阅读器</div>
+              <p class="muted">码</p>
+              <div class="huge">184 293</div>
+              <p class="tiny">到电脑确认。本机不批。</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="huge">21:26</div>
+              <p class="h">没有未读</p>
+              <p class="muted">网关 Mac mini · fresh —</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="huge">21:26</div>
+              <div class="card" style="margin-top:10px">
+                <div class="h">Claude · 进行中</div>
+                <p class="tiny">fresh 4s · 1 条</p>
+              </div>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="huge">21:26</div>
+              <div class="card" style="margin-top:10px;border-width:2px">
+                <div class="h">2 未读</div>
+                <p>额度窗口 81% · 一条失败</p>
+                <p class="tiny">fresh 12s</p>
+              </div>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="huge">21:26</div>
+              <div class="card" style="margin-top:10px;border-width:2px">
+                <div class="h">需要拍板</div>
+                <p>是否允许改 docs/02？</p>
+                <p class="tiny">fresh 3s · 弱端 = draft</p>
+                <div class="btns need-A" style="margin-top:8px">
+                  <button class="btn">去电脑</button>
+                  <button class="btn need-phys">侧键 ack</button>
+                </div>
+                <p class="tiny need-A">不是真批。Kindle / 弱 token 只记 draft。</p>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="h">输入</p>
+              <p class="muted">Kindle 浏览器不当 I。仅开放 Android 墨水可回一句。</p>
+              <p class="tiny need-I">回发只进 test-inbox</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <div class="huge">21:10</div>
+              <div class="card" style="margin-top:10px"><span class="chip">旧</span>
+                <div class="h">Claude · 进行中</div>
+                <p class="tiny">仍显示上一帧 · 16 分钟前 · 禁动作</p>
+              </div>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="huge">— —</div>
+              <div class="card" style="margin-top:10px">
+                <div class="h">OFFLINE</div>
+                <p>保留上帧 · Claude · 进行中</p>
+                <p class="tiny">禁动作</p>
+              </div>
+            </div>
+          </main>
+        </div>
+        <div class="pad tiny" style="border-top:1px solid #111">
+          <span data-show-variant="r6">竖 6″ · 上/下翻页 · 2 / 5</span>
+          <span data-show-variant="r7" hidden>竖 7″ · 上/下翻页 · 2 / 5</span>
+          <span data-show-variant="r7l" hidden>横 7″ · 左/右翻页 · 2 / 5</span>
+        </div>
+        <p class="pad tiny" style="border-top:1px solid #111">封闭 Kindle 无输入条。开放 6–7″ 回发走系统键盘，不画在本帧。</p>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>电泳刷新慢、无彩色状态；不能套 Pocket 卡片或 Desk 侧栏。</li>
+        <li>r6 / r7 / r7l 只是 6″ 竖、7″ 竖、7″ 横，不是换族。</li>
+        <li>主路径 M。A =「去电脑」或物理键，标 draft。封闭 Kindle 不当 I。</li>
+        <li>不是 Oasis 锁屏（L43）。代表：Paperwhite；开放 6–7″（Boox Go）共用本页。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>
