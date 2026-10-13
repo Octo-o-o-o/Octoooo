@@ -94,6 +94,8 @@ public:
         window.return_to_public();
         check(window.public_standby_ && !window.voice_open_ && !window.recording_ && !window.can_swipe(),
               "privacy curtain must cancel voice and prevent navigation");
+        check(!window.music_.speech_allowed() && !window.music_.status().playing,
+              "public curtain must silence background music as well as speech");
         check(window.selected_.isEmpty() && window.project_session_id_.isEmpty() && !window.preview_active_,
               "public return must discard personal view selections and overlays");
         window.draw_public(&painter, 1280, 800);

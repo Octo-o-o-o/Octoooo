@@ -334,11 +334,12 @@ public:
         apply_colors(prefs_.skin);
         idle_sec_ = prefs_.idle_sec;
         page_ = coerce_page(Page::Standby);
+        focus_experience_ = qEnvironmentVariable("ANYVIA_FOCUS_EXPERIENCE") == QStringLiteral("1");
+        public_standby_ = focus_experience_;
+        music_.set_blanked(public_standby_);
         rescan_photos();
         music_.load(QString::fromStdString(prefs_.folder), prefs_.volume, prefs_.shuffle, prefs_.want_play);
         speech_ = new anyvia::display::SpeechOutput(session_, &music_, this);
-        focus_experience_ = qEnvironmentVariable("ANYVIA_FOCUS_EXPERIENCE") == QStringLiteral("1");
-        public_standby_ = focus_experience_;
         // Focus remains silent until an explicit, licensed listening control is available.
         speech_->set_ui_muted(focus_experience_);
         clock_.setInterval(33);
@@ -555,6 +556,7 @@ private:
         public_standby_ = true;
         privacy_idle_ms_ = 0;
         capture_.cancel(); recording_ = false; level_ = 0;
+        music_.set_blanked(true);
         music_.set_recording(false);
         speech_->set_ui_muted(true);
         voice_open_ = false; ask_project_ = false;
@@ -575,6 +577,7 @@ private:
         // A saved token is not current authorization. Unpaired devices may open pairing.
         if (session_->paired() && !session_->is_authenticated()) return;
         public_standby_ = false; privacy_idle_ms_ = 0;
+        music_.set_blanked(screen_off_);
         // This is a privacy curtain, not Owner authentication or a new grant.
         page_ = coerce_page(Page::Inbox);
         update();
@@ -604,7 +607,7 @@ private:
         if (screen_off_) {
             screen_off_ = false;
             keys_->set_panel(true);
-            music_.set_blanked(false);
+            music_.set_blanked(public_standby_);
         }
         const bool sent = keys_->adjust_brightness(direction);
         idle_ticks_ = 0;
@@ -636,7 +639,7 @@ private:
         if (screen_off_) {
             screen_off_ = false;
             keys_->set_panel(true);
-            music_.set_blanked(false);
+            music_.set_blanked(public_standby_);
         }
         if (public_standby_) { enter_personal(); return; }
         if (!session_->paired()) return;
@@ -661,7 +664,7 @@ private:
         screen_off_ = !screen_off_;
         if (screen_off_ && focus_experience_) return_to_public();
         keys_->set_panel(!screen_off_);
-        music_.set_blanked(screen_off_);
+        music_.set_blanked(screen_off_ || public_standby_);
         update();
     }
 
