@@ -1,0 +1,2113 @@
+{
+  "capturedAt": "2026-10-13T02:17:49.588Z",
+  "warning": "Existing ignored dist is not verified fresh. Dependency inventory reflects this Windows host, not an installed signed package. No runtime memory claim.",
+  "directories": [
+    {
+      "dir": "apps/web/dist/device",
+      "bytes": 7614602,
+      "mapBytes": 5775848,
+      "files": [
+        {
+          "path": "apps/web/dist/device/anyvia-device-sw.js",
+          "bytes": 1132,
+          "sha256": "b6f0b1bdd9f1468c6ebcf72b3da26f157be4e523dcfb3069c9e64e246c9d858b"
+        },
+        {
+          "path": "apps/web/dist/device/assets/index-B8wkHL5T.css",
+          "bytes": 13484,
+          "sha256": "80929aaa40e713734af20de0e87c2de6d923bd460a83ab869b65ad5e68b5f9fe"
+        },
+        {
+          "path": "apps/web/dist/device/assets/index-DSrDxiWH.js",
+          "bytes": 1780928,
+          "sha256": "ca9d3b19891bb04d4b5c101bcaac13e91de1369686b17852146c313d521a5518"
+        },
+        {
+          "path": "apps/web/dist/device/assets/index-DSrDxiWH.js.map",
+          "bytes": 5775848,
+          "sha256": "d25facce8e3c9172be78646bfdb09ebbadc16f6166f1448fb2894d3134a3278a"
+        },
+        {
+          "path": "apps/web/dist/device/favicon.svg",
+          "bytes": 584,
+          "sha256": "467b823c7091d99c35551955aeb392a4bfc94a667355a107e4f87aff2d23d2a5"
+        },
+        {
+          "path": "apps/web/dist/device/icons/icon-192.png",
+          "bytes": 5918,
+          "sha256": "98dc2a10530a20227fb35e16f27d4f4c52e302985775984c4e015191ca9c2b52"
+        },
+        {
+          "path": "apps/web/dist/device/icons/icon-512.png",
+          "bytes": 19581,
+          "sha256": "17666a4cb1f572abf335bd4035f1ee5a587fde71d536af6de087462284b2a572"
+        },
+        {
+          "path": "apps/web/dist/device/icons/icon-maskable-512.png",
+          "bytes": 13209,
+          "sha256": "d1e6579c5e633e206ee1dfc973cc9b7d2caec106b41c95553a64f3e03d8124b7"
+        },
+        {
+          "path": "apps/web/dist/device/icons/icon.svg",
+          "bytes": 587,
+          "sha256": "f7688cdecf9ff7fb36fe5f1b0f2ba516faceac5ba912ee43ca85daab0e9a24b5"
+        },
+        {
+          "path": "apps/web/dist/device/index.html",
+          "bytes": 517,
+          "sha256": "13ac8285a54e91aefb1d8b3cee2a3dbcfb1b11809742d90c3f19b8e69277e943"
+        },
+        {
+          "path": "apps/web/dist/device/manifest.webmanifest",
+          "bytes": 969,
+          "sha256": "59836ea7f256fc7ed2d823a7ad889673f0a06c3ff9f4452269d99cc1d1178c56"
+        },
+        {
+          "path": "apps/web/dist/device/offline.html",
+          "bytes": 754,
+          "sha256": "cd1c733db125359b177bf8c9a348b1a8a9717a167a09b70cb0b47c66ec36ba9b"
+        },
+        {
+          "path": "apps/web/dist/device/pcm-capture.js",
+          "bytes": 756,
+          "sha256": "a7dee92810848be42c1c493f34eb66f32f902cb43bb6166263943066d159a56e"
+        },
+        {
+          "path": "apps/web/dist/device/sw.js",
+          "bytes": 335,
+          "sha256": "9927f8e7248540b52b25f8a5e2f7aaf6211a28e8cd03e3a86d4f3b1e90104ff5"
+        }
+      ]
+    },
+    {
+      "dir": "apps/web/dist/owner",
+      "bytes": 19503322,
+      "mapBytes": 14715146,
+      "files": [
+        {
+          "path": "apps/web/dist/owner/assets/anyvia-mark-CjMgJ8gM.svg",
+          "bytes": 477,
+          "sha256": "2c113a61acc3ebdb27d57adbdc7b19e5794ecefc9cb904f1872248e3fd33307e"
+        },
+        {
+          "path": "apps/web/dist/owner/assets/client-CvIBLbsV.js",
+          "bytes": 249620,
+          "sha256": "6d51778819a8cebac60e97b72dc3cda01b831d8c90d7780de4e8eb913fcc83b0"
+        },
+        {
+          "path": "apps/web/dist/owner/assets/client-CvIBLbsV.js.map",
+          "bytes": 1132324,
+          "sha256": "ad139caa59b26c249210766d71b0709dcd5553760d5999010031c3587f4bb997"
+        },
+        {
+          "path": "apps/web/dist/owner/assets/client-jJoSvtIo.css",
+          "bytes": 393,
+          "sha256": "92a385e03c22f1b11f473f802922537719381d1311f83b940a0a57e31626ec98"
+        },
+        {
+          "path": "apps/web/dist/owner/assets/offline-gCzWprW8.css",
+          "bytes": 682,
+          "sha256": "04d1fb2d5889a399ddde670f69c29e25eda5dfbfe57179e4f4c4d6b6c0cadcd8"
+        },
+        {
+          "path": "apps/web/dist/owner/assets/offline-zzyRYZXg.js",
+          "bytes": 6033,
+          "sha256": "16a6e4fee48f81a6a8178dfeaa7fb3edf8f595407e6a59d84d500a3a1823a96e"
+        },
+        {
+          "path": "apps/web/dist/owner/assets/offline-zzyRYZXg.js.map",
+          "bytes": 15940,
+          "sha256": "bc14abc6baa21618661608ece9cf4b1dbff63d5f8e8e3d7daa272247429c627a"
+        },
+        {
+          "path": "apps/web/dist/owner/assets/owner-C0NUSpVI.css",
+          "bytes": 26647,
+          "sha256": "5a667ece2cfabb5e13b99f36bbae72d8b14d1e2c164ff59b8451877bd915c90e"
+        },
+        {
+          "path": "apps/web/dist/owner/assets/owner-LNsmwPvd.js",
+          "bytes": 4500523,
+          "sha256": "5752d83f84e1a5b2f1a69ac3a5bf9922a7bd29f708958d4f562136a4de040912"
+        },
+        {
+          "path": "apps/web/dist/owner/assets/owner-LNsmwPvd.js.map",
+          "bytes": 13566882,
+          "sha256": "a7fb49f1abbf8005e4e2d36dd3bf231526af5b0f9316a82516b34ef39e81ca98"
+        },
+        {
+          "path": "apps/web/dist/owner/index.html",
+          "bytes": 587,
+          "sha256": "3130d64a686a0773b56bfd07514e052ad489705a19bebf74de4bb1abfeb8f93f"
+        },
+        {
+          "path": "apps/web/dist/owner/offline/drafts-sw.js",
+          "bytes": 1713,
+          "sha256": "6e835082d1969b4ee6d96c32af377436cac49b7b4d4b831a0ca86e0d4b1ad9bf"
+        },
+        {
+          "path": "apps/web/dist/owner/offline/index.html",
+          "bytes": 745,
+          "sha256": "1197422c8c76ce984df8319a4e79a1d05e44326c45bdff38329ffc56a303046a"
+        },
+        {
+          "path": "apps/web/dist/owner/pcm-capture.js",
+          "bytes": 756,
+          "sha256": "a7dee92810848be42c1c493f34eb66f32f902cb43bb6166263943066d159a56e"
+        }
+      ]
+    },
+    {
+      "dir": "apps/web/legacy",
+      "bytes": 2127841,
+      "mapBytes": 0,
+      "files": [
+        {
+          "path": "apps/web/legacy/app.js",
+          "bytes": 112028,
+          "sha256": "7a70c6cf8efc544eef25a7677ad109e4260fb8807d8b2c9d0dde945d8c85eb1c"
+        },
+        {
+          "path": "apps/web/legacy/client.js",
+          "bytes": 1847752,
+          "sha256": "efc2361d5d2c7092de439ee23f8de5236ee7519a67dec33d540a5eb3d8309a8a"
+        },
+        {
+          "path": "apps/web/legacy/device-id.d.ts",
+          "bytes": 634,
+          "sha256": "e125a5176e66bcad37f54534c8189f3c1d5bf769b2437f484eaf28b2b44980ef"
+        },
+        {
+          "path": "apps/web/legacy/device-id.js",
+          "bytes": 1161,
+          "sha256": "b9056c8ca514e991b22aae667641bebcc8f753fee88b845a9fd3eda07c908729"
+        },
+        {
+          "path": "apps/web/legacy/favicon.svg",
+          "bytes": 584,
+          "sha256": "467b823c7091d99c35551955aeb392a4bfc94a667355a107e4f87aff2d23d2a5"
+        },
+        {
+          "path": "apps/web/legacy/gateway-url.js",
+          "bytes": 249,
+          "sha256": "83056775c8537171193cb4c3863904d9c4eacfc668f17227b0f08baf00ab54f6"
+        },
+        {
+          "path": "apps/web/legacy/icons/icon-192.png",
+          "bytes": 5918,
+          "sha256": "98dc2a10530a20227fb35e16f27d4f4c52e302985775984c4e015191ca9c2b52"
+        },
+        {
+          "path": "apps/web/legacy/icons/icon-512.png",
+          "bytes": 19581,
+          "sha256": "17666a4cb1f572abf335bd4035f1ee5a587fde71d536af6de087462284b2a572"
+        },
+        {
+          "path": "apps/web/legacy/icons/icon-maskable-512.png",
+          "bytes": 13209,
+          "sha256": "d1e6579c5e633e206ee1dfc973cc9b7d2caec106b41c95553a64f3e03d8124b7"
+        },
+        {
+          "path": "apps/web/legacy/icons/icon.svg",
+          "bytes": 587,
+          "sha256": "f7688cdecf9ff7fb36fe5f1b0f2ba516faceac5ba912ee43ca85daab0e9a24b5"
+        },
+        {
+          "path": "apps/web/legacy/index.html",
+          "bytes": 21207,
+          "sha256": "013bf8597fa17b2baef5d16eb4e9b72362fd6ba4c61e6f370ac274ce52afb3aa"
+        },
+        {
+          "path": "apps/web/legacy/manifest.webmanifest",
+          "bytes": 969,
+          "sha256": "59836ea7f256fc7ed2d823a7ad889673f0a06c3ff9f4452269d99cc1d1178c56"
+        },
+        {
+          "path": "apps/web/legacy/offline.html",
+          "bytes": 754,
+          "sha256": "cd1c733db125359b177bf8c9a348b1a8a9717a167a09b70cb0b47c66ec36ba9b"
+        },
+        {
+          "path": "apps/web/legacy/presentation.js",
+          "bytes": 48283,
+          "sha256": "cea6c7fac17c359b8f585cf724d5f24bb707b5138c4887078de7f83d8ced3263"
+        },
+        {
+          "path": "apps/web/legacy/styles.css",
+          "bytes": 35720,
+          "sha256": "6e5fecdfbe8d4bd0495c75abb7f5f5e1c178570e2772395b12c1d4d34c3e5520"
+        },
+        {
+          "path": "apps/web/legacy/sw.js",
+          "bytes": 1991,
+          "sha256": "ebc3dbebf7f22cfacd4891eef33e07828a90087ca4b38c9c4ccfd612d9cb3789"
+        },
+        {
+          "path": "apps/web/legacy/tasks.js",
+          "bytes": 5918,
+          "sha256": "ab5444a5fabf93d29ee45149f5071bd1485e079f87c9c7e60992c0026a7aa968"
+        },
+        {
+          "path": "apps/web/legacy/usage-consumption.js",
+          "bytes": 11296,
+          "sha256": "cdef8686c446f17d6d7cc8f99dfd69e34ac3304ddb4bdd22d6bbe7dfbfe6455b"
+        }
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "name": "better-sqlite3",
+      "bytes": 12312482,
+      "files": [
+        {
+          "path": "binding.gyp",
+          "bytes": 942
+        },
+        {
+          "path": "build/Release/better_sqlite3.node",
+          "bytes": 1918976
+        },
+        {
+          "path": "deps/common.gypi",
+          "bytes": 1584
+        },
+        {
+          "path": "deps/copy.js",
+          "bytes": 897
+        },
+        {
+          "path": "deps/defines.gypi",
+          "bytes": 1160
+        },
+        {
+          "path": "deps/download.sh",
+          "bytes": 3913
+        },
+        {
+          "path": "deps/patches/1208.patch",
+          "bytes": 597
+        },
+        {
+          "path": "deps/sqlite3/sqlite3.c",
+          "bytes": 9507980
+        },
+        {
+          "path": "deps/sqlite3/sqlite3.h",
+          "bytes": 690725
+        },
+        {
+          "path": "deps/sqlite3/sqlite3ext.h",
+          "bytes": 39175
+        },
+        {
+          "path": "deps/sqlite3.gyp",
+          "bytes": 2542
+        },
+        {
+          "path": "deps/test_extension.c",
+          "bytes": 587
+        },
+        {
+          "path": "lib/database.js",
+          "bytes": 4149
+        },
+        {
+          "path": "lib/index.js",
+          "bytes": 110
+        },
+        {
+          "path": "lib/methods/aggregate.js",
+          "bytes": 1932
+        },
+        {
+          "path": "lib/methods/backup.js",
+          "bytes": 2380
+        },
+        {
+          "path": "lib/methods/function.js",
+          "bytes": 1396
+        },
+        {
+          "path": "lib/methods/inspect.js",
+          "bytes": 174
+        },
+        {
+          "path": "lib/methods/pragma.js",
+          "bytes": 536
+        },
+        {
+          "path": "lib/methods/serialize.js",
+          "bytes": 625
+        },
+        {
+          "path": "lib/methods/table.js",
+          "bytes": 7144
+        },
+        {
+          "path": "lib/methods/transaction.js",
+          "bytes": 2792
+        },
+        {
+          "path": "lib/methods/wrappers.js",
+          "bytes": 1145
+        },
+        {
+          "path": "lib/sqlite-error.js",
+          "bytes": 717
+        },
+        {
+          "path": "lib/util.js",
+          "bytes": 331
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1078
+        },
+        {
+          "path": "node_modules/.bin/prebuild-install",
+          "bytes": 2060
+        },
+        {
+          "path": "node_modules/.bin/prebuild-install.CMD",
+          "bytes": 892
+        },
+        {
+          "path": "node_modules/.bin/prebuild-install.ps1",
+          "bytes": 1809
+        },
+        {
+          "path": "package.json",
+          "bytes": 1436
+        },
+        {
+          "path": "README.md",
+          "bytes": 5666
+        },
+        {
+          "path": "src/addon.cpp",
+          "bytes": 1283
+        },
+        {
+          "path": "src/better_sqlite3.cpp",
+          "bytes": 2851
+        },
+        {
+          "path": "src/objects/backup.cpp",
+          "bytes": 4146
+        },
+        {
+          "path": "src/objects/backup.hpp",
+          "bytes": 705
+        },
+        {
+          "path": "src/objects/database.cpp",
+          "bytes": 14198
+        },
+        {
+          "path": "src/objects/database.hpp",
+          "bytes": 3129
+        },
+        {
+          "path": "src/objects/statement-iterator.cpp",
+          "bytes": 3339
+        },
+        {
+          "path": "src/objects/statement-iterator.hpp",
+          "bytes": 1391
+        },
+        {
+          "path": "src/objects/statement.cpp",
+          "bytes": 13173
+        },
+        {
+          "path": "src/objects/statement.hpp",
+          "bytes": 1373
+        },
+        {
+          "path": "src/util/bind-map.cpp",
+          "bytes": 1587
+        },
+        {
+          "path": "src/util/binder.cpp",
+          "bytes": 6060
+        },
+        {
+          "path": "src/util/constants.cpp",
+          "bytes": 9068
+        },
+        {
+          "path": "src/util/custom-aggregate.cpp",
+          "bytes": 3952
+        },
+        {
+          "path": "src/util/custom-function.cpp",
+          "bytes": 1550
+        },
+        {
+          "path": "src/util/custom-table.cpp",
+          "bytes": 14960
+        },
+        {
+          "path": "src/util/data-converter.cpp",
+          "bytes": 460
+        },
+        {
+          "path": "src/util/data.cpp",
+          "bytes": 9639
+        },
+        {
+          "path": "src/util/helpers.cpp",
+          "bytes": 4439
+        },
+        {
+          "path": "src/util/macros.cpp",
+          "bytes": 4574
+        },
+        {
+          "path": "src/util/query-macros.cpp",
+          "bytes": 4138
+        },
+        {
+          "path": "src/util/row-builder.cpp",
+          "bytes": 1017
+        }
+      ]
+    },
+    {
+      "name": "bindings",
+      "bytes": 11230,
+      "files": [
+        {
+          "path": "bindings.js",
+          "bytes": 5986
+        },
+        {
+          "path": "LICENSE.md",
+          "bytes": 1108
+        },
+        {
+          "path": "package.json",
+          "bytes": 660
+        },
+        {
+          "path": "README.md",
+          "bytes": 3476
+        }
+      ]
+    },
+    {
+      "name": "file-uri-to-path",
+      "bytes": 8068,
+      "files": [
+        {
+          "path": ".npmignore",
+          "bytes": 14
+        },
+        {
+          "path": ".travis.yml",
+          "bytes": 472
+        },
+        {
+          "path": "History.md",
+          "bytes": 433
+        },
+        {
+          "path": "index.d.ts",
+          "bytes": 77
+        },
+        {
+          "path": "index.js",
+          "bytes": 1723
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1083
+        },
+        {
+          "path": "package.json",
+          "bytes": 717
+        },
+        {
+          "path": "README.md",
+          "bytes": 2073
+        },
+        {
+          "path": "test/test.js",
+          "bytes": 666
+        },
+        {
+          "path": "test/tests.json",
+          "bytes": 810
+        }
+      ]
+    },
+    {
+      "name": "prebuild-install",
+      "bytes": 38353,
+      "files": [
+        {
+          "path": "asset.js",
+          "bytes": 1128
+        },
+        {
+          "path": "bin.js",
+          "bytes": 2304
+        },
+        {
+          "path": "CHANGELOG.md",
+          "bytes": 6287
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "bytes": 218
+        },
+        {
+          "path": "download.js",
+          "bytes": 4098
+        },
+        {
+          "path": "error.js",
+          "bytes": 355
+        },
+        {
+          "path": "help.txt",
+          "bytes": 1079
+        },
+        {
+          "path": "index.js",
+          "bytes": 41
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1079
+        },
+        {
+          "path": "log.js",
+          "bytes": 627
+        },
+        {
+          "path": "node_modules/.bin/rc",
+          "bytes": 1808
+        },
+        {
+          "path": "node_modules/.bin/rc.CMD",
+          "bytes": 752
+        },
+        {
+          "path": "node_modules/.bin/rc.ps1",
+          "bytes": 1613
+        },
+        {
+          "path": "package.json",
+          "bytes": 1953
+        },
+        {
+          "path": "proxy.js",
+          "bytes": 1147
+        },
+        {
+          "path": "rc.js",
+          "bytes": 2133
+        },
+        {
+          "path": "README.md",
+          "bytes": 7451
+        },
+        {
+          "path": "util.js",
+          "bytes": 4280
+        }
+      ]
+    },
+    {
+      "name": "detect-libc",
+      "bytes": 26437,
+      "files": [
+        {
+          "path": "index.d.ts",
+          "bytes": 436
+        },
+        {
+          "path": "lib/detect-libc.js",
+          "bytes": 7503
+        },
+        {
+          "path": "lib/elf.js",
+          "bytes": 982
+        },
+        {
+          "path": "lib/filesystem.js",
+          "bytes": 1097
+        },
+        {
+          "path": "lib/process.js",
+          "bytes": 569
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 11357
+        },
+        {
+          "path": "package.json",
+          "bytes": 1278
+        },
+        {
+          "path": "README.md",
+          "bytes": 3215
+        }
+      ]
+    },
+    {
+      "name": "expand-template",
+      "bytes": 5410,
+      "files": [
+        {
+          "path": ".travis.yml",
+          "bytes": 47
+        },
+        {
+          "path": "index.js",
+          "bytes": 672
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1082
+        },
+        {
+          "path": "package.json",
+          "bytes": 647
+        },
+        {
+          "path": "README.md",
+          "bytes": 1200
+        },
+        {
+          "path": "test.js",
+          "bytes": 1762
+        }
+      ]
+    },
+    {
+      "name": "github-from-package",
+      "bytes": 4608,
+      "files": [
+        {
+          "path": ".travis.yml",
+          "bytes": 43
+        },
+        {
+          "path": "example/package.json",
+          "bytes": 143
+        },
+        {
+          "path": "example/url.js",
+          "bytes": 92
+        },
+        {
+          "path": "index.js",
+          "bytes": 406
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1073
+        },
+        {
+          "path": "package.json",
+          "bytes": 753
+        },
+        {
+          "path": "readme.markdown",
+          "bytes": 895
+        },
+        {
+          "path": "test/a.json",
+          "bytes": 143
+        },
+        {
+          "path": "test/b.json",
+          "bytes": 106
+        },
+        {
+          "path": "test/c.json",
+          "bytes": 110
+        },
+        {
+          "path": "test/d.json",
+          "bytes": 123
+        },
+        {
+          "path": "test/e.json",
+          "bytes": 110
+        },
+        {
+          "path": "test/url.js",
+          "bytes": 611
+        }
+      ]
+    },
+    {
+      "name": "minimist",
+      "bytes": 54477,
+      "files": [
+        {
+          "path": ".eslintrc",
+          "bytes": 511
+        },
+        {
+          "path": ".github/FUNDING.yml",
+          "bytes": 579
+        },
+        {
+          "path": ".nycrc",
+          "bytes": 229
+        },
+        {
+          "path": "CHANGELOG.md",
+          "bytes": 21542
+        },
+        {
+          "path": "example/parse.js",
+          "bytes": 84
+        },
+        {
+          "path": "index.js",
+          "bytes": 6196
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1073
+        },
+        {
+          "path": "package.json",
+          "bytes": 1788
+        },
+        {
+          "path": "README.md",
+          "bytes": 3609
+        },
+        {
+          "path": "test/all_bool.js",
+          "bytes": 675
+        },
+        {
+          "path": "test/bool.js",
+          "bytes": 3575
+        },
+        {
+          "path": "test/dash.js",
+          "bytes": 1245
+        },
+        {
+          "path": "test/default_bool.js",
+          "bytes": 713
+        },
+        {
+          "path": "test/dotted.js",
+          "bytes": 586
+        },
+        {
+          "path": "test/kv_short.js",
+          "bytes": 660
+        },
+        {
+          "path": "test/long.js",
+          "bytes": 649
+        },
+        {
+          "path": "test/num.js",
+          "bytes": 792
+        },
+        {
+          "path": "test/parse.js",
+          "bytes": 4086
+        },
+        {
+          "path": "test/parse_modified.js",
+          "bytes": 237
+        },
+        {
+          "path": "test/proto.js",
+          "bytes": 1741
+        },
+        {
+          "path": "test/short.js",
+          "bytes": 1295
+        },
+        {
+          "path": "test/stop_early.js",
+          "bytes": 312
+        },
+        {
+          "path": "test/unknown.js",
+          "bytes": 2106
+        },
+        {
+          "path": "test/whitespace.js",
+          "bytes": 194
+        }
+      ]
+    },
+    {
+      "name": "mkdirp-classic",
+      "bytes": 4498,
+      "files": [
+        {
+          "path": "index.js",
+          "bytes": 2630
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1118
+        },
+        {
+          "path": "package.json",
+          "bytes": 471
+        },
+        {
+          "path": "README.md",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "napi-build-utils",
+      "bytes": 12670,
+      "files": [
+        {
+          "path": ".github/workflows/run-npm-tests.yml",
+          "bytes": 547
+        },
+        {
+          "path": "index.js",
+          "bytes": 7334
+        },
+        {
+          "path": "index.md",
+          "bytes": 0
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1069
+        },
+        {
+          "path": "package.json",
+          "bytes": 1042
+        },
+        {
+          "path": "README.md",
+          "bytes": 2678
+        }
+      ]
+    },
+    {
+      "name": "node-abi",
+      "bytes": 22827,
+      "files": [
+        {
+          "path": "abi_registry.json",
+          "bytes": 7776
+        },
+        {
+          "path": "index.js",
+          "bytes": 6488
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1069
+        },
+        {
+          "path": "node_modules/.bin/semver",
+          "bytes": 1922
+        },
+        {
+          "path": "node_modules/.bin/semver.CMD",
+          "bytes": 806
+        },
+        {
+          "path": "node_modules/.bin/semver.ps1",
+          "bytes": 1697
+        },
+        {
+          "path": "package.json",
+          "bytes": 1164
+        },
+        {
+          "path": "README.md",
+          "bytes": 1905
+        }
+      ]
+    },
+    {
+      "name": "semver",
+      "bytes": 101065,
+      "files": [
+        {
+          "path": "bin/semver.js",
+          "bytes": 4957
+        },
+        {
+          "path": "classes/comparator.js",
+          "bytes": 3631
+        },
+        {
+          "path": "classes/index.js",
+          "bytes": 143
+        },
+        {
+          "path": "classes/range.js",
+          "bytes": 15647
+        },
+        {
+          "path": "classes/semver.js",
+          "bytes": 9891
+        },
+        {
+          "path": "functions/clean.js",
+          "bytes": 205
+        },
+        {
+          "path": "functions/cmp.js",
+          "bytes": 961
+        },
+        {
+          "path": "functions/coerce.js",
+          "bytes": 2004
+        },
+        {
+          "path": "functions/compare-build.js",
+          "bytes": 281
+        },
+        {
+          "path": "functions/compare-loose.js",
+          "bytes": 132
+        },
+        {
+          "path": "functions/compare.js",
+          "bytes": 170
+        },
+        {
+          "path": "functions/diff.js",
+          "bytes": 1423
+        },
+        {
+          "path": "functions/eq.js",
+          "bytes": 126
+        },
+        {
+          "path": "functions/gt.js",
+          "bytes": 124
+        },
+        {
+          "path": "functions/gte.js",
+          "bytes": 127
+        },
+        {
+          "path": "functions/inc.js",
+          "bytes": 478
+        },
+        {
+          "path": "functions/lt.js",
+          "bytes": 124
+        },
+        {
+          "path": "functions/lte.js",
+          "bytes": 127
+        },
+        {
+          "path": "functions/major.js",
+          "bytes": 136
+        },
+        {
+          "path": "functions/minor.js",
+          "bytes": 136
+        },
+        {
+          "path": "functions/neq.js",
+          "bytes": 128
+        },
+        {
+          "path": "functions/parse.js",
+          "bytes": 331
+        },
+        {
+          "path": "functions/patch.js",
+          "bytes": 136
+        },
+        {
+          "path": "functions/prerelease.js",
+          "bytes": 234
+        },
+        {
+          "path": "functions/rcompare.js",
+          "bytes": 132
+        },
+        {
+          "path": "functions/rsort.js",
+          "bytes": 163
+        },
+        {
+          "path": "functions/satisfies.js",
+          "bytes": 247
+        },
+        {
+          "path": "functions/sort.js",
+          "bytes": 161
+        },
+        {
+          "path": "functions/truncate.js",
+          "bytes": 1021
+        },
+        {
+          "path": "functions/valid.js",
+          "bytes": 176
+        },
+        {
+          "path": "index.js",
+          "bytes": 2691
+        },
+        {
+          "path": "internal/constants.js",
+          "bytes": 873
+        },
+        {
+          "path": "internal/debug.js",
+          "bytes": 240
+        },
+        {
+          "path": "internal/identifiers.js",
+          "bytes": 525
+        },
+        {
+          "path": "internal/lrucache.js",
+          "bytes": 802
+        },
+        {
+          "path": "internal/parse-options.js",
+          "bytes": 338
+        },
+        {
+          "path": "internal/re.js",
+          "bytes": 8139
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 765
+        },
+        {
+          "path": "package.json",
+          "bytes": 1661
+        },
+        {
+          "path": "preload.js",
+          "bytes": 83
+        },
+        {
+          "path": "range.bnf",
+          "bytes": 702
+        },
+        {
+          "path": "ranges/gtr.js",
+          "bytes": 231
+        },
+        {
+          "path": "ranges/intersects.js",
+          "bytes": 224
+        },
+        {
+          "path": "ranges/ltr.js",
+          "bytes": 227
+        },
+        {
+          "path": "ranges/max-satisfying.js",
+          "bytes": 593
+        },
+        {
+          "path": "ranges/min-satisfying.js",
+          "bytes": 591
+        },
+        {
+          "path": "ranges/min-version.js",
+          "bytes": 1514
+        },
+        {
+          "path": "ranges/outside.js",
+          "bytes": 2204
+        },
+        {
+          "path": "ranges/simplify.js",
+          "bytes": 1355
+        },
+        {
+          "path": "ranges/subset.js",
+          "bytes": 7478
+        },
+        {
+          "path": "ranges/to-comparators.js",
+          "bytes": 282
+        },
+        {
+          "path": "ranges/valid.js",
+          "bytes": 326
+        },
+        {
+          "path": "README.md",
+          "bytes": 25669
+        }
+      ]
+    },
+    {
+      "name": "pump",
+      "bytes": 8913,
+      "files": [
+        {
+          "path": ".github/FUNDING.yml",
+          "bytes": 39
+        },
+        {
+          "path": ".travis.yml",
+          "bytes": 58
+        },
+        {
+          "path": "empty.js",
+          "bytes": 22
+        },
+        {
+          "path": "index.js",
+          "bytes": 2292
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1078
+        },
+        {
+          "path": "package.json",
+          "bytes": 618
+        },
+        {
+          "path": "README.md",
+          "bytes": 2449
+        },
+        {
+          "path": "SECURITY.md",
+          "bytes": 193
+        },
+        {
+          "path": "test-browser.js",
+          "bytes": 1172
+        },
+        {
+          "path": "test-node.js",
+          "bytes": 992
+        }
+      ]
+    },
+    {
+      "name": "end-of-stream",
+      "bytes": 6295,
+      "files": [
+        {
+          "path": "index.js",
+          "bytes": 2739
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1078
+        },
+        {
+          "path": "package.json",
+          "bytes": 777
+        },
+        {
+          "path": "README.md",
+          "bytes": 1701
+        }
+      ]
+    },
+    {
+      "name": "once",
+      "bytes": 4046,
+      "files": [
+        {
+          "path": "LICENSE",
+          "bytes": 765
+        },
+        {
+          "path": "once.js",
+          "bytes": 935
+        },
+        {
+          "path": "package.json",
+          "bytes": 574
+        },
+        {
+          "path": "README.md",
+          "bytes": 1772
+        }
+      ]
+    },
+    {
+      "name": "wrappy",
+      "bytes": 2961,
+      "files": [
+        {
+          "path": "LICENSE",
+          "bytes": 765
+        },
+        {
+          "path": "package.json",
+          "bytes": 606
+        },
+        {
+          "path": "README.md",
+          "bytes": 685
+        },
+        {
+          "path": "wrappy.js",
+          "bytes": 905
+        }
+      ]
+    },
+    {
+      "name": "rc",
+      "bytes": 17255,
+      "files": [
+        {
+          "path": "browser.js",
+          "bytes": 137
+        },
+        {
+          "path": "cli.js",
+          "bytes": 109
+        },
+        {
+          "path": "index.js",
+          "bytes": 1503
+        },
+        {
+          "path": "lib/utils.js",
+          "bytes": 2759
+        },
+        {
+          "path": "LICENSE.APACHE2",
+          "bytes": 586
+        },
+        {
+          "path": "LICENSE.BSD",
+          "bytes": 1516
+        },
+        {
+          "path": "LICENSE.MIT",
+          "bytes": 1088
+        },
+        {
+          "path": "package.json",
+          "bytes": 695
+        },
+        {
+          "path": "README.md",
+          "bytes": 5982
+        },
+        {
+          "path": "test/ini.js",
+          "bytes": 312
+        },
+        {
+          "path": "test/nested-env-vars.js",
+          "bytes": 1392
+        },
+        {
+          "path": "test/test.js",
+          "bytes": 1176
+        }
+      ]
+    },
+    {
+      "name": "deep-extend",
+      "bytes": 9190,
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "bytes": 1155
+        },
+        {
+          "path": "index.js",
+          "bytes": 47
+        },
+        {
+          "path": "lib/deep-extend.js",
+          "bytes": 4293
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1093
+        },
+        {
+          "path": "package.json",
+          "bytes": 1312
+        },
+        {
+          "path": "README.md",
+          "bytes": 1290
+        }
+      ]
+    },
+    {
+      "name": "ini",
+      "bytes": 9304,
+      "files": [
+        {
+          "path": "ini.js",
+          "bytes": 4976
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 765
+        },
+        {
+          "path": "package.json",
+          "bytes": 845
+        },
+        {
+          "path": "README.md",
+          "bytes": 2718
+        }
+      ]
+    },
+    {
+      "name": "strip-json-comments",
+      "bytes": 5061,
+      "files": [
+        {
+          "path": "index.js",
+          "bytes": 1700
+        },
+        {
+          "path": "license",
+          "bytes": 1119
+        },
+        {
+          "path": "package.json",
+          "bytes": 749
+        },
+        {
+          "path": "readme.md",
+          "bytes": 1493
+        }
+      ]
+    },
+    {
+      "name": "simple-get",
+      "bytes": 14971,
+      "files": [
+        {
+          "path": ".github/dependabot.yml",
+          "bytes": 300
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 483
+        },
+        {
+          "path": "index.js",
+          "bytes": 4057
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1081
+        },
+        {
+          "path": "package.json",
+          "bytes": 1444
+        },
+        {
+          "path": "README.md",
+          "bytes": 7606
+        }
+      ]
+    },
+    {
+      "name": "decompress-response",
+      "bytes": 5472,
+      "files": [
+        {
+          "path": "index.d.ts",
+          "bytes": 542
+        },
+        {
+          "path": "index.js",
+          "bytes": 1320
+        },
+        {
+          "path": "license",
+          "bytes": 1117
+        },
+        {
+          "path": "package.json",
+          "bytes": 985
+        },
+        {
+          "path": "readme.md",
+          "bytes": 1508
+        }
+      ]
+    },
+    {
+      "name": "mimic-response",
+      "bytes": 6003,
+      "files": [
+        {
+          "path": "index.d.ts",
+          "bytes": 599
+        },
+        {
+          "path": "index.js",
+          "bytes": 1581
+        },
+        {
+          "path": "license",
+          "bytes": 1117
+        },
+        {
+          "path": "package.json",
+          "bytes": 768
+        },
+        {
+          "path": "readme.md",
+          "bytes": 1938
+        }
+      ]
+    },
+    {
+      "name": "simple-concat",
+      "bytes": 4624,
+      "files": [
+        {
+          "path": ".travis.yml",
+          "bytes": 37
+        },
+        {
+          "path": "index.js",
+          "bytes": 392
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1081
+        },
+        {
+          "path": "package.json",
+          "bytes": 1032
+        },
+        {
+          "path": "README.md",
+          "bytes": 1257
+        },
+        {
+          "path": "test/basic.js",
+          "bytes": 825
+        }
+      ]
+    },
+    {
+      "name": "tar-fs",
+      "bytes": 32792,
+      "files": [
+        {
+          "path": ".travis.yml",
+          "bytes": 54
+        },
+        {
+          "path": "index.js",
+          "bytes": 11275
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1078
+        },
+        {
+          "path": "package.json",
+          "bytes": 896
+        },
+        {
+          "path": "README.md",
+          "bytes": 4897
+        },
+        {
+          "path": "test/fixtures/a/hello.txt",
+          "bytes": 12
+        },
+        {
+          "path": "test/fixtures/b/a/test.txt",
+          "bytes": 5
+        },
+        {
+          "path": "test/fixtures/d/file1",
+          "bytes": 0
+        },
+        {
+          "path": "test/fixtures/d/file2",
+          "bytes": 0
+        },
+        {
+          "path": "test/fixtures/d/sub-dir/file5",
+          "bytes": 0
+        },
+        {
+          "path": "test/fixtures/d/sub-files/file3",
+          "bytes": 0
+        },
+        {
+          "path": "test/fixtures/d/sub-files/file4",
+          "bytes": 0
+        },
+        {
+          "path": "test/fixtures/e/directory/.ignore",
+          "bytes": 0
+        },
+        {
+          "path": "test/fixtures/e/file",
+          "bytes": 0
+        },
+        {
+          "path": "test/fixtures/invalid.tar",
+          "bytes": 2560
+        },
+        {
+          "path": "test/index.js",
+          "bytes": 12015
+        }
+      ]
+    },
+    {
+      "name": "chownr",
+      "bytes": 5709,
+      "files": [
+        {
+          "path": "chownr.js",
+          "bytes": 4275
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 765
+        },
+        {
+          "path": "package.json",
+          "bytes": 610
+        },
+        {
+          "path": "README.md",
+          "bytes": 59
+        }
+      ]
+    },
+    {
+      "name": "tar-stream",
+      "bytes": 27671,
+      "files": [
+        {
+          "path": "extract.js",
+          "bytes": 5960
+        },
+        {
+          "path": "headers.js",
+          "bytes": 7969
+        },
+        {
+          "path": "index.js",
+          "bytes": 72
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1078
+        },
+        {
+          "path": "pack.js",
+          "bytes": 5626
+        },
+        {
+          "path": "package.json",
+          "bytes": 1352
+        },
+        {
+          "path": "README.md",
+          "bytes": 5243
+        },
+        {
+          "path": "sandbox.js",
+          "bytes": 371
+        }
+      ]
+    },
+    {
+      "name": "bl",
+      "bytes": 64427,
+      "files": [
+        {
+          "path": ".travis.yml",
+          "bytes": 201
+        },
+        {
+          "path": "bl.js",
+          "bytes": 2043
+        },
+        {
+          "path": "BufferList.js",
+          "bytes": 9524
+        },
+        {
+          "path": "LICENSE.md",
+          "bytes": 1216
+        },
+        {
+          "path": "package.json",
+          "bytes": 964
+        },
+        {
+          "path": "README.md",
+          "bytes": 12657
+        },
+        {
+          "path": "test/convert.js",
+          "bytes": 609
+        },
+        {
+          "path": "test/indexOf.js",
+          "bytes": 15130
+        },
+        {
+          "path": "test/isBufferList.js",
+          "bytes": 564
+        },
+        {
+          "path": "test/test.js",
+          "bytes": 21519
+        }
+      ]
+    },
+    {
+      "name": "buffer",
+      "bytes": 82527,
+      "files": [
+        {
+          "path": "AUTHORS.md",
+          "bytes": 2672
+        },
+        {
+          "path": "index.d.ts",
+          "bytes": 8755
+        },
+        {
+          "path": "index.js",
+          "bytes": 50097
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1106
+        },
+        {
+          "path": "package.json",
+          "bytes": 2597
+        },
+        {
+          "path": "README.md",
+          "bytes": 17300
+        }
+      ]
+    },
+    {
+      "name": "base64-js",
+      "bytes": 9624,
+      "files": [
+        {
+          "path": "base64js.min.js",
+          "bytes": 2192
+        },
+        {
+          "path": "index.d.ts",
+          "bytes": 161
+        },
+        {
+          "path": "index.js",
+          "bytes": 3932
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1081
+        },
+        {
+          "path": "package.json",
+          "bytes": 1115
+        },
+        {
+          "path": "README.md",
+          "bytes": 1143
+        }
+      ]
+    },
+    {
+      "name": "ieee754",
+      "bytes": 6796,
+      "files": [
+        {
+          "path": "index.d.ts",
+          "bytes": 332
+        },
+        {
+          "path": "index.js",
+          "bytes": 2154
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1465
+        },
+        {
+          "path": "package.json",
+          "bytes": 1194
+        },
+        {
+          "path": "README.md",
+          "bytes": 1651
+        }
+      ]
+    },
+    {
+      "name": "inherits",
+      "bytes": 3958,
+      "files": [
+        {
+          "path": "inherits.js",
+          "bytes": 250
+        },
+        {
+          "path": "inherits_browser.js",
+          "bytes": 753
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 749
+        },
+        {
+          "path": "package.json",
+          "bytes": 581
+        },
+        {
+          "path": "README.md",
+          "bytes": 1625
+        }
+      ]
+    },
+    {
+      "name": "readable-stream",
+      "bytes": 123971,
+      "files": [
+        {
+          "path": "CONTRIBUTING.md",
+          "bytes": 1443
+        },
+        {
+          "path": "errors-browser.js",
+          "bytes": 4197
+        },
+        {
+          "path": "errors.js",
+          "bytes": 3715
+        },
+        {
+          "path": "experimentalWarning.js",
+          "bytes": 460
+        },
+        {
+          "path": "GOVERNANCE.md",
+          "bytes": 5550
+        },
+        {
+          "path": "lib/internal/streams/async_iterator.js",
+          "bytes": 6468
+        },
+        {
+          "path": "lib/internal/streams/buffer_list.js",
+          "bytes": 6905
+        },
+        {
+          "path": "lib/internal/streams/destroy.js",
+          "bytes": 3109
+        },
+        {
+          "path": "lib/internal/streams/end-of-stream.js",
+          "bytes": 3084
+        },
+        {
+          "path": "lib/internal/streams/from-browser.js",
+          "bytes": 101
+        },
+        {
+          "path": "lib/internal/streams/from.js",
+          "bytes": 3668
+        },
+        {
+          "path": "lib/internal/streams/pipeline.js",
+          "bytes": 2416
+        },
+        {
+          "path": "lib/internal/streams/state.js",
+          "bytes": 745
+        },
+        {
+          "path": "lib/internal/streams/stream-browser.js",
+          "bytes": 49
+        },
+        {
+          "path": "lib/internal/streams/stream.js",
+          "bytes": 36
+        },
+        {
+          "path": "lib/_stream_duplex.js",
+          "bytes": 4381
+        },
+        {
+          "path": "lib/_stream_passthrough.js",
+          "bytes": 1628
+        },
+        {
+          "path": "lib/_stream_readable.js",
+          "bytes": 36023
+        },
+        {
+          "path": "lib/_stream_transform.js",
+          "bytes": 7936
+        },
+        {
+          "path": "lib/_stream_writable.js",
+          "bytes": 21907
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 2337
+        },
+        {
+          "path": "package.json",
+          "bytes": 1886
+        },
+        {
+          "path": "readable-browser.js",
+          "bytes": 488
+        },
+        {
+          "path": "readable.js",
+          "bytes": 729
+        },
+        {
+          "path": "README.md",
+          "bytes": 4710
+        }
+      ]
+    },
+    {
+      "name": "string_decoder",
+      "bytes": 14427,
+      "files": [
+        {
+          "path": "lib/string_decoder.js",
+          "bytes": 9465
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 2338
+        },
+        {
+          "path": "package.json",
+          "bytes": 823
+        },
+        {
+          "path": "README.md",
+          "bytes": 1801
+        }
+      ]
+    },
+    {
+      "name": "safe-buffer",
+      "bytes": 32101,
+      "files": [
+        {
+          "path": "index.d.ts",
+          "bytes": 8738
+        },
+        {
+          "path": "index.js",
+          "bytes": 1670
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1081
+        },
+        {
+          "path": "package.json",
+          "bytes": 1057
+        },
+        {
+          "path": "README.md",
+          "bytes": 19555
+        }
+      ]
+    },
+    {
+      "name": "util-deprecate",
+      "bytes": 5481,
+      "files": [
+        {
+          "path": "browser.js",
+          "bytes": 1614
+        },
+        {
+          "path": "History.md",
+          "bytes": 282
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1102
+        },
+        {
+          "path": "node.js",
+          "bytes": 123
+        },
+        {
+          "path": "package.json",
+          "bytes": 694
+        },
+        {
+          "path": "README.md",
+          "bytes": 1666
+        }
+      ]
+    },
+    {
+      "name": "fs-constants",
+      "bytes": 2223,
+      "files": [
+        {
+          "path": "browser.js",
+          "bytes": 38
+        },
+        {
+          "path": "index.js",
+          "bytes": 65
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1079
+        },
+        {
+          "path": "package.json",
+          "bytes": 513
+        },
+        {
+          "path": "README.md",
+          "bytes": 528
+        }
+      ]
+    },
+    {
+      "name": "tunnel-agent",
+      "bytes": 16679,
+      "files": [
+        {
+          "path": "index.js",
+          "bytes": 6884
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 9140
+        },
+        {
+          "path": "package.json",
+          "bytes": 542
+        },
+        {
+          "path": "README.md",
+          "bytes": 113
+        }
+      ]
+    },
+    {
+      "name": "ws",
+      "bytes": 150929,
+      "files": [
+        {
+          "path": "browser.js",
+          "bytes": 176
+        },
+        {
+          "path": "index.js",
+          "bytes": 796
+        },
+        {
+          "path": "lib/buffer-util.js",
+          "bytes": 3056
+        },
+        {
+          "path": "lib/constants.js",
+          "bytes": 503
+        },
+        {
+          "path": "lib/event-target.js",
+          "bytes": 7321
+        },
+        {
+          "path": "lib/extension.js",
+          "bytes": 6183
+        },
+        {
+          "path": "lib/limiter.js",
+          "bytes": 1034
+        },
+        {
+          "path": "lib/permessage-deflate.js",
+          "bytes": 14669
+        },
+        {
+          "path": "lib/receiver.js",
+          "bytes": 17439
+        },
+        {
+          "path": "lib/sender.js",
+          "bytes": 16886
+        },
+        {
+          "path": "lib/stream.js",
+          "bytes": 4204
+        },
+        {
+          "path": "lib/subprotocol.js",
+          "bytes": 1498
+        },
+        {
+          "path": "lib/validation.js",
+          "bytes": 3903
+        },
+        {
+          "path": "lib/websocket-server.js",
+          "bytes": 17022
+        },
+        {
+          "path": "lib/websocket.js",
+          "bytes": 37367
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 1183
+        },
+        {
+          "path": "package.json",
+          "bytes": 1829
+        },
+        {
+          "path": "README.md",
+          "bytes": 15306
+        },
+        {
+          "path": "wrapper.mjs",
+          "bytes": 554
+        }
+      ]
+    }
+  ]
+}
