@@ -2,6 +2,8 @@
 
 多设备 Agent/云端候选已按用户授权提交并整合到本地 main，仍待继续实施，整体尚未完整验收：见[执行证据与未完成项](review/2026-10-12-multi-device-cloud-execution.md)、[候选使用指南](multi-device-cloud-usage.md)、[运维与恢复](multi-device-cloud-operations.md)。已完成本地提交和整合；未推送、部署或使用真实付费资源；历史方案审查不代表代码独立验收。
 
+本地整合与磁盘清理后的[一个续作 Prompt](plan/2026-10-13-multi-device-cloud-CONTINUE.md)及[最新清理/整合事实](review/2026-10-13-local-consolidation/README.md)。
+
 当前关联项目：[Anyvia 与 Anyvia Assistant](project-relationship.md)；[Windows 双仓测试 prompt](windows-two-repositories-test-prompt.md)。
 
 > 2026-09-16 显示名由 Octoooo 改为 Anyvia。CLI、环境变量、协议头、bundle id 与目录名未改；历史文档中的 Octoooo 指同一项目。

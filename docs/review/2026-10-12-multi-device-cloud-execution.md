@@ -250,3 +250,12 @@ SQL profile 证伪 JIT（jit_functions=0），热点读取图规划约 6–11ms/
 `denial-required-full`在用户请求清理时由本任务有界runner收到SIGTERM，退出143；标INTERRUPTED，不能写PASS，也不重启占用磁盘。其他queued检查未启动。先前`frozen-required-*`六门PASS只对应审计修复前源码。整合后的main必须重新进行受影响及最终required门验收；当前local提交为续作保存，不代表合并后的完整产品验收或独立GREEN。
 
 本轮清理将保留源码/规范/必要机器结果和续作状态，淘汰可再生成的构建/依赖/旧临时制品；完整大体积原始日志或图像的删除须在清理记录中明确，不把压缩摘要当原始全量证据。新会话从main和新的清理/续作文件恢复，原隔离路径可能已清理。
+
+
+### 2026-10-13 本地整合与磁盘清理完成，续作以 main 为准
+
+用户随后因磁盘紧张，另行授权本地完整提交、整合和清理。原 main 的 iOS dirty 工作、AI-native 76 个提交、device-delivery 副本、旧 stash 与多设备云候选均已保存并整合进本地 main；原候选/worktree/clone 与大体积临时产物已删除或归档，只有主工作区/main 活跃。过去“当前未提交隔离候选”、旧 HEAD 和原仓外证据绝对路径均属于历史状态。当前源码不是完整验收通过：最新 denial-full-load 保持 FAIL，denial-required-full 保持 INTERRUPTED，后续排队检查 NOT_STARTED；整合后的 full required gate 与完整负载尚未运行。
+
+清理移除 215 项约 81.56 GiB 逻辑数据，另删除两个已合入历史的 worktree；APFS 实际可用空间约 264 GiB，同期有其他清理，不能把全部空间增长归因于本次。主仓库日用 data/backups 与现有服务保留；唯一私人配置/恢复数据/历史源文件和外项目 bundle 的压缩去重副本保留于仓外私人目录并核对解压字节哈希。原始大体积 journal、测试 key、缓存和多数旧原始输出不再保留，不以摘要冒充完整原始证据。精确状态、当前证据、依赖与循环引用缺口见[本地整合记录](2026-10-13-local-consolidation/README.md)。
+
+[新会话一个完整续作 Prompt](../plan/2026-10-13-multi-device-cloud-CONTINUE.md)已保存。此次本地 commit/merge/清理授权执行到交接为止；续作仍不得未经另行授权 commit、push、部署或使用真实付费资源。完整性能验收阈值、原链耐久性与真实外部验收门槛不降低。

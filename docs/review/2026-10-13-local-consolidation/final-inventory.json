@@ -1,0 +1,26 @@
+{
+  "observed_at": "2026-10-13T15:02:51.245823+00:00",
+  "scope": "Octoooo-related local repositories; unrelated Anyvia-Assistant excluded",
+  "roots": [
+    "/Users/wangyixiao/WorkSpace/Octoooo",
+    "/Users/wangyixiao/WorkSpace/Anyvia-Assistant",
+    "/Users/wangyixiao/.codex/worktrees",
+    "/private/tmp"
+  ],
+  "visited_directories": 10717,
+  "repositories": [
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo",
+      "remote": "https://github.com/Octo-o-o-o/Octoooo.git",
+      "common_git_dir": "/Users/wangyixiao/WorkSpace/Octoooo/.git",
+      "head": "0fd28f7d814cda59b56bbd5c53e61cf60bdf1145",
+      "branch": "main",
+      "branches": [
+        "refs/heads/main 0fd28f7d814cda59b56bbd5c53e61cf60bdf1145"
+      ],
+      "status": [],
+      "ignored_roots": [],
+      "worktrees": "worktree /Users/wangyixiao/WorkSpace/Octoooo\nHEAD 0fd28f7d814cda59b56bbd5c53e61cf60bdf1145\nbranch refs/heads/main"
+    }
+  ]
+}

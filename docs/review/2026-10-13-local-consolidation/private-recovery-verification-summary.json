@@ -1,0 +1,10 @@
+{
+  "unique_objects_verified": 9748,
+  "uncompressed_bytes_verified": 5505013582,
+  "status": "PASS",
+  "manifest_sha256": "3cca1027b18891d18e0f0509a791e78a88a4f59d559b176fa00d58b7ed709ca3",
+  "archive_members_added_and_verified": 2,
+  "additional_tmp_references_verified": 257,
+  "compressed_bytes": 919340348,
+  "recovery_root": "/Users/wangyixiao/.local/share/Octoooo/local-recovery-20261013"
+}

@@ -1,0 +1,1535 @@
+{
+  "main_head_before": "0fd28f7d814cda59b56bbd5c53e61cf60bdf1145",
+  "started_at": "2026-10-13T15:01:55Z",
+  "rows": [
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010",
+      "status": "REMOVED",
+      "files": 103674,
+      "logical_bytes": 15628357980,
+      "allocated_bytes_sum_not_physical_reclaim": 16027889664
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Anyvia-reply-actions-20261011",
+      "status": "REMOVED",
+      "files": 3019,
+      "logical_bytes": 675319343,
+      "allocated_bytes_sum_not_physical_reclaim": 684068864
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Anyvia-home-connection-20261011",
+      "status": "REMOVED",
+      "files": 1049,
+      "logical_bytes": 434958202,
+      "allocated_bytes_sum_not_physical_reclaim": 437415936
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Anyvia-theme-delivery-20261011",
+      "status": "REMOVED",
+      "files": 6321,
+      "logical_bytes": 2175274345,
+      "allocated_bytes_sum_not_physical_reclaim": 2196811776
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Anyvia-github-closeout-20261011",
+      "status": "REMOVED",
+      "files": 7329,
+      "logical_bytes": 839988995,
+      "allocated_bytes_sum_not_physical_reclaim": 860270592
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo-recovery-20260927",
+      "status": "REMOVED",
+      "files": 12,
+      "logical_bytes": 215881121,
+      "allocated_bytes_sum_not_physical_reclaim": 215908352
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts",
+      "status": "REMOVED",
+      "files": 67931,
+      "logical_bytes": 23140063517,
+      "allocated_bytes_sum_not_physical_reclaim": 23507537920
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Anyvia-mobile-device-pack-20261010",
+      "status": "REMOVED",
+      "files": 2203,
+      "logical_bytes": 229508158,
+      "allocated_bytes_sum_not_physical_reclaim": 234733568
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Anyvia-ios-navigation-20261011",
+      "status": "REMOVED",
+      "files": 513,
+      "logical_bytes": 248258685,
+      "allocated_bytes_sum_not_physical_reclaim": 249667584
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Anyvia-mobile-ui-20261011",
+      "status": "REMOVED",
+      "files": 5364,
+      "logical_bytes": 2202552276,
+      "allocated_bytes_sum_not_physical_reclaim": 2155651072
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/anyvia-round-recovery-20261013",
+      "status": "REMOVED",
+      "files": 297,
+      "logical_bytes": 6194701,
+      "allocated_bytes_sum_not_physical_reclaim": 6897664
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Anyvia-bottom-navigation-20261011",
+      "status": "REMOVED",
+      "files": 620,
+      "logical_bytes": 258040764,
+      "allocated_bytes_sum_not_physical_reclaim": 259928064
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Anyvia-light-controls-20261011",
+      "status": "REMOVED",
+      "files": 333,
+      "logical_bytes": 191620775,
+      "allocated_bytes_sum_not_physical_reclaim": 192622592
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Anyvia-device-delivery-20261011",
+      "status": "REMOVED",
+      "files": 47723,
+      "logical_bytes": 6194706297,
+      "allocated_bytes_sum_not_physical_reclaim": 6321164288
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009",
+      "status": "REMOVED",
+      "files": 58070,
+      "logical_bytes": 4591699830,
+      "allocated_bytes_sum_not_physical_reclaim": 4750569472
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/anyvia-desktop-fix-46e67e6.bundle",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1908,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/anyvia-lan-tls-20261013.bundle",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1258215931,
+      "allocated_bytes_sum_not_physical_reclaim": 1258217472
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/anyvia-focus-results.bundle",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 3656,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/anyvia-ai-native-ui-fix.bundle",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 942,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/anyvia-focus-fixes.bundle",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 19228,
+      "allocated_bytes_sum_not_physical_reclaim": 20480
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/anyvia-focus-pending.bundle",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 5375,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/focus-devices-20261013.bundle",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1258073451,
+      "allocated_bytes_sum_not_physical_reclaim": 1258074112
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/anyvia-ai-native-6ec3f96.bundle",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 136142145,
+      "allocated_bytes_sum_not_physical_reclaim": 136142848
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/anyvia-ai-native-234339e.bundle",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 921,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/anyvia-ai-native-492936c.bundle",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 3158,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/anyvia-focus-boundaries.bundle",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 15780,
+      "allocated_bytes_sum_not_physical_reclaim": 16384
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/anyvia-desktop-6945956.bundle",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 12305,
+      "allocated_bytes_sum_not_physical_reclaim": 16384
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/artifacts",
+      "status": "REMOVED",
+      "files": 196160,
+      "logical_bytes": 18922087120,
+      "allocated_bytes_sum_not_physical_reclaim": 19423084544
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/test-results",
+      "status": "REMOVED",
+      "files": 170,
+      "logical_bytes": 22005571,
+      "allocated_bytes_sum_not_physical_reclaim": 22364160
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/.pnpm-store",
+      "status": "REMOVED",
+      "files": 16037,
+      "logical_bytes": 667698509,
+      "allocated_bytes_sum_not_physical_reclaim": 712642560
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/ai-passport/build-voice-diag",
+      "status": "REMOVED",
+      "files": 3,
+      "logical_bytes": 268711,
+      "allocated_bytes_sum_not_physical_reclaim": 274432
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/ai-passport/build-ui-zig",
+      "status": "REMOVED",
+      "files": 1453,
+      "logical_bytes": 124186737,
+      "allocated_bytes_sum_not_physical_reclaim": 128434176
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/ai-passport/build-ui",
+      "status": "REMOVED",
+      "files": 1535,
+      "logical_bytes": 121499787,
+      "allocated_bytes_sum_not_physical_reclaim": 126148608
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/ai-passport/build-voice",
+      "status": "REMOVED",
+      "files": 2229,
+      "logical_bytes": 265181284,
+      "allocated_bytes_sum_not_physical_reclaim": 269856768
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/ai-passport/build-ui-memory",
+      "status": "REMOVED",
+      "files": 4,
+      "logical_bytes": 100487,
+      "allocated_bytes_sum_not_physical_reclaim": 110592
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/ai-passport/managed_components",
+      "status": "REMOVED",
+      "files": 5182,
+      "logical_bytes": 180359759,
+      "allocated_bytes_sum_not_physical_reclaim": 191942656
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/ai-passport/build-device",
+      "status": "REMOVED",
+      "files": 2663,
+      "logical_bytes": 284592036,
+      "allocated_bytes_sum_not_physical_reclaim": 290504704
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/ai-passport/build-ui-voice",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2384,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/ai-passport/build-ui-check",
+      "status": "REMOVED",
+      "files": 1478,
+      "logical_bytes": 110637056,
+      "allocated_bytes_sum_not_physical_reclaim": 115118080
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/ai-passport/build",
+      "status": "REMOVED",
+      "files": 2213,
+      "logical_bytes": 227634106,
+      "allocated_bytes_sum_not_physical_reclaim": 232333312
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/build-stage2-verified",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1117,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/build-stage2-contract-1.1",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1121,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/build-stage1",
+      "status": "REMOVED",
+      "files": 2275,
+      "logical_bytes": 313770224,
+      "allocated_bytes_sum_not_physical_reclaim": 318709760
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/build-stage1-wfix",
+      "status": "REMOVED",
+      "files": 2,
+      "logical_bytes": 2230,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/build-repro",
+      "status": "REMOVED",
+      "files": 2305,
+      "logical_bytes": 358402463,
+      "allocated_bytes_sum_not_physical_reclaim": 363425792
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/build-voice",
+      "status": "REMOVED",
+      "files": 2318,
+      "logical_bytes": 337178476,
+      "allocated_bytes_sum_not_physical_reclaim": 342224896
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/managed_components",
+      "status": "REMOVED",
+      "files": 9900,
+      "logical_bytes": 242621231,
+      "allocated_bytes_sum_not_physical_reclaim": 266924032
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/build-device",
+      "status": "REMOVED",
+      "files": 2616,
+      "logical_bytes": 378230383,
+      "allocated_bytes_sum_not_physical_reclaim": 384188416
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/build-stage2",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1108,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/build-stage1-verified",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1119,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/build-stage2-wfix",
+      "status": "REMOVED",
+      "files": 2,
+      "logical_bytes": 2226,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/build",
+      "status": "REMOVED",
+      "files": 2303,
+      "logical_bytes": 353814542,
+      "allocated_bytes_sum_not_physical_reclaim": 358817792
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/build-stage2-wfix2",
+      "status": "REMOVED",
+      "files": 2,
+      "logical_bytes": 2228,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/coprocessor/managed_components",
+      "status": "REMOVED",
+      "files": 3162,
+      "logical_bytes": 19383233,
+      "allocated_bytes_sum_not_physical_reclaim": 28135424
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/firmware/tab5/coprocessor/build",
+      "status": "REMOVED",
+      "files": 1539,
+      "logical_bytes": 245398444,
+      "allocated_bytes_sum_not_physical_reclaim": 248688640
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/surfaces/mobile/apple/.build",
+      "status": "REMOVED",
+      "files": 4885,
+      "logical_bytes": 480704532,
+      "allocated_bytes_sum_not_physical_reclaim": 467193856
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/surfaces/linux/display/build",
+      "status": "REMOVED",
+      "files": 0,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/surfaces/mobile/android/.gradle",
+      "status": "REMOVED",
+      "files": 13,
+      "logical_bytes": 14347987,
+      "allocated_bytes_sum_not_physical_reclaim": 14389248
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/surfaces/mobile/android/app/build",
+      "status": "REMOVED",
+      "files": 4341,
+      "logical_bytes": 343355921,
+      "allocated_bytes_sum_not_physical_reclaim": 353325056
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/surfaces/mobile/android/core/build",
+      "status": "REMOVED",
+      "files": 991,
+      "logical_bytes": 11991269,
+      "allocated_bytes_sum_not_physical_reclaim": 14114816
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/surfaces/mobile/android/wear/build",
+      "status": "REMOVED",
+      "files": 997,
+      "logical_bytes": 75931007,
+      "allocated_bytes_sum_not_physical_reclaim": 78364672
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/surfaces/mobile/android/build",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 144962,
+      "allocated_bytes_sum_not_physical_reclaim": 147456
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/surfaces/mobile/harmonyos/.hvigor",
+      "status": "REMOVED",
+      "files": 26,
+      "logical_bytes": 8150670,
+      "allocated_bytes_sum_not_physical_reclaim": 8212480
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/surfaces/mobile/harmonyos/entry/build",
+      "status": "REMOVED",
+      "files": 322,
+      "logical_bytes": 65085337,
+      "allocated_bytes_sum_not_physical_reclaim": 65830912
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/surfaces/mobile/harmonyos/oh_modules",
+      "status": "REMOVED",
+      "files": 60,
+      "logical_bytes": 323940,
+      "allocated_bytes_sum_not_physical_reclaim": 462848
+    },
+    {
+      "path": "/Users/wangyixiao/WorkSpace/Octoooo/surfaces/artifacts",
+      "status": "REMOVED",
+      "files": 19299,
+      "logical_bytes": 1006095462,
+      "allocated_bytes_sum_not_physical_reclaim": 1063247872
+    },
+    {
+      "path": "/private/tmp/anyvia-native-android-camera.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 534,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-final.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 533,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-android-artifacts.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 4719,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/private/tmp/anyvia-w12-tests.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1651,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-v2-2-20261011.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 3073,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-install-20261011.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1849,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-photo-fix-20261011",
+      "status": "REMOVED",
+      "files": 6271,
+      "logical_bytes": 760673336,
+      "allocated_bytes_sum_not_physical_reclaim": 775974912
+    },
+    {
+      "path": "/private/tmp/anyvia-artifacts-browser.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 6183,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/private/tmp/anyvia-native-snapshot-20261011-phase3.sha256.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 235509,
+      "allocated_bytes_sum_not_physical_reclaim": 237568
+    },
+    {
+      "path": "/private/tmp/anyvia-maintenance-managed-finalunit.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 248,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-update.cjs",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 932,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-w12-finalnode.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 884,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-bottom-health-final.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 33,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-backup-review.Ov7pQF",
+      "status": "REMOVED",
+      "files": 43,
+      "logical_bytes": 17938489,
+      "allocated_bytes_sum_not_physical_reclaim": 18018304
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-w12-browser-final.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 538,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-remote-test.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 358,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-maintenance-managed-test2.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 245,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-20261011-r2.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 120098,
+      "allocated_bytes_sum_not_physical_reclaim": 122880
+    },
+    {
+      "path": "/private/tmp/anyvia-native-build-20261011.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 540,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-android-final.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 533,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-opencode-mac-model.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1170,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-snapshot-20261011-phase4.tar.gz",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 4889602,
+      "allocated_bytes_sum_not_physical_reclaim": 4890624
+    },
+    {
+      "path": "/private/tmp/anyvia-native-swift-pure.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 3597,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-interactive-1-20261011.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1146,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/saydo-respond-anyvia-lint1.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/private/tmp/anyvia-hctl-501-88a77e0d5aa16a3725f78d09",
+      "status": "REMOVED",
+      "files": 0,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/private/tmp/saydo-v2-anyvia-types.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-contractbuild2.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 26461,
+      "allocated_bytes_sum_not_physical_reclaim": 28672
+    },
+    {
+      "path": "/private/tmp/anyvia-native-swift-pure.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 530,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/saydo-respond-anyvia-build1.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1823,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-maintenance-managed-test1.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 5938,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/private/tmp/anyvia-claude-mac-model.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1090,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/octoooo-gates-20261007",
+      "status": "REMOVED",
+      "files": 0,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-maintenance-browser1.summary.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 550,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-claude-mac-model.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 524,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-android-20261011.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 541,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-artifacts-browser2.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 247,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-contractbuild3.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 166,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-types.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2365,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-hctl-501-8e93308e1a445fe170bc7143",
+      "status": "REMOVED",
+      "files": 0,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/private/tmp/anyvia-native-phase5-update.ps1",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 909,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-package-phase3.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2162,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-mac-native-final.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 249,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-artifacts.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 223550,
+      "allocated_bytes_sum_not_physical_reclaim": 225280
+    },
+    {
+      "path": "/private/tmp/anyvia-w12-tests2.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 248,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-watch-20261011",
+      "status": "REMOVED",
+      "files": 3392,
+      "logical_bytes": 250586532,
+      "allocated_bytes_sum_not_physical_reclaim": 258871296
+    },
+    {
+      "path": "/private/tmp/anyvia-passport-focus-check",
+      "status": "REMOVED",
+      "files": 1248,
+      "logical_bytes": 42723381,
+      "allocated_bytes_sum_not_physical_reclaim": 46514176
+    },
+    {
+      "path": "/private/tmp/anyvia-mac-native-final.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 529,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-20261011.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 300042,
+      "allocated_bytes_sum_not_physical_reclaim": 303104
+    },
+    {
+      "path": "/private/tmp/anyvia-maintenance-managed-type.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/private/tmp/anyvia-native-interactive-final2.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 3002,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-snapshot-20261011-phase5.sha256.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 238354,
+      "allocated_bytes_sum_not_physical_reclaim": 241664
+    },
+    {
+      "path": "/private/tmp/anyvia-native-remote-recovery.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 370,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-round-lease-test",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 33496,
+      "allocated_bytes_sum_not_physical_reclaim": 36864
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-maintenance-browser1.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 249,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-surfaceview-review.diff",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 19833,
+      "allocated_bytes_sum_not_physical_reclaim": 20480
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-contractbuild.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 14683,
+      "allocated_bytes_sum_not_physical_reclaim": 16384
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-watch.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 536,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-artifacts-browser2.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 533,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-20261011.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 541,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-source3.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2906,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-package-phase2.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1999,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-tests.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 510,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-artifact-source-contract.ts",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 549,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-interactive-final.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 3108,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-interactive.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2346,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-types.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1749,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-snapshot-20261011-phase2.tar.gz",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2440589,
+      "allocated_bytes_sum_not_physical_reclaim": 2441216
+    },
+    {
+      "path": "/private/tmp/saydo-respond-anyvia-webts-final.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/private/tmp/anyvia-native-package.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1878,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-install-20261011.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 543,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-v2-2-20261011.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 535,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-artifacts-web-build.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1823,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-package-phase5.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2334,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-contractbuild2.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 532,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-tests2.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 512,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-snapshot-20261011.tar.gz",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2421938,
+      "allocated_bytes_sum_not_physical_reclaim": 2424832
+    },
+    {
+      "path": "/private/tmp/anyvia-hctl-501-f0b08d19420f6cb9f9ecb7f9",
+      "status": "REMOVED",
+      "files": 0,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/private/tmp/anyvia-artifact-continuation-edit.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 6826,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/private/tmp/anyvia-native-android-20261011.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 7769,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/private/tmp/anyvia-artifacts-contract-build.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 28035,
+      "allocated_bytes_sum_not_physical_reclaim": 28672
+    },
+    {
+      "path": "/private/tmp/anyvia-native-interactive-1-20261011.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 557,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w12-tests.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 510,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-w12-finalnode2.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 248,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-phase3-update.ps1",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 909,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-android-final2.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 537,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-pdfjs-meta.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2172,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-snapshot-20261011.sha256.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 176763,
+      "allocated_bytes_sum_not_physical_reclaim": 180224
+    },
+    {
+      "path": "/private/tmp/anyvia-native-install-recovery.ps1",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1940,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-credential-probe.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 982,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-install-recovery-20261011.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 795,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-artifacts-contract-build.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 538,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-tests2.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1840,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-20261011-r2.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 547,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-build.ps1",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2130,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-snapshot-20261011-phase2.sha256.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 177443,
+      "allocated_bytes_sum_not_physical_reclaim": 180224
+    },
+    {
+      "path": "/private/tmp/anyvia-opencode-cont-runtime.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 4635,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/private/tmp/anyvia-native-watch-standalone.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 235081,
+      "allocated_bytes_sum_not_physical_reclaim": 237568
+    },
+    {
+      "path": "/private/tmp/anyvia-native-v2-1-20261011.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 535,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-package-phase4.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2272,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-android-final.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2236,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-contractbuild3.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 533,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-w12-finaltype.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 340,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/octoooo-verify-sqlite-GicIus",
+      "status": "REMOVED",
+      "files": 3,
+      "logical_bytes": 394563584,
+      "allocated_bytes_sum_not_physical_reclaim": 394563584
+    },
+    {
+      "path": "/private/tmp/anyvia-native-snapshot-20261011-phase5.tar.gz",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 5179801,
+      "allocated_bytes_sum_not_physical_reclaim": 5181440
+    },
+    {
+      "path": "/private/tmp/anyvia-native-install.ps1",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2103,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-claude-mac-offline.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 528,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/octoooo-verify-sqlite-kQitKx",
+      "status": "REMOVED",
+      "files": 3,
+      "logical_bytes": 394563584,
+      "allocated_bytes_sum_not_physical_reclaim": 394563584
+    },
+    {
+      "path": "/private/tmp/anyvia-claude-mac-offline.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1233,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-v2-1-20261011.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2464,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-remote-build.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 359,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-tests.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 5488,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/private/tmp/anyvia-artifacts-pdf-install.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 537,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/saydo-v2-anyvia-lint.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 546,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-w12-browser-final.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 2072,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-final2.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 538,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/saydo-respond-anyvia-ts-final.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/private/tmp/anyvia-native-watch-standalone.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 551,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/saydo-respond-anyvia-ts1.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1184,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/saydo-respond-anyvia-browser1.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 250,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-hctl-501-c513f5d12cbb45a354d1e278",
+      "status": "REMOVED",
+      "files": 0,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/private/tmp/anyvia-native-install-recovery-20261011.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 562,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-test.ps1",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 958,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-artifacts-pdf-install.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 960,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-android-artifacts.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 543,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/saydo-respond-anyvia-regression2.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 248,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-passport-listen-ui-20261013",
+      "status": "REMOVED",
+      "files": 1248,
+      "logical_bytes": 42754747,
+      "allocated_bytes_sum_not_physical_reclaim": 46546944
+    },
+    {
+      "path": "/private/tmp/anyvia-native-android-camera.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 4900,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-watch.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 474573,
+      "allocated_bytes_sum_not_physical_reclaim": 475136
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-final.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 114790,
+      "allocated_bytes_sum_not_physical_reclaim": 118784
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-final2.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 133510,
+      "allocated_bytes_sum_not_physical_reclaim": 135168
+    },
+    {
+      "path": "/private/tmp/anyvia-native-build-20261011.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 871,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/saydo-respond-anyvia-ts2.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-artifacts.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 545,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-snapshot-20261011-phase4.sha256.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 237891,
+      "allocated_bytes_sum_not_physical_reclaim": 241664
+    },
+    {
+      "path": "/private/tmp/anyvia-native-ios-20261011",
+      "status": "REMOVED",
+      "files": 6374,
+      "logical_bytes": 782582554,
+      "allocated_bytes_sum_not_physical_reclaim": 797736960
+    },
+    {
+      "path": "/private/tmp/anyvia-w11-contractbuild.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 530,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-phase4-update.ps1",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 909,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-verify.cjs",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 507,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-snapshot-20261011-phase3.tar.gz",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 4870888,
+      "allocated_bytes_sum_not_physical_reclaim": 4874240
+    },
+    {
+      "path": "/private/tmp/anyvia-artifacts-browser.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 528,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-pull-listen-test",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 69192,
+      "allocated_bytes_sum_not_physical_reclaim": 69632
+    },
+    {
+      "path": "/private/tmp/anyvia-native-android-final2.log",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 5767,
+      "allocated_bytes_sum_not_physical_reclaim": 8192
+    },
+    {
+      "path": "/private/tmp/anyvia-native-runner.cjs",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 1274,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-opencode-mac-model.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 528,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-hctl-501-378290f3f567ad710c1adfac",
+      "status": "REMOVED",
+      "files": 0,
+      "logical_bytes": 0,
+      "allocated_bytes_sum_not_physical_reclaim": 0
+    },
+    {
+      "path": "/private/tmp/anyvia-w12-tests2.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 514,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-native-remote-install.py",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 361,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    },
+    {
+      "path": "/private/tmp/anyvia-artifacts-web-build.json",
+      "status": "REMOVED",
+      "files": 1,
+      "logical_bytes": 533,
+      "allocated_bytes_sum_not_physical_reclaim": 4096
+    }
+  ],
+  "logical_bytes_removed": 87575313831,
+  "allocated_bytes_sum_not_physical_reclaim": 89398890496,
+  "available_bytes_before": 199257653248,
+  "available_bytes_observed": 283776471040,
+  "capacity_attribution": "Other cleanup is running concurrently; observed APFS available change is not attributed solely to this task. Deduplication/shared APFS extents can also differ from logical sizes.",
+  "retained": [
+    "/Users/wangyixiao/WorkSpace/Anyvia-Assistant",
+    "/Users/wangyixiao/WorkSpace/Octoooo/data",
+    "/Users/wangyixiao/WorkSpace/Octoooo/backups",
+    "/Users/wangyixiao/.octoooo",
+    "/Users/wangyixiao/.local/share/Octoooo/local-recovery-20261013",
+    "/Users/wangyixiao/WorkSpace/Octoooo/dist",
+    "/Users/wangyixiao/WorkSpace/Octoooo/node_modules"
+  ],
+  "final_local_branches": [
+    "main"
+  ],
+  "final_worktrees": [
+    "/Users/wangyixiao/WorkSpace/Octoooo"
+  ],
+  "managed_cloud_worktree": "ARCHIVED_AND_REMOVED: tool attachment confirms archived_worktree; source commits remain main ancestors",
+  "ai_native_worktree": "REMOVED after ancestry and source checks; LAN TLS script path migrated to main",
+  "cleanup_workspace": "Will be removed after compact receipts have been committed",
+  "available_bytes_after_worktree_cleanup": 283474874368
+}

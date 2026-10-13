@@ -1,0 +1,18 @@
+[
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-apple-a6a895be.tar.gz",
+    "bytes": 59859126,
+    "sensitive_member_count": 1,
+    "sample_paths": [
+      ".build/out/Intermediates.noindex/XCBuildData/build.db"
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/anyvia-070de009-source-lan.tar",
+    "bytes": 331161600,
+    "sensitive_member_count": 1,
+    "sample_paths": [
+      ".env.example"
+    ]
+  }
+]
