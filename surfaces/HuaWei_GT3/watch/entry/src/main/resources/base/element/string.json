@@ -1,0 +1,12 @@
+{
+  "string": [
+    {
+      "name": "MainAbility_desc",
+      "value": "腕上查看 AI 任务与待处理，M1 只读"
+    },
+    {
+      "name": "MainAbility_label",
+      "value": "AI Monitor"
+    }
+  ]
+}

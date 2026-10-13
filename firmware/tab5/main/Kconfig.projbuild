@@ -1,0 +1,94 @@
+menu "Anyvia Tab5 Configuration"
+
+    choice OCTO_UI_STAGE
+        prompt "Firmware acceptance stage"
+        default OCTO_UI_STAGE_FULL
+
+        config OCTO_UI_STAGE_MINIMAL
+            bool "Stage 1: display-only smoke screen"
+
+        config OCTO_UI_STAGE_FULL
+            bool "Stage 2: Wi-Fi, WebSocket, Activity and touch UI"
+    endchoice
+
+    config OCTO_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+        help
+            Kept in the local sdkconfig file. Never add credentials to
+            sdkconfig.defaults or any committed file.
+
+    config OCTO_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+        help
+            Kept in the local sdkconfig file. WPA2 or stronger is expected.
+
+    config OCTO_GATEWAY_WS_URL
+        string "Anyvia gateway WebSocket URL"
+        default ""
+        help
+            Must be configured explicitly. Use ws:// only on a trusted LAN
+            or protected private path. A wss:// endpoint is verified against
+            ESP-IDF's root certificate bundle.
+
+    config OCTO_DEVICE_ID
+        string "Stable device id"
+        default "tab5-desk"
+        help
+            Must match ^[a-z0-9][a-z0-9-]{1,62}$ and be unique per Tab5.
+
+    config OCTO_DEVICE_LABEL
+        string "Pairing label"
+        default "Anyvia Tab5"
+
+    config OCTO_REPLY_TEXT
+        string "Fixed low-risk reply text"
+        default "Tab5 已收到"
+        help
+            Touch reply is intentionally fixed and only reaches the gateway's
+            no-tool test inbox.
+
+    config OCTO_REPLY_TEXT_2
+        string "Optional second fixed reply text"
+        default ""
+        help
+            When non-empty, a second quick-reply button is shown on the
+            detail view. It is bound by the same no-tool test inbox rule.
+
+    config OCTO_TZ_OFFSET_MINUTES
+        int "Local display offset from UTC (minutes)"
+        default 480
+        range -720 840
+        help
+            Display-only offset used to render the inbox row time (HH:MM)
+            in local time, e.g. 480 for UTC+8. It does not change storage
+            or the gateway protocol, which keep UTC timestamps; the detail
+            view still shows the raw ISO 8601 UTC string.
+
+    config OCTO_NTP_SERVER
+        string "NTP server for the standby clock"
+        default "pool.ntp.org"
+        help
+            Supplementary SNTP source for the standby clock. The device also
+            applies gateway server_time and extra NTP fallbacks. If none of
+            those work, the lock screen shows 对时中 and every other feature
+            is unaffected.
+
+    config OCTO_WEATHER_LAT
+        string "Lock-screen weather latitude"
+        default "31.23"
+        help
+            Open-Meteo coordinate for the lock-screen weather line. Default
+            is Shanghai. Change it locally in sdkconfig; do not commit a
+            personal location.
+
+    config OCTO_WEATHER_LON
+        string "Lock-screen weather longitude"
+        default "121.47"
+        help
+            Open-Meteo coordinate for the lock-screen weather line. Default
+            is Shanghai. Change it locally in sdkconfig; do not commit a
+            personal location.
+
+endmenu

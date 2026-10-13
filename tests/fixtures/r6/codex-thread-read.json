@@ -1,0 +1,23 @@
+{
+  "adapter": "codex-thread-read",
+  "identity": { "source_id": "codex", "instance_id": "synthetic-install-1", "host_id": "synthetic-host-1" },
+  "observed_at": "2026-09-12T00:00:00.000Z",
+  "payload": {
+    "thread": {
+      "id": "019a0000-0000-7000-8000-000000000001",
+      "sessionId": "019a0000-0000-7000-8000-000000000001",
+      "cliVersion": "0.153.3",
+      "createdAt": 1789171200,
+      "updatedAt": 1789171200,
+      "cwd": "/synthetic/project",
+      "ephemeral": false,
+      "modelProvider": "openai",
+      "preview": "SYNTHETIC_SECRET_PREVIEW",
+      "projectId": null,
+      "source": "cli",
+      "status": { "type": "active", "activeFlags": ["waitingOnUserInput"] },
+      "turns": [],
+      "name": "合成合同验收任务"
+    }
+  }
+}

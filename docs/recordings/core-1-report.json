@@ -1,0 +1,167 @@
+{
+  "createdAt": "2026-09-08T13:42:29.366Z",
+  "scenario": "core-1",
+  "demoData": {
+    "mode": "mock",
+    "backend": "real Gateway + temporary SQLite + JSONL",
+    "secondSurface": "separate Chromium context, assertions only",
+    "production": false
+  },
+  "captions": [
+    {
+      "title": "01 · 事项来到眼前",
+      "body": "来源统一汇入收件箱，两块屏共享同一条事项。",
+      "startMs": 164,
+      "endMs": 8664,
+      "durationMs": 8500,
+      "kind": "caption"
+    },
+    {
+      "title": "实时投递",
+      "body": "新事项直接出现，无需刷新页面。",
+      "startMs": 8908,
+      "endMs": 17409,
+      "durationMs": 8501,
+      "kind": "caption"
+    },
+    {
+      "title": "看清来源与上下文",
+      "body": "打开详情，核对正文、来源和投递信息。",
+      "startMs": 17692,
+      "endMs": 26194,
+      "durationMs": 8502,
+      "kind": "caption"
+    },
+    {
+      "title": "回发边界",
+      "body": "回复已记入测试收件箱；当前不会执行真实 Agent 操作。",
+      "startMs": 26453,
+      "endMs": 36454,
+      "durationMs": 10001,
+      "kind": "caption"
+    },
+    {
+      "title": "只读一次",
+      "body": "已读在另一浏览器同步消失，历史页仍可找回。",
+      "startMs": 36743,
+      "endMs": 45243,
+      "durationMs": 8500,
+      "kind": "caption"
+    },
+    {
+      "title": "结束一条事项",
+      "body": "关闭后不再占据未读列表，权威状态保持一致。",
+      "startMs": 45497,
+      "endMs": 53999,
+      "durationMs": 8502,
+      "kind": "caption"
+    }
+  ],
+  "steps": [
+    {
+      "label": "01 · 事项来到眼前",
+      "atMs": 8729,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox"
+    },
+    {
+      "label": "实时投递",
+      "atMs": 17470,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox"
+    },
+    {
+      "label": "看清来源与上下文",
+      "atMs": 26241,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox"
+    },
+    {
+      "label": "回发边界",
+      "atMs": 36497,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox"
+    },
+    {
+      "label": "只读一次",
+      "atMs": 45302,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/history"
+    },
+    {
+      "label": "结束一条事项",
+      "atMs": 54065,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox"
+    }
+  ],
+  "apiAssertions": [
+    {
+      "label": "/v1/pairings/157659/approve",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "label": "/v1/pairings/335775/approve",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true
+    },
+    {
+      "label": "/v1/test-inbox",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "label": "/v1/owner/activities?status=all",
+      "status": 200,
+      "ok": true
+    }
+  ],
+  "consoleMessages": [],
+  "pageErrors": [],
+  "responseErrors": [],
+  "qualityGates": {
+    "maxOverflow": 0,
+    "allowPageErrors": false,
+    "allowedResponseErrors": [],
+    "allowedConsoleErrors": [],
+    "requireApiSuccess": true,
+    "requireDbAssertions": false
+  },
+  "baseUrl": "http://127.0.0.1:59307",
+  "completed": true,
+  "webm": "./page@cb1696999cbbd1272eaad5d6dcbcdb4e.webm",
+  "mp4": "./core-1.mp4",
+  "video": "./core-1.mp4",
+  "stateAssertions": [
+    {
+      "label": "reply committed to test-inbox",
+      "ok": true
+    },
+    {
+      "label": "both surfaces converged to read",
+      "ok": true
+    }
+  ]
+}
