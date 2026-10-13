@@ -3,7 +3,7 @@ export type DraftKind = "personal-record" | "input" | "response" | "quick-voice"
 export type DraftTarget = { kind: "none" } | { kind: "record"; recordId: string; recordRevision: number }
   | { kind: "agent"; connectionId: string; accountId: string; agentInstanceId: string; workspaceId: string | null; nativeThreadId: string | null; bindingRevision: number }
   | { kind: "response"; requestId: string; requestRevision: number; sourceConnectionId: string; nativeThreadId: string };
-export type DraftScope = Readonly<{ nodeId: string; ownerId: string }>;
+export type DraftScope = Readonly<{ nodeId: string; ownerId: string; deviceBindingId?: never } | { nodeId: string; deviceBindingId: string; ownerId?: never }>;
 export type DraftInput = { id: string; expectedRevision: number; spaceId: string; kind: DraftKind; target: DraftTarget; payload: unknown };
 export type DraftSummary = { id: string; revision: number; spaceId: string; kind: DraftKind; updatedAt: number; branchOf: string | null; baseRevision: number | null };
 export type OpenDraft = DraftSummary & { target: DraftTarget; payload: unknown };
@@ -11,7 +11,7 @@ export type DraftSaveResult = { state: "saved" | "conflict"; draft: DraftSummary
 export type DraftCatalogEntry = { scope: DraftScope; profileId: string; spaceIds: string[] };
 type Bytes = Uint8Array<ArrayBuffer>;
 type Box = { iv: ArrayBuffer; ciphertext: ArrayBuffer };
-type Profile = { profileId: string; registrationId: string; version: 1; nodeId: string; ownerId: string; origin: string; lockEpoch: number; salt: ArrayBuffer; iterations: 600000; root: Box; liveCount: number; rowCount: number; bytes: number };
+type Profile = DraftScope & { profileId: string; registrationId: string; version: 1; origin: string; lockEpoch: number; salt: ArrayBuffer; iterations: 600000; root: Box; liveCount: number; rowCount: number; bytes: number };
 type Row = DraftSummary & { profileId: string; registrationId: string; deleted: boolean; bytes: number; key?: Box; header?: Box; body?: Box };
 type Lease = { generation: number; key: CryptoKey; profile: Profile };
 const purpose: Record<DraftKind, string> = { "personal-record": "edit-personal-record", input: "compose-input", response: "compose-response", "quick-voice": "quick-voice-input", handoff: "handoff-import" };
@@ -20,6 +20,15 @@ const utf8 = new TextEncoder(), dbName = "anyvia-explicit-private-drafts-v1";
 const text = (value: unknown): value is string => typeof value === "string" && value.length > 0 && value.length <= 200;
 const revision = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
+function checkedScope(value: unknown): DraftScope {
+  if (!object(value) || !text(value.nodeId)) throw new Error("需先确认稳定的节点和草稿身份。");
+  if (text(value.ownerId) && value.deviceBindingId === undefined) return Object.freeze({ nodeId: value.nodeId, ownerId: value.ownerId });
+  if (value.ownerId === undefined && typeof value.deviceBindingId === "string" && /^[a-f0-9]{64}$/.test(value.deviceBindingId))
+    return Object.freeze({ nodeId: value.nodeId, deviceBindingId: value.deviceBindingId });
+  throw new Error("本人身份与设备绑定必须分别保存，不能混用。");
+}
+// Preserve the original Owner AAD byte-for-byte; device bindings occupy a distinct namespace.
+function principal(scope: DraftScope): string | string[] { return scope.ownerId ?? ["paired-device", scope.deviceBindingId]; }
 function targetValid(value: unknown): value is DraftTarget {
   if (!object(value)) return false;
   const exact = (...keys: string[]) => Object.keys(value).sort().join() === keys.sort().join();
@@ -79,7 +88,7 @@ export class EncryptedDrafts {
   }
   static available() { return globalThis.isSecureContext && !!crypto?.subtle && typeof indexedDB !== "undefined" && typeof BroadcastChannel !== "undefined"; }
   /** Explicit offline picker: public identity/scope metadata only, never decrypted bodies or keys. */
-  static async catalog(): Promise<DraftCatalogEntry[]> {
+  static async catalog(kind: "owner" | "device" = "owner"): Promise<DraftCatalogEntry[]> {
     if (!this.available()) throw new Error("此浏览器不支持加密离线草稿。");
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open(dbName, 1); let rejected = false;
@@ -101,9 +110,12 @@ export class EncryptedDrafts {
         profiles.onsuccess = () => {
           const cursor = profiles.result; if (!cursor) return;
           const p: unknown = cursor.value;
-          if (!object(p) || p.version !== 1 || p.origin !== location.origin || !text(p.nodeId) || !text(p.ownerId) || !text(p.profileId)) { fail("本机草稿身份目录损坏；没有删除密文。"); return; }
+          if (!object(p) || p.version !== 1 || p.origin !== location.origin || !text(p.profileId)) { fail("本机草稿身份目录损坏；没有删除密文。"); return; }
+          let scope: DraftScope;
+          try { scope = checkedScope(p); } catch { fail("本机草稿身份目录损坏；没有删除密文。"); return; }
+          if ((kind === "owner") !== (scope.ownerId !== undefined)) { cursor.continue(); return; }
           if (result.length >= 64) { fail("本机草稿身份目录过大，请先在已知身份中整理。"); return; }
-          const entry: DraftCatalogEntry = { scope: Object.freeze({ nodeId: p.nodeId, ownerId: p.ownerId }), profileId: p.profileId, spaceIds: [] };
+          const entry: DraftCatalogEntry = { scope, profileId: p.profileId, spaceIds: [] };
           result.push(entry); const spaces = new Set<string>(); let count = 0;
           // Keys only: catalog must not hydrate up to 64 MiB of ciphertext per profile.
           // Arrays sort after string keys, giving an exact compound-key profile prefix.
@@ -121,7 +133,7 @@ export class EncryptedDrafts {
       // Validate the public identity mapping after the transaction; async crypto must not
       // yield inside a live IDB cursor transaction. Metadata never authenticates an Owner.
       for (const entry of entries) {
-        const digest = await crypto.subtle.digest("SHA-256", encoded([location.origin, entry.scope.nodeId, entry.scope.ownerId]));
+        const digest = await crypto.subtle.digest("SHA-256", encoded([location.origin, entry.scope.nodeId, principal(entry.scope)]));
         const expected = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("");
         if (entry.profileId !== expected) throw new Error("本机草稿身份目录不匹配；没有删除密文。");
       }
@@ -130,9 +142,8 @@ export class EncryptedDrafts {
   }
   static async connect(scope: DraftScope): Promise<EncryptedDrafts> {
     if (!this.available()) throw new Error("此浏览器环境不能提供加密离线草稿；不会改用明文存储。");
-    if (!text(scope.nodeId) || !text(scope.ownerId)) throw new Error("需先确认稳定的节点和本人身份。");
-    const identity = Object.freeze({ nodeId: scope.nodeId, ownerId: scope.ownerId });
-    const digest = await crypto.subtle.digest("SHA-256", encoded([location.origin, identity.nodeId, identity.ownerId]));
+    const identity = checkedScope(scope);
+    const digest = await crypto.subtle.digest("SHA-256", encoded([location.origin, identity.nodeId, principal(identity)]));
     const profileId = [...new Uint8Array(digest)].map(v => v.toString(16).padStart(2, "0")).join("");
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open(dbName, 1); let rejected = false;
@@ -173,10 +184,10 @@ export class EncryptedDrafts {
   }
   private checkedProfile(value: unknown): Profile | null {
     if (value === undefined) return null;
-    if (!object(value) || value.profileId !== this.profileId || value.nodeId !== this.scope.nodeId || value.ownerId !== this.scope.ownerId || value.origin !== location.origin || value.version !== 1 || !text(value.registrationId) || !revision(value.lockEpoch) || !(value.salt instanceof ArrayBuffer) || value.salt.byteLength !== 32 || value.iterations !== 600000 || !revision(value.liveCount) || value.liveCount > maxLive || !revision(value.rowCount) || value.rowCount > maxRows || !revision(value.bytes) || value.bytes > maxProfile) throw new Error("本机草稿保护配置已损坏或身份不匹配。");
+    if (!object(value) || value.profileId !== this.profileId || value.nodeId !== this.scope.nodeId || value.ownerId !== this.scope.ownerId || value.deviceBindingId !== this.scope.deviceBindingId || value.origin !== location.origin || value.version !== 1 || !text(value.registrationId) || !revision(value.lockEpoch) || !(value.salt instanceof ArrayBuffer) || value.salt.byteLength !== 32 || value.iterations !== 600000 || !revision(value.liveCount) || value.liveCount > maxLive || !revision(value.rowCount) || value.rowCount > maxRows || !revision(value.bytes) || value.bytes > maxProfile) throw new Error("本机草稿保护配置已损坏或身份不匹配。");
     checkedBox(value.root, 48); return value as Profile;
   }
-  private rootAAD(profile: Profile) { return encoded(["anyvia-local-drafts-v1", profile.origin, profile.nodeId, profile.ownerId, profile.profileId, profile.registrationId, "root-wrap", "PBKDF2-SHA256", profile.iterations]); }
+  private rootAAD(profile: Profile) { return encoded(["anyvia-local-drafts-v1", profile.origin, profile.nodeId, principal(profile), profile.profileId, profile.registrationId, "root-wrap", "PBKDF2-SHA256", profile.iterations]); }
   private readProfile() {
     return this.transaction<Profile | null>(["profiles"], "readonly", (tx, result, fail) => {
       const query = tx.objectStore("profiles").get(this.profileId);
@@ -233,7 +244,7 @@ export class EncryptedDrafts {
     } else if (value.bytes !== 0) throw new Error("本机草稿删除状态无效。");
     return value as Row;
   }
-  private aad(row: Row, suffix: string, target?: DraftTarget) { return encoded(["anyvia-local-drafts-v1", location.origin, this.scope.nodeId, this.scope.ownerId, row.profileId, row.registrationId, row.spaceId, row.id, row.kind, row.revision, row.updatedAt, purpose[row.kind], row.branchOf, row.baseRevision, suffix, ...(target ? [targetTuple(target)] : [])]); }
+  private aad(row: Row, suffix: string, target?: DraftTarget) { return encoded(["anyvia-local-drafts-v1", location.origin, this.scope.nodeId, principal(this.scope), row.profileId, row.registrationId, row.spaceId, row.id, row.kind, row.revision, row.updatedAt, purpose[row.kind], row.branchOf, row.baseRevision, suffix, ...(target ? [targetTuple(target)] : [])]); }
   private async sealedRow(input: DraftInput, lease: Lease, id: string, rev: number, branchOf: string | null): Promise<Row> {
     const row: Row = { profileId: this.profileId, registrationId: lease.profile.registrationId, id, revision: rev, spaceId: input.spaceId, kind: input.kind, updatedAt: Date.now(), deleted: false, branchOf, baseRevision: branchOf ? input.expectedRevision : null, bytes: 0 };
     const raw = crypto.getRandomValues(new Uint8Array(32)); let header: Bytes | null = null, payload: Bytes | null = null;

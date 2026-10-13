@@ -27,3 +27,13 @@
   .intent-focus .focus-workspace { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; }
   .intent-focus .focus-compose { border-top: 0; padding-top: 36px; }
 }
+
+.personal-device-focus { overflow-wrap: anywhere; }
+.personal-device-focus .focus-permission { display: block; width: 100%; white-space: normal; text-align: start; margin-block: 12px; padding: 20px; }
+.personal-device-focus .focus-permission small { display: block; margin-top: 8px; }
+.personal-device-focus input, .personal-device-focus textarea { max-width: 100%; box-sizing: border-box; }
+
+.personal-device-focus.has-current .focus-heading h1 { font-size: 1.35rem; letter-spacing: -.03em; margin-bottom: 8px; }
+.personal-device-focus.has-current .focus-heading > p:last-child { display: none; }
+.personal-device-focus .focus-next { display: block; width: 100%; padding: 20px; font-size: 1.15rem; margin-bottom: 12px; }
+@media(max-width:899px) { .personal-device-focus .focus-compose { order: 0; } }
