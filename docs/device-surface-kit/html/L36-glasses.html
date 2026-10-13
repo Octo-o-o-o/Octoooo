@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L36 · 眼镜 HUD</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .hud-line {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 0 28px;
+    }
+    .hud-line .one {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-shadow: 0 0 12px #79b8ff66;
+      max-width: 28ch;
+    }
+    .hud-line .sub { margin-top: 6px; font-size: 11px; color: #9aa3ad; }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L36</p>
+    <h1>眼镜 HUD</h1>
+    <p class="why">余光一行标题，无列表、无底栏、无卡片堆。小视场 HUD（眼镜 / 车载光学无穷远）。input=none 或 voice。并通知语义，不是把 Pocket 贴到镜片上。</p>
+    <div class="kit-meta">
+      <span>小视场</span><span>一行</span><span>none / voice</span><span>通知 M</span><span>P4</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="ray" class="on">ray</button>
+        <button data-set="variant" data-value="carhud">car-hud</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none" class="on">none</button>
+        <button data-set="input" data-value="voice">voice</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel glasses ray" data-variant-host data-variant="ray" data-variants="ray carhud">
+      <div class="screen" id="screen" data-role="M" data-input="none" data-state="unread">
+        <div class="top"><span class="brand">HUD</span><span data-show-variant="ray">余光 · 眼镜</span><span data-show-variant="carhud" hidden>无穷远 · 车</span></div>
+        <div class="hud-line">
+          <div>
+            <div class="block-st block-st-pairing"><div class="one">配对 184 293</div></div>
+            <div class="block-st block-st-idle"><div class="one">无事项</div></div>
+            <div class="block-st block-st-monitor"><div class="one">Claude · 进行中</div></div>
+            <div class="block-st block-st-unread"><div class="one">2 未读</div></div>
+            <div class="block-st block-st-approval"><div class="one">去电脑批准</div></div>
+            <div class="block-st block-st-composing"><div class="one">听写一句</div></div>
+            <div class="block-st block-st-stale"><div class="one">旧 · 16 分前</div></div>
+            <div class="block-st block-st-offline"><div class="one">——</div></div>
+            <div class="sub">一行标题 · 禁止列表</div>
+            <div class="ptt need-voice">PTT</div>
+            <p class="tiny need-A">A 不在镜片上，最多口头「去电脑」。</p>
+            <p class="tiny need-I">I 只走 voice，无键行。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>视场只够余光一句；列表/多卡会挡路。</li>
+        <li>input 只有 none 或 voice，没有 keyboard 面。</li>
+        <li>语义靠近 L21 通知，不是 L08 缩小。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

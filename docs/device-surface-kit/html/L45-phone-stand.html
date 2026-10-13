@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L45 · 支架 / StandBy</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L45</p>
+    <h1>支架 / StandBy</h1>
+    <p class="why">旧手机竖支架当 Desk，或 iPhone StandBy / MagSafe 横置 ~2:1。远距大字，不是 L08 口袋底栏，也不是 11″ L05。StandBy 近 L32 比例，但输入是锁屏手势，不是厨台语音。</p>
+    <div class="kit-meta">
+      <span>竖支架 5–7″</span><span>横 StandBy ~2:1</span><span>常亮扫视</span><span>P1 / P2</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="stand" class="on">竖支架</button>
+        <button data-set="variant" data-value="standby">StandBy 横</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+        <button data-set="input" data-value="voice">voice</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel phone stand" data-variant-host data-variant="stand" data-variants="stand standby">
+      <div class="screen" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="top"><span class="brand">OCTOOOO</span><span>支架常亮</span></div>
+        <main class="pad fill" style="display:flex;flex-direction:column;justify-content:center">
+          <div class="block-st block-st-pairing">
+            <div class="huge">184 293</div>
+            <p class="tiny">到电脑确认</p>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="huge">21:26</div>
+            <p class="muted">没有未读</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="huge">21:26</div>
+            <p class="h">进行中</p>
+            <p class="tiny">Claude · fresh 4s</p>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="huge">2</div>
+            <p class="h">未读</p>
+            <p class="tiny">额度 81%</p>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="h">待拍板</div>
+            <p>改 docs/02？</p>
+            <div class="btns need-A" style="margin-top:10px">
+              <button class="btn">去电脑</button>
+              <button class="btn ghost">稍后</button>
+            </div>
+            <p class="tiny">远距不真批</p>
+          </div>
+          <div class="block-st block-st-composing">
+            <p class="tiny need-voice">Siri 一句</p>
+            <p class="muted">不要弹出 L08 键盘</p>
+          </div>
+          <div class="block-st block-st-stale">
+            <span class="chip">旧</span>
+            <div class="huge">21:10</div>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="huge">— —</div>
+            <p>OFFLINE</p>
+          </div>
+        </main>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>几何可近 L08/L32，姿态不同：1m 外、常亮、拇指不在底栏。</li>
+        <li>竖支架 = 旧手机当 Desk。横 StandBy = 床头 2:1 时钟+一句。</li>
+        <li>Kindle 底座若只是竖着的 6″ 墨水，仍走 L43/L12，不走本族。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

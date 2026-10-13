@@ -1,0 +1,2335 @@
+{
+  "schemaVersion": 1,
+  "scope": "All tracked and nonignored untracked files with the listed asset extensions; not a full source-license or Git-history audit",
+  "extensions": [
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".gif",
+    ".svg",
+    ".ico",
+    ".icns",
+    ".wav",
+    ".mp3",
+    ".ogg",
+    ".ttf",
+    ".otf",
+    ".woff",
+    ".woff2",
+    ".bin"
+  ],
+  "redistributionApproved": false,
+  "assets": [
+    {
+      "path": "anyvia-site/assets/anyvia-mark.svg",
+      "bytes": 477,
+      "sha256": "2c113a61acc3ebdb27d57adbdc7b19e5794ecefc9cb904f1872248e3fd33307e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "anyvia-site/assets/apple-touch-icon.png",
+      "bytes": 4630,
+      "sha256": "0b840c8c8548eac182a624957da5e4617188394575a97549f1fc12755cd8f473",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "anyvia-site/assets/favicon-32.png",
+      "bytes": 870,
+      "sha256": "6f1fcb832da932327f032aa92d8c433aab6f52ed466b0a62201a8041327d64be",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "anyvia-site/assets/favicon.svg",
+      "bytes": 584,
+      "sha256": "467b823c7091d99c35551955aeb392a4bfc94a667355a107e4f87aff2d23d2a5",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "anyvia-site/assets/og.png",
+      "bytes": 28106,
+      "sha256": "ff5b6062f8fc5c33aee0a3831083fc286557d9a6fd3917fbd098f16cf36ac757",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "apps/web/legacy/favicon.svg",
+      "bytes": 584,
+      "sha256": "467b823c7091d99c35551955aeb392a4bfc94a667355a107e4f87aff2d23d2a5",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "apps/web/legacy/icons/icon-192.png",
+      "bytes": 5918,
+      "sha256": "98dc2a10530a20227fb35e16f27d4f4c52e302985775984c4e015191ca9c2b52",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "apps/web/legacy/icons/icon-512.png",
+      "bytes": 19581,
+      "sha256": "17666a4cb1f572abf335bd4035f1ee5a587fde71d536af6de087462284b2a572",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "apps/web/legacy/icons/icon-maskable-512.png",
+      "bytes": 13209,
+      "sha256": "d1e6579c5e633e206ee1dfc973cc9b7d2caec106b41c95553a64f3e03d8124b7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "apps/web/legacy/icons/icon.svg",
+      "bytes": 587,
+      "sha256": "f7688cdecf9ff7fb36fe5f1b0f2ba516faceac5ba912ee43ca85daab0e9a24b5",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/anyvia-mark-black.svg",
+      "bytes": 477,
+      "sha256": "c024ae23b9f9e8fb9801d589c009c3e054bc11757e30b0c46fb75ef3a36f60b7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/anyvia-mark-white-on-black.svg",
+      "bytes": 542,
+      "sha256": "59d09346426479f22a631c234590bd667e7592550a0027f059702b3796c63c7e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/anyvia-mark.svg",
+      "bytes": 477,
+      "sha256": "2c113a61acc3ebdb27d57adbdc7b19e5794ecefc9cb904f1872248e3fd33307e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-android-bg-fg.svg",
+      "bytes": 585,
+      "sha256": "a5e775a0edf16f5815594eb937552d2093f4b1820d60f0cb4300a12b59f31b01",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-16.png",
+      "bytes": 483,
+      "sha256": "282110007cd615bac38761daa4ab2f1f999e35a1e6bca3af5b17fde8689f022b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-180.png",
+      "bytes": 4630,
+      "sha256": "0b840c8c8548eac182a624957da5e4617188394575a97549f1fc12755cd8f473",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-192.png",
+      "bytes": 4906,
+      "sha256": "64ceb320d31be6edeeca7019fafe7bb4477faff627f91f40bccfe666b04c89f7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-32.png",
+      "bytes": 870,
+      "sha256": "6f1fcb832da932327f032aa92d8c433aab6f52ed466b0a62201a8041327d64be",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-512.png",
+      "bytes": 17459,
+      "sha256": "efa746e9d654177b555da02a1aecfe4ec8b95d6d63aae7be71bb8cb040602032",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon.svg",
+      "bytes": 584,
+      "sha256": "467b823c7091d99c35551955aeb392a4bfc94a667355a107e4f87aff2d23d2a5",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-ios-dark-1024.png",
+      "bytes": 39339,
+      "sha256": "64d3c466edda4f90bbb9d2fe87a1fa523285575c9f072652e580fa06f3791a78",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-ios-dark.svg",
+      "bytes": 585,
+      "sha256": "429388f89ac75b3f0bf783b3506511f42a471b10483d6e48667750959fd5317b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-ios-light-1024.png",
+      "bytes": 39312,
+      "sha256": "57824e95ee990dc5617b05d0a80dde5961f354f84ad8fb9cf0652b78d79e3497",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-ios-light.svg",
+      "bytes": 585,
+      "sha256": "06398dd7d8b1943b75730285bcc5f5b6c711f666df48c87c55945acc44bf5bfd",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-watch-mono-1024.png",
+      "bytes": 41458,
+      "sha256": "e6d99aff1aefbbea5dd52dc2590b81e7cde9d16a1ec94b9e699a7e6424ce9147",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/export/anyvia-watch-mono.svg",
+      "bytes": 585,
+      "sha256": "992631dea9b1a696e6427146d564e54ff9ee560595e67a46ab192d7990eff813",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/raster/anyvia-banners-source.png",
+      "bytes": 930577,
+      "sha256": "02ead51974a01a5e1858aa6576d1378a74fd76bdc95fef5dc8643224cd752cd7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/raster/anyvia-brand-sheet.png",
+      "bytes": 1249001,
+      "sha256": "e0b604188a1d67c26afd7754c9ab061b1c3edeba708565b6da94a0903e2ac30e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/raster/anyvia-hero.png",
+      "bytes": 824968,
+      "sha256": "1001e2926002c9099f8fdc3fe9aba7d11608c120ff024ae2e4d4455e059fb173",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/raster/anyvia-readme-hero.png",
+      "bytes": 450759,
+      "sha256": "50f250f22cbf763210e67ce117b0833fda96c4d80804975bd5776ae6ec5978d9",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/raster/anyvia-social-banner.png",
+      "bytes": 454383,
+      "sha256": "223cf6b464f7c8b73a6298cc2fc0acb297355ebc05bf3e79cd2e1da13cbf7157",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/raster/anyvia-ui-boards.png",
+      "bytes": 1273355,
+      "sha256": "0d032ef77fcdca26a31e81fdfc0aaebf3dcf68044f48c321fbdd23c23352b3e7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/strategy/01-competitor-map.svg",
+      "bytes": 3367,
+      "sha256": "5019422050ecb2a1ac9094383ddd695008659574cd497a165b84d6fbdd2f241a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/strategy/02-strategy-to-visual.svg",
+      "bytes": 4537,
+      "sha256": "34ac7da2c4b670bc51ea5fb34a7d29b969305a1837e816aba9764c01ec2f9bfb",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/strategy/03-90-day-roadmap.svg",
+      "bytes": 2734,
+      "sha256": "565d71ba4b3a4fabcf2725e303a66c4fec0c702a55dc61067bac100ea0d8c806",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/strategy/04-swot-tows.svg",
+      "bytes": 4197,
+      "sha256": "4ea67fbc8e234f43bff606b77314ea1a81b00df41e76428b0cdde3b9109f8ebc",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/strategy/05-value-ladder.svg",
+      "bytes": 2164,
+      "sha256": "4023547d01c6b34338634bf8256bc284bcc4535154de948cb4b5c5bf6ea2c7a5",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/strategy/06-journey.svg",
+      "bytes": 3505,
+      "sha256": "2ddd907e4131e6ef3abb6949e658f44fa611e87343487f961ec44eb54f17d245",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/strategy/07-180-day-roadmap.svg",
+      "bytes": 4794,
+      "sha256": "4092a2c92130d5e0d5f744860b752b528cd2609fe99d0cbe2fe90d87d26c3e85",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/brand/strategy/08-overview.svg",
+      "bytes": 3027,
+      "sha256": "8661cd4d75afd974d7e47f9268eb7b2f0397f983bc607de048e02d7838ca2f00",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/10-desktop.png",
+      "bytes": 1654053,
+      "sha256": "c266e3e5b111cdac821c9039aa8e3ec98b55ec615cb3ced8cd5ba2134c2c2829",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/11-iphone.png",
+      "bytes": 1512294,
+      "sha256": "9a127042b8580bd2f9436b3201febd797de38ee8f73677579feb827d8c6d567e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/12-harmony.png",
+      "bytes": 1622560,
+      "sha256": "58a33534edce0bc6cd5b262f8ab3b4e7ae150a8ec00ec664960b1bde751c0381",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/13-android.png",
+      "bytes": 1400869,
+      "sha256": "db556e411cc07ad5c75e5ddf2a32746ee54e98c57362d8ee88f5bd2bab318a2b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/14-android-pad.png",
+      "bytes": 1477497,
+      "sha256": "f1a5bed26f05324cbdd8321cf15c62b212620b883520e2e5dabaadc7ded4cb00",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/15-watchos.png",
+      "bytes": 1329426,
+      "sha256": "0869b42a07a41f41e20a133c1786c93d8f224c55d6c368b510298322f186c5c2",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/16-wearos.png",
+      "bytes": 1620832,
+      "sha256": "6f094a7afbd94883a5e0249c10837de1fdcabd96db8a25807291d83da7213d6b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/17-gt3.png",
+      "bytes": 1544011,
+      "sha256": "f954123e289f7c2e1d426de5c178e84ed15bb60779dc0107b5191abb3179ab25",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/18-tab5.png",
+      "bytes": 1346368,
+      "sha256": "30ab5193127f5b8313d8b46ac24fc4544eb4fbaf52a70df0094f3b46cc6b1d0a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/19-round.png",
+      "bytes": 1574800,
+      "sha256": "a7aa18df29c3799a315f85c98d9db8abe86aa92baada376f4f60c068203432e5",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/20-boox.png",
+      "bytes": 1429889,
+      "sha256": "ac27737c5eaa8f0e5d9aece52960271554fa12f3797a20359c8b188a14826374",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/21-oasis.png",
+      "bytes": 1351346,
+      "sha256": "a227dd77cd021de5437bcc86875717ca099db7f1db0501cd1be9439eac78685d",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/22-scribe.png",
+      "bytes": 1456242,
+      "sha256": "d182a355a41567ef1b2ef6bfdd4aebf08de1eb17ef522706c0781ad101dbc394",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/23-ipad.png",
+      "bytes": 1495582,
+      "sha256": "9af1b7d56d9a176d3f1b7bf1cb1f0d997e932fecb698e6cd2a5294ef69f7c05b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/30-usage-personal.png",
+      "bytes": 1562331,
+      "sha256": "4b9734a1e0d00a8e46d0321e865ea1571754e3c440ce136190c3e92d36358db4",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/31-usage-companions.png",
+      "bytes": 1686105,
+      "sha256": "9b14b3fa77ac644ceb72fd2edd55381c954a851a7f43b5445bbfde64ea496204",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/images/32-usage-eink-q10.png",
+      "bytes": 1322611,
+      "sha256": "8097fd13a7128d0e4b9f97aff56a9c45e17c502cdd583e9c02d9ed8157bcfa5e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/10-desktop-image.png",
+      "bytes": 1557650,
+      "sha256": "e9c7ff2d927339a909916491fc06d04d80c6822a71fb70c81a996204ab3d4fb8",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/10-desktop-revised.png",
+      "bytes": 1654053,
+      "sha256": "c266e3e5b111cdac821c9039aa8e3ec98b55ec615cb3ced8cd5ba2134c2c2829",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/11-iphone-finalimage.png",
+      "bytes": 1512294,
+      "sha256": "9a127042b8580bd2f9436b3201febd797de38ee8f73677579feb827d8c6d567e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/11-iphone-image.png",
+      "bytes": 1506825,
+      "sha256": "b035ada8f8c7f6c853bd74cae41af230b32a3dd8f91972cd09c83a65d5f6dc4f",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/11-iphone-revised.png",
+      "bytes": 1406454,
+      "sha256": "153c527129443b3cef49cb792fc234678b63ae11fbde5cdb44e54d867a7774be",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/12-harmony-image.png",
+      "bytes": 1530186,
+      "sha256": "da01e649b5945ca630df85640080b05669d158b5c200e8cf6ad9f82e3db0a73c",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/12-harmony-revised.png",
+      "bytes": 1622560,
+      "sha256": "58a33534edce0bc6cd5b262f8ab3b4e7ae150a8ec00ec664960b1bde751c0381",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/13-android-image.png",
+      "bytes": 1478284,
+      "sha256": "83b7ef0464cb83b8a8e28cde254bef616fdd78a228a8148931c0e288fca55d45",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/13-android-revised.png",
+      "bytes": 1400869,
+      "sha256": "db556e411cc07ad5c75e5ddf2a32746ee54e98c57362d8ee88f5bd2bab318a2b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/14-android-pad-image.png",
+      "bytes": 1733298,
+      "sha256": "c1a7c555558460b41ed82952d8c074764bb38725bdcdf0460f467aa9e3ec7d72",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/14-android-pad-revised.png",
+      "bytes": 1477497,
+      "sha256": "f1a5bed26f05324cbdd8321cf15c62b212620b883520e2e5dabaadc7ded4cb00",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/15-watchos-image.png",
+      "bytes": 1166442,
+      "sha256": "80ef851b6491580bba562afdec9df6ce4a8be97773ff9fbe83d9820a78676d6b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/15-watchos-revised.png",
+      "bytes": 1329426,
+      "sha256": "0869b42a07a41f41e20a133c1786c93d8f224c55d6c368b510298322f186c5c2",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/16-wearos-image.png",
+      "bytes": 1658388,
+      "sha256": "a1f6b728dedb41664e212185fba8bd7b6af0de7859da997f807b76c6afabffb8",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/16-wearos-revised.png",
+      "bytes": 1620832,
+      "sha256": "6f094a7afbd94883a5e0249c10837de1fdcabd96db8a25807291d83da7213d6b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/17-gt3-image.png",
+      "bytes": 1650935,
+      "sha256": "a12e0f4df52127479b152bb4da818716386316a2e68b82c637abbd42a77ccec2",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/17-gt3-revised.png",
+      "bytes": 1544011,
+      "sha256": "f954123e289f7c2e1d426de5c178e84ed15bb60779dc0107b5191abb3179ab25",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/18-tab5-image.png",
+      "bytes": 1346368,
+      "sha256": "30ab5193127f5b8313d8b46ac24fc4544eb4fbaf52a70df0094f3b46cc6b1d0a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/19-round-image.png",
+      "bytes": 1574800,
+      "sha256": "a7aa18df29c3799a315f85c98d9db8abe86aa92baada376f4f60c068203432e5",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/20-boox-image.png",
+      "bytes": 1289556,
+      "sha256": "609bebcc55352a7fc5eec96784194f122dbcfcf3034325829f2ecaa28d3d50ee",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/20-boox-revised.png",
+      "bytes": 1429889,
+      "sha256": "ac27737c5eaa8f0e5d9aece52960271554fa12f3797a20359c8b188a14826374",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/21-oasis-image.png",
+      "bytes": 1406876,
+      "sha256": "13517c31dfd6c6a73ee3160f9db1e60cc715cc49d572ddefe5018d934bf78651",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/21-oasis-revised.png",
+      "bytes": 1351346,
+      "sha256": "a227dd77cd021de5437bcc86875717ca099db7f1db0501cd1be9439eac78685d",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/22-scribe-image.png",
+      "bytes": 1345121,
+      "sha256": "382381a6901439d640f51bd79760e50548f0cacd0b3b6999c7f347001efe291f",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/22-scribe-revised.png",
+      "bytes": 1456242,
+      "sha256": "d182a355a41567ef1b2ef6bfdd4aebf08de1eb17ef522706c0781ad101dbc394",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/23-ipad-finalimage.png",
+      "bytes": 1495582,
+      "sha256": "9af1b7d56d9a176d3f1b7bf1cb1f0d997e932fecb698e6cd2a5294ef69f7c05b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/23-ipad-revised.png",
+      "bytes": 1356014,
+      "sha256": "b5e995d5ca4754e8ee7cb61a1a49706a9e045f9baedeb92306277e1af28b17b5",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/30-usage-personal-usagefinal.png",
+      "bytes": 1562331,
+      "sha256": "4b9734a1e0d00a8e46d0321e865ea1571754e3c440ce136190c3e92d36358db4",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/30-usage-personal-usageimage.png",
+      "bytes": 1441691,
+      "sha256": "8ef6bca58737ae6022281b436f7f95435b70fd785e6931fc44a5db07855cbb07",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/31-usage-companions-usagefinal.png",
+      "bytes": 1686105,
+      "sha256": "9b14b3fa77ac644ceb72fd2edd55381c954a851a7f43b5445bbfde64ea496204",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/31-usage-companions-usageimage.png",
+      "bytes": 1532027,
+      "sha256": "cfa55d6c883537926030e6f1fb35462368db605acccb821b5a19b22018e4159b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/image2code/20260909-2202-octoooo-first-wave/reviews/32-usage-eink-q10-usageimage.png",
+      "bytes": 1322611,
+      "sha256": "8097fd13a7128d0e4b9f97aff56a9c45e17c502cdd583e9c02d9ed8157bcfa5e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-1-step-1.png",
+      "bytes": 270915,
+      "sha256": "3688f575a4870e6ca0ea69c59da6b3739339d1f6cf5982c339960e6eb90c5f21",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-1-step-2.png",
+      "bytes": 276393,
+      "sha256": "9f45861414d2b3172d92a482cd179094de108f35d0de4fa93fa126ca6a4627d8",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-1-step-3.png",
+      "bytes": 187084,
+      "sha256": "aa1a3216de1bc0c2cea5d2b62aeebd7e20352659185839b9a5c8bea0caa2323b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-1-step-4.png",
+      "bytes": 188526,
+      "sha256": "b24a39f312909e4307854c2132f091aa03caf287588533993502c49c569d954b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-1-step-5.png",
+      "bytes": 272738,
+      "sha256": "e1e4845261b88acd1dd46303ef7a5d7ccbd732b9e0ff6a3fa76b0dec896fb6dc",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-1-step-6.png",
+      "bytes": 268930,
+      "sha256": "892dbac2df1b397c11f3b006051913767c711231d0028b78fa842cde3b0204f8",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-2-step-1.png",
+      "bytes": 289210,
+      "sha256": "16cdb48d6f743cdd9a8d96b8bfeee348468be80cf995a2c5fdf0ebab25d5d49c",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-2-step-2.png",
+      "bytes": 192555,
+      "sha256": "43359472009d0c72b14374dbe78e82a7b780376540f7222b69c6200230f54388",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-2-step-3.png",
+      "bytes": 274360,
+      "sha256": "4e14c2d7f40b47906237a834b5342d3e10bc1add55258fe6ad52acfb27c0c959",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-2-step-4.png",
+      "bytes": 297440,
+      "sha256": "6874ff7f1c4f1689c040cf6f67d462eff785501674e2f555bdf975e0b62b0b80",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-2-step-5.png",
+      "bytes": 297260,
+      "sha256": "30c28322315ece808faf2d4f955f60a3d8b60cbc6e3e0167771d6b82c8db78ae",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-2-step-6.png",
+      "bytes": 296009,
+      "sha256": "2930f83885cd3bbaf0962db1546955052a01ada5baa55b66bfb1e85840a1750f",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-3-step-1.png",
+      "bytes": 284360,
+      "sha256": "ee733b1b955a6c42b15d91287bd137fe98148c17ff77021e9fbe6afb30fa20d0",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-3-step-2.png",
+      "bytes": 229113,
+      "sha256": "8b6d58b92e49bc8e2c3bbbfda83878e831861b184245e8d1dd264453cad3f1c4",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-3-step-3.png",
+      "bytes": 231037,
+      "sha256": "eafa88f35fdff6c58139b20ee1cfd0742edc43c97df7b42f75ba9c261f6e5c1b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-3-step-4.png",
+      "bytes": 232162,
+      "sha256": "532fa9ecb97fcc8ca05846345a2acb9e5b22b9eb2aafaf76380ceb92572c17df",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-3-step-5.png",
+      "bytes": 222767,
+      "sha256": "994daa526a99c577017c160a271528f573fe5f7f4ed4708a056201918fecadb9",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-contact-sheet.png",
+      "bytes": 271002,
+      "sha256": "59f3ae68ad3a691b57ef07769297ede652b0168dea83a58c22884880471ca168",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/candidate-01-cover.png",
+      "bytes": 264632,
+      "sha256": "2782f9d5852415340c946c0fbaa3b73995e46511cdf30f8740850f1392aab8ec",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/candidate-01-frame.png",
+      "bytes": 223728,
+      "sha256": "aaea33464cb08f91591d00c65b44f021334f4a28bd668e0b40a2f278abef2848",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/candidate-02-cover.png",
+      "bytes": 195570,
+      "sha256": "934e3ad73a98adcb64e053bc51bc289a611f8f84332b8be37dd869c5b3450506",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/candidate-02-frame.png",
+      "bytes": 96452,
+      "sha256": "e20dcbe7f8539c504fac60357dbb0cbd687dd9a16a906a80be196143db0013e8",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/candidate-03-cover.png",
+      "bytes": 298808,
+      "sha256": "40d8ca4c545cd3b079eedeb9117def5334ae50e6f272bdda98508c4df6366bb4",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/candidate-03-frame.png",
+      "bytes": 274601,
+      "sha256": "a5cd12cbceabb7d808c29912951d13c00c3b8002878de671a22e6252908cb9b3",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/candidate-04-cover.png",
+      "bytes": 311605,
+      "sha256": "d57752dbb72e38a7e73b6f290478478b6529fc7e8846e14276d1f7c1687dc81a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/candidate-04-frame.png",
+      "bytes": 292511,
+      "sha256": "fa6b22148140bfa0b3db02d5aef704ea01b90edf5398a80a4e9d7769f803fb65",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/candidate-05-cover.png",
+      "bytes": 185002,
+      "sha256": "1a771c67c19babbbbfe5836a15f89f2c634ff5353de6798cfc10e060587ab0fa",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/candidate-05-frame.png",
+      "bytes": 104079,
+      "sha256": "2df4ece463b9977853f5716444ee48db7d0599e4abb8ab15b3b9b02324b8dae7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/candidate-06-cover.png",
+      "bytes": 364953,
+      "sha256": "8d98c1a9aad109f467d8d209404a99a240814a4b9d8a0296488a1dd96c244533",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/candidate-06-frame.png",
+      "bytes": 248310,
+      "sha256": "0c5c550169ab68ec807acc9bfa51bd0d0f2b03c8f78b91f7b99de277e7d28e32",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover-candidates/contact-sheet.png",
+      "bytes": 213859,
+      "sha256": "c7569f962865e73aa2c3c1a14eb55640d9e0661c9d532c4c3a60677591cba9be",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-cover.png",
+      "bytes": 268286,
+      "sha256": "8ac89d8eb717250a181ff5114d788ff77c85d928f68cd76b7839ce211695b65c",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/001-01-01-事项来到眼前-start-minus220.png",
+      "bytes": 219387,
+      "sha256": "98dc9c0e8bb1e419a73c90c93ff0f87d4798a19a0f4e71c3530deb9175aa7446",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/002-01-01-事项来到眼前-start-minus80.png",
+      "bytes": 235873,
+      "sha256": "b77d92f2360bd68de6b7e3fc9c62399b797194b6ba7667b3233517639c6a5909",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/003-01-01-事项来到眼前-start-plus80.png",
+      "bytes": 237059,
+      "sha256": "e70c318066f49e70247d4e6362772026f8f3adfaf4bd9ce11159c7dde4eadaed",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/004-01-01-事项来到眼前-start-plus220.png",
+      "bytes": 238741,
+      "sha256": "b874f9af5efe14edbd339568e7a1ac09adffb2223661236dbe2188752fc1000b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/005-01-01-事项来到眼前-end-minus220.png",
+      "bytes": 207027,
+      "sha256": "03659e6c0be85632d36ed90a7b0b0c24c389a2d98f83a1d73403041f72504b12",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/006-01-01-事项来到眼前-end-minus80.png",
+      "bytes": 235305,
+      "sha256": "bd6f627e8d60de64459f55353972dcc8b2ccb6e621d76b2808fc94ce6be6ad7a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/007-01-01-事项来到眼前-end-plus80.png",
+      "bytes": 252573,
+      "sha256": "398784677ace99ad8c7042de80e3b6217e63b0437f285edfeb63c09c4271dfca",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/008-01-01-事项来到眼前-end-plus220.png",
+      "bytes": 252990,
+      "sha256": "00277a32b4e461baa7d4219479c1d59a594e2acc92360c35754a522eea3aec80",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/009-02-实时投递-start-minus220.png",
+      "bytes": 253199,
+      "sha256": "537a6ed4a77aac22307060ddb2b0f0cf9018ff2ddc390692b713854354b9a977",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/010-02-实时投递-start-minus80.png",
+      "bytes": 253065,
+      "sha256": "fbece24a45eacf1523850dc5c08156885e54494092d41e9518cfa722f896fd30",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/011-02-实时投递-start-plus80.png",
+      "bytes": 253113,
+      "sha256": "4a0acb2d3bd9b761ae89d3a87335b9c0249f5551a90ad4a2945a5aa43999531c",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/012-02-实时投递-start-plus220.png",
+      "bytes": 253261,
+      "sha256": "fd9254f8be69a8a4c98015dacc99abe781c9a70bdb38b621fb94c683d5f4f897",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/013-02-实时投递-end-minus220.png",
+      "bytes": 243725,
+      "sha256": "b2331311d675b0ffa2586f1b1e38dab7160a9fab28045c409321741a706a31bf",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/014-02-实时投递-end-minus80.png",
+      "bytes": 243748,
+      "sha256": "09c12b4a76e1d013dd35af8f4cbf919e3b71345d533fb53d001288a70a26379f",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/015-02-实时投递-end-plus80.png",
+      "bytes": 220497,
+      "sha256": "aaf8051c38b11a4f6d0c2bc5ce7c17be4b49704d0a05e3eb8284addd5aaab53a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/016-02-实时投递-end-plus220.png",
+      "bytes": 221044,
+      "sha256": "32d1d0a755bf706faa3567d22d12456ac6c2cb80e6cb9432e77ca2f53e7ebc56",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/017-03-看清来源与上下文-start-minus220.png",
+      "bytes": 220343,
+      "sha256": "7b5e3b1bece847fa24b4e5aec052d9a7ec878895db3d203e19ad553922e6b760",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/018-03-看清来源与上下文-start-minus80.png",
+      "bytes": 221044,
+      "sha256": "32d1d0a755bf706faa3567d22d12456ac6c2cb80e6cb9432e77ca2f53e7ebc56",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/019-03-看清来源与上下文-start-plus80.png",
+      "bytes": 221202,
+      "sha256": "720ab19a8f318c1ec43ae9210b0e76bcba7da39ab68048fd187edcfbf2d4d9a6",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/020-03-看清来源与上下文-start-plus220.png",
+      "bytes": 221236,
+      "sha256": "e6d40dbb6edc277cbb9ef880844d1716555859e7184e7fa6e5a5b422bd9ee08a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/021-03-看清来源与上下文-end-minus220.png",
+      "bytes": 231223,
+      "sha256": "a880fc55622eca91630907443e5a3cdf198de9a6615371bacaabd5e18e60c31d",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/022-03-看清来源与上下文-end-minus80.png",
+      "bytes": 231296,
+      "sha256": "79d3c15e035af2e2bbe197747c3e78c609634e6db54dc4231a05a80d0cff2093",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/023-03-看清来源与上下文-end-plus80.png",
+      "bytes": 235552,
+      "sha256": "79b223f737225472581be717faf3d604176185a0ae9cee1d9cb2a1d050ab20e0",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/024-03-看清来源与上下文-end-plus220.png",
+      "bytes": 235498,
+      "sha256": "276e256a04a086504bd235ddee322b07775dde366d70fbd36d1259c57a4d01c0",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/025-04-回发边界-start-minus220.png",
+      "bytes": 235548,
+      "sha256": "0c86978234cad053ec1029a963b1de2119a9273bc398b0bcc25267db564144c7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/026-04-回发边界-start-minus80.png",
+      "bytes": 235487,
+      "sha256": "03744c1be0241cef7470b381da6e69c546d87e56d9406da9a6ce0172f4bd7b89",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/027-04-回发边界-start-plus80.png",
+      "bytes": 235582,
+      "sha256": "86d17e050149f59a900a5547daff54eb1a1035d941b883db440347f4dcf5bedf",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/028-04-回发边界-start-plus220.png",
+      "bytes": 235591,
+      "sha256": "3cf069dd3e85aea5571b356539f5df7ef7ab6e7ea4592b40ebfe91497b4fbac5",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/029-04-回发边界-end-minus220.png",
+      "bytes": 251428,
+      "sha256": "273be8eee30e4ae275a26ebd16b95848c52806fd3a37d150e629478c20138018",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/030-04-回发边界-end-minus80.png",
+      "bytes": 251075,
+      "sha256": "c53639b455beb7be201a72450f7c329c5af95819616dc53b0a0584ddfbb61124",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/031-04-回发边界-end-plus80.png",
+      "bytes": 96633,
+      "sha256": "94f592cc296ef7916baefe96b4a0e74fd881eac830b65f06f83f5d607c7427cc",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/032-04-回发边界-end-plus220.png",
+      "bytes": 96466,
+      "sha256": "a33ea7b208ca6afacc93187c12b2144e81006409d6d2d9389858162aee70c1dd",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/033-05-只读一次-start-minus220.png",
+      "bytes": 96633,
+      "sha256": "94f592cc296ef7916baefe96b4a0e74fd881eac830b65f06f83f5d607c7427cc",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/034-05-只读一次-start-minus80.png",
+      "bytes": 96466,
+      "sha256": "a33ea7b208ca6afacc93187c12b2144e81006409d6d2d9389858162aee70c1dd",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/035-05-只读一次-start-plus80.png",
+      "bytes": 96521,
+      "sha256": "df423e7940761e53a9ccf15ad6d1e6c205cff2662afc0e6cc196c02b4f355495",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/036-05-只读一次-start-plus220.png",
+      "bytes": 96563,
+      "sha256": "5e3fc57c11955887d9b77c231edebb5ff1e5a758c067f952de79787ccf886594",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/037-05-只读一次-end-minus220.png",
+      "bytes": 100986,
+      "sha256": "3f6bedac287fcf481b6e1aef9d730ba013c6696f8959f0b82144be252fdc35f7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/038-05-只读一次-end-minus80.png",
+      "bytes": 100835,
+      "sha256": "2a4970c30c1e7c5e939a45b5c032fa94a7e2d40a5ea8ec0bf50aba951891b060",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/039-05-只读一次-end-plus80.png",
+      "bytes": 173106,
+      "sha256": "96eca62cc2d970f9a8b6fa546f2480b64bb601c4d41fab73b97390626657c556",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/040-05-只读一次-end-plus220.png",
+      "bytes": 175939,
+      "sha256": "c3dc4749760fc00edf6bf24d234b8feeebfab370c13992be772235087f274801",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/041-06-结束一条事项-start-minus220.png",
+      "bytes": 171591,
+      "sha256": "e4b9ac0003b557af6bef6a01ba1cd97a5639713f22884fe5555636d66423b76e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/042-06-结束一条事项-start-minus80.png",
+      "bytes": 175515,
+      "sha256": "5b49f0d0659b58d7af857e6619ddce0095feb00e013bec86281a76f6a522e526",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/043-06-结束一条事项-start-plus80.png",
+      "bytes": 175500,
+      "sha256": "c5e90a52031aec9fa848117d9c8f36818466c42b9d3fdcfa6a0faf77dc9d0373",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/044-06-结束一条事项-start-plus220.png",
+      "bytes": 175578,
+      "sha256": "e9917e48bcce330df8db270f0d45047502fb1d4077ab54ec00d14627acc1759f",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/045-06-结束一条事项-end-minus220.png",
+      "bytes": 181942,
+      "sha256": "749fb348f4671990298099d02d0a2f7f6b40c6366e0c2376a772f1ac6eb3645e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/046-06-结束一条事项-end-minus80.png",
+      "bytes": 182117,
+      "sha256": "cd7bc2ccd927e0b1a0c54cec31a899340e53974df77841d1fc589a7ca8c6ad49",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/047-06-结束一条事项-end-plus80.png",
+      "bytes": 152949,
+      "sha256": "adac9e33f27e823d8a71dc0027f47fece0ff8505b4caab6ae9bbd931fe4b0ea9",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/048-06-结束一条事项-end-plus220.png",
+      "bytes": 152958,
+      "sha256": "aaea8d2b004bf6d4653a37187dfe91400643f9486f8d3c7f5a937eb27ebcb886",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/049-07-02-完整找回与隐私-start-minus220.png",
+      "bytes": 72417,
+      "sha256": "5b0cd6a90441fbf808f61ecd7691e2f0701a95cc3f206158c18109099562f49e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/050-07-02-完整找回与隐私-start-minus80.png",
+      "bytes": 282250,
+      "sha256": "9a71c6a1e9974afc5c4227fb4fb7b3f0b2f855aa89faea973beaac4ac5922da4",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/051-07-02-完整找回与隐私-start-plus80.png",
+      "bytes": 285841,
+      "sha256": "65191c3ddbd6df9b768a54f7f1aba52daa5259d072cd90a89a921ab09f7c364c",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/052-07-02-完整找回与隐私-start-plus220.png",
+      "bytes": 287873,
+      "sha256": "5305a40b4200756dc233db0ff3b6cb9a00f1c8840c0307e5fe03831042e15c7f",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/053-07-02-完整找回与隐私-end-minus220.png",
+      "bytes": 276961,
+      "sha256": "570dba293999515342a02b7a79de2bbaf579bdc0f5c7f4b8bc0a185e11672a67",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/054-07-02-完整找回与隐私-end-minus80.png",
+      "bytes": 277833,
+      "sha256": "439b3f68f8a8ce9cb4712265fe37eb2a1d3fc795a70a7d7d517100e6514b4142",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/055-07-02-完整找回与隐私-end-plus80.png",
+      "bytes": 243350,
+      "sha256": "2bae7c0d474c3c5b648b25ed1a63c4deb2f5c283b390fad0dd83bf0e0b636dff",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/056-07-02-完整找回与隐私-end-plus220.png",
+      "bytes": 243960,
+      "sha256": "217775d81fc89fe4ab439329b5fa7b87086553044eedb53232aea2b4dcaaa596",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/057-08-本人可查阅-start-minus220.png",
+      "bytes": 243576,
+      "sha256": "bb1c9e4349b52770a7a45bb20d31d655e41472ab3bb0086eaac4047ad661ccc6",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/058-08-本人可查阅-start-minus80.png",
+      "bytes": 243187,
+      "sha256": "29fed291d18c764fded528adeac3a7e9816a8dc24d786b924f7c1af203767e97",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/059-08-本人可查阅-start-plus80.png",
+      "bytes": 244370,
+      "sha256": "bec7baab94f927da35b824a1a4adccad13ff9dcc9d80c62b03f089f145358b61",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/060-08-本人可查阅-start-plus220.png",
+      "bytes": 244410,
+      "sha256": "23184d95f7426ebf404b045afa6e193042f47bb6e949658829b0d4208f7ac3e7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/061-08-本人可查阅-end-minus220.png",
+      "bytes": 252212,
+      "sha256": "e32f97214e357192cab9d00d81ae568bf199f23a76153920bb4a2a34839ab622",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/062-08-本人可查阅-end-minus80.png",
+      "bytes": 252012,
+      "sha256": "becd58fb78cd44a80bc3f3527c99782214bfa8507dea5e265792894f5d4d1fc4",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/063-08-本人可查阅-end-plus80.png",
+      "bytes": 230083,
+      "sha256": "2c8db139cf87a1a33665927a9719795e8ac937f4182555efa4048a32b03dd881",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/064-08-本人可查阅-end-plus220.png",
+      "bytes": 230934,
+      "sha256": "6bb64b60ca79fedb889982deec9ea0083801614c785de54f6a1b0e16168011fa",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/065-09-锁定管理面-start-minus220.png",
+      "bytes": 230083,
+      "sha256": "2c8db139cf87a1a33665927a9719795e8ac937f4182555efa4048a32b03dd881",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/066-09-锁定管理面-start-minus80.png",
+      "bytes": 230406,
+      "sha256": "7ef4defbc668fc6386734ad8c01954582dbdb8a20257eea9f8b652f7675dac8d",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/067-09-锁定管理面-start-plus80.png",
+      "bytes": 231641,
+      "sha256": "47804d5c2a0e270b2b265e7fba3b913e0b67062cb98c3cfcde9d472630ddef60",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/068-09-锁定管理面-start-plus220.png",
+      "bytes": 231882,
+      "sha256": "e50eb17879b0a2893c56cf2684455eb5ec3dbb5a7249d90bb230d234a4a83651",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/069-09-锁定管理面-end-minus220.png",
+      "bytes": 244729,
+      "sha256": "7c317aa24a8801385dc0e75f368354e378e681f79911dbbc11ccbd0d43fd7c5b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/070-09-锁定管理面-end-minus80.png",
+      "bytes": 244731,
+      "sha256": "9490bd028ee0994eb28cbd6fe348afe30f1f9a2d650282f1c3e02a33f8469de7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/071-09-锁定管理面-end-plus80.png",
+      "bytes": 136845,
+      "sha256": "6c3ca6598a3163025b642f19fcca6c63f34eb17aeb2c14cdccf4358423d44120",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/072-09-锁定管理面-end-plus220.png",
+      "bytes": 277242,
+      "sha256": "5a7528ec2e29cf028ad4a0b342dd837a7f4ea95f69daef023db08e04e25675a0",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/073-10-勿扰仍可找回-start-minus220.png",
+      "bytes": 277265,
+      "sha256": "e45c66275edaa139ccadc9b7e4422e45bfc20e1813047a871823cb6eef112f7b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/074-10-勿扰仍可找回-start-minus80.png",
+      "bytes": 279448,
+      "sha256": "d8711644c4ee759095e45e27cd196415c04aa5aaca73685a2dfc8cd80676e7b0",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/075-10-勿扰仍可找回-start-plus80.png",
+      "bytes": 282723,
+      "sha256": "0d7a29e149d6b693175bbdd15323f789801505fd9a079e5b1f04ff2834759a6e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/076-10-勿扰仍可找回-start-plus220.png",
+      "bytes": 286250,
+      "sha256": "ef2bf6f70ca7533cfd9dac04904aeea96a47a5219b1879212e6ab4930d6fa1ce",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/077-10-勿扰仍可找回-end-minus220.png",
+      "bytes": 291917,
+      "sha256": "b1299b0d97c3f14c69350207ffcf8faba64e7685b5738fccc7514ce10c0171ac",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/078-10-勿扰仍可找回-end-minus80.png",
+      "bytes": 292152,
+      "sha256": "bb5e18b1db4e231a63c794412cc768326b680b70355abe30ba65990407a68e90",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/079-10-勿扰仍可找回-end-plus80.png",
+      "bytes": 288830,
+      "sha256": "fca030ca468251d0c6a49835d9a4f917b808b2e1eb8ab806ca87066e4293f4fd",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/080-10-勿扰仍可找回-end-plus220.png",
+      "bytes": 289309,
+      "sha256": "9804061736cb9337b78fcc8e658ca1f286af581a9e9451c616edc5f34e58a39d",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-frame-review/contact-sheet.png",
+      "bytes": 1068830,
+      "sha256": "27e221cc304a8b9fc78c37161e105882faa8ae478b88c7108f1c9b26ff3aba8e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-source-segments/transition-01-cover.png",
+      "bytes": 363636,
+      "sha256": "ef190a173071d91c6159b48897343c7c9877220996483f8c28a01bc8e231e0e1",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-source-segments/transition-01-frame.png",
+      "bytes": 282413,
+      "sha256": "c79efa1fea2d83728fe2136576e8844ee578b130a65a05ef4886d7b26f32dc5a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-source-segments/transition-02-cover.png",
+      "bytes": 293804,
+      "sha256": "e1ca66d1ddef0e7d60f2cff2ae301f2b874e4b978559d666d581b91f62a3712a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/core-full-source-segments/transition-02-frame.png",
+      "bytes": 183266,
+      "sha256": "fb9ddb934ff2e9c771b45c41bd00cdbc11ac0a1fbada5897852097af9af7aa49",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/final-ending.png",
+      "bytes": 96569,
+      "sha256": "60a8972ac82471d4387ab30afb2a24ed6d41d7392f7605603105174c06c4fceb",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/final-opening.png",
+      "bytes": 219610,
+      "sha256": "a2731737b2665865300c4153d0df052b9f05bb5c5f5c4db5b796c6df51f913e2",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/final-transition-1.png",
+      "bytes": 188999,
+      "sha256": "d68636ef07923bc872f9b3f5a31ae6430cf4491aced57698204d679387a091a0",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "docs/recordings/final-transition-2.png",
+      "bytes": 161632,
+      "sha256": "e3ffd342f7b40ce4c04575a337648224d2ef246b7a3d0263a0e024b5efb604d6",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "experiments/watch-lite/native/WatchLite/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "bytes": 4555,
+      "sha256": "523c11780bce52d15030b850e94028a8b10040fda8171649187c1b92c132fa89",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "experiments/watch-lite/native/WatchLiteWidget/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "bytes": 4555,
+      "sha256": "523c11780bce52d15030b850e94028a8b10040fda8171649187c1b92c132fa89",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/killua-badge-v2.png",
+      "bytes": 1563129,
+      "sha256": "f3db1feda1e248497922294b4e12a0c152ad7b2d9d8f7435247a7eb89696f18b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/killua-badge.png",
+      "bytes": 1672746,
+      "sha256": "470d18ca811075cff6fdc2d27b99d64d19927132fcc1f0a2abdead4e31fdc497",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/kurapika-badge.png",
+      "bytes": 1753932,
+      "sha256": "77ef5d943cb585581a63159d382ecfac3a9f68649bbe5ec55e7b1cf2efc59ca3",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/kurapika-device-preview.png",
+      "bytes": 53230,
+      "sha256": "482bbbdd59ae23b33ad60a5aa8b8d9193d3ba374463ba42f23b5741df9b3bf62",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/kurapika-night-sea.png",
+      "bytes": 2021064,
+      "sha256": "957d2c2ffa2f5d035dcd70c8c15d9647f05af29392ccc372e27533e12b2b8db4",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/night-sea-preview.png",
+      "bytes": 75934,
+      "sha256": "3ea538362a730fd5f5c34aaf1fb627593262cc045f1ae0d8deb48b9baa4b36ae",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/personal-layout-preview.png",
+      "bytes": 55498,
+      "sha256": "7f7046f3e38035ce27feef69f9098939477db7e204bb5aa776312dd5f65a283a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/github-a-styled.png",
+      "bytes": 23732,
+      "sha256": "fd1f44d9c4ee51920842b435759334a6f3979915cdc2868898f069e99a54f05d",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/github-a.png",
+      "bytes": 13679,
+      "sha256": "fc9b681f3b4b6d0430a1dbb19aa5d42de5c62db0526a33a94ba5fed0aee88885",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/github-b-styled.png",
+      "bytes": 25270,
+      "sha256": "331ab9fe0de2f69b394471ef8dd144de64c092d82ca6931287d21e6ddce29077",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/github-b.png",
+      "bytes": 12501,
+      "sha256": "78d73673b267ba4301284c2b572537210c31eff0e64b79876a26927b8f7d9198",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/github-c-styled.png",
+      "bytes": 23209,
+      "sha256": "8d848f4951eed53afca00761b02a078c2341b0d24c91799c4dbf2f168b4af524",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/github-c.png",
+      "bytes": 12423,
+      "sha256": "2732300ccf8c224d37bb87b012e3e36232073787c3449917c0cfd608a7508209",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/site-a-styled.png",
+      "bytes": 21624,
+      "sha256": "8ae4cdc460e0e4a225e57564264f35367728fa0e3607c7557b9c5c811ebb401e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/site-a.png",
+      "bytes": 10839,
+      "sha256": "0eb6caf96abacf74edf13ff8b2edfff7c43e7729e93a203403483b2f1ddaa37c",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/site-b-styled.png",
+      "bytes": 23218,
+      "sha256": "32e3a664e5b7663b5d3dfc2991da6adb00cf90c03319868fcbf65cafac24bef2",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/site-b.png",
+      "bytes": 9519,
+      "sha256": "f31d5305f06875a46befaa9e0ec4e999b6cc846bdcb9ac986ceb700801be13d9",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/site-c-styled.png",
+      "bytes": 21257,
+      "sha256": "765df304301d257ec9deaac324e40362410171de7627848b24c94929c74a2f36",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/site-c.png",
+      "bytes": 9516,
+      "sha256": "0eb6cb95cf178689024a5704c9d6f4277f4bfa14ae1fe97870fa8e02450c00a7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/wechat-a-styled.png",
+      "bytes": 181298,
+      "sha256": "0edf0cdb6e79406aac5ad4370629743d85f64f5d894266e423c3396d81aed8c6",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/wechat-a.png",
+      "bytes": 32283,
+      "sha256": "17f80c8500bff5f4319d235c1cc0556538bdbda7509263d90b2f2f017ab7eef7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/wechat-b-styled.png",
+      "bytes": 182506,
+      "sha256": "2581df04215fddfd0953d417cab1fd3b93347cecd7b56e563a2f39d7b6973ff9",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/wechat-b.png",
+      "bytes": 31225,
+      "sha256": "e1fe4db2efca622154acf1a59fbe5005840ce87a253f80e2733645369e5b8188",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/wechat-c-styled.png",
+      "bytes": 180811,
+      "sha256": "3b53f8512d49541180ec938747bdf84496cede7493080893daf53c5e0112cc3d",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/qr/wechat-c.png",
+      "bytes": 31203,
+      "sha256": "085846812187c8aad574f62db6677f305f0a6adcef775f0829bfd43cca78406d",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/quiet-pages-preview.png",
+      "bytes": 95327,
+      "sha256": "a763a67ff41d0bc1493e843e937ff2e6b82fe46e74d7049ea06ae41df80fee7c",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/quota-settings/0.png",
+      "bytes": 44510,
+      "sha256": "44749e6edbe0231562c2cd2a94ead803560e8101be4f903139ae7875bedf28d1",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/quota-settings/1.png",
+      "bytes": 43698,
+      "sha256": "fb1a07b1adf1e483e79ada4b502904d2d03ed0f512f0bb2503ee324dd77414bd",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/quota-settings/2.png",
+      "bytes": 41899,
+      "sha256": "eb6f83c637017c619893f0ca19800a9a25c2bc0dfcb6c5a8c7f0fa467024a3f9",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/recording-walkthrough.png",
+      "bytes": 37285,
+      "sha256": "18b4defe528b59985a21af3819021c1c551b3b8532f9c77634b2045abdc050fa",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-layout-preview.png",
+      "bytes": 218087,
+      "sha256": "ae158c2dd600596225005231f9d7749dc44ab01fa8ea979215498efc0e36d82c",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/0-0.png",
+      "bytes": 135855,
+      "sha256": "d38d022ae45eb62fc5b3ee27390e3478e2594d8703a6c761fa0e76ac8086f646",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/0-1.png",
+      "bytes": 64349,
+      "sha256": "a048abbd440eec90879f67b65434e71271f9f47d98b0d0b6342e063ecd6c2efc",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/0-2.png",
+      "bytes": 29593,
+      "sha256": "02cfa002b8a85cd1850bb17929c3f6993daa5095bb8b8edf697b9cc336086848",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/0-3.png",
+      "bytes": 26597,
+      "sha256": "89a5bf86b0f53eb1e37499601c4feb8118a45ab0d94ccce9553fb3b4ab2352c9",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/1-0.png",
+      "bytes": 36520,
+      "sha256": "2707c43388bba65f788760a06b93538d7fd5e643327ce0a171884d7857275c35",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/1-1.png",
+      "bytes": 59732,
+      "sha256": "f85189c73f4149f2719409de6bfbd74e988e3718419ed27c984d93f70176a29e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/1-2.png",
+      "bytes": 28838,
+      "sha256": "f4e65262ed607e783255d04578a776e2f7e6a48200f97368f149ca0c74f05152",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/1-3.png",
+      "bytes": 26710,
+      "sha256": "6b0811e0dfa1a085a561a3555a019ac31583ca67c717082f8821e193b620db83",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/2-0.png",
+      "bytes": 28270,
+      "sha256": "c8d5d0f585ed1217fabc15c4399d459c0155c43f50e5db0276c732d704a77c47",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/2-1.png",
+      "bytes": 54166,
+      "sha256": "82ac66f3bc83747b7190eda9ace39e9aa3d329d6ac09352d53422b5049f91cce",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/2-2.png",
+      "bytes": 25206,
+      "sha256": "fdd7c60ec3da61efd6fcf6c118e05de88a672a4b18556953180172858adfbdaf",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/2-3.png",
+      "bytes": 22699,
+      "sha256": "df01f926ce159e087186bc3df229c384837319825165256a521e8047d32c117b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skin-polish/personal.png",
+      "bytes": 97398,
+      "sha256": "541b4150c88b25ffb7e46c4ff0d8bccf729941d0c8298f0483c54bbf05a3f278",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/skins-contact.png",
+      "bytes": 250104,
+      "sha256": "85a81c3bed06d5ff4bab9913c48790d3445022e1f05c3b234922d18b10f88ee7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/wake_musicbox-preview.wav",
+      "bytes": 1440044,
+      "sha256": "4e55aac6be12d62f929cecebc427579a95a80e6826a7d7582cc3f1f5da4be765",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/wake_musicbox.wav",
+      "bytes": 1440044,
+      "sha256": "e8a4e07ef9ba333629b562c9da791ad8d44752cb3f7425cadd59df89989e9e5a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/wangyixiao-badge-preview.png",
+      "bytes": 68371,
+      "sha256": "c8c5ae54c935accbeaf872dc1c7cd4a1fbb2b13159ecbb4f52757aed0863b80b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/wangyixiao-badge-v2-preview.png",
+      "bytes": 45014,
+      "sha256": "1140ec5235bec94eedd24db228adf169c96a5478d988995c11e54a4e272e9c44",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "firmware/ai-passport/assets/wangyixiao-badge-v3-preview.png",
+      "bytes": 45422,
+      "sha256": "ac6e560878a48823947e1b79a86702b04a5dd08b4c9a548421b0312c60d29888",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/HuaWei_GT3/watch/entry/src/main/resources/base/media/icon.png",
+      "bytes": 1323,
+      "sha256": "e1199b5c637eb605a5cc69b531b264cfb1a82f70443c6d68f4bed47d8b7339e0",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/anyvia.svg",
+      "bytes": 495,
+      "sha256": "7a9ee4d46037dafb2fba6414e6f06262cb8322581707331d09d19181b0b762d0",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/anyvia_dark.svg",
+      "bytes": 495,
+      "sha256": "9cb3eabb722228c65a2822b1ea75762862b137abfbbec0c516df0837492103b4",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/claude.svg",
+      "bytes": 1905,
+      "sha256": "80bc76058eefd8180d7a6de51e9a0e1737437ec183431fb826b0a6d10d383b5e",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/codex.svg",
+      "bytes": 1554,
+      "sha256": "52969a3aa6f3bb78ef760d6b6b9af5f713565800fd50721e2867173d7e4f9d0f",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/cursor.svg",
+      "bytes": 438,
+      "sha256": "10946f0048d7ac27a148ca68bca87744c7344e6495e04157c0c9e49314dae2ce",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/deepseek.svg",
+      "bytes": 2079,
+      "sha256": "b85013eb6eddc872fc316ca8f66df58b602e883998bec0fb49856af0e05c05aa",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/devin.svg",
+      "bytes": 1368,
+      "sha256": "a423e21e3ce4e5ffea80648fb77bc01367e66433d9f71422540330f3a7609334",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/gemini.svg",
+      "bytes": 378,
+      "sha256": "ce3d2b897a6008beedaa424bc6044e257eb1e385da3661cfcb74a746499e9030",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/glm.svg",
+      "bytes": 3495,
+      "sha256": "79c284404a13715bcb419fc461bc6db7df7f958d786fd5ea455b6f453010c03b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/grok.svg",
+      "bytes": 650,
+      "sha256": "5b1c7ad10a0171cc929c66bf98c623869338a9558e44b799b910de361a3e4baf",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/grok_bot.svg",
+      "bytes": 1956,
+      "sha256": "51eb260a3e9a51206bdfbd87046eff6ccc0537fb8f6cfa281dbb1c21f5b18da8",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/kimi.svg",
+      "bytes": 1047,
+      "sha256": "20ee75acb7f4efa55b5fcae80aaed6f8190f5ef698998b0d29ac377ff7f47ab7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/kimi_on_dark.svg",
+      "bytes": 1047,
+      "sha256": "8a11ce8d21154ba3ecde38a9cad3259dd150f118c68afd0287c66d6699f4df11",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/perplexity.svg",
+      "bytes": 598,
+      "sha256": "2157a7e50dd614f4651698fc3c44b5a19301c4689dbfdb5a5525759de912196b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/qwen.svg",
+      "bytes": 1684,
+      "sha256": "d6e331dcde58ce1d1e464930ed4e34e3ae3db7588e119e03d4cc078bd119cdc0",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-1024-dark.png",
+      "bytes": 39339,
+      "sha256": "64d3c466edda4f90bbb9d2fe87a1fa523285575c9f072652e580fa06f3791a78",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-1024-tinted.png",
+      "bytes": 21424,
+      "sha256": "5edefb3fcf237db53f31056314c4c1516d481ed7bace41eb50926e8c099b178a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-1024.png",
+      "bytes": 39312,
+      "sha256": "57824e95ee990dc5617b05d0a80dde5961f354f84ad8fb9cf0652b78d79e3497",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-watchOS-1024.png",
+      "bytes": 41458,
+      "sha256": "e6d99aff1aefbbea5dd52dc2590b81e7cde9d16a1ec94b9e699a7e6424ce9147",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/apple/LockMedia/music/ambient/blue-hour.wav",
+      "bytes": 768044,
+      "sha256": "e99b85ca4a644781a61d198bc6c5893b225943d468b9d00e08937c50f98777c0",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/apple/LockMedia/music/piano/gymnopedie.mp3",
+      "bytes": 4097088,
+      "sha256": "ac753a0c5ea4666f85be00a745095da606e0986dbe167eaaa5fe27a6d0a91334",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/apple/LockMedia/photos/athens.jpg",
+      "bytes": 374287,
+      "sha256": "7391fbc42a1d627281137519fa5dd772528cc39b4c46b28d27a792d63ac6cca7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/apple/LockMedia/photos/city-rises.jpg",
+      "bytes": 382555,
+      "sha256": "7d7aa34792e23559609422ae3bab336f66d108082780d04037982711a6559843",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/apple/LockMedia/photos/dance.jpg",
+      "bytes": 198077,
+      "sha256": "068becf428932f8002903a1bfaea08de79d837177e79a5d07051d49b8e250f26",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/apple/LockMedia/photos/kandinsky.jpg",
+      "bytes": 412722,
+      "sha256": "e68c5f620702eee20378de4df796110197e8bf7cae8c9cc6429d4e44d2823111",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/apple/LockMedia/photos/primavera.jpg",
+      "bytes": 478578,
+      "sha256": "890b1cb0840c51ba6731fbe79bf379a00681fcc08bcd36620989b0f7bf010012",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/apple/LockMedia/photos/venus.jpg",
+      "bytes": 385091,
+      "sha256": "6d9a24ea0a5b28bddcc1c64ece06214934bf2c0374a89a2a4b4feeba611ea1f6",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/AppScope/resources/base/media/background.png",
+      "bytes": 5338,
+      "sha256": "bc1812f7651a191d48e78fa4e635672ddef3a288922dc3b0849bb1479ce088a2",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/AppScope/resources/base/media/foreground.png",
+      "bytes": 16374,
+      "sha256": "7e1fb1a9f1876a6b685bb9d93d1533c32dc7aaa675694ba7f8959b89ba966419",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/AppScope/resources/base/media/start_icon.png",
+      "bytes": 39312,
+      "sha256": "57824e95ee990dc5617b05d0a80dde5961f354f84ad8fb9cf0652b78d79e3497",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/entry/src/main/resources/rawfile/athens.jpg",
+      "bytes": 374287,
+      "sha256": "7391fbc42a1d627281137519fa5dd772528cc39b4c46b28d27a792d63ac6cca7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/entry/src/main/resources/rawfile/blue-hour.wav",
+      "bytes": 768044,
+      "sha256": "e99b85ca4a644781a61d198bc6c5893b225943d468b9d00e08937c50f98777c0",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/entry/src/main/resources/rawfile/city-rises.jpg",
+      "bytes": 382555,
+      "sha256": "7d7aa34792e23559609422ae3bab336f66d108082780d04037982711a6559843",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/entry/src/main/resources/rawfile/dance.jpg",
+      "bytes": 198077,
+      "sha256": "068becf428932f8002903a1bfaea08de79d837177e79a5d07051d49b8e250f26",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/entry/src/main/resources/rawfile/gymnopedie.mp3",
+      "bytes": 4097088,
+      "sha256": "ac753a0c5ea4666f85be00a745095da606e0986dbe167eaaa5fe27a6d0a91334",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/entry/src/main/resources/rawfile/kandinsky.jpg",
+      "bytes": 412722,
+      "sha256": "e68c5f620702eee20378de4df796110197e8bf7cae8c9cc6429d4e44d2823111",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/entry/src/main/resources/rawfile/primavera.jpg",
+      "bytes": 478578,
+      "sha256": "890b1cb0840c51ba6731fbe79bf379a00681fcc08bcd36620989b0f7bf010012",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/entry/src/main/resources/rawfile/venus.jpg",
+      "bytes": 385091,
+      "sha256": "6d9a24ea0a5b28bddcc1c64ece06214934bf2c0374a89a2a4b4feeba611ea1f6",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/approved-demo/preview-devices.png",
+      "bytes": 332728,
+      "sha256": "61626644c7599af36e9453e358236deb049d57e98e6161ebbd31f31c9708ca0f",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/approved-demo/preview-overview.png",
+      "bytes": 370410,
+      "sha256": "ddad90bb2023cf753283786824cfd3f8a1a0640513a0031a717c687c7089acdb",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/approved-demo/preview-presentation.png",
+      "bytes": 130221,
+      "sha256": "8897c3b7f39951cbe807e9545562dde2c69b4f287083373263f0fab5d8ff380b",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/android-pad.png",
+      "bytes": 270492,
+      "sha256": "0f0584014eb69954da5a5ff3b23fe7c16fbe876f7160170a2373d29a44ce925a",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/boox.png",
+      "bytes": 127275,
+      "sha256": "969bece3c6ac9825781bbc7bce7e53bce557959e0ae230f46c4a4124eabeab3d",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/desktop.png",
+      "bytes": 359154,
+      "sha256": "53ec15e5f911b12e2aaeebd938e4b30dda606f6e4a363b99b4abce7a33d53710",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/galaxy.png",
+      "bytes": 338840,
+      "sha256": "79b67d4a29f1df86d221fc79fea6c491e41a9c0942a3a1c8f63628262017e8de",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/gt3.png",
+      "bytes": 165796,
+      "sha256": "543a70e2422d3323f54472f7f8d5077d62da634a06831c9dea961cf2da532b7c",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/ipad.png",
+      "bytes": 240015,
+      "sha256": "c3b756055343630428e5e206dd4758d5b0d1dd850c364b50c300d42f9944491d",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/iphone.png",
+      "bytes": 288962,
+      "sha256": "7e2c8aa4afcf27876d316b5090ecd25c2f5e655b77cd96e61f5965000a92fd64",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/matepad.png",
+      "bytes": 265608,
+      "sha256": "6848bfe8ee670ced3a3d23a331746ad54a8a5e58137a94f4aea545a837a08630",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/oasis.png",
+      "bytes": 97059,
+      "sha256": "8002f6e574c9fcf953f811a1bd611860be787a69ec7623c24b3fdb004635fbb1",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/q10.png",
+      "bytes": 392420,
+      "sha256": "5f13d8d497cce418c9026df8c136d5df31e415efd625804ed3ef6ebbdcfd3ada",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/round.png",
+      "bytes": 192866,
+      "sha256": "4f0fe96ff5f55c7ce870d76d5cac72b802f2aeaf861c52663ced1b2dc7649432",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/scribe.png",
+      "bytes": 182049,
+      "sha256": "100d3996078e76ca64cbf6bd54d18154790fbc69c765991e5f42b3604619eff2",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/tab5.png",
+      "bytes": 334716,
+      "sha256": "0c1bef46bcba8bffd28faa0b111457496614477103e4cb920cff873ae57928a4",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/watch-s9.png",
+      "bytes": 172504,
+      "sha256": "6df33e5a68ae37a812656320b20cf2e4fa9cdfd5cb73d6613209f9581a23e535",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/octoooo-surfaces/assets/previews/watch8.png",
+      "bytes": 178822,
+      "sha256": "adf92f5dcb339d15b6d97366795fb45858a9008158960261891ee95b93b54630",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/passport/assets/github-qr.png",
+      "bytes": 469,
+      "sha256": "e05c65962fc04ced58ffadb3d26ad94a5c41d9239a320c1d1815732a7122af22",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/passport/assets/site-qr.png",
+      "bytes": 367,
+      "sha256": "e87e547c50636a922a763741409bf5f7f60896df0b255d6fee06cb63dc421f53",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/passport/assets/wechat-qr-a.png",
+      "bytes": 181298,
+      "sha256": "0edf0cdb6e79406aac5ad4370629743d85f64f5d894266e423c3396d81aed8c6",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/passport/assets/wechat-qr-b.png",
+      "bytes": 182506,
+      "sha256": "2581df04215fddfd0953d417cab1fd3b93347cecd7b56e563a2f39d7b6973ff9",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/passport/assets/wechat-qr-c.png",
+      "bytes": 180811,
+      "sha256": "3b53f8512d49541180ec938747bdf84496cede7493080893daf53c5e0112cc3d",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/design-demos/passport/assets/wechat-qr.png",
+      "bytes": 222507,
+      "sha256": "6afbf41fb49ae28cd18adaa97abeeb679b4a40cb3512980ddae9088a3f8532ee",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/favicon.svg",
+      "bytes": 584,
+      "sha256": "467b823c7091d99c35551955aeb392a4bfc94a667355a107e4f87aff2d23d2a5",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/icons/icon-192.png",
+      "bytes": 5918,
+      "sha256": "98dc2a10530a20227fb35e16f27d4f4c52e302985775984c4e015191ca9c2b52",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/icons/icon-512.png",
+      "bytes": 19581,
+      "sha256": "17666a4cb1f572abf335bd4035f1ee5a587fde71d536af6de087462284b2a572",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/icons/icon-maskable-512.png",
+      "bytes": 13209,
+      "sha256": "d1e6579c5e633e206ee1dfc973cc9b7d2caec106b41c95553a64f3e03d8124b7",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    },
+    {
+      "path": "web/icons/icon.svg",
+      "bytes": 587,
+      "sha256": "f7688cdecf9ff7fb36fe5f1b0f2ba516faceac5ba912ee43ca85daab0e9a24b5",
+      "rights": "UNVERIFIED",
+      "noticeCandidates": []
+    }
+  ]
+}

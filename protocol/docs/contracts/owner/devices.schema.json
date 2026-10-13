@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-devices:1",
+  "type": "object",
+  "properties": {
+    "devices": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:octoooo:schema:owner-common:1#/$defs/device"
+      }
+    }
+  },
+  "required": [
+    "devices"
+  ],
+  "additionalProperties": true
+}

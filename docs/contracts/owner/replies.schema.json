@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-replies:1",
+  "type": "object",
+  "properties": {
+    "replies": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:octoooo:schema:owner-common:1#/$defs/reply"
+      }
+    }
+  },
+  "required": [
+    "replies"
+  ],
+  "additionalProperties": true
+}

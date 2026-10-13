@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:agent-input-message:1",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string"
+    },
+    "position": {
+      "type": "integer"
+    },
+    "revision": {
+      "type": "integer"
+    },
+    "native_turn": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "result": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "expires_at": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "session_id",
+    "text",
+    "state",
+    "position",
+    "revision",
+    "native_turn",
+    "result",
+    "reason",
+    "expires_at"
+  ],
+  "additionalProperties": false
+}

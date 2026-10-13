@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>方向 A · 夜海星轨 — AI Passport 设计 demo</title>
+<style>
+  /* ================= demo 外壳（非产品） ================= */
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; }
+  body {
+    background:#0d0f13; color:#8a929e;
+    font:13px/1.6 ui-sans-serif,system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:100vh; overflow:hidden; user-select:none;
+  }
+  .tag { position:fixed; top:14px; left:18px; font-size:12px; letter-spacing:.08em; color:#6b7280; }
+  .tag b { color:#c8d2de; font-weight:500; }
+  .stage { display:flex; flex-direction:column; align-items:center; gap:18px; }
+
+  .bezel {
+    width:508px; height:668px; border-radius:44px; padding:14px;
+    background:linear-gradient(160deg,#1a1e26,#0b0d12 60%);
+    box-shadow:0 24px 60px #000a, inset 0 1px 0 #ffffff14, inset 0 -1px 0 #000;
+    display:grid; place-items:center;
+  }
+  .scalebox { width:480px; height:640px; border-radius:30px; overflow:hidden; position:relative;
+    box-shadow:inset 0 0 0 1px #ffffff08; }
+  .screen {
+    width:240px; height:320px; transform:scale(2); transform-origin:top left;
+    background:#070B12; color:#EAF7FF; position:relative; overflow:hidden;
+    font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif;
+  }
+
+  .keys { display:flex; gap:26px; }
+  .keys button {
+    width:64px; height:34px; border-radius:17px; border:1px solid #2a3038;
+    background:linear-gradient(180deg,#22262e,#14171d); color:#aeb8c4; font-size:12px;
+    cursor:pointer; box-shadow:0 3px 8px #0008, inset 0 1px 0 #ffffff10;
+  }
+  .keys button:active { transform:translateY(1px); background:#181c23; }
+  .keyhint { font-size:11px; color:#5c646f; letter-spacing:.03em; }
+
+  /* ================= 产品本体 ================= */
+  :root {
+    --ink:#EAF7FF; --dim:rgba(234,247,255,.45); --faint:rgba(234,247,255,.26);
+    --ease:cubic-bezier(0.22,1,0.36,1);
+  }
+  .num { font-weight:200; font-variant-numeric:tabular-nums; letter-spacing:.01em; }
+
+  .page {
+    position:absolute; inset:0; opacity:0; visibility:hidden; transform:translateY(14px);
+    transition:opacity .34s var(--ease), transform .34s var(--ease), visibility 0s linear .34s;
+  }
+  .page.on {
+    opacity:1; visibility:visible; transform:none;
+    transition:opacity .34s var(--ease), transform .34s var(--ease), visibility 0s;
+  }
+
+  .hintbar {
+    position:absolute; left:0; right:0; bottom:6px; text-align:center;
+    font-size:9px; color:var(--faint); letter-spacing:.06em;
+  }
+
+  /* ---------- BADGE ---------- */
+  #p-badge { background:#070B12; }
+  .badge-bg { position:absolute; inset:0; background:url("../../../firmware/ai-passport/assets/kurapika-night-sea.png") center/cover no-repeat; }
+  .badge-veil { position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(7,11,18,.42) 0%, rgba(7,11,18,0) 30%, rgba(7,11,18,.06) 55%, rgba(7,11,18,.86) 100%); }
+  .star { position:absolute; width:9px; height:9px; opacity:0; }
+  .star::before,.star::after { content:""; position:absolute; background:#EAF7FF; border-radius:1px;
+    box-shadow:0 0 5px #bfeaffcc; }
+  .star::before { left:4px; top:0; width:1px; height:9px; }
+  .star::after  { top:4px; left:0; height:1px; width:9px; }
+  .star.s1 { top:118px; left:160px; animation:twk 7.2s ease-in-out infinite; }
+  .star.s2 { top:88px; left:196px; animation:twk 8.4s ease-in-out 2.4s infinite; transform:scale(.7); }
+  .star.s3 { top:128px; left:44px; animation:twk 6.6s ease-in-out 4.5s infinite; transform:scale(.55); }
+  @keyframes twk { 0%,100%{opacity:0} 50%{opacity:.75} }
+  .badge-top { position:absolute; top:12px; left:14px; right:14px; display:flex; justify-content:space-between; align-items:flex-start; }
+  .clock { font-size:32px; line-height:1; font-weight:200; }
+  .date  { margin-top:5px; font-size:9px; color:var(--dim); letter-spacing:.12em; }
+  .batt  { display:flex; align-items:center; gap:5px; padding-top:3px; font-size:10px; color:var(--dim); }
+  .badge-bottom { position:absolute; left:14px; right:14px; bottom:22px; }
+  .badge-name { font-size:16px; font-weight:400; letter-spacing:.02em; }
+  .badge-sub  { margin-top:2px; font-size:10px; color:var(--dim); letter-spacing:.1em; }
+
+  /* ---------- QUOTA ---------- */
+  .q-svg { position:absolute; top:0; left:0; }
+  .q-arc { fill:none; transition:stroke-width .3s var(--ease), opacity .3s var(--ease), filter .3s var(--ease); }
+  .q-marker { position:absolute; width:7px; height:2px; border-radius:1px;
+    transition:left .3s var(--ease), top .3s var(--ease), background .3s var(--ease), opacity .3s var(--ease); }
+  .q-center { position:absolute; left:0; right:0; top:104px; text-align:center; pointer-events:none; }
+  .q-center .qn { font-size:12px; color:var(--dim); letter-spacing:.14em; }
+  .q-center .qv { font-size:30px; font-weight:200; line-height:1.15; transition:opacity .24s var(--ease); }
+  .q-list { position:absolute; left:22px; right:22px; bottom:22px; display:flex; flex-direction:column; gap:5px; }
+  .q-row { display:flex; align-items:center; gap:7px; font-size:10px; color:var(--dim);
+    padding:2px 6px; border-radius:5px; transition:background .28s var(--ease), color .28s var(--ease); }
+  .q-row .dot { width:4px; height:4px; border-radius:50%; flex:none; }
+  .q-row .qp { margin-left:auto; font-variant-numeric:tabular-nums; }
+  .q-row.sel { background:rgba(234,247,255,.07); color:var(--ink); }
+
+  /* ---------- QUOTA_DETAIL ---------- */
+  .qd-head { position:absolute; top:26px; left:0; right:0; text-align:center; font-size:12px;
+    color:var(--dim); letter-spacing:.1em; }
+  .qd-num { position:absolute; top:84px; left:0; right:0; text-align:center; font-size:64px;
+    font-weight:200; line-height:1; }
+  .qd-num .pct { font-size:22px; font-weight:300; color:var(--dim); margin-left:2px; }
+  .qd-bar { position:absolute; top:172px; left:40px; right:40px; height:2px; border-radius:1px;
+    background:rgba(234,247,255,.12); overflow:hidden; }
+  .qd-bar i { display:block; height:100%; width:0; background:var(--ink); border-radius:1px; opacity:.85; }
+  .qd-reset { position:absolute; top:192px; left:0; right:0; text-align:center; font-size:10px; color:var(--dim);
+    letter-spacing:.08em; }
+
+  /* ---------- ITEMS ---------- */
+  .it-head { position:absolute; top:14px; left:16px; right:16px; display:flex; align-items:baseline; }
+  .it-head h2 { font-size:16px; font-weight:400; letter-spacing:.04em; }
+  .it-head span { margin-left:auto; font-size:10px; color:var(--dim); }
+  .it-list { position:absolute; top:48px; left:10px; right:10px; bottom:22px; overflow:hidden;
+    display:flex; flex-direction:column; gap:4px; }
+  .it-row { display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:8px;
+    opacity:0; transform:translateX(10px); transition:background .26s var(--ease); }
+  .it-row.in { opacity:1; transform:none; transition:opacity .4s var(--ease), transform .4s var(--ease), background .26s var(--ease); }
+  .it-row.sel { background:rgba(234,247,255,.08); }
+  .it-dot { width:4px; height:4px; border-radius:50%; flex:none; }
+  .it-dot.read { background:transparent !important; box-shadow:inset 0 0 0 1px var(--faint); }
+  .it-meta { min-width:0; }
+  .it-title { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .it-time { font-size:10px; color:var(--dim); margin-top:1px; }
+
+  /* ---------- DETAIL ---------- */
+  .dt-head { position:absolute; top:16px; left:16px; right:16px; }
+  .dt-title { font-size:16px; font-weight:400; }
+  .dt-time { font-size:10px; color:var(--dim); margin-top:3px; letter-spacing:.06em; }
+  .dt-rule { height:1px; background:rgba(234,247,255,.1); margin-top:12px; }
+  .dt-bodywrap { position:absolute; top:76px; left:16px; right:16px; bottom:26px; overflow:hidden; }
+  .dt-body { font-size:12px; line-height:1.9; color:rgba(234,247,255,.82); transition:transform .28s var(--ease); }
+  .dt-body p { margin-bottom:10px; }
+
+  /* ---------- ACTIONS ---------- */
+  .act-dim { position:absolute; inset:0; background:rgba(4,6,10,.55); opacity:0; transition:opacity .3s var(--ease); }
+  .page.on .act-dim { opacity:1; }
+  .act-sheet { position:absolute; left:8px; right:8px; bottom:8px; border-radius:12px;
+    background:#0d1320f2; border:1px solid rgba(234,247,255,.1); padding:8px;
+    transform:translateY(110%); transition:transform .36s var(--ease); }
+  .page.on .act-sheet { transform:none; }
+  .act-row { padding:9px 12px; border-radius:8px; font-size:13px; color:var(--dim);
+    transition:background .24s var(--ease), color .24s var(--ease); }
+  .act-row.sel { background:rgba(234,247,255,.08); color:var(--ink); }
+
+  /* ---------- CONFIRM ---------- */
+  .cf-panel { position:absolute; left:20px; right:20px; top:96px; border:1px solid rgba(255,203,112,.55);
+    border-radius:12px; padding:18px 16px; text-align:center; background:rgba(255,203,112,.04); }
+  .cf-q { font-size:13px; color:#FFCB70; letter-spacing:.1em; }
+  .cf-act { font-size:16px; margin-top:10px; }
+  .cf-item { font-size:10px; color:var(--dim); margin-top:6px; }
+  .cf-done { position:absolute; inset:0; display:grid; place-items:center; font-size:18px; color:#FFCB70;
+    opacity:0; transition:opacity .3s var(--ease); letter-spacing:.06em; }
+  .cf-done.on { opacity:1; }
+
+  /* ---------- VOICE ---------- */
+  .vc-title { position:absolute; top:24px; left:0; right:0; text-align:center; font-size:16px;
+    font-weight:400; letter-spacing:.08em; }
+  .vc-stage { position:absolute; inset:56px 16px 30px; }
+  .ripple { position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); }
+  .ring { position:absolute; left:50%; top:50%; border-radius:50%; border:1px solid #52E5EA;
+    transform:translate(-50%,-50%); will-change:transform,opacity; }
+  .vc-text { position:absolute; left:0; right:0; top:0; font-size:12px; line-height:1.9;
+    color:rgba(234,247,255,.85); }
+  .vc-text.center { top:40%; text-align:center; }
+  .spinner { position:absolute; left:50%; top:42%; width:44px; height:44px; margin:-22px 0 0 -22px; }
+  .spinner svg { width:100%; height:100%; animation:spin 1.1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .vc-q { position:absolute; top:0; left:0; right:0; text-align:center; font-size:12px; color:var(--dim); }
+  .vc-opts { position:absolute; top:44px; left:34px; right:20px; display:flex; flex-direction:column; gap:12px; }
+  .vc-opt { font-size:13px; color:var(--dim); padding-left:16px; position:relative;
+    transition:color .24s var(--ease); }
+  .vc-opt::before { content:""; position:absolute; left:0; top:1px; color:#52E5EA; opacity:0;
+    transition:opacity .24s var(--ease); }
+  .vc-opt.sel { color:var(--ink); }
+  .vc-opt.sel::before { content:">"; opacity:1; }
+  .vc-pages { position:absolute; bottom:24px; left:0; right:0; display:flex; gap:5px; justify-content:center; }
+  .vc-pages i { width:3px; height:3px; border-radius:50%; background:rgba(234,247,255,.2); }
+  .vc-pages i.on { background:#52E5EA; }
+</style>
+</head>
+<body>
+<div class="tag"><b>方向 A · 夜海星轨</b> — AI Passport UI demo</div>
+<div class="stage">
+  <div class="bezel">
+    <div class="scalebox">
+      <div class="screen" id="screen">
+
+        <!-- BADGE -->
+        <section class="page" id="p-badge">
+          <div class="badge-bg"></div>
+          <div class="badge-veil"></div>
+          <div class="star s1"></div><div class="star s2"></div><div class="star s3"></div>
+          <div class="badge-top">
+            <div>
+              <div class="clock num" id="clock">--:--</div>
+              <div class="date" id="date">----.--.--</div>
+            </div>
+            <div class="batt num">
+              <svg width="16" height="9" viewBox="0 0 16 9">
+                <rect x="0.5" y="0.5" width="12" height="8" rx="2" fill="none" stroke="rgba(234,247,255,.5)"/>
+                <rect id="battFill" x="2" y="2" width="8" height="5" rx="1" fill="#EAF7FF" opacity=".85"/>
+                <rect x="13.5" y="3" width="2" height="3" rx="1" fill="rgba(234,247,255,.5)"/>
+              </svg>
+              <span id="battPct">--%</span>
+            </div>
+          </div>
+          <div class="badge-bottom">
+            <div class="badge-name" id="userName"></div>
+            <div class="badge-sub" id="userTitle"></div>
+          </div>
+          <div class="hintbar">◐ 长按说话</div>
+        </section>
+
+        <!-- QUOTA -->
+        <section class="page" id="p-quota">
+          <svg class="q-svg" width="240" height="240" viewBox="0 0 240 240" id="qSvg"></svg>
+          <div class="q-marker" id="qMarker"></div>
+          <div class="q-center">
+            <div class="qn" id="qName"></div>
+            <div class="qv num" id="qVal"></div>
+          </div>
+          <div class="q-list" id="qList"></div>
+          <div class="hintbar">↑↓ 切换 · 确定 详情</div>
+        </section>
+
+        <!-- QUOTA_DETAIL -->
+        <section class="page" id="p-qd">
+          <div class="qd-head" id="qdHead"></div>
+          <div class="qd-num num" id="qdNum"></div>
+          <div class="qd-bar"><i id="qdBar"></i></div>
+          <div class="qd-reset" id="qdReset"></div>
+          <div class="hintbar">↑↓ 切换窗口 / 来源</div>
+        </section>
+
+        <!-- ITEMS -->
+        <section class="page" id="p-items">
+          <div class="it-head"><h2>事项</h2><span id="itUnread"></span></div>
+          <div class="it-list" id="itList"></div>
+          <div class="hintbar">↑↓ 选择 · 确定 查看</div>
+        </section>
+
+        <!-- DETAIL -->
+        <section class="page" id="p-detail">
+          <div class="dt-head">
+            <div class="dt-title" id="dtTitle"></div>
+            <div class="dt-time" id="dtTime"></div>
+            <div class="dt-rule"></div>
+          </div>
+          <div class="dt-bodywrap"><div class="dt-body" id="dtBody"></div></div>
+          <div class="hintbar">双击确定 · 操作</div>
+        </section>
+
+        <!-- ACTIONS -->
+        <section class="page" id="p-actions">
+          <div class="act-dim"></div>
+          <div class="act-sheet" id="actSheet"></div>
+        </section>
+
+        <!-- CONFIRM -->
+        <section class="page" id="p-confirm">
+          <div class="cf-panel" id="cfPanel">
+            <div class="cf-q">确认执行？</div>
+            <div class="cf-act" id="cfAct"></div>
+            <div class="cf-item" id="cfItem"></div>
+          </div>
+          <div class="cf-done" id="cfDone">已确认 ✓</div>
+          <div class="hintbar">确定 执行 · 上 取消</div>
+        </section>
+
+        <!-- VOICE -->
+        <section class="page" id="p-voice">
+          <div class="vc-title" id="vcTitle"></div>
+          <div class="vc-stage" id="vcStage"></div>
+          <div class="hintbar" id="vcHint"></div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+  <div class="keys">
+    <button id="btnUp">上</button>
+    <button id="btnOk">确定</button>
+    <button id="btnDown">下</button>
+  </div>
+  <div class="keyhint">↑/↓ = 上/下 · Enter = 确定（按住 ≥600ms 为长按，松开结束说话）· 双击确定 = 双击 · Esc = 长按上（返回）</div>
+</div>
+
+<script>
+"use strict";
+/* ================= Mock 数据 ================= */
+const MOCK = {
+  user: { name: "WangYixiao", title: "Personal AI Passport" },
+  battery: 82,
+  quota: [
+    { provider:"Codex",  color:"#52E5EA", windows:[{title:"5小时窗口",used:12,reset:"20:00 重置"},{title:"每周窗口",used:5,reset:"周一 04:00 重置"}] },
+    { provider:"Claude", color:"#B69AFF", windows:[{title:"5小时窗口",used:40,reset:"18:30 重置"},{title:"每周窗口",used:18,reset:"周一 04:00 重置"}] },
+    { provider:"Gemini", color:"#FFCB70", windows:[{title:"5小时窗口",used:68,reset:"16:00 重置"},{title:"每周窗口",used:31,reset:"周一 04:00 重置"}] },
+    { provider:"Kimi",   color:"#FF84B5", windows:[{title:"5小时窗口",used:null,reset:"--"},{title:"每周窗口",used:null,reset:"--"}] },
+  ],
+  items: [
+    { title:"需要你确认的任务", time:"09-12 11:00", unread:true,  color:"#52E5EA", body:"这是一条合成测试事项。\n\n请核对任务内容，然后选择标为已读、关闭或固定回复。\n\n支持上下滚动查看完整内容。" },
+    { title:"第二条事项",       time:"09-12 12:00", unread:true,  color:"#B69AFF", body:"第二条详情：同步完成，等待处理。" },
+    { title:"语音交互走查",     time:"09-12 09:30", unread:false, color:"#FFCB70", body:"已完成 · 交互预演。" },
+  ],
+  actions: ["标为已读","关闭事项","回复：已收到"],
+};
+const REPLY_PAGES = [
+  "需要你处理的是：确认设备语音交互的体验，",
+  "检查按住说话、松开，以及翻页是否顺畅。",
+  "下一步：体验真实按键。",
+];
+
+/* ================= 工具 ================= */
+const $ = id => document.getElementById(id);
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const smoothstep = t => t * t * (3 - 2 * t);
+function animate(dur, fn, done) {
+  const t0 = performance.now();
+  (function frame(now) {
+    const t = Math.min(1, (now - t0) / dur);
+    fn(t);
+    if (t < 1) requestAnimationFrame(frame); else if (done) done();
+  })(t0);
+}
+
+/* ================= 时钟 ================= */
+const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function tickClock() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  $("clock").textContent = p(d.getHours()) + ":" + p(d.getMinutes());
+  $("date").textContent = `${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} ${WD[d.getDay()]}`;
+}
+setInterval(tickClock, 1000); tickClock();
+
+/* ================= 页面机 ================= */
+let page = "badge", returnPage = "badge";
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(el => el.classList.remove("on"));
+  $("p-" + name).classList.add("on");
+  page = name;
+  if (name === "quota") quotaEnter();
+  if (name === "qd") qdEnter();
+  if (name === "items") itemsEnter();
+  if (name === "detail") detailEnter();
+}
+
+/* ================= BADGE ================= */
+$("userName").textContent = MOCK.user.name;
+$("userTitle").textContent = MOCK.user.title;
+$("battPct").textContent = MOCK.battery + "%";
+$("battFill").setAttribute("width", (12 * MOCK.battery / 100).toFixed(1));
+
+/* ================= QUOTA ================= */
+const CX = 120, CY = 130, RADII = [92, 76, 60, 44];
+let qSel = 0, qEntered = false;
+const arcs = [];
+(function buildQuota() {
+  const svg = $("qSvg"), NS = "http://www.w3.org/2000/svg";
+  MOCK.quota.forEach((q, i) => {
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", CX); c.setAttribute("cy", CY); c.setAttribute("r", RADII[i]);
+    c.setAttribute("class", "q-arc");
+    c.setAttribute("stroke", q.color);
+    c.setAttribute("stroke-width", 2.5);
+    c.setAttribute("stroke-linecap", "round");
+    c.setAttribute("transform", `rotate(-90 ${CX} ${CY})`);
+    const C = 2 * Math.PI * RADII[i];
+    c.setAttribute("stroke-dasharray", `0 ${C}`);
+    svg.appendChild(c); arcs.push(c);
+    const row = document.createElement("div");
+    row.className = "q-row"; row.dataset.i = i;
+    row.innerHTML = `<i class="dot" style="background:${q.color}"></i>${q.provider}<span class="qp">${pct(q.windows[0].used)}</span>`;
+    row.addEventListener("click", () => { qSel = i; quotaSelect(); });
+    $("qList").appendChild(row);
+  });
+})();
+function pct(v) { return v == null ? "--" : v + "%"; }
+function quotaSelect() {
+  arcs.forEach((a, i) => {
+    const on = i === qSel;
+    a.setAttribute("stroke-width", on ? 4.5 : 2.5);
+    a.style.opacity = on ? 1 : 0.55;
+    a.style.filter = on ? `drop-shadow(0 0 4px ${MOCK.quota[i].color})` : "none";
+  });
+  document.querySelectorAll(".q-row").forEach(r => r.classList.toggle("sel", +r.dataset.i === qSel));
+  const m = $("qMarker"), r = RADII[qSel];
+  m.style.left = (CX - r - 11) + "px"; m.style.top = (CY - 1) + "px";
+  m.style.background = MOCK.quota[qSel].color; m.style.opacity = 1;
+  const q = MOCK.quota[qSel];
+  $("qName").textContent = q.provider;
+  const v = $("qVal"); v.style.opacity = 0;
+  setTimeout(() => { v.textContent = pct(q.windows[0].used); v.style.opacity = 1; }, 120);
+}
+function quotaEnter() {
+  quotaSelect();
+  if (qEntered) return; qEntered = true;
+  // 入场：弧线错峰扫入，中心数字同步计数
+  arcs.forEach((a, i) => {
+    const C = 2 * Math.PI * RADII[i], used = MOCK.quota[i].windows[0].used;
+    const target = used == null ? 0 : used / 100 * C;
+    setTimeout(() => animate(1300, t => {
+      const len = target * easeOut(t);
+      a.setAttribute("stroke-dasharray", `${len} ${C}`);
+      if (i === qSel && used != null) $("qVal").textContent = Math.round(used * easeOut(t)) + "%";
+    }), i * 220);
+  });
+}
+
+/* ================= QUOTA_DETAIL ================= */
+const qdCombos = [];
+MOCK.quota.forEach((q, qi) => q.windows.forEach((w, wi) => qdCombos.push({ qi, wi, q, w })));
+let qdIdx = 0, qdAnim = 0;
+function qdEnter() { qdIdx = qSel * 2; qdShow(); }
+function qdShow() {
+  const { q, w } = qdCombos[qdIdx];
+  $("qdHead").textContent = `${q.provider} · ${w.title}`;
+  $("qdHead").style.color = q.color;
+  $("qdReset").textContent = w.reset;
+  const num = $("qdNum"), bar = $("qdBar"), token = ++qdAnim;
+  if (w.used == null) { num.innerHTML = "--"; bar.style.width = "0"; return; }
+  animate(900, t => {
+    if (token !== qdAnim) return;
+    const v = w.used * easeOut(t);
+    num.innerHTML = v.toFixed(1) + '<span class="pct">%</span>';
+    bar.style.width = v + "%";
+  });
+}
+
+/* ================= ITEMS ================= */
+let itSel = 0;
+function itemsEnter() {
+  const list = $("itList"); list.innerHTML = "";
+  const unread = MOCK.items.filter(i => i.unread).length;
+  $("itUnread").textContent = unread ? `${unread} 未读` : "全部已读";
+  itSel = Math.min(itSel, MOCK.items.length - 1);
+  MOCK.items.forEach((it, i) => {
+    const row = document.createElement("div");
+    row.className = "it-row" + (i === itSel ? " sel" : "");
+    row.innerHTML = `<i class="it-dot${it.unread ? "" : " read"}" style="background:${it.color}"></i>
+      <div class="it-meta"><div class="it-title">${it.title}</div><div class="it-time">${it.time}</div></div>`;
+    $("itList").appendChild(row);
+    setTimeout(() => row.classList.add("in"), 60 + i * 60);
+  });
+}
+function itemsSelect(d) {
+  itSel = (itSel + d + MOCK.items.length) % MOCK.items.length;
+  document.querySelectorAll(".it-row").forEach((r, i) => r.classList.toggle("sel", i === itSel));
+}
+
+/* ================= DETAIL ================= */
+let dtScroll = 0;
+function detailEnter() {
+  const it = MOCK.items[itSel];
+  $("dtTitle").textContent = it.title;
+  $("dtTime").textContent = it.time;
+  $("dtBody").innerHTML = it.body.split("\n\n").map(p => `<p>${p}</p>`).join("");
+  dtScroll = 0; $("dtBody").style.transform = "none";
+}
+function detailScroll(d) {
+  const body = $("dtBody"), wrap = body.parentElement;
+  const max = Math.max(0, body.scrollHeight - wrap.clientHeight);
+  dtScroll = Math.max(0, Math.min(max, dtScroll + d * 26));
+  body.style.transform = `translateY(${-dtScroll}px)`;
+}
+
+/* ================= ACTIONS / CONFIRM ================= */
+let actSel = 0;
+function actionsEnter() {
+  const sheet = $("actSheet"); sheet.innerHTML = "";
+  MOCK.actions.forEach((a, i) => {
+    const row = document.createElement("div");
+    row.className = "act-row" + (i === actSel ? " sel" : "");
+    row.textContent = a;
+    sheet.appendChild(row);
+  });
+  showPage("actions");
+}
+function actionsSelect(d) {
+  actSel = (actSel + d + MOCK.actions.length) % MOCK.actions.length;
+  document.querySelectorAll(".act-row").forEach((r, i) => r.classList.toggle("sel", i === actSel));
+}
+let cfBusy = false;
+function confirmEnter() {
+  cfBusy = false;
+  $("cfDone").classList.remove("on");
+  $("cfPanel").style.opacity = 1;
+  $("cfAct").textContent = MOCK.actions[actSel];
+  $("cfItem").textContent = MOCK.items[itSel].title;
+  showPage("confirm");
+}
+function confirmExec() {
+  if (cfBusy) return; cfBusy = true;
+  if (actSel === 0) MOCK.items[itSel].unread = false;
+  $("cfPanel").style.opacity = 0;
+  $("cfDone").classList.add("on");
+  setTimeout(() => { itSel = Math.min(itSel, MOCK.items.length - 1); showPage("items"); }, 1800);
+}
+
+/* ================= VOICE ================= */
+let vPhase = null, vTimers = [], vRAF = 0, vChoice = 0, vPage = 0, vManual = false;
+function vLater(fn, ms) { vTimers.push(setTimeout(fn, ms)); }
+function vClear() { vTimers.forEach(clearTimeout); vTimers = []; cancelAnimationFrame(vRAF); }
+
+function voiceEnter() {
+  returnPage = page;
+  vPhase = "listen"; vChoice = 0; vPage = 0; vManual = false;
+  showPage("voice");
+  vRender();
+}
+function voiceExit() { vClear(); vPhase = null; showPage(returnPage); }
+function voiceRelease() { if (vPhase === "listen") { vPhase = "think"; vRender(); vLater(() => { vPhase = "transcript"; vRender(); }, 1600); } }
+
+function vRender() {
+  const st = $("vcStage"), hint = $("vcHint");
+  vClear(); st.innerHTML = "";
+  if (vPhase === "listen") {
+    $("vcTitle").textContent = "正在聆听";
+    hint.textContent = "我在听，请说。";
+    const rip = document.createElement("div"); rip.className = "ripple"; st.appendChild(rip);
+    const rings = [];
+    for (let i = 0; i < 4; i++) {
+      const r = document.createElement("i"); r.className = "ring";
+      const sz = 36 + i * 18; r.style.width = r.style.height = sz + "px";
+      rip.appendChild(r); rings.push(r);
+    }
+    const t0 = performance.now();
+    (function frame(now) {
+      if (vPhase !== "listen") return;
+      const t = (now - t0) / 1000;
+      const vol = 0.5 + 0.32 * Math.sin(t * 2.6) + 0.18 * Math.sin(t * 7.3 + 1.7) * Math.sin(t * 3.1);
+      rings.forEach((r, i) => {
+        const s = 1 + vol * (0.1 + i * 0.09);
+        r.style.transform = `translate(-50%,-50%) scale(${s.toFixed(3)})`;
+        r.style.opacity = Math.max(0.12, 0.85 - i * 0.2 - (1 - vol) * 0.25).toFixed(2);
+      });
+      vRAF = requestAnimationFrame(frame);
+    })(t0);
+  } else if (vPhase === "think") {
+    $("vcTitle").textContent = "正在思考";
+    hint.textContent = "长按上 · 退出";
+    st.innerHTML = `<div class="spinner"><svg viewBox="0 0 44 44">
+      <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(234,247,255,.1)" stroke-width="1.5"/>
+      <path d="M22 4 a18 18 0 0 1 15.6 9" fill="none" stroke="#52E5EA" stroke-width="1.5" stroke-linecap="round"/>
+    </svg></div>`;
+  } else if (vPhase === "transcript") {
+    $("vcTitle").textContent = "你的话";
+    hint.textContent = "长按上 · 退出";
+    const el = document.createElement("div"); el.className = "vc-text center"; st.appendChild(el);
+    typeText(el, "帮我看看需要我处理的任务", 45);
+    vLater(() => { vPhase = "choice"; vRender(); }, 2800);
+  } else if (vPhase === "choice") {
+    $("vcTitle").textContent = "请你确认";
+    hint.textContent = "↑↓ 选择 · 确定 确认";
+    const opts = ["全部进行中", "需要我处理", "最近更新"];
+    st.innerHTML = `<div class="vc-q">你想查看哪个范围？</div><div class="vc-opts">` +
+      opts.map((o, i) => `<div class="vc-opt${i === vChoice ? " sel" : ""}">${o}</div>`).join("") + `</div>`;
+  } else if (vPhase === "reply") {
+    $("vcTitle").textContent = "进行中的任务";
+    hint.textContent = "↑↓ 翻页 · 长按上 退出";
+    const el = document.createElement("div"); el.className = "vc-text"; st.appendChild(el);
+    const dots = document.createElement("div"); dots.className = "vc-pages";
+    dots.innerHTML = REPLY_PAGES.map((_, i) => `<i class="${i === vPage ? "on" : ""}"></i>`).join("");
+    st.appendChild(dots);
+    typeText(el, REPLY_PAGES[vPage], 45);
+    if (!vManual && vPage < REPLY_PAGES.length - 1)
+      vLater(() => { if (vPhase === "reply") { vPage++; vRender(); } }, 8500);
+  }
+}
+function typeText(el, text, ms) {
+  let i = 0;
+  (function step() {
+    el.textContent = text.slice(0, ++i);
+    if (i < text.length) vLater(step, ms);
+  })();
+}
+
+/* ================= 输入 ================= */
+function press(type) {
+  if (page === "voice") {
+    if (type === "upLong") return voiceExit();
+    if (vPhase === "choice") {
+      if (type === "up")   { vChoice = (vChoice + 2) % 3; vRender(); }
+      if (type === "down") { vChoice = (vChoice + 1) % 3; vRender(); }
+      if (type === "ok")   { vPhase = "reply"; vPage = 0; vRender(); }
+    } else if (vPhase === "reply") {
+      if (type === "up"   && vPage > 0) { vManual = true; vPage--; vRender(); }
+      if (type === "down" && vPage < REPLY_PAGES.length - 1) { vManual = true; vPage++; vRender(); }
+    }
+    return;
+  }
+  if (type === "okLong") return voiceEnter();
+  switch (page) {
+    case "badge":
+      if (type === "down" || type === "ok") showPage("quota");
+      if (type === "up") showPage("items");
+      break;
+    case "quota":
+      if (type === "up")   { qSel = (qSel + 3) % 4; quotaSelect(); }
+      if (type === "down") { qSel = (qSel + 1) % 4; quotaSelect(); }
+      if (type === "ok")   showPage("qd");
+      if (type === "upLong") showPage("badge");
+      break;
+    case "qd":
+      if (type === "up")   { qdIdx = (qdIdx + qdCombos.length - 1) % qdCombos.length; qdShow(); }
+      if (type === "down") { qdIdx = (qdIdx + 1) % qdCombos.length; qdShow(); }
+      if (type === "upLong" || type === "ok") showPage("quota");
+      break;
+    case "items":
+      if (type === "up")   itemsSelect(-1);
+      if (type === "down") itemsSelect(1);
+      if (type === "ok")   showPage("detail");
+      if (type === "upLong") showPage("badge");
+      break;
+    case "detail":
+      if (type === "up")   detailScroll(-1);
+      if (type === "down") detailScroll(1);
+      if (type === "okDouble") actionsEnter();
+      if (type === "upLong") showPage("items");
+      break;
+    case "actions":
+      if (type === "up")   actionsSelect(-1);
+      if (type === "down") actionsSelect(1);
+      if (type === "ok")   confirmEnter();
+      if (type === "upLong") showPage("detail");
+      break;
+    case "confirm":
+      if (type === "ok") confirmExec();
+      if (type === "up" || type === "upLong") actionsEnter();
+      break;
+  }
+}
+
+/* ---- 按钮：点击=短按，按住≥600ms=长按，双击确定=双击 ---- */
+let okHoldT = 0, okLongFired = false, lastOkShort = 0;
+function bindButton(el, short, long) {
+  let t0 = 0, fired = false, timer = null;
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    t0 = performance.now(); fired = false;
+    if (long) timer = setTimeout(() => { fired = true; long(); }, 600);
+  });
+  const up = () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (!fired && performance.now() - t0 < 600) short();
+    if (fired && long === okLongPress) voiceRelease();
+  };
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointerleave", () => { if (timer) { clearTimeout(timer); timer = null; } });
+}
+function okShort() {
+  const now = performance.now();
+  if (page === "detail" && now - lastOkShort < 400) { lastOkShort = 0; press("okDouble"); return; }
+  lastOkShort = now; press("ok");
+}
+function okLongPress() { okLongFired = true; press("okLong"); }
+bindButton($("btnUp"),  () => press("up"),   () => press("upLong"));
+bindButton($("btnDown"),() => press("down"), null);
+bindButton($("btnOk"),  okShort, okLongPress);
+
+/* ---- 键盘 ---- */
+let enterDown = false, enterTimer = null, enterLong = false;
+document.addEventListener("keydown", e => {
+  if (e.repeat) return;
+  if (e.key === "ArrowUp")   { e.preventDefault(); press("up"); }
+  if (e.key === "ArrowDown") { e.preventDefault(); press("down"); }
+  if (e.key === "Escape")    { e.preventDefault(); press("upLong"); }
+  if (e.key === "Enter") {
+    e.preventDefault(); enterDown = true; enterLong = false;
+    enterTimer = setTimeout(() => { enterLong = true; press("okLong"); }, 600);
+  }
+});
+document.addEventListener("keyup", e => {
+  if (e.key === "Enter" && enterDown) {
+    e.preventDefault(); enterDown = false;
+    clearTimeout(enterTimer);
+    if (enterLong) voiceRelease(); else okShort();
+  }
+});
+
+/* ================= 开机 reveal（1.8s 亮度 smoothstep） ================= */
+showPage("badge");
+animate(1800, t => {
+  document.getElementById("screen").style.filter = `brightness(${(0.08 + 0.92 * smoothstep(t)).toFixed(3)})`;
+}, () => document.getElementById("screen").style.filter = "");
+</script>
+</body>
+</html>

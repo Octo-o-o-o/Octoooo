@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:http-playback-receipt:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "playback"
+  ],
+  "properties": {
+    "playback": {
+      "enum": [
+        "playing",
+        "done",
+        "cancelled",
+        "playback_unknown"
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# @anyvia/connector-api
+
+Neutral control target/session/turn/receipt contracts and an explicitly configured process-local registry. Build with `pnpm --filter @anyvia/connector-api build`. The package does not depend on HTTP status codes, SQLite, a Device SDK or a concrete Agent provider.
+
+Declare only implemented capabilities. Registration validates both declared and supplied handlers and closes a rejected connector. `acceptedTurn` verifies the complete host/instance/target/session identity before accepting a receipt. A provider rejection is different from an unknown delivery; the Gateway owns durable queuing and reconciliation. A connector must never write core tables or grant itself authority.
+
+`ConnectorError.code` is stable within this local API version; transports translate it to their own response semantics. This API is not a process sandbox, plugin loader, or permission grant. External host isolation and a second real control provider have separate acceptance requirements.
+
+`@anyvia/connector-api/sources` exports `SourceConnectors`, `ConnectorDefinition`, and `ObservationContext`. These synchronous, pure decoders share the canonical `@anyvia/contracts/resources` observation and usage types. They take input and explicit observation identity/time; they receive no database, HTTP request, Owner credential or Gateway class. Registration copies and freezes the capability/handler declaration. An `observe` declaration cannot supply or access `control`; unavailable capabilities produce the neutral `UnsupportedCapability` error. Gateway still validates decoded records before persistence. This public decoder registry is separate from the pinned asynchronous control host in `./http`; it does not imply a process sandbox or permission to ingest arbitrary source identities.
+
+Read-only asynchronous sources use `@anyvia/connector-api/source-http`, separate from native control. `SourceInstance` pins a process revision, observation identity and explicit usage scopes. `httpSource` bounds response size/time, coalesces concurrent samples and discards cancelled/late results. `sourceHost` validates every returned row against the canonical contracts. See `examples/source-host` in the repository for a standalone authenticated host and Gateway allowlist configuration; this registration never grants control.

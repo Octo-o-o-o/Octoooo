@@ -1,0 +1,157 @@
+name: OctooooSurfaces
+options:
+  bundleIdPrefix: org.octoooo.r6
+  developmentLanguage: zh-Hans
+  deploymentTarget:
+    iOS: '17.0'
+    watchOS: '10.0'
+packages:
+  OctoCore:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    CODE_SIGNING_ALLOWED: NO
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_CFBundleDisplayName: Anyvia
+    SWIFT_STRICT_CONCURRENCY: complete
+    CURRENT_PROJECT_VERSION: 11
+    MARKETING_VERSION: '1.0.9'
+    INFOPLIST_KEY_OctoKeychainAccessGroup: $$(AppIdentifierPrefix)org.octoooo.r6.shared
+targets:
+  Octoooo:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - path: Assets.xcassets
+      - path: LockMedia
+        type: folder
+        buildPhase: resources
+      - path: Intents
+        excludes: [Info.plist, OctooooIntents.entitlements]
+    dependencies:
+      - package: OctoCore
+      - target: OctooooIntents
+        embed: true
+        codeSign: false
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleLocalizations:
+          - zh-Hans
+          - en
+        CFBundleSpokenName: 阿尼娅
+        CFBundleShortVersionString: "1.0.9"
+        CFBundleVersion: "11"
+        NSLocalNetworkUsageDescription: 连接你配置并授权的局域网 Anyvia 网关
+        NSMicrophoneUsageDescription: 用于向 Anyvia 口述查询用量和任务
+        NSSpeechRecognitionUsageDescription: 将口述转为文字后发给已授权网关
+        NSPhotoLibraryUsageDescription: 选取照片作为待机背景，仅保存在本 App
+        INAlternativeAppNames:
+          - INAlternativeAppName: 阿尼娅
+            INAlternativeAppNamePronunciationHint: a ni ya
+          - INAlternativeAppName: 安妮娅
+            INAlternativeAppNamePronunciationHint: an ni ya
+          - INAlternativeAppName: 阿妮亚
+            INAlternativeAppNamePronunciationHint: a ni ya
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.octoooo.r6.apple
+        CODE_SIGN_ENTITLEMENTS: App/Octoooo.entitlements
+        OCTOOOO_APNS_ENVIRONMENT: development
+        TARGETED_DEVICE_FAMILY: '1,2'
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: 'UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: 'UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking: YES
+        INFOPLIST_KEY_UIRequiresFullScreen: YES
+        INFOPLIST_KEY_UIStatusBarHidden: YES
+        INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance: YES
+        INFOPLIST_KEY_UIFileSharingEnabled: YES
+        INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
+        CURRENT_PROJECT_VERSION: 11
+        MARKETING_VERSION: '1.0.9'
+  OctooooIntents:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Intents
+        excludes: [AnyviaShortcuts.swift]
+    dependencies:
+      - package: OctoCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.octoooo.r6.apple.intents
+        CODE_SIGN_ENTITLEMENTS: Intents/OctooooIntents.entitlements
+        INFOPLIST_FILE: Intents/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Anyvia
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.app-intents-extension
+  OctooooWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: App
+        excludes:
+          - OctooooApp.swift
+          - Info.plist
+          - DisplayMedia.swift
+          - VoiceSheet.swift
+          - StandbyView.swift
+          - UsagePane.swift
+          - InboxPane.swift
+          - SettingsPane.swift
+          - SurfaceTheme.swift
+      - path: Assets.xcassets
+      - Watch
+      - path: Intents
+        excludes: [MarkReadIntent.swift, DismissIntent.swift, Info.plist, OctooooIntents.entitlements]
+    dependencies:
+      - package: OctoCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.octoooo.r6.watch
+        CODE_SIGN_ENTITLEMENTS: Watch/OctooooWatch.entitlements
+        SDKROOT: watchos
+        INFOPLIST_KEY_WKWatchOnly: YES
+  OctooooPresentationTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [PresentationTests]
+    dependencies:
+      - target: Octoooo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.octoooo.r6.presentationtests
+  OctooooUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Octoooo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.octoooo.r6.uitests
+  OctooooWatchUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources: [WatchUITests]
+    dependencies:
+      - target: OctooooWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.octoooo.r6.watchuitests
+schemes:
+  Octoooo:
+    build:
+      targets:
+        Octoooo: all
+        OctooooIntents: all
+    test:
+      targets: [OctooooUITests, OctooooPresentationTests]
+  OctooooWatch:
+    build:
+      targets:
+        OctooooWatch: all
+    test:
+      targets: [OctooooWatchUITests]

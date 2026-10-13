@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L19 · 正圆 466</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .crown-nub {
+      position: absolute; right: 8px; top: 38%; width: 10px; height: 30px;
+      background: #6a6e74; border-radius: 3px;
+    }
+    .c-flat {
+      position: absolute; right: -2px; top: 28%; width: 18px; height: 44%;
+      background: #111; border-radius: 0 8px 8px 0;
+    }
+    .pwr-nub, .boot-nub {
+      position: absolute; right: 2px; width: 12px; height: 22px;
+      background: #444; border-radius: 2px; font: 7px/22px ui-monospace, Menlo, monospace;
+      color: #ccc; text-align: center;
+    }
+    .pwr-nub { top: 32%; }
+    .boot-nub { top: 52%; }
+    .mics { position: absolute; left: 18px; top: 46%; display: flex; flex-direction: column; gap: 10px; }
+    .mics i { width: 6px; height: 6px; border-radius: 50%; background: #555; display: block; }
+    [hidden] { display: none !important; }
+    .in-ring {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 36px 40px 28px; height: 100%;
+    }
+    .page-hint { font-size: 9px; color: var(--on-dim); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L19</p>
+    <h1>正圆 466</h1>
+    <p class="why">466 正圆。文字和按钮只放中央安全圆内。watch = 腕上表冠。mcu175 = 桌面吧唧：C 形切口上 PWR、下 BOOT，双麦，无摄像头；PTT 是 BOOT 长按，不要画屏上圆钮。三页：待处理 / 限额 / 任务。</p>
+    <div class="kit-meta">
+      <span>466×466 圆</span><span>安全圆 r≈194</span><span>watch / mcu175</span><span>1.75C + Wear</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="watch" class="on">watch</button>
+        <button data-set="variant" data-value="mcu175">mcu175</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="crown">crown</button>
+        <button data-set="input" data-value="keys">keys</button>
+        <button data-set="input" data-value="voice">voice</button>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel watch-round c466 watch" data-variant-host data-variant="watch" data-variants="watch mcu175">
+      <div data-show-variant="watch"><div class="crown-nub" title="表冠"></div></div>
+      <div data-show-variant="mcu175" hidden>
+        <div class="c-flat" title="C 形切口"></div>
+        <div class="pwr-nub" title="PWR 不当切页">PWR</div>
+        <div class="boot-nub" title="BOOT 短按切页 / 长按 PTT">BOOT</div>
+        <div class="mics" title="双麦"><i></i><i></i></div>
+      </div>
+      <div class="screen" id="screen" data-role="M" data-input="crown" data-state="monitor">
+        <div class="safe-ring"></div>
+        <div class="in-ring">
+          <div class="block-st block-st-pairing">
+            <div class="h">配对</div>
+            <p class="big">184 293</p>
+            <p class="tiny">到电脑确认</p>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="huge">21:26</div>
+            <p class="tiny">无事项</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="h">限额</div>
+            <p class="huge">81%</p>
+            <p class="tiny">fresh 4s · 缺数用 —</p>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="h">任务</div>
+            <p class="big">2 未读</p>
+            <p class="tiny">一条失败</p>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="h">待处理</div>
+            <p>请在电脑处理</p>
+            <p class="tiny">改 docs/02？</p>
+            <div class="col need-A" data-show-variant="watch" style="margin-top:6px;width:100%">
+              <button class="btn block">去电脑</button>
+              <button class="btn block ghost">稍后</button>
+            </div>
+            <p class="tiny need-A" data-show-variant="mcu175" hidden>真机只读 · DEMO 才有钮</p>
+          </div>
+          <div class="block-st block-st-composing">
+            <p class="h need-voice">LISTENING</p>
+            <p class="tiny need-voice">BOOT 长按 · 无屏上 PTT</p>
+            <p class="tiny need-I">回 test-inbox</p>
+            <p class="muted">1.75C 真动作仅 DEMO</p>
+          </div>
+          <div class="block-st block-st-stale">
+            <span class="chip">旧</span>
+            <p class="h">限额 81%</p>
+            <p class="tiny">上一帧 · 禁动作</p>
+          </div>
+          <div class="block-st block-st-offline">
+            <p class="h">OFFLINE</p>
+            <p>限额 81%</p>
+            <p class="tiny">保留上帧 · 禁动作</p>
+          </div>
+          <div class="page-hint">待处理 · 限额 · 任务</div>
+          <p class="tiny">左右切页 · 上下切条</p>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>正圆 + 安全圆：不能套 L18 圆角方。内容必须落在 r≈194 内。</li>
+        <li>同 466 画布可共族：腕表表冠 vs 1.75C C 切口 + PWR/BOOT + 双麦。不要把 MCU 当手表缩放。</li>
+        <li>PTT = BOOT 长按，不是屏上圆钮。无摄像头、无 SD、无马达。</li>
+        <li>Flash 以实验仓实测 32MB 为准（官网常写 16MB）。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+  <script>
+    (function () {
+      var host = document.querySelector("[data-variant-host]");
+      var screen = document.getElementById("screen");
+      function syncInput() {
+        if (host.getAttribute("data-variant") === "mcu175") {
+          if (screen.getAttribute("data-input") === "crown") {
+            screen.setAttribute("data-input", "voice");
+            document.querySelectorAll('[data-set="input"]').forEach(function (b) {
+              b.classList.toggle("on", b.getAttribute("data-value") === "voice");
+            });
+          }
+        }
+      }
+      syncInput();
+      new MutationObserver(syncInput).observe(host, { attributes: true, attributeFilter: ["data-variant"] });
+    })();
+  </script>
+</body>
+</html>
