@@ -12,6 +12,7 @@
 
 | 入口 | 用途 |
 |---|---|
+| [多设备 Agent 调度与云端完整架构定稿（10-11）](plan/2026-10-11-multi-device-agent-cloud-architecture.md) · [完整实施Prompt](plan/2026-10-12-multi-device-agent-cloud-IMPL-PROMPT.md) · [双subagent交叉评审](review/2026-10-12-multi-device-cloud-cross-review.md) | 一个完整目标：Agent Host、自动调度、多租户、远程审批、可靠投递、托管执行、灾备与验收；Pro双轮复核及两名fresh subagent交叉评审完成；完整I0–I8交接、A01–A31验收与恢复边界已落盘；未实施 |
 | [模块化与开源工程底座最终方案（09-29）](plan/2026-09-29-modular-open-source-foundation.md) · [完整实施Prompt](plan/2026-09-29-modular-open-source-foundation-IMPL-PROMPT.md) · [交叉审查](review/2026-09-29-modular-foundation-cross-review.md) | 当前源码与旧P0–P8核查；5个workspace单元与AF00–AF08全程路线。三次Pro研究后，经1个subagent交叉审查并由宿主修订；新会话按Prompt连续实施，不逐阶段确认。授权范围内本地候选已实施；补充Linux arm64全量门禁和macOS x64/Rosetta交付、双架构DMG31项走查；实际阶段/证据/外部缺口统一见[AF执行记录](review/2026-09-29-modular-foundation-execution.md)，整体未完成 |
 | [B1 可靠纯通知合同](../protocol/docs/contracts/source-delivery/README.md) | 来源隔离、事务幂等、受理查询与 pending 恢复；默认关闭、已并入 main（2026-10-01）、未部署；提供方本地 required 检查已通过，消费方自身准入与真实启用未执行；最新证据见 artifacts/b1-provider/2026-10-01/required-quota |
 | [模块化底座 ADR](adr/0001-modular-foundation.md) · [未发布变更](../CHANGELOG.md) · [平台目录](platform-catalogue.json) | 实际技术裁决、兼容/回退、构建与真实设备/签名边界；许可和支持承诺未自动生效 |

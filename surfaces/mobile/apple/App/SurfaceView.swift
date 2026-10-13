@@ -146,7 +146,7 @@ struct SurfaceView: View {
             if code != nil && !store.isMock { tab = .settings }
         }
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
-            guard idleEnabled, media.idleSec > 0, tab != .standby, !voice, !draftNavigation, personalPage.isEmpty, store.agentConversationID == nil else { return }
+            guard idleEnabled, media.idleSec > 0, tab != .standby, tab != .settings, !voice, !draftNavigation, personalPage.isEmpty, store.agentConversationID == nil else { return }
             idleTick += 1
             if idleTick >= media.idleSec {
                 if visibleTabs.contains(.standby) { tab = .standby }

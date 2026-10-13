@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		075D70AF5C412B0A52EDCEFF /* SurfaceStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C2312CB48E520BD6CDCF9C2 /* SurfaceStates.swift */; };
 		07A0C48F179FFFCE48CDD2ED /* PersonalImageDraftPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF8D4BFBF119690064B5E1AC /* PersonalImageDraftPane.swift */; };
+		0F3266612237EAEEA5A3BF6E /* HomePhotoImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A088F24DAE7359EB4B736F21 /* HomePhotoImportTests.swift */; };
 		100353F077F15D2EA3DB6B1C /* PersonalVoiceDraftPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59D2B0E1FF0895BAA5CD148E /* PersonalVoiceDraftPane.swift */; };
 		106774CCC44F1FD7EF07FEFF /* PersonalVoiceDraftPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59D2B0E1FF0895BAA5CD148E /* PersonalVoiceDraftPane.swift */; };
 		18901FC15DE897C67FF56BB9 /* PersonalWatchHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A5667A89A0A3D619C8C70E /* PersonalWatchHandoff.swift */; };
@@ -31,6 +32,8 @@
 		47BD427B5BC8BDB79F4EBFDE /* MobileLayoutUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37ED32DBB2338ED14DC88386 /* MobileLayoutUITests.swift */; };
 		48F927C48292E07DE97477CF /* AnyviaShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD051E2D21137D670E10753B /* AnyviaShortcuts.swift */; };
 		4933E50CA3BCC560F33DE786 /* OctoCore in Frameworks */ = {isa = PBXBuildFile; productRef = E51A65DD4B785C67F9F674C1 /* OctoCore */; };
+		4A134C9891E7B1E319588B7C /* HomePhotoImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DF3B22D04CBE44F49BF4FD0 /* HomePhotoImport.swift */; };
+		4E5BDF3713A594E83EDC2C6B /* HomePhotoImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DF3B22D04CBE44F49BF4FD0 /* HomePhotoImport.swift */; };
 		517147210357B10920A44941 /* AnyviaShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD051E2D21137D670E10753B /* AnyviaShortcuts.swift */; };
 		51B7569145CC5D640D8962D3 /* SurfaceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F32EBFF37FCF3CE3A663D285 /* SurfaceStore.swift */; };
 		5258C1A6620E9B2B7BE04595 /* PersonalWatchHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A5667A89A0A3D619C8C70E /* PersonalWatchHandoff.swift */; };
@@ -70,6 +73,7 @@
 		A1473568D70C731AEF470309 /* PersonalDraftEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 498762D83B30F88D9A80A4E9 /* PersonalDraftEntry.swift */; };
 		A5193BD06B8E18C9105F4E7C /* PushDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 076B5434E0C70EB9599723D5 /* PushDelegate.swift */; };
 		A53AD92BCBBFB7C894E604E0 /* PersonalImagePreparation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE1AEB32C231DB16827345E2 /* PersonalImagePreparation.swift */; };
+		AD3B9B5875F14DF9156C5974 /* HomePhotoImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DF3B22D04CBE44F49BF4FD0 /* HomePhotoImport.swift */; };
 		AF4F45FC4CAA894D1A1847CA /* DismissIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3A20539BCB5CD654ABFDCB /* DismissIntent.swift */; };
 		B2FA00B42F428E431C1F3606 /* VoiceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669646D6864040B1387F0ADB /* VoiceSheet.swift */; };
 		B5291E2922A7A00124C7CF65 /* BriefingIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6490BF74E5DC7767A04C4EF5 /* BriefingIntent.swift */; };
@@ -90,6 +94,7 @@
 		D5B88A28DAD69BAB5540C220 /* ConversationContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42BAE75190CCE96F933C06A /* ConversationContext.swift */; };
 		D62C5A102E6360890BF4D7A3 /* DismissIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3A20539BCB5CD654ABFDCB /* DismissIntent.swift */; };
 		D9A9D093F5EEE961EA94A6C4 /* AssistantIntentSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A4AD66BAF963827916AEA7 /* AssistantIntentSupport.swift */; };
+		E0C77CFE05E0577088DBD0E7 /* HomePhotoPickerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFAE2891A6894BD9033DB09E /* HomePhotoPickerUITests.swift */; };
 		E5B2C5286796BD7DC3C7225B /* OctoCore in Frameworks */ = {isa = PBXBuildFile; productRef = 04C09D2F510B3D2179F7429F /* OctoCore */; };
 		E69CD6E44A1F7D9440DFC803 /* PresentationRuntimeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6786DFF37C7FEF69846CA19 /* PresentationRuntimeTests.swift */; };
 		E7660728452007A9B3D87686 /* AskAnyviaIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30004B6AB7DB72557F18CCB4 /* AskAnyviaIntent.swift */; };
@@ -182,6 +187,7 @@
 		17DC901C95761779131E7BBA /* PersonalArtifactsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalArtifactsPane.swift; sourceTree = "<group>"; };
 		23B487B06753B680752003B2 /* PresentationHardwareUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresentationHardwareUITests.swift; sourceTree = "<group>"; };
 		2B3BFF962ED1ABAE5F0F92C3 /* OctooooApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OctooooApp.swift; sourceTree = "<group>"; };
+		2DF3B22D04CBE44F49BF4FD0 /* HomePhotoImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomePhotoImport.swift; sourceTree = "<group>"; };
 		30004B6AB7DB72557F18CCB4 /* AskAnyviaIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAnyviaIntent.swift; sourceTree = "<group>"; };
 		331B61B5A63F9EB031E30916 /* UsagePane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsagePane.swift; sourceTree = "<group>"; };
 		33E452D428971ACB35517FF3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -209,6 +215,7 @@
 		95D5B7087F4C4965FF43E139 /* OctooooWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OctooooWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9C2312CB48E520BD6CDCF9C2 /* SurfaceStates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurfaceStates.swift; sourceTree = "<group>"; };
 		9F36F06327EAE5CE2F0723B3 /* PresentationRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresentationRuntime.swift; sourceTree = "<group>"; };
+		A088F24DAE7359EB4B736F21 /* HomePhotoImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomePhotoImportTests.swift; sourceTree = "<group>"; };
 		A3A1B21121BFFCCFDB26475D /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
 		A42BAE75190CCE96F933C06A /* ConversationContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationContext.swift; sourceTree = "<group>"; };
 		A622FCD3F51B1C07E801506E /* OctooooWatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OctooooWatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -230,6 +237,7 @@
 		F8A5667A89A0A3D619C8C70E /* PersonalWatchHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalWatchHandoff.swift; sourceTree = "<group>"; };
 		FA30A97D14FD84E02FEF09B2 /* SurfaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurfaceView.swift; sourceTree = "<group>"; };
 		FD051E2D21137D670E10753B /* AnyviaShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnyviaShortcuts.swift; sourceTree = "<group>"; };
+		FFAE2891A6894BD9033DB09E /* HomePhotoPickerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomePhotoPickerUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -321,6 +329,7 @@
 		82BDA592065E8A272B9FE2A6 /* PresentationTests */ = {
 			isa = PBXGroup;
 			children = (
+				A088F24DAE7359EB4B736F21 /* HomePhotoImportTests.swift */,
 				611B1113C62E8E3CC90A9F8D /* PresentationDeviceIntegrationTests.swift */,
 				A6786DFF37C7FEF69846CA19 /* PresentationRuntimeTests.swift */,
 			);
@@ -330,6 +339,7 @@
 		B4047DAB297DA58801555258 /* UITests */ = {
 			isa = PBXGroup;
 			children = (
+				FFAE2891A6894BD9033DB09E /* HomePhotoPickerUITests.swift */,
 				37ED32DBB2338ED14DC88386 /* MobileLayoutUITests.swift */,
 				23B487B06753B680752003B2 /* PresentationHardwareUITests.swift */,
 				525E9288ADDECFE4F23964AC /* ProjectVoiceLiveUITests.swift */,
@@ -345,6 +355,7 @@
 				48289C238D2F94F2CF1BFE26 /* Credentials.swift */,
 				A799B504BD9809A2575266A6 /* DisplayMedia.swift */,
 				80F8777D0DD040757CB93A4B /* FontScale.swift */,
+				2DF3B22D04CBE44F49BF4FD0 /* HomePhotoImport.swift */,
 				C45FBACC0B981A99DFEC4A3B /* InboxPane.swift */,
 				EE8D627E16941EAE6C3D6A82 /* Info.plist */,
 				736491B67C15B58C9EDB95AE /* Octoooo.entitlements */,
@@ -615,6 +626,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E0C77CFE05E0577088DBD0E7 /* HomePhotoPickerUITests.swift in Sources */,
 				47BD427B5BC8BDB79F4EBFDE /* MobileLayoutUITests.swift in Sources */,
 				558221EA775F428394D87DB0 /* PresentationHardwareUITests.swift in Sources */,
 				8B3A6D8236A75BC8786C63B6 /* ProjectVoiceLiveUITests.swift in Sources */,
@@ -626,6 +638,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0F3266612237EAEEA5A3BF6E /* HomePhotoImportTests.swift in Sources */,
 				765A4B4131A2626BF423E3F8 /* PresentationDeviceIntegrationTests.swift in Sources */,
 				E69CD6E44A1F7D9440DFC803 /* PresentationRuntimeTests.swift in Sources */,
 			);
@@ -644,6 +657,7 @@
 				D62C5A102E6360890BF4D7A3 /* DismissIntent.swift in Sources */,
 				1B7A4D6CA16E875980475B2A /* DisplayMedia.swift in Sources */,
 				54AA252E0478C102D7D20851 /* FontScale.swift in Sources */,
+				4A134C9891E7B1E319588B7C /* HomePhotoImport.swift in Sources */,
 				9B2362557AC02CCC0BC29BB0 /* InboxPane.swift in Sources */,
 				8AA7069BE19C28C79A952CC9 /* ItemDetailIntent.swift in Sources */,
 				43B01AFBEB6486A179D37B68 /* MarkReadIntent.swift in Sources */,
@@ -702,6 +716,7 @@
 				D5B88A28DAD69BAB5540C220 /* ConversationContext.swift in Sources */,
 				C7444EAA7E5476BCE3888718 /* Credentials.swift in Sources */,
 				C7703480EA1EC53E61F8D388 /* FontScale.swift in Sources */,
+				4E5BDF3713A594E83EDC2C6B /* HomePhotoImport.swift in Sources */,
 				BCCE8B6AC6B47F651FDFCE7A /* ItemDetailIntent.swift in Sources */,
 				C54470A8E8B4F6ED4CC620AC /* OctooooWatch.swift in Sources */,
 				EAE207BD7BCD30B448E63273 /* PersonalArtifactsPane.swift in Sources */,
@@ -731,6 +746,7 @@
 				D36E92D1722373C202F67346 /* ConversationContext.swift in Sources */,
 				92971E2578F2B1BB3E147712 /* Credentials.swift in Sources */,
 				C876BC2E500CB6BE73E719E4 /* FontScale.swift in Sources */,
+				AD3B9B5875F14DF9156C5974 /* HomePhotoImport.swift in Sources */,
 				F922D81FDAB329EE8D929E6B /* ItemDetailIntent.swift in Sources */,
 				C1A96DA3504EE528A59A4299 /* OctooooWatch.swift in Sources */,
 				FCD595664742EDB62F70DDE5 /* PersonalArtifactsPane.swift in Sources */,

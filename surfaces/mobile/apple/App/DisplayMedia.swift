@@ -217,12 +217,12 @@ final class DisplayMedia: ObservableObject {
         objectWillChange.send()
     }
 
-    func importPhoto(_ data: Data, name: String) {
-        let safe = DisplayAmbient.isPhotoName(name) ? name : "photo-\(UUID().uuidString.lowercased()).jpg"
-        let dest = photosRoot.appendingPathComponent(safe)
-        try? data.write(to: dest, options: .atomic)
-        refreshLibraries()
-        if !photos.isEmpty { photosOn = true; persist() }
+    /// The importer has already saved a bounded JPEG off the main actor.
+    func acceptImportedPhoto(_ url: URL) {
+        photos.append(url)
+        photos.sort { $0.lastPathComponent.lowercased() < $1.lastPathComponent.lowercased() }
+        photosOn = true
+        persist()
     }
 
     func importTrack(_ source: URL) {

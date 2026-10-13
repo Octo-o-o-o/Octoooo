@@ -11,7 +11,9 @@ struct SettingsPane: View {
     @Binding var address: String
     @Binding var pages: SurfacePageConfig
     var onVoice: () -> Void
-    @State private var photoItems: [PhotosPickerItem] = []
+    @State private var showPhotoPicker = false
+    @State private var pendingPhotos: [HomePhotoRequest] = []
+    @StateObject private var photoImport = HomePhotoImport()
     @State private var importMusic = false
     @State private var importAlbum = false
     @State private var allowLockScreenActions = AssistantSettings.allowLockScreenActions
@@ -79,11 +81,26 @@ struct SettingsPane: View {
                 Text(media.photos.isEmpty ? "还没有导入照片" : "已导入 \(media.photos.count) 张")
                     .font(.footnote)
                     .foregroundStyle(AnyviaTheme.muted)
-                PhotosPicker(selection: $photoItems, maxSelectionCount: DisplayAmbient.photoMax, matching: .images) {
+                Button { showPhotoPicker = true } label: {
                     Label("从照片图库导入", systemImage: "photo.on.rectangle")
+                }
+                .disabled(photoImport.running)
+                .accessibilityIdentifier("settings-import-photos")
+                if photoImport.running {
+                    if let progress = photoImport.progress {
+                        ProgressView(progress)
+                    } else {
+                        ProgressView()
+                    }
+                    Button("取消导入") { photoImport.cancel() }
+                }
+                if !photoImport.message.isEmpty {
+                    Text(photoImport.message).font(.footnote)
+                        .accessibilityIdentifier("photo-import-status")
                 }
                 if !media.photos.isEmpty {
                     Button("清空首页照片", role: .destructive, action: media.clearPhotos)
+                        .disabled(photoImport.running)
                 }
                 Toggle("唤醒提示音", isOn: Binding(get: { media.wakeChime }, set: { _ in media.toggleWake() }))
                     .accessibilityIdentifier("settings-wake")
@@ -156,17 +173,32 @@ struct SettingsPane: View {
         .background(AnyviaTheme.canvas)
         .navigationTitle("设置")
         .buttonStyle(.borderless)
-        .onChange(of: photoItems) { _, items in
-            Task {
-                for item in items {
-                    if let data = try? await item.loadTransferable(type: Data.self) {
-                        let name = item.itemIdentifier ?? "photo-\(UUID().uuidString.lowercased()).jpg"
-                        media.importPhoto(data, name: name.hasSuffix(".png") || name.hasSuffix(".jpg") ? name : name + ".jpg")
+        .fullScreenCover(isPresented: $showPhotoPicker, onDismiss: {
+            let requests = pendingPhotos
+            pendingPhotos = []
+            photoImport.start(requests, destination: media.photosRoot) { media.acceptImportedPhoto($0) }
+        }) {
+            NavigationStack {
+                VStack(spacing: 0) {
+                    Text("若照片列表一直空白，可取消后重试；iCloud 照片需要网络连接。")
+                        .font(.footnote).foregroundStyle(.secondary).padding(.horizontal)
+                    HomePhotoPicker { requests in
+                        guard showPhotoPicker else { return }
+                        pendingPhotos = requests
+                        showPhotoPicker = false
                     }
                 }
-                photoItems = []
+                .navigationTitle("选择首页照片")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("取消") { pendingPhotos = []; showPhotoPicker = false }
+                            .accessibilityIdentifier("home-photo-picker-cancel")
+                    }
+                }
             }
         }
+        .onDisappear { photoImport.cancel() }
         .fileImporter(isPresented: $importMusic, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { urls.forEach(media.importTrack) }
         }
