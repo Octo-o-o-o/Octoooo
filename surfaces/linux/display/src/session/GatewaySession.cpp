@@ -775,7 +775,7 @@ void GatewaySession::clear_personal_view() {
     ++personal_view_generation_;
     ++voice_generation_;
     transcript_.clear(); reply_text_.clear(); confirm_question_.clear(); confirm_target_.clear();
-    project_queue_text_.clear(); active_project_session_.clear(); active_project_request_.clear(); project_notice_.clear();
+    project_queue_text_.clear(); active_project_session_.clear(); active_project_request_.clear(); project_result_revision_ = 0; project_notice_.clear();
     projects_ = QJsonArray(); project_sessions_ = QJsonArray();
     // Keep only the opaque receipt binding across the privacy curtain, never draft text.
     pending_request_body_ = {};
@@ -938,6 +938,7 @@ bool GatewaySession::accept_project_receipt(const QJsonObject& object) {
     if (pending_request_.isEmpty() || object.value(QStringLiteral("id")).toString() != pending_request_ ||
         session.isEmpty() || (!pending_request_session_.isEmpty() && session != pending_request_session_) || !states.contains(state)) return false;
     active_project_session_ = session;
+    project_result_revision_ = 0;
     active_project_request_ = pending_request_;
     pending_request_.clear(); pending_request_session_.clear(); pending_request_body_ = {};
     retry_allowed_ = false;
@@ -1025,7 +1026,7 @@ void GatewaySession::clear_project_result() {
     if (project_request_unresolved()) return;
     cancel_voice();
     reply_text_.clear(); transcript_.clear(); project_queue_text_.clear();
-    active_project_session_.clear(); active_project_request_.clear();
+    active_project_session_.clear(); active_project_request_.clear(); project_result_revision_ = 0;
     emit changed();
 }
 
@@ -1069,6 +1070,9 @@ void GatewaySession::refresh_project_queue(const QString& session_id) {
             : state == QLatin1String("failed") ? QStringLiteral("未完成")
             : state;
         const auto result = last.value(QStringLiteral("result")).toString();
+        const int revision = state == QLatin1String("completed") && !result.isEmpty() ? last.value(QStringLiteral("revision")).toInt() : 0;
+        if (project_result_revision_ != revision) emit speech_cancelled();
+        project_result_revision_ = revision;
         project_queue_text_ = result.isEmpty() ? label : label + QStringLiteral(" · ") + result;
         emit changed();
     });

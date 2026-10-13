@@ -19,6 +19,7 @@
 #include <QRegularExpression>
 #include <QTimer>
 #include <QUrl>
+#include <QUuid>
 #include <memory>
 
 namespace anyvia::display {
@@ -45,6 +46,7 @@ public:
         connect(music, &MusicPlayer::speech_blocked, this, [this] { pending_hitl_.clear(); cancel(); });
         connect(session, &GatewaySession::changed, this, [this] {
             if (!session_->is_authenticated()) { ++link_epoch_; hitl_baselined_ = false; pending_hitl_.clear(); seen_jobs_.clear(); clear_avatar(); cancel(); return; }
+            if (!manual_result_id_.isEmpty() && !live(epoch_)) cancel();
             if (!ui_muted_ && mode_ == Mode::Direct) announce_attention();
         });
         connect(session, &GatewaySession::speech_assigned, this, [this](const QJsonObject& cue) {
@@ -80,7 +82,7 @@ public:
     }
     // A local privacy boundary may only remove playback permission, never grant it.
     void set_ui_muted(bool muted) {
-        if (ui_muted_ == muted) return;
+        if (ui_muted_ == muted) { if (muted) cancel(); return; }
         ui_muted_ = muted;
         ++link_epoch_;
         hitl_baselined_ = false;
@@ -93,6 +95,7 @@ public:
     }
     void cancel() {
         finish_job(false);
+        manual_result_id_.clear(); manual_result_revision_ = 0;
         epoch_ += 1;
         if (reply_) {
             auto* old = reply_.data();
@@ -102,6 +105,38 @@ public:
             old->deleteLater();
         }
         music_->stop_speech();
+    }
+    bool listening() const { return !manual_result_id_.isEmpty() && (reply_ || !active_job_.isEmpty()); }
+    QString listen_notice() const { return listen_notice_; }
+    void listen_to_result() {
+        cancel();
+        listen_notice_ = QStringLiteral("尚无可收听的授权结果");
+        if (mode_ != Mode::Gateway || !session_->is_authenticated() || !music_->speech_allowed() || session_->project_result_id().isEmpty()) return;
+        manual_result_id_ = session_->project_result_id();
+        manual_result_revision_ = session_->project_result_revision();
+        listen_notice_ = QStringLiteral("正在核对当前版本的收听权限");
+        const int epoch = epoch_;
+        QNetworkRequest request(QUrl(session_->endpoint() + QStringLiteral("/v2/presentation/references"))); auth(&request);
+        auto* current = http_.get(request); reply_ = current; bound_avatar_reply(current, 256 * 1024);
+        connect(current, &QNetworkReply::finished, this, [this, current, epoch] {
+            current->deleteLater();
+            if (!live(epoch) || reply_ != current) return;
+            reply_.clear();
+            if (current->error() != QNetworkReply::NoError) { listen_notice_ = QStringLiteral("收听权限未取得，请稍后重试"); cancel(); return; }
+            const auto refs = QJsonDocument::fromJson(current->readAll()).object().value(QStringLiteral("references")).toArray();
+            for (const auto& value : refs) {
+                const auto ref = value.toObject(); const auto origin = ref.value(QStringLiteral("origin")).toObject();
+                const auto opaque = ref.value(QStringLiteral("opaque_ref")).toString();
+                if (origin.value(QStringLiteral("kind")).toString() == QLatin1String("agent_result") &&
+                    origin.value(QStringLiteral("message_id")).toString() == manual_result_id_ &&
+                    origin.value(QStringLiteral("result_revision")).toInt() == manual_result_revision_ &&
+                    ref.value(QStringLiteral("expires_at")).toDouble() > QDateTime::currentMSecsSinceEpoch() &&
+                    QRegularExpression(QStringLiteral("^[0-9a-f]{32}$")).match(opaque).hasMatch()) {
+                    listen_notice_ = QStringLiteral("准备收听当前结果 · 可随时停止"); post_job(opaque, true); return;
+                }
+            }
+            listen_notice_ = QStringLiteral("当前版本没有授权音频，继续阅读文字"); cancel();
+        });
     }
     void speak(const QString& text) {
         if (ui_muted_ || mode_ == Mode::None || text.trimmed().isEmpty() || !music_->speech_allowed()) return;
@@ -221,16 +256,16 @@ private:
             if (!ref.isEmpty()) post_job(ref);
         });
     }
-    void post_job(const QString& ref) {
+    void post_job(const QString& ref, bool manual = false) {
         const int epoch = epoch_;
         const int generation = ++client_generation_;
         QNetworkRequest request(QUrl(session_->endpoint() + QStringLiteral("/v2/presentation/speech-jobs")));
         request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
         auth(&request);
         const auto kind = id_suffix_.endsWith(QLatin1String("action")) ? QStringLiteral("x") : QStringLiteral("r");
-        const auto nonce = (kind + session_->turn_id().remove(QLatin1Char('-')) + QString::number(generation)).left(80);
+        const auto nonce = manual ? QUuid::createUuid().toString(QUuid::Id128) : (kind + session_->turn_id().remove(QLatin1Char('-')) + QString::number(generation)).left(80);
         const QJsonObject body{{QStringLiteral("opaque_ref"), ref}, {QStringLiteral("nonce"), nonce},
-                               {QStringLiteral("client_generation"), generation}, {QStringLiteral("intent"), QStringLiteral("auto")}};
+                               {QStringLiteral("client_generation"), generation}, {QStringLiteral("intent"), manual ? QStringLiteral("manual") : QStringLiteral("auto")}};
         auto* current = http_.post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
         reply_ = current;
         bound_avatar_reply(current, request.url().path().contains(QStringLiteral("/audio/")) ? 4 * 1024 * 1024 : 256 * 1024);
@@ -239,7 +274,8 @@ private:
             if (!live(epoch) || reply_ != current) return;
             reply_.clear();
             const auto id = QJsonDocument::fromJson(current->readAll()).object().value(QStringLiteral("id")).toString();
-            if (!id.isEmpty()) poll_job(id, generation, epoch, 0);
+            if (current->error() == QNetworkReply::NoError && QRegularExpression(QStringLiteral("^[0-9a-f]{32}$")).match(id).hasMatch()) poll_job(id, generation, epoch, 0);
+            else { listen_notice_ = QStringLiteral("当前策略未允许收听，继续阅读文字"); cancel(); }
         });
     }
     void poll_job(const QString& id, int generation, int epoch, int attempt) {
@@ -353,7 +389,12 @@ private:
     QString last_reply_;
     QString id_suffix_;
     bool ui_muted_ = false;
-    bool live(int epoch) const { return !ui_muted_ && epoch == epoch_ && session_->is_authenticated() && music_->speech_allowed(); }
+    QString manual_result_id_, listen_notice_;
+    int manual_result_revision_ = 0;
+    bool live(int epoch) const {
+        const bool manual = !manual_result_id_.isEmpty() && manual_result_id_ == session_->project_result_id() && manual_result_revision_ == session_->project_result_revision();
+        return (manual || (!ui_muted_ && manual_result_id_.isEmpty())) && epoch == epoch_ && session_->is_authenticated() && music_->speech_allowed();
+    }
     void auth(QNetworkRequest* request) const {
         request->setRawHeader("Authorization", QByteArray("Bearer ") + session_->device_token().toUtf8());
         request->setRawHeader("x-octo-device-id", session_->device_id().toUtf8());

@@ -689,7 +689,12 @@ private:
             : busy ? session_->voice_phase_label() : session_->project_request_unresolved()
             ? (session_->project_retry_allowed() ? QStringLiteral("重试同一请求") : QStringLiteral("核对原请求回执"))
             : QStringLiteral("说一句，继续这件事"), 24, ink);
-        text(QRect(48, h - 130, qMax(120, (w - 388) / 2 - 72), 100), QStringLiteral("转写后核对发送\n收听待授权音频接入"), 16, paper);
+        focus_listen_btn_ = QRect();
+        if (!recording_ && !busy && !session_->project_result_id().isEmpty()) {
+            focus_listen_btn_ = QRect(48, h - 116, qMax(120, (w - 388) / 2 - 72), 72);
+            text(focus_listen_btn_, speech_->listening() ? QStringLiteral("停止收听") : QStringLiteral("听当前结果"), 20, copper);
+            text(QRect(left, h - 184, content_w, 30), speech_->listen_notice(), 14, paper);
+        } else text(QRect(48, h - 130, qMax(120, (w - 388) / 2 - 72), 100), QStringLiteral("转写后核对发送\n结果返回后可请求收听"), 16, paper);
         focus_cancel_btn_ = QRect(w - 216, h - 116, 168, 72);
         if (recording_ || busy) text(focus_cancel_btn_, QStringLiteral("取消本次输入"), 18, paper);
         else text(focus_cancel_btn_, QStringLiteral("键盘输入"), 20, paper);
@@ -704,6 +709,7 @@ private:
     }
 
     void open_focus_voice(bool choose_target = false) {
+        speech_->cancel();
         focus_menu_ = false;
         voice_open_ = true;
         ask_project_ = true;
@@ -876,7 +882,7 @@ private:
             if (focus_menu_) {
                 const Page pages[] = {Page::Inbox, Page::Usage, Page::Consumption, Page::Settings};
                 for (int i = 0; i < 4; ++i) if (focus_menu_hits_[i].contains(pt)) {
-                    focus_home_ = false; focus_menu_ = false; page_ = pages[i]; return;
+                    speech_->cancel(); focus_home_ = false; focus_menu_ = false; page_ = pages[i]; return;
                 }
                 focus_menu_ = false; return;
             }
@@ -885,6 +891,7 @@ private:
                 else session_->check_project_receipt();
                 return;
             }
+            if (focus_listen_btn_.contains(pt)) { if (speech_->listening()) speech_->cancel(); else speech_->listen_to_result(); return; }
             if (focus_previous_btn_.contains(pt)) { focus_response_page_ = qMax(0, focus_response_page_ - 1); return; }
             if (focus_next_btn_.contains(pt)) { focus_response_page_ = qMin(focus_response_pages_.size() - 1, focus_response_page_ + 1); return; }
             if (focus_target_btn_.contains(pt)) open_focus_voice(true);
@@ -3059,6 +3066,7 @@ private:
         }
         const auto current_ui = session_->voice_ui();
         if (focus_experience_ && !focus_select_target_ && current_ui != anyvia::display::VoiceUi::Draft && current_ui != anyvia::display::VoiceUi::Confirm) {
+            if (focus_listen_btn_.contains(pt)) { if (speech_->listening()) speech_->cancel(); else speech_->listen_to_result(); return; }
             if (focus_previous_btn_.contains(pt)) { focus_response_page_ = qMax(0, focus_response_page_ - 1); return; }
             if (focus_next_btn_.contains(pt)) { focus_response_page_ = qMin(focus_response_pages_.size() - 1, focus_response_page_ + 1); return; }
             if (focus_public_btn_.contains(pt)) { return_to_public(); return; }
@@ -3066,8 +3074,8 @@ private:
             if (focus_cancel_btn_.contains(pt) && (recording_ || busy)) {
                 capture_.cancel(); recording_ = false; music_.set_recording(false); session_->cancel_voice(); return;
             }
-            if (!recording_ && !busy && focus_more_btn_.contains(pt)) { voice_open_ = false; focus_menu_ = true; return; }
-            if (!recording_ && !busy && focus_target_btn_.contains(pt)) { focus_select_target_ = true; return; }
+            if (!recording_ && !busy && focus_more_btn_.contains(pt)) { speech_->cancel(); voice_open_ = false; focus_menu_ = true; return; }
+            if (!recording_ && !busy && focus_target_btn_.contains(pt)) { speech_->cancel(); focus_select_target_ = true; return; }
             if (!recording_ && !busy && focus_cancel_btn_.contains(pt)) { open_text_draft(); return; }
             if (focus_talk_btn_.contains(pt) && !busy) {
                 if (recording_) finish_talk();
@@ -3174,6 +3182,7 @@ private:
     }
 
     void open_text_draft() {
+        speech_->cancel();
         if (!session_->is_authenticated() || session_->project_request_unresolved()) return;
         ask_project_ = true;
         if (!capture_target()) { open_focus_voice(true); return; }
@@ -3182,6 +3191,7 @@ private:
     }
 
     void start_talk() {
+        speech_->cancel();
         if (!session_->is_authenticated()) return;
         if (session_->project_request_unresolved()) { session_->check_project_receipt(); return; }
         if (!capture_target()) return;
@@ -3339,7 +3349,7 @@ private:
     QString focus_response_;
     QStringList focus_response_pages_;
     int focus_response_page_ = 0;
-    QRect focus_previous_btn_, focus_next_btn_;
+    QRect focus_previous_btn_, focus_next_btn_, focus_listen_btn_;
     QString reviewed_draft_;
     QStringList review_pages_;
     bool draft_editing_ = false;

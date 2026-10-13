@@ -11,6 +11,9 @@ class SpeechOutputTest : public QObject {
     Q_OBJECT
     QTcpServer server;
     QStringList paths;
+    QByteArray references = "{}";
+    QList<QJsonObject> submissions;
+    bool holdReferences = false;
     bool enabled = true;
     bool holdRenew = false;
     QByteArray png;
@@ -101,8 +104,11 @@ private slots:
                 const QString path = QString::fromLatin1(bytes->split(' ').value(1));
                 socket->disconnect(this); paths.append(path);
                 if (holdRenew && path.endsWith("/renew")) return;
+                if (holdReferences && path.endsWith("/references")) return;
+                if (bytes->startsWith("POST ") && path.endsWith("/speech-jobs")) submissions.append(QJsonDocument::fromJson(bytes->mid(bytes->indexOf("\r\n\r\n") + 4)).object());
                 QByteArray body = "{}";
-                if (path.endsWith("/bootstrap")) body = enabled ? "{\"generation\":1,\"avatar\":{\"desired_enabled\":true,\"effective_enabled\":true,\"id\":\"fixture\",\"version\":1}}" : "{\"avatar\":{\"desired_enabled\":false,\"effective_enabled\":false}}";
+                if (path.endsWith("/references")) body = references;
+                else if (path.endsWith("/bootstrap")) body = enabled ? "{\"generation\":1,\"avatar\":{\"desired_enabled\":true,\"effective_enabled\":true,\"id\":\"fixture\",\"version\":1}}" : "{\"avatar\":{\"desired_enabled\":false,\"effective_enabled\":false}}";
                 else if (path.endsWith("/speech-jobs")) body = "{\"jobs\":[{\"id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}";
                 else if (path.endsWith("/manifest")) body = "{\"version\":1,\"poster\":\"poster.png\",\"assets\":[{\"path\":\"poster.png\"}]}";
                 else if (path.contains("/assets/")) body = png;
@@ -114,7 +120,37 @@ private slots:
             });
         });
     }
-    void init() { paths.clear(); enabled = true; holdRenew = false; }
+    void init() { paths.clear(); enabled = true; holdRenew = false; holdReferences = false; references = "{}"; submissions.clear(); }
+    void manualResultRequiresExactAuthorizedRevisionAndStaysAutoMuted() {
+        QTemporaryDir dir;
+        GatewaySession session({}, dir.filePath("credentials")); bind(session);
+        session.active_project_request_ = "current-result"; session.project_result_revision_ = 3;
+        MusicPlayer music(dir.path()); SpeechOutput speech(&session, &music, nullptr);
+        speech.set_ui_muted(true);
+        auto reference = [](int revision) { return QJsonObject{{"opaque_ref", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+            {"origin", QJsonObject{{"kind", "agent_result"}, {"message_id", "current-result"}, {"result_revision", revision}}},
+            {"expires_at", double(QDateTime::currentMSecsSinceEpoch()+60000)}}; };
+        references = QJsonDocument(QJsonObject{{"references", QJsonArray{reference(2)}}}).toJson();
+        speech.listen_to_result();
+        QTRY_VERIFY(!speech.listening());
+        QCOMPARE(submissions.size(), 0);
+        references = QJsonDocument(QJsonObject{{"references", QJsonArray{reference(3)}}}).toJson();
+        speech.listen_to_result();
+        QTRY_COMPARE(submissions.size(), 1);
+        QCOMPARE(submissions.first().value("intent").toString(), QStringLiteral("manual"));
+        QCOMPARE(submissions.first().value("opaque_ref").toString(), QStringLiteral("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"));
+        QVERIFY(speech.ui_muted_);
+        emit session.speech_requested("auto", "new-reply");
+        QTest::qWait(50); QCOMPARE(submissions.size(), 1);
+        holdReferences = true;
+        speech.listen_to_result(); QVERIFY(speech.listening());
+        speech.set_ui_muted(true); QVERIFY(!speech.listening());
+        QVERIFY(!speech.live(speech.epoch_));
+        speech.listen_to_result(); QVERIFY(speech.listening());
+        session.project_result_revision_ = 4; emit session.changed();
+        QVERIFY(!speech.listening());
+        music.set_blanked(true); speech.listen_to_result(); QVERIFY(!speech.listening());
+    }
     void authorizationRestartClearsOldProjectionAndVoice() {
         QTemporaryDir dir;
         GatewaySession session({}, dir.filePath("credentials")); bind(session);

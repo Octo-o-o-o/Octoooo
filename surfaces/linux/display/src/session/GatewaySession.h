@@ -81,6 +81,8 @@ public:
     const QJsonArray& project_sessions() const { return project_sessions_; }
     const QString& project_notice() const { return project_notice_; }
     const QString& project_queue_text() const { return project_queue_text_; }
+    QString project_result_id() const { return project_result_revision_ > 0 ? active_project_request_ : QString(); }
+    int project_result_revision() const { return project_result_revision_; }
     QString active_project_session() const { return active_project_session_; }
     void cancel_voice();
     void set_voice_review_required(bool required) { voice_review_required_ = required; }
@@ -209,6 +211,7 @@ private:
     QJsonArray project_sessions_;
     QString project_notice_;
     QString project_queue_text_;
+    int project_result_revision_ = 0;
     QString active_project_session_;
     QString active_project_request_;
     QString pending_request_;
