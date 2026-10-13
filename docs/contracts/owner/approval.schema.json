@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-approval:1",
+  "type": "object",
+  "properties": {
+    "device_id": {
+      "type": "string"
+    },
+    "role": {
+      "enum": [
+        "surface",
+        "source",
+        "observer"
+      ]
+    },
+    "target": {
+      "enum": [
+        "web-surface",
+        "mac-notification"
+      ]
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "activity:view",
+          "activity:read",
+          "reply:create",
+          "event:create",
+          "quota:view",
+          "consumption:view",
+          "consumption:glance"
+        ]
+      }
+    },
+    "token": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 4096
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "protocol_version": {
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "profile": {
+      "$ref": "urn:octoooo:schema:owner-common:1#/$defs/profile"
+    },
+    "profile_source": {
+      "type": "object",
+      "properties": {
+        "form_factor": {
+          "enum": [
+            "owner_override",
+            "requested_profile",
+            "default"
+          ]
+        },
+        "occasion": {
+          "enum": [
+            "owner_override",
+            "requested_profile",
+            "default"
+          ]
+        },
+        "mobility": {
+          "enum": [
+            "owner_override",
+            "requested_profile",
+            "default"
+          ]
+        },
+        "presentation_cap": {
+          "enum": [
+            "owner_override",
+            "requested_profile",
+            "default"
+          ]
+        },
+        "auth_class": {
+          "enum": [
+            "owner_override",
+            "requested_profile",
+            "default"
+          ]
+        }
+      },
+      "required": [
+        "form_factor",
+        "occasion",
+        "mobility",
+        "presentation_cap",
+        "auth_class"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "device_id",
+    "role",
+    "target",
+    "scopes",
+    "token",
+    "event_id",
+    "protocol_version",
+    "capabilities",
+    "profile",
+    "profile_source"
+  ],
+  "additionalProperties": true
+}

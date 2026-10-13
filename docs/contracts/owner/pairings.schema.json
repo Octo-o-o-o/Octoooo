@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-pairings:1",
+  "type": "object",
+  "properties": {
+    "pairings": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:octoooo:schema:owner-common:1#/$defs/pairing"
+      }
+    }
+  },
+  "required": [
+    "pairings"
+  ],
+  "additionalProperties": true
+}

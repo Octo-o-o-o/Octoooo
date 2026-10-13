@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:presentation-renew:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "fence_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "expires_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "issued_at": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "fence_id",
+    "expires_at",
+    "issued_at"
+  ]
+}

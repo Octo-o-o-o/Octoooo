@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L26 · 5″ 竖 MCU</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L26</p>
+    <h1>5″ 竖 MCU</h1>
+    <p class="why">Pi TD2 5–7″，720×1280 竖（线框 360×640）。不是 Tab5 竖屏：Tab5 产品面只有横 1280×720（L25；面板原生竖，固件转 90°）。可远距搁桌，不要套手机刘海/岛。</p>
+    <div class="kit-meta">
+      <span>720×1280 竖</span><span>线框 360×640</span><span>触 · 远距可选</span><span>P1 Pi TD2</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+        <button data-set="input" data-value="voice">voice</button>
+        <button data-set="input" data-value="voice-keyboard">voice+key</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel mcu-p">
+      <div class="screen" id="screen" data-role="M" data-input="none" data-state="unread">
+        <div class="top"><span class="brand">OCTOOOO</span><span>TD2 · 竖</span></div>
+        <div class="app fill">
+          <main class="pad fill col">
+            <div class="block-st block-st-pairing">
+              <div class="card"><b>配对竖屏</b><p class="muted">码：<b>184 293</b></p></div>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="big">21:26</div>
+              <p class="muted">没有未读 · home</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="card">Claude · 进行中<br><span class="tiny">fresh 4s</span></div>
+              <div class="card muted">Codex · 静默</div>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="card hot"><b>2 未读</b><p class="muted">额度 81%</p></div>
+              <div class="card">Codex 等你看 diff</div>
+              <div class="card muted">一条失败</div>
+              <div class="card muted">home · 3 hosts</div>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="card attn"><b>需要拍板</b><p>是否允许改 docs/02？</p>
+                <div class="btns need-A" style="margin-top:8px">
+                  <button class="btn pri">批准</button>
+                  <button class="btn">拒绝</button>
+                </div>
+                <p class="tiny">远距搁桌时当 draft。</p>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="muted">回发只进 test-inbox</p>
+              <div class="ptt need-voice">PTT</div>
+            </div>
+            <div class="block-st block-st-stale">
+              <div class="card"><span class="chip">旧</span> 上帧 · 16 分钟前</div>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="card">OFFLINE · 禁动作</div>
+            </div>
+          </main>
+        </div>
+        <div class="nav-bot">
+          <button type="button">已读</button>
+          <button type="button">关闭</button>
+          <button type="button" class="need-I">预置回复</button>
+        </div>
+        <div class="composer need-I">
+          <div class="ptt need-voice" style="width:40px;height:40px;margin:0">PTT</div>
+          <input class="need-keys" placeholder="补一句…" />
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>与 L25 是横竖对调，不是缩小版口袋手机（无刘海/岛/底 Tab 四项）。</li>
+        <li>7″ / 10″ TD2 只加高列表，不换族。</li>
+        <li>远距可选：字略大于 L08，动作仍是已读/关闭。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

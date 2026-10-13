@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L25 · Tab5 5″ 横</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L25</p>
+    <h1>Tab5 5″ 横</h1>
+    <p class="why">P0。面板原生 720×1280 竖，固件转 90° 后产品面只有 1280×720 横。三态：列表 / 详情 / 配对全屏。底栏已读 / 关闭 / 预置回发只在详情。硬件有麦/摄/CardKB，现行固件主路径没用——不要画成假批准或相机主路径。不要和 L26 合并。</p>
+    <div class="kit-meta">
+      <span>1280×720 横</span><span>线框 800×450</span><span>触+麦+摄+CardKB</span><span>P0 Tab5</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">face</span>
+        <button data-set="face" data-value="list" class="on">列表</button>
+        <button data-set="face" data-value="detail">详情</button>
+        <button data-set="face" data-value="pair">配对</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="voice">voice</button>
+        <button data-set="input" data-value="voice-keyboard">voice+key</button>
+        <button data-set="input" data-value="camera">+camera</button>
+        <button data-set="input" data-value="keyboard">keyboard</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel tab5">
+      <div class="screen" id="screen" data-role="MAI" data-input="voice-keyboard" data-state="unread" data-face="list">
+        <div class="top"><span class="brand">OCTOOOO</span><span>未读 2 · 已连 · 横 1280×720</span></div>
+        <div class="app fill">
+          <main class="pad fill col">
+            <div class="face face-pair" hidden>
+              <div class="huge">184 293</div>
+              <p class="h">配对全屏</p>
+              <p class="tiny">码将过期 · 到电脑确认</p>
+            </div>
+            <div class="face face-list">
+              <div class="block-st block-st-pairing"><div class="card">去全屏配对</div></div>
+              <div class="block-st block-st-idle"><div class="card">空收件箱 · 最多 16 条</div></div>
+              <div class="block-st block-st-monitor">
+                <div class="card">Claude · 进行中 <span class="tiny">fresh 4s</span></div>
+              </div>
+              <div class="block-st block-st-unread">
+                <div class="card hot">Claude · 2 未读</div>
+                <div class="card">Codex · 等你看 diff</div>
+              </div>
+              <div class="block-st block-st-approval"><div class="card attn">待处理 · 点进详情</div></div>
+              <div class="block-st block-st-composing"><div class="card">回发在详情底栏</div></div>
+              <div class="block-st block-st-stale"><div class="card"><span class="chip">旧</span></div></div>
+              <div class="block-st block-st-offline"><div class="card">OFFLINE</div></div>
+            </div>
+            <div class="face face-detail" hidden>
+              <div class="h">Claude · 改 docs/02？</div>
+              <p class="tiny">fresh 4s · 回发只进 test-inbox</p>
+              <p class="muted">固件动作：已读 / 关闭 / 预置。无批准/拒绝。</p>
+            </div>
+          </main>
+        </div>
+        <div class="nav-bot face face-detail" hidden>
+          <button type="button">← 返回</button>
+          <button type="button">已读</button>
+          <button type="button">关闭</button>
+          <button type="button" class="need-I">回发：固定文案</button>
+        </div>
+        <p class="tiny pad">硬件有麦/摄/CardKB · 现行固件主路径未用</p>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>5″ 最高密 MCU，且是横 1280×720，与 CrowPanel 800×480、Pi TD2 竖屏不是一族。</li>
+        <li>固件三态：列表 / 详情 / 配对全屏。底栏只在详情，不要常驻在列表。</li>
+        <li>不要画批准/拒绝或相机主路径。L26 是另一块竖屏，不是 Tab5 竖过来。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+  <script>
+    (function () {
+      var screen = document.getElementById("screen");
+      function syncFace() {
+        var f = screen.getAttribute("data-face") || "list";
+        document.querySelectorAll("[data-set=face]").forEach(function (b) {
+          b.classList.toggle("on", b.getAttribute("data-value") === f);
+        });
+        document.querySelectorAll(".face").forEach(function (el) {
+          var on = el.classList.contains("face-" + f) || (f === "pair" && el.classList.contains("face-pair"));
+          if (el.classList.contains("face-list")) on = f === "list";
+          if (el.classList.contains("face-detail")) on = f === "detail";
+          if (el.classList.contains("face-pair")) on = f === "pair";
+          el.hidden = !on;
+        });
+      }
+      document.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("[data-set=face]");
+        if (!btn) return;
+        screen.setAttribute("data-face", btn.getAttribute("data-value"));
+        syncFace();
+      });
+      syncFace();
+    })();
+  </script>
+</body>
+</html>

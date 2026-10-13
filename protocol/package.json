@@ -1,0 +1,64 @@
+{
+  "name": "@anyvia/contracts",
+  "version": "0.1.0-local.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "generated"
+  ],
+  "exports": {
+    ".": {
+      "types": "./generated/node/contracts.d.ts",
+      "node": "./generated/node/contracts.js"
+    },
+    "./r6": {
+      "types": "./generated/node/contracts-r6.d.ts",
+      "node": "./generated/node/contracts-r6.js"
+    },
+    "./browser": {
+      "types": "./generated/browser/index.d.ts",
+      "default": "./generated/browser/index.js"
+    },
+    "./manifest.json": "./generated/manifest.json",
+    "./schemas/*": "./generated/docs/contracts/*",
+    "./fixtures/*": "./generated/fixtures/*",
+    "./sync-types": {
+      "types": "./generated/node/sync-types.d.ts",
+      "default": "./generated/node/sync-types.js"
+    },
+    "./browser/r6": {
+      "types": "./generated/node/contracts-r6.d.ts",
+      "default": "./generated/browser/r6.js"
+    },
+    "./types": {
+      "types": "./generated/node/types.d.ts",
+      "default": "./generated/node/types.js"
+    },
+    "./resources": {
+      "types": "./generated/node/resources.d.ts",
+      "default": "./generated/node/resources.js"
+    },
+    "./openapi.json": "./generated/docs/api/openapi.json",
+    "./asyncapi.json": "./generated/docs/api/asyncapi.json",
+    "./contract-index.json": "./generated/docs/api/contract-index.json",
+    "./owner": {
+      "types": "./generated/node/owner-contracts.d.ts",
+      "node": "./generated/node/owner-contracts.js"
+    },
+    "./browser/owner": {
+      "types": "./generated/node/owner-contracts.d.ts",
+      "default": "./generated/browser/owner.js"
+    }
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  },
+  "scripts": {
+    "build": "tsx ../scripts/build-architecture-package.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

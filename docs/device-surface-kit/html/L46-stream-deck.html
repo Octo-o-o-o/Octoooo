@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L46 · 键阵列</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .keys-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .keys-grid b {
+      display: grid; place-content: center; aspect-ratio: 1;
+      border: 1px solid #444; background: #161b22; border-radius: 8px;
+      font-size: 11px; text-align: center; font-weight: 600;
+    }
+    .keys-grid b.hot { border-color: #d29922; }
+    .keys-grid b.attn { border-color: #f85149; }
+    .keys-grid b.dim { color: #6e7681; }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L46</p>
+    <h1>键阵列</h1>
+    <p class="why">Stream Deck：每键一块小 LCD，不是 LED 点阵 L35，也不是全键盘 L28。一键一事。弱端批准标 draft。无自由文本。</p>
+    <div class="kit-meta">
+      <span>5×3 小 LCD</span><span>每键一动作</span><span>无打字</span><span>P3</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="mk" class="on">15 键</button>
+        <button data-set="variant" data-value="mini">6 键</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="keys">keys</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel macro mk" data-variant-host data-variant="mk" data-variants="mk mini">
+      <div class="screen" id="screen" data-role="MA" data-input="keys" data-state="unread">
+        <div class="keys-grid" data-show-variant="mk">
+          <b>
+            <span class="block-st block-st-pairing">PAIR</span>
+            <span class="block-st block-st-idle">21:26</span>
+            <span class="block-st block-st-monitor">81%</span>
+            <span class="block-st block-st-unread">2</span>
+            <span class="block-st block-st-approval">A?</span>
+            <span class="block-st block-st-composing">无I</span>
+            <span class="block-st block-st-stale">旧</span>
+            <span class="block-st block-st-offline">OFF</span>
+          </b>
+          <b>MBP</b>
+          <b>额度</b>
+          <b>任务</b>
+          <b class="hot">未读</b>
+          <b class="need-A attn">draft准</b>
+          <b class="need-A">拒绝</b>
+          <b class="need-A">稍后</b>
+          <b>home</b>
+          <b>看</b>
+          <b class="dim">空</b>
+          <b class="dim">空</b>
+          <b class="dim">空</b>
+          <b class="dim">空</b>
+          <b class="dim">空</b>
+        </div>
+        <div class="keys-grid" data-show-variant="mini" hidden style="grid-template-columns:repeat(3,1fr)">
+          <b>81%</b><b class="hot">2</b><b class="need-A">A?</b>
+          <b>看</b><b class="need-A">稍后</b><b class="dim">空</b>
+        </div>
+        <p class="tiny" style="padding:8px 4px 0">每键小 LCD · 不是点阵扫描 · composing 无字</p>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>输入骨架是「格子按钮」，每键自带像素，不能缩成 L35 或 L01 工具条。</li>
+        <li>MAI 无位置：键只能触发预置，不能打字。</li>
+        <li>15 / 6 只是格子数，variant 即可。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

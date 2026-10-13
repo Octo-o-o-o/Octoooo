@@ -1,0 +1,18 @@
+{
+  "schema": "aindle.snapshot.v2",
+  "generatedAt": "2026-09-05T12:00:00.000Z",
+  "hub": { "id": "hub-src-mini", "label": "Mac mini" },
+  "freshness": { "oldestHostMs": 0, "staleHosts": [] },
+  "hosts": [],
+  "subscriptions": [
+    {
+      "id": "sub-src-codex-minutes",
+      "tool": "Codex",
+      "label": "remapped-looking-key",
+      "windows": [{ "key": "5h", "pct": 33 }],
+      "confidence": "live"
+    }
+  ],
+  "runs": [],
+  "monitorPeriod": "1h"
+}

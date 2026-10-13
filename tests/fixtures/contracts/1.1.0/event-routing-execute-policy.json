@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.1.0",
+  "event_id": "00000000-0000-4000-8000-000000000033",
+  "correlation_id": "00000000-0000-4000-8000-000000000010",
+  "type": "routing.decided",
+  "occurred_at": "2026-09-04T12:00:00Z",
+  "source": { "id": "gateway", "kind": "gateway" },
+  "subject": { "kind": "activity", "id": "00000000-0000-4000-8000-000000000001" },
+  "security": {
+    "source_trust": "owner",
+    "action_risk": "L1",
+    "side_effect_allowed": false
+  },
+  "payload": {
+    "kind": "inline",
+    "payload_version": "1.0.0",
+    "content_type": "application/json",
+    "data": {
+      "activity_id": "00000000-0000-4000-8000-000000000001",
+      "channels": ["ntfy-mobile"],
+      "targets": ["channel:ntfy-mobile"],
+      "presentation_by_target": {
+        "channel:ntfy-mobile": "summary"
+      },
+      "action_policy_by_target": {
+        "channel:ntfy-mobile": "execute"
+      },
+      "reasons": ["weak-channel-must-not-execute"]
+    }
+  }
+}

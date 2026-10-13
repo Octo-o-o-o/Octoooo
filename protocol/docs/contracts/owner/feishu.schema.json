@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-feishu:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "configured": {
+          "const": false
+        },
+        "enabled": {
+          "const": false
+        },
+        "failure": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "configured",
+        "enabled",
+        "failure"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "configured": {
+          "const": true
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "failure": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "app_id": {
+          "type": "string"
+        },
+        "tenant": {
+          "type": "string"
+        },
+        "connection": {
+          "type": "string"
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "actor": {
+                "type": "string"
+              },
+              "chat": {
+                "type": "string"
+              },
+              "device": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "subscribed": {
+                "enum": [
+                  0,
+                  1
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "actor",
+              "chat",
+              "device",
+              "state",
+              "subscribed"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "pending_pairings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "binding": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string",
+                "pattern": "^[0-9]{6}$"
+              }
+            },
+            "required": [
+              "binding",
+              "code"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "recovery": {
+          "type": "object",
+          "properties": {
+            "outbox": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "state"
+                ],
+                "additionalProperties": true
+              }
+            },
+            "inbox": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "message"
+                ],
+                "additionalProperties": true
+              }
+            }
+          },
+          "required": [
+            "outbox",
+            "inbox"
+          ],
+          "additionalProperties": true
+        },
+        "faults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": true
+          }
+        },
+        "outbox": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "state",
+              "count"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": [
+        "configured",
+        "enabled",
+        "failure",
+        "app_id",
+        "tenant",
+        "connection",
+        "bindings",
+        "pending_pairings",
+        "recovery",
+        "faults",
+        "outbox"
+      ],
+      "additionalProperties": true
+    }
+  ]
+}

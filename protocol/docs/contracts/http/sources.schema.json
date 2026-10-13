@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:http-sources:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "observations",
+    "granted"
+  ],
+  "properties": {
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:octoooo:schema:source-observation:1.2.0"
+      }
+    },
+    "granted": {
+      "type": "boolean"
+    }
+  }
+}

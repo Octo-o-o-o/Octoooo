@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-profiles:1",
+  "type": "object",
+  "properties": {
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "adapter": {
+            "enum": [
+              "doubao-v3-sse",
+              "openai-speech-binary-v1"
+            ]
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "auth_mode": {
+            "enum": [
+              "api-key",
+              "bearer",
+              "none"
+            ]
+          },
+          "voice": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "allow_lan": {
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "allow_loopback": {
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "secret": {
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "adapter",
+          "endpoint",
+          "auth_mode",
+          "voice",
+          "model",
+          "allow_lan",
+          "allow_loopback",
+          "secret"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "real_service": {
+      "type": "string"
+    },
+    "sample_rate_placement": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "profiles",
+    "real_service",
+    "sample_rate_placement"
+  ],
+  "additionalProperties": true
+}

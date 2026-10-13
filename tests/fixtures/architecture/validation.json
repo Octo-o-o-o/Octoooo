@@ -1,0 +1,212 @@
+[
+  {
+    "id": "CONTRACT-01",
+    "protocol": "1.0.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.0.0/activity-extra-key.json",
+    "contract": "activity",
+    "valid": false,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-02",
+    "protocol": "1.0.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.0.0/activity-unread.json",
+    "contract": "activity",
+    "valid": true,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-03",
+    "protocol": "1.0.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.0.0/delivery-read-with-acknowledged_at.json",
+    "contract": "activity",
+    "valid": false,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-04",
+    "protocol": "1.0.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.0.0/event-activity-acknowledged.json",
+    "contract": "event-envelope",
+    "valid": true,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-05",
+    "protocol": "1.0.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.0.0/event-routing-decided.json",
+    "contract": "event-envelope",
+    "valid": true,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-06",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/activity-actions-kind-http-exec.json",
+    "contract": "activity",
+    "valid": false,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-07",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/activity-actions-kind-tool.json",
+    "contract": "activity",
+    "valid": false,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-08",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/activity-defaults.json",
+    "contract": "activity",
+    "valid": false,
+    "normalizeThenValid": true
+  },
+  {
+    "id": "CONTRACT-09",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/activity-duplicate-action-ids.json",
+    "contract": "activity",
+    "valid": false,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-10",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/activity-status-acknowledged.json",
+    "contract": "activity",
+    "valid": false,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-11",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/activity-summary-high-sens-actions.json",
+    "contract": "activity",
+    "valid": true,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-12",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/delivery-delivered-with-acknowledged_at.json",
+    "contract": "activity",
+    "valid": false,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-13",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/delivery-dismissed-keeps-acknowledged_at.json",
+    "contract": "activity",
+    "valid": true,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-14",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/delivery-read-keeps-acknowledged_at.json",
+    "contract": "activity",
+    "valid": true,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-15",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/delivery-read-without-ack.json",
+    "contract": "activity",
+    "valid": true,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-16",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/event-activity-acknowledged.json",
+    "contract": "event-envelope",
+    "valid": false,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-17",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/event-decision-drafted-side-effect-true.json",
+    "contract": "event-envelope",
+    "valid": false,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-18",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/event-decision-drafted.json",
+    "contract": "event-envelope",
+    "valid": true,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-19",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/event-routing-decided-keyset-mismatch.json",
+    "contract": "event-envelope",
+    "valid": false,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-20",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/event-routing-decided.json",
+    "contract": "event-envelope",
+    "valid": true,
+    "normalizeThenValid": false
+  },
+  {
+    "id": "CONTRACT-21",
+    "protocol": "1.1.0",
+    "mode": "validation",
+    "capability": "schema+semantics",
+    "fixture": "contracts/1.1.0/event-routing-execute-policy.json",
+    "contract": "event-envelope",
+    "valid": false,
+    "normalizeThenValid": false
+  }
+]
