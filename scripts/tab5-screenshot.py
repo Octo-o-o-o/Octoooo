@@ -146,6 +146,9 @@ def open_serial(port: str):
     ser.timeout = 0.2
     ser.dsrdtr = False
     ser.rtscts = False
+    # Set both lines before open: the default asserted DTR can reset a live board.
+    ser.dtr = False
+    ser.rts = False
     ser.open()
     try:
         ser.dtr = False
@@ -162,6 +165,7 @@ def pull(port: str, command: str, out_dir: Path, expect: int, timeout_s: float,
     seen: set[str] = set()
     deadline = time.monotonic() + timeout_s
     for attempt in range(attempts):
+        attempt_deadline = time.monotonic() + max(0, deadline - time.monotonic()) / (attempts - attempt)
         ser = open_serial(port)
         current: dict[str, str] | None = None
         chunks: list[bytes] = []
@@ -170,7 +174,7 @@ def pull(port: str, command: str, out_dir: Path, expect: int, timeout_s: float,
             ser.write((command.strip() + "\n").encode("ascii"))
             ser.flush()
             pending = ""
-            while time.monotonic() < deadline and len(seen) < expect:
+            while time.monotonic() < attempt_deadline and len(seen) < expect:
                 raw = ser.read(4096)
                 if not raw:
                     continue
@@ -178,6 +182,11 @@ def pull(port: str, command: str, out_dir: Path, expect: int, timeout_s: float,
                 while "\n" in pending:
                     line, pending = pending.split("\n", 1)
                     line = line.strip()
+                    # Background logs can precede a frame marker on the same UART line.
+                    # Payload size and image dimensions are still validated by save_shot.
+                    markers = [offset for marker in (BEGIN, END, SHOT_PREFIX) if (offset := line.find(marker)) >= 0]
+                    if markers:
+                        line = line[min(markers):]
                     begin = parse_begin(line)
                     if begin:
                         current = begin
@@ -185,7 +194,7 @@ def pull(port: str, command: str, out_dir: Path, expect: int, timeout_s: float,
                         continue
                     if current is not None and line.startswith(SHOT_PREFIX):
                         try:
-                            chunks.append(base64.b64decode(line[len(SHOT_PREFIX) :]))
+                            chunks.append(base64.b64decode(line[len(SHOT_PREFIX) :], validate=True))
                         except ValueError:
                             pass  # 行被日志冲散：等 END 后按字节数判废
                         continue

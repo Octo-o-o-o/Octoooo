@@ -18,7 +18,11 @@ public sealed class OwnerPanel : Form
     public string? LoadError { get; private set; }
     public Task<string> Evaluate(string script) => view.CoreWebView2.ExecuteScriptAsync(script);
     public bool Loaded => view.CoreWebView2 is not null && Trusted(view.CoreWebView2.Source);
-    public async Task CloseAndDrain() { if (!IsDisposed) Close(); await persistence; if (failed) throw new InvalidOperationException("面板身份未能保存，请核对本机存储后重试。"); }
+    public async Task CloseAndDrain() {
+        if (!IsDisposed) Close();
+        await persistence;
+        if (failed) { await host.ReloadPanelState(); failed = false; throw new InvalidOperationException("上次面板更改未保存，已重新读取磁盘身份；请再次打开。"); }
+    }
     internal async Task ProbeNavigationIsolation(string remoteOrigin)
     {
         var core=view.CoreWebView2;var environment=core.Environment;
